@@ -1109,6 +1109,37 @@ def load_checked_export(
     if unlisted:
         raise ValueError(f"unlisted JSON files in export_dir not declared in index.json: {unlisted}")
 
+    idx_validator = _sub_schema_validator(repo_root, "siteIndex")
+    idx_errs = sorted(idx_validator.iter_errors(index_doc), key=lambda err: list(err.absolute_path))
+    if idx_errs:
+        first_idx = idx_errs[0]
+        loc = ".".join(str(p) for p in first_idx.absolute_path) or "<root>"
+        raise ValueError(f"index.json failed siteIndex schema at {loc}: {first_idx.message}")
+
+    excluded_entries = list(index_doc.get("excluded_entries") or [])
+    idx_counts = index_doc.get("counts")
+    if idx_counts is not None and int(idx_counts["excluded_entries"]) != len(excluded_entries):
+        raise ValueError(
+            f"index.json counts.excluded_entries ({idx_counts['excluded_entries']}) "
+            f"disagrees with excluded_entries ({len(excluded_entries)})"
+        )
+    for item in excluded_entries:
+        pid = str(item["paper_id"])
+        if pid in DEMO_PAPER_IDS or pid.startswith("PMC_DEMO"):
+            raise ValueError(f"index.json excluded_entries contains demo paper {pid!r}, which must never reach the site")
+    excl_file = index_doc.get("exclusions_file")
+    if excl_file is not None:
+        if not isinstance(excl_file, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+\.csv", excl_file):
+            raise ValueError(f"index.json exclusions_file {excl_file!r} is not a safe plain .csv filename")
+        excl_path = (export_dir / excl_file).resolve()
+        if excl_path.parent != export_dir.resolve() or (export_dir / excl_file).is_symlink():
+            raise ValueError(f"index.json exclusions_file {excl_file!r} must stay inside export_dir without symlinks")
+    legacy_excluded_count = (
+        int(idx_counts["legacy_entries_excluded"])
+        if idx_counts is not None
+        else (int(points_doc["counts"]["entries_left_out"]) if points_doc else 0)
+    )
+
     papers_by_id: dict[str, dict[str, Any]] = {}
     open_sources_by_id: dict[str, dict[str, Any]] = {}
     sa_sources_by_id: dict[str, dict[str, Any]] = {}
@@ -1187,6 +1218,7 @@ def load_checked_export(
         "claims_map": claims_map_doc,
         "points": points_doc,
         "contributors": contributors_doc,
+        "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
         "counts": {
             "diseases_exported": len(diseases),
@@ -1199,6 +1231,8 @@ def load_checked_export(
             "claims_map_edges": int(claims_map_doc["counts"]["edge"]) if claims_map_doc else 0,
             "contributors_with_points": int(points_doc["counts"]["contributors"]) if points_doc else 0,
             "total_points": int(points_doc["counts"]["points"]) if points_doc else 0,
+            "excluded_entries": len(excluded_entries),
+            "legacy_entries_excluded": legacy_excluded_count,
         },
     }
 
@@ -1487,12 +1521,35 @@ def _render_claims_map_hero(export: dict[str, Any], site_url: str) -> str:
     """
 
 
+def _render_excluded_entries_notice(excluded_entries: list[dict[str, Any]]) -> str:
+    """Render a factual notice on Papers and Map pages when stored entries failed validation and were left out."""
+    if not excluded_entries:
+        return ""
+    n = len(excluded_entries)
+    noun_verb = "stored paper entry was" if n == 1 else "stored paper entries were"
+    items_html = "\n".join(
+        f'<li><span class="code-id">{e(item["paper_id"])}</span> '
+        f'(<span class="code-id">{e(item["folder"])}</span>, {e(item["stage"])}): '
+        f'{e(item["reason"])}</li>'
+        for item in excluded_entries
+    )
+    return f"""
+    <div class="progress-surface excluded-entries-notice" data-excluded-entries-notice role="status">
+      <strong>{n:,} {noun_verb} left out of this build</strong> after failing validation:
+      <ul class="excluded-entries-list">
+        {items_html}
+      </ul>
+    </div>
+    """
+
+
 def _render_claims_map_body(
     export: dict[str, Any],
     papers_href: str = "../papers/index.html",
 ) -> str:
     cm = export["claims_map"]
     observed_disease_html = _render_observed_disease_section(export["observed_disease_edges"])
+    excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
 
     if cm is None:
         return f"""
@@ -1500,6 +1557,7 @@ def _render_claims_map_body(
           <div class="section-head">
             <h2>Biological claims map</h2>
           </div>
+          {excluded_notice_html}
           <div class="progress-surface">
             <strong>Not available yet</strong> in this export folder (<span class="code-id">claims_map.json</span> was not included in this export).
           </div>
@@ -1665,6 +1723,7 @@ def _render_claims_map_body(
         </div>
       </div>
 
+      {excluded_notice_html}
       {preview_banner_html}
       {focal_svg_html}
 
@@ -2582,12 +2641,14 @@ def _render_papers_body(
         </div>
         """
 
+    excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
     return f"""
     <section id="papers" class="page-section" style="border-top:none;padding-top:var(--s-2);">
       <div class="section-head">
         <h2>All papers ({len(papers):,})</h2>
         <span class="muted" style="font-size:var(--text-sm);">Last updated {e(built_at)} &middot; <a href="../map/index.html">Open Map preview &rarr;</a></span>
       </div>
+      {excluded_notice_html}
       {table_html}
     </section>
     """

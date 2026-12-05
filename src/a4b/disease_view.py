@@ -125,6 +125,52 @@ EXTREME_RANK_RE = re.compile(
 )
 
 
+def load_v01_entry(paper_dir: str | Path, repo_root: Path | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Load and schema-validate one format 0.1 entry; return ``(view_entry, paper_doc)``."""
+    pdir = Path(paper_dir)
+    repo = repo_root or find_repo_root()
+    docs = {}
+    for name, schema in ENTRY_FILES:
+        path = pdir / name
+        if not path.is_file():
+            raise FileNotFoundError(f"{path} is missing")
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            raise ValueError(f"{path} does not hold a YAML mapping")
+        errors = load_and_validate(doc, schema, repo)
+        if errors:
+            raise ValueError(f"{path} does not match {schema}: " + "; ".join(errors[:5]))
+        docs[name] = doc
+    paper_id = docs["paper.yaml"]["paper_id"]
+    if {docs["experiments.yaml"]["paper_id"], docs["claims.yaml"]["paper_id"]} != {paper_id}:
+        raise ValueError(f"{pdir}: paper_id differs across paper.yaml, experiments.yaml and claims.yaml")
+    for key, items in (("context_id", docs["experiments.yaml"]["contexts"]),
+                       ("experiment_id", docs["experiments.yaml"]["experiments"])):
+        ids = [i[key] for i in items]
+        if len(ids) != len(set(ids)):
+            raise ValueError(f"{pdir / 'experiments.yaml'}: {key} used twice")
+    links_path = pdir / "links.yaml"
+    paper_links: list[dict[str, Any]] = []
+    if links_path.is_file():
+        links_doc = yaml.safe_load(links_path.read_text(encoding="utf-8"))
+        if not isinstance(links_doc, dict):
+            raise ValueError(f"{links_path} does not hold a YAML mapping")
+        link_errors = load_and_validate(links_doc, "links.schema.json", repo)
+        if link_errors:
+            raise ValueError(f"{links_path} does not match links.schema.json: " + "; ".join(link_errors[:5]))
+        if links_doc["paper_id"] != paper_id:
+            raise ValueError(f"{links_path}: paper_id {links_doc['paper_id']!r} differs from paper.yaml {paper_id!r}")
+        paper_links = links_doc["links"]
+    view_doc = {
+        "paper_id": paper_id, "dir": str(pdir),
+        "contexts": {c["context_id"]: c for c in docs["experiments.yaml"]["contexts"]},
+        "experiments": {x["experiment_id"]: x for x in docs["experiments.yaml"]["experiments"]},
+        "claims": docs["claims.yaml"]["claims"],
+        "links": paper_links,
+    }
+    return view_doc, docs["paper.yaml"]
+
+
 def load_entries(papers_root: str | Path, reg: Registry | None = None) -> list[dict[str, Any]]:
     """Every paper entry under papers_root, each file checked against its schema; raise on any missing or invalid
     file, on a schema_version that is neither 0.1 nor 0.2, and on a paper_id carried by two entry folders."""
@@ -138,39 +184,8 @@ def load_entries(papers_root: str | Path, reg: Registry | None = None) -> list[d
         if entry_version(p.parent) == "0.2":
             entries.append(view_entry(p.parent, reg, repo))
             continue
-        docs = {}
-        for name, schema in ENTRY_FILES:
-            path = p.parent / name
-            if not path.is_file():
-                raise FileNotFoundError(f"{path} is missing")
-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-            errors = load_and_validate(doc, schema, repo)
-            if errors:
-                raise ValueError(f"{path} does not match {schema}: " + "; ".join(errors[:5]))
-            docs[name] = doc
-        paper_id = docs["paper.yaml"]["paper_id"]
-        if {docs["experiments.yaml"]["paper_id"], docs["claims.yaml"]["paper_id"]} != {paper_id}:
-            raise ValueError(f"{p.parent}: paper_id differs across paper.yaml, experiments.yaml and claims.yaml")
-        for key, items in (("context_id", docs["experiments.yaml"]["contexts"]),
-                           ("experiment_id", docs["experiments.yaml"]["experiments"])):
-            ids = [i[key] for i in items]
-            if len(ids) != len(set(ids)):
-                raise ValueError(f"{p.parent / 'experiments.yaml'}: {key} used twice")
-        links_path = p.parent / "links.yaml"
-        paper_links: list[dict[str, Any]] = []
-        if links_path.is_file():
-            links_doc = yaml.safe_load(links_path.read_text(encoding="utf-8"))
-            link_errors = load_and_validate(links_doc, "links.schema.json", repo)
-            if link_errors:
-                raise ValueError(f"{links_path} does not match links.schema.json: " + "; ".join(link_errors[:5]))
-            if links_doc["paper_id"] != paper_id:
-                raise ValueError(f"{links_path}: paper_id {links_doc['paper_id']!r} differs from paper.yaml {paper_id!r}")
-            paper_links = links_doc["links"]
-        entries.append({"paper_id": paper_id, "dir": str(p.parent),
-                        "contexts": {c["context_id"]: c for c in docs["experiments.yaml"]["contexts"]},
-                        "experiments": {x["experiment_id"]: x for x in docs["experiments.yaml"]["experiments"]},
-                        "claims": docs["claims.yaml"]["claims"],
-                        "links": paper_links})
+        view_doc, _ = load_v01_entry(p.parent, repo)
+        entries.append(view_doc)
     check_unique_paper_ids([e["paper_id"] for e in entries], root)
     return entries
 
@@ -643,6 +658,7 @@ def disease_view(
     disease_id: str, papers_root: str | Path, views_dir: str | Path, layer: str = "open_core",
     reg: Registry | None = None, vectors_dir: str | Path | None = None,
     preregistered_n_tests: int | dict[str, int] | None = None,
+    entries: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The five-part disease view from one edges view and the paper entries under papers_root."""
     reg = reg or Registry.load()
@@ -676,7 +692,8 @@ def disease_view(
                 raise ValueError(f"drug row for {d['drug_id']} from {row['source']} is in layer {row['licence_layer']}, "
                                  f"outside view {layer} ({view_layers})")
     associated = {g["gene_id"]: g for g in q["genes"]}
-    entries = load_entries(papers_root, reg)
+    if entries is None:
+        entries = load_entries(papers_root, reg)
 
     links: list[dict[str, Any]] = []
     disease_values: collections.Counter = collections.Counter()

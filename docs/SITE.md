@@ -170,9 +170,9 @@ python web/build.py --export-dir <export_dir> --out-dir web/dist
 `.github/workflows/pages.yml` rebuilds and deploys the static site to GitHub Pages on `push` to `main` only (gated to
 `github.repository == 'Harlan144/Agents4Bio'`, split into a read-only `build` job with `contents: read`, `pages: read`
 and a separate `deploy` job with `needs: build` and `pages: write`, `id-token: write`, requiring
-`Settings -> Pages -> Source: GitHub Actions` in the repository settings and never executing pull-request code). Its
-Open Targets slice is cached under the fixed key `open-targets-v1-MONDO_0001734`, so the slice is fetched once per cache
-key and is not automatically refreshed unless the key is bumped.
+`Settings -> Pages -> Source: GitHub Actions` in the repository settings and never executing pull-request code). It
+verifies and reads the stored, checksummed Open Targets slice in `imports/open_targets/MONDO_0001734/` (refreshed weekly
+via pull request by `.github/workflows/refresh_ot_slice.yml`, with no live Open Targets API call during deploys).
 `web/build.py` writes a `.a4b_site_build` marker file into `--out-dir` and refuses to overwrite any non-empty directory
 lacking that marker, re-validates `index.json`, every `<disease>.json`, optional `claims_map.json`, and optional
 `points.json` against the export schemas and `src/a4b/open_targets_sources.tsv`, strips any verbatim `quote` fields from

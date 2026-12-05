@@ -269,6 +269,69 @@
               }}}
           }}}
       }
+    },
+    "excludedEntry": {
+      "description": "One stored paper entry excluded from the site export after failing validation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paper_id", "folder", "stage", "reason"],
+      "properties": {
+        "paper_id": {"type": "string", "minLength": 1},
+        "folder": {"type": "string", "minLength": 1},
+        "stage": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "siteIndex": {
+      "description": "index.json, written by `a4b export-site-data` beside the disease files: lists exported disease files, optional claims_map/points/contributors files, exclusions_file, counts, and excluded_entries for any stored paper entries that failed validation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "build", "diseases"],
+      "properties": {
+        "schema_version": {"const": "0.1"},
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layers", "share_alike"],
+          "properties": {
+            "layers": {"type": "array", "items": {"$ref": "#/$defs/layer"}, "minItems": 1},
+            "share_alike": {"type": "boolean"}
+          }
+        },
+        "diseases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "file", "genes", "claims"],
+            "properties": {
+              "id": {"type": "string"},
+              "name": {"type": "string"},
+              "file": {"type": "string"},
+              "genes": {"$ref": "#/$defs/count"},
+              "claims": {"$ref": "#/$defs/count"}
+            }
+          }
+        },
+        "claims_map": {"type": ["string", "null"]},
+        "points": {"type": ["string", "null"]},
+        "contributors": {"type": ["string", "null"]},
+        "exclusions_file": {"type": ["string", "null"]},
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["excluded_entries", "legacy_entries_excluded"],
+          "properties": {
+            "excluded_entries": {"$ref": "#/$defs/count"},
+            "legacy_entries_excluded": {"$ref": "#/$defs/count"}
+          }
+        },
+        "excluded_entries": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/excludedEntry"}
+        }
+      }
     }
   }
 }

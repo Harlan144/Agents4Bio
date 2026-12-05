@@ -339,13 +339,15 @@ def test_the_workflow_checks_papers_with_check_paper_and_nothing_else() -> None:
     text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     stage1_line = 'for d in $PAPERS; do a4b check-paper "$d"; done'
     stage2_line = 'for d in $papers; do a4b check-paper "trusted/$d"; done'
+    stored_line = 'a4b check-paper "$d" --no-fetch'
     assert text.count(stage1_line) == 1
     assert text.count(stage2_line) == 1
-    assert text.count("check-paper") == 2
+    assert text.count(stored_line) == 1
+    assert text.count("check-paper") == 3
     assert "a4b.check_paper" not in text and "check_paper_dir" not in text
     for line in text.splitlines():
         if "check-paper" in line:
-            assert line.strip() in (stage1_line, stage2_line)
+            assert line.strip() in (stage1_line, stage2_line, stored_line)
     for path in _workflow_files():
         if path.name != "ci.yml":
             other = path.read_text(encoding="utf-8")

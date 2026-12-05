@@ -1,0 +1,40 @@
+{
+ "query": "query($id: String!, $gene: String!, $ds: String!, $size: Int!) { disease(efoId: $id) {\n  evidences(ensemblIds: [$gene], datasourceIds: [$ds], enableIndirect: true, size: $size) { count rows {\n    id datasourceId datatypeId score literature diseaseFromSourceMappedId studyId confidence } } } }",
+ "response": {
+  "data": {
+   "disease": {
+    "evidences": {
+     "count": 2,
+     "rows": [
+      {
+       "confidence": "criteria provided, single submitter",
+       "datasourceId": "eva",
+       "datatypeId": "genetic_association",
+       "diseaseFromSourceMappedId": "MONDO_0008612",
+       "id": "417824ed4920f1bf7467c20abd2b26dae83110b4",
+       "literature": [],
+       "score": 0.32,
+       "studyId": "RCV004813351"
+      },
+      {
+       "confidence": "criteria provided, single submitter",
+       "datasourceId": "eva",
+       "datatypeId": "genetic_association",
+       "diseaseFromSourceMappedId": "MONDO_0008612",
+       "id": "90c82b1da47e68f027782ffbd83685dfbe8d042a",
+       "literature": [],
+       "score": 0.32,
+       "studyId": "RCV005859942"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "variables": {
+  "ds": "eva",
+  "gene": "ENSG00000241973",
+  "id": "MONDO_0001734",
+  "size": 25
+ }
+}

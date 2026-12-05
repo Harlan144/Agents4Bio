@@ -338,17 +338,8 @@ def _view_participant(participant: dict[str, Any]) -> dict[str, Any]:
     return {"type": participant["kind"], "id": term_of(participant)}
 
 
-def view_entry(paper_dir: str | Path, reg: Any = None, repo_root: Path | None = None) -> dict[str, Any]:
-    """One version 0.2 entry in the shape the disease view reads, built from the normal form of each claim.
-
-    A perturbation is {type: perturbation, kind: <action>, target}, any other participant {type: <kind>, id}, and a
-    thing with no identifier is UNRESOLVED:<label>. An object always has an id, the target's when it is a perturbation.
-    An association whose two things may be written in either order (either_order) and whose object alone is a
-    perturbation is read with the perturbation as its subject. A context carries the disease of its samples (disease_state),
-    the diseases of its model (models_disease) and the model's delivery mode. An experiment's variable carries its
-    delivery mode as its method. qualifiers are not carried: conditions, comparison and form are in the claim's key.
-    """
-    entry = read_entry(paper_dir, reg, repo_root)
+def view_from_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Convert an entry returned by `read_entry` into the shape the disease view reads."""
     association = fixed_list("association_predicates")
     contexts = {}
     for cid, c in entry["contexts"].items():
@@ -387,6 +378,19 @@ def view_entry(paper_dir: str | Path, reg: Any = None, repo_root: Path | None = 
     return {"paper_id": entry["paper_id"], "dir": entry["dir"], "contexts": contexts, "experiments": experiments,
             "claims": claims, "links": entry["links"],
             "changes": [(entry["paper_id"], item["claim_id"], item["changes"]) for item in entry["claims"]]}
+
+
+def view_entry(paper_dir: str | Path, reg: Any = None, repo_root: Path | None = None) -> dict[str, Any]:
+    """One version 0.2 entry in the shape the disease view reads, built from the normal form of each claim.
+
+    A perturbation is {type: perturbation, kind: <action>, target}, any other participant {type: <kind>, id}, and a
+    thing with no identifier is UNRESOLVED:<label>. An object always has an id, the target's when it is a perturbation.
+    An association whose two things may be written in either order (either_order) and whose object alone is a
+    perturbation is read with the perturbation as its subject. A context carries the disease of its samples (disease_state),
+    the diseases of its model (models_disease) and the model's delivery mode. An experiment's variable carries its
+    delivery mode as its method. qualifiers are not carried: conditions, comparison and form are in the claim's key.
+    """
+    return view_from_entry(read_entry(paper_dir, reg, repo_root))
 
 
 def report(changes: list[tuple[str, str, list[dict[str, Any]]]]) -> dict[str, Any]:

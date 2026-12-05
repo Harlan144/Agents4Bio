@@ -162,14 +162,21 @@ class FakeGitHubAPI(gate.GitHubAPI):
         comments: dict[int, dict[str, Any]] | None = None,
         commit_pulls: dict[str, list[dict[str, Any]]] | None = None,
         labels: list[str] | None = None,
+        commits_by_sha: dict[str, dict[str, Any]] | None = None,
+        fail_pages_dispatch: bool = False,
+        preserve_missing_commits: bool = False,
     ) -> None:
         super().__init__(repo, token="fake-token")
-        self.pr = pr or {}
+        self.pr = dict(pr or {})
+        if self.pr and not preserve_missing_commits and "commits" not in self.pr:
+            self.pr["commits"] = 1
         self.files = files or []
         self.comments_by_id = dict(comments or {})
         self.issue_comments: list[dict[str, Any]] = list(self.comments_by_id.values())
         self.commit_pulls = dict(commit_pulls or {})
         self.labels = list(labels or [])
+        self.commits_by_sha = dict(commits_by_sha or {})
+        self.fail_pages_dispatch = fail_pages_dispatch
         self.merged_calls: list[dict[str, Any]] = []
         self.dispatched_refs: list[str] = []
 
@@ -185,11 +192,18 @@ class FakeGitHubAPI(gate.GitHubAPI):
     def list_commit_pulls(self, commit_sha: str) -> list[dict[str, Any]]:
         return list(self.commit_pulls.get(commit_sha, []))
 
+    def get_commit(self, commit_sha: str) -> dict[str, Any]:
+        if commit_sha in self.commits_by_sha:
+            return self.commits_by_sha[commit_sha]
+        return {"sha": commit_sha, "parents": [], "files": list(self.files)}
+
     def merge_pr(self, pr_number: int, sha: str, title: str, message: str) -> dict[str, Any]:
         self.merged_calls.append({"pr": pr_number, "sha": sha, "title": title, "message": message})
         return {"merged": True, "sha": "f" * 40}
 
     def dispatch_pages(self, ref: str = "main") -> None:
+        if self.fail_pages_dispatch:
+            raise gate.GateError("simulated Pages dispatch failure")
         self.dispatched_refs.append(ref)
 
     def list_issue_labels(self, pr_number: int) -> list[str]:
@@ -249,9 +263,12 @@ def test_paper_gate_workflow_security_invariants() -> None:
     assert jobs["report"]["permissions"] == {"contents": "read", "pull-requests": "write"}
     assert "!github.event.pull_request.draft" in jobs["gate"]["if"]
     assert "github.event.issue.pull_request != null" in jobs["gate"]["if"]
-    assert jobs["merge"]["concurrency"]["queue"] == "max"
+    assert "github.event.comment.user.type != 'Bot'" in jobs["gate"]["if"]
+    assert "/approve" not in jobs["gate"]["if"]
+    assert set(jobs["merge"]["concurrency"]) == {"group", "cancel-in-progress"}
     assert jobs["merge"]["concurrency"]["cancel-in-progress"] is False
     assert jobs["gate"]["concurrency"]["cancel-in-progress"] == "${{ github.event_name == 'pull_request_target' }}"
+    assert "pages_dispatched" in (jobs["merge"].get("outputs") or {})
 
     sha_pin_re = re.compile(r"^actions/[A-Za-z0-9/_-]+@[0-9a-f]{40}$")
     for jname, job in jobs.items():
@@ -261,9 +278,9 @@ def test_paper_gate_workflow_security_invariants() -> None:
                 assert sha_pin_re.fullmatch(uses), f"{jname}: unpinned action {uses!r}"
                 if uses.startswith("actions/checkout@"):
                     step_with = step.get("with") or {}
+                    assert step_with.get("persist-credentials") is False, f"{jname}: checkout must disable persist-credentials"
                     if jname == "merge":
                         assert step_with.get("ref") == "main"
-                        assert step_with.get("persist-credentials") is False
                     else:
                         assert "ref" not in step_with, f"{jname}: checkout must not specify untrusted ref"
                 if uses.startswith("actions/cache"):
@@ -286,7 +303,8 @@ def test_pages_workflow_pinned_and_guarded() -> None:
         for step in job["steps"]:
             if "uses" in step:
                 assert sha_pin_re.fullmatch(step["uses"]), f"pages.yml unpinned action {step['uses']!r}"
-    assert "for attempt in 1 2 3" in raw
+    assert "fetch_open_targets_slice.py" not in raw
+    assert "scripts/verify_ot_slice.py" in raw
 
 
 def test_codeowners_covers_tooling_paths() -> None:
@@ -641,9 +659,16 @@ def test_own_edit_and_suggestion_approval_lifecycle(tmp_path: Path) -> None:
             comment_id=cid, remote_url=r_sug, allow_local_remote=True, stage_runner=_fake_stage_ok,
         ) is None
 
-    # 4. Valid approval by original contributor (numeric id 1001) using /approve <sha> -> merge!
+    # 4. `/approve <sha>` is rejected (only `a4b-approve <sha>` is accepted); valid `a4b-approve <sha>` -> merge!
+    slash_comment = {
+        300: {"id": 300, "user": {"login": "alice-renamed", "id": 1001}, "body": f"/approve {sha_sug}",
+              "created_at": "2026-12-04T12:00:00Z", "updated_at": "2026-12-04T12:00:00Z"},
+    }
+    api_slash = FakeGitHubAPI(pr=pr_sug, files=files_sug, comments=slash_comment, commit_pulls=commit_pulls)
+    assert gate.run_preflight(api_slash, 61, 300) is False
+
     good_comment = {
-        301: {"id": 301, "user": {"login": "alice-renamed", "id": 1001}, "body": f"/approve {sha_sug}",
+        301: {"id": 301, "user": {"login": "alice-renamed", "id": 1001}, "body": f"a4b-approve {sha_sug}",
               "created_at": "2026-12-04T12:00:00Z", "updated_at": "2026-12-04T12:00:00Z"},
     }
     api_ok = FakeGitHubAPI(pr=pr_sug, files=files_sug, comments=good_comment, commit_pulls=commit_pulls)
@@ -1208,9 +1233,10 @@ def test_merge_job_rechecks_reject_all_invalid_states(tmp_path: Path) -> None:
     with pytest.raises(gate.GateError, match="base branch is not main"):
         gate.run_merge(FakeGitHubAPI(pr={**base_pr, "base": {"ref": "dev"}}, files=files_new), repo, 110, sha_new, "pull_request_target", remote_url=r_new, allow_local_remote=True)
 
-    # 4. mj_body_rules
+    # 4. mj_body_rules (omitting Blocked: is allowed; an active Blocked: reason fails)
+    assert gate.check_body_rules(f"Paper: {PMCID}\n", PMCID) == []
     with pytest.raises(gate.GateError, match="body rules failed"):
-        gate.run_merge(FakeGitHubAPI(pr={**base_pr, "body": f"Paper: {PMCID}\n"}, files=files_new), repo, 110, sha_new, "pull_request_target", remote_url=r_new, allow_local_remote=True)
+        gate.run_merge(FakeGitHubAPI(pr={**base_pr, "body": f"Paper: {PMCID}\nBlocked: step 4 paywalled\n"}, files=files_new), repo, 110, sha_new, "pull_request_target", remote_url=r_new, allow_local_remote=True)
 
     # 5. mj_fetch_head_not_compared (remote ref points to sha_new, but PR/checked_sha claims SHA_A)
     with pytest.raises(gate.GateError, match="does not match expected head SHA"):
@@ -1282,8 +1308,20 @@ def test_merge_job_rechecks_reject_all_invalid_states(tmp_path: Path) -> None:
 
 
 def test_git_timeout_and_commit_cap_are_enforced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Round 4 #4: _git raises GateError on timeout; PRs over MAX_PR_COMMITS are refused."""
+    """_git passes timeout=GIT_TIMEOUT_S and raises GateError on timeout; commit cap fails closed."""
     repo = _init_repo_with_main(tmp_path / "repo_to")
+
+    seen_kwargs: dict[str, Any] = {}
+
+    def capture_run(*args: Any, **kwargs: Any):
+        seen_kwargs.clear()
+        seen_kwargs.update(kwargs)
+        return subprocess.CompletedProcess(args[0], 0, b"", b"")
+
+    monkeypatch.setattr(subprocess, "run", capture_run)
+    gate._git(repo, "status")
+    assert seen_kwargs.get("timeout") == gate.GIT_TIMEOUT_S
+    assert seen_kwargs.get("env", {}).get("GIT_NO_LAZY_FETCH") == "1"
 
     def fake_run(*args: Any, **kwargs: Any):
         raise subprocess.TimeoutExpired(cmd=args[0], timeout=kwargs.get("timeout", 1))
@@ -1292,16 +1330,26 @@ def test_git_timeout_and_commit_cap_are_enforced(tmp_path: Path, monkeypatch: py
     with pytest.raises(gate.GateError, match="timed out"):
         gate._git(repo, "status", timeout=0.01)
 
-    pr_many = {
+    base_pr = {
         "number": 120, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": SHA_A},
-        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3, "commits": gate.MAX_PR_COMMITS + 1,
+        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3,
         "body": f"Paper: {PMCID}\nBlocked: no\n",
     }
-    out = gate.run_check(FakeGitHubAPI(pr=pr_many), repo, 120, "pull_request_target", expected_sha=SHA_A)
-    assert out is not None and out["verdict"] == "fail"
-    assert any("commits" in r for r in gate.decode_summary(out["summary_b64"])["reasons"])
-    with pytest.raises(gate.GateError, match="commits"):
-        gate.run_merge(FakeGitHubAPI(pr=pr_many), repo, 120, SHA_A, "pull_request_target")
+    for bad_commits in (gate.MAX_PR_COMMITS + 1, None, "5", True, 0):
+        pr_bad = {**base_pr, "commits": bad_commits}
+        out = gate.run_check(FakeGitHubAPI(pr=pr_bad), repo, 120, "pull_request_target", expected_sha=SHA_A)
+        assert out is not None and out["verdict"] == "fail"
+        assert any("commit" in r for r in gate.decode_summary(out["summary_b64"])["reasons"])
+        with pytest.raises(gate.GateError, match="commit"):
+            gate.run_merge(FakeGitHubAPI(pr=pr_bad), repo, 120, SHA_A, "pull_request_target")
+
+    # Missing `commits` key entirely also fails closed
+    api_missing = FakeGitHubAPI(pr=base_pr, preserve_missing_commits=True)
+    out_missing = gate.run_check(api_missing, repo, 120, "pull_request_target", expected_sha=SHA_A)
+    assert out_missing is not None and out_missing["verdict"] == "fail"
+    assert any("commit" in r for r in gate.decode_summary(out_missing["summary_b64"])["reasons"])
+    with pytest.raises(gate.GateError, match="commit"):
+        gate.run_merge(api_missing, repo, 120, SHA_A, "pull_request_target")
 
 
 def test_ghost_account_is_treated_as_no_contributor_and_refused(tmp_path: Path) -> None:
@@ -1345,5 +1393,197 @@ def test_join_doc_reflects_trusted_paper_gate() -> None:
     join_text = (REPO_ROOT / "docs" / "JOIN.md").read_text(encoding="utf-8")
     assert "The owner reviews every pull request before merging" not in join_text
     assert "a4b-approve" in join_text
+    assert "1,000 characters" in join_text
+    assert "50 commits" in join_text
+
+
+def test_body_rules_are_linear_and_capped() -> None:
+    """KAN-214: PR body rules stay linear on adversarial whitespace (including bare CR) and cap length."""
+    import time
+
+    n = 60_000
+    bodies = [
+        "\n" * n + "x\n",
+        "Paper: PMC1\nBlocked: a" + " " * n + "b\n",
+        " " * n + "x\n",
+        "Blocked:" + " " * 30_000 + "\rx",
+        "Paper:" + " " * 30_000 + "\rx\nBlocked: no\n",
+        "Blocked:" + " " * 30_000 + "\rx\nPaper: PMC1\nBlocked: no\n",
+    ]
+    for b in bodies:
+        t0 = time.monotonic()
+        problems = gate.check_body_rules(b, "PMC1")
+        dt = time.monotonic() - t0
+        assert dt < 0.05, f"check_body_rules took {dt:.3f}s (expected linear)"
+        assert problems
+
+    over_cap = f"Paper: {PMCID}\nBlocked: no\n" + ("a" * gate.MAX_PR_BODY_CHARS)
+    cap_problems = gate.check_body_rules(over_cap, PMCID)
+    assert len(cap_problems) == 1 and "exceeds" in cap_problems[0]
+
+    assert gate.check_body_rules(f"  Paper: {PMCID}  \r\n  Blocked (none): no  \r\n", PMCID) == []
+
+
+def test_gate_parses_main_paper_yaml_for_duplicate_ids(tmp_path: Path) -> None:
+    """KAN-214: gate parses main's paper.yaml with PyYAML so quoted/tagged/folded IDs cannot evade duplicate checks."""
+    repo = _init_repo_with_main(tmp_path / "repo_main_yaml")
+    stored_dir = repo / "papers" / "PMC1111" / "PMC1111111"
+    stored_dir.mkdir(parents=True)
+    (stored_dir / "paper.yaml").write_text(
+        'schema_version: "0.2"\n'
+        'paper_id: "PMC1111111"\n'
+        'kind: research\n'
+        'pmcid: "PMC1111111"\n'
+        '"pmid": !!str 77777777\n'
+        'doi: >-\n'
+        '  10.1234/hidden-doi\n'
+        'title: "Stored paper"\n'
+        'year: 2026\n'
+        'access_status: "open_access_reuse"\n'
+        'license: "CC-BY-4.0"\n'
+        'provenance:\n'
+        '  contributor: "alice-bio"\n',
+        encoding="utf-8",
+    )
+    (stored_dir / "experiments.yaml").write_text('schema_version: "0.2"\nmodels: []\n', encoding="utf-8")
+    (stored_dir / "claims.yaml").write_text('schema_version: "0.2"\nclaims: []\ncitations: []\n', encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "add paper with non-plain YAML ids")
+
+    dup_pmid_blobs = _sample_yaml_blobs(pmcid=PMCID, pmid="77777777", doi="10.1234/fresh-1")
+    r1, sha1, shas1 = _make_bare_pr_remote(tmp_path, repo, 201, {f"{FOLDER}/{k}": v for k, v in dup_pmid_blobs.items()})
+    files1 = [{"filename": rel, "status": "added", "sha": sh} for rel, sh in shas1.items()]
+    pr1 = {
+        "number": 201, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": sha1},
+        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3, "body": f"Paper: {PMCID}\nBlocked: no\n",
+    }
+    out1 = gate.run_check(
+        FakeGitHubAPI(pr=pr1, files=files1), repo, 201, "pull_request_target",
+        expected_sha=sha1, remote_url=r1, allow_local_remote=True, stage_runner=_fake_stage_ok,
+    )
+    assert out1 is not None and out1["verdict"] == "fail"
+    assert any("duplicate pmid" in r for r in gate.decode_summary(out1["summary_b64"])["reasons"])
+
+    dup_doi_blobs = _sample_yaml_blobs(pmcid=PMCID, pmid="88888888", doi="10.1234/hidden-doi")
+    r2, sha2, shas2 = _make_bare_pr_remote(tmp_path, repo, 202, {f"{FOLDER}/{k}": v for k, v in dup_doi_blobs.items()})
+    files2 = [{"filename": rel, "status": "added", "sha": sh} for rel, sh in shas2.items()]
+    pr2 = {**pr1, "number": 202, "head": {"sha": sha2}}
+    out2 = gate.run_check(
+        FakeGitHubAPI(pr=pr2, files=files2), repo, 202, "pull_request_target",
+        expected_sha=sha2, remote_url=r2, allow_local_remote=True, stage_runner=_fake_stage_ok,
+    )
+    assert out2 is not None and out2["verdict"] == "fail"
+    assert any("duplicate doi" in r for r in gate.decode_summary(out2["summary_b64"])["reasons"])
+
+    # Malformed YAML in a stored main entry warns and falls back to regex rather than crashing the gate
+    broken_dir = repo / "papers" / "PMC2222" / "PMC2222222"
+    broken_dir.mkdir(parents=True)
+    (broken_dir / "paper.yaml").write_text('pmid: "66666666"\nbad: [unclosed\n', encoding="utf-8")
+    dups = gate.find_duplicate_ids_on_main(repo, PMCID, "66666666", None, use_yaml=True)
+    assert any("duplicate pmid 66666666" in d for d in dups)
+
+
+def test_post_merge_diff_check_catches_unexpected_files_and_warns_when_main_moves(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    """KAN-214: post-merge diff check fails loudly if merge touched outside folder, warns if main moved cleanly."""
+    repo = _init_repo_with_main(tmp_path / "repo_postmerge")
+    blobs = _sample_yaml_blobs(contributor="alice-bio")
+    remote, head_sha, shas = _make_bare_pr_remote(tmp_path, repo, 210, {f"{FOLDER}/{k}": v for k, v in blobs.items()})
+    files = [{"filename": rel, "status": "added", "sha": sh} for rel, sh in shas.items()]
+    pr = {
+        "number": 210, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": head_sha},
+        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3, "body": f"Paper: {PMCID}\nBlocked: no\n",
+    }
+
+    # 1. main moved between refresh and merge, but merge commit touched ONLY the checked paper folder -> warns & succeeds
+    merge_sha = "f" * 40
+    moved_parent = "e" * 40
+    api_moved = FakeGitHubAPI(
+        pr=pr, files=files,
+        commits_by_sha={merge_sha: {"sha": merge_sha, "parents": [{"sha": moved_parent}], "files": list(files)}},
+    )
+    out = gate.run_merge(api_moved, repo, 210, head_sha, "pull_request_target", remote_url=remote, allow_local_remote=True)
+    assert out == {"merged": "true", "pages_dispatched": "true"}
+    err = capsys.readouterr().err
+    assert "::warning::main moved between refresh" in err
+
+    # 2. merge commit touched an unexpected path outside the paper folder -> fails loudly, no Pages dispatch
+    bad_files = list(files) + [{"filename": "README.md", "status": "modified"}]
+    api_bad = FakeGitHubAPI(
+        pr=pr, files=files,
+        commits_by_sha={merge_sha: {"sha": merge_sha, "parents": [{"sha": moved_parent}], "files": bad_files}},
+    )
+    with pytest.raises(gate.GateError, match="WAS MERGED.*post-merge diff check failed"):
+        gate.run_merge(api_bad, repo, 210, head_sha, "pull_request_target", remote_url=remote, allow_local_remote=True)
+    err2 = capsys.readouterr().err
+    assert "::error::PR #210 WAS MERGED" in err2
+    assert api_bad.dispatched_refs == []
+
+    # 3. merge commit reports a rename from outside the paper folder via previous_filename -> fails loudly
+    rename_files = [
+        {"filename": f"{FOLDER}/paper.yaml", "previous_filename": "scripts/tool.py", "status": "renamed"},
+        {"filename": f"{FOLDER}/experiments.yaml", "status": "added"},
+        {"filename": f"{FOLDER}/claims.yaml", "status": "added"},
+    ]
+    api_rename = FakeGitHubAPI(
+        pr=pr, files=files,
+        commits_by_sha={merge_sha: {"sha": merge_sha, "parents": [{"sha": moved_parent}], "files": rename_files}},
+    )
+    with pytest.raises(gate.GateError, match="scripts/tool.py"):
+        gate.run_merge(api_rename, repo, 210, head_sha, "pull_request_target", remote_url=remote, allow_local_remote=True)
+    assert api_rename.dispatched_refs == []
+
+    # 4. report on a merged PR whose post-merge check failed says "Merged, but post-merge check failed" and keeps label
+    merged_pr = {**pr, "state": "closed", "merged": True, "merged_at": "2026-12-04T18:00:00Z"}
+    api_rep = FakeGitHubAPI(pr=merged_pr, files=files)
+    summary_b64 = gate.encode_summary({"verdict": "merge", "mode": "new", "pmcid": PMCID, "reasons": []})
+    gate.run_report(api_rep, 210, "merge", head_sha, PMCID, summary_b64, merge_result="failure")
+    body = api_rep.issue_comments[0]["body"]
+    assert "Merged, but post-merge check failed" in body
+    assert "Paper gate failed" not in body
+    assert "checked" in api_rep.labels
+
+
+def test_failed_pages_dispatch_warns_and_surfaces_in_sticky_comment(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    """KAN-214: failed Pages dispatch emits ::warning:: and surfaces in the sticky comment."""
+    repo = _init_repo_with_main(tmp_path / "repo_pages_warn")
+    blobs = _sample_yaml_blobs(contributor="alice-bio")
+    remote, head_sha, shas = _make_bare_pr_remote(tmp_path, repo, 211, {f"{FOLDER}/{k}": v for k, v in blobs.items()})
+    files = [{"filename": rel, "status": "added", "sha": sh} for rel, sh in shas.items()]
+    pr = {
+        "number": 211, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": head_sha},
+        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3, "body": f"Paper: {PMCID}\nBlocked: no\n",
+    }
+    api = FakeGitHubAPI(pr=pr, files=files, fail_pages_dispatch=True)
+    m_out = gate.run_merge(api, repo, 211, head_sha, "pull_request_target", remote_url=remote, allow_local_remote=True)
+    assert m_out == {"merged": "true", "pages_dispatched": "false"}
+    assert "::warning::Pages workflow dispatch failed" in capsys.readouterr().err
+
+    summary_b64 = gate.encode_summary({"verdict": "merge", "mode": "new", "pmcid": PMCID, "reasons": []})
+    gate.run_report(api, 211, "merge", head_sha, PMCID, summary_b64, merge_result="success", pages_dispatched="false")
+    assert "automatic site rebuild dispatch failed" in api.issue_comments[0]["body"]
+
+
+def test_xml_cc_url_veto_handles_versionless_www_and_scheme_relative() -> None:
+    """KAN-214: XML CC_URL veto catches versionless, www., and scheme-relative restrictive CC URLs."""
+    oa_ccby = {"access_status": "open_access_reuse", "license": "CC-BY-4.0"}
+    for url in (
+        "https://creativecommons.org/licenses/by-nc-nd/",
+        "https://www.creativecommons.org/licenses/by-nc/4.0/",
+        "//creativecommons.org/licenses/by-sa/4.0/",
+    ):
+        xml = (
+            f'<article><front><article-meta><permissions>'
+            f'<license xlink:href="{url}" xmlns:xlink="http://www.w3.org/1999/xlink"/>'
+            f'</permissions></article-meta></front></article>'
+        ).encode("utf-8")
+        found = paper_text.article_cc_urls(xml)
+        assert found == [url]
+        errs = paper_check_v02.verify_epmc_licence(oa_ccby, "cc by", found)
+        assert errs, f"expected veto for {url}"
+
 
 
