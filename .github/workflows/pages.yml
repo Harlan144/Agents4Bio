@@ -30,35 +30,18 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565f72eb8b6393b # v5.0.0
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
         id: pages
       - run: pip install -e ".[datasets]"
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: registry/build/registry_v1.sqlite
           key: a4b-registry-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.tsv.gz', 'registry/seed_terms.yaml', 'src/a4b/registry.py') }}
-      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          path: _ot_cache
-          key: open-targets-v1-MONDO_0001734
-      - name: Fetch Open Targets slice when not cached (3 tries)
-        run: |
-          if [ -z "$(ls -d _ot_cache/*/MONDO_0001734/raw 2>/dev/null)" ]; then
-            for attempt in 1 2 3; do
-              if python -I scripts/fetch_open_targets_slice.py MONDO_0001734 --out-root _ot_cache --top-n 25 --evidence-per-source 25 --pause 0.25; then
-                break
-              fi
-              if [ "$attempt" -eq 3 ]; then
-                echo "Open Targets fetch failed after 3 tries" >&2
-                exit 1
-              fi
-              sleep 10
-            done
-          fi
+      - name: Verify stored Open Targets slice checksums
+        run: python -I scripts/verify_ot_slice.py imports/open_targets/MONDO_0001734 --disease-id MONDO_0001734
       - name: Compile Open Targets edge views and run a4b export-site-data
         run: |
-          RAW_DIR="$(ls -d _ot_cache/*/MONDO_0001734/raw | head -n 1)"
-          a4b ot-build-tables "$RAW_DIR" --out-dir _site_work/tables
+          a4b ot-build-tables imports/open_targets/MONDO_0001734 --out-dir _site_work/tables
           a4b compile-edges --tables-dir _site_work/tables --out-dir _site_work/views
           a4b export-site-data MONDO:0001734 --papers-root papers --views-dir _site_work/views --out-dir _site_work/export
       - name: Count open non-stale draft PRs

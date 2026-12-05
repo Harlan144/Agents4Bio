@@ -18,10 +18,12 @@ from __future__ import annotations
 import collections
 import csv
 import html
+import io
 import json
 import math
 import re
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -29,12 +31,14 @@ from typing import Any
 import yaml
 
 from a4b.compiler import dataset_ids_seen, normal_claim_rows
-from a4b.disease_view import GENE_ORDER_BASIS, NO_GENE_OBSERVED, OBSERVED, disease_view, load_entries
+from a4b.disease_view import GENE_ORDER_BASIS, NO_GENE_OBSERVED, OBSERVED, disease_view, load_v01_entry
+
+_REAL_DISEASE_VIEW = disease_view
 from a4b.imports import load_licence_table, normalise_curie
-from a4b.normaliser import check_unique_paper_ids, entry_version, read_entry
+from a4b.normaliser import check_unique_paper_ids, entry_version, read_entry, view_from_entry
 from a4b.paper_search import reuse_licence
 from a4b.registry import Registry, find_repo_root
-from a4b.schema_v02 import REGISTRY_TYPE_BY_KIND, fixed_list
+from a4b.schema_v02 import ENTRY_FILES as V02_ENTRY_FILES, REGISTRY_TYPE_BY_KIND, fixed_list
 
 SITE_NAME = "Agents for Biology"
 PREVIEW_MARK = "Preview · unverified"
@@ -197,10 +201,18 @@ def _refuse_demo(papers_root: Path) -> None:
     demo_ids = {str(yaml.safe_load(p.read_text(encoding="utf-8")).get("paper_id"))
                 for p in demo_root.rglob("paper.yaml")}
     for p in sorted(papers_root.resolve().rglob("paper.yaml")):
-        doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-        contributor = (doc.get("provenance") or {}).get("contributor") if isinstance(doc, dict) else None
-        if (demo_root == p.resolve().parent or demo_root in p.resolve().parents or contributor == "demo_seed"
-                or str(doc.get("paper_id")) in demo_ids):
+        resolved_parent = p.resolve().parent
+        if demo_root == resolved_parent or demo_root in resolved_parent.parents:
+            raise ValueError(f"{p.parent} is a demo entry; the site never renders demo entries")
+        try:
+            doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, yaml.YAMLError):
+            # Unreadable or malformed YAML under papers_root is caught and excluded per entry later.
+            continue
+        if not isinstance(doc, dict):
+            continue
+        contributor = (doc.get("provenance") or {}).get("contributor")
+        if contributor == "demo_seed" or str(doc.get("paper_id")) in demo_ids:
             raise ValueError(f"{p.parent} is a demo entry; the site never renders demo entries")
 
 
@@ -314,11 +326,14 @@ def _entry_rel_path(entry_dir: Any, resolved_root: Path | None) -> str | None:
     return None
 
 
-def _paper_info(entries: list[dict[str, Any]], papers_root: Path | None = None) -> dict[str, dict[str, Any]]:
+def _paper_info(entries: list[dict[str, Any]], papers_root: Path | None = None,
+                paper_docs: dict[str, dict[str, Any]] | None = None) -> dict[str, dict[str, Any]]:
     resolved_root = papers_root.resolve() if papers_root is not None else None
     info = {}
     for en in entries:
-        doc = yaml.safe_load((Path(en["dir"]) / "paper.yaml").read_text(encoding="utf-8"))
+        doc = (paper_docs or {}).get(en["paper_id"])
+        if doc is None:
+            doc = yaml.safe_load((Path(en["dir"]) / "paper.yaml").read_text(encoding="utf-8"))
         title = doc.get("title")
         raw_journal = doc.get("journal")
         journal = _clean_title(raw_journal) if isinstance(raw_journal, str) and raw_journal.strip() else None
@@ -2169,8 +2184,131 @@ def contributor_profiles(entries: list[dict[str, Any]], papers_root: Path | None
 # ---------------------------------------------------------------- build
 
 
+EXCLUSIONS_CSV_FILE = "exclusions.csv"
+EXCLUSIONS_CSV_COLUMNS = ("paper_id", "folder", "stage", "reason")
+_ENTRY_LOAD_ERRORS = (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError, TypeError, KeyError)
+
+
+def _best_effort_paper_id(entry_dir: Path) -> str:
+    try:
+        path = entry_dir / "paper.yaml"
+        if not path.is_symlink() and path.is_file():
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and isinstance(doc.get("paper_id"), str) and doc["paper_id"].strip():
+                return doc["paper_id"].strip()
+    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+        pass
+    return entry_dir.name
+
+
+def _load_site_entries(papers_root: Path, reg: Registry) -> dict[str, Any]:
+    """Load stored entries under ``papers_root`` with per-entry validation isolation.
+
+    Any entry that fails loading or validation is excluded, named (paper_id, folder, stage, reason),
+    and counted instead of crashing the whole site export. Raises if no valid entry remains.
+    """
+    entry_dirs = sorted({
+        p.parent
+        for fname in ("paper.yaml", "experiments.yaml", "claims.yaml")
+        for p in papers_root.rglob(fname)
+    })
+    if not entry_dirs:
+        raise FileNotFoundError(f"no paper.yaml under {papers_root}")
+
+    repo = find_repo_root()
+    view_entries: list[dict[str, Any]] = []
+    paper_docs: dict[str, dict[str, Any]] = {}
+    v02_entries: list[dict[str, Any]] = []
+    left_out: list[dict[str, Any]] = []
+    n_v01 = 0
+    excluded_entries: list[dict[str, str]] = []
+    first_exc: Exception | None = None
+
+    for entry_dir in entry_dirs:
+        rel_dir = entry_dir.relative_to(papers_root).as_posix() if entry_dir != papers_root else entry_dir.name
+        paper_id = _best_effort_paper_id(entry_dir)
+        stage = "load"
+        try:
+            paper_yaml = entry_dir / "paper.yaml"
+            if paper_yaml.is_symlink():
+                raise ValueError(f"{paper_yaml} is a symbolic link, not a regular file")
+            if not paper_yaml.is_file():
+                raise FileNotFoundError(f"{paper_yaml} is missing")
+            version = entry_version(entry_dir)
+            stage = "validate"
+            for name in V02_ENTRY_FILES:
+                fpath = entry_dir / f"{name}.yaml"
+                if fpath.is_symlink():
+                    raise ValueError(f"{fpath} is a symbolic link, not a regular file")
+            if version == "0.2":
+                read_doc = read_entry(entry_dir, reg, repo)
+                _entry_contributor_key({"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]})
+                view_doc = view_from_entry(read_doc)
+                view_entries.append(view_doc)
+                v02_entries.append(read_doc)
+                paper_docs[read_doc["paper_id"]] = read_doc["paper"]
+            else:
+                view_doc, paper_doc = load_v01_entry(entry_dir, repo)
+                _entry_contributor_key({"dir": str(entry_dir), "paper_id": view_doc["paper_id"], "paper": paper_doc})
+                view_entries.append(view_doc)
+                paper_docs[view_doc["paper_id"]] = paper_doc
+                left_out += [{"paper_id": view_doc["paper_id"], "claim_id": c["claim_id"], "reason": V01_LEFT_OUT}
+                             for c in view_doc["claims"]]
+                n_v01 += 1
+        except _ENTRY_LOAD_ERRORS as exc:
+            if first_exc is None:
+                first_exc = exc
+            excluded_entries.append({
+                "paper_id": paper_id,
+                "folder": rel_dir,
+                "stage": stage,
+                "reason": str(exc) or type(exc).__name__,
+            })
+
+    if not view_entries:
+        if len(excluded_entries) == 1 and first_exc is not None:
+            raise first_exc
+        summary = "; ".join(f"{x['paper_id']} ({x['reason']})" for x in excluded_entries)
+        raise ValueError(f"all {len(excluded_entries)} stored entries under {papers_root} failed validation: {summary}")
+
+    check_unique_paper_ids([e["paper_id"] for e in view_entries], papers_root)
+    return {
+        "view_entries": view_entries,
+        "paper_docs": paper_docs,
+        "v02_entries": v02_entries,
+        "left_out": left_out,
+        "n_v01": n_v01,
+        "excluded_entries": excluded_entries,
+    }
+
+
+def _warn_excluded_entries(excluded_entries: list[dict[str, str]]) -> None:
+    if not excluded_entries:
+        return
+    noun = "entry" if len(excluded_entries) == 1 else "entries"
+    print(
+        f"WARNING: excluded {len(excluded_entries)} stored paper {noun} that failed validation:",
+        file=sys.stderr,
+    )
+    for item in excluded_entries:
+        print(
+            f"  - {item['paper_id']} ({item['folder']}) [{item['stage']}]: {item['reason']}",
+            file=sys.stderr,
+        )
+
+
+def _write_exclusions_csv(path: Path, excluded_entries: list[dict[str, str]]) -> None:
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=list(EXCLUSIONS_CSV_COLUMNS), lineterminator="\n")
+    writer.writeheader()
+    for item in excluded_entries:
+        writer.writerow({k: item[k] for k in EXCLUSIONS_CSV_COLUMNS})
+    path.write_text(buf.getvalue(), encoding="utf-8")
+
+
 def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path,
-                 include_share_alike: bool = False, reg: Registry | None = None):
+                 include_share_alike: bool = False, reg: Registry | None = None,
+                 _loaded: dict[str, Any] | None = None):
     """Yield (disease ID, site_data) for each disease, after the demo guard and the layer and source checks."""
     if not disease_ids:
         raise ValueError("give at least one disease ID")
@@ -2180,16 +2318,19 @@ def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str
     _refuse_demo(papers_root)
     reg = reg or Registry.load()
     table = _source_table()
-    papers = _paper_info(load_entries(papers_root, reg), papers_root=papers_root)
+    loaded = _loaded if _loaded is not None else _load_site_entries(papers_root, reg)
+    view_entries = loaded["view_entries"]
+    papers = _paper_info(view_entries, papers_root=papers_root, paper_docs=loaded["paper_docs"])
     with tempfile.TemporaryDirectory(prefix="a4b_site_") as tmp:
         staged = _stage_views(views_dir, [OPEN] + (["combined"] if include_share_alike else []), Path(tmp))
         for raw in disease_ids:
             disease = normalise_curie(raw)
-            view = disease_view(disease, papers_root, staged, OPEN, reg)
+            kwargs = {"entries": view_entries} if disease_view is _REAL_DISEASE_VIEW else {}
+            view = disease_view(disease, papers_root, staged, OPEN, reg, **kwargs)
             _check_view(view, (OPEN,), table)
             combined = None
             if include_share_alike:
-                combined = disease_view(disease, papers_root, staged, "combined", reg)
+                combined = disease_view(disease, papers_root, staged, "combined", reg, **kwargs)
                 _check_view(combined, (OPEN, SHARE_ALIKE), table)
             yield disease, site_data(view, combined, papers, reg, _Sources(table))
 
@@ -2204,12 +2345,21 @@ def _summary(disease: str, data: dict[str, Any], fname: str) -> dict[str, Any]:
 
 def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path, out_dir: str | Path,
                      include_share_alike: bool = False, reg: Registry | None = None) -> dict[str, Any]:
-    """Write one JSON file of site_data per disease, claims_map.json, points.json and index.json listing them,
-    into out_dir. Nothing is written unless every disease passes the checks."""
+    """Write one JSON file of site_data per disease, claims_map.json, points.json, exclusions.csv and index.json
+    listing them, into out_dir. Nothing is written unless every disease passes the checks."""
+    if not disease_ids:
+        raise ValueError("give at least one disease ID")
     papers_path = Path(papers_root)
+    if not papers_path.is_dir():
+        raise FileNotFoundError(f"papers root {papers_path} not found")
+    _refuse_demo(papers_path)
     reg = reg or Registry.load()
-    pages = list(disease_data(disease_ids, papers_path, views_dir, include_share_alike, reg))
-    v02_entries, left_out, n_entries_left_out = _read_v02_and_v01(papers_path, reg)
+    loaded = _load_site_entries(papers_path, reg)
+    pages = list(disease_data(disease_ids, papers_path, views_dir, include_share_alike, reg, _loaded=loaded))
+    v02_entries = loaded["v02_entries"]
+    left_out = list(loaded["left_out"])
+    n_entries_left_out = loaded["n_v01"]
+    excluded_entries = loaded["excluded_entries"]
     normal_rows, years, left_out = _claims_map_rows_and_years(v02_entries, left_out)
     claims = claims_map(normal_rows, years, left_out, reg)
     points = contributor_points(v02_entries, entries_left_out=n_entries_left_out)
@@ -2227,17 +2377,29 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
                                        encoding="utf-8")
     (out_dir / CONTRIBUTORS_FILE).write_text(json.dumps(profiles, ensure_ascii=False, indent=1, allow_nan=False),
                                              encoding="utf-8")
+    _write_exclusions_csv(out_dir / EXCLUSIONS_CSV_FILE, excluded_entries)
+    _warn_excluded_entries(excluded_entries)
+    counts = {
+        "excluded_entries": len(excluded_entries),
+        "legacy_entries_excluded": n_entries_left_out,
+    }
     index = {"schema_version": SCHEMA_VERSION, "build": {"layers": [OPEN] + ([SHARE_ALIKE] if include_share_alike else []),
              "share_alike": include_share_alike},
              "diseases": [{k: w[k] for k in ("id", "name", "file", "genes", "claims")} for w in written],
              "claims_map": CLAIMS_MAP_FILE,
              "points": POINTS_FILE,
-             "contributors": CONTRIBUTORS_FILE}
+             "contributors": CONTRIBUTORS_FILE,
+             "exclusions_file": EXCLUSIONS_CSV_FILE,
+             "counts": counts,
+             "excluded_entries": excluded_entries}
     (out_dir / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
     return {"out_dir": str(out_dir), "diseases": written, "layers": index["build"]["layers"],
             "claims_map": {"file": CLAIMS_MAP_FILE, **claims["counts"]},
             "points": {"file": POINTS_FILE, **points["counts"]},
-            "contributors": {"file": CONTRIBUTORS_FILE, "count": len(profiles["contributors"])}}
+            "contributors": {"file": CONTRIBUTORS_FILE, "count": len(profiles["contributors"])},
+            "exclusions_file": EXCLUSIONS_CSV_FILE,
+            "counts": counts,
+            "excluded_entries": excluded_entries}
 
 
 def build_site(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path, out_dir: str | Path,

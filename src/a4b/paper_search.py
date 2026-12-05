@@ -79,8 +79,8 @@ SHUFFLE_BLOCK = 25
 
 _VERSION = r"[0-9]+(?:\.[0-9]+)?"
 CC_URL = re.compile(
-    rf"https?://creativecommons\.org/(?:licenses/(by(?:-(?:nc|nd|sa))*)|publicdomain/(zero))/{_VERSION}"
-    r"(?:/[a-z]{2,3})?(?:/(?:deed|legalcode)(?:\.[a-z-]+)?)?/?")
+    rf"(?:https?:)?//(?:www\.)?creativecommons\.org/(?:licenses/(by(?:-(?:nc|nd|sa))*)|publicdomain/(zero))"
+    rf"(?:/{_VERSION})?(?:/[a-z]{{2,3}})?(?:/(?:deed|legalcode)(?:\.[a-z-]+)?)?/?")
 CC_NAME = re.compile(rf"cc-?(?:(0)|(by(?:-(?:nc|nd|sa))*))(?:-{_VERSION})?(?:-igo)?")
 CC_TITLE = re.compile(
     rf"creative-commons-(?:(zero|cc0)|attribution(-sharealike)?)(?:-{_VERSION})?"

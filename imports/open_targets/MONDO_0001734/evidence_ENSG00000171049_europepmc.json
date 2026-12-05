@@ -1,0 +1,56 @@
+{
+ "query": "query($id: String!, $gene: String!, $ds: String!, $size: Int!) { disease(efoId: $id) {\n  evidences(ensemblIds: [$gene], datasourceIds: [$ds], enableIndirect: true, size: $size) { count rows {\n    id datasourceId datatypeId score literature diseaseFromSourceMappedId studyId confidence } } } }",
+ "response": {
+  "data": {
+   "disease": {
+    "evidences": {
+     "count": 3,
+     "rows": [
+      {
+       "confidence": null,
+       "datasourceId": "europepmc",
+       "datatypeId": "literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "09b606204047b890b56a6ab8a4ed6e04a9ad43af",
+       "literature": [
+        "36301030"
+       ],
+       "score": 1,
+       "studyId": null
+      },
+      {
+       "confidence": null,
+       "datasourceId": "europepmc",
+       "datatypeId": "literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "086dc0e77b2c2cfa5bd1bbf5ce5d718eab8ef85e",
+       "literature": [
+        "PPR522229"
+       ],
+       "score": 0.28,
+       "studyId": null
+      },
+      {
+       "confidence": null,
+       "datasourceId": "europepmc",
+       "datatypeId": "literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "125afc2880a48b122de3cd5aaa6157d8dadf88f3",
+       "literature": [
+        "39835291"
+       ],
+       "score": 0.02,
+       "studyId": null
+      }
+     ]
+    }
+   }
+  }
+ },
+ "variables": {
+  "ds": "europepmc",
+  "gene": "ENSG00000171049",
+  "id": "MONDO_0001734",
+  "size": 25
+ }
+}

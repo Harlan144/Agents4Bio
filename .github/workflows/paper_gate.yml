@@ -22,7 +22,8 @@ jobs:
     if: >-
       (github.event_name == 'pull_request_target' && !github.event.pull_request.draft) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request != null &&
-       (startsWith(github.event.comment.body, 'a4b-approve ') || startsWith(github.event.comment.body, '/approve '))) ||
+       github.event.comment.user.type != 'Bot' &&
+       startsWith(github.event.comment.body, 'a4b-approve ')) ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -41,6 +42,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+          persist-credentials: false
       - id: preflight
         if: github.event_name == 'issue_comment'
         name: Stdlib preflight for approval comment
@@ -61,7 +63,7 @@ jobs:
           python-version: "3.13"
       - name: Install trusted checker from main
         if: steps.preflight.outputs.proceed != 'false'
-        run: pip install .
+        run: pip install -e ".[datasets]"
       - name: Restore registry index cache (read-only)
         if: steps.preflight.outputs.proceed != 'false'
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -100,7 +102,8 @@ jobs:
     concurrency:
       group: paper-gate-merge
       cancel-in-progress: false
-      queue: max
+    outputs:
+      pages_dispatched: ${{ steps.merge.outputs.pages_dispatched }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -125,7 +128,7 @@ jobs:
 
   report:
     needs: [gate, merge]
-    if: ${{ !cancelled() && needs.gate.outputs.verdict != '' && needs.gate.outputs.verdict != 'tooling' }}
+    if: ${{ always() && !cancelled() && needs.gate.outputs.verdict != '' && needs.gate.outputs.verdict != 'tooling' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -133,6 +136,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Update labels and sticky comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -143,6 +148,7 @@ jobs:
           PMCID: ${{ needs.gate.outputs.pmcid }}
           SUMMARY_B64: ${{ needs.gate.outputs.summary_b64 }}
           MERGE_RESULT: ${{ needs.merge.result }}
+          PAGES_DISPATCHED: ${{ needs.merge.outputs.pages_dispatched }}
         run: |
           python3 -I scripts/ci_paper_gate.py report \
             --repo "$GH_REPO" \
@@ -151,4 +157,5 @@ jobs:
             --checked-sha "$CHECKED_SHA" \
             --pmcid "$PMCID" \
             --summary-b64 "$SUMMARY_B64" \
-            --merge-result "$MERGE_RESULT"
+            --merge-result "$MERGE_RESULT" \
+            --pages-dispatched "$PAGES_DISPATCHED"

@@ -1,0 +1,44 @@
+{
+ "query": "query($id: String!, $gene: String!, $ds: String!, $size: Int!) { disease(efoId: $id) {\n  evidences(ensemblIds: [$gene], datasourceIds: [$ds], enableIndirect: true, size: $size) { count rows {\n    id datasourceId datatypeId score literature diseaseFromSourceMappedId studyId confidence } } } }",
+ "response": {
+  "data": {
+   "disease": {
+    "evidences": {
+     "count": 2,
+     "rows": [
+      {
+       "confidence": null,
+       "datasourceId": "europepmc",
+       "datatypeId": "literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "719322ac30c9e7c819d687810fa461eac418abb1",
+       "literature": [
+        "36581342"
+       ],
+       "score": 0.12,
+       "studyId": null
+      },
+      {
+       "confidence": null,
+       "datasourceId": "europepmc",
+       "datatypeId": "literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "fc6474869dc53b05b38b5a2d15c653c0d228bfd4",
+       "literature": [
+        "10891372"
+       ],
+       "score": 0.06,
+       "studyId": null
+      }
+     ]
+    }
+   }
+  }
+ },
+ "variables": {
+  "ds": "europepmc",
+  "gene": "ENSG00000065057",
+  "id": "MONDO_0001734",
+  "size": 25
+ }
+}

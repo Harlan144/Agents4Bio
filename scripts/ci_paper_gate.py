@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -36,6 +37,7 @@ MAX_STRING_CHARS = 2_000
 # Hard safety limits
 MAX_FETCH_BLOB_BYTES = 1_048_576
 MAX_PAPER_YAML_LINE_CHARS = 1_000
+MAX_PR_BODY_CHARS = 65_536
 MAX_YAML_DEPTH = 12
 MAX_PR_FILES = 3_000
 MAX_PR_COMMITS = 50
@@ -59,9 +61,9 @@ PMCID_RE = re.compile(r"^PMC[0-9]{1,12}$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 B64_RE = re.compile(r"^[A-Za-z0-9+/=]*$")
 PAPER_PATH_RE = re.compile(r"^papers/([^/]+)/(PMC[0-9]{1,12})/(paper|experiments|claims)\.yaml$")
-APPROVE_RE = re.compile(r"^(?:a4b-approve|/approve) ([0-9a-f]{40})$")
-BODY_PAPER_RE = re.compile(r"(?im)^\s*Paper:\s*(PMC[0-9]{1,12})\s*$")
-BODY_BLOCKED_RE = re.compile(r"(?im)^\s*Blocked(?:\s*\([^)]*\))?:\s*(.+?)\s*$")
+APPROVE_RE = re.compile(r"^a4b-approve ([0-9a-f]{40})$")
+BODY_PAPER_RE = re.compile(r"(?i)^[ \t]*Paper:[ \t]*(PMC[0-9]{1,12})[ \t]*$")
+BODY_BLOCKED_RE = re.compile(r"(?i)^[ \t]*Blocked(?:[ \t]*\([^)]*\))?:(.*)$")
 BACKTICK_RUN_RE = re.compile(r"`+")
 MENTION_RE = re.compile(r"@(?=[A-Za-z0-9_-])")
 
@@ -261,6 +263,13 @@ class GitHubAPI:
         _, data = self.request("GET", f"/repos/{self.repo}/commits/{commit_sha}/pulls")
         if not isinstance(data, list):
             raise GateError("unexpected commit pulls response")
+        return data
+
+    def get_commit(self, commit_sha: str) -> dict[str, Any]:
+        validate_sha(commit_sha)
+        _, data = self.request("GET", f"/repos/{self.repo}/commits/{commit_sha}")
+        if not isinstance(data, dict):
+            raise GateError("unexpected commit response")
         return data
 
     def merge_pr(self, pr_number: int, sha: str, title: str, message: str) -> dict[str, Any]:
@@ -508,6 +517,46 @@ def extract_paper_ids_regex(raw_text: str) -> dict[str, str | None]:
     return out
 
 
+def _extract_paper_ids_yaml(raw_text: str) -> dict[str, str | None]:
+    """Parse paper.yaml with PyYAML (used by `gate` to inspect trusted main entries)."""
+    import yaml
+
+    doc = yaml.safe_load(raw_text)
+    if not isinstance(doc, dict):
+        return {k: None for k in _YAML_SCALAR_RE}
+    prov = doc.get("provenance")
+    contributor = prov.get("contributor") if isinstance(prov, dict) else None
+
+    def _as_str(val: Any) -> str | None:
+        if val is None or isinstance(val, (bool, dict, list)):
+            return None
+        s = str(val).strip()
+        return s or None
+
+    return {
+        "pmcid": _as_str(doc.get("pmcid")),
+        "pmid": _as_str(doc.get("pmid")),
+        "doi": _as_str(doc.get("doi")),
+        "paper_id": _as_str(doc.get("paper_id")),
+        "contributor": _as_str(contributor),
+    }
+
+
+def _extract_paper_ids_yaml_safe(raw_text: str, label: str) -> dict[str, str | None]:
+    """Parse paper.yaml with PyYAML, warning and falling back to regex if a stored file is malformed."""
+    import yaml
+
+    try:
+        return _extract_paper_ids_yaml(raw_text)
+    except (yaml.YAMLError, RecursionError) as exc:
+        print(
+            f"::warning::could not YAML-parse stored {label} ({type(exc).__name__}: {exc}); "
+            "falling back to regex scan",
+            file=sys.stderr,
+        )
+        return extract_paper_ids_regex(raw_text)
+
+
 def find_duplicate_ids_on_main(
     repo_root: Path,
     pmcid: str,
@@ -515,6 +564,7 @@ def find_duplicate_ids_on_main(
     doi: str | None,
     *,
     exclude_folder: str | None = None,
+    use_yaml: bool = False,
 ) -> list[str]:
     papers_root = repo_root / "papers"
     if not papers_root.is_dir():
@@ -526,7 +576,12 @@ def find_duplicate_ids_on_main(
         rel_dir = paper_yaml.parent.relative_to(repo_root).as_posix()
         if exclude_folder and rel_dir == exclude_folder:
             continue
-        ids = extract_paper_ids_regex(paper_yaml.read_text(encoding="utf-8", errors="replace"))
+        raw_text = paper_yaml.read_text(encoding="utf-8", errors="replace")
+        ids = (
+            _extract_paper_ids_yaml_safe(raw_text, f"{rel_dir}/paper.yaml")
+            if use_yaml
+            else extract_paper_ids_regex(raw_text)
+        )
         if ids.get("pmcid") == pmcid or paper_yaml.parent.name == pmcid:
             problems.append(f"duplicate pmcid {pmcid} already exists in {rel_dir}")
         if target_pmid and ids.get("pmid") == target_pmid:
@@ -554,16 +609,36 @@ def parse_approval_comment(comment: dict[str, Any], expected_head_sha: str) -> t
 
 
 def check_body_rules(body: str | None, pmcid: str) -> list[str]:
-    """Verify PR body has matching `Paper: <PMCID>` and `Blocked: no|none`."""
+    """Verify PR body is within length cap, has matching `Paper: <PMCID>`, and has no active `Blocked:` reason."""
     text = body or ""
+    if len(text) > MAX_PR_BODY_CHARS:
+        return [f"PR body length {len(text)} exceeds {MAX_PR_BODY_CHARS}-char limit"]
+    m_paper: re.Match[str] | None = None
+    m_blocked: re.Match[str] | None = None
+    for raw_line in text.split("\n"):
+        line = raw_line[:-1] if raw_line.endswith("\r") else raw_line
+        if m_paper is None:
+            m_paper = BODY_PAPER_RE.match(line)
+        if m_blocked is None:
+            m_blocked = BODY_BLOCKED_RE.match(line)
+        if m_paper is not None and m_blocked is not None:
+            break
     problems: list[str] = []
-    m_paper = BODY_PAPER_RE.search(text)
     if not m_paper or m_paper.group(1) != pmcid:
         problems.append(f"PR body must contain `Paper: {pmcid}`")
-    m_blocked = BODY_BLOCKED_RE.search(text)
-    if not m_blocked or m_blocked.group(1).strip().lower() not in ("no", "none"):
-        problems.append("PR body must contain `Blocked: no` or `Blocked: none`")
+    if m_blocked and m_blocked.group(1).strip(" \t").lower() not in ("", "no", "none"):
+        problems.append("PR body reports a `Blocked:` reason; resolve it or remove the line / set `Blocked: none`")
     return problems
+
+
+def _validate_commits_count(pr: dict[str, Any]) -> str | None:
+    """Fail closed when the pull request API `commits` count is missing, invalid, or exceeds MAX_PR_COMMITS."""
+    commits_count = pr.get("commits")
+    if isinstance(commits_count, bool) or not isinstance(commits_count, int) or commits_count <= 0:
+        return f"pull request commit count is missing or invalid ({commits_count!r})"
+    if commits_count > MAX_PR_COMMITS:
+        return f"pull request has {commits_count} commits, above the {MAX_PR_COMMITS}-commit limit"
+    return None
 
 
 def _max_string_len(obj: Any) -> int:
@@ -870,7 +945,9 @@ def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: d
     reasons = [str(r) for r in (summary.get("reasons") or [])]
     merged = summary.get("merged") is True
 
-    if verdict == "merge" and merged:
+    if verdict == "merge" and summary.get("post_merge_failed"):
+        headline = f"**Merged, but post-merge check failed** (`{pmcid}`, `{checked_sha[:12]}`)."
+    elif verdict == "merge" and merged:
         headline = f"**Paper gate passed and merged** (`{pmcid}`, `{checked_sha[:12]}`)."
     elif verdict == "merge":
         headline = f"**Paper gate passed** (`{pmcid}`, `{checked_sha[:12]}`)."
@@ -892,6 +969,8 @@ def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: d
         parts.append(f"{fence}text\n{detail_text}\n{fence}")
     if summary.get("not_checked"):
         parts.append("If Europe PMC was temporarily unavailable, close and reopen this pull request to re-run the check.")
+    if summary.get("pages_dispatch_failed"):
+        parts.append("Note: automatic site rebuild dispatch failed; the scheduled rebuild will pick up this entry.")
     parts.append(f"_mode: {mode} · sha: {checked_sha}_")
     body = "\n\n".join(parts)
     if len(body) > MAX_COMMENT_CHARS:
@@ -1073,9 +1152,9 @@ def run_check(
     if not author_login or not isinstance(author_id, int) or _is_ghost_user(user):
         return result("fail", "", ["pull request author login or numeric id is invalid"])
 
-    commits_count = pr.get("commits")
-    if isinstance(commits_count, int) and commits_count > MAX_PR_COMMITS:
-        return result("fail", "", [f"pull request has {commits_count} commits, above the {MAX_PR_COMMITS}-commit limit"])
+    commits_err = _validate_commits_count(pr)
+    if commits_err:
+        return result("fail", "", [commits_err])
 
     approval_comment: dict[str, Any] | None = None
     if event == "issue_comment":
@@ -1101,7 +1180,7 @@ def run_check(
     if cls.kind == "edit":
         original_contributor_id = lookup_original_contributor_id(api, repo_root, cls.folder)
         main_paper_text = (repo_root / cls.folder / "paper.yaml").read_text(encoding="utf-8", errors="replace")
-        main_contributor = extract_paper_ids_regex(main_paper_text).get("contributor")
+        main_contributor = _extract_paper_ids_yaml_safe(main_paper_text, f"{cls.folder}/paper.yaml").get("contributor")
         if original_contributor_id is None or author_id != original_contributor_id:
             is_suggestion = True
             if event == "issue_comment" and approval_comment is not None:
@@ -1140,7 +1219,9 @@ def run_check(
 
     if cls.kind == "new":
         head_ids = extract_paper_ids_regex(paper_text)
-        dup_problems = find_duplicate_ids_on_main(repo_root, cls.pmcid, head_ids.get("pmid"), head_ids.get("doi"))
+        dup_problems = find_duplicate_ids_on_main(
+            repo_root, cls.pmcid, head_ids.get("pmid"), head_ids.get("doi"), use_yaml=True,
+        )
         if dup_problems:
             return result("fail", cls.pmcid, dup_problems, mode=cls.kind)
 
@@ -1156,7 +1237,9 @@ def run_check(
     if cls.kind == "new":
         parsed_pmid = str(paper_doc.get("pmid")) if paper_doc.get("pmid") is not None else None
         parsed_doi = str(paper_doc.get("doi")) if paper_doc.get("doi") is not None else None
-        parsed_dups = find_duplicate_ids_on_main(repo_root, cls.pmcid, parsed_pmid, parsed_doi)
+        parsed_dups = find_duplicate_ids_on_main(
+            repo_root, cls.pmcid, parsed_pmid, parsed_doi, use_yaml=True,
+        )
         if parsed_dups:
             return result("fail", cls.pmcid, parsed_dups, mode=cls.kind)
 
@@ -1251,9 +1334,9 @@ def run_merge(
     if not author_login or not isinstance(author_id, int) or _is_ghost_user(user):
         raise GateError("PR author login or numeric id is invalid")
 
-    commits_count = pr.get("commits")
-    if isinstance(commits_count, int) and commits_count > MAX_PR_COMMITS:
-        raise GateError(f"PR #{pr_number} has {commits_count} commits, above the {MAX_PR_COMMITS}-commit limit")
+    commits_err = _validate_commits_count(pr)
+    if commits_err:
+        raise GateError(f"PR #{pr_number}: {commits_err}")
 
     changed_files_count = int(pr.get("changed_files") or 0)
     files = api.list_pr_files(pr_number)
@@ -1316,13 +1399,76 @@ def run_merge(
             title = f"Update paper {cls.pmcid} (approved suggestion, #{pr_number})"
             message = f"Automated trusted paper gate merge of approved suggestion for {cls.pmcid} (PR #{pr_number})."
 
-    api.merge_pr(pr_number, checked_sha, title, message)
+    pre_merge_main_sha = _git(repo_root, "rev-parse", "HEAD").stdout.decode("ascii").strip()
+    merge_resp = api.merge_pr(pr_number, checked_sha, title, message)
+    merge_sha = merge_resp.get("sha")
+    if not isinstance(merge_sha, str) or not SHA_RE.fullmatch(merge_sha):
+        msg = f"PR #{pr_number} WAS MERGED, but post-merge diff check failed: merge response missing valid sha ({merge_sha!r})"
+        print(f"::error::{msg}", file=sys.stderr)
+        raise GateError(msg)
+    merge_commit: dict[str, Any] | None = None
+    last_commit_err: GateError | None = None
+    for attempt in range(2):
+        try:
+            merge_commit = api.get_commit(merge_sha)
+            break
+        except GateError as exc:
+            last_commit_err = exc
+            if attempt == 0:
+                time.sleep(0.5)
+    if merge_commit is None:
+        msg = (
+            f"PR #{pr_number} WAS MERGED ({merge_sha}), but post-merge diff check failed: "
+            f"could not fetch merge commit ({last_commit_err})"
+        )
+        print(f"::error::{msg}", file=sys.stderr)
+        raise GateError(msg)
+    commit_files = merge_commit.get("files")
+    if not isinstance(commit_files, list) or not commit_files:
+        msg = f"PR #{pr_number} WAS MERGED ({merge_sha}), but post-merge diff check failed: merge commit reported no files"
+        print(f"::error::{msg}", file=sys.stderr)
+        raise GateError(msg)
+    allowed_folder_paths = {f"{cls.folder}/{name}" for name in ENTRY_FILES}
+    touched: list[str] = []
+    for f in commit_files:
+        if not isinstance(f, dict):
+            continue
+        fname = str(f.get("filename") or "")
+        if fname:
+            touched.append(fname)
+        prev = f.get("previous_filename")
+        if isinstance(prev, str) and prev:
+            touched.append(prev)
+    outside = [p for p in touched if p not in allowed_folder_paths]
+    if not touched or outside:
+        msg = (
+            f"PR #{pr_number} WAS MERGED ({merge_sha}), but post-merge diff check failed: "
+            f"touched disallowed path(s) {', '.join(outside[:5]) or 'none'}"
+        )
+        print(f"::error::{msg}", file=sys.stderr)
+        raise GateError(msg)
+    parents = [
+        p.get("sha")
+        for p in (merge_commit.get("parents") or [])
+        if isinstance(p, dict) and isinstance(p.get("sha"), str)
+    ]
+    if parents and parents != [pre_merge_main_sha]:
+        print(
+            f"::warning::main moved between refresh ({pre_merge_main_sha[:12]}) and merge "
+            f"({merge_sha[:12]}, parent={parents[0][:12]}); post-merge diff verified only {cls.folder} was touched.",
+            file=sys.stderr,
+        )
+
     dispatched = "false"
     try:
         api.dispatch_pages("main")
         dispatched = "true"
-    except GateError:
+    except GateError as exc:
         dispatched = "false"
+        print(
+            f"::warning::Pages workflow dispatch failed after merge (scheduled rebuild will recover): {exc}",
+            file=sys.stderr,
+        )
     return {"merged": "true", "pages_dispatched": dispatched}
 
 
@@ -1335,6 +1481,7 @@ def run_report(
     summary_b64: str,
     *,
     merge_result: str = "",
+    pages_dispatched: str = "",
 ) -> None:
     """Update labels and sticky comment for the checked head SHA."""
     validate_output_token("verdict", verdict)
@@ -1351,12 +1498,22 @@ def run_report(
 
     summary = decode_summary(summary_b64)
     effective_verdict = verdict
+    pr_is_merged = bool(pr.get("merged") or pr.get("merged_at"))
     if verdict == "merge":
         if merge_result == "success":
             summary["merged"] = True
+            if pages_dispatched == "false":
+                summary["pages_dispatch_failed"] = True
         elif merge_result and merge_result != "skipped":
-            effective_verdict = "fail"
-            summary.setdefault("reasons", []).append(f"merge job did not succeed (result={merge_result})")
+            if pr_is_merged:
+                summary["merged"] = True
+                summary["post_merge_failed"] = True
+                summary.setdefault("reasons", []).append(
+                    f"pull request was merged, but the post-merge check failed (result={merge_result})"
+                )
+            else:
+                effective_verdict = "fail"
+                summary.setdefault("reasons", []).append(f"merge job did not succeed (result={merge_result})")
 
     desired_label: str | None = {
         "merge": "checked",
@@ -1431,6 +1588,7 @@ def main(argv: list[str] | None = None) -> int:
     p_rep.add_argument("--pmcid", default="")
     p_rep.add_argument("--summary-b64", required=True)
     p_rep.add_argument("--merge-result", default="")
+    p_rep.add_argument("--pages-dispatched", default="")
 
     args = parser.parse_args(argv)
     token = os.environ.get("GITHUB_TOKEN")
@@ -1470,6 +1628,7 @@ def main(argv: list[str] | None = None) -> int:
             args.pmcid,
             args.summary_b64,
             merge_result=args.merge_result,
+            pages_dispatched=args.pages_dispatched,
         )
         return 0
 

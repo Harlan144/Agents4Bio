@@ -1,0 +1,52 @@
+{
+ "query": "query($id: String!, $gene: String!, $ds: String!, $size: Int!) { disease(efoId: $id) {\n  evidences(ensemblIds: [$gene], datasourceIds: [$ds], enableIndirect: true, size: $size) { count rows {\n    id datasourceId datatypeId score literature diseaseFromSourceMappedId studyId confidence } } } }",
+ "response": {
+  "data": {
+   "disease": {
+    "evidences": {
+     "count": 2,
+     "rows": [
+      {
+       "confidence": "definitive",
+       "datasourceId": "gene2phenotype",
+       "datatypeId": "genetic_literature",
+       "diseaseFromSourceMappedId": "MONDO_0001734",
+       "id": "16ef7ed353dde3d37100bf9f9c99e5d7a792d5ba",
+       "literature": [
+        "10053179",
+        "10340649",
+        "10823953",
+        "18830229",
+        "9242607"
+       ],
+       "score": 1,
+       "studyId": "DD; Eye; Skin; Cancer"
+      },
+      {
+       "confidence": "definitive",
+       "datasourceId": "gene2phenotype",
+       "datatypeId": "genetic_literature",
+       "diseaseFromSourceMappedId": "MONDO_0008612",
+       "id": "ce408e10462167348414d2c493d3c7de5a583b36",
+       "literature": [
+        "10053179",
+        "10340649",
+        "10823953",
+        "18830229",
+        "9242607"
+       ],
+       "score": 1,
+       "studyId": "DD; Eye; Skin; Cancer"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "variables": {
+  "ds": "gene2phenotype",
+  "gene": "ENSG00000165699",
+  "id": "MONDO_0001734",
+  "size": 25
+ }
+}
