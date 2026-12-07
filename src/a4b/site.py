@@ -30,6 +30,7 @@ from typing import Any
 
 import yaml
 
+from a4b.contributors import NO_CONTRIBUTOR_LABEL, _entry_contributor_key, _normalise_contributor_name
 from a4b.compiler import dataset_ids_seen, normal_claim_rows
 from a4b.disease_view import GENE_ORDER_BASIS, NO_GENE_OBSERVED, OBSERVED, disease_view, load_v01_entry
 
@@ -2086,28 +2087,6 @@ POINTS_FILE = "points.json"
 CONTRIBUTORS_FILE = "contributors.json"
 POINT_WEIGHTS = {"paper": 10, "claim": 1, "review": 5, "rerun": 8}
 MAX_CLAIM_POINTS_PER_PAPER = 100
-NO_CONTRIBUTOR_LABEL = "No contributor recorded"
-
-
-def _normalise_contributor_name(raw: Any, where: str, field: str = "provenance.contributor") -> str | None:
-    if raw is not None and not isinstance(raw, str):
-        raise ValueError(f"{where}: {field} must be a string, got {type(raw).__name__}")
-    key = raw.strip() if isinstance(raw, str) and raw.strip() else None
-    if key is not None:
-        if not key.isprintable():
-            raise ValueError(f"{where}: {field} {key!r} contains non-printable characters")
-        if key.casefold() == NO_CONTRIBUTOR_LABEL.casefold():
-            raise ValueError(
-                f"{where}: {field} {key!r} matches reserved label {NO_CONTRIBUTOR_LABEL!r}"
-            )
-    return key
-
-
-def _entry_contributor_key(entry: dict[str, Any]) -> str | None:
-    where = entry.get("dir") or entry.get("paper_id") or entry["paper"].get("paper_id") or "<entry>"
-    prov = entry["paper"].get("provenance")
-    raw = prov.get("contributor") if isinstance(prov, dict) else None
-    return _normalise_contributor_name(raw, where)
 
 
 def _data_checks(papers_root: Path, only_dirs: set[Path]) -> tuple[set[Path], list[dict[str, str]]]:

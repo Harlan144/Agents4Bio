@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import math
 import re
@@ -9,6 +10,7 @@ import unicodedata
 from collections.abc import Iterator
 
 from a4b._common import import_datasets_module
+from a4b.charset import strip_format_chars
 
 MAX_ANCHOR_WORDS = 8
 LOCATOR_ANCHOR_WORDS = 5
@@ -36,12 +38,22 @@ def sentence_sha256(sentence: str) -> str:
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
+MIN_QUOTE_CHARS = 12
+
+
 def check_quote_grounding(quote: str, paper_text: str) -> bool:
-    norm_quote = normalize_text(quote)
-    norm_paper = normalize_text(paper_text)
-    if len(norm_quote) < 12:
-        return False
-    return norm_quote in norm_paper
+    visible_quote = _ignoring_format_chars(normalize_text(quote))
+    return len(visible_quote) >= MIN_QUOTE_CHARS and visible_quote in _visible_paper_text(paper_text)
+
+
+def _ignoring_format_chars(norm: str) -> str:
+    """A normalised text without its Cf characters, whitespace collapsed again. Only quote matching uses this."""
+    return re.sub(r"\s+", " ", strip_format_chars(norm)).strip()
+
+
+@functools.lru_cache(maxsize=2)
+def _visible_paper_text(paper_text: str) -> str:
+    return _ignoring_format_chars(normalize_text(paper_text))
 
 
 def _blocks(text: str) -> Iterator[str]:

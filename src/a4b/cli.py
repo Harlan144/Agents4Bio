@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
 
 from a4b import check_paper, paper_check_v02
-from a4b._common import LAYERS, MissingDatasetsDependencyError, import_datasets_module
+from a4b._common import (
+    DATASETS_PACKAGES, INSTALL_DATASETS_HINT, LAYERS, MissingDatasetsDependencyError, import_datasets_module,
+)
 from a4b.ast_guard import lint_adapter_ast
 from a4b.figures import FigureError, FigureRefused, fetch_figures
 from a4b.paper_check_v02 import _Parser
@@ -31,6 +34,9 @@ def _listed_curies() -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if os.name == "nt":
+        print("native Windows is not supported yet; use WSL2, see docs/JOIN.md", file=sys.stderr)
+        return 2
     argv = sys.argv[1:] if argv is None else list(argv)
     # Parsed by a4b.check_paper itself: exit 0 means passed there, so wrong usage and --help exit 3, not argparse's 2 and 0.
     if argv[:1] == ["check-paper"]:
@@ -382,6 +388,13 @@ def main(argv: list[str] | None = None) -> int:
         return _dispatch(args)
     except MissingDatasetsDependencyError as exc:
         print(str(exc), file=sys.stderr)
+        return 2
+    except ModuleNotFoundError as exc:
+        package = (exc.name or "").split(".")[0]
+        if package not in DATASETS_PACKAGES:
+            raise
+        print(f"a4b {args.cmd} requires optional dataset dependency {package!r}. "
+              f"Install dataset dependencies with: {INSTALL_DATASETS_HINT} (error was: {exc})", file=sys.stderr)
         return 2
 
 
