@@ -550,8 +550,8 @@ def test_enrolment_builds_the_gist_locally_deletes_only_its_id_and_stores_a_priv
     assert fake.requests[0]["auth"] is None and fake.requests[0]["body"] == {"login": "Example-User"}
     assert fake.requests[1]["body"] == {"login": "Example-User", "challenge_id": CHALLENGE_ID, "issued_at": 1_800_000_000}
     assert gh.description == f"a4b-desk v1 127.0.0.1 {NONCE}"
-    assert [c[:2] for c in gh.calls] == [["gist", "create"], ["gist", "delete"]]
-    assert gh.calls[1] == ["gist", "delete", "0123456789abcdef0123456789abcdef", "--yes"]
+    assert [c[:2] for c in gh.calls] == [["gist", "create"], ["api", "-X"]]
+    assert gh.calls[1] == ["api", "-X", "DELETE", "gists/0123456789abcdef0123456789abcdef"]
     path = desk_client._key_file()
     assert oct(path.stat().st_mode & 0o777) == "0o600" and path.read_text() == f"{KEY} {FAR}\n"
     assert fake.requests[2]["auth"] == f"Bearer {KEY}"
@@ -600,7 +600,7 @@ def test_a_wrong_verify_answer_still_deletes_the_gist_and_stores_no_key(fake, ar
     code, fb = run_next(args)
     out, err = lines(capsys)
     assert out == [FALLBACK_LINE] and "could not delete the challenge gist" in err
-    assert gh.calls[-1][:2] == ["gist", "delete"] and not desk_client._key_file().exists()
+    assert gh.calls[-1][:3] == ["api", "-X", "DELETE"] and not desk_client._key_file().exists()
 
 
 def test_a_bad_challenge_answer_runs_no_gh(fake, args, capsys, monkeypatch):

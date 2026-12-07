@@ -252,6 +252,18 @@ def _gh(argv: list[str]) -> tuple[int, str, str]:
         raise DeskUnavailable("gh did not run") from None
 
 
+_TOKEN_LIKE = re.compile(r"(?i)\bbearer\s+\S+|(?:gh[pousr]_|github_pat_)\w+|\b[A-Za-z0-9_-]{24,}\b")
+
+
+def _gh_error_line(err: str) -> str:
+    """The first printable line of gh's error output, with anything token-like removed and cut to 160 characters."""
+    for line in err.splitlines():
+        line = _TOKEN_LIKE.sub("[removed]", "".join(ch for ch in line if ch.isprintable())).strip()
+        if line:
+            return line[:160]
+    return ""
+
+
 def _enrol(login: str | None) -> str:
     if not login or not LOGIN.fullmatch(login):
         raise DeskUnavailable("the desk needs your GitHub login once: run a4b next --login <login>")
@@ -279,11 +291,13 @@ def _enrol(login: str | None) -> str:
     finally:
         if gist_id:
             try:
-                deleted = _gh(["gist", "delete", gist_id, "--yes"])[0] == 0
-            except DeskUnavailable:
-                deleted = False
-            if not deleted:
-                print("could not delete the challenge gist; delete it on gist.github.com", file=sys.stderr)
+                code, _, err = _gh(["api", "-X", "DELETE", f"gists/{gist_id}"])
+            except DeskUnavailable as exc:
+                code, err = 1, str(exc)
+            if code != 0:
+                reason = _gh_error_line(err)
+                print(f"could not delete the challenge gist{f' (gh said: {reason})' if reason else ''}; "
+                      "delete it on gist.github.com", file=sys.stderr)
     _write_key(key, expires_at)
     return key
 

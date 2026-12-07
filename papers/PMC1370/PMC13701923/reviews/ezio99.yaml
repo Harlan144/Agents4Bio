@@ -1,0 +1,104 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13701923
+claims_sha256: 411ee5789e7d0c8ee8788360cdc40b10406a71b7b920f1b3e5b4ffd065ca55db
+claims_content_sha256: e180f080f5db96c32111a270cf6c7d98799503af2dc120225832b63bf229f3da
+provenance:
+  reviewer: Ezio99
+  reviewer_id: 30745149
+  model: claude-opus-5
+  reviewed_at: '2026-12-07'
+verdicts:
+- claim_id: TPD.c29
+  verdict: agrees
+  quote: MTT assays revealed that neither overexpression nor knockdown of TPD52, TPD53, or TPD54 significantly
+    (p > 0.05) affected cell viability under any treatment condition (Figure 3a).
+  where: Results, Section 3.3, Figure 3a
+  note: The sentence names TPD53 knockdown among the conditions and prints p > 0.05, which matches the
+    claim's null direction and not_significant. The Methods name a firefly luciferase siRNA as the negative
+    control, which matches the claim's comparator.
+- claim_id: TPD.c18
+  verdict: conflicts
+  quote: Nascent RNA pull-down assays demonstrated that EGF markedly increased the transcription of TPD52,
+    TPD53, and TPD54 (Figure 2a).
+  where: Results, Section 3.2, Figure 2a
+  note: 'The direction holds, but the claim calls the result significant and the paper does not. In the
+    nascent-RNA panel of Figure 2a the TPD53 asterisk sits on the EGF plus gefitinib bar, not on the EGF
+    bar, which is unmarked, so the claim''s stars: 1 and read_from_figure: true record a mark that is
+    not on the bar the claim is about. The TPD52 and TPD54 panels of Figure 2a do mark their EGF bars,
+    and all three EGF bars are marked in the steady-state panel of Figure 2b, so the mark may have been
+    taken from one of those. The sentence says EGF markedly increased transcription and does not call
+    it significant, and by Writing Rule 22 an unmarked bar whose sentence names no test result is not_reported,
+    not significant. This verdict replaces an agrees I filed in PR #33 before reading the figure images.'
+- claim_id: TPD.c14
+  verdict: agrees
+  quote: The half-maximal inhibitory concentration (IC50) of gefitinib was calculated as 6.28 µM (R2 =
+    0.897, Figure S2).
+  where: Results, Section 3.1, Figure S2
+  note: Both numbers in the claim match the sentence, and the preceding sentence says viability was measured
+    across a range of concentrations with no test named, which matches not_tested.
+- claim_id: TPD.c12
+  verdict: agrees
+  quote: In contrast to the mRNA findings, EGF and gefitinib produced slight decreases in TPD52 family
+    protein levels.
+  where: Results, Section 3.1, Figure 1d
+  note: The sentence covers EGF and gives the direction for the family's protein levels, with no value
+    and no test, which matches the claim's not_reported significance.
+- claim_id: TPD.c33
+  verdict: agrees
+  quote: Similarly, caspase 3/7 activity showed little change in apoptotic activity, regardless of EGF
+    treatment (Figure 3b).
+  where: Results, Section 3.3, Figure 3b
+  note: 'The sentence gives no value and no test result, which matches the claim''s null direction and
+    not_reported significance. Figure 3b was read for this amendment: in the overexpression panel the
+    asterisks are on TPD52 under EGF, gefitinib and EGF plus gefitinib and on TPD53 under EGF, and in
+    the knockdown panel on TPD54 under EGF plus gefitinib. No asterisk sits on a TPD54 overexpression
+    bar, so the entry''s discrepancy record about the asterisks does not touch this claim and the null
+    stands.'
+- claim_id: TPD.c24
+  verdict: agrees
+  quote: EGF shortened the mRNA half-life of all three TPD52 family members compared to the control group,
+    and gefitinib further reduced mRNA stability.
+  where: Results, Section 3.2, Figure 2c,d
+  note: 'The sentence gives the direction for gefitinib against the control group, and the table in Figure
+    2d confirms both numbers exactly: the TPD54 row reads 5.64 +/- 1.22 h for the control and 2.38 +/-
+    0.21 h for gefitinib. Checked against the figure, which PR #33 had left unchecked.'
+- claim_id: PMC13701923.c1cf7
+  verdict: conflicts
+  quote: Furthermore, treatment with 0.5 μM of gefitinib abolished the EGF-induced upregulation of TPD52
+    family members.
+  where: Results, Section 3.1, Figure 1c
+  note: 'The direction is the wrong way round. Against the claim''s own comparator, cells given EGF alone,
+    the paper has gefitinib abolishing the EGF-induced rise in TPD52 family mRNA, so the direction is
+    a decrease, not an increase. The claim is also inconsistent with itself: its predicate is decreases
+    while its direction is increase. The paper does report gefitinib raising TPD52 and TPD53 mRNA, but
+    only against untreated cells, which is a different comparator from the one this claim names.'
+- claim_id: TPD.c13
+  verdict: agrees
+  quote: In contrast to the mRNA findings, EGF and gefitinib produced slight decreases in TPD52 family
+    protein levels.
+  where: Results, Section 3.1, Figure 1d
+  note: The same sentence covers gefitinib. Note that it runs the other way from the mRNA result for gefitinib
+    in the same section, which the paper itself calls out as the discrepancy it goes on to investigate.
+- claim_id: TPD.c41
+  verdict: agrees
+  quote: In the invasion assay, EGF increased the invasive capacity of control SAS cells, while this increase
+    was not clearly observed in cells with TPD54 overexpression or knockdown (Figure 4a).
+  where: Results, Section 3.4, Figure 4a
+  note: The sentence says the EGF-driven rise was not clearly seen in TPD54-knockdown cells, which is
+    the claim's null in knockdown cells, with no value and no test, matching not_reported.
+- claim_id: TPD.c01
+  verdict: agrees
+  quote: EGF significantly increased the mRNA expression of TPD52 family members at a concentration of
+    1.0 ng/mL.
+  where: Results, Section 3.1, Figure 1a
+  note: The sentence states the rise and calls it significant, and the Methods give EGF at 1.0 ng/mL for
+    24 h, as the claim records. The next sentence names TPD52 among the three members that rose.
+- claim_id: TPD.c48
+  verdict: agrees
+  quote: EGF treatment increased the proportion of cells in S phase.
+  where: Results, Section 3.6, Figure 6a
+  note: The sentence gives the direction and no value, matching the claim's not_reported significance.

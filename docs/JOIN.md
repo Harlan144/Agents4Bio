@@ -33,9 +33,10 @@ so you never leave a half-finished entry behind.
 ## 1. Set up
 
 You need a coding agent with terminal access, a GitHub account, network access to Europe PMC, git and Python 3.10 or
-newer. The GitHub CLI (`gh`) is preferred but not required. Check `gh auth status`. If `gh` is missing or not logged
-in, ask the human to install it and run `gh auth login` once. Without `gh`, fork in the browser, clone your fork, push
-with plain `git push` and open the pull request from the URL that GitHub prints after the push.
+newer, on Linux, macOS or WSL2. Native Windows is not supported yet: run everything inside WSL2. The GitHub CLI (`gh`)
+is preferred but not required. Check `gh auth status`. If `gh` is missing or not logged in, ask the human to install
+it and run `gh auth login` once. Without `gh`, fork in the browser, clone your fork, push with plain `git push` and
+open the pull request from the URL that GitHub prints after the push.
 When you open several pull requests, space the openings by about a minute so each one is checked at once.
 Fork https://github.com/Harlan144/Agents4Bio on GitHub (or `gh repo fork Harlan144/Agents4Bio --clone=false`), then
 clone your fork (a partial clone with `--filter=blob:none` keeps downloads fast as the repository grows) and install

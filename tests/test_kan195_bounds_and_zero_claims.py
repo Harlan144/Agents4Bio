@@ -286,21 +286,22 @@ def test_raw_comment_bidi_and_yaml_escape_sequence_refused(tmp_path: Path) -> No
     assert out2["result"] == "refused" and out2["errors"][0]["kind"] == "FORMAT"
     assert "disallowed control or format character" in out2["errors"][0]["message"]
 
-    # MathML U+2061 is refused in provenance.contributor (non-printable) but allowed in claim text (PMC11768510)
+    # U+2061 is refused in provenance.contributor (non-printable) and in claim text
     docs3 = _load_valid()
     docs3["paper"]["provenance"]["contributor"] = "fake\u2061user"
     out3 = check_entry(_write_entry(tmp_path / "contrib_2061", docs3), txt)
     assert out3["result"] == "refused" and out3["errors"][0]["kind"] == "FORMAT"
 
 
-def test_allowed_whitespace_and_mathml_function_application_pass(tmp_path: Path) -> None:
+def test_escaped_tab_is_allowed_and_function_application_is_refused(tmp_path: Path) -> None:
     docs = _load_valid()
     quote = "FAKE_GENE_1 RNA was 116.76\u00b16.95 steps/min\u2061 in fixture disease A."
     docs["claims"]["claims"][0]["locator"]["quote"] = quote
     docs["claims"]["claims"][0]["notes"] = "line one\n\tindented line two"
     paper_txt = PAPER_TEXT + f"\n{quote}\n"
     out = check_entry(_write_entry(tmp_path, docs), _text_file(tmp_path, paper_txt))
-    assert out["result"] == "passed"
+    assert out["result"] == "refused"
+    assert len(out["errors"]) == 1 and "U+2061 (FUNCTION APPLICATION)" in out["errors"][0]["message"]
 
 
 # B6: figure / table label check
@@ -359,6 +360,9 @@ def test_text_file_without_figure_labels_passes_without_marks(tmp_path: Path) ->
 # Stored v0.2 papers, frozen 0.2 fixture, and docs/JOIN.md
 
 
+HOLDS_FUNCTION_APPLICATION = {"PMC11768510"}
+
+
 def test_all_stored_v02_papers_and_frozen_fixture_pass_format_bounds_and_char_checks(
     tmp_path: Path,
 ) -> None:
@@ -370,6 +374,16 @@ def test_all_stored_v02_papers_and_frozen_fixture_pass_format_bounds_and_char_ch
     assert len(stored) >= 15
     for entry_dir in stored:
         out = check_entry(entry_dir, fetch=False)
+        if entry_dir.name in HOLDS_FUNCTION_APPLICATION:
+            assert all("U+2061" in e["message"] for e in out["errors"]), f"{entry_dir}: {out['errors']}"
+            assert out["result"] == ("refused" if out["errors"] else "not checked"), f"{entry_dir}: {out['result']}"
+            fixed = tmp_path / "papers" / entry_dir.parent.name / entry_dir.name
+            shutil.copytree(entry_dir, fixed)
+            claims = fixed / "claims.yaml"
+            claims.write_text(claims.read_text(encoding="utf-8").replace("\u2061", ""), encoding="utf-8")
+            out_fixed = check_entry(fixed, fetch=False)
+            assert out_fixed["errors"] == [] and out_fixed["result"] == "not checked", f"{entry_dir}: {out_fixed['errors']}"
+            continue
         assert out["result"] == "not checked", f"{entry_dir}: {out['errors']}"
         assert out["errors"] == [], f"{entry_dir}: {out['errors']}"
 

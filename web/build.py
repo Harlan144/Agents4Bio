@@ -42,6 +42,20 @@ GITHUB_SPONSORS_ENABLED = False
 GITHUB_SPONSORS_URL = "https://github.com/sponsors/Harlan144"
 DEFAULT_GITHUB_REPO = ""
 DEFAULT_PUBLIC_GITHUB_REPO = "Harlan144/Agents4Bio"
+LEADERBOARD_EXCLUDED_CONTRIBUTORS: frozenset[str] = frozenset({"harlan144"})
+
+
+def _leaderboard_rows(points_doc: dict[str, Any] | None) -> tuple[list[dict[str, Any]], int]:
+    """Return leaderboard rows excluding maintainer accounts, plus the number excluded."""
+    if points_doc is None:
+        return [], 0
+    all_rows = points_doc["rows"]
+    kept = [
+        r
+        for r in all_rows
+        if r["contributor"] is None or r["contributor"].casefold() not in LEADERBOARD_EXCLUDED_CONTRIBUTORS
+    ]
+    return kept, len(all_rows) - len(kept)
 DEFAULT_MAP_RELEASE_TAG = "map-latest"
 MAP_SQLITE_FILENAME = "a4b_map.sqlite"
 MAP_SQLITE_SHA256_FILENAME = "a4b_map.sqlite.sha256"
@@ -4028,13 +4042,24 @@ def _render_points_table_block(
     else:
         left_out_html = ""
 
-    all_rows = points_doc["rows"]
+    all_rows, excluded_n = _leaderboard_rows(points_doc)
+    maintainer_note = (
+        '\n    <p class="muted" style="margin-top:var(--s-2);font-size:var(--text-sm);">'
+        "Project maintainer entries are omitted from the leaderboard.</p>"
+        if excluded_n > 0
+        else ""
+    )
     if not all_rows:
+        empty_msg = (
+            "No community contributor entries are on the leaderboard yet."
+            if excluded_n > 0
+            else "No paper entries are in the repository yet, so there are no contributor points to show."
+        )
         return f"""
         {rule_html}
         <div class="progress-surface">
-          No paper entries are in the repository yet, so there are no contributor points to show.
-        </div>{left_out_html}
+          {empty_msg}
+        </div>{maintainer_note}{left_out_html}
         """
 
     rows = all_rows[:max_rows] if max_rows is not None else all_rows
@@ -4101,7 +4126,7 @@ def _render_points_table_block(
           {''.join(body_rows)}
         </tbody>
       </table>
-    </div>{truncated_note}{left_out_html}
+    </div>{truncated_note}{maintainer_note}{left_out_html}
     """
 
 
@@ -5939,13 +5964,13 @@ def build_first_slice(
 
     public_base = _public_site_url(site_url)
     contrib_root = (out_path / "contributors").resolve()
-    all_points_rows = points_doc["rows"] if points_doc is not None else []
+    leaderboard_rows, _ = _leaderboard_rows(points_doc)
     rank_by_cf: dict[str, int] = {
         r["contributor"].casefold(): idx
-        for idx, r in enumerate(all_points_rows, start=1)
+        for idx, r in enumerate(leaderboard_rows, start=1)
         if r["contributor"] is not None
     }
-    total_contributors = len(all_points_rows)
+    total_contributors = len(leaderboard_rows)
     contributor_pages_count = 0
     for r in named_rows:
         handle = r["contributor"]

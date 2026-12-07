@@ -20,11 +20,12 @@ from a4b.data_tables import (
     _safe_load_no_aliases,
     _validate_json_schema,
 )
+from a4b.charset import scan_bytes, scan_parsed_values
 from a4b.claims_hash import ClaimsHashError, claims_content_sha256
 from a4b.grounding import check_quote_grounding
 from a4b.paper_text import fetch_open_access_text
 from a4b.registry import find_repo_root
-from a4b.site import _entry_contributor_key, _normalise_contributor_name
+from a4b.contributors import _entry_contributor_key, _normalise_contributor_name
 
 REVIEW_SAMPLE_SIZE = 10
 REVIEW_MIN_CHECKED = 20
@@ -196,10 +197,14 @@ def check_review(
     With `verify_quotes`, every quote must appear in `paper_text`, fetched from Europe PMC when not given.
     """
     paper_dir, review_path = Path(paper_dir), Path(review_path)
+    if char_problems := review_character_problems(review_path):
+        return char_problems
     try:
         _, doc = _load_yaml(review_path, MAX_REVIEW_YAML_BYTES)
     except ReviewError as exc:
         return [str(exc)]
+    if value_problems := scan_parsed_values(doc, str(review_path)):
+        return value_problems
     problems = [f"review {e}" for e in _validate_json_schema(doc, _schema())]
     if problems:
         return problems
@@ -210,6 +215,16 @@ def check_review(
             if v["verdict"] in QUOTED_VERDICTS and not check_quote_grounding(v["quote"], text):
                 problems.append(f"quote for {v['claim_id']} is not found in the paper text")
     return problems
+
+
+def review_character_problems(review_path: Path) -> list[str]:
+    """The gate's forbidden-character findings for a review file. A file that cannot be read yields none here;
+    `_load_yaml` reports that."""
+    try:
+        raw = _read_regular_file_bounded(Path(review_path), MAX_REVIEW_YAML_BYTES, Path(review_path).name)
+    except (ValueError, OSError):
+        return []
+    return scan_bytes(str(review_path), raw)
 
 
 def _semantic_problems(

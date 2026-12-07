@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
+import shutil
 import socket
 import sys
 
@@ -420,3 +421,81 @@ def test_contributor_profiles_avatars_awards_milestones_and_timeline(
         "High Scorer": False,
         "Top 3": False,
     }
+
+
+def test_maintainer_excluded_from_leaderboard_but_profile_kept(
+    tmp_path: Path, built_kan228_site: tuple[Path, Path, Path]
+) -> None:
+    exp_dir, _, _ = built_kan228_site
+    exp_copy = tmp_path / "export"
+    shutil.copytree(exp_dir, exp_copy)
+
+    pts_path = exp_copy / "points.json"
+    pts_doc = json.loads(pts_path.read_text(encoding="utf-8"))
+    pts_doc["rows"] = [
+        {
+            "contributor": "Harlan144",
+            "contributor_label": "Harlan144",
+            "papers": 0,
+            "claims": 0,
+            "reviews": 200,
+            "reruns": 0,
+            "points": 1000,
+        },
+        *pts_doc["rows"],
+    ]
+    pts_doc["counts"]["contributors"] += 1
+    pts_doc["counts"]["reviews"] += 200
+    pts_doc["counts"]["points"] += 1000
+    pts_path.write_text(json.dumps(pts_doc, indent=2) + "\n", encoding="utf-8")
+
+    contrib_path = exp_copy / "contributors.json"
+    contrib_doc = json.loads(contrib_path.read_text(encoding="utf-8"))
+    harlan_prof = {
+        k: 0 if isinstance(v, int) else ([] if isinstance(v, list) else v)
+        for k, v in contrib_doc["contributors"][0].items()
+    }
+    harlan_prof.update(
+        {
+            "contributor": "Harlan144",
+            "papers": 0,
+            "claims": 0,
+            "reviews": 200,
+            "reruns": 0,
+            "points": 1000,
+            "entries": [],
+        }
+    )
+    contrib_doc["contributors"] = [
+        harlan_prof,
+        *contrib_doc["contributors"],
+    ]
+    contrib_path.write_text(json.dumps(contrib_doc, indent=2) + "\n", encoding="utf-8")
+
+    site_dir = tmp_path / "dist"
+    web_build.build_first_slice(
+        exp_copy,
+        site_dir,
+        repo_root=REPO_ROOT,
+        built_at="2026-12-07 15:00 UTC",
+        site_url="https://agents4bio.com",
+        github_repo="Harlan144/Agents4Bio",
+    )
+
+    home_html = (site_dir / "index.html").read_text(encoding="utf-8")
+    home_contrib = home_html.split("<h2>Top contributors</h2>", 1)[1].split("</section>", 1)[0]
+    assert "Harlan144" not in home_contrib
+    assert "FakeMulti5" in home_contrib
+
+    points_html = (site_dir / "points" / "index.html").read_text(encoding="utf-8")
+    points_sec = points_html.split("<h2>Points per contributor</h2>", 1)[1].split("</section>", 1)[0]
+    assert "Harlan144" not in points_sec
+    assert "Project maintainer entries are omitted from the leaderboard." in points_sec
+    assert '<span class="rank-pill is-top3">#1</span>' in points_sec
+
+    top_html = (site_dir / "contributors" / "fakemulti5" / "index.html").read_text(encoding="utf-8")
+    assert "Rank #1 of 4" in top_html
+
+    maint_html = (site_dir / "contributors" / "harlan144" / "index.html").read_text(encoding="utf-8")
+    assert "Rank #" not in maint_html
+    assert "&mdash;" in maint_html

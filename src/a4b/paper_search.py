@@ -373,6 +373,7 @@ class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
 
 
 _CATALOGUE_GET = catalogue.http_get
+REQUEST_TIMEOUT_SECONDS = 60
 
 
 def _get(url: str) -> bytes:
@@ -383,7 +384,7 @@ def _get(url: str) -> bytes:
     if catalogue.http_get is not _CATALOGUE_GET:
         return catalogue.http_get(url)
     request = urllib.request.Request(url, headers={"User-Agent": catalogue.USER_AGENT})
-    with urllib.request.build_opener(_RefuseRedirect).open(request, timeout=60) as response:
+    with urllib.request.build_opener(_RefuseRedirect).open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
         body = response.read(MAX_RESPONSE_BYTES + 1)
     if len(body) > MAX_RESPONSE_BYTES:
         raise SearchError(f"unexpected response: larger than {MAX_RESPONSE_BYTES} bytes")

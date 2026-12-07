@@ -27,6 +27,7 @@ from typing import Any, NoReturn
 
 import yaml
 
+from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.grounding import (
     LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, check_closed_access_grounding, check_quote_grounding,
     covers_consecutive_words, normalize_text, sentence_locator, sentence_sha256, word_runs,
@@ -53,8 +54,6 @@ MAX_COLLECTION_ITEMS = 1_000
 MAX_NESTING_DEPTH = 16
 MAX_TOTAL_NODES = 100_000
 EMPTY_SENTENCE_SHA256 = sentence_sha256("")
-_ALLOWED_CONTROL = frozenset({"\n", "\r", "\t"})
-_ALLOWED_MATH_FORMAT = frozenset({"\u2061", "\u2062", "\u2063", "\u2064"})
 _SUPP_PREFIX_RE = re.compile(
     r"(?i)\b(?:supplementary|supplemental|additional\s+file(?:\s+\d+)?|appendix|extended\s+data|supporting\s+information)\b"
 )
@@ -88,24 +87,19 @@ _NoAliasLoader = BoundedSafeLoader
 
 
 def _is_disallowed_char(ch: str) -> bool:
-    if ch in _ALLOWED_CONTROL or ch in _ALLOWED_MATH_FORMAT:
-        return False
-    code = ord(ch)
-    if (
-        0x180B <= code <= 0x180D
-        or code == 0x180F
-        or 0xFE00 <= code <= 0xFE0F
-        or 0xE0100 <= code <= 0xE01EF
-    ):
-        return True
-    return unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Co"}
+    return is_forbidden_char(ch)
 
 
-def _first_disallowed_char(text: str) -> tuple[int, str] | None:
-    if not any(_is_disallowed_char(ch) for ch in set(text)):
+_ESCAPED_WHITESPACE = ESCAPED_WHITESPACE
+
+
+def _first_disallowed_char(text: str, allow: str = "") -> tuple[int, str] | None:
+    """The first character of `text` the gate refuses, except those in `allow`. The raw file allows none; a parsed
+    value allows a tab or carriage return, since those can only come from an escape the gate never sees."""
+    if not any(_is_disallowed_char(ch) and ch not in allow for ch in set(text)):
         return None
     for idx, ch in enumerate(text):
-        if _is_disallowed_char(ch):
+        if _is_disallowed_char(ch) and ch not in allow:
             return idx, ch
     return None
 
@@ -115,7 +109,7 @@ def _disallowed_char_in_doc(doc: Any, label: str) -> str | None:
     while stack:
         val, path = stack.pop()
         if isinstance(val, str):
-            hit = _first_disallowed_char(val)
+            hit = _first_disallowed_char(val, _ESCAPED_WHITESPACE)
             if hit is not None:
                 _, ch = hit
                 return (
@@ -125,7 +119,7 @@ def _disallowed_char_in_doc(doc: Any, label: str) -> str | None:
         elif isinstance(val, dict):
             for key, item in val.items():
                 if isinstance(key, str):
-                    hit = _first_disallowed_char(key)
+                    hit = _first_disallowed_char(key, _ESCAPED_WHITESPACE)
                     if hit is not None:
                         _, ch = hit
                         return (
