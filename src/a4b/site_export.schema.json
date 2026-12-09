@@ -32,6 +32,7 @@
                 "properties": {"tissue": {"$ref": "#/$defs/tissueGroups"}, "cell_type": {"$ref": "#/$defs/tissueGroups"}}},
     "drugs": {"type": "array", "items": {"$ref": "#/$defs/drug"}},
     "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "open_questions": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
     "entry_problem_claims": {"type": "array", "items": {"type": "string"}},
     "papers": {"type": "array", "items": {"$ref": "#/$defs/paper"}},
     "sources": {"type": "array", "items": {"$ref": "#/$defs/sourceEntry"}, "minItems": 1},
@@ -186,7 +187,7 @@
                          "kind_label": {"type": "string"},
                          "key": {"type": "string", "description": "The registry ID; for a gene set <source>:<id>; else the ID as written or the label in lower case with single spaces. A measured outcome adds what it measures, a perturbation is its action and its target."},
                          "label": {"type": "string"}, "has_registry_id": {"type": "boolean"},
-                         "n_claims": {"type": "integer", "minimum": 1}, "n_papers": {"type": "integer", "minimum": 1}}}},
+                         "n_claims": {"$ref": "#/$defs/count"}, "n_papers": {"$ref": "#/$defs/count"}}}},
         "links": {"type": "array", "items": {"type": "object", "additionalProperties": false,
           "required": ["key", "source", "target", "directed", "predicate_family", "predicate_family_label", "context",
                        "n_claims", "n_papers", "papers", "directions", "directions_agree", "independence_rule", "status"],
@@ -195,7 +196,7 @@
                          "directed": {"type": "boolean", "description": "false for an association, whose two things are in no order"},
                          "predicate_family": {"type": "string"}, "predicate_family_label": {"type": "string"},
                          "context": {"type": "object", "description": "The context signature of the key."},
-                         "n_claims": {"type": "integer", "minimum": 1}, "n_papers": {"type": "integer", "minimum": 1},
+                         "n_claims": {"$ref": "#/$defs/count"}, "n_papers": {"$ref": "#/$defs/count"},
                          "papers": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false,
                            "required": ["paper_id", "year", "dataset_ids", "claims"],
                            "properties": {"paper_id": {"type": "string"}, "year": {"type": ["integer", "null"]},
@@ -212,18 +213,23 @@
                                                            "significance": {"type": ["string", "null"]},
                                                            "significance_label": {"type": "string"},
                                                            "verification_status": {"enum": ["unverified", "machine_verified", "reader_verified", "disputed"]},
-                                                           "verification_status_label": {"type": "string"}}}}}}},
+                                                           "verification_status_label": {"type": "string"},
+                                                           "claim_type": {"type": "string"},
+                                                           "claim_type_label": {"type": "string"}}}}}}},
                          "directions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
                          "directions_agree": {"type": "boolean"},
                          "independence_rule": {"enum": ["different_datasets", "different_paper_ids"]},
-                         "status": {"enum": ["edge", "claim"]}}}},
+                         "status": {"enum": ["edge", "claim"]},
+                         "open_question_count": {"$ref": "#/$defs/count"},
+                         "open_question_papers": {"$ref": "#/$defs/count"},
+                         "later_papers_with_claims": {"$ref": "#/$defs/count"}}}},
         "left_out": {"type": "array", "items": {"type": "object", "additionalProperties": false,
           "required": ["paper_id", "claim_id", "reason"],
           "properties": {"paper_id": {"type": "string"}, "claim_id": {"type": "string"}, "reason": {"type": "string"}}}}
       }
     },
     "contributorPoints": {
-      "description": "points.json, written by `a4b export-site-data` beside the disease files (site.contributor_points): points per provenance.contributor (compared without case, showing the spelling of the first entry in sorted paper order) across version 0.2/0.3 entries under papers/ and review files under papers/*/*/reviews/*.yaml, plus counts.entries_left_out for entries not in format 0.2/0.3. Each paper earns 10 paper points plus 1 point per claim entered, capped at 100 claim points per paper, while claims records total claims entered. Each review file earns 5 points flat when it caught its planted claim or the paper had none, and 0 when it missed the plant. Each data rerun receipt (reproductions/<login>.yaml) earns 8 points for its own login. Claims are not yet verified, so points count entries rather than correctness.",
+      "description": "points.json, written by `a4b export-site-data` beside the disease files (site.contributor_points): points per provenance.contributor (compared without case, showing the spelling of the first entry in sorted paper order) across version 0.2/0.3/0.4 entries under papers/ and review files under papers/*/*/reviews/*.yaml, plus counts.entries_left_out for entries not in format 0.2/0.3/0.4. Each paper with at least one scored finding/method_performance claim earns 10 paper points plus 1 point per scored claim entered, capped at 100 claim points per paper (open_question claims earn 0 points and are counted separately). Each review file earns 5 points flat when it caught its planted claim or the paper had none, and 0 when it missed the plant. Each data rerun receipt (reproductions/<login>.yaml) earns 8 points for its own login. Claims are not yet verified, so points count entries rather than correctness.",
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "weights", "counts", "rows"],
       "properties": {
@@ -245,13 +251,14 @@
                          "contributor_label": {"type": "string", "minLength": 1},
                          "papers": {"$ref": "#/$defs/count"},
                          "claims": {"$ref": "#/$defs/count"},
+                         "open_questions": {"$ref": "#/$defs/count"},
                          "reviews": {"$ref": "#/$defs/count"},
                          "reruns": {"$ref": "#/$defs/count"},
                          "points": {"$ref": "#/$defs/count"}}}}
       }
     },
     "contributorProfiles": {
-      "description": "contributors.json, written by `a4b export-site-data` beside the disease files (site.contributor_profiles): per-contributor totals, review and agreement counts, and submitted version 0.2/0.3 entries for permanent contributor pages.",
+      "description": "contributors.json, written by `a4b export-site-data` beside the disease files (site.contributor_profiles): per-contributor totals, review and agreement counts, and submitted version 0.2/0.3/0.4 entries for permanent contributor pages.",
       "type": "object", "additionalProperties": false,
       "required": ["schema_version", "contributors"],
       "properties": {
@@ -265,6 +272,7 @@
             "contributor": {"type": "string", "minLength": 1},
             "papers": {"$ref": "#/$defs/count"},
             "claims": {"$ref": "#/$defs/count"},
+            "open_questions": {"$ref": "#/$defs/count"},
             "reviews": {"$ref": "#/$defs/count"},
             "reruns": {"$ref": "#/$defs/count"},
             "points": {"$ref": "#/$defs/count"},
@@ -292,6 +300,7 @@
                 "url": {"$ref": "#/$defs/url"},
                 "entry_rel": {"type": ["string", "null"], "pattern": "^papers/[A-Za-z0-9._/-]+$"},
                 "claims": {"$ref": "#/$defs/count"},
+                "open_questions": {"$ref": "#/$defs/count"},
                 "points": {"$ref": "#/$defs/count"},
                 "retracted": {"type": "boolean"}
               }}}

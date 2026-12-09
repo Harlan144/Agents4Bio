@@ -57,7 +57,7 @@ def make_entry(tmp_path: Path, edit: Callable[[dict[str, Any]], None] | None = N
     shutil.copytree(VALID, folder)
     docs = {n: yaml.safe_load((folder / f"{n}.yaml").read_text(encoding="utf-8")) for n in ("paper", "experiments", "claims")}
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
     docs["paper"].update(access_status="open_access_reuse", license="CC-BY-4.0", pmcid=PMCID)
     for cid, quote in QUOTES.items():
         _claim(docs, cid)["locator"]["quote"] = quote
@@ -1245,11 +1245,11 @@ def test_a_file_named_links_that_is_absent_is_not_an_error(tmp_path: Path, text_
 def test_an_unquoted_schema_version_is_told_to_be_written_in_quotes(tmp_path: Path, text_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
     entry = make_entry(tmp_path)
     path = entry / "paper.yaml"
-    path.write_text(path.read_text(encoding="utf-8").replace("schema_version: '0.3'", "schema_version: 0.3"), encoding="utf-8")
-    assert yaml.safe_load(path.read_text(encoding="utf-8"))["schema_version"] == 0.3
+    path.write_text(path.read_text(encoding="utf-8").replace("schema_version: '0.4'", "schema_version: 0.4"), encoding="utf-8")
+    assert yaml.safe_load(path.read_text(encoding="utf-8"))["schema_version"] == 0.4
     assert main([str(entry), "--text", str(text_file)]) == 1
     lines = _lines(capsys)
-    assert lines[0] == 'FORMAT  schema_version is the number 0.3; write it in quotes: schema_version: "0.3"'
+    assert lines[0] == 'FORMAT  schema_version is the number 0.4; write it in quotes: schema_version: "0.4"'
     assert "check-paper" not in "\n".join(lines)
 
 
@@ -1519,7 +1519,7 @@ def test_blank_lines_give_no_candidate_sentences(text: str) -> None:
 
 def test_a_claims_file_with_100000_bad_items_gives_a_short_answer_quickly(tmp_path: Path, text_file: Path) -> None:
     entry = make_entry(tmp_path)
-    head = 'schema_version: "0.3"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
+    head = 'schema_version: "0.4"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
     (entry / "claims.yaml").write_text(head + ",".join(["1"] * 100_000) + "]\n", encoding="utf-8")
     start = time.perf_counter()
     out = check_entry(entry, text_file)
@@ -1531,7 +1531,7 @@ def test_a_claims_file_with_100000_bad_items_gives_a_short_answer_quickly(tmp_pa
 
 def test_a_few_hundred_schema_errors_are_capped_and_the_rest_counted(tmp_path: Path, text_file: Path) -> None:
     entry = make_entry(tmp_path)
-    head = 'schema_version: "0.3"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
+    head = 'schema_version: "0.4"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
     (entry / "claims.yaml").write_text(head + ",".join(["1"] * 150) + "]\n", encoding="utf-8")
     out = check_entry(entry, text_file)
     assert len(out["errors"]) == 101
@@ -1557,7 +1557,7 @@ def test_no_more_schema_errors_are_drawn_than_the_read_limit(tmp_path: Path, tex
 
     monkeypatch.setattr(schema_v02, "_validators", lambda schema_dir: {name: Counting(v) for name, v in real(schema_dir).items()})
     entry = make_entry(tmp_path)
-    head = 'schema_version: "0.3"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
+    head = 'schema_version: "0.4"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
     (entry / "claims.yaml").write_text(head + ",".join(["1"] * 5000) + "]\n", encoding="utf-8")
     out = check_entry(entry, text_file)
     assert out["result"] == "refused" and "stopped after" in out["errors"][-1]["message"]
@@ -1569,7 +1569,7 @@ def test_errors_cut_off_at_the_read_limit_say_so_even_when_fewer_than_the_cap_ar
 ) -> None:
     monkeypatch.setattr(schema_v02, "MAX_SCHEMA_ERRORS_READ", 5)
     entry = make_entry(tmp_path)
-    head = 'schema_version: "0.3"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
+    head = 'schema_version: "0.4"\npaper_id: "PMC_FIXTURE_KAN152"\nclaims: ['
     (entry / "claims.yaml").write_text(head + ",".join(["1"] * 10) + "]\n", encoding="utf-8")
     out = check_entry(entry, text_file)
     assert out["result"] == "refused" and len(out["errors"]) <= schema_v02.MAX_SCHEMA_ERRORS

@@ -13,12 +13,12 @@ If you (or your coding agent) are entering a paper, curating a supplemental tabl
 Key reference docs:
 
 - [docs/PROCEDURE.md](docs/PROCEDURE.md) — triage, claim-writing rules, and data routing.
-- [docs/SCHEMA_V0_3.md](docs/SCHEMA_V0_3.md) — the full reference for every field, including biological and `method_performance` claims.
-- [schema/v0.3/](schema/v0.3/) and [schema/data_v0.1/](schema/data_v0.1/) — JSON Schemas.
+- [docs/SCHEMA_V0_4.md](docs/SCHEMA_V0_4.md) — the full reference for every field, including biological, `open_question`, and `method_performance` claims.
+- [schema/v0.4/](schema/v0.4/) and [schema/data_v0.1/](schema/data_v0.1/) — JSON Schemas.
 
-### Format `0.3` Summary
+### Format `0.4` Summary
 
-- All new paper entries must use **`schema_version: "0.3"`** and live under `papers/<shard>/PMC<id>/`, where `<shard>` is the first seven characters of the PMCID (e.g. `papers/PMC0000/PMC0000001/`).
+- All new paper entries must use **`schema_version: "0.4"`** and live under `papers/<shard>/PMC<id>/`, where `<shard>` is the first seven characters of the PMCID (e.g. `papers/PMC0000/PMC0000001/`).
 - The core entry consists of three files: `paper.yaml`, `experiments.yaml`, and `claims.yaml`, plus optional `data.yaml` and `reproductions/<your-lowercase-login>.yaml` receipts.
 - Respect paper and human-data rules strictly:
   - `open_access_reuse` (`CC0` / `CC BY`) entries may store exact sentence quotes in claim locators; `free_to_read_no_reuse` entries must store no paper sentences (only `sentence_sha256` and `short_anchor` via `a4b sentence-locator`).

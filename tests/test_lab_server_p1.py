@@ -886,8 +886,53 @@ def test_real_papers_export_focal_svg_and_registry_nodes_pass_api_links(
         assert resp.json()["total"] >= 1
 
     # Non-registry / label-keyed focal nodes omit data-cmap-node-id while keeping label click search
-    assert 'data-cmap-node-label="cell growth"' in map_html
-    assert 'data-cmap-node-id="measured_outcome:cell growth"' not in map_html
+    focal_groups = _re.findall(r'<g class="cmap-node-group"[^>]*>', map_html)
+    assert len(focal_groups) >= 5
+    assert all('data-cmap-node-label="' in tag for tag in focal_groups)
+    non_reg_ids = {str(nd["id"]) for nd in cm["nodes"] if not nd.get("has_registry_id")}
+    assert len(non_reg_ids) >= 1
+    assert not (non_reg_ids & set(focal_node_ids))
+
+    # Deterministic check: non-registry "measured_outcome:cell growth" emits label but omits data-cmap-node-id
+    synth_nodes = {
+        "perturbation:knockout gene:ENSG00000141510": {
+            "id": "perturbation:knockout gene:ENSG00000141510",
+            "label": "TP53 knockout",
+            "key": "knockout gene:ENSG00000141510",
+            "n_papers": 2,
+            "n_claims": 2,
+            "has_registry_id": True,
+        },
+        "measured_outcome:cell growth": {
+            "id": "measured_outcome:cell growth",
+            "label": "cell growth",
+            "key": "cell growth",
+            "n_papers": 2,
+            "n_claims": 2,
+            "has_registry_id": False,
+        },
+    }
+    synth_links = [
+        {
+            "key": "tp53_ko|decreases|cell_growth|all",
+            "source": "perturbation:knockout gene:ENSG00000141510",
+            "target": "measured_outcome:cell growth",
+            "predicate": "decreases",
+            "predicate_label": "decreases",
+            "predicate_families": ["causal"],
+            "directed": True,
+            "directions": ["decrease"],
+            "directions_agree": True,
+            "n_papers": 2,
+            "n_claims": 2,
+            "status": "edge",
+            "papers": [{"paper_id": "PMC9000001"}, {"paper_id": "PMC9000002"}],
+        }
+    ]
+    synth_svg = web_build._render_claims_map_focal_svg({"links": synth_links}, synth_nodes)
+    assert 'data-cmap-node-label="cell growth"' in synth_svg
+    assert 'data-cmap-node-id="measured_outcome:cell growth"' not in synth_svg
+    assert 'data-cmap-node-id="perturbation:knockout gene:ENSG00000141510"' in synth_svg
 
     # Every has_registry_id node (including all perturbations) passes validate_node_id & /api/links HTTP 200
     reg_nodes = [nd for nd in cm["nodes"] if nd.get("has_registry_id")]

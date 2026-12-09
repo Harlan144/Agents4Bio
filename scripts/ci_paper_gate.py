@@ -3446,14 +3446,14 @@ def run_check(
 
     meta_problems: list[str] = []
     if cls.kind in ("new", "new_with_data", "edit"):
-        if paper_doc.get("schema_version") != "0.3":
-            meta_problems.append(f"schema_version must be '0.3', got {paper_doc.get('schema_version')!r}")
+        if paper_doc.get("schema_version") != "0.4":
+            meta_problems.append(f"schema_version must be '0.4', got {paper_doc.get('schema_version')!r}")
         for doc_key in ("experiments", "claims"):
             sub_doc = docs.get(doc_key)
-            if isinstance(sub_doc, dict) and sub_doc.get("schema_version") != "0.3":
+            if isinstance(sub_doc, dict) and sub_doc.get("schema_version") != "0.4":
                 meta_problems.append(
-                    f"{doc_key}.yaml schema_version must be '0.3', got {sub_doc.get('schema_version')!r} "
-                    "(mixed 0.2/0.3 folders are refused; rewrite the whole folder as '0.3')"
+                    f"{doc_key}.yaml schema_version must be '0.4', got {sub_doc.get('schema_version')!r} "
+                    "(mixed older/0.4 folders are refused; rewrite the whole folder as '0.4')"
                 )
         if paper_doc.get("paper_id") != cls.pmcid or paper_doc.get("pmcid") != cls.pmcid:
             meta_problems.append(f"paper_id and pmcid must both equal {cls.pmcid!r}")

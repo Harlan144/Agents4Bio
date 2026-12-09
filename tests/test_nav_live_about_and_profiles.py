@@ -330,7 +330,7 @@ def test_live_and_about_pages_and_points_rules_anchor(
         for r in overall_rows
     )
     assert "layer of its most restrictive" not in (ot_dir / "view_meta.json").read_text(encoding="utf-8")
-    assert "format" in about_html and "0.3" in about_html
+    assert "format" in about_html and "0.4" in about_html
     assert "a4b_map.sqlite" in about_html
     assert "https://github.com/Harlan144/Agents4Bio/issues/new?template=paper-concern.yml" in about_html
     assert "../walkthrough/index.html" in about_html

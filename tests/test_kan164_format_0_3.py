@@ -30,6 +30,7 @@ from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import (  # noqa: E402
     check_uniform_schema_version,
     upgrade_v02_to_v03,
+    upgrade_v03_to_v04,
     validate_entry,
     validate_entry_docs,
 )
@@ -48,7 +49,7 @@ def reg() -> Registry:
 def _base_v03_entry(paper_id: str = "PMC0000099", claims: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     return {
         "paper": {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "registry_version": "2026.12.ensembl-verified-v0.2",
             "paper_id": paper_id,
             "kind": "method_or_resource",
@@ -62,7 +63,7 @@ def _base_v03_entry(paper_id: str = "PMC0000099", claims: list[dict[str, Any]] |
             "provenance": {"contributor": "kan164_fixture", "agent": "a4b", "model": "none"},
         },
         "experiments": {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "paper_id": paper_id,
             "models": [],
             "contexts": [
@@ -91,7 +92,7 @@ def _base_v03_entry(paper_id: str = "PMC0000099", claims: list[dict[str, Any]] |
             ],
         },
         "claims": {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "paper_id": paper_id,
             "claims": claims if claims is not None else [_example_a()],
         },
@@ -400,7 +401,7 @@ def test_mixed_02_03_folder_refused_everywhere(tmp_path: Path, reg: Registry, ca
     with pytest.raises(ValueError, match="mixed schema_version"):
         load_entry(entry_dir, reg, REPO_ROOT)
 
-    out_check = paper_check_v02.check_entry(entry_dir, text_file=V03_FIXTURE / "paper.txt", fetch=False)
+    out_check = paper_check_v02.check_entry(entry_dir, text_file=V03_FIXTURE / "paper.txt", fetch=False, allow_older_v02=True)
     assert out_check["result"] == "refused"
     assert any("mixed schema_version" in e["message"] for e in out_check["errors"])
 
@@ -419,7 +420,7 @@ def test_lossless_v02_to_v03_upgrade_preserves_input_and_frozen_rows(reg: Regist
     assert raw == snapshot, "upgrade_v02_to_v03 must not mutate input"
     assert all(upgraded[n]["schema_version"] == "0.3" for n in ("paper", "experiments", "claims"))
     assert all(c["claim_kind"] == "biological" for c in upgraded["claims"]["claims"])
-    assert validate_entry_docs(upgraded, REPO_ROOT, reg=reg) == []
+    assert validate_entry_docs(upgrade_v03_to_v04(upgraded), REPO_ROOT, reg=reg) == []
 
     entry = read_entry(V02_ENTRY, reg, REPO_ROOT)
     expected = json.loads((V02_FIXTURE / "expected_normal_rows.json").read_text(encoding="utf-8"))
@@ -572,10 +573,10 @@ class _FakeGateAPI:
 @pytest.mark.parametrize(
     ("versions", "expected_verdict", "expected_substr"),
     [
-        (("0.3", "0.3", "0.3"), "merge", None),
-        (("0.2", "0.2", "0.2"), "fail", "schema_version must be '0.3'"),
-        (("0.3", "0.2", "0.3"), "fail", "mixed 0.2/0.3"),
-        (("0.3", "0.3", "0.2"), "fail", "mixed 0.2/0.3"),
+        (("0.4", "0.4", "0.4"), "merge", None),
+        (("0.3", "0.3", "0.3"), "fail", "schema_version must be '0.4'"),
+        (("0.4", "0.3", "0.4"), "fail", "mixed older/0.4"),
+        (("0.4", "0.4", "0.3"), "fail", "mixed older/0.4"),
     ],
 )
 def test_ci_paper_gate_enforces_format_0_3_and_refuses_mixed_folders(

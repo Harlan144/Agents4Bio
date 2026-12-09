@@ -317,6 +317,8 @@ def _format_claim_sentence(claim: dict[str, Any]) -> str:
             return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label} (absent)").strip()
         return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label}").strip()
     pred_label = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
+    if _clean_text(claim.get("claim_type")) == "open_question":
+        return re.sub(r"\s+", " ", f"The authors ask whether {subj_label} {pred_label} {obj_label}?").strip()
     return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label}").strip()
 
 

@@ -56,7 +56,7 @@ def _build_entry(
         for stem in ("paper", "experiments", "claims")
     }
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
     docs["paper"].update(
         paper_id=pmcid,
         pmcid=pmcid,

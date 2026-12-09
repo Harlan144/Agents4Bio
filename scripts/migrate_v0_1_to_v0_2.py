@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b.registry import Registry  # noqa: E402
-from a4b.schema_v02 import allowed_directions, fixed_list, migration_marker, upgrade_v02_to_v03, validate_entry_docs  # noqa: E402
+from a4b.schema_v02 import allowed_directions, fixed_list, migration_marker, upgrade_v02_to_v03, upgrade_v03_to_v04, validate_entry_docs  # noqa: E402
 from a4b.schema_validator import load_and_validate  # noqa: E402
 
 UNKNOWN = migration_marker(REPO_ROOT)
@@ -477,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
         new, report = migrate(docs, reg)
     except MigrationError as exc:
         raise SystemExit(f"migration failed: {exc}")
-    errors = validate_entry_docs(upgrade_v02_to_v03(new), REPO_ROOT, reg=reg, allow_migration_markers=True)
+    errors = validate_entry_docs(upgrade_v03_to_v04(upgrade_v02_to_v03(new)), REPO_ROOT, reg=reg, allow_migration_markers=True)
     if errors:
         raise SystemExit("migrated entry does not validate as version 0.2:\n  " + "\n  ".join(errors))
 

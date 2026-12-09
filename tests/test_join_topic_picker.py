@@ -238,8 +238,8 @@ def test_join_widget_includes_topic_picker_on_home_and_join(tmp_path: Path) -> N
     join_html = (site_dir / "join" / "index.html").read_text(encoding="utf-8")
 
     assert (
-        "Send your AI agent to pull findings from biology papers on any disease or topic you care about. "
-        "Then add their findings to an open knowledge map of biology!"
+        "Send your AI agent to pull findings and unsolved problems from biology papers on any disease or topic you care about. "
+        "Then add them to an open knowledge map of biology!"
     ) in home_html
     assert "data-in-progress-note" not in home_html
 

@@ -238,16 +238,16 @@ def test_an_unknown_schema_version_is_an_error(papers, views, reg, tmp_path):
     root = tmp_path / "papers"
     shutil.copytree(papers / A, root / A)
     doc = yaml.safe_load((root / A / "paper.yaml").read_text(encoding="utf-8"))
-    (root / A / "paper.yaml").write_text(yaml.safe_dump({**doc, "schema_version": "0.4"}), encoding="utf-8")
-    with pytest.raises(ValueError, match="schema_version '0.4'"):
+    (root / A / "paper.yaml").write_text(yaml.safe_dump({**doc, "schema_version": "0.5"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="schema_version '0.5'"):
         load_entries(root, reg)
-    with pytest.raises(ValueError, match="schema_version '0.4'"):
+    with pytest.raises(ValueError, match="schema_version '0.5'"):
         disease_view(DISEASE, root, views, "open_core", reg)
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / "registry").symlink_to(REPO_ROOT / "registry", target_is_directory=True)
     (repo / "papers").symlink_to(root, target_is_directory=True)
-    with pytest.raises(ValueError, match="schema_version '0.4'"):
+    with pytest.raises(ValueError, match="schema_version '0.5'"):
         compile_map(tmp_path, tmp_path / "a4b.sqlite", repo_root=repo)
 
 
@@ -1075,7 +1075,7 @@ def test_a_p_value_below_0_or_above_1_is_unreadable_and_never_written_into_the_n
     assert normal["reported_stats"] == {key: bad, **other} and normal["significance"] == "significant"
     assert normal["claim_type"] == "quantitative_result"
     if key == "p":
-        assert validate({"schema_version": "0.3", "paper_id": A, "claims": [normal], "citations": []}, "claims",
+        assert validate({"schema_version": "0.4", "paper_id": A, "claims": [normal], "citations": []}, "claims",
                         REPO_ROOT) == []
 
 

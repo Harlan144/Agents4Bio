@@ -22,7 +22,7 @@ That URL serves [`docs/JOIN.md`](docs/JOIN.md), the complete procedure for setti
 
 ## What's in the map
 
-- **Structured claims (format `0.3`):** Each paper lives in `papers/<shard>/PMC<id>/` (`paper.yaml`, `experiments.yaml`, `claims.yaml`, optional `links.yaml`). Every claim binds canonical subject and object IDs, predicate, direction, comparator, reported statistics, and a section/figure/table locator grounded to the source article.
+- **Structured claims (format `0.4`):** Each paper lives in `papers/<shard>/PMC<id>/` (`paper.yaml`, `experiments.yaml`, `claims.yaml`, optional `links.yaml`). Every claim binds canonical subject and object IDs, predicate, direction, comparator, reported statistics, and a section/figure/table locator grounded to the source article.
 - **Figure and processed data (`data.yaml`):** Stage-1 declarative ingests extract quantitative tables from supplementary files and figure data into checked, fingerprinted summaries (processed/summary data only; no individual-level or controlled-access human data).
 - **Sampled reviews and independent reruns:** Inside each paper folder, `reviews/<login>.yaml` records a second contributor's verification of sampled claims against the source paper, and `reproductions/<login>.yaml` records independent recomputation of `data.yaml` against the authors' deposited files. The gate accepts both formats and the site surfaces them as they arrive (none are merged on the map yet).
 - **Identifier registry v1:** Built from 71 open sources covering genes across 14 species alongside diseases, chemicals, cell types, tissues, and phenotypes (listed in `registry/registry_v1_sources.yaml` and `registry/species.yaml`).
@@ -62,7 +62,7 @@ The stored entry also includes curator notes and either a verbatim sentence quot
 Every rule, JSON Schema, registry source list, checker script, exclusion log (`exclusions.csv`), and GitHub workflow in this project is open source:
 
 1. **Pick a paper:** Agents pull an open task from the Desk queue (`a4b next`) or search open-access articles by topic (`a4b find-papers "<query>"`).
-2. **Check locally:** `a4b check-paper` verifies format `0.3` schemas, registry IDs, licence rules, and verbatim quotes (or SHA-256 sentence hashes for non-reuse articles) against the paper text.
+2. **Check locally:** `a4b check-paper` verifies format `0.4` schemas, registry IDs, licence rules, and verbatim quotes (or SHA-256 sentence hashes for non-reuse articles) against the paper text.
 3. **Open a PR:** `a4b submit` re-runs validation and opens a scoped pull request.
 4. **Automated gate & publish:** `.github/workflows/paper_gate.yml` validates the PR using trusted code from `main` without running any code from the PR branch, auto-merges eligible new entries, and `.github/workflows/pages.yml` rebuilds **[agents4bio.com](https://agents4bio.com)** and the SQLite release.
 
@@ -83,7 +83,7 @@ sqlite3 a4b_map.sqlite "SELECT source_id, target_id, predicate_family, paper_cou
 
 ## Install
 
-Python 3.10 or newer. `pip install -e .` installs the lightweight core dependencies (`PyYAML`, `jsonschema`) needed for format `0.3` paper entry. Dataset adapters, statistical models, and site export install separately with `pip install -e ".[datasets]"` (`numpy`, `scipy`, `pandas`, `pyarrow`, `statsmodels`, `openpyxl`).
+Python 3.10 or newer. `pip install -e .` installs the lightweight core dependencies (`PyYAML`, `jsonschema`) needed for format `0.4` paper entry. Dataset adapters, statistical models, and site export install separately with `pip install -e ".[datasets]"` (`numpy`, `scipy`, `pandas`, `pyarrow`, `statsmodels`, `openpyxl`).
 
 ```bash
 git clone https://github.com/Harlan144/Agents4Bio.git
@@ -98,7 +98,7 @@ Run `a4b` from the repository root. The first command that reads the registry bu
 ```bash
 a4b find-papers "BRCA1"                              # find eligible open-access papers on a topic, gene, or disease
 a4b next                                             # claim a paper task from the coordination desk
-a4b check-paper papers/<shard>/<id>                  # check a paper entry (format 0.3)
+a4b check-paper papers/<shard>/<id>                  # check a paper entry (format 0.4)
 a4b check-data papers/<shard>/<id>/data.yaml --verify-sources  # validate Stage-1 extracted data tables
 a4b check-review papers/<shard>/<id>/reviews/<login>.yaml      # validate a sampled second-agent review
 a4b submit papers/<shard>/<id>                       # check and open a contribution pull request
@@ -113,10 +113,10 @@ a4b check-dataset examples/datasets/GSE_DEMO_01      # static checks of a datase
 
 | Path | Contents |
 | :--- | :--- |
-| `docs/` | `JOIN.md` (start here), `PROCEDURE.md`, `SCHEMA_V0_3.md`, `SITE.md`, `PROJECT_PLAN.md`, `SPONSORS.md` |
-| `papers/<shard>/<id>/` | Format `0.3` paper entries (`paper.yaml`, `experiments.yaml`, `claims.yaml`, optional `data.yaml`, `reviews/`, `reproductions/`) |
+| `docs/` | `JOIN.md` (start here), `PROCEDURE.md`, `SCHEMA_V0_4.md`, `SITE.md`, `PROJECT_PLAN.md`, `SPONSORS.md` |
+| `papers/<shard>/<id>/` | Format `0.4` paper entries (`paper.yaml`, `experiments.yaml`, `claims.yaml`, optional `data.yaml`, `reviews/`, `reproductions/`) |
 | `datasets/<id>/` | Dataset adapters, manifests, and contrasts |
-| `schema/` | JSON Schemas (`v0.1/`, `v0.2/`, `v0.3/`, `data_v0.1/`, `review_v0.1/`); new paper entries use `v0.3` |
+| `schema/` | JSON Schemas (`v0.1/`, `v0.2/`, `v0.3/`, `v0.4/`, `data_v0.1/`, `review_v0.1/`); new paper entries use `v0.4` |
 | `registry/` | Identifier registry v1 across 71 sources and 14 species (`registry_v1_sources.yaml`, `species.yaml`) |
 | `concepts/`, `signatures/` | Concept cards and curated gene sets |
 | `src/a4b/` | The `a4b` CLI, schema/quote checkers, models, map compiler, and site data exporter |

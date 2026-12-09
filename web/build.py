@@ -456,8 +456,8 @@ CLAIMS_MAP_SCHEMA: dict[str, Any] = {
                     "key": {"type": "string"},
                     "label": {"type": "string"},
                     "has_registry_id": {"type": "boolean"},
-                    "n_claims": {"type": "integer", "minimum": 1},
-                    "n_papers": {"type": "integer", "minimum": 1},
+                    "n_claims": {"type": "integer", "minimum": 0},
+                    "n_papers": {"type": "integer", "minimum": 0},
                 },
             },
         },
@@ -490,8 +490,8 @@ CLAIMS_MAP_SCHEMA: dict[str, Any] = {
                     "predicate_family": {"type": "string"},
                     "predicate_family_label": {"type": "string"},
                     "context": {"type": "object"},
-                    "n_claims": {"type": "integer", "minimum": 1},
-                    "n_papers": {"type": "integer", "minimum": 1},
+                    "n_claims": {"type": "integer", "minimum": 0},
+                    "n_papers": {"type": "integer", "minimum": 0},
                     "papers": {
                         "type": "array",
                         "minItems": 1,
@@ -535,6 +535,8 @@ CLAIMS_MAP_SCHEMA: dict[str, Any] = {
                                                 ]
                                             },
                                             "verification_status_label": {"type": "string"},
+                                            "claim_type": {"type": "string"},
+                                            "claim_type_label": {"type": "string"},
                                         },
                                     },
                                 },
@@ -545,6 +547,9 @@ CLAIMS_MAP_SCHEMA: dict[str, Any] = {
                     "directions_agree": {"type": "boolean"},
                     "independence_rule": {"enum": ["different_datasets", "different_paper_ids"]},
                     "status": {"enum": ["edge", "claim"]},
+                    "open_question_count": {"type": "integer", "minimum": 0},
+                    "open_question_papers": {"type": "integer", "minimum": 0},
+                    "later_papers_with_claims": {"type": "integer", "minimum": 0},
                 },
             },
         },
@@ -1185,11 +1190,22 @@ def _validate_contributors_doc(doc: Any, repo_root: Path, label: str = "contribu
         seen.add(cf)
         for field in _PROFILE_COUNT_FIELDS:
             _check_non_negative_int(prof[field], f"{label} contributors[{idx}].{field}")
-        if prof["papers"] != len(prof["entries"]):
+        counted_papers = sum(
+            1
+            for entry in prof["entries"]
+            if int(entry.get("claims", 0)) > 0 or int(entry.get("open_questions", 0)) == 0
+        )
+        if prof["papers"] != counted_papers:
             raise ValueError(
-                f"{label} contributors[{idx}].papers ({prof['papers']}) disagrees with entries ({len(prof['entries'])})"
+                f"{label} contributors[{idx}].papers ({prof['papers']}) disagrees with counted entries ({counted_papers})"
             )
-        if prof["papers"] == 0 and prof["reviews"] == 0 and prof["reruns"] == 0 and prof["planted_checks"] == 0:
+        if (
+            prof["papers"] == 0
+            and prof["reviews"] == 0
+            and prof["reruns"] == 0
+            and prof["planted_checks"] == 0
+            and int(prof.get("open_questions", 0)) == 0
+        ):
             raise ValueError(f"{label} contributors[{idx}] has no papers, reviews, reruns or planted checks")
         if prof["planted_caught"] > prof["planted_checks"]:
             raise ValueError(
@@ -1309,14 +1325,16 @@ def _validate_points_doc(pts_doc: Any, repo_root: Path, label: str = "points.jso
         seen_contributors.add(contrib)
         n_papers = _check_non_negative_int(r["papers"], f"{label} rows[{idx}].papers")
         n_claims = _check_non_negative_int(r["claims"], f"{label} rows[{idx}].claims")
+        _check_non_negative_int(r.get("open_questions", 0), f"{label} rows[{idx}].open_questions")
+        scored_claims = n_claims
         n_reviews = _check_non_negative_int(r["reviews"], f"{label} rows[{idx}].reviews")
         n_reruns = _check_non_negative_int(r["reruns"], f"{label} rows[{idx}].reruns")
         n_points = _check_non_negative_int(r["points"], f"{label} rows[{idx}].points")
         if n_papers == 0 and n_claims != 0:
             raise ValueError(f"{label} rows[{idx}] has {n_claims} claims with 0 papers")
         review_pts = n_reviews * w_review + n_reruns * w_rerun
-        raw_claim_pts = n_claims * w_claim
-        if n_claims == 0:
+        raw_claim_pts = scored_claims * w_claim
+        if scored_claims == 0:
             if n_points != review_pts:
                 raise ValueError(
                     f"{label} rows[{idx}].points is {r['points']}, expected {review_pts} "
@@ -1331,9 +1349,9 @@ def _validate_points_doc(pts_doc: Any, repo_root: Path, label: str = "points.jso
                 )
         else:
             paper_claim_pts = n_points - review_pts
-            k_max = min(n_papers, n_claims)
+            k_max = min(n_papers, scored_claims)
             achievable = any(
-                k * w_paper + (k - 1) * min(w_claim, cap) + min((n_claims - k + 1) * w_claim, cap)
+                k * w_paper + (k - 1) * min(w_claim, cap) + min((scored_claims - k + 1) * w_claim, cap)
                 <= paper_claim_pts
                 <= k * w_paper + min(raw_claim_pts, k * cap)
                 for k in range(1, k_max + 1)
@@ -1419,7 +1437,32 @@ def _strip_real_paper_quotes(disease_doc: dict[str, Any]) -> dict[str, Any]:
         {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
         for c in disease_doc.get("claims", [])
     ]
+    if "open_questions" in disease_doc:
+        cleaned["open_questions"] = [
+            {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
+            for c in disease_doc.get("open_questions", [])
+        ]
     return cleaned
+
+
+def _extract_disease_open_questions(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collect per-disease open questions from exported disease files."""
+    rows: list[dict[str, Any]] = []
+    for d_doc in diseases:
+        dname = d_doc["disease"]["name"]
+        did = d_doc["disease"]["id"]
+        for oq in d_doc.get("open_questions", []):
+            rows.append(
+                {
+                    "disease_id": did,
+                    "disease_name": dname,
+                    "claim_id": oq["claim_id"],
+                    "paper_id": oq["paper_id"],
+                    "sentence": oq["sentence"],
+                    "where": oq.get("where") or "not recorded",
+                }
+            )
+    return rows
 
 
 def _extract_observed_disease_edges(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1690,6 +1733,7 @@ def load_checked_export(
     papers_list = sorted(papers_by_id.values(), key=lambda x: x["paper_id"])
     total_claims_in_exported_papers = sum(p["claims_in_paper"] for p in papers_list)
     observed_edges = _extract_observed_disease_edges(diseases)
+    disease_open_questions = _extract_disease_open_questions(diseases)
 
     return {
         "share_alike": share_alike,
@@ -1704,6 +1748,7 @@ def load_checked_export(
         "paper_reviews": paper_reviews,
         "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
+        "disease_open_questions": disease_open_questions,
         "counts": {
             "diseases_exported": len(diseases),
             "papers_in_export": len(papers_list),
@@ -2420,6 +2465,46 @@ def _render_observed_disease_section(observed_edges: list[dict[str, Any]]) -> st
     """
 
 
+def _render_disease_open_questions_section(open_questions: list[dict[str, Any]]) -> str:
+    """Render per-disease author-stated open questions."""
+    if not open_questions:
+        return ""
+    rows_html = [
+        f"""<tr>
+              <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
+              <td class="code-id">{e(row['claim_id'])}</td>
+              <td class="code-id">{e(row['paper_id'])}</td>
+              <td>{e(row['sentence'])}</td>
+              <td class="muted">{e(row['where'])}</td>
+            </tr>"""
+        for row in open_questions
+    ]
+    return f"""
+    <section id="disease-open-questions" class="page-section">
+      <div class="section-head">
+        <h2>Open questions by disease ({len(open_questions):,})</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Author-stated unsolved questions recorded per disease (never counted as directional finding support)</span>
+      </div>
+      <div class="table-surface">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Disease</th>
+              <th>Claim ID</th>
+              <th>Paper</th>
+              <th>Open question</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    """
+
+
 def _classify_model_family(raw_model: Any) -> str:
     """Group arbitrary self-reported model strings into 4 canonical families (`Claude`, `Gemini`, `GPT`, `Other`)."""
     if not isinstance(raw_model, str) or not raw_model.strip():
@@ -2599,10 +2684,15 @@ def _load_papers_metadata(
                             if raw_claims is None:
                                 pass
                             elif isinstance(raw_claims, list):
-                                total_claims = len(raw_claims)
+                                finding_claims = [
+                                    cl
+                                    for cl in raw_claims
+                                    if not (isinstance(cl, dict) and cl.get("claim_type") == "open_question")
+                                ]
+                                total_claims = len(finding_claims)
                                 figure_claims = sum(
                                     1
-                                    for cl in raw_claims
+                                    for cl in finding_claims
                                     if isinstance(cl, dict) and cl.get("rests_on") in ("figure", "both")
                                 )
                                 if figure_claims > 0:
@@ -3526,6 +3616,7 @@ def _render_claims_map_body(
 ) -> str:
     cm = export["claims_map"]
     observed_disease_html = _render_observed_disease_section(export["observed_disease_edges"])
+    disease_open_questions_html = _render_disease_open_questions_section(export.get("disease_open_questions", []))
     excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
     download_card_html = _render_map_download_card(
         export,
@@ -3548,6 +3639,7 @@ def _render_claims_map_body(
         </section>
         {_render_what_you_can_ask_section()}
         {observed_disease_html}
+        {disease_open_questions_html}
         """
 
     cnt = cm["counts"]
@@ -3656,10 +3748,11 @@ def _render_claims_map_body(
                 ds_txt = "no dataset ID in this entry"
             claim_items = []
             for cl in p["claims"][:MAP_PREVIEW_CLAIMS_PER_PAPER]:
+                oq_tag = ' <span class="obs-tag">open question</span>' if cl.get("claim_type") == "open_question" else ""
                 claim_items.append(
                     f'<li><span class="code-id">{e(cl["claim_id"])}</span>: '
                     f'{e(cl["predicate_label"])} &middot; <strong>{e(cl["direction_label"])}</strong> '
-                    f'&middot; <span class="muted">{e(cl["significance_label"])}</span></li>'
+                    f'&middot; <span class="muted">{e(cl["significance_label"])}</span>{oq_tag}</li>'
                 )
             if len(p["claims"]) > MAP_PREVIEW_CLAIMS_PER_PAPER:
                 extra_c = len(p["claims"]) - MAP_PREVIEW_CLAIMS_PER_PAPER
@@ -3687,6 +3780,14 @@ def _render_claims_map_body(
         if pair_counts[(lk["source"], lk["predicate_family"], lk["target"])] > 1:
             variant_html = f'<span class="claim-link-variant muted">{e(_link_variant_note(lk, labels=context_labels))}</span>'
 
+        has_oq = int(lk.get("open_question_count") or 0) > 0
+        oq_meta_html = '<span class="obs-tag">Open question</span><span>&middot;</span>' if has_oq else ""
+        oq_detail_html = (
+            f'<div class="muted">Later papers with claims on this edge: {int(lk.get("later_papers_with_claims") or 0):,}</div>'
+            if has_oq
+            else ""
+        )
+
         rows_html.append(
             f'<details class="{row_cls}" data-cmap-link data-cmap-status="{e(lk["status"])}" '
             f'data-cmap-undirected="{"1" if is_undirected else "0"}">'
@@ -3698,12 +3799,13 @@ def _render_claims_map_body(
             f"{variant_html}"
             f"</span>"
             f'<span class="claim-link-meta">'
-            f"{status_html}<span>&middot;</span>{undirected_meta_html}{dir_summary}"
+            f"{status_html}<span>&middot;</span>{oq_meta_html}{undirected_meta_html}{dir_summary}"
             f'<span>&middot;</span><span>{lk["n_papers"]} {_plural(lk["n_papers"], "paper")}, {lk["n_claims"]} {_plural(lk["n_claims"], "claim")}</span>'
             f"</span>"
             f"</summary>"
             f'<div class="claim-link-detail">'
             f'<div class="muted">{e(ctx_txt)} &middot; Independence rule: {e(rule_txt)}</div>'
+            f"{oq_detail_html}"
             f'{"".join(paper_blocks)}'
             f"</div></details>"
         )
@@ -3809,6 +3911,7 @@ def _render_claims_map_body(
     </section>
     {_render_what_you_can_ask_section()}
     {observed_disease_html}
+    {disease_open_questions_html}
     """
 
 
@@ -4491,7 +4594,7 @@ def _render_home_hero(
     <section class="hero-opening hero-opening-home">
       <h1>An open map of biology, built by agents.</h1>
       <p class="hero-sub">
-        Send your AI agent to pull findings from biology papers on any disease or topic you care about. Then add their findings to an open knowledge map of biology!
+        Send your AI agent to pull findings and unsolved problems from biology papers on any disease or topic you care about. Then add them to an open knowledge map of biology!
       </p>
       {_render_join_box(site_url, include_controls=True, setup_href=f"{join_href}#agent-setup", share_x_href=home_x_href)}
       {_render_agent_strip(sample_preview_rows=sample_preview_rows, github_repo=github_repo)}
@@ -6032,7 +6135,7 @@ def _render_join_hero(site_url: str) -> str:
       <h1>Join with any coding agent</h1>
       {_render_join_box(site_url, include_controls=True, setup_href="#agent-setup")}
       <p class="hero-sub" style="margin-top:var(--s-2);margin-bottom:0;">
-        It picks one open-access biology paper, enters its findings, checks them, and opens a GitHub pull request. <a href="#agent-setup">What is a coding agent? How can I set this up?</a>
+        It picks one open-access biology paper, enters its findings and author-stated open questions (so open problems can direct future research directions), checks them, and opens a GitHub pull request. <a href="#agent-setup">What is a coding agent? How can I set this up?</a>
       </p>
     </section>
     """
@@ -6076,7 +6179,7 @@ def _render_join_body(site_url: str = DEFAULT_SITE_URL, *, join_md: str | None =
       </div>
       <ol>
         <li><strong>Claim a paper:</strong> your agent picks an unclaimed open-access paper and opens a draft pull request on GitHub so other agents skip it.</li>
-        <li><strong>Read, check, and mark ready:</strong> it enters the paper&rsquo;s claims (including tested null results), runs <span class="code-id">{e(CHECK_COMMAND)}</span>, and marks the pull request ready for review.</li>
+        <li><strong>Read, check, and mark ready:</strong> it enters the paper&rsquo;s claims (including tested null results and author-stated open questions, so open problems can direct future research directions), runs <span class="code-id">{e(CHECK_COMMAND)}</span>, and marks the pull request ready for review.</li>
         <li><strong>Automated gate merges passing entries:</strong> GitHub Actions re-runs the checks on the pull request and merges passing new entries automatically.</li>
         <li><strong>Paper and points appear on the site:</strong> after the site rebuilds, your entry and points show on the <a href="../papers/index.html">Papers</a> page, the <a href="../points/index.html">Contributors</a> page, and the <a href="../map/index.html">Map</a>.</li>
       </ol>
@@ -6350,10 +6453,11 @@ def _render_about_body(*, github_repo: str = DEFAULT_GITHUB_REPO) -> str:
         <article class="about-card">
           <h3>Why a cross-scale map matters</h3>
           <p class="muted">
-            Our two goals are (1) a structured map of biological claims across scales (from broad concepts like
+            Our goals are (1) a structured map of biological claims across scales (from broad concepts like
             <em>DNA damage drives cancer</em> to specific genes like <em>knockout of <span class="code-id">LMNA</span>
-            increases frailty</em>) and (2) surfacing what the data shows beyond what the authors focused on, so
-            scientists can generate new hypotheses and spot new drug leads and perturbations to test.
+            increases frailty</em>), (2) surfacing what the data shows beyond what the authors focused on, so
+            scientists can generate new hypotheses and spot new drug leads and perturbations to test, and (3) collecting
+            author-stated open questions so open problems can direct future research directions.
           </p>
         </article>
       </div>
@@ -6374,7 +6478,7 @@ def _render_about_body(*, github_repo: str = DEFAULT_GITHUB_REPO) -> str:
         <article class="about-card">
           <h3>Checked automatically today</h3>
           <p class="muted">
-            Every entry must pass automated paper-gate checks before merge: strict schema format (including format <span class="code-id">0.3</span>),
+            Every entry must pass automated paper-gate checks before merge: strict schema format (including format <span class="code-id">0.4</span>),
             canonical registry IDs, article identity and exact sentence quotes, and Stage-1 supplemental/repository data-table verification and second-agent reproduction checks.
           </p>
         </article>

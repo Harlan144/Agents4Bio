@@ -819,7 +819,7 @@ def _dispatch(args: argparse.Namespace) -> int:
         from a4b.reviews import ReviewError, sample_claims
 
         shown = ("subject", "predicate", "object", "direction", "significance", "claim_type", "asserted_strength",
-                 "comparison", "context_id", "reported_stats", "claim_kind", "method", "task", "comparator",
+                 "comparison", "context_id", "reported_stats", "notes", "claim_kind", "method", "task", "comparator",
                  "comparison_outcome", "metrics", "evaluation_split", "data")
         try:
             claims = sample_claims(_review_paper_dir(args.paper, args.papers_root), args.reviewer_id)
@@ -877,6 +877,7 @@ def _dispatch(args: argparse.Namespace) -> int:
         header = ("# Replace each TODO with agrees, different_form, conflicts or cannot_check.\n"
                   "# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.\n"
                   "# different_form may add overclaim: true, with a note.\n"
+                  "# open_question: verify the paper itself poses the question as open (author-stated, not inferred).\n"
                   "# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.\n")
         out.write_text(header + _yaml.safe_dump(skeleton, sort_keys=False), encoding="utf-8")
         print(out)

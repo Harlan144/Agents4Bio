@@ -173,6 +173,8 @@ def compute_rolling_leaderboard_rows(
         n_claims = 0
         n_points = 0
         for entry in prof.get("entries", []):
+            if int(entry.get("claims", 0)) == 0 and int(entry.get("open_questions", 0)) > 0:
+                continue
             erel = _safe_entry_rel(entry.get("entry_rel"))
             if erel is None:
                 continue
@@ -397,7 +399,13 @@ def compute_topic_lead_curators(
             if handle is None:
                 continue
             cf = handle.casefold()
-            cids = {(pid, str(c.get("claim_id") or idx)) for idx, c in enumerate(p_rec.get("claims", []))}
+            cids = {
+                (pid, str(c.get("claim_id") or idx))
+                for idx, c in enumerate(p_rec.get("claims", []))
+                if not (isinstance(c, dict) and c.get("claim_type") == "open_question")
+            }
+            if not cids:
+                continue
             for nid in matched_ids:
                 by_contrib = topic_stats.setdefault(nid, {})
                 st = by_contrib.setdefault(cf, {"handle": handle, "papers": set(), "claims": set()})
@@ -839,6 +847,8 @@ def compute_contributor_weekly_streaks(
             continue
         weeks_set: set[int] = set()
         for entry in prof.get("entries", []):
+            if int(entry.get("claims", 0)) == 0 and int(entry.get("open_questions", 0)) > 0:
+                continue
             erel = _safe_entry_rel(entry.get("entry_rel"))
             if erel is None:
                 continue
@@ -1218,30 +1228,44 @@ def compute_cross_paper_insights(
         claim_count = 0
         claim_dirs: set[str] = set()
         paper_dirs: dict[str, set[str]] = {}
+        has_typed_claims = False
         for p_rec in p_recs:
             if not isinstance(p_rec, dict):
                 continue
             pid = p_rec.get("paper_id")
+            claims_here = p_rec.get("claims")
+            finding_claims_here: list[Any] = []
+            if isinstance(claims_here, list):
+                for c in claims_here:
+                    if isinstance(c, dict) and c.get("claim_type") is not None:
+                        has_typed_claims = True
+                    if isinstance(c, dict) and c.get("claim_type") == "open_question":
+                        continue
+                    finding_claims_here.append(c)
+            if has_typed_claims and isinstance(claims_here, list) and not finding_claims_here:
+                continue
             if isinstance(pid, str) and pid and pid not in seen_pids:
                 seen_pids.add(pid)
                 paper_ids.append(pid)
-            claims_here = p_rec.get("claims")
             if isinstance(claims_here, list):
-                claim_count += len(claims_here)
-                for c in claims_here:
+                claim_count += len(finding_claims_here)
+                for c in finding_claims_here:
                     if isinstance(c, dict) and isinstance(c.get("direction"), str) and c["direction"].strip():
                         d_val = c["direction"].strip()
                         claim_dirs.add(d_val)
                         if isinstance(pid, str) and pid:
                             paper_dirs.setdefault(pid, set()).add(d_val)
-        n_papers = max(len(paper_ids), int(lk.get("n_papers") or 0))
+        n_papers = len(paper_ids) if has_typed_claims else max(len(paper_ids), int(lk.get("n_papers") or 0))
         if n_papers <= 0:
             continue
-        raw_dirs = lk.get("directions")
-        if isinstance(raw_dirs, list) and raw_dirs:
-            directions = sorted({str(d).strip() for d in raw_dirs if isinstance(d, str) and d.strip()})
-        else:
+        if has_typed_claims:
             directions = sorted(claim_dirs)
+        else:
+            raw_dirs = lk.get("directions")
+            if isinstance(raw_dirs, list) and raw_dirs:
+                directions = sorted({str(d).strip() for d in raw_dirs if isinstance(d, str) and d.strip()})
+            else:
+                directions = sorted(claim_dirs)
         directions_agree = bool(lk["directions_agree"]) if "directions_agree" in lk else (len(directions) <= 1)
 
         def _papers_oppose(d1: set[str], d2: set[str]) -> bool:
@@ -1287,7 +1311,7 @@ def compute_cross_paper_insights(
         if not src_label or not dst_label:
             continue
         predicate = str(lk.get("predicate_family_label") or lk.get("predicate_family") or "relates to").strip()
-        n_claims = int(lk.get("n_claims") or claim_count or len(paper_ids))
+        n_claims = claim_count if has_typed_claims else int(lk.get("n_claims") or claim_count or len(paper_ids))
         link_key = str(lk.get("key") or f"{src_id}:{predicate}:{dst_id}")
         item = {
             "key": link_key,

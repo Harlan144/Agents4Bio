@@ -135,7 +135,7 @@ def _validators(schema_dir: str) -> dict[str, Any]:
 @lru_cache(maxsize=32)
 def _schema_dir_cached(repo_root: Path | None, finder: Any) -> str:
     root = repo_root if repo_root is not None else finder(Path(__file__).resolve())
-    return str((root / "schema" / "v0.3").resolve())
+    return str((root / "schema" / "v0.4").resolve())
 
 
 def _schema_dir(repo_root: Path | None) -> str:
@@ -171,13 +171,34 @@ def upgrade_v02_to_v03(docs: dict[str, Any]) -> dict[str, Any]:
     present_dicts = [doc for doc in out.values() if isinstance(doc, dict)]
     if not present_dicts or not all(doc.get("schema_version") == "0.2" for doc in present_dicts):
         return out
-    for doc in present_dicts:
-        doc["schema_version"] = "0.3"
     claims_doc = out.get("claims")
     if isinstance(claims_doc, dict) and isinstance(claims_doc.get("claims"), list):
+        if any(isinstance(c, dict) and c.get("claim_type") == "open_question" for c in claims_doc["claims"]):
+            return out
         for claim in claims_doc["claims"]:
             if isinstance(claim, dict) and "claim_kind" not in claim:
                 claim["claim_kind"] = "biological"
+    for doc in present_dicts:
+        doc["schema_version"] = "0.3"
+    return out
+
+
+def upgrade_v03_to_v04(docs: dict[str, Any]) -> dict[str, Any]:
+    """Lossless in-memory upgrade from a uniform format 0.3 entry dict to format 0.4.
+
+    Never mutates the caller's dict or files on disk. Refuses to upgrade entries that write
+    ``claim_type: open_question`` under schema_version 0.3 so validation rejects the mismatch.
+    """
+    out = copy.deepcopy(docs)
+    present_dicts = [doc for doc in out.values() if isinstance(doc, dict)]
+    if not present_dicts or not all(doc.get("schema_version") == "0.3" for doc in present_dicts):
+        return out
+    claims_doc = out.get("claims")
+    if isinstance(claims_doc, dict) and isinstance(claims_doc.get("claims"), list):
+        if any(isinstance(c, dict) and c.get("claim_type") == "open_question" for c in claims_doc["claims"]):
+            return out
+    for doc in present_dicts:
+        doc["schema_version"] = "0.4"
     return out
 
 
@@ -730,14 +751,18 @@ def check_reported_stats_keys(claims_doc: dict[str, Any]) -> list[str]:
 
 
 def check_direction_not_stated(claims_doc: dict[str, Any]) -> list[str]:
-    """direction not_stated only with associated_with or differs_between. The schema refuses it with the predicates
-    whose direction it fixes; this covers the predicates it leaves open."""
+    """direction not_stated only with associated_with, differs_between, or open_question. The schema refuses it
+    with non-open predicates on non-open-question claims; this covers remaining open predicates."""
     allowed = ("associated_with", "differs_between")
     return [
         f"$.claims[{i}].direction: not_stated is written only with {' or '.join(allowed)}, "
         f"not with {claim.get('predicate')}"
         for i, claim in enumerate(claims_doc.get("claims", []))
-        if claim.get("direction") == "not_stated" and claim.get("predicate") not in allowed
+        if (
+            claim.get("direction") == "not_stated"
+            and claim.get("claim_type") != "open_question"
+            and claim.get("predicate") not in allowed
+        )
     ]
 
 
@@ -920,13 +945,13 @@ def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tu
     claims = entry["claims"]["claims"]
     by_key: dict[str, list[dict[str, Any]]] = {}
     for claim in claims:
-        if is_method_performance_claim(claim):
+        if is_method_performance_claim(claim) or claim.get("claim_type") == "open_question":
             continue
         if claim["predicate"] in association:
             by_key.setdefault(association_key(claim, repo_root), []).append(claim)
     marks = []
     for claim in claims:
-        if is_method_performance_claim(claim):
+        if is_method_performance_claim(claim) or claim.get("claim_type") == "open_question":
             continue
         cid, predicate = claim["claim_id"], claim["predicate"]
         comparison = claim.get("comparison")
@@ -1117,8 +1142,35 @@ def _default_registry(repo_root: str) -> Any:
     )
 
 
+_PLACEHOLDER_TOKENS = frozenset({
+    "tbd", "tba", "pending", "todo", "n/a", "na", "none", "null",
+    "unknown", "unspecified", "missing", "placeholder", "fixme", "xxx",
+})
+
+
+def _is_placeholder_value(val: Any) -> bool:
+    if not isinstance(val, str):
+        return True
+    clean = val.strip()
+    if not clean:
+        return True
+    low = clean.casefold()
+    if low in _PLACEHOLDER_TOKENS:
+        return True
+    if low == MIGRATION_MARKER or clean.startswith("UNRESOLVED:"):
+        return True
+    if "placeholder" in low:
+        return True
+    return False
+
+
 def _check_entity_in_registry(
-    entity: dict[str, Any], path_str: str, reg: Any, default_taxon: str | None = None
+    entity: dict[str, Any],
+    path_str: str,
+    reg: Any,
+    default_taxon: str | None = None,
+    *,
+    require_resolved_end: bool = False,
 ) -> list[str]:
     """An organism's NCBI Taxonomy identifier is accepted whether or not the registry knows it. A gene, RNA or protein
     of a species with no gene table has no id. Any other id must be in the registry with the type its kind expects,
@@ -1128,7 +1180,20 @@ def _check_entity_in_registry(
     kind = entity.get("kind")
     if kind == "method":
         return [f"{path_str}.kind: 'method' is allowed only on method_performance claim method/comparator fields"]
-    if tid is None or kind in ("gene_set", "organism"):
+    if tid is None:
+        return []
+    if require_resolved_end and _is_placeholder_value(tid):
+        return [f"{path_str}.id: {tid!r} is a placeholder, not an identified entity"]
+    if kind == "gene_set":
+        if require_resolved_end and _is_placeholder_value(entity.get("source")):
+            return [f"{path_str}.source: {entity.get('source')!r} is missing or a placeholder for gene_set"]
+        return []
+    if kind == "organism":
+        if require_resolved_end:
+            note = reg.taxon_note(tid) if isinstance(tid, str) and tid.startswith("NCBITaxon:") else None
+            if note is not None or not (isinstance(tid, str) and reg.exists(tid, {"taxon"})):
+                msg = note or f"{tid!r} is not a resolved organism taxon identifier"
+                return [f"{path_str}.id: {msg}"]
         return []
     taxon = default_taxon or entity.get("taxon")
     known_taxon = taxon is not None and taxon != MIGRATION_MARKER
@@ -1178,8 +1243,9 @@ def _check_claims_registry(
             if isinstance(assay_ref, str) and not assay_ref.startswith("UNRESOLVED:") and assay_ref != MIGRATION_MARKER:
                 if not reg.exists(assay_ref, {"assay"}):
                     errors.append(f"{prefix}$.claims[{i}].task.assay_ref: {assay_ref!r} is not an assay in the registry")
+        is_oq = claim.get("claim_type") == "open_question"
         for path, ent in _iter_claim_entities(claim, i):
-            errors += _check_entity_in_registry(ent, f"{prefix}{_path(path)}", reg, default_taxon)
+            errors += _check_entity_in_registry(ent, f"{prefix}{_path(path)}", reg, default_taxon, require_resolved_end=is_oq)
     return errors
 
 
@@ -1323,6 +1389,8 @@ def validate_entry(
         return mixed
     if isinstance(entry.get("paper"), dict) and entry["paper"].get("schema_version") == "0.2":
         entry = upgrade_v02_to_v03(entry)
+    if isinstance(entry.get("paper"), dict) and entry["paper"].get("schema_version") == "0.3":
+        entry = upgrade_v03_to_v04(entry)
     return validate_entry_docs(
         entry, repo_root, reg=reg, skip_registry=skip_registry, allow_migration_markers=allow_migration_markers
     )

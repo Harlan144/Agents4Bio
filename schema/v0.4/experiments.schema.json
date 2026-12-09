@@ -1,0 +1,710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a4b.invalid/schema/v0.4/experiments.schema.json",
+  "title": "ExperimentsFile",
+  "description": "experiments.yaml, version 0.4: the models, the contexts and the experiments of one paper.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "paper_id",
+    "models",
+    "contexts",
+    "experiments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.4"
+    },
+    "paper_id": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/model"
+      }
+    },
+    "contexts": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/context"
+      }
+    },
+    "experiments": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/experiment"
+      }
+    }
+  },
+  "$defs": {
+    "taxon": {
+      "description": "Any NCBI Taxonomy identifier is accepted, whether or not the registry knows the species. The registry decides only whether the species has a gene table. A context and a model always have a taxon.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^NCBITaxon:[0-9]+$",
+          "$ref": "claims.schema.json#/$defs/one_line"
+        },
+        {
+          "$ref": "claims.schema.json#/$defs/migration_unknown"
+        }
+      ]
+    },
+    "anatomy_participant": {
+      "allOf": [
+        {
+          "$ref": "claims.schema.json#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "anatomy",
+          "x-reason": "this list holds anatomy participants"
+        }
+      }
+    },
+    "cell_type_participant": {
+      "allOf": [
+        {
+          "$ref": "claims.schema.json#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "cell_type",
+          "x-reason": "this list holds cell type participants"
+        }
+      }
+    },
+    "delivery_mode": {
+      "description": "germline: in every cell from conception. conditional: switched on by a named driver. site_delivered: placed into a named site. systemic: given to the whole organism. in_culture: applied to cells or tissue in culture. not_stated: the paper does not say.",
+      "enum": [
+        "germline",
+        "conditional",
+        "site_delivered",
+        "systemic",
+        "in_culture",
+        "not_stated"
+      ]
+    },
+    "delivery": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/delivery_mode"
+            },
+            {
+              "$ref": "claims.schema.json#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "site": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/anatomy_participant"
+          }
+        },
+        "driver": {
+          "type": "object",
+          "required": [
+            "label"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "cell_type": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/cell_type_participant"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "conditional"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "driver"
+            ],
+            "x-reason": "a conditional delivery names its driver"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "$ref": "#/$defs/delivery_mode",
+                "not": {
+                  "const": "conditional"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "driver": {
+                "not": {},
+                "x-reason": "only a conditional delivery has a driver"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "const": "site_delivered"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "site"
+            ],
+            "properties": {
+              "site": {
+                "minItems": 1,
+                "x-reason": "a site delivery names the site"
+              }
+            },
+            "x-reason": "a site delivery names the site"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "$ref": "#/$defs/delivery_mode",
+                "not": {
+                  "const": "site_delivered"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "site": {
+                "not": {},
+                "x-reason": "only a site_delivered delivery has a site"
+              }
+            }
+          }
+        }
+      ],
+      "description": "How a perturbation was delivered. It sits on the model, and on an experiment's variable unless the variable repeats one of the perturbations of its context's model."
+    },
+    "model": {
+      "description": "A system the paper uses: the organism, the perturbations that define it (none for a graft of patient cells), their delivery, and the diseases the authors present it as a model of, each with the authors' supporting sentence. An engineered model records its disease here, not on the context.",
+      "type": "object",
+      "required": [
+        "model_id",
+        "taxon",
+        "perturbations",
+        "delivery",
+        "models_disease"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "taxon": {
+          "$ref": "#/$defs/taxon"
+        },
+        "perturbations": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "claims.schema.json#/$defs/perturbation"
+          }
+        },
+        "delivery": {
+          "$ref": "#/$defs/delivery"
+        },
+        "models_disease": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "disease"
+            ],
+            "additionalProperties": false,
+            "dependentRequired": {
+              "short_anchor": [
+                "sentence_sha256"
+              ]
+            },
+            "if": {
+              "required": [
+                "sentence_sha256"
+              ]
+            },
+            "then": {
+              "required": [
+                "short_anchor"
+              ]
+            },
+            "else": {
+              "required": [
+                "quote"
+              ]
+            },
+            "properties": {
+              "disease": {
+                "$ref": "#/$defs/disease_participant",
+                "description": "A participant of kind disease: {kind, id when resolved, label}."
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000,
+                "description": "The authors' sentence presenting this system as a model of the disease."
+              },
+              "sentence_sha256": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "\\S",
+                "x-reason": "this field holds words, not only spaces or line breaks",
+                "description": "SHA-256 of the normalized sentence presenting this system as a model of the disease (for non-reuse entries)."
+              },
+              "short_anchor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S",
+                "x-reason": "this field holds words, not only spaces or line breaks",
+                "description": "Short anchor of at most eight words from that sentence, stored beside sentence_sha256."
+              }
+            }
+          }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "context_id",
+        "taxon",
+        "anatomy",
+        "cell_type",
+        "model_system",
+        "sex",
+        "age_or_stage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "context_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The model this context belongs to. A patient sample has none."
+        },
+        "taxon": {
+          "$ref": "#/$defs/taxon"
+        },
+        "host_taxon": {
+          "$ref": "#/$defs/taxon",
+          "description": "The host species of a graft, when it differs from taxon."
+        },
+        "strain_or_population": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "anatomy": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/anatomy_participant"
+          },
+          "description": "No tissue is an empty list."
+        },
+        "putative_source_organ": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "cell_type": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/cell_type_participant"
+          },
+          "description": "No cell type is an empty list."
+        },
+        "cell_line": {
+          "allOf": [
+            {
+              "$ref": "claims.schema.json#/$defs/entity"
+            }
+          ],
+          "properties": {
+            "kind": {
+              "const": "cell_line",
+              "x-reason": "cell_line holds a cell line participant"
+            }
+          }
+        },
+        "model_system": {
+          "enum": [
+            "human_in_vivo",
+            "human_primary_ex_vivo",
+            "human_organoid_or_stem",
+            "human_cell_line",
+            "animal_in_vivo",
+            "animal_primary_ex_vivo",
+            "animal_cell_line",
+            "cell_free",
+            "in_silico",
+            "plant_whole_organism",
+            "plant_cell_or_tissue_culture",
+            "microbial_culture"
+          ]
+        },
+        "sex": {
+          "enum": [
+            "female",
+            "male",
+            "hermaphrodite",
+            "mixed",
+            "not_reported"
+          ]
+        },
+        "age_or_stage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "disease_state": {
+          "description": "The state of the sample itself, for a sample from a patient or from an animal that has the disease without being engineered to: a participant of kind disease (a label, and an id when one resolved; a disease with no standard term is written by its label alone), the word healthy, or null when not stated. An engineered model records its disease on the model.",
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/disease_participant"
+          },
+          "else": {
+            "anyOf": [
+              {
+                "enum": [
+                  "healthy",
+                  null
+                ]
+              },
+              {
+                "$ref": "claims.schema.json#/$defs/migration_unknown"
+              }
+            ],
+            "x-reason": "disease_state is a disease participant ({kind: disease, label, id when resolved}), healthy, or null"
+          }
+        }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "required": [
+        "experiment_id",
+        "locator",
+        "assay",
+        "design",
+        "context_id",
+        "reported_n",
+        "reported_unit",
+        "data_availability"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "experiment_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "locator": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "assay": {
+          "description": "An OBI or EFO assay identifier, or UNRESOLVED:<words> as in version 0.1. Assays are not participants, and the note does not restate this field.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "design": {
+          "enum": [
+            "randomised_controlled_trial",
+            "non_randomised_intervention",
+            "controlled_laboratory_experiment",
+            "prospective_cohort",
+            "retrospective_cohort",
+            "case_control",
+            "cross_sectional",
+            "case_series",
+            "comparative_phylogenetic",
+            "meta_analysis",
+            "simulation",
+            "mendelian_randomisation",
+            "in_silico_reanalysis"
+          ]
+        },
+        "context_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "variable": {
+          "description": "The perturbation the experiment applies. It carries its own delivery unless it repeats one of the perturbations of its context's model, whose delivery then applies; a drug given to a knockout mouse carries its own. a4b.schema_v02 checks this, since it reads the model and the context.",
+          "type": "object",
+          "required": [
+            "action",
+            "entity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "$ref": "claims.schema.json#/$defs/perturbation/properties/action"
+            },
+            "entity": {
+              "$ref": "claims.schema.json#/$defs/entity"
+            },
+            "detail": {
+              "$ref": "claims.schema.json#/$defs/perturbation/properties/detail"
+            },
+            "dose": {
+              "$ref": "claims.schema.json#/$defs/quantity"
+            },
+            "time": {
+              "$ref": "claims.schema.json#/$defs/quantity"
+            },
+            "delivery": {
+              "$ref": "#/$defs/delivery"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "claims.schema.json#/$defs/perturbation_action_rules"
+            }
+          ]
+        },
+        "reported_n": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "maxLength": 200
+        },
+        "reported_unit": {
+          "enum": [
+            "donor",
+            "animal",
+            "independent_culture",
+            "litter",
+            "cage",
+            "well",
+            "cell",
+            "population",
+            "plant",
+            "patient",
+            "event",
+            "not_reported"
+          ]
+        },
+        "data_availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "deposited_accession",
+                "supplementary_table",
+                "source_data_file",
+                "not_deposited"
+              ]
+            },
+            "accession_or_file": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 500
+            }
+          }
+        },
+        "datasets": {
+          "description": "The datasets the experiment used, each named once (checked in a4b.schema_v02).",
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/dataset"
+          }
+        }
+      }
+    },
+    "disease_participant": {
+      "allOf": [
+        {
+          "$ref": "claims.schema.json#/$defs/entity"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "disease",
+          "x-reason": "this holds a disease participant"
+        }
+      }
+    },
+    "dataset": {
+      "description": "One dataset an experiment used. Every paper that uses the dataset gives it the same dataset_id.",
+      "type": "object",
+      "required": [
+        "use",
+        "described_as",
+        "source_kind",
+        "locatable"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dataset_id": {
+          "description": "The bare accession, or a registered name for a cohort with no accession. The pattern is the rule. The whitespace guard is there because the Python regex library lets $ match before a final line break. An id that ends in a version number gets its own reason.",
+          "type": "string",
+          "maxLength": 200,
+          "if": {
+            "type": "string",
+            "pattern": "\\.v?[0-9]+(\\.p[0-9]+)?$"
+          },
+          "then": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "x-reason": "a dataset_id is the bare accession or a registered cohort name, with no dot, slash or space; a versioned accession such as phs000000.v1.p1 is written by its base accession, phs000000"
+          },
+          "else": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "not": {
+              "type": "string",
+              "pattern": "\\s"
+            },
+            "x-reason": "a dataset_id holds only letters, digits, _ and -, and starts with a letter or a digit: the bare accession with no repository prefix, such as GSE000000, or a registered cohort name"
+          }
+        },
+        "repository": {
+          "$ref": "claims.schema.json#/$defs/words"
+        },
+        "use": {
+          "description": "deposited: the paper deposited the dataset. reused: the paper used a dataset that already existed.",
+          "enum": [
+            "deposited",
+            "reused"
+          ]
+        },
+        "described_as": {
+          "$ref": "claims.schema.json#/$defs/words",
+          "description": "The paper's own words for the dataset."
+        },
+        "source_kind": {
+          "description": "Where the result came from: a repository record, a web tool, an atlas, or a consortium that names the data.",
+          "enum": [
+            "repository",
+            "web_tool",
+            "atlas",
+            "consortium"
+          ]
+        },
+        "locatable": {
+          "description": "false for a dataset the paper names with no accession, so that it cannot be found from the entry.",
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "locatable"
+            ],
+            "properties": {
+              "locatable": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "dataset_id"
+            ],
+            "x-reason": "a dataset that is locatable has a dataset_id; a dataset with no accession is written with locatable: false and no dataset_id, and described_as holds the paper's name for it"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "locatable",
+              "source_kind"
+            ],
+            "properties": {
+              "locatable": {
+                "const": true
+              },
+              "source_kind": {
+                "const": "repository"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repository"
+            ],
+            "x-reason": "a dataset that is locatable in a repository names the repository, such as GEO"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -49,7 +49,7 @@ def _load_valid() -> dict[str, Any]:
         for name in ("paper", "experiments", "claims")
     }
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
     docs["paper"]["paper_id"] = PMCID
     docs["paper"]["pmcid"] = PMCID
     docs["experiments"]["paper_id"] = PMCID
@@ -369,7 +369,7 @@ def test_all_stored_v02_papers_and_frozen_fixture_pass_format_bounds_and_char_ch
     stored = [
         p.parent
         for p in sorted((REPO_ROOT / "papers").rglob("paper.yaml"))
-        if entry_version(p.parent) == "0.3"
+        if entry_version(p.parent) == "0.4"
     ]
     assert len(stored) >= 15
     for entry_dir in stored:

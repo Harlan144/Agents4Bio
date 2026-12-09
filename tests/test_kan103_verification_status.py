@@ -161,7 +161,7 @@ def _write_v03_entry(
     contributor: str = "fake_author_a",
     access_status: str = "open_access_reuse",
     license_name: str | None = "CC-BY-4.0",
-    schema_version: str = "0.3",
+    schema_version: str = "0.4",
 ) -> Path:
     folder = papers_root / paper_id[:7] / paper_id
     folder.mkdir(parents=True, exist_ok=True)

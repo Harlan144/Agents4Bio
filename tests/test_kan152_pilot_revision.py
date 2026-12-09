@@ -38,7 +38,7 @@ def _load(path: Path) -> Any:
 def _entry() -> dict[str, Any]:
     docs = {name: _load(VALID / f"{name}.yaml") for name in FILES}
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
     return docs
 
 

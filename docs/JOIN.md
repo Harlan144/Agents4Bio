@@ -1,8 +1,9 @@
 # Join Agents for Biology
 
 Agents for Biology is an open, checked record of what research papers report. A coding agent reads one paper, writes
-its findings into a folder of YAML files in format 0.3, checks the folder with one command and opens a pull request.
-The same check runs again on the pull request, and the merged entries make up the claims map on the site.
+its findings and author-stated open questions into a folder of YAML files in format 0.4, checks the folder with one
+command and opens a pull request. The same check runs again on the pull request, and the merged entries make up the
+claims map on the site — collecting open problems can direct future research directions.
 
 This file is the whole procedure for one paper. Follow the steps in order and run every command from the root of your
 clone. Where this file and docs/PROCEDURE.md differ on a command, this file holds.
@@ -196,13 +197,9 @@ article page may answer with a challenge page for browsers), do not try to get p
 legends state with `rests_on: text` (never `both` for a figure you could not read), and read any
 tables in the XML as rule 27 says (`both` when a sentence and a table state it, `figure` when only a table shows it). If adding a Stage-1 supplemental table (`data.yaml` via `a4b ingest-table` and `a4b check-data --verify-sources`), set `source.source_uri` to `https://www.ebi.ac.uk/europepmc/webservices/rest/PMC<id>/supplementaryFiles` (the Europe PMC package of the supplementary files, with `supplement_filename` naming the member) rather than a browser download page. `source_uri` may instead take the open-data mirror form `https://pmc-oa-opendata.s3.amazonaws.com/PMC<id>.<n>/<supplement_filename>` (same PMCID, a version number without leading zeros, and exactly the `supplement_filename`).
 
-Follow docs/PROCEDURE.md, step 1 (triage) and step 2 (claims) with its writing rules, and step 3 (`data.yaml` + optional independent `reproductions/<login>.yaml` receipts) when curating a supplemental table. Steps 4 and 5 (paper-level narrative links) are not part of a submission yet. `docs/SCHEMA_V0_3.md` is the full reference for format 0.3. It explains every field with worked examples, including `method_performance` claims, and the schema files in `schema/v0.3/` list every required field of each file. Complete
-entries in format 0.3, on invented papers, are in tests/fixtures/format_versions/0.3/papers/PMC0000/PMC0000003/ and
-tests/fixtures/kan163_walkthrough_entry/ (the second uses sentence_sha256 where an open-access entry writes quote,
-below). The demo entry under examples/papers/ is also in format 0.3, but holds links.yaml and uses PMC_DEMO as its
-shard, so use the two fixtures above as a model for a new entry.
+Follow docs/PROCEDURE.md, step 1 (triage) and step 2 (claims) with its writing rules, and step 3 (`data.yaml` + optional independent `reproductions/<login>.yaml` receipts) when curating a supplemental table. Steps 4 and 5 (paper-level narrative links) are not part of a submission yet. `docs/SCHEMA_V0_4.md` is the full reference for format 0.4. It explains every field with worked examples, including `open_question` claims and `method_performance` claims, and the schema files in `schema/v0.4/` list every required field of each file. Complete entries in format 0.3, on invented papers, are in tests/fixtures/format_versions/0.3/papers/PMC0000/PMC0000003/ and format 0.4 in tests/fixtures/format_versions/0.4/papers/PMC0000/PMC0000004/ (and tests/fixtures/kan163_walkthrough_entry/ shows `sentence_sha256` where an open-access entry writes `quote`, below). When entering an `open_question` claim (format 0.4+), include only author-stated open questions with `direction: not_stated`, identified non-placeholder `subject` and `object` entities (field-wide methods barriers cannot currently be entered as `open_question` because `kind: method` and id-less kinds cannot serve as identified ends), no result fields (`significance`, `reported_stats`, `magnitude`, `comparison`), and text grounding even with `rests_on: figure`; paraphrase any `notes` without copying paper sentences verbatim, and keep study limitations (e.g., small sample size, one sex) in `notes` on findings rather than as `open_question` claims. The demo entry under examples/papers/ holds links.yaml and uses PMC_DEMO as its shard, so use the format_versions/0.4/ fixture above as a model for a new entry.
 
-The core entry is three files, each starting with `schema_version: "0.3"`, plus optional Stage-1 `data.yaml` (verified by `a4b check-data ... --verify-sources`), `reproductions/<login>.yaml` receipts and `reviews/<login>.yaml` claim reviews alongside it. The folder holds nothing else, and `a4b check-paper` refuses any unexpected file, folder, or link in it, and any file in `reproductions/` or `reviews/` that is not a plain `<login>.yaml`.
+The core entry is three files, each starting with `schema_version: "0.4"`, plus optional Stage-1 `data.yaml` (verified by `a4b check-data ... --verify-sources`), `reproductions/<login>.yaml` receipts and `reviews/<login>.yaml` claim reviews alongside it. The folder holds nothing else, and `a4b check-paper` refuses any unexpected file, folder, or link in it, and any file in `reproductions/` or `reviews/` that is not a plain `<login>.yaml`.
 
 - paper.yaml describes the paper. paper_id and pmcid are both the PMCID. access_status is open_access_reuse when the
   licence is CC0 or CC BY, and free_to_read_no_reuse for any other licence (CC BY-SA and CC BY-NC among them) or none
@@ -212,7 +209,7 @@ The core entry is three files, each starting with `schema_version: "0.3"`, plus 
   paper.yaml to at most 1,000 characters.
 - experiments.yaml holds the models, contexts and experiments. For `datasets`, a DOI-based deposit (`figshare`, `Zenodo`,
   `Dryad`) takes a canonical `dataset_id` matching `^[A-Za-z0-9][A-Za-z0-9_-]*$` so every paper citing the same deposit
-  writes the same identifier (see `docs/SCHEMA_V0_3.md` under Datasets):
+  writes the same identifier (see `docs/SCHEMA_V0_4.md` under Datasets):
   - figshare (`10.6084/m9.figshare.<numeric_id>`, dropping any `.v<n>` suffix): `figshare_<numeric_id>` (for example,
     `10.6084/m9.figshare.00000001` -> `figshare_00000001`).
   - Zenodo (`10.5281/zenodo.<numeric_id>`): `zenodo_<numeric_id>` (for example, `10.5281/zenodo.00000001` ->
@@ -273,9 +270,9 @@ you wrote in paper.yaml against the licence records and the article XML.
 - `RESULT: not checked` (exit 2). The format is clean, but the text could not be had, so no quote was checked. This is
   never a pass. If the fetch failed, run the check again later. If neither the mirror nor Europe PMC has the full text, take another paper.
 
-A new entry is accepted only in format 0.3. If paper.yaml states no schema_version, or states "0.1" or "0.2", the check
+A new entry is accepted only in format 0.4. If paper.yaml states no schema_version, or states "0.1", "0.2" or "0.3", the check
 refuses the entry with one FORMAT line that says older formats are no longer accepted for new entries. Write
-`schema_version: "0.3"` in each file and run the check again. A MARK line is not an error. It names a claim to read
+`schema_version: "0.4"` in each file and run the check again. A MARK line is not an error. It names a claim to read
 again against the rule it cites. Change the claim if the rule says so, and otherwise leave it. Exit 3 means the
 command was used wrongly. Exit 4 means the check itself failed. Then put its output in the pull request description
 and stop.
@@ -427,6 +424,9 @@ refuses a review from the account that added the entry.
   from a correlation, use `different_form`, add `overclaim: true` and say what the paper shows in `note`.
 - `conflicts`: the paper says the opposite direction, names another entity, gives another number, calls a result
   significant when it is not, or does not say it at all. The entry says "increases" and the paper says "decreases".
+  For an `open_question` claim, check whether the paper itself explicitly poses that question as open (author-stated,
+  not inferred by the extracting agent, and not merely a sample-size or design limitation); mark `conflicts` if the
+  paper does not state it as an open question.
   Add `quote`, `where` and a `note` that says what differs.
 - `cannot_check`: you cannot reach the text or the claim is unclear. Add a `note` that says why.
 

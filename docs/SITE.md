@@ -47,7 +47,7 @@ allows only the open and share-alike layers. Effect sizes are optional and absen
 deposited data; no number is filled in.
 
 Beside the disease files, the export writes `claims_map.json` (`site.claims_map`, described by `$defs/claimsMap` in
-the same schema file) and names it in `index.json`. It holds every biological claim (format 0.3, and any 0.2 entry upgraded in memory), independent of any disease page,
+the same schema file) and names it in `index.json`. It holds every biological claim (format 0.4, and any 0.2/0.3 entry upgraded in memory), independent of any disease page,
 built from the rows that `a4b compile` writes to the table `claims_normalised`. A node is a thing a claim names, of
 the kind the entry wrote (two kinds never share a node), with the number of claims and papers that name it. An ID the
 registry resolves joins papers (`has_registry_id`), and so does a gene set's source and ID. A kind that takes an ID,
@@ -64,10 +64,10 @@ are left out and listed with the reason.
 
 The export also writes `points.json` (`site.contributor_points`, described by `$defs/contributorPoints` in
 `src/a4b/site_export.schema.json`) and names it in `index.json`. It holds one row per `provenance.contributor` across
-format 0.3 (and upgraded 0.2) entries under `papers/`, with papers entered, claims entered, and points computed from `site.POINT_WEIGHTS`
+format 0.4 (and upgraded 0.2/0.3) entries under `papers/`, with papers entered, scored finding claims entered, and points computed from `site.POINT_WEIGHTS`
 and `site.MAX_CLAIM_POINTS_PER_PAPER` (`10` points per paper plus `1` point per claim, capped at `100` claim points per
 paper, while `claims` keeps total claims entered), sorted by points descending then contributor name, plus
-`counts.entries_left_out` for entries under `papers/` that are not in format 0.3/0.2 (shown in one sentence under the table
+`counts.entries_left_out` for entries under `papers/` that are not in format 0.4/0.3/0.2 (shown in one sentence under the table
 when non-zero).
 Contributor names are compared without case (`casefold`), showing the spelling of the first entry in sorted paper order,
 while non-printable names and names matching the reserved no-contributor label are refused. Entries with no
@@ -181,7 +181,7 @@ lacking that marker, re-validates `index.json`, every `<disease>.json`, optional
 `points.json` against the export schemas and `src/a4b/open_targets_sources.tsv`, strips any verbatim `quote` fields from
 real paper entries before rendering, renders contributor points on `points/index.html` (linked from `People` in the
 navigation) and in the `#contributors` section on `Home` (showing a plain notice instead of an empty table when no
-format 0.3 entries exist), shows `Not available yet` wherever `a4b export-site-data` does not yet carry a count, check
+format 0.4 entries exist), shows `Not available yet` wherever `a4b export-site-data` does not yet carry a count, check
 verdict, or open queue, keeps sign-in gated behind `enable_alpha_service=False` until the alpha submit service is live,
 and validates the invented walkthrough fixture (`tests/fixtures/kan163_walkthrough_entry/`) at build time. All pages
 carry `noindex, nofollow` and `robots.txt` disallows crawlers.

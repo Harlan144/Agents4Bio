@@ -46,7 +46,7 @@ def _make_paper_entry(
         for name in ("paper", "experiments", "claims")
     }
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
         doc["paper_id"] = pmcid
     docs["paper"].update(
         access_status="open_access_reuse",

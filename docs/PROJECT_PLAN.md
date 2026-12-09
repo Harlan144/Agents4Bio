@@ -21,7 +21,7 @@ All schemas, registry snapshots, paper entries, dataset adapters, tooling, and w
 
 Paper, Stage-1 `data.yaml`, and second-agent `reproductions/<login>.yaml` pull requests are evaluated on GitHub Actions by `.github/workflows/paper_gate.yml` (`scripts/ci_paper_gate.py`) running code exclusively from `main` under the `protect main` ruleset:
 
-- Passing new entries (`schema_version: "0.3"`) and own-contributor edits merge automatically with no human wait.
+- Passing new entries (`schema_version: "0.4"`) and own-contributor edits merge automatically with no human wait.
 - Edits by another contributor wait for an `a4b-approve <sha>` comment from the original contributor or the owner.
 - Stage-1 `data.yaml` (authors' tables) and append-only second-agent `reproductions/<login>.yaml` receipts merge automatically on schema, format, and identity checks without gate recomputation (`KAN-199`, `KAN-242`). Adding `data.yaml` as a non-author, or editing `data.yaml` after receipts exist, requires owner review.
 - Pull requests touching files outside a single `papers/<shard>/<paper_id>/` folder, exceeding size/claim/citation bounds, or deleting/renaming entries require owner review.
@@ -122,11 +122,11 @@ Data processing runs on contributors' machines rather than a central server runn
 ### Repository Layout
 
 ```text
-papers/<shard>/<paper_id>/      paper.yaml, experiments.yaml, claims.yaml (schema_version: "0.3"),
+papers/<shard>/<paper_id>/      paper.yaml, experiments.yaml, claims.yaml (schema_version: "0.4"),
                                 optional data.yaml and reproductions/<login>.yaml
 datasets/<dataset_id>/          manifest.yaml, parse.py, contrasts/<contrast_id>.yaml, fingerprints
 concepts/, signatures/          shared concept cards and weighted feature sets
-schema/v0.1/, v0.2/, v0.3/,     versioned JSON Schemas (plus data_v0.1/)
+schema/v0.1/, v0.2/, v0.3/, v0.4/, versioned JSON Schemas (plus data_v0.1/)
   data_v0.1/
 registry/                       identifier tables (71 sources, 14 gene-table species, Compara orthologs)
 desk/                           Cloudflare Worker, D1 schema/statements, sponsor topics

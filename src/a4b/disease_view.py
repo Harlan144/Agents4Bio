@@ -783,6 +783,8 @@ def disease_view(
         observed_ids.add(claim["claim_id"])
         return None
 
+    open_questions: list[dict[str, Any]] = []
+    seen_open_question_ids: set[str] = set()
     for entry in entries:
         for claim in entry["claims"]:
             n_claims += 1
@@ -796,6 +798,24 @@ def disease_view(
                 continue
             recorded = _diseases_recorded(ctx)
             state = ctx.get("disease_state")
+            if claim.get("claim_type") == "open_question":
+                subj_obj_ids = {claim["subject"].get("id"), claim["object"].get("id"), claim["subject"].get("target"), claim["object"].get("target")}
+                if (_records(recorded, disease) or disease in subj_obj_ids) and cid not in seen_open_question_ids:
+                    seen_open_question_ids.add(cid)
+                    open_questions.append({
+                        "claim_id": cid,
+                        "paper_id": entry["paper_id"],
+                        "subject": claim["subject"],
+                        "predicate": claim["predicate"],
+                        "object": claim["object"],
+                        "direction": claim["direction"],
+                        "context_id": claim["context_id"],
+                        "claim_type": claim["claim_type"],
+                        "asserted_strength": claim["asserted_strength"],
+                        "author_certainty": claim["author_certainty"],
+                        "notes": claim.get("notes"),
+                    })
+                continue
             for value in recorded or [state if state in NOT_A_DISEASE else "none recorded"]:
                 disease_values[value] += 1
             if not recorded:
@@ -1142,6 +1162,7 @@ def disease_view(
         "drugs_linked_without_target": drugs_without_target, "links": links,
         "claims_not_linked": not_linked, "unresolved": unresolved, "entry_problems": entry_problems,
         "claims_without_disease": [c for c in without_disease if c["claim_id"] not in gene_only_claim_ids],
+        "open_questions": open_questions,
         "other_views": other_views,
         "normalisation": report([c for e in entries for c in e.get("changes", [])]),
     }
@@ -1349,6 +1370,12 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
                                  f"{', '.join(sorted({l['source'] for l in d['disease_links']}))})"
                                  for d in result["drugs_linked_without_target"]))
 
+    if result.get("open_questions"):
+        lines.append(f"\nOPEN QUESTIONS ({len(result['open_questions'])})")
+        for oq in result["open_questions"]:
+            subj = oq["subject"].get("label") or oq["subject"].get("target") or oq["subject"].get("id") or "subject"
+            obj = oq["object"].get("label") or oq["object"].get("target") or oq["object"].get("id") or "object"
+            lines.append(f"  - [{oq['claim_id']}] ({oq['paper_id']}) {subj} {oq['predicate']} {obj} [not_stated]")
     if result["claims_not_linked"]:
         lines.append(f"\nClaims recording the disease but not linked: {len(result['claims_not_linked'])}")
         lines += [f"  - {c['claim_id']}: {c['reason']}" for c in result["claims_not_linked"]]

@@ -43,7 +43,8 @@ from a4b.paper_text import (
     fetch_open_access_record,
 )
 from a4b.schema_v02 import (
-    ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, validate_entry_docs,
+    ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, upgrade_v03_to_v04,
+    validate_entry_docs,
 )
 from a4b.verification import (
     _SAFE_PAPER_ID_RE,
@@ -210,7 +211,7 @@ def _old_format(paper: Any, *, allow_older_v02: bool = False) -> str | None:
     if not isinstance(paper, dict):
         return None
     version = paper.get("schema_version")
-    if version == NEWEST or (allow_older_v02 and version == "0.2"):
+    if version == NEWEST or (allow_older_v02 and version in VERSIONS[1:]):
         return None
     if isinstance(version, (int, float)) and not isinstance(version, bool) and version == float(NEWEST):
         return f'schema_version is the number {NEWEST}; write it in quotes: schema_version: "{NEWEST}"'
@@ -325,6 +326,12 @@ def _structure_problems(claims: list[dict[str, Any]], access_status: str) -> tup
             problems.append(f"{cid}: sentence_sha256 is the fingerprint of an empty sentence")
         if rests_on in ("text", "both") and not ((locator.get("quote") or "").strip() or (locator.get("sentence_sha256") or "").strip()):
             problems.append(f"{cid}: rests_on is {rests_on} but locator has neither quote nor sentence_sha256")
+        elif claim.get("claim_type") == "open_question" and not (
+            (locator.get("quote") or "").strip() or (locator.get("sentence_sha256") or "").strip()
+        ):
+            problems.append(
+                f"{cid}: open_question must carry text grounding (quote or sentence_sha256) even when rests_on is {rests_on}"
+            )
         if rests_on in ("figure", "both") and not (locator.get("figure_or_table") or "").strip():
             problems.append(f"{cid}: rests_on is {rests_on} but locator.figure_or_table is empty")
     return problems, counts
@@ -389,6 +396,7 @@ def _no_reuse_problems(entry: dict[str, Any]) -> list[str]:
             anchors,
             problems,
             shared_noun="claims",
+            require_fingerprint=(claim.get("claim_type") == "open_question"),
         )
     for disc in entry["claims"].get("discrepancies") or []:
         where = f"discrepancy {disc['discrepancy_id']}"
@@ -736,8 +744,10 @@ def _format_problems(
     if mixed:
         return mixed, entry
     checked_entry = entry
-    if allow_older_v02 and isinstance(entry.get("paper"), dict) and entry["paper"].get("schema_version") == "0.2":
-        checked_entry = upgrade_v02_to_v03(entry)
+    if allow_older_v02 and isinstance(checked_entry.get("paper"), dict) and checked_entry["paper"].get("schema_version") == "0.2":
+        checked_entry = upgrade_v02_to_v03(checked_entry)
+    if allow_older_v02 and isinstance(checked_entry.get("paper"), dict) and checked_entry["paper"].get("schema_version") == "0.3":
+        checked_entry = upgrade_v03_to_v04(checked_entry)
     try:
         problems = (
             validate_entry_docs(checked_entry)

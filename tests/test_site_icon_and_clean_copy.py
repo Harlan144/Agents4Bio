@@ -130,7 +130,7 @@ def test_tagline_and_internal_format_jargon_removed_while_join_md_untouched(
 
     join_txt = (site_dir / "join.txt").read_text(encoding="utf-8")
     assert join_txt == (REPO_ROOT / "docs" / "JOIN.md").read_text(encoding="utf-8")
-    assert 'schema_version: "0.3"' in join_txt
+    assert 'schema_version: "0.4"' in join_txt
 
 
 def test_missing_favicon_fails_loudly(tmp_path: Path) -> None:

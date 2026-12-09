@@ -85,7 +85,7 @@ def _sample_core_blobs(
     *,
     pmcid: str = PMCID,
     contributor: str = "alice-bio",
-    schema_version: str = "0.3",
+    schema_version: str = "0.4",
     claim_id: str | None = None,
 ) -> dict[str, bytes]:
     cid = claim_id or f"{pmcid}.c001"

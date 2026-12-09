@@ -40,6 +40,7 @@ V01 = FIX / "0.1"
 V01_ENTRY = V01 / "papers" / "PMC1072" / "PMC10724693"
 V02_ENTRY = FIX / "0.2" / "papers" / "PMC0000" / "PMC0000001"
 V03_ENTRY = FIX / "0.3" / "papers" / "PMC0000" / "PMC0000003"
+V04_ENTRY = FIX / "0.4" / "papers" / "PMC0000" / "PMC0000004"
 LATER = [v for v in VERSIONS if v != "0.1"]
 NEWEST = VERSIONS[-1]
 RULE = ("A change to how a released format version is read needs a version bump, or an upgrade step applied when an "
@@ -251,8 +252,8 @@ UNKNOWN = {"next_version": f'schema_version: "{NEXT}"\n', "number_newest": f"sch
 
 def with_version(tmp_path: Path, line: str) -> tuple[Path, Path]:
     root = tmp_path / "papers"
-    entry = root / "PMC0000" / "PMC0000003"
-    shutil.copytree(V03_ENTRY, entry)
+    entry = root / "PMC0000" / "PMC0000004"
+    shutil.copytree(V04_ENTRY, entry)
     paper = entry / "paper.yaml"
     text = paper.read_text(encoding="utf-8")
     assert text.count(f'schema_version: "{NEWEST}"\n') == 1

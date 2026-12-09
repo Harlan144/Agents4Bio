@@ -1,0 +1,2853 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a4b.invalid/schema/v0.4/claims.schema.json",
+  "title": "ClaimsFile",
+  "description": "claims.yaml, version 0.4. Supports biological claims (claim_kind 'biological', default when omitted; including claim_type 'open_question' for author-stated open questions) and method_performance claims (claim_kind 'method_performance'). One claim per readout and per comparison.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "paper_id",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.4"
+    },
+    "paper_id": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "if": {
+          "type": "object",
+          "required": [
+            "claim_kind"
+          ],
+          "properties": {
+            "claim_kind": {
+              "const": "method_performance"
+            }
+          }
+        },
+        "then": {
+          "$ref": "#/$defs/method_performance_claim"
+        },
+        "else": {
+          "$ref": "#/$defs/claim"
+        }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "type": "object",
+        "maxProperties": 16,
+        "additionalProperties": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      }
+    },
+    "discrepancies": {
+      "description": "Places where the paper disagrees with itself or with a repository record. Each holds the two statements as written and where each came from. It holds no verdict.",
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "$ref": "#/$defs/discrepancy"
+      }
+    }
+  },
+  "$defs": {
+    "migration_unknown": {
+      "description": "Written only by the v0.1 to v0.2 migration where version 0.1 does not hold the value. Never valid in a contributor's entry: a4b.schema_v02 refuses it everywhere unless the caller passes allow_migration_markers=True (the migration script and its tests), and then only in an entry whose paper.yaml has migrated_from: \"0.1\". Not in the design note: the brief for the migration asks the schema to provide such a marker.",
+      "const": "unknown_from_v0_1"
+    },
+    "kind": {
+      "description": "The fixed list of participant kinds. A participant that fits no kind is entered as `other` with a short description; a kind joins the list once three or more papers have needed it, and adding one is a minor version in which old entries stay valid.",
+      "enum": [
+        "gene",
+        "rna",
+        "protein",
+        "chemical",
+        "disease",
+        "anatomy",
+        "cell_type",
+        "phenotype",
+        "organism",
+        "complex",
+        "variant",
+        "cell_line",
+        "exposure",
+        "pathway_or_process",
+        "cellular_component",
+        "gene_set",
+        "measured_outcome",
+        "other"
+      ]
+    },
+    "action": {
+      "description": "Applying any chemical or agent is a treatment, whatever it does to its target. An inhibitor of an RNA is a knockdown; a mimic is an overexpression. A change to a gene the experimenter made is a mutation with a detail. The entity of a genetic action is the gene, or the RNA when the target is a non-coding RNA (Writing Rule 9).",
+      "enum": [
+        "knockout",
+        "knockdown",
+        "overexpression",
+        "mutation",
+        "treatment",
+        "other"
+      ]
+    },
+    "modification_type": {
+      "enum": [
+        "phosphorylation",
+        "ubiquitination",
+        "sumoylation",
+        "hydroxylation",
+        "acetylation",
+        "glycosylation",
+        "methylation",
+        "cleavage",
+        "other"
+      ]
+    },
+    "condition_role": {
+      "description": "requires: the effect needs this. abolished_by: absent when this is present. rescued_by: restored by this. only_in: seen only in this background, cell line, genotype, population or sampling site. under: under this stimulus or exposure. with: together with this co-treatment. via: through this stated mediator.",
+      "enum": [
+        "requires",
+        "abolished_by",
+        "rescued_by",
+        "only_in",
+        "under",
+        "with",
+        "via"
+      ]
+    },
+    "comparison_type": {
+      "description": "As in the contrast schema. two_group: one named group against one named comparator (also one arm of a many-arm design, or one phase against another). multi_level: a trend across three or more ordered groups. time_course: a trend across three or more times. dose_response: a trend across three or more doses, including 'dose-dependent'. continuous: an association with a measured quantity. survival: a difference in time to an event.",
+      "enum": [
+        "two_group",
+        "multi_level",
+        "continuous",
+        "time_course",
+        "dose_response",
+        "survival"
+      ]
+    },
+    "significance": {
+      "description": "significant: below the threshold the authors apply, after their correction when they make one. not_significant: tested and not below it; a stated direction that did not reach significance is written with its direction and not_significant. nominal: below the authors' unadjusted threshold and not below their corrected one. asserted_without_test: the authors call the result significant and name no test. not_tested: the paper gives the result with no test at all. not_reported: the paper says a test was run and does not give its result.",
+      "enum": [
+        "significant",
+        "not_significant",
+        "nominal",
+        "asserted_without_test",
+        "not_tested",
+        "not_reported"
+      ]
+    },
+    "rests_on": {
+      "description": "What a claim rests on: the authors' text, a figure the contributor read, or both.",
+      "enum": [
+        "text",
+        "figure",
+        "both"
+      ]
+    },
+    "verification_status": {
+      "description": "System-set claim verification statuses. Stored apart from contributor-editable claims.yaml; a contributor's file never sets verification_status.",
+      "enum": [
+        "unverified",
+        "machine_verified",
+        "reader_verified",
+        "disputed"
+      ]
+    },
+    "claim_type": {
+      "enum": [
+        "quantitative_result",
+        "qualitative_result",
+        "interpretation",
+        "hypothesis",
+        "method",
+        "open_question"
+      ]
+    },
+    "result_claim_types": {
+      "description": "The claim types that count as result claims.",
+      "enum": [
+        "quantitative_result",
+        "qualitative_result"
+      ]
+    },
+    "predicate": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/effect_predicates"
+        },
+        {
+          "$ref": "#/$defs/descriptive_predicates"
+        }
+      ],
+      "x-reason": "the predicate is one of the effect predicates or the descriptive predicates"
+    },
+    "direction": {
+      "description": "not_stated is for a result the paper reports without saying which way it goes (associated_with or differs_between), or for an open_question claim (all open_question claims take not_stated). absent is for a relation the authors looked for and report as not there, such as a gene product not detected in a cell type. It is written only with expressed_in, binds, component_of or localizes_to.",
+      "enum": [
+        "increase",
+        "decrease",
+        "null",
+        "bidirectional",
+        "present",
+        "absent",
+        "not_stated"
+      ]
+    },
+    "quantity": {
+      "description": "A dose or a time, the same shape everywhere: {value, unit}, {min, max, unit} or {label}.",
+      "type": "object",
+      "if": {
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "anyOf": [
+            {
+              "required": [
+                "min"
+              ]
+            },
+            {
+              "required": [
+                "max"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "required": [
+            "min",
+            "max",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "else": {
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "range_quantity": {
+      "description": "A range of doses or times on a dose_response or time_course comparison: {min, max, unit} or {label}.",
+      "type": "object",
+      "if": {
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "min",
+          "max",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "x-reason": "a dose_response or time_course comparison carries a range ({min, max, unit} or {label}), not a single value"
+      }
+    },
+    "entity": {
+      "description": "A participant: a kind, the label as the paper wrote it, and an id when one resolved. A missing id means unresolved. A gene, RNA or protein carries its own taxon when its context has a host_taxon; that cross-file rule is checked in a4b.schema_v02.",
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/kind"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?!(UNRESOLVED|PENDING):)\\S+$",
+          "x-reason": "an unresolved participant has no id; leave it out and give the label",
+          "$ref": "#/$defs/one_line"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/form"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "measures": {
+          "$ref": "#/$defs/entity",
+          "description": "What a measured outcome is a property of, such as the drug of an IC50. Required when the outcome is a property of a named entity, which the schema cannot know, so it is optional here."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "defined_as": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "taxon": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^NCBITaxon:[0-9]+$",
+          "description": "The species of a gene, RNA or protein, given when its context has a host_taxon. Any NCBI Taxonomy identifier is accepted.",
+          "$ref": "#/$defs/one_line"
+        }
+      },
+      "allOf": [
+        {
+          "required": [
+            "label"
+          ],
+          "x-reason": "a participant carries its label as the paper wrote it (a gene set a short label)"
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "gene_set"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "source",
+                  "id"
+                ]
+              },
+              {
+                "required": [
+                  "defined_as"
+                ]
+              }
+            ],
+            "x-reason": "a gene set has its source and id, or how the paper defines it (defined_as)"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "gene",
+                  "rna",
+                  "protein"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^(?!(CHEBI|MONDO|UBERON|CL|MP|OBI|EFO|NCBITaxon):)",
+                "x-reason": "gene, rna and protein take a registry gene identifier (the kind says which was read)"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "chemical"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^CHEBI:[0-9]+$",
+                "x-reason": "a chemical takes a ChEBI identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "disease"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^MONDO:[0-9]{7}$",
+                "x-reason": "a disease takes a MONDO identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "anatomy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^UBERON:[0-9]{7}$",
+                "x-reason": "an anatomy participant takes an UBERON identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "cell_type"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^CL:[0-9]{7}$",
+                "x-reason": "a cell type takes a CL identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "phenotype"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^MP:[0-9]{7}$",
+                "x-reason": "a phenotype takes an MP identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "organism"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^NCBITaxon:[0-9]+$",
+                "x-reason": "an organism takes an NCBI Taxonomy identifier",
+                "$ref": "#/$defs/one_line"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "complex",
+                  "variant",
+                  "cell_line",
+                  "exposure",
+                  "pathway_or_process",
+                  "cellular_component",
+                  "measured_outcome",
+                  "other"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "not": {},
+                "x-reason": "no identifier source exists for this kind yet; it is entered unresolved, without an id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "source"
+                ]
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "gene_set"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "id"
+            ],
+            "x-reason": "a gene set's id and source go together"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "form"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "gene",
+                  "rna",
+                  "protein"
+                ],
+                "x-reason": "only a gene, RNA or protein has a form"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "measures"
+                ]
+              },
+              {
+                "required": [
+                  "unit"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "measured_outcome",
+                "x-reason": "only a measured outcome has measures and unit"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "defined_as"
+                ]
+              },
+              {
+                "required": [
+                  "source"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "gene_set",
+                "x-reason": "only a gene set has defined_as and source"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "other"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "description"
+            ],
+            "x-reason": "a participant of kind other needs a short description"
+          },
+          "else": {
+            "properties": {
+              "description": {
+                "not": {},
+                "x-reason": "only a participant of kind other has a description"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "taxon"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "gene",
+                  "rna",
+                  "protein"
+                ],
+                "x-reason": "only a gene, RNA or protein carries its own taxon"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "form": {
+      "description": "The entity plus a structure, not a new term. A total readout has no form. A ratio of the modified form to the total protein is the modified protein with relative_to_total: true (Writing Rule 12).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modifications": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "$ref": "#/$defs/modification_type"
+              },
+              "residue": {
+                "type": "string",
+                "pattern": "^[A-Z]$",
+                "description": "One-letter code. The note gives no shape for a residue; one letter is the reading of its worked case I.",
+                "$ref": "#/$defs/one_line"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "isoform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The isoform, as a label."
+        },
+        "relative_to_total": {
+          "const": true,
+          "description": "Marks a ratio of the modified form to the total protein. Written as true or left out.",
+          "x-reason": "relative_to_total is written as true or left out"
+        }
+      },
+      "minProperties": 1,
+      "if": {
+        "required": [
+          "relative_to_total"
+        ]
+      },
+      "then": {
+        "required": [
+          "modifications"
+        ],
+        "x-reason": "relative_to_total marks a ratio of a modified form to the total, so the form names its modifications"
+      }
+    },
+    "perturbation_action_rules": {
+      "description": "Shared rules pairing perturbation actions with allowed entity kinds and fields (Writing Rules 3, 4 and 9).",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "action",
+              "entity"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "knockout",
+                  "knockdown",
+                  "overexpression",
+                  "mutation"
+                ]
+              },
+              "entity": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "properties": {
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "gene",
+                          "rna"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/migration_unknown"
+                      }
+                    ],
+                    "x-reason": "a genetic perturbation (knockout, knockdown, overexpression, mutation) acts on a gene, or on an RNA for a non-coding RNA"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "action",
+              "entity"
+            ],
+            "properties": {
+              "action": {
+                "const": "treatment"
+              },
+              "entity": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "properties": {
+                  "kind": {
+                    "not": {
+                      "enum": [
+                        "gene",
+                        "measured_outcome",
+                        "disease",
+                        "phenotype",
+                        "gene_set",
+                        "pathway_or_process",
+                        "cellular_component",
+                        "variant"
+                      ]
+                    },
+                    "x-reason": "a treatment applies an agent or exposure, not a gene, disease, phenotype or outcome"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "const": "mutation"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "detail"
+            ],
+            "x-reason": "a mutation the experimenter made says what was changed (detail)"
+          }
+        }
+      ]
+    },
+    "perturbation": {
+      "description": "An action on an entity, with optional free-text detail (such as which sites were mutated), dose and time.",
+      "type": "object",
+      "required": [
+        "action",
+        "entity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/action"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "entity": {
+          "$ref": "#/$defs/entity"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "dose": {
+          "$ref": "#/$defs/quantity"
+        },
+        "time": {
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/$defs/perturbation_action_rules"
+        }
+      ]
+    },
+    "participant": {
+      "description": "A perturbation (it has an action) or an entity.",
+      "type": "object",
+      "if": {
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/perturbation"
+      },
+      "else": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "role",
+        "entity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/condition_role"
+        },
+        "entity": {
+          "$ref": "#/$defs/participant"
+        },
+        "dose": {
+          "not": {},
+          "x-reason": "a condition has no dose or time of its own; a dose goes on its perturbation and the time of measurement on comparison.time"
+        },
+        "time": {
+          "not": {},
+          "x-reason": "a condition has no dose or time of its own; a dose goes on its perturbation and the time of measurement on comparison.time"
+        }
+      },
+      "description": "requires: the effect needs this. abolished_by: absent when this is present. rescued_by: restored by this. only_in: seen only in this background, cell line, genotype, population or sampling site. under: under this stimulus or exposure. with: together with this co-treatment. via: through this stated mediator.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "role"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "under",
+                  "with",
+                  "abolished_by",
+                  "rescued_by"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "if": {
+                  "not": {
+                    "required": [
+                      "action"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "enum": [
+                          "chemical",
+                          "exposure"
+                        ]
+                      },
+                      "x-reason": "something applied in an under, with, abolished_by or rescued_by condition is a perturbation (action and entity), not a bare chemical or exposure"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "comparator": {
+      "description": "A participant, a perturbation, or {label} for a group such as untreated cells.",
+      "type": "object",
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/participant"
+      },
+      "else": {
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/comparison_type"
+        },
+        "comparator": {
+          "$ref": "#/$defs/comparator"
+        },
+        "time": {
+          "description": "Its shape is set by the comparison type, below."
+        },
+        "dose": {
+          "description": "Its shape is set by the comparison type, below."
+        },
+        "adjusted_for": {
+          "description": "The covariates of an adjusted model. Left out for an unadjusted result.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/covariate"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "two_group"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "comparator"
+            ],
+            "x-reason": "a two_group comparison names its comparator"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "dose_response"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "dose"
+            ],
+            "properties": {
+              "dose": {
+                "$ref": "#/$defs/range_quantity"
+              }
+            },
+            "x-reason": "a dose_response comparison carries its dose range"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "not": {
+                  "const": "dose_response"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "dose": {
+                "not": {},
+                "x-reason": "comparison carries a dose only for a dose_response trend; a single dose goes on the perturbation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "time_course"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "time"
+            ],
+            "properties": {
+              "time": {
+                "$ref": "#/$defs/range_quantity"
+              }
+            },
+            "x-reason": "a time_course comparison carries its time range"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "not": {
+                  "const": "time_course"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "time": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      ],
+      "description": "time is when the measurement was made (a time point or a phase), on any type; a time_course carries the range of times instead. dose is only the range of a dose_response. How a treatment was given goes on its perturbation."
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "claim_id",
+        "subject",
+        "predicate",
+        "object",
+        "direction",
+        "context_id",
+        "claim_type",
+        "asserted_strength",
+        "author_certainty",
+        "backed_by",
+        "locator",
+        "rests_on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "claim_kind": {
+          "const": "biological",
+          "description": "Claim variant discriminator; defaults to biological when omitted."
+        },
+        "subject": {
+          "$ref": "#/$defs/participant"
+        },
+        "predicate": {
+          "$ref": "#/$defs/predicate"
+        },
+        "object": {
+          "$ref": "#/$defs/participant",
+          "description": "One object per claim; several readouts that measure different things are several claims (Writing Rule 34)."
+        },
+        "direction": {
+          "if": {
+            "type": "null"
+          },
+          "then": {
+            "not": {},
+            "x-reason": "YAML reads an unquoted null as empty; write direction: \"null\" in quotes"
+          },
+          "else": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/direction"
+              },
+              {
+                "$ref": "#/$defs/migration_unknown"
+              }
+            ]
+          }
+        },
+        "magnitude": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "context_id": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "conditions": {
+          "description": "A set: order carries no meaning.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/comparison"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "significance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/significance"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "qualifiers": {
+          "type": "object",
+          "maxProperties": 50,
+          "description": "Notes that do not change what the claim means. Never a dose, a time, a condition, a comparison, a significance or a form: those have their own fields ($defs/reserved_qualifier_keys)."
+        },
+        "notes": {
+          "description": "A note in the contributor's words, such as that a value was read from a partly hidden label.",
+          "$ref": "#/$defs/words"
+        },
+        "claim_type": {
+          "$ref": "#/$defs/claim_type"
+        },
+        "supported_by_claims": {
+          "description": "On an interpretation claim only: the IDs of the result claims in this file that back the conclusion. That they exist and are result claims is checked after the schema, in a4b.schema_v02.",
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "asserted_strength": {
+          "enum": [
+            "causal",
+            "associational",
+            "descriptive"
+          ]
+        },
+        "author_certainty": {
+          "enum": [
+            "demonstrated",
+            "suggested",
+            "speculated"
+          ]
+        },
+        "backed_by": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "minItems": 1,
+              "maxItems": 50
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ],
+          "description": "The experiments that back the claim; at least one is in the claim's own context (checked in a4b.schema_v02)."
+        },
+        "reported_stats": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "maxProperties": 100,
+          "description": "Free-form, with these keys defined and checked in a4b.schema_v02: p_value (a number, or {value, relation} with relation below, equal or above), stars (1 to 4), ci ({low, high} and an optional level), numerator and denominator (counts), read_from_figure and approximate (true or false). Every other key is allowed."
+        },
+        "rests_on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rests_on"
+            },
+            {
+              "$ref": "#/$defs/migration_unknown"
+            }
+          ]
+        },
+        "verification_status": {
+          "not": {},
+          "x-reason": "the system sets verification_status; a contributor's file never sets it"
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "$ref": "#/$defs/result_claim_types"
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "significance"
+            ],
+            "x-reason": "a result claim states its significance"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "$ref": "#/$defs/result_claim_types"
+              },
+              "predicate": {
+                "$ref": "#/$defs/effect_predicates"
+              }
+            },
+            "required": [
+              "claim_type",
+              "predicate"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "x-reason": "a result claim whose predicate states an effect or an association states its comparison"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_type": {
+                "const": "interpretation"
+              }
+            },
+            "required": [
+              "claim_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "supported_by_claims"
+            ],
+            "x-reason": "an interpretation claim lists the result claims that back it (supported_by_claims)"
+          },
+          "else": {
+            "properties": {
+              "supported_by_claims": {
+                "not": {},
+                "x-reason": "only an interpretation claim has supported_by_claims"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "predicate": {
+                "const": "enriched_in"
+              }
+            },
+            "required": [
+              "predicate"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "gene_set",
+                    "x-reason": "enriched_in takes a gene set as subject"
+                  }
+                }
+              },
+              "object": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pathway_or_process",
+                      "cellular_component",
+                      "gene_set"
+                    ],
+                    "x-reason": "enriched_in takes a pathway or process, a cellular component or a gene set as object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "increases",
+                  "positively_associated_with"
+                ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "increase"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "increases and positively_associated_with take direction increase"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "decreases",
+                  "negatively_associated_with"
+                ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "decrease"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "decreases and negatively_associated_with take direction decrease"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "no_effect_on",
+                  "not_associated_with"
+                ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "no_effect_on and not_associated_with take direction \"null\""
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "const": "associated_with"
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "not_stated"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "binds",
+                  "component_of",
+                  "expressed_in"
+                ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "present",
+                      "absent"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "binds, component_of and expressed_in take direction present, or absent when the authors looked and report it not there"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "const": "marker_of"
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "present"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "marker_of takes direction present; a marker defined by its absence is written expressed_in with direction absent"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "direction": {
+                "const": "absent"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "expressed_in",
+                  "binds",
+                  "component_of",
+                  "localizes_to"
+                ],
+                "x-reason": "direction absent is written only with expressed_in, binds, component_of or localizes_to"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "precedes",
+                  "occurs_in"
+                ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "const": "present"
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "const": "enriched_in"
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "increase",
+                      "decrease",
+                      "present"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "enriched_in has direction increase, decrease or present"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction",
+              "claim_type"
+            ],
+            "properties": {
+              "predicate": {
+                "const": "localizes_to"
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              },
+              "claim_type": {
+                "not": {
+                  "const": "open_question"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "present",
+                      "absent",
+                      "increase",
+                      "decrease",
+                      "null"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "localizes_to takes direction present (found there), absent (looked for and not found there), increase or decrease (a change), or \"null\" (a form that did not move)"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate"
+            ],
+            "properties": {
+              "predicate": {
+                "$ref": "#/$defs/applied_effect_predicates"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "subject": {
+                "if": {
+                  "not": {
+                    "required": [
+                      "action"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "kind": {
+                      "not": {
+                        "enum": [
+                          "chemical",
+                          "exposure"
+                        ]
+                      },
+                      "x-reason": "something applied is a perturbation: the subject of increases, decreases, required_for, sufficient_for or no_effect_on is not a bare chemical or exposure"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "claim_type"
+            ],
+            "properties": {
+              "claim_type": {
+                "const": "open_question"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "not_stated",
+                "x-reason": "an open_question claim takes direction not_stated"
+              },
+              "subject": {
+                "if": {
+                  "required": [
+                    "action"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "required": [
+                        "id"
+                      ],
+                      "x-reason": "an open_question requires an identified entity with an id on both subject and object"
+                    }
+                  }
+                },
+                "else": {
+                  "required": [
+                    "id"
+                  ],
+                  "x-reason": "an open_question requires an identified entity with an id on both subject and object"
+                }
+              },
+              "object": {
+                "if": {
+                  "required": [
+                    "action"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "required": [
+                        "id"
+                      ],
+                      "x-reason": "an open_question requires an identified entity with an id on both subject and object"
+                    }
+                  }
+                },
+                "else": {
+                  "required": [
+                    "id"
+                  ],
+                  "x-reason": "an open_question requires an identified entity with an id on both subject and object"
+                }
+              },
+              "significance": {
+                "not": {},
+                "x-reason": "an open_question claim does not report significance"
+              },
+              "reported_stats": {
+                "not": {},
+                "x-reason": "an open_question claim does not hold reported_stats"
+              },
+              "magnitude": {
+                "not": {},
+                "x-reason": "an open_question claim does not report magnitude"
+              },
+              "comparison": {
+                "not": {},
+                "x-reason": "an open_question claim does not specify a comparison"
+              },
+              "locator": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "quote"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "sentence_sha256",
+                      "short_anchor"
+                    ]
+                  }
+                ],
+                "x-reason": "an open_question claim must carry text grounding (quote or sentence_sha256 and short_anchor)"
+              }
+            }
+          }
+        }
+      ],
+      "description": "One claim per readout and per comparison the authors make. Readouts that measure different things are separate claims; a direct measure and a summary of it are one (Writing Rule 34)."
+    },
+    "effect_predicates": {
+      "description": "Predicates that state an effect or an association. A result claim with one of these needs a comparison.",
+      "enum": [
+        "increases",
+        "decreases",
+        "required_for",
+        "sufficient_for",
+        "no_effect_on",
+        "positively_associated_with",
+        "negatively_associated_with",
+        "differs_between",
+        "not_associated_with",
+        "associated_with",
+        "predicts",
+        "mediates",
+        "moderates",
+        "enriched_in"
+      ]
+    },
+    "descriptive_predicates": {
+      "description": "Predicates where nothing is compared. A comparison is optional.",
+      "enum": [
+        "binds",
+        "modifies",
+        "localizes_to",
+        "marker_of",
+        "expressed_in",
+        "component_of",
+        "under_selection_in",
+        "conserved_across",
+        "gained_in",
+        "lost_in",
+        "precedes",
+        "occurs_in"
+      ]
+    },
+    "reserved_qualifier_keys": {
+      "description": "Keys qualifiers never hold, compared without regard to case: each names something with its own field (Writing Rule 16). a4b.schema_v02 checks this after the schema, and the migration moves such keys out of qualifiers.",
+      "enum": [
+        "dose",
+        "time",
+        "comparison",
+        "comparator",
+        "condition",
+        "conditions",
+        "requires",
+        "only_in",
+        "under",
+        "with",
+        "via",
+        "rescued_by",
+        "abolished_by",
+        "significance",
+        "form",
+        "verification_status"
+      ]
+    },
+    "applied_effect_predicates": {
+      "description": "The predicates that state the effect of something applied (Writing Rule 20). Their subject is never a bare chemical or exposure, and a4b.schema_v02 marks one on a claim whose experiments applied nothing.",
+      "enum": [
+        "increases",
+        "decreases",
+        "required_for",
+        "sufficient_for",
+        "no_effect_on"
+      ]
+    },
+    "association_predicates": {
+      "description": "The predicates that state an association between two measured things. Subject and object can be swapped without changing what the claim says. associated_with is an association whose direction the paper does not state.",
+      "enum": [
+        "positively_associated_with",
+        "negatively_associated_with",
+        "not_associated_with",
+        "associated_with"
+      ]
+    },
+    "covariate": {
+      "description": "Something a model was adjusted for: a participant, or {label} for a covariate such as age or sex.",
+      "type": "object",
+      "if": {
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/entity"
+      },
+      "else": {
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "one_line": {
+      "description": "Guards a pattern that ends in $, which the Python regex library lets match before a final line break. Only that case reaches the guard; every other space is refused by the pattern itself.",
+      "not": {
+        "type": "string",
+        "pattern": "\\n$"
+      },
+      "x-reason": "this value does not end in a line break; write it on one line"
+    },
+    "words": {
+      "description": "Text a field never leaves blank: at least one character that is not a space or a line break.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S",
+      "x-reason": "this field holds words, not only spaces or line breaks"
+    },
+    "discrepancy": {
+      "type": "object",
+      "required": [
+        "discrepancy_id",
+        "kind",
+        "statements",
+        "claim_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "discrepancy_id": {
+          "$ref": "#/$defs/words"
+        },
+        "kind": {
+          "description": "within_paper: two places in the paper disagree. paper_vs_repository: the paper and a repository record disagree.",
+          "enum": [
+            "within_paper",
+            "paper_vs_repository"
+          ]
+        },
+        "statements": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/discrepancy_statement"
+          }
+        },
+        "claim_ids": {
+          "description": "The claims the disagreement touches. Each is a claim_id in this file (checked in a4b.schema_v02).",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "discrepancy_statement": {
+      "description": "One of the two statements, word for word (or by sentence_sha256 and short_anchor on non-reuse papers), with where it came from: a locator in the paper, or a repository, accession and field.",
+      "type": "object",
+      "if": {
+        "required": [
+          "repository"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote",
+          "repository",
+          "accession",
+          "field"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "$ref": "#/$defs/words"
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "accession": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "locator"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "short_anchor": [
+            "sentence_sha256"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "read_from_figure"
+              ],
+              "properties": {
+                "read_from_figure": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "quote"
+              ],
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "sentence_sha256"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "short_anchor"
+                        ]
+                      }
+                    ]
+                  },
+                  "x-reason": "a statement read from a figure is described in quote, not by sentence_sha256 or short_anchor"
+                }
+              ],
+              "properties": {
+                "locator": {
+                  "required": [
+                    "figure_or_table"
+                  ],
+                  "x-reason": "a statement read from a figure names the figure or table panel in locator.figure_or_table"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "sentence_sha256"
+                ]
+              },
+              "then": {
+                "required": [
+                  "short_anchor"
+                ]
+              },
+              "else": {
+                "required": [
+                  "quote"
+                ]
+              }
+            }
+          }
+        ],
+        "properties": {
+          "quote": {
+            "$ref": "#/$defs/words"
+          },
+          "sentence_sha256": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "\\S",
+            "x-reason": "this field holds words, not only spaces or line breaks"
+          },
+          "short_anchor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S",
+            "x-reason": "this field holds words, not only spaces or line breaks"
+          },
+          "read_from_figure": {
+            "description": "true when the statement describes what a figure image shows and so cannot be quoted from the paper's text. It is then not matched against the text.",
+            "type": "boolean"
+          },
+          "locator": {
+            "type": "object",
+            "required": [
+              "section"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "section": {
+                "$ref": "#/$defs/words"
+              },
+              "figure_or_table": {
+                "$ref": "#/$defs/words"
+              }
+            }
+          }
+        }
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section"
+      ],
+      "properties": {
+        "section": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "figure_or_table": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "sentence_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "short_anchor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
+      }
+    },
+    "claim_kind": {
+      "enum": [
+        "biological",
+        "method_performance"
+      ]
+    },
+    "comparison_outcome": {
+      "enum": [
+        "outperforms",
+        "underperforms",
+        "equivalent",
+        "mixed",
+        "standalone"
+      ]
+    },
+    "evaluation_split": {
+      "enum": [
+        "held_out_external",
+        "held_out_internal",
+        "cross_validation",
+        "authors_own_data",
+        "synthetic_or_simulation",
+        "unclear"
+      ]
+    },
+    "house_model_setting": {
+      "enum": [
+        "models.count_normalization",
+        "models.log_transform",
+        "models.m0_unadjusted",
+        "models.m1_covariates",
+        "models.m2_composition",
+        "models.fdr_method",
+        "models.pseudobulk_aggregation",
+        "models.survival_model"
+      ]
+    },
+    "house_model_setting_ref": {
+      "type": "object",
+      "required": [
+        "setting",
+        "relation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "setting": {
+          "$ref": "#/$defs/house_model_setting"
+        },
+        "relation": {
+          "enum": [
+            "supports",
+            "challenges",
+            "informs"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "method_participant": {
+      "type": "object",
+      "required": [
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "method"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\n\\r]*\\S[^\\n\\r]*$",
+          "$ref": "#/$defs/one_line"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\n\\r]*\\S[^\\n\\r]*$",
+          "$ref": "#/$defs/one_line"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?!(UNRESOLVED|PENDING):)\\S+$",
+          "$ref": "#/$defs/one_line"
+        }
+      }
+    },
+    "method_task": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "outcome_ref": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/entity"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "measured_outcome"
+                }
+              }
+            }
+          ]
+        },
+        "assay_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?!(UNRESOLVED|PENDING):)\\S+$",
+          "$ref": "#/$defs/one_line"
+        },
+        "target_entity": {
+          "$ref": "#/$defs/entity"
+        }
+      }
+    },
+    "p_value_value": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "value",
+            "relation"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "relation": {
+              "enum": [
+                "below",
+                "equal",
+                "above"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "method_metric_ci": {
+      "type": "object",
+      "required": [
+        "low",
+        "high"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        }
+      }
+    },
+    "method_metric_uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ci": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/method_metric_ci"
+            }
+          ]
+        },
+        "sd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "se": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "method_metric": {
+      "type": "object",
+      "required": [
+        "name",
+        "higher_is_better"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "higher_is_better": {
+          "type": "boolean"
+        },
+        "method_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "comparator_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S"
+            }
+          ]
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/method_metric_uncertainty"
+            }
+          ]
+        },
+        "p_value": {
+          "$ref": "#/$defs/p_value_value"
+        },
+        "p_adjust": {
+          "$ref": "#/$defs/p_value_value"
+        },
+        "read_from_figure": {
+          "type": "boolean"
+        },
+        "approximate": {
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "method_value"
+          ],
+          "properties": {
+            "method_value": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "required": [
+            "delta"
+          ],
+          "properties": {
+            "delta": {
+              "type": "number"
+            }
+          }
+        }
+      ],
+      "x-reason": "a metric must provide a numeric method_value, or a numeric delta when method_value is null"
+    },
+    "method_performance_claim": {
+      "type": "object",
+      "required": [
+        "claim_id",
+        "claim_kind",
+        "method",
+        "task",
+        "comparison_outcome",
+        "metrics",
+        "significance",
+        "evaluation_split",
+        "context_id",
+        "backed_by",
+        "rests_on",
+        "locator"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "claim_kind": {
+          "const": "method_performance"
+        },
+        "method": {
+          "$ref": "#/$defs/method_participant"
+        },
+        "task": {
+          "$ref": "#/$defs/method_task"
+        },
+        "comparator": {
+          "$ref": "#/$defs/method_participant"
+        },
+        "comparison_outcome": {
+          "$ref": "#/$defs/comparison_outcome"
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/method_metric"
+          }
+        },
+        "significance": {
+          "$ref": "#/$defs/significance"
+        },
+        "evaluation_split": {
+          "$ref": "#/$defs/evaluation_split"
+        },
+        "split_notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "\\S"
+        },
+        "is_authors_own_method": {
+          "type": "boolean"
+        },
+        "context_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "backed_by": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "dataset_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "house_model_setting_ref": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/house_model_setting_ref"
+          }
+        },
+        "rests_on": {
+          "$ref": "#/$defs/rests_on"
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        },
+        "verification_status": {
+          "not": {},
+          "x-reason": "the system sets verification_status; a contributor's file never sets it"
+        },
+        "notes": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "comparison_outcome": {
+                "const": "standalone"
+              }
+            },
+            "required": [
+              "comparison_outcome"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "comparator"
+              ]
+            },
+            "x-reason": "a standalone method_performance claim must not include a comparator"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "comparison_outcome": {
+                "enum": [
+                  "outperforms",
+                  "underperforms",
+                  "equivalent",
+                  "mixed"
+                ]
+              }
+            },
+            "required": [
+              "comparison_outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparator"
+            ],
+            "x-reason": "a comparative method_performance claim requires a comparator"
+          }
+        }
+      ]
+    }
+  }
+}

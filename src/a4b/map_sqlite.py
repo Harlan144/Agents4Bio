@@ -469,6 +469,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             claim_id TEXT PRIMARY KEY,
             paper_id TEXT NOT NULL,
             claim_kind TEXT NOT NULL,
+            claim_type TEXT NOT NULL,
             subject_id TEXT NOT NULL,
             predicate TEXT NOT NULL,
             predicate_label TEXT NOT NULL,
@@ -533,6 +534,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claims_paper ON claims(paper_id);
         CREATE INDEX idx_claims_predicate ON claims(predicate);
         CREATE INDEX idx_claims_link_key ON claims(link_key);
+        CREATE INDEX idx_claims_claim_type ON claims(claim_type);
         CREATE INDEX idx_claims_verification_status ON claims(verification_status);
         CREATE INDEX idx_links_source ON links(source_id);
         CREATE INDEX idx_links_target ON links(target_id);
@@ -733,7 +735,11 @@ def build_map_sqlite_release(
         consensus = directions[0] if lk["directions_agree"] else "disagree"
         ctx = lk["context"] if isinstance(lk["context"], dict) else {}
         ctx_json = json.dumps(ctx, ensure_ascii=False, sort_keys=True)
-        supporting = [str(p["paper_id"]) for p in lk["papers"]]
+        supporting = [
+            str(p["paper_id"])
+            for p in lk["papers"]
+            if any(not (isinstance(c, dict) and c.get("claim_type") == "open_question") for c in p.get("claims") or ())
+        ]
         for pid in supporting:
             if pid in _DEMO_PAPER_IDS or pid.startswith("PMC_DEMO"):
                 raise ValueError(f"demo paper {pid!r} in claims_map link")
@@ -779,6 +785,7 @@ def build_map_sqlite_release(
                     cid,
                     pid,
                     "biological",
+                    str(cl.get("claim_type") or "finding"),
                     str(lk["source"]),
                     str(cl["predicate"]),
                     str(cl["predicate_label"]),
@@ -976,7 +983,7 @@ def build_map_sqlite_release(
             conn.executemany("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", paper_rows)
             conn.executemany("INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", node_rows)
             conn.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", link_rows)
-            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
+            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
             conn.executemany("INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mp_rows)
             conn.executemany("INSERT INTO open_targets_derived VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ot_rows)
             conn.commit()

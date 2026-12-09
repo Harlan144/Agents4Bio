@@ -103,7 +103,7 @@ def _write_v03_entry(
 ) -> Path:
     dest = papers_root / paper_id[:7] / paper_id
     dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.3", "paper_id": paper_id}
+    head = {"schema_version": "0.4", "paper_id": paper_id}
     paper_doc = {
         **head,
         "registry_version": "2026.12.ensembl-verified-v0.2",

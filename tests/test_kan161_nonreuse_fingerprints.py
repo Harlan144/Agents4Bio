@@ -46,7 +46,7 @@ def _make_entry(tmp_path: Path, access_status: str, edit: Callable[[dict[str, An
     shutil.copytree(VALID, folder)
     docs = {n: yaml.safe_load((folder / f"{n}.yaml").read_text(encoding="utf-8")) for n in ("paper", "experiments", "claims")}
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
         doc["paper_id"] = PMCID
     licence = "CC-BY-4.0" if access_status == "open_access_reuse" else "CC-BY-NC-4.0"
     docs["paper"].update(access_status=access_status, license=licence, pmcid=PMCID)

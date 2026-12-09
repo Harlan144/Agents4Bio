@@ -57,7 +57,7 @@ def open_access_entry(tmp_path: Path, quote_c01: str = QUOTES["K152.c01"]) -> Pa
     shutil.copytree(V02_ENTRY, folder)
     docs = {n: yaml.safe_load((folder / f"{n}.yaml").read_text(encoding="utf-8")) for n in ("paper", "experiments", "claims")}
     for doc in docs.values():
-        doc["schema_version"] = "0.3"
+        doc["schema_version"] = "0.4"
     docs["paper"].update(access_status="open_access_reuse", license="CC-BY-4.0", pmcid="PMC0000001")
     for claim in docs["claims"]["claims"]:
         if claim["claim_id"] in QUOTES:
@@ -109,7 +109,7 @@ def test_v02_entry_with_no_options_fetches_nothing_for_a_closed_access_paper(tmp
     shutil.copytree(V02_ENTRY, folder)
     for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
         p = folder / fname
-        p.write_text(p.read_text(encoding="utf-8").replace('schema_version: "0.2"', 'schema_version: "0.3"'), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace('schema_version: "0.2"', 'schema_version: "0.4"'), encoding="utf-8")
     code, out = run(capsys, main, ["check-paper", str(folder)])
     assert code == 1
     assert "QUOTE   K152.c04: rests_on is text but locator has neither quote nor sentence_sha256" in out.splitlines()
@@ -125,7 +125,7 @@ def test_unquoted_version_goes_to_the_v02_check(tmp_path: Path, capsys: pytest.C
     folder = tmp_path / "entry"
     shutil.copytree(V02_ENTRY, folder)
     paper = folder / "paper.yaml"
-    paper.write_text(paper.read_text(encoding="utf-8").replace('schema_version: "0.2"', "schema_version: 0.3"), encoding="utf-8")
+    paper.write_text(paper.read_text(encoding="utf-8").replace('schema_version: "0.2"', "schema_version: 0.4"), encoding="utf-8")
     code, out = run(capsys, main, ["check-paper", str(folder)])
     assert code == 1
     assert "write it in quotes" in out
@@ -232,8 +232,8 @@ def _paper_yaml_cases(folder: Path) -> dict[str, tuple[Any, str]]:
         "nested": (lambda p: p.write_text("[" * 20000 + "]" * 20000), "paper.yaml: nested too deeply"),
         "list": (lambda p: p.write_text("- schema_version: \"0.2\"\n"), "paper.yaml: does not hold a YAML mapping of fields"),
         "empty": (lambda p: p.write_text(""), "paper.yaml: does not hold a YAML mapping of fields"),
-        "float_0.1": (lambda p: p.write_text("schema_version: 0.1\n"), 'paper.yaml: schema_version is 0.1; a new entry states schema_version: "0.3"'),
-        "version_0.4": (lambda p: p.write_text('schema_version: "0.4"\n'), "paper.yaml: schema_version is '0.4'; a new entry states schema_version: \"0.3\""),
+        "float_0.1": (lambda p: p.write_text("schema_version: 0.1\n"), 'paper.yaml: schema_version is 0.1; a new entry states schema_version: "0.4"'),
+        "version_0.5": (lambda p: p.write_text('schema_version: "0.5"\n'), "paper.yaml: schema_version is '0.5'; a new entry states schema_version: \"0.4\""),
     }
 
 

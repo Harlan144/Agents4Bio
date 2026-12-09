@@ -47,13 +47,14 @@ from typing import Any
 
 from a4b.schema_v02 import (
     ENTRY_FILES, association_key, check_uniform_schema_version, fixed_list,
-    is_method_performance_claim, qualified_id, safe_yaml_load, upgrade_v02_to_v03, validate_entry_docs,
+    is_method_performance_claim, qualified_id, safe_yaml_load, upgrade_v02_to_v03, upgrade_v03_to_v04,
+    validate_entry_docs,
 )
 
 _UNSET = object()
 
-VERSIONS = ("0.1", "0.2", "0.3")
-CURRENT_VERSIONS = ("0.2", "0.3")
+VERSIONS = ("0.1", "0.2", "0.3", "0.4")
+CURRENT_VERSIONS = ("0.2", "0.3", "0.4")
 ALPHA = 0.05
 STAT_KEY_ALIASES = {
     "p": "p_value", "nominal_p_value": "p_value",
@@ -126,6 +127,8 @@ def load_entry(
     orig_version = docs["paper"].get("schema_version") if isinstance(docs.get("paper"), dict) else None
     if orig_version == "0.2":
         docs = upgrade_v02_to_v03(docs)
+    if isinstance(docs.get("paper"), dict) and docs["paper"].get("schema_version") == "0.3":
+        docs = upgrade_v03_to_v04(docs)
     if not skip_validation:
         errors = validate_entry_docs(docs, repo_root, reg=reg)
         if errors:
@@ -264,6 +267,7 @@ def normalise_claim(claim: dict[str, Any]) -> tuple[dict[str, Any], list[dict[st
     if out["predicate"] == "enriched_in" and out["direction"] == "increase":
         put("enrichment_direction", "direction", "present")
     if (out["predicate"] == "predicts" and out["direction"] != "null"
+            and out.get("claim_type") != "open_question"
             and (_has_number(stats.get("auc")) or _has_number(stats.get("c_index")))):
         put("predicts_direction", "direction", "present")
 

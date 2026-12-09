@@ -449,8 +449,11 @@ def build_map_network_payload(
         src = str(lk["source"])
         tgt = str(lk["target"])
         if src in nodes_by_id and tgt in nodes_by_id:
-            deg_full[src] += 1
-            deg_full[tgt] += 1
+            deg_full.setdefault(src, 0)
+            deg_full.setdefault(tgt, 0)
+            if int(lk.get("n_claims") or 0) > 0:
+                deg_full[src] += 1
+                deg_full[tgt] += 1
             connected_ids.add(src)
             connected_ids.add(tgt)
             if lk.get("status") == "edge":
@@ -489,8 +492,13 @@ def build_map_network_payload(
 
     active_deg: dict[str, int] = collections.Counter()
     for lk in cand_links:
-        active_deg[str(lk["source"])] += 1
-        active_deg[str(lk["target"])] += 1
+        src_id = str(lk["source"])
+        tgt_id = str(lk["target"])
+        active_deg.setdefault(src_id, 0)
+        active_deg.setdefault(tgt_id, 0)
+        if int(lk.get("n_claims") or 0) > 0:
+            active_deg[src_id] += 1
+            active_deg[tgt_id] += 1
 
     active_nids = sorted(
         active_deg.keys(),
@@ -711,6 +719,9 @@ def build_map_links_payload(
         }
         if len(papers_all) > MAP_SEARCH_PAPERS_PER_LINK:
             rec["pids"] = [str(p.get("paper_id") or "") for p in papers_all if p.get("paper_id")]
+        if int(lk.get("open_question_count") or 0) > 0:
+            rec["oq"] = int(lk["open_question_count"])
+            rec["lpc"] = int(lk.get("later_papers_with_claims") or 0)
         rows.append(rec)
 
     return {
@@ -866,7 +877,7 @@ _LINK_ROW_REQUIRED_KEYS = {
     "papers",
     "more_p",
 }
-_LINK_ROW_ALLOWED_KEYS = _LINK_ROW_REQUIRED_KEYS | {"pids"}
+_LINK_ROW_ALLOWED_KEYS = _LINK_ROW_REQUIRED_KEYS | {"pids", "oq", "lpc"}
 _LINK_PAPER_KEYS = {"id", "y", "ds", "more_ds", "c", "more_c"}
 
 
@@ -939,5 +950,8 @@ def validate_map_links_payload(
             pids = rec["pids"]
             if not isinstance(pids, list) or not all(isinstance(x, str) for x in pids):
                 raise ValueError(f"map/links.json links[{i}]['pids'] must be list[str]")
+        for oq_k in ("oq", "lpc"):
+            if oq_k in rec and (not _is_int(rec[oq_k]) or rec[oq_k] < 0):
+                raise ValueError(f"map/links.json links[{i}][{oq_k!r}] must be non-negative int")
 
     _check_serialized_size(payload, max_bytes, "map/links.json")

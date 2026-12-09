@@ -85,7 +85,7 @@ def test_join_md_orientation_and_current_cli_accuracy() -> None:
         "a4b review-sample",
         "a4b review-template",
         "a4b check-review",
-        'schema_version: "0.3"',
+        'schema_version: "0.4"',
         "a4b find-papers --set starter",
         "a4b find-papers '<topic>'",
         "already have in mind",

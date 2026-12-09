@@ -1,0 +1,72 @@
+schema_version: "0.4"
+paper_id: "PMC0000004"
+models:
+  - model_id: m_fixture_cells
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: knockdown
+        entity: {kind: gene, label: FAKE_GENE_10}
+    delivery: {mode: in_culture}
+    models_disease:
+      - disease: {kind: disease, label: fixture disease A}
+        quote: "Fixture cells serve as a model of fixture disease A."
+contexts:
+  - context_id: ctx_cohort
+    taxon: NCBITaxon:9606
+    anatomy: [{kind: anatomy, label: fixture tissue}]
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: not_reported
+    disease_state: {kind: disease, label: fixture disease A}
+  - context_id: ctx_second_cohort
+    taxon: NCBITaxon:9606
+    anatomy: [{kind: anatomy, label: fixture tissue}]
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: not_reported
+    disease_state: {kind: disease, label: fixture disease A}
+  - context_id: ctx_fixture_cells
+    model_id: m_fixture_cells
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not_reported
+experiments:
+  - experiment_id: K152.e01
+    locator: "Figure 1"
+    assay: "UNRESOLVED:fixture assay"
+    design: cross_sectional
+    context_id: ctx_cohort
+    reported_n: 40
+    reported_unit: donor
+    data_availability: {kind: not_deposited, accession_or_file: null}
+  - experiment_id: K152.e02
+    locator: "Figure 2"
+    assay: "UNRESOLVED:fixture assay"
+    design: cross_sectional
+    context_id: ctx_second_cohort
+    reported_n: 25
+    reported_unit: donor
+    data_availability: {kind: not_deposited, accession_or_file: null}
+  - experiment_id: K152.e03
+    locator: "Figure 3"
+    assay: "UNRESOLVED:fixture assay"
+    design: controlled_laboratory_experiment
+    context_id: ctx_fixture_cells
+    variable:
+      action: knockdown
+      entity: {kind: gene, label: FAKE_GENE_10}
+    reported_n: 6
+    reported_unit: independent_culture
+    data_availability: {kind: deposited_accession, accession_or_file: FAKE_DS_1}
+    datasets:
+      - dataset_id: FAKE_DS_1
+        use: deposited
+        described_as: fixture dataset
+        source_kind: repository
+        locatable: true
+        repository: FAKE repository

@@ -160,6 +160,6 @@ def test_clean_top_nav_links_and_worked_example_grid_min_width(built_mobile_site
     home_spec = (spec_dir / "home.html").read_text(encoding="utf-8")
     for txt in (home_html, home_spec):
         assert "<h1>An open map of biology, built by agents.</h1>" in txt
-        assert "Send your AI agent to pull findings from biology papers on any disease or topic you care about. Then add their findings to an open knowledge map of biology!" in txt
+        assert "Send your AI agent to pull findings and unsolved problems from biology papers on any disease or topic you care about. Then add them to an open knowledge map of biology!" in txt
         assert "data-in-progress-note" not in txt
         assert "data-join-topic" not in txt

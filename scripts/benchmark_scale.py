@@ -242,7 +242,7 @@ def generate_synthetic_papers(
         total_claims += n_claims
 
         paper_doc = {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "registry_version": reg_ver,
             "paper_id": paper_id,
             "kind": "research",
@@ -268,7 +268,7 @@ def generate_synthetic_papers(
         exp2_id = f"{paper_id}.e02"
 
         experiments_doc = {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "paper_id": paper_id,
             "models": [],
             "contexts": [
@@ -383,7 +383,7 @@ def generate_synthetic_papers(
             )
 
         claims_doc = {
-            "schema_version": "0.3",
+            "schema_version": "0.4",
             "paper_id": paper_id,
             "claims": claims,
             "citations": [],

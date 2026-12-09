@@ -67,7 +67,7 @@ def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def _make_entry(root: Path, claim_ids: list[str], paper_id: str = PID) -> Path:
     entry = root / paper_id
     entry.mkdir(parents=True)
-    head = {"schema_version": "0.3", "paper_id": paper_id}
+    head = {"schema_version": "0.4", "paper_id": paper_id}
     paper = {
         **head,
         "registry_version": "2026.12.ensembl-verified-v0.2",
@@ -137,7 +137,7 @@ def _make_entry(root: Path, claim_ids: list[str], paper_id: str = PID) -> Path:
 
 
 def _stored_v02_papers() -> list[Path]:
-    return [p.parent for p in sorted((REPO_ROOT / "papers").rglob("paper.yaml")) if entry_version(p.parent) in ("0.2", "0.3")]
+    return [p.parent for p in sorted((REPO_ROOT / "papers").rglob("paper.yaml")) if entry_version(p.parent) in ("0.2", "0.3", "0.4")]
 
 
 @pytest.mark.parametrize("pair", [["c01", f"{PID}.c01"], [f"{PID}.c01", "c01"]])
@@ -209,12 +209,12 @@ def test_stored_seed_papers_and_frozen_v02_fixture_pass(reg: Registry, tmp_path:
         assert validate_entry(entry_dir, REPO_ROOT, reg=reg) == [], entry_dir
 
     assert validate_entry(V02_FIXTURE, REPO_ROOT, reg=reg) == []
-    # Also verify a copied v0.3 fixture passes `a4b check-paper --no-fetch` (exit 2 = format clean, text not fetched)
+    # Also verify a copied v0.4 fixture passes `a4b check-paper --no-fetch` (exit 2 = format clean, text not fetched)
     copied = tmp_path / "PMC0000001"
     shutil.copytree(V02_FIXTURE, copied)
     for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
         p = copied / fname
-        p.write_text(p.read_text(encoding="utf-8").replace('schema_version: "0.2"', 'schema_version: "0.3"'), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace('schema_version: "0.2"', 'schema_version: "0.4"'), encoding="utf-8")
     code = main(["check-paper", str(copied), "--no-fetch"])
     out = capsys.readouterr().out
     assert code == 2, out

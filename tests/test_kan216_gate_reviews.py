@@ -67,7 +67,7 @@ def _claims_bytes() -> bytes:
          "locator": {"quote": "Synthetic grounded sentence in paper."}}
         for i in range(1, N_CLAIMS + 1)
     ]
-    return yaml.safe_dump({"schema_version": "0.3", "claims": claims, "citations": []}, sort_keys=False).encode("utf-8")
+    return yaml.safe_dump({"schema_version": "0.4", "claims": claims, "citations": []}, sort_keys=False).encode("utf-8")
 
 
 def _core(access: str = "open_access_reuse") -> dict[str, bytes]:

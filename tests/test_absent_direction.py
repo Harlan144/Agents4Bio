@@ -35,7 +35,7 @@ import web.gamification as web_gami  # noqa: E402
 import web.map_network as map_network  # noqa: E402
 import web.paper_pages as paper_pages  # noqa: E402
 
-V03_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.3" / "papers" / "PMC0000" / "PMC0000003"
+V03_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.4" / "papers" / "PMC0000" / "PMC0000004"
 ABSENT_PREDICATES = ("expressed_in", "binds", "component_of", "localizes_to")
 
 

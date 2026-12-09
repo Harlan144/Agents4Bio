@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a4b.invalid/schema/v0.4/paper.schema.json",
+  "title": "Paper",
+  "description": "paper.yaml, version 0.4.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_version",
+    "paper_id",
+    "kind",
+    "title",
+    "year",
+    "access_status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.4"
+    },
+    "registry_version": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "paper_id": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(PMC[0-9A-Z_]+|PMID[0-9]+|DOI_[A-Za-z0-9_]+)$",
+      "$ref": "claims.schema.json#/$defs/one_line"
+    },
+    "kind": {
+      "description": "What kind of paper this is. A research entry has at least one claim (biological or method_performance); a method_or_resource entry permits method_performance claims, biological claims, both, or zero claims; a review has none (checked on the whole entry, see entry.schema.json).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/paper_kind"
+        },
+        {
+          "$ref": "claims.schema.json#/$defs/migration_unknown"
+        }
+      ]
+    },
+    "pmid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "pmcid": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "doi": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1000
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "journal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "access_status": {
+      "enum": [
+        "open_access_reuse",
+        "free_to_read_no_reuse",
+        "closed_access"
+      ]
+    },
+    "license": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "preprint_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "retracted": {
+      "type": "boolean",
+      "default": false
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contributor",
+        "agent",
+        "model"
+      ],
+      "properties": {
+        "contributor": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "agent": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "migrated_from": {
+      "description": "Set only by the migration on an entry converted from version 0.1. A contributor's entry never holds it: a4b.schema_v02 refuses it unless the caller passes allow_migration_markers=True.",
+      "const": "0.1"
+    }
+  },
+  "$defs": {
+    "paper_kind": {
+      "enum": [
+        "research",
+        "review",
+        "meta_analysis",
+        "method_or_resource",
+        "case_report"
+      ]
+    }
+  }
+}

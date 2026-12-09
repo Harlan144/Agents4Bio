@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a4b.invalid/schema/v0.4/entry.schema.json",
+  "title": "PaperEntry",
+  "description": "A paper entry, version 0.4: the four files checked together.",
+  "type": "object",
+  "required": [
+    "paper",
+    "experiments",
+    "claims"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "paper": {
+      "$ref": "paper.schema.json"
+    },
+    "experiments": {
+      "$ref": "experiments.schema.json"
+    },
+    "claims": {
+      "$ref": "claims.schema.json"
+    },
+    "links": {
+      "$ref": "links.schema.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "paper"
+        ],
+        "properties": {
+          "paper": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "research"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "claims": {
+            "properties": {
+              "claims": {
+                "minItems": 1,
+                "x-reason": "a research entry has at least one claim"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "paper"
+        ],
+        "properties": {
+          "paper": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "review"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "claims": {
+            "properties": {
+              "claims": {
+                "maxItems": 0,
+                "x-reason": "a review yields citations and no claims"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

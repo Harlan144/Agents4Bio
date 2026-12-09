@@ -118,8 +118,10 @@ SIGNIFICANCE = {"significant": "significant, as the authors report it",
                 NOT_RECORDED: "no significance recorded"}
 CLAIM_TYPES = {"quantitative_result": "result, with numbers", "qualitative_result": "result, without numbers",
                "interpretation": "the authors' interpretation, not a direct result",
-               "hypothesis": "a hypothesis, not a result", "method": "a statement about method"}
-CLAIM_PREFIX = {"interpretation": "The authors interpret: ", "hypothesis": "The authors propose, as a hypothesis: "}
+               "hypothesis": "a hypothesis, not a result", "method": "a statement about method",
+               "open_question": "an open question stated by the authors"}
+CLAIM_PREFIX = {"interpretation": "The authors interpret: ", "hypothesis": "The authors propose, as a hypothesis: ",
+                "open_question": "The authors ask whether "}
 STRENGTHS = {"causal": "stated as cause and effect", "associational": "stated as an association",
              "descriptive": "stated as a description"}
 CERTAINTIES = {"demonstrated": "the authors say it is shown", "suggested": "the authors say it is suggested",
@@ -443,16 +445,17 @@ def claim_sentence(
         if not has_id:
             no_id.append(subj_text)
         text = f"{subj_text} {phrase} {obj_text}"
-    if pred in CONSISTENT and direction not in CONSISTENT[pred]:
+    if claim["claim_type"] != "open_question" and pred in CONSISTENT and direction not in CONSISTENT[pred]:
         text += f" (recorded direction: {dir_text})"
         marks.append("predicate and recorded direction disagree")
-    elif pred not in CONSISTENT and pred not in DESCRIPTIVE and direction in ("bidirectional", "increase", "decrease"):
+    elif claim["claim_type"] != "open_question" and pred not in CONSISTENT and pred not in DESCRIPTIVE and direction in ("bidirectional", "increase", "decrease"):
         text += f" ({dir_text})"
     text += _qualifier_text(claim.get("qualifiers"))
     prefix = CLAIM_PREFIX.get(claim["claim_type"], "")
     if not prefix and claim["author_certainty"] == "speculated":
         prefix = "The authors speculate: "
-    text = prefix + text + "."
+    ending = "?" if claim["claim_type"] == "open_question" else "."
+    text = prefix + text + ending
     marks += [plain(CLAIM_TYPES, claim["claim_type"], "claim type"),
               plain(STRENGTHS, claim["asserted_strength"], "asserted strength"),
               plain(CERTAINTIES, claim["author_certainty"], "author certainty")]
@@ -608,6 +611,11 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
     claims = [x.claim(cid, claim_layer[cid], True) for cid in sorted(claim_genes)]
     claims += [x.claim(c["claim_id"], OPEN, False, not_linked_reason(c["reason"])) for c in view["claims_not_linked"]
                if c["claim_id"] not in claim_genes]
+    open_questions = [
+        x.claim(oq["claim_id"], OPEN, False)
+        for oq in sorted(view.get("open_questions", []), key=lambda item: item["claim_id"])
+        if oq["claim_id"] in x.claims
+    ]
 
     drugs: dict[str, dict[str, Any]] = {}
     for d in view["parts"]["drugs"]["rows"] + view["drugs_linked_without_target"]:
@@ -795,13 +803,15 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         "gene_order": {"basis": GENE_ORDER_BASIS, "genes_without_score": sum(g["order_source"] is None for g in genes)},
         "genes": genes_out, "regulation": regulation,
         **({} if regulation else {"regulation_empty_reason": _why_no_row(view, "tissue", "effect")}), "tissues": tissues, "drugs": drugs_out, "claims": claims,
+        **({"open_questions": open_questions} if open_questions else {}),
         "entry_problem_claims": sorted({p["claim_id"] for p in view["entry_problems"]}),
         "papers": [{"paper_id": pid, "title": p["title"], "year": p["year"],
                     "journal": p.get("journal"), "contributor": p.get("contributor"),
                     "entry_rel": p.get("entry_rel"), "url": _href(p["url"]),
                     "licence": p["licence"] if isinstance(p["licence"], str) else None,
                     "quotes_permitted": quote_permitted(p["licence"], p["access_status"]), "retracted": p["retracted"],
-                    "claims_on_page": len(here & set(p["claims"])), "claims_in_paper": len(p["claims"])}
+                    "claims_on_page": len(here & set(p["claims"])),
+                    "claims_in_paper": sum(1 for c in p["claims"].values() if c.get("claim_type") != "open_question")}
                    for pid, p in sorted(papers.items())],
         "sources": [{"source": "project", "source_name": "Claims, links and records written for this project",
                      "licence": PROJECT_LICENCE, "layers": [OPEN], "layer_labels": [LAYER_LABELS[OPEN]], "url": None,
@@ -1849,6 +1859,27 @@ def render_disease_page(data: dict[str, Any]) -> str:
                    + ("".join(blocks) or '<p class="empty">No claim from the papers read so far reaches this disease.</p>')
                    + ("<h3>Claims that record this disease but do not link to it</h3><ul>" + "".join(not_linked)
                       + "</ul>" if not_linked else "") + problems + "</section>")
+    open_q_html = ""
+    if data.get("open_questions"):
+        papers_by_id = {p["paper_id"]: p for p in data["papers"]}
+        oq_blocks = []
+        for idx_oq, oq in enumerate(data["open_questions"]):
+            it_oq = _claim_item(oq, papers_by_id, f"#open-question-{idx_oq}")
+            quote = (f"<blockquote>{e(it_oq['quote'])}</blockquote>" if "quote" in it_oq
+                     else (f'<p class="note">{e(it_oq["note"])}</p>' if "note" in it_oq else ""))
+            oq_blocks.append(
+                f'<div class="claim" id="{e(it_oq["anchor"][1:])}"><p class="sentence">{e(it_oq["text"])}</p>'
+                f'<p><span class="mark proposed">Open question</span>'
+                + "".join(f'<span class="mark">{e(x)}</span>' for x in it_oq["marks"]) + f"</p>{quote}"
+                f"<p class=\"note\">From {_link(it_oq['href'], it_oq['paper'])}. {e(it_oq['where'])} "
+                f"<span class=\"mono\">{e(it_oq['ref'])}</span>.</p></div>"
+            )
+        open_q_html = (
+            f'<section><h2 id="open-questions">Open questions ({len(data["open_questions"])})</h2>'
+            "<p>Author-stated open questions extracted from papers recording this disease; they are never counted as "
+            "supporting evidence for directional findings.</p>"
+            + "".join(oq_blocks) + "</section>"
+        )
 
     prow = [f"<tr><td>{_link(p['url'], p['title'])}</td><td class=\"mono\">{e(p['year'] or 'not given')}</td>"
             f"<td>{e(p['licence'] or 'not recorded')}; quotes {'shown' if p['quotes_permitted'] else 'not shown'}</td>"
@@ -1873,7 +1904,7 @@ def render_disease_page(data: dict[str, Any]) -> str:
                               ("Note", None)], srows) + "</section>")
 
     body = (top + "<main>" + hero + mapsec + genes_html + reg_html + tissues_html + drugs_html + claims_html
-            + papers_html + sources_html + f"<footer>{e(SITE_NAME)}. {e(PREVIEW_MARK)}.</footer></main>")
+            + open_q_html + papers_html + sources_html + f"<footer>{e(SITE_NAME)}. {e(PREVIEW_MARK)}.</footer></main>")
     return _page(f"{title} - {SITE_NAME}", body)
 
 
@@ -2030,22 +2061,34 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
     `claim`, different_datasets when a claim on it names a dataset ID and different_paper_ids otherwise."""
     association = set(fixed_list("association_predicates"))
     by_link: dict[str, list[tuple[dict[str, Any], list[str]]]] = collections.defaultdict(list)
+    edge_finding_papers: dict[tuple[str, str, str], set[str]] = collections.defaultdict(set)
     nodes: dict[str, dict[str, Any]] = {}
     for r in rows:
         # A claim_key is a4b.schema_v02.association_key: [predicate family, ends, context, comparison, conditions].
         family, _, signature, comparison, conditions = json.loads(r["claim_key"])
+        is_oq = r.get("claim_type") == "open_question"
         ends = []
         for end in ("subject", "object"):
             participant = json.loads(r[f"{end}_json"])
             thing = _node(reg, participant, r["paper_id"])
             n = nodes.setdefault(thing["id"], {**thing, "claims": set(), "papers": set()})
-            n["claims"].add(r["claim_id"])
-            n["papers"].add(r["paper_id"])
+            if not is_oq:
+                n["claims"].add(r["claim_id"])
+                n["papers"].add(r["paper_id"])
             ends.append((thing["id"], _end(participant, thing["id"])))
         if family in association:
             ends.sort()
         key = json.dumps([family, [e for _, e in ends], signature, comparison, conditions], sort_keys=True)
-        by_link[key].append((r, [nid for nid, _ in ends]))
+        nids = [nid for nid, _ in ends]
+        by_link[key].append((r, nids))
+        if (
+            not is_oq
+            and not r.get("paper_retracted")
+            and r.get("verification_status") != "disputed"
+        ):
+            s_id, t_id = nids
+            edge_id = (min(s_id, t_id), family, max(s_id, t_id)) if family in association else (s_id, family, t_id)
+            edge_finding_papers[edge_id].add(r["paper_id"])
     links = []
     for key in sorted(by_link):
         claims = sorted((r for r, _ in by_link[key]), key=lambda r: r["claim_id"])
@@ -2073,17 +2116,22 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
                 return None
             return "different_datasets" if data[p] or data[q] else "different_paper_ids"
 
+        finding_claims = [r for r in claims if r.get("claim_type") != "open_question"]
+        open_question_claims = [r for r in claims if r.get("claim_type") == "open_question"]
+        finding_row = {r["claim_id"]: r for r in finding_claims}
+        finding_pids = {r["paper_id"] for r in finding_claims}
+
         best_rule: str | None = None
-        if len(by_paper) >= 2:
+        if len(finding_pids) >= 2:
             by_dir: dict[str, list[str]] = collections.defaultdict(list)
-            for c in sorted(row):
-                by_dir[row[c]["direction"]].append(c)
+            for c in sorted(finding_row):
+                by_dir[finding_row[c]["direction"]].append(c)
             for dir_cids in by_dir.values():
                 if len(dir_cids) < 2:
                     continue
-                if len({row[c]["paper_id"] for c in dir_cids}) < 2:
+                if len({finding_row[c]["paper_id"] for c in dir_cids}) < 2:
                     continue
-                if not any(row[c]["dataset_ids"] is not None or data[c] for c in dir_cids):
+                if not any(finding_row[c]["dataset_ids"] is not None or data[c] for c in dir_cids):
                     if best_rule is None:
                         best_rule = "different_paper_ids"
                     continue
@@ -2091,8 +2139,8 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
                 reps: list[str] = []
                 for c in dir_cids:
                     sig = (
-                        row[c]["paper_id"],
-                        row[c]["dataset_ids"] is not None,
+                        finding_row[c]["paper_id"],
+                        finding_row[c]["dataset_ids"] is not None,
                         frozenset(data_cf[c]),
                         frozenset(seen[c]),
                     )
@@ -2100,9 +2148,9 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
                         seen_sig.add(sig)
                         reps.append(c)
                 for i, p in enumerate(reps):
-                    pid_p = row[p]["paper_id"]
+                    pid_p = finding_row[p]["paper_id"]
                     for q in reps[i + 1:]:
-                        if pid_p == row[q]["paper_id"]:
+                        if pid_p == finding_row[q]["paper_id"]:
                             continue
                         r_pq = rule_of(p, q)
                         if r_pq == "different_datasets":
@@ -2115,26 +2163,48 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
                 if best_rule == "different_datasets":
                     break
         rule = best_rule if best_rule is not None else (
-            "different_datasets" if any(data.values()) else "different_paper_ids")
-        directions = sorted({r["direction"] for r in claims})
+            "different_datasets" if any(data[c] for c in finding_row) else "different_paper_ids")
+        directions = sorted({r["direction"] for r in (finding_claims or claims)})
+        open_question_extra: dict[str, Any] = {}
+        if open_question_claims:
+            q_years = [years.get(r["paper_id"]) for r in open_question_claims if isinstance(years.get(r["paper_id"]), int)]
+            min_q_year = min(q_years) if q_years else None
+            edge_id = (min(source, target), family, max(source, target)) if family in association else (source, family, target)
+            later_pids = {
+                pid_f
+                for pid_f in edge_finding_papers.get(edge_id, ())
+                if min_q_year is not None
+                and isinstance(years.get(pid_f), int)
+                and years[pid_f] > min_q_year
+            }
+            open_question_extra = {
+                "open_question_count": len(open_question_claims),
+                "open_question_papers": len({r["paper_id"] for r in open_question_claims}),
+                "later_papers_with_claims": len(later_pids),
+            }
         links.append({
             "key": key, "source": source, "target": target, "directed": family not in association,
             "predicate_family": family,
             "predicate_family_label": plain({**PREDICATES, **FAMILIES}, family, "predicate family"),
-            "context": json.loads(signature), "n_claims": len(claims), "n_papers": len(pids),
+            "context": json.loads(signature), "n_claims": len(finding_claims), "n_papers": len(finding_pids),
             "papers": [{"paper_id": pid, "year": years[pid], "dataset_ids": per_paper[pid],
                         "claims": [{"claim_id": r["claim_id"], "predicate": r["predicate"],
                                     "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
                                     "verification_status": (vstat := (r.get("verification_status") or CLAIM_VERIFICATION_CODE)),
                                     "verification_status_label": plain(CLAIM_VERIFICATION_LABELS, vstat, "verification status"),
+                                    **({"claim_type": r["claim_type"],
+                                        "claim_type_label": plain(CLAIM_TYPES, r["claim_type"], "claim type")}
+                                       if r.get("claim_type") else {}),
                                     **_as_recorded(r)} for r in by_paper[pid]]} for pid in pids],
             "directions": directions, "directions_agree": len(directions) == 1,
             "independence_rule": rule, "status": "edge" if best_rule is not None else "claim",
+            **open_question_extra,
         })
     rules = collections.Counter(lk["independence_rule"] for lk in links)
     return {
         "schema_version": SCHEMA_VERSION, "independence_rules": INDEPENDENCE, "authors": AUTHORS_NOT_RECORDED,
-        "counts": {"claims": len(rows), "nodes": len(nodes), "links": len(links),
+        "counts": {"claims": len(rows),
+                   "nodes": len(nodes), "links": len(links),
                    "edge": sum(lk["status"] == "edge" for lk in links),
                    "claim": sum(lk["status"] == "claim" for lk in links),
                    "links_by_independence_rule": {r: rules[r] for r in INDEPENDENCE}, "left_out": len(left_out)},
@@ -2166,7 +2236,14 @@ def _claims_map_rows_and_years(entries: list[dict[str, Any]],
                                claim_statuses: dict[str, str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
     years = {entry["paper_id"]: entry["paper"].get("year") for entry in entries}
     seen = dataset_ids_seen(entries)
-    return [r for entry in entries for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses)], years, left_out
+    rows = []
+    for entry in entries:
+        is_ret = entry["paper"].get("retracted") is True
+        for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses):
+            if is_ret:
+                r = {**r, "paper_retracted": True}
+            rows.append(r)
+    return rows, years, left_out
 
 
 def claims_map_input(papers_root: Path, reg: Registry) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
@@ -2396,6 +2473,21 @@ def _warn_stale_reviews(stale_reviews: list[dict[str, str]]) -> None:
     )
 
 
+def _is_open_question_item(c: Any) -> bool:
+    if not isinstance(c, dict):
+        return False
+    inner = c.get("normal") or c.get("stored") or c
+    return isinstance(inner, dict) and inner.get("claim_type") == "open_question"
+
+
+def _entry_claim_counts(entry: dict[str, Any]) -> tuple[int, int, int]:
+    """Return (total_claims, scored_finding_claims, open_question_claims) for one entry."""
+    bio = entry.get("claims", [])
+    n_oq = sum(1 for c in bio if _is_open_question_item(c))
+    n_scored = (len(bio) - n_oq) + len(entry.get("method_performance_claims", []))
+    return n_scored + n_oq, n_scored, n_oq
+
+
 def _entry_points(n_claims: int) -> int:
     if n_claims <= 0:
         return 0
@@ -2409,7 +2501,7 @@ def contributor_points(
     *,
     scan: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Points per contributor across validated version 0.2/0.3 entries and merged review files.
+    """Points per contributor across validated version 0.2/0.3/0.4 entries and merged review files.
 
     Each entry with at least one claim earns `POINT_WEIGHTS["paper"]` plus at most `MAX_CLAIM_POINTS_PER_PAPER`
     claim points (zero-claim entries earn 0 points), while `claims` keeps the total claims entered. Each review file
@@ -2441,21 +2533,23 @@ def contributor_points(
         key = _entry_contributor_key(entry)
         group = key.casefold() if key is not None else None
         display_names.setdefault(group, key)
-        n_claims = len(entry["claims"]) + len(entry.get("method_performance_claims", []))
-        cur = tallies.setdefault(group, [0, 0, 0, 0, 0])
-        cur[0] += 1
-        cur[1] += n_claims
-        cur[4] += _entry_points(n_claims)
+        n_claims, n_scored, n_oq = _entry_claim_counts(entry)
+        cur = tallies.setdefault(group, [0, 0, 0, 0, 0, 0])
+        if n_scored > 0 or n_oq == 0:
+            cur[0] += 1
+        cur[1] += n_scored
+        cur[4] += _entry_points(n_scored)
+        cur[5] += n_oq
     if papers_root is not None:
         tallies_ = scan if scan is not None else _tallies_with_warning(Path(papers_root), entries)
         for group, row in tallies_["reviews"].items():
             display_names.setdefault(group, row["login"])
-            cur = tallies.setdefault(group, [0, 0, 0, 0, 0])
+            cur = tallies.setdefault(group, [0, 0, 0, 0, 0, 0])
             cur[2] += row["reviews"]
             cur[4] += row["reviews"] * w_review
         for group, (rerunner, n_reruns) in tallies_["reruns"].items():
             display_names.setdefault(group, rerunner)
-            cur = tallies.setdefault(group, [0, 0, 0, 0, 0])
+            cur = tallies.setdefault(group, [0, 0, 0, 0, 0, 0])
             cur[3] += n_reruns
             cur[4] += n_reruns * w_rerun
     rows = [
@@ -2464,11 +2558,12 @@ def contributor_points(
             "contributor_label": display_names[group] if display_names[group] is not None else NO_CONTRIBUTOR_LABEL,
             "papers": n_papers,
             "claims": n_claims,
+            **({"open_questions": n_oq} if n_oq > 0 else {}),
             "reviews": n_reviews,
             "reruns": n_reruns,
             "points": n_points,
         }
-        for group, (n_papers, n_claims, n_reviews, n_reruns, n_points) in tallies.items()
+        for group, (n_papers, n_claims, n_reviews, n_reruns, n_points, n_oq) in tallies.items()
     ]
     rows.sort(key=lambda r: (-r["points"], r["contributor"] is None, (r["contributor"] or "").casefold()))
     return {
@@ -2545,12 +2640,15 @@ def contributor_profiles(
         raw_title = paper_doc.get("title")
         title = _clean_title(raw_title) if isinstance(raw_title, str) and raw_title.strip() else "untitled paper"
         year = paper_doc.get("year") if isinstance(paper_doc.get("year"), int) else None
-        n_claims = len(entry["claims"]) + len(entry.get("method_performance_claims", []))
-        pts = _entry_points(n_claims)
+        n_claims, n_scored, n_oq = _entry_claim_counts(entry)
+        pts = _entry_points(n_scored)
         entry_rel = _entry_rel_path(entry.get("dir"), resolved_root)
         prof = groups.setdefault(group, _blank_profile(key))
-        prof["papers"] += 1
-        prof["claims"] += n_claims
+        if n_scored > 0 or n_oq == 0:
+            prof["papers"] += 1
+        prof["claims"] += n_scored
+        if n_oq > 0:
+            prof["open_questions"] = prof.get("open_questions", 0) + n_oq
         prof["points"] += pts
         prof["entries"].append(
             {
@@ -2559,7 +2657,8 @@ def contributor_profiles(
                 "year": year,
                 "url": _paper_url(paper_doc),
                 "entry_rel": entry_rel,
-                "claims": n_claims,
+                "claims": n_scored,
+                **({"open_questions": n_oq} if n_oq > 0 else {}),
                 "points": pts,
                 "retracted": paper_doc.get("retracted") is True,
             }

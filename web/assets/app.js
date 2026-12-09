@@ -1186,6 +1186,7 @@
         isUndir ? 'association (no direction)' : '',
         dirText,
         rec.np + ' ' + pluralWord(rec.np, 'paper') + ', ' + rec.nc + ' ' + pluralWord(rec.nc, 'claim'),
+        (typeof rec.oq === 'number' && rec.oq > 0) ? ('open question later papers with claims on this edge: ' + (rec.lpc || 0)) : '',
         rec.rule ? ('independence rule: ' + rec.rule) : 'independence rule:'
       ];
       if (Array.isArray(rec.pids)) {
@@ -1255,12 +1256,19 @@
         meta.appendChild(mkEl('span', 'muted', String(rec.d || '').replace(/_/g, ' ')));
       }
       meta.appendChild(mkEl('span', '', '\u00b7'));
+      if (typeof rec.oq === 'number' && rec.oq > 0) {
+        meta.appendChild(mkEl('span', 'obs-tag', 'Open question'));
+        meta.appendChild(mkEl('span', '', '\u00b7'));
+      }
       meta.appendChild(mkEl('span', '', rec.np + ' ' + pluralWord(rec.np, 'paper') + ', ' + rec.nc + ' ' + pluralWord(rec.nc, 'claim')));
       summary.appendChild(meta);
       details.appendChild(summary);
 
       var detailBox = mkEl('div', 'claim-link-detail');
       detailBox.appendChild(mkEl('div', 'muted', (rec.ctx || '') + ' \u00b7 Independence rule: ' + (rec.rule || '')));
+      if (typeof rec.oq === 'number' && rec.oq > 0) {
+        detailBox.appendChild(mkEl('div', 'muted', 'Later papers with claims on this edge: ' + (typeof rec.lpc === 'number' ? rec.lpc : 0)));
+      }
       (rec.papers || []).forEach(function (p) {
         var pb = mkEl('div', 'claim-paper-block');
         var hdr = document.createElement('div');

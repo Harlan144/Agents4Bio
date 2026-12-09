@@ -1,9 +1,9 @@
-"""`a4b check-paper <folder>`: the check of a new paper entry, which is in format 0.3.
+"""`a4b check-paper <folder>`: the check of a new paper entry, which is in format 0.4.
 
 The folder and its paper.yaml are read here first, following no link and opening no special file. A folder that is
 missing, a link or not a folder, a paper.yaml that does not read cleanly as a YAML mapping, and an entry file that
-cannot be read safely are refused here, never handed on. A paper.yaml that states schema_version "0.3" (or "0.2",
-which is refused as an older format for new entries) sends the folder
+cannot be read safely are refused here, never handed on. A paper.yaml that states schema_version "0.4" (or "0.2" /
+"0.3", which are refused as older formats for new entries) sends the folder
 to the current format check (`a4b.paper_check_v02`), whose output and exit codes these refusals share: 0 passed,
 1 refused, 2 not checked, 3 wrong usage or --help, 4 the check itself failed. Any other schema_version is refused,
 and so is a paper.yaml that states none: older formats are no longer accepted for new entries. So is an entry folder
@@ -187,9 +187,11 @@ def _read_paper(folder: Path) -> tuple[dict[str, Any] | None, str | None]:
 
 
 def _version(paper: dict[str, Any]) -> str | None:
-    """"0.3", "0.2", "0.1", or None for a schema_version this command does not check. Bare numbers 0.3 and 0.2
+    """"0.4", "0.3", "0.2", "0.1", or None for a schema_version this command does not check. Bare numbers
     route to paper_check_v02 so it can report the exact formatting refusal."""
     version = paper.get("schema_version")
+    if version == "0.4" or (isinstance(version, float) and version == 0.4):
+        return "0.4"
     if version == "0.3" or (isinstance(version, float) and version == 0.3):
         return "0.3"
     if version == "0.2" or (isinstance(version, float) and version == 0.2):
@@ -306,7 +308,7 @@ def main(argv: list[str]) -> int:
         )
     if problem:
         return _refuse([problem], args.json)
-    if _version(paper) in ("0.2", "0.3"):
+    if _version(paper) in ("0.2", "0.3", "0.4"):
         return _check_v02(parser, args, folder, paper)
     return _check_v01(parser, args, folder)
 
