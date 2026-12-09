@@ -130,7 +130,7 @@
       case 'disputed':
         return { text: 'disputed', cls: 'status-pill status-refused' };
       default:
-        return { text: 'not yet verified', cls: 'status-pill status-pending' };
+        return null;
     }
   }
 
@@ -255,8 +255,8 @@
     headerCard.appendChild(actions);
     root.appendChild(headerCard);
 
-    var revBox = el('div', 'progress-surface paper-viewer-reviews');
     if (rec.reviews && rec.reviews.count > 0) {
+      var revBox = el('div', 'progress-surface paper-viewer-reviews');
       var nRev = rec.reviews.count;
       var revText = nRev + (nRev === 1 ? ' counted review' : ' counted reviews');
       if (Array.isArray(rec.reviews.reviewers) && rec.reviews.reviewers.length) {
@@ -274,11 +274,8 @@
           )
         );
       }
-    } else {
-      revBox.appendChild(el('strong', '', 'Review status: '));
-      revBox.appendChild(el('span', 'status-pill status-pending', 'Declared, not yet reviewed'));
+      root.appendChild(revBox);
     }
-    root.appendChild(revBox);
 
     var claims = Array.isArray(rec.claims) ? rec.claims : [];
     var claimsSection = el('section', 'paper-viewer-claims-section');
@@ -303,52 +300,73 @@
     for (var i = 0; i < claims.length; i++) {
       var cl = claims[i];
       var card = el('article', 'paper-viewer-claim');
-      var head = el('div', 'paper-viewer-claim-head');
-      if (cl.id) {
-        head.appendChild(el('span', 'code-id paper-viewer-claim-id', cl.id));
-      }
-      var dirMeta = directionBadgeMeta(cl.direction);
-      head.appendChild(el('span', dirMeta.cls, dirMeta.text));
-      if (cl.significance && cl.significance !== 'not_reported') {
-        head.appendChild(el('span', 'status-pill status-pending', String(cl.significance).replace(/_/g, ' ')));
-      }
-      if (cl.author_certainty) {
-        head.appendChild(
-          el('span', 'status-pill status-pending', 'Certainty: ' + String(cl.author_certainty).replace(/_/g, ' '))
-        );
-      }
-      if (cl.verification_status) {
-        var verMeta = verificationBadgeMeta(cl.verification_status);
-        head.appendChild(el('span', verMeta.cls, verMeta.text));
-      }
-      if (cl.claim_type) {
-        head.appendChild(el('span', 'muted paper-viewer-claim-type', String(cl.claim_type).replace(/_/g, ' ')));
-      }
-      card.appendChild(head);
-
       card.appendChild(el('p', 'paper-viewer-sentence', cl.sentence || ''));
 
-      var detailParts = [];
-      if (cl.context) detailParts.push(cl.context);
-      if (cl.qualifiers) detailParts.push('Qualifiers: ' + cl.qualifiers);
-      if (cl.locator) detailParts.push('Location: ' + cl.locator);
-      if (cl.stats) detailParts.push('Stats: ' + cl.stats);
-      if (detailParts.length || (cl.locator && epmcUrl)) {
-        var metaP = el('p', 'paper-viewer-claim-meta muted');
-        if (detailParts.length) {
-          metaP.appendChild(document.createTextNode(detailParts.join(' \u00b7 ')));
+      var head = el('div', 'paper-viewer-claim-head');
+      var dirMeta = directionBadgeMeta(cl.direction);
+      head.appendChild(el('span', dirMeta.cls, dirMeta.text));
+      var verMeta = verificationBadgeMeta(cl.verification_status);
+      if (verMeta) {
+        head.appendChild(el('span', verMeta.cls, verMeta.text));
+      }
+
+      var summaryParts = [];
+      if (cl.locator) summaryParts.push(cl.locator);
+      if (cl.stats) summaryParts.push(cl.stats);
+      if (summaryParts.length || epmcUrl) {
+        var summaryEl = el('span', 'paper-viewer-claim-summary muted');
+        if (summaryParts.length) {
+          summaryEl.appendChild(document.createTextNode(summaryParts.join(' \u00b7 ')));
         }
-        if (cl.locator && epmcUrl) {
-          if (detailParts.length) {
-            metaP.appendChild(document.createTextNode(' \u00b7 '));
+        if (epmcUrl) {
+          if (summaryParts.length) {
+            summaryEl.appendChild(document.createTextNode(' \u00b7 '));
           }
           var locEpmc = el('a', '', 'Europe PMC');
           locEpmc.setAttribute('href', epmcUrl);
           locEpmc.setAttribute('target', '_blank');
           locEpmc.setAttribute('rel', 'noopener noreferrer');
-          metaP.appendChild(locEpmc);
+          summaryEl.appendChild(locEpmc);
         }
-        card.appendChild(metaP);
+        head.appendChild(summaryEl);
+      }
+      card.appendChild(head);
+
+      var details = el('details', 'paper-viewer-claim-details');
+      details.appendChild(el('summary', '', 'Evidence & details'));
+      var dl = el('dl', 'paper-viewer-detail-list');
+      var addDetail = function (label, val) {
+        if (!val) return;
+        dl.appendChild(el('dt', '', label + ': '));
+        var dd = el('dd');
+        if (typeof val === 'string') {
+          dd.textContent = val;
+        } else {
+          dd.appendChild(val);
+        }
+        dl.appendChild(dd);
+      };
+      if (cl.context) addDetail('Context', cl.context);
+      if (cl.qualifiers) addDetail('Qualifiers', cl.qualifiers);
+      if (cl.locator) addDetail('Location', cl.locator);
+      if (cl.stats) addDetail('Stats', cl.stats);
+      if (epmcUrl) {
+        var detailEpmc = el('a', '', 'Europe PMC');
+        detailEpmc.setAttribute('href', epmcUrl);
+        detailEpmc.setAttribute('target', '_blank');
+        detailEpmc.setAttribute('rel', 'noopener noreferrer');
+        addDetail('Source', detailEpmc);
+      }
+      if (cl.id) addDetail('Claim ID', el('span', 'code-id', cl.id));
+      if (cl.claim_type) addDetail('Claim type', String(cl.claim_type).replace(/_/g, ' '));
+      if (cl.author_certainty) addDetail('Author certainty', String(cl.author_certainty).replace(/_/g, ' '));
+      if (cl.significance && cl.significance !== 'not_reported') {
+        addDetail('Significance', String(cl.significance).replace(/_/g, ' '));
+      }
+      if (verMeta) addDetail('Verification', verMeta.text);
+      if (dl.children.length) {
+        details.appendChild(dl);
+        card.appendChild(details);
       }
 
       var searchText = [
@@ -356,9 +374,13 @@
         cl.sentence || '',
         cl.direction || '',
         cl.significance || '',
+        String(cl.significance || '').replace(/_/g, ' '),
         cl.claim_type || '',
+        String(cl.claim_type || '').replace(/_/g, ' '),
         cl.author_certainty || '',
+        String(cl.author_certainty || '').replace(/_/g, ' '),
         cl.verification_status || '',
+        verMeta ? verMeta.text : '',
         cl.qualifiers || '',
         cl.context || '',
         cl.locator || '',

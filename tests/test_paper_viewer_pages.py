@@ -391,10 +391,35 @@ function runOne(run) {
 
   function snap() {
     const count = page.querySelector('.paper-viewer-count');
+    const rev = page.querySelector('.paper-viewer-reviews');
+    const act = page.querySelector('.paper-viewer-actions');
     return {
       text: page.textContent,
       count: count ? count.textContent : null,
-      claims: page.querySelectorAll('article.paper-viewer-claim').map(c => ({ hidden: c.hidden, text: c.textContent })),
+      hasReviewsBox: Boolean(rev),
+      reviewsText: rev ? rev.textContent : null,
+      actionButtons: act ? act.children.map(ch => ({ tag: ch.tagName, cls: ch.className, text: ch.textContent })) : [],
+      claims: page.querySelectorAll('article.paper-viewer-claim').map(c => {
+        const head = c.querySelector('.paper-viewer-claim-head');
+        const summary = c.querySelector('.paper-viewer-claim-summary');
+        const details = c.querySelector('details.paper-viewer-claim-details');
+        const dSum = details ? details.querySelector('summary') : null;
+        return {
+          hidden: c.hidden,
+          text: c.textContent,
+          firstChildTag: c.children[0] ? c.children[0].tagName : null,
+          firstChildClass: c.children[0] ? c.children[0].className : null,
+          summaryText: summary ? summary.textContent : null,
+          hasDetails: Boolean(details),
+          detailsSummaryText: dSum ? dSum.textContent : null,
+          detailsText: details ? details.textContent : null,
+          headPills: head
+            ? head.children
+                .filter(ch => ch.tagName === 'SPAN' && (ch.className.includes('direction-pill') || ch.className.includes('status-pill')))
+                .map(ch => ({ cls: ch.className, text: ch.textContent }))
+            : [],
+        };
+      }),
       quotes: page.querySelectorAll('blockquote').map(q => q.textContent),
       links: page.querySelectorAll('a').map(a => a.getAttribute('href')),
       dirClasses: page.querySelectorAll('span.direction-pill').map(s => s.className),
@@ -495,6 +520,19 @@ def test_paper_viewer_js_and_css_security_guards() -> None:
     assert not re.findall(r"#[0-9A-Fa-f]{3,8}\b", css_no_comments)
     assert ".paper-viewer" in site_css
     assert ".direction-pill" in site_css
+    assert ".paper-viewer-claim-summary" in site_css
+    assert ".paper-viewer-claim-details" in site_css
+    assert ".paper-viewer-detail-list" in site_css
+    for selector in (
+        ".paper-viewer-actions .btn-primary",
+        ".paper-viewer-actions .btn-secondary-sm",
+        ".map-download-actions .btn-primary",
+        ".map-download-actions .btn-secondary-sm",
+        ".share-actions .btn-primary",
+        ".share-actions .btn-secondary-sm",
+    ):
+        assert selector in site_css
+    assert ".hero-opening-home .join-command-bar .btn-primary" in site_css
     assert "theme" not in site_css.split("Phone header: one row", 1)[1]
 
 
@@ -946,17 +984,40 @@ def test_paper_viewer_js_node_f2_f4_o1_and_security(tmp_path: Path) -> None:
             assert not r["proto_changed"]
             assert r["polluted"] == []
 
-        # Run 0: valid retracted paper with F2 fields, no blockquote, neutral direction pills, copy share link
+        # Run 0: valid retracted paper with F2 fields, claim-first layout, collapsed details, no unreviewed/unverified noise
         r0 = res[0]
         assert r0["fetched"] == [f"../papers/shards/{paper_pages.paper_shard_key(pid)}.json"]
         txt0 = r0["final"]["text"]
         assert "Retracted paper:" in txt0
         assert "x Retracted" in txt0
-        assert "Declared, not yet reviewed" in txt0
-        assert "speculated" in txt0
-        assert "hypothesis" in txt0
-        assert "measured as: RNA-seq" in txt0
-        assert "Location: Results" in txt0
+        assert not r0["final"]["hasReviewsBox"]
+        assert "Declared, not yet reviewed" not in txt0
+        assert "not yet verified" not in txt0
+        assert len(r0["final"]["claims"]) == 1
+        c0 = r0["final"]["claims"][0]
+        assert c0["firstChildTag"] == "P"
+        assert c0["firstChildClass"] == "paper-viewer-sentence"
+        assert [p["cls"] for p in c0["headPills"]] == ["direction-pill dir-increase"]
+        assert "Results \u00b7 Table 1" in (c0["summaryText"] or "")
+        assert "Europe PMC" in (c0["summaryText"] or "")
+        assert c0["hasDetails"] is True
+        assert c0["detailsSummaryText"] == "Evidence & details"
+        assert "speculated" in c0["detailsText"]
+        assert "hypothesis" in c0["detailsText"]
+        assert "measured as: RNA-seq" in c0["detailsText"]
+        assert "Location: Results" in c0["detailsText"]
+        assert [b["text"] for b in r0["results"][1]["actionButtons"]] == [
+            "Copy share link",
+            "View on Claims map",
+            "Europe PMC",
+            "Source YAML on GitHub",
+        ]
+        assert [b["cls"] for b in r0["results"][1]["actionButtons"]] == [
+            "btn-secondary-sm",
+            "btn-primary",
+            "btn-secondary-sm",
+            "btn-secondary-sm",
+        ]
         assert r0["final"]["quotes"] == []
         assert "FAKE open" not in txt0
         assert "direction-pill dir-increase" in r0["final"]["dirClasses"]
@@ -1038,3 +1099,163 @@ def test_validate_paper_shards_refuses_q02_x06_x07_x09(tmp_path: Path) -> None:
             github_repo="example-org/Agents4Bio",
             papers_meta={"by_paper": {}},
         )
+
+
+def test_paper_viewer_polish_reviews_verification_details_and_button_css(tmp_path: Path) -> None:
+    site_css = (REPO_ROOT / "web" / "assets" / "site.css").read_text(encoding="utf-8")
+    m_btn = re.search(
+        r"\.paper-viewer-actions\s+\.btn-primary,[^{]+\{([^}]+)\}",
+        site_css,
+        flags=re.S,
+    )
+    assert m_btn is not None
+    btn_block = m_btn.group(1)
+    for prop in (
+        "box-sizing: border-box;",
+        "min-height: 34px;",
+        "font-family: inherit;",
+        "font-size: var(--text-sm);",
+        "line-height: 1.1;",
+        "text-decoration: none;",
+    ):
+        assert prop in btn_block
+    assert ".hero-opening-home .join-command-bar .btn-primary" in site_css
+
+    def _shard_for(pid: str, reviews: Any, claims: list[dict[str, Any]]) -> dict[str, str]:
+        doc = {
+            "v": 1,
+            "papers": {
+                pid: {
+                    "paper_id": pid,
+                    "title": f"Study {pid}",
+                    "epmc_url": f"https://europepmc.org/article/PMC/{pid}",
+                    "github_url": f"https://github.com/example-org/Agents4Bio/tree/main/papers/{pid[:7]}/{pid}",
+                    "retracted": False,
+                    "reviews": reviews,
+                    "claims": claims,
+                }
+            },
+        }
+        return {f"../papers/shards/{paper_pages.paper_shard_key(pid)}.json": json.dumps(doc)}
+
+    claims = [
+        {
+            "id": "PMC701.c01",
+            "sentence": "GENE_A increases PATHWAY_X",
+            "direction": "increase",
+            "significance": "significant",
+            "claim_type": "quantitative_result",
+            "author_certainty": "demonstrated",
+            "verification_status": "unverified",
+            "qualifiers": "measured as: RNA-seq",
+            "context": "human · brain",
+            "locator": "Results · Fig 1A",
+            "stats": "p = 0.001",
+        },
+        {
+            "id": "PMC701.c02",
+            "sentence": "GENE_B decreases PATHWAY_Y",
+            "direction": "decrease",
+            "significance": "significant",
+            "claim_type": "qualitative_result",
+            "author_certainty": "suggested",
+            "verification_status": "reader_verified",
+            "qualifiers": None,
+            "context": "mouse · liver",
+            "locator": "Results · Fig 2B",
+            "stats": None,
+        },
+        {
+            "id": "PMC701.c03",
+            "sentence": "GENE_C has no effect on PATHWAY_Z",
+            "direction": "null",
+            "significance": "not_reported",
+            "claim_type": "hypothesis",
+            "author_certainty": "speculated",
+            "verification_status": "machine_verified",
+            "qualifiers": None,
+            "context": "cell line",
+            "locator": None,
+            "stats": None,
+        },
+        {
+            "id": "PMC701.c04",
+            "sentence": "GENE_D binds PROTEIN_W",
+            "direction": "present",
+            "significance": "significant",
+            "claim_type": "quantitative_result",
+            "author_certainty": "demonstrated",
+            "verification_status": "disputed",
+            "qualifiers": None,
+            "context": "human · kidney",
+            "locator": "Results · Table 2",
+            "stats": "FC = 3.1",
+        },
+    ]
+
+    runs = [
+        {
+            "search": "?id=PMC701",
+            "shards": _shard_for("PMC701", {"count": 0, "claims_reviews_differ": 0, "reviewers": []}, claims),
+            "actions": [
+                ["filter", "mouse"],
+                ["filter", "reader verified"],
+                ["filter", "pmc701.c04"],
+                ["filter", ""],
+            ],
+        },
+        {
+            "search": "?id=PMC702",
+            "shards": _shard_for("PMC702", {"count": 2, "claims_reviews_differ": 1, "reviewers": ["alice", "bob"]}, claims[:1]),
+            "actions": [],
+        },
+    ]
+
+    res = _run_viewer_js(tmp_path, runs, textencoder=True)
+    r0, r1 = res[0], res[1]
+    assert not r0["final"]["hasReviewsBox"]
+    assert "Declared, not yet reviewed" not in r0["final"]["text"]
+    assert "not yet verified" not in r0["final"]["text"]
+
+    c_unver, c_reader, c_machine, c_disputed = r0["final"]["claims"]
+    for c in (c_unver, c_reader, c_machine, c_disputed):
+        assert c["firstChildTag"] == "P"
+        assert c["firstChildClass"] == "paper-viewer-sentence"
+        assert c["hasDetails"] is True
+        assert c["detailsSummaryText"] == "Evidence & details"
+
+    assert [p["text"] for p in c_unver["headPills"]] == ["+ increase"]
+    assert "Verification:" not in c_unver["detailsText"]
+    assert "Context: human · brain" in c_unver["detailsText"]
+    assert "Qualifiers: measured as: RNA-seq" in c_unver["detailsText"]
+    assert "Claim ID: PMC701.c01" in c_unver["detailsText"]
+    assert "Claim type: quantitative result" in c_unver["detailsText"]
+    assert "Author certainty: demonstrated" in c_unver["detailsText"]
+    assert "Significance: significant" in c_unver["detailsText"]
+
+    assert [p["text"] for p in c_reader["headPills"]] == ["- decrease", "reader verified"]
+    assert c_reader["headPills"][1]["cls"] == "status-pill status-passed"
+    assert "Verification: reader verified" in c_reader["detailsText"]
+
+    assert [p["text"] for p in c_machine["headPills"]] == ["0 no change", "machine verified"]
+    assert c_machine["headPills"][1]["cls"] == "status-pill status-passed"
+    assert "Verification: machine verified" in c_machine["detailsText"]
+    assert "Significance:" not in c_machine["detailsText"]
+
+    assert [p["text"] for p in c_disputed["headPills"]] == ["present", "disputed"]
+    assert c_disputed["headPills"][1]["cls"] == "status-pill status-refused"
+    assert "Verification: disputed" in c_disputed["detailsText"]
+
+    # Search matches collapsed <details> fields seamlessly
+    assert r0["results"][0]["count"] == "1 of 4 claims"
+    assert [c["hidden"] for c in r0["results"][0]["claims"]] == [True, False, True, True]
+    assert r0["results"][1]["count"] == "1 of 4 claims"
+    assert [c["hidden"] for c in r0["results"][1]["claims"]] == [True, False, True, True]
+    assert r0["results"][2]["count"] == "1 of 4 claims"
+    assert [c["hidden"] for c in r0["results"][2]["claims"]] == [True, True, True, False]
+    assert r0["results"][3]["count"] == "4 of 4 claims"
+
+    # Reviews box appears when count > 0
+    assert r1["final"]["hasReviewsBox"] is True
+    assert "2 counted reviews by alice, bob" in (r1["final"]["reviewsText"] or "")
+    assert "Reviews differ on 1 claim" in (r1["final"]["reviewsText"] or "")
