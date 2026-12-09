@@ -48,7 +48,7 @@ The list of main findings is fixed first, before any claim is entered. The rest 
 
 ### What a claim is
 
-A claim is one thing the authors report about one readout, whether stated in the text or a figure legend or shown in a figure panel. One sentence or figure panel that reports five readouts that measure different things is five claims. A direct measure and a summary of it, such as a viability curve and its IC50, are one result and one claim (rule 34). There is no limit on the number of claims.
+A claim is one thing the authors report about one readout, whether stated in the text or a figure legend or shown in a figure panel. One sentence or figure panel that reports five readouts that measure different things is five claims. A direct measure and a summary of it, such as a viability curve and its IC50, are one result and one claim (rule 34). There is no limit on the number of claims. Walk through every Results subsection and every main Figure and Table in order from first to last without stopping after a few headline claims; when a main figure or table has no extractable claims (such as a study schematic or baseline sample table), state why in the run log.
 
 A table with hundreds or thousands of rows is data, not claims. It goes through steps 3 and 4.
 
@@ -166,6 +166,8 @@ Three levels of checking exist, and only the first touches every claim.
 A claim that passes the first level goes on the map marked "not yet verified".
 
 `validate_entry` returns refusals. `entry_marks`, a separate function, returns marks. A mark names a claim a reader should look at again, and it does not make the entry invalid. There are six: a causal wording on a predicate that states no effect (rule 20), an effect predicate on a claim whose experiments applied nothing (rule 20), a signed association predicate on a comparison of two groups (rule 17), an enrichment whose asserted strength is not `associational` (rule 23), a difference between groups with no direction (rule 17), and the same association entered twice with its two things in the opposite order (rule 18).
+
+Before opening a pull request, inspect the `completeness` object from `a4b check-paper ... --json` for `uncovered_figures` and `uncovered_tables`. The pull request gate bounces (`suggest`) new research pull requests with fewer than 1 claim per main figure on papers with at least 3 main figures, at least 2,500 words, and at least one uncovered main figure.
 
 ## When an agent cannot go on
 

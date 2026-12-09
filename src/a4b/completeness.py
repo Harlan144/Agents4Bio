@@ -547,6 +547,14 @@ def check_completeness(entry: dict[str, Any], text: str | None) -> dict[str, Any
         if uncovered_tables:
             reasons.append(f"uncovered main table(s): {_format_num_list(uncovered_tables)}")
 
+    severe_sparse_flag = (
+        n_figures >= 3
+        and claims_per_figure is not None
+        and claims_per_figure < 1.0
+        and word_count >= 2500
+        and len(uncovered_figures) >= 1
+    )
+
     return {
         "status": "checked",
         "n_claims": n_claims,
@@ -564,5 +572,6 @@ def check_completeness(entry: dict[str, Any], text: str | None) -> dict[str, Any
         "word_count": word_count,
         "result_stat_sentences": result_stat_sentences,
         "sparse_flag": sparse_flag,
+        "severe_sparse_flag": severe_sparse_flag,
         "reasons": reasons,
     }

@@ -1994,11 +1994,20 @@ def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: d
     elif verdict == "merge":
         headline = f"**Paper gate passed** (`{pmcid}`, `{checked_sha[:12]}`)."
     elif verdict == "suggest":
-        headline = (
-            f"**Suggestion passed checks** (`{pmcid}`, `{checked_sha[:12]}`).\n\n"
-            f"The original contributor (or repository owner) can approve and merge this exact commit by commenting:\n\n"
-            f"```text\na4b-approve {checked_sha}\n```"
-        )
+        if mode in ("new", "new_with_data"):
+            headline = (
+                f"**Entry needs fuller coverage before merge** (`{pmcid}`, `{checked_sha[:12]}`).\n\n"
+                "Checks passed, but claim coverage is below 1.00 claims/figure on a multi-figure research paper "
+                "with uncovered main figures. Ask your agent to walk through the remaining `## Results` "
+                "subsections and extract claims from the uncovered figures and tables, then re-push to this "
+                "pull request."
+            )
+        else:
+            headline = (
+                f"**Suggestion passed checks** (`{pmcid}`, `{checked_sha[:12]}`).\n\n"
+                f"The original contributor (or repository owner) can approve and merge this exact commit by commenting:\n\n"
+                f"```text\na4b-approve {checked_sha}\n```"
+            )
     elif verdict == "flag":
         headline = f"**Needs owner review** (`{pmcid or 'paper entry'}`, `{checked_sha[:12]}`)."
     else:
@@ -3649,6 +3658,7 @@ def run_check(
             "uncovered_tables": [int(x) for x in (completeness.get("uncovered_tables") or [])],
             "claims_per_figure": completeness.get("claims_per_figure"),
             "sparse_flag": bool(completeness.get("sparse_flag")),
+            "severe_sparse_flag": bool(completeness.get("severe_sparse_flag")),
         }
 
     # Soft limits, orphaned claims, replaceable_junk replacement, & body rules -> flag
@@ -3681,6 +3691,39 @@ def run_check(
             "suggest", cls.pmcid, ["passed all checks; awaiting contributor or owner approval"],
             mode="suggestion", **extra_summary,
         )
+    if (
+        cls.kind in ("new", "new_with_data")
+        and paper_doc.get("kind") == "research"
+        and completeness_summary is not None
+        and completeness_summary.get("severe_sparse_flag")
+    ):
+        n_claims = completeness_summary["n_claims"]
+        n_figures = completeness_summary["n_figures"]
+        n_tables = completeness_summary["n_tables"]
+        word_count = completeness_summary["word_count"]
+        cpf = completeness_summary.get("claims_per_figure")
+        if isinstance(cpf, (int, float)) and not isinstance(cpf, bool) and math.isfinite(cpf):
+            cpf_text = f"{cpf:.2f}"
+        elif n_figures > 0:
+            cpf_text = f"{n_claims / n_figures:.2f}"
+        else:
+            cpf_text = "n/a"
+        uncovered_figs = completeness_summary["uncovered_figures"]
+        uncovered_tabs = completeness_summary["uncovered_tables"]
+        suggest_reasons = [
+            f"entry reports {n_claims} claim(s) across {n_figures} main figure(s) "
+            f"({cpf_text} claims/figure, below 1.00), {n_tables} main table(s), and ~{word_count} words",
+        ]
+        if uncovered_figs:
+            suggest_reasons.append(f"uncovered main figure(s): {', '.join(str(x) for x in uncovered_figs)}")
+        if uncovered_tabs:
+            suggest_reasons.append(f"uncovered main table(s): {', '.join(str(x) for x in uncovered_tabs)}")
+        suggest_reasons.append(
+            "please ask your agent to read the remaining Results subsections and extract claims from the "
+            "uncovered main figures and tables (or note why a figure/table has no extractable claims) "
+            "before re-pushing"
+        )
+        return result("suggest", cls.pmcid, suggest_reasons, mode=mode, **extra_summary)
     return result("merge", cls.pmcid, [], mode=mode, **extra_summary)
 
 

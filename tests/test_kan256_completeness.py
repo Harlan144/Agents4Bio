@@ -154,6 +154,7 @@ def test_brief_single_figure_micropublication_is_not_flagged(tmp_path: Path) -> 
     assert comp["word_count"] < 2500
     assert comp["uncovered_figures"] == []
     assert comp["sparse_flag"] is False
+    assert comp["severe_sparse_flag"] is False
     assert comp["reasons"] == []
 
 
@@ -193,6 +194,7 @@ def test_large_multi_figure_table_paper_with_two_claims_is_flagged_without_refus
     assert comp["uncovered_figures"] == [2, 3, 4, 5]
     assert comp["uncovered_tables"] == [2]
     assert comp["sparse_flag"] is True
+    assert comp["severe_sparse_flag"] is True
     assert any("2, 3, 4, 5" in r for r in comp["reasons"])
     assert any("2" in r and "table" in r.lower() for r in comp["reasons"])
     assert [m["mark"] for m in out["marks"]] == ["sparse_entry"]
@@ -225,6 +227,7 @@ def test_eight_figure_paper_with_four_uncovered_figures_reports_exact_uncovered_
     assert comp["claims_per_figure"] == 1.12
     assert comp["uncovered_figures"] == [1, 3, 4, 7]
     assert comp["sparse_flag"] is True
+    assert comp["severe_sparse_flag"] is False
     assert any("1, 3, 4, 7" in r for r in comp["reasons"])
 
 
@@ -251,6 +254,7 @@ def test_well_covered_four_figure_paper_with_ten_claims_is_not_flagged(tmp_path:
     assert comp["uncovered_figures"] == []
     assert comp["uncovered_tables"] == []
     assert comp["sparse_flag"] is False
+    assert comp["severe_sparse_flag"] is False
 
 
 def test_no_text_run_returns_not_checked_without_false_flags(tmp_path: Path) -> None:
@@ -334,6 +338,7 @@ def test_figure_range_and_method_performance_claim_handling() -> None:
     assert comp["uncovered_figures"] == []
     assert comp["uncovered_tables"] == []
     assert comp["sparse_flag"] is False
+    assert comp["severe_sparse_flag"] is False
 
 
 def test_result_stats_exclude_methods_and_references_sections() -> None:
@@ -437,22 +442,74 @@ def test_gate_check_and_report_surface_sparse_flag_without_failing_valid_entry(t
         expected_sha=head_sha, remote_url=str(remote), allow_local_remote=True, stage_runner=_stage_sparse,
     )
     assert out is not None
-    # Sparse entry still merges cleanly (no manual owner review queue), with advisory summary.
-    assert out["verdict"] == "merge"
+    # Extreme sparse new research entry routes to suggest (never flag/needs-owner), with actionable numeric details.
+    assert out["verdict"] == "suggest"
     summary = gate.decode_summary(out["summary_b64"])
     assert summary["completeness"]["sparse_flag"] is True
+    assert summary["completeness"]["severe_sparse_flag"] is True
     assert summary["completeness"]["uncovered_figures"] == [2, 3, 4, 5]
     assert summary["completeness"]["uncovered_tables"] == [2]
 
-    gate.run_report(api, 77, out["verdict"], head_sha, pmcid, out["summary_b64"], merge_result="success")
-    assert api.labels == ["checked"]
+    gate.run_report(api, 77, out["verdict"], head_sha, pmcid, out["summary_b64"])
+    assert api.labels == ["suggestion"]
     comment_body = api.issue_comments[0]["body"]
-    assert "**Paper gate passed and merged**" in comment_body
+    assert "**Entry needs fuller coverage before merge**" in comment_body
     assert "**Needs owner review**" not in comment_body
+    assert "**Paper gate passed and merged**" not in comment_body
+    assert "a4b-approve" not in comment_body
+    assert "0.40 claims/figure, below 1.00" in comment_body
+    assert "uncovered main figure(s): 2, 3, 4, 5" in comment_body
+    assert "uncovered main table(s): 2" in comment_body
     assert "Completeness: 2 claim(s), 5 main figure(s), 2 main table(s)" in comment_body
     assert "uncovered: figures 2, 3, 4, 5; tables 2 (advisory: sparse entry)." in comment_body
-    assert "flagged as sparse for owner review" not in comment_body
     assert sentinel not in comment_body
+
+    # Mild sparse new research entry (cpf >= 1.0, < 1.5) still merges cleanly with advisory summary.
+    mild_entry_dir = _build_entry(
+        tmp_path / "src_mild",
+        name="entry",
+        pmcid=pmcid,
+        claim_specs=[{"figure_or_table": "Figure 1A"} for _ in range(5)] + [{"figure_or_table": "Table 1"}],
+    )
+    mild_blobs = {
+        f"{folder}/{stem}.yaml": (mild_entry_dir / f"{stem}.yaml").read_bytes()
+        for stem in ("paper", "experiments", "claims")
+    }
+    work_mild = tmp_path / "work_mild"
+    remote_mild = tmp_path / "remote_mild.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(repo), str(remote_mild)], check=True)
+    subprocess.run(["git", "clone", "-q", str(repo), str(work_mild)], check=True)
+    subprocess.run(["git", "-C", str(work_mild), "config", "user.name", "Contributor"], check=True)
+    subprocess.run(["git", "-C", str(work_mild), "config", "user.email", "user@example.org"], check=True)
+    subprocess.run(["git", "-C", str(work_mild), "checkout", "-qb", "pr-78"], check=True)
+    for rel, raw in mild_blobs.items():
+        p = work_mild / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(raw)
+    subprocess.run(["git", "-C", str(work_mild), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(work_mild), "commit", "-qm", "PR 78"], check=True)
+    head_mild = subprocess.check_output(["git", "-C", str(work_mild), "rev-parse", "HEAD"], text=True).strip()
+    subprocess.run(["git", "-C", str(work_mild), "push", "-q", str(remote_mild), "HEAD:refs/pull/78/head"], check=True)
+    files_mild = [
+        {"filename": rel, "status": "added", "sha": subprocess.check_output(["git", "-C", str(work_mild), "rev-parse", f"HEAD:{rel}"], text=True).strip()}
+        for rel in sorted(mild_blobs)
+    ]
+    pr_mild = {**pr, "number": 78, "head": {"sha": head_mild}}
+    api_mild = FakeGitHubAPI(pr=pr_mild, files=files_mild)
+    out_mild = gate.run_check(
+        api_mild, repo, 78, "pull_request_target",
+        expected_sha=head_mild, remote_url=str(remote_mild), allow_local_remote=True, stage_runner=_stage_sparse,
+    )
+    assert out_mild is not None and out_mild["verdict"] == "merge"
+    mild_summary = gate.decode_summary(out_mild["summary_b64"])
+    assert mild_summary["completeness"]["sparse_flag"] is True
+    assert mild_summary["completeness"]["severe_sparse_flag"] is False
+    gate.run_report(api_mild, 78, out_mild["verdict"], head_mild, pmcid, out_mild["summary_b64"], merge_result="success")
+    assert api_mild.labels == ["checked"]
+    mild_body = api_mild.issue_comments[0]["body"]
+    assert "**Paper gate passed and merged**" in mild_body
+    assert "uncovered: figures 2, 3, 4, 5; tables 2 (advisory: sparse entry)." in mild_body
+    assert sentinel not in mild_body
 
     # Non-sparse valid entry still auto-merges cleanly and shows completeness summary.
     brief_txt = _make_text_with_words(n_figures=1, n_tables=1, total_words=1000, stat_sentences=3)
@@ -870,7 +927,7 @@ def test_completeness_exception_guard_and_check_paper_refusal(
     # check_paper refusal JSON (via _extra_entries -> _refuse) includes completeness: {"status": "not_checked"}.
     bad_dir = tmp_path / "bad_entry"
     bad_dir.mkdir()
-    (bad_dir / "paper.yaml").write_text("schema_version: '0.3'\n", encoding="utf-8")
+    (bad_dir / "paper.yaml").write_text("schema_version: '0.4'\n", encoding="utf-8")
     (bad_dir / "extra.txt").write_text("unexpected\n", encoding="utf-8")
     rc = cp_mod.main([str(bad_dir), "--json"])
     assert rc == 1
@@ -1100,17 +1157,36 @@ def test_gate_new_with_data_suggest_and_real_staged_check_paper_with_completenes
         "user": {"login": "alice-bio", "id": 1001}, "changed_files": 4, "body": f"Paper: {pmcid}\nBlocked: no\n",
     }
     api = FakeGitHubAPI(pr=pr, files=files)
-    # Real _stage_and_check_entry (stage_runner=None) + new_with_data + sparse entry -> verdict merge.
+    # Real _stage_and_check_entry (stage_runner=None) + new_with_data + extreme sparse entry -> verdict suggest.
     out = gate.run_check(api, repo, 88, "pull_request_target", expected_sha=head_sha, remote_url=str(remote), allow_local_remote=True)
     assert out is not None
-    assert out["verdict"] == "merge"
+    assert out["verdict"] == "suggest"
     summary = gate.decode_summary(out["summary_b64"])
     assert summary["mode"] == "new_with_data"
     assert summary["completeness"]["sparse_flag"] is True
+    assert summary["completeness"]["severe_sparse_flag"] is True
     assert summary["completeness"]["uncovered_figures"] == [2, 3, 4]
-    gate.run_report(api, 88, out["verdict"], head_sha, pmcid, out["summary_b64"], merge_result="success")
-    assert api.labels == ["checked"]
+    gate.run_report(api, 88, out["verdict"], head_sha, pmcid, out["summary_b64"])
+    assert api.labels == ["suggestion"]
     assert "uncovered: figures 2, 3, 4 (advisory: sparse entry)." in api.issue_comments[0]["body"]
+    assert "**Entry needs fuller coverage before merge**" in api.issue_comments[0]["body"]
+
+    # Mild sparse new_with_data (5 claims / 4 figures -> cpf=1.25) merges cleanly with advisory suffix.
+    def _stage_mild(repo_root: Path, cls: gate.FileClassification, raw_blobs: dict[str, bytes]):
+        docs = {name[:-5]: yaml.safe_load(raw_blobs[name].decode("utf-8")) for name in (*gate.ENTRY_FILES, "data.yaml")}
+        orig = docs["claims"]["claims"]
+        docs["claims"]["claims"] = [orig[0], orig[1], orig[0], orig[0], orig[0]]
+        return {"docs": docs, "check_paper": {"result": "passed", "completeness": check_completeness(docs, paper_txt)}}, []
+
+    api_mild = FakeGitHubAPI(pr=pr, files=files)
+    out_mild = gate.run_check(
+        api_mild, repo, 88, "pull_request_target",
+        expected_sha=head_sha, remote_url=str(remote), allow_local_remote=True, stage_runner=_stage_mild,
+    )
+    assert out_mild is not None and out_mild["verdict"] == "merge"
+    gate.run_report(api_mild, 88, out_mild["verdict"], head_sha, pmcid, out_mild["summary_b64"], merge_result="success")
+    assert api_mild.labels == ["checked"]
+    assert "uncovered: figures 2, 3, 4 (advisory: sparse entry)." in api_mild.issue_comments[0]["body"]
 
     # Non-checked status formats as None.
     assert gate._format_completeness_summary({"status": "not_checked", "n_claims": 1}) is None
@@ -1220,8 +1296,9 @@ def test_hostile_canary_never_leaks_into_completeness_mark_summary_or_comment(tm
     pr = {"number": 99, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": head}, "user": {"login": "alice-bio", "id": 1001}, "changed_files": 3, "body": "Paper: PMC9876545\nBlocked: no\n"}
     api = FakeGitHubAPI(pr=pr, files=files)
     gout = gate.run_check(api, repo, 99, "pull_request_target", expected_sha=head, remote_url=str(remote), allow_local_remote=True, stage_runner=stage)
-    assert gout is not None and gout["verdict"] == "merge"
-    gate.run_report(api, 99, gout["verdict"], head, "PMC9876545", gout["summary_b64"], merge_result="success")
+    assert gout is not None and gout["verdict"] == "suggest"
+    gate.run_report(api, 99, gout["verdict"], head, "PMC9876545", gout["summary_b64"])
+    assert api.labels == ["suggestion"]
     body = api.issue_comments[-1]["body"]
     summary = gate.decode_summary(gout["summary_b64"])
     for blob in (json.dumps(comp), json.dumps(marks), json.dumps(summary), body):
@@ -1233,3 +1310,65 @@ def test_hostile_canary_never_leaks_into_completeness_mark_summary_or_comment(tm
         r"result sentence\(s\)(; uncovered: (figures \d+(, \d+)*)?(; )?(tables \d+(, \d+)*)?)? \(advisory: sparse entry\)\.",
         line[0],
     )
+
+
+def test_severe_sparse_flag_boundaries_and_negative_controls() -> None:
+    def _claims(fots: list[str]) -> dict[str, Any]:
+        return {"claims": {"claims": [{"claim_id": f"c{i}", "locator": {"figure_or_table": f}} for i, f in enumerate(fots)]}}
+
+    # Negative control (PMC12362197 shape: 4 claims, 1 figure, ~1,707 words) -> neither sparse nor severe.
+    neg_txt = _make_text_with_words(n_figures=1, n_tables=0, total_words=1707, stat_sentences=4)
+    neg_comp = check_completeness(_claims(["Figure 1A", "Figure 1B", "Figure 1C", "Figure 1D"]), neg_txt)
+    assert neg_comp["n_figures"] == 1
+    assert neg_comp["n_claims"] == 4
+    assert 1650 <= neg_comp["word_count"] <= 1800
+    assert neg_comp["sparse_flag"] is False
+    assert neg_comp["severe_sparse_flag"] is False
+
+    # Mild sparse (10 claims / 9 figures -> cpf = 1.11, >= 2500 words, uncovered figures) -> sparse only, not severe.
+    mild_txt = _make_text_with_words(n_figures=9, n_tables=0, total_words=3500, stat_sentences=10)
+    mild_comp = check_completeness(_claims(["Figure 1A"] * 10), mild_txt)
+    assert mild_comp["claims_per_figure"] == 1.11
+    assert mild_comp["uncovered_figures"] == [2, 3, 4, 5, 6, 7, 8, 9]
+    assert mild_comp["sparse_flag"] is True
+    assert mild_comp["severe_sparse_flag"] is False
+
+    # Exact boundaries for severe_sparse_flag (all 5 conditions required):
+    # 1) 2 figures (< 3), 1 claim, >= 2500 words -> False.
+    t_2fig = _make_text_with_words(n_figures=2, n_tables=0, total_words=2800, stat_sentences=4)
+    c_2fig = check_completeness(_claims(["Figure 1A"]), t_2fig)
+    assert c_2fig["n_figures"] == 2 and c_2fig["claims_per_figure"] == 0.5
+    assert c_2fig["severe_sparse_flag"] is False
+
+    # 2) 3 figures, 3 claims (cpf == 1.00, not < 1.0), >= 2500 words, uncovered=[2, 3] -> sparse True, severe False.
+    t_3fig_long = _make_text_with_words(n_figures=3, n_tables=0, total_words=2600, stat_sentences=4)
+    c_cpf_eq_1 = check_completeness(_claims(["Figure 1A"] * 3), t_3fig_long)
+    assert c_cpf_eq_1["claims_per_figure"] == 1.0
+    assert c_cpf_eq_1["word_count"] >= 2500
+    assert c_cpf_eq_1["uncovered_figures"] == [2, 3]
+    assert c_cpf_eq_1["sparse_flag"] is True
+    assert c_cpf_eq_1["severe_sparse_flag"] is False
+
+    # 3) 3 figures, 2 claims (cpf == 0.67 < 1.0), < 2500 words -> sparse True, severe False.
+    t_3fig_short = _make_text_with_words(n_figures=3, n_tables=0, total_words=2200, stat_sentences=4)
+    c_short = check_completeness(_claims(["Figure 1A"] * 2), t_3fig_short)
+    assert c_short["word_count"] < 2500
+    assert c_short["claims_per_figure"] == 0.67
+    assert c_short["sparse_flag"] is True
+    assert c_short["severe_sparse_flag"] is False
+
+    # 4) 3 figures, 1 claim covering Figures 1-3 (cpf == 0.33 < 1.0, >= 2500 words, uncovered == []) -> severe False.
+    c_all_cov = check_completeness(_claims(["Figures 1-3"]), t_3fig_long)
+    assert c_all_cov["claims_per_figure"] == 0.33
+    assert c_all_cov["uncovered_figures"] == []
+    assert c_all_cov["sparse_flag"] is True
+    assert c_all_cov["severe_sparse_flag"] is False
+
+    # 5) All 5 met (3 figures, 2 claims -> cpf == 0.67 < 1.0, >= 2500 words, uncovered=[2, 3]) -> severe True.
+    c_sev = check_completeness(_claims(["Figure 1A"] * 2), t_3fig_long)
+    assert c_sev["word_count"] >= 2500
+    assert c_sev["claims_per_figure"] == 0.67
+    assert c_sev["uncovered_figures"] == [2, 3]
+    assert c_sev["sparse_flag"] is True
+    assert c_sev["severe_sparse_flag"] is True
+

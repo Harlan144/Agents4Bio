@@ -1650,4 +1650,180 @@ def test_xml_cc_url_veto_handles_versionless_www_and_scheme_relative() -> None:
         assert errs, f"expected veto for {url}"
 
 
+def test_extreme_sparsity_routes_new_research_to_suggest_while_leaving_mild_and_edits_unaffected(
+    tmp_path: Path,
+) -> None:
+    """KAN-256 Option 2: severe_sparse_flag routes new/new_with_data research PRs to suggest, never flag."""
+    from a4b.completeness import check_completeness
+
+    repo = _init_repo_with_main(tmp_path / "repo_sev_sparse")
+    blobs = _sample_yaml_blobs(contributor="alice-bio")
+    canary = "SECRET_PAPER_CANARY_STRING_9981"
+
+    def _paper_text(n_figures: int, n_tables: int, total_words: int) -> str:
+        pad = " ".join(["neutral synthetic assay observation"] * max(1, (total_words // 4) + 10))
+        words = pad.split()[: max(0, total_words - 40)]
+        lines = [
+            f"# {canary} Synthetic Study", "", "## Abstract", "Short abstract.", "", "## Results",
+            f"{canary} in body prose.",
+        ]
+        for fi in range(1, n_figures + 1):
+            lines.extend([f"[Figure {fi}]", f"Figure {fi} showed a 2-fold change (p = 0.01, n = 10)."])
+        for ti in range(1, n_tables + 1):
+            lines.extend([f"[Table {ti}]", f"Table {ti} lists cohort values."])
+        lines.append(" ".join(words) + ".")
+        return "\n".join(lines) + "\n"
+
+    def _push_new_pr(pr_num: int, extra_blobs: dict[str, bytes] | None = None, *, kind: str = "research", n_claims: int = 1):
+        pr_blobs = dict(blobs)
+        if kind != "research":
+            paper_obj = yaml.safe_load(pr_blobs["paper.yaml"].decode("utf-8"))
+            paper_obj["kind"] = kind
+            pr_blobs["paper.yaml"] = yaml.safe_dump(paper_obj, sort_keys=False).encode("utf-8")
+        if n_claims > 1:
+            claims_obj = yaml.safe_load(pr_blobs["claims.yaml"].decode("utf-8"))
+            base = claims_obj["claims"][0]
+            claims_obj["claims"] = [
+                {**yaml.safe_load(yaml.safe_dump(base)), "claim_id": f"{PMCID}.c{i:02d}"}
+                for i in range(1, n_claims + 1)
+            ]
+            pr_blobs["claims.yaml"] = yaml.safe_dump(claims_obj, sort_keys=False).encode("utf-8")
+        if extra_blobs:
+            pr_blobs.update(extra_blobs)
+        rel_map = {f"{FOLDER}/{k}": v for k, v in pr_blobs.items()}
+        remote, head_sha, shas = _make_bare_pr_remote(tmp_path, repo, pr_num, rel_map)
+        files = [{"filename": rel, "status": "added", "sha": sh} for rel, sh in shas.items()]
+        pr = {
+            "number": pr_num, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": head_sha},
+            "user": {"login": "alice-bio", "id": 1001}, "changed_files": len(files),
+            "body": f"Paper: {PMCID}\nBlocked: no\n",
+        }
+        return remote, head_sha, files, pr
+
+    # 1. Extreme sparse new research PR (>= 3 figs, < 1.0 cpf, >= 2500 words, uncovered figs) -> suggest (never flag).
+    extreme_txt = _paper_text(n_figures=4, n_tables=1, total_words=3200)
+    r1, sha1, files1, pr1 = _push_new_pr(301, n_claims=2)
+
+    def _stage_with_txt(text: str):
+        def _runner(_repo_root: Path, cls: gate.FileClassification, raw_blobs: dict[str, bytes]):
+            docs = {name[:-5]: yaml.safe_load(raw_blobs[name].decode("utf-8")) for name in gate.ENTRY_FILES}
+            if "data.yaml" in raw_blobs:
+                docs["data"] = yaml.safe_load(raw_blobs["data.yaml"].decode("utf-8"))
+            docs["claims"]["claims"][0]["locator"]["figure_or_table"] = "Figure 1A"
+            for c in docs["claims"]["claims"][1:]:
+                c["locator"]["figure_or_table"] = "Figure 1B"
+            return {
+                "docs": docs,
+                "check_paper": {"result": "passed", "completeness": check_completeness(docs, text)},
+                "check_data": {"passed": True, "not_checked": False, "orphaned_claims": []},
+            }, []
+        return _runner
+
+    api1 = FakeGitHubAPI(pr=pr1, files=files1)
+    out1 = gate.run_check(
+        api1, repo, 301, "pull_request_target",
+        expected_sha=sha1, remote_url=r1, allow_local_remote=True, stage_runner=_stage_with_txt(extreme_txt),
+    )
+    assert out1 is not None and out1["verdict"] == "suggest"
+    sum1 = gate.decode_summary(out1["summary_b64"])
+    assert sum1["mode"] == "new"
+    assert sum1["completeness"]["severe_sparse_flag"] is True
+    gate.run_report(api1, 301, out1["verdict"], sha1, PMCID, out1["summary_b64"])
+    assert api1.labels == ["suggestion"]
+    assert "needs-owner" not in api1.labels
+    body1 = api1.issue_comments[0]["body"]
+    assert "**Entry needs fuller coverage before merge**" in body1
+    assert "a4b-approve" not in body1
+    assert "2 claim(s) across 4 main figure(s) (0.50 claims/figure, below 1.00)" in body1
+    assert "uncovered main figure(s): 2, 3, 4" in body1
+    assert "uncovered main table(s): 1" in body1
+    assert canary not in body1
+    assert canary not in json.dumps(sum1)
+
+    # 2. Extreme sparse new_with_data research PR -> suggest (never flag).
+    from test_kan199_data_gate import _sample_data_bytes
+
+    data_src = tmp_path / "data_src"
+    data_src.mkdir()
+    data_bytes, _ = _sample_data_bytes(data_src, pmcid=PMCID, contributor="alice-bio", contributor_id=1001)
+    r2, sha2, files2, pr2 = _push_new_pr(302, extra_blobs={"data.yaml": data_bytes}, n_claims=2)
+    api2 = FakeGitHubAPI(pr=pr2, files=files2)
+    out2 = gate.run_check(
+        api2, repo, 302, "pull_request_target",
+        expected_sha=sha2, remote_url=r2, allow_local_remote=True, stage_runner=_stage_with_txt(extreme_txt),
+    )
+    assert out2 is not None and out2["verdict"] == "suggest"
+    assert gate.decode_summary(out2["summary_b64"])["mode"] == "new_with_data"
+    gate.run_report(api2, 302, out2["verdict"], sha2, PMCID, out2["summary_b64"])
+    assert api2.labels == ["suggestion"]
+    assert "**Entry needs fuller coverage before merge**" in api2.issue_comments[0]["body"]
+    assert canary not in api2.issue_comments[0]["body"]
+
+    # 3. Non-research entry (method_or_resource) with same completeness -> unaffected (merge).
+    r3, sha3, files3, pr3 = _push_new_pr(303, kind="method_or_resource", n_claims=2)
+    api3 = FakeGitHubAPI(pr=pr3, files=files3)
+    out3 = gate.run_check(
+        api3, repo, 303, "pull_request_target",
+        expected_sha=sha3, remote_url=r3, allow_local_remote=True, stage_runner=_stage_with_txt(extreme_txt),
+    )
+    assert out3 is not None and out3["verdict"] == "merge"
+
+    # 4. Negative control (PMC12362197 shape: 4 claims, 1 fig, 1,707 words) -> severe_sparse_flag False, sparse_flag False, merge.
+    neg_txt = _paper_text(n_figures=1, n_tables=0, total_words=1707)
+    r4, sha4, files4, pr4 = _push_new_pr(304, n_claims=4)
+    api4 = FakeGitHubAPI(pr=pr4, files=files4)
+    out4 = gate.run_check(
+        api4, repo, 304, "pull_request_target",
+        expected_sha=sha4, remote_url=r4, allow_local_remote=True, stage_runner=_stage_with_txt(neg_txt),
+    )
+    assert out4 is not None and out4["verdict"] == "merge"
+    comp4 = gate.decode_summary(out4["summary_b64"])["completeness"]
+    assert comp4["sparse_flag"] is False
+    assert comp4["severe_sparse_flag"] is False
+
+    # 5. Mild sparse paper (cpf=1.11: 10 claims / 9 figs, >= 2500 words) -> sparse_flag True, severe False, merge with advisory.
+    mild_txt = _paper_text(n_figures=9, n_tables=0, total_words=3500)
+    r5, sha5, files5, pr5 = _push_new_pr(305, n_claims=10)
+    api5 = FakeGitHubAPI(pr=pr5, files=files5)
+    out5 = gate.run_check(
+        api5, repo, 305, "pull_request_target",
+        expected_sha=sha5, remote_url=r5, allow_local_remote=True, stage_runner=_stage_with_txt(mild_txt),
+    )
+    assert out5 is not None and out5["verdict"] == "merge"
+    comp5 = gate.decode_summary(out5["summary_b64"])["completeness"]
+    assert comp5["claims_per_figure"] == 1.11
+    assert comp5["sparse_flag"] is True
+    assert comp5["severe_sparse_flag"] is False
+    gate.run_report(api5, 305, out5["verdict"], sha5, PMCID, out5["summary_b64"], merge_result="success")
+    assert api5.labels == ["checked"]
+    assert "(advisory: sparse entry)." in api5.issue_comments[0]["body"]
+
+    # 6. Edit PR on an already-sparse entry -> unaffected (merge).
+    for k, v in blobs.items():
+        (repo / FOLDER / k).parent.mkdir(parents=True, exist_ok=True)
+        (repo / FOLDER / k).write_bytes(v)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", f"Add paper {PMCID} (#1)")
+    add_commit = _git(repo, "rev-parse", "HEAD")
+    commit_pulls = {
+        add_commit: [
+            {"number": 1, "merged_at": "2026-12-04T00:00:00Z", "merge_commit_sha": add_commit, "user": {"login": "alice-bio", "id": 1001}},
+        ]
+    }
+    r6, sha6, shas6 = _make_bare_pr_remote(tmp_path, repo, 306, {f"{FOLDER}/paper.yaml": blobs["paper.yaml"] + b"# note\n"})
+    files6 = [{"filename": f"{FOLDER}/paper.yaml", "status": "modified", "sha": shas6[f"{FOLDER}/paper.yaml"]}]
+    pr6 = {
+        "number": 306, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": sha6},
+        "user": {"login": "alice-bio", "id": 1001}, "changed_files": 1, "body": f"Paper: {PMCID}\nBlocked: no\n",
+    }
+    api6 = FakeGitHubAPI(pr=pr6, files=files6, commit_pulls=commit_pulls)
+    out6 = gate.run_check(
+        api6, repo, 306, "pull_request_target",
+        expected_sha=sha6, remote_url=r6, allow_local_remote=True, stage_runner=_stage_with_txt(extreme_txt),
+    )
+    assert out6 is not None and out6["verdict"] == "merge"
+    assert gate.decode_summary(out6["summary_b64"])["mode"] == "edit"
+
+
+
 
