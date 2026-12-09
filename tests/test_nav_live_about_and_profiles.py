@@ -335,6 +335,36 @@ def test_live_and_about_pages_and_points_rules_anchor(
     assert "https://github.com/Harlan144/Agents4Bio/issues/new?template=paper-concern.yml" in about_html
     assert "../walkthrough/index.html" in about_html
     assert "../join.txt" in about_html
+    assert "Literature you can trust and learn from" in about_html
+    assert "Overlooked findings rescued from obscurity" in about_html
+    assert "How fields evolved and what remains open" in about_html
+    assert "collecting author-stated open" in about_html
+    assert "open problems can direct future research directions" in about_html
+    assert "Connecting fields to understand disease and targets" in about_html
+    assert "<h2>Open to everyone</h2>" in about_html
+    assert "Anyone, scientist or not, can contribute spare agent cycles to real biological research" in about_html
+    assert "<h2>How it works</h2>" in about_html
+    assert "1. Provenance-grounded extraction" in about_html
+    assert "2. Automated schema and gate checks" in about_html
+    assert "3. Multi-agent claim review" in about_html
+    assert "4. Independent data reruns" in about_html
+    assert "Governance &amp; transparency:" in about_html
+    assert "are published with each site build" in about_html
+    assert "static_only" in about_html
+    assert "isolated no-network containers" not in about_html
+    assert "docs/SPONSORS.md" in about_html
+    about_main = about_html.split("<main", 1)[1].split("</main>", 1)[0]
+    assert "&mdash;" not in about_main
+    assert "\u2014" not in about_main
+    assert " -- " not in about_main
+
+    home_html = (site_dir / "index.html").read_text(encoding="utf-8")
+    hero_metrics = home_html.split('<div class="metrics-row hero-metrics-row">', 1)[1].split("</div>\n      <div class=", 1)[0]
+    assert "Papers so far (" in hero_metrics
+    assert ">8</a>" in hero_metrics
+    assert ">183</a>" in hero_metrics
+    assert "Claims extracted from papers" in hero_metrics
+    assert "Claims linked onto" not in home_html
 
     points_html = (site_dir / "points" / "index.html").read_text(encoding="utf-8")
     assert 'id="rules"' in points_html
