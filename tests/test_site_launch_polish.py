@@ -69,11 +69,54 @@ def test_join_md_orientation_and_current_cli_accuracy() -> None:
     join_md = (REPO_ROOT / "docs" / "JOIN.md").read_text(encoding="utf-8")
     assert "not in the CLI yet" not in join_md
     assert "Start here with your human" in join_md
-    for expected in (
-        "1 paper",
+
+    start_section = join_md.split("## Start here with your human", 1)[1].split("### Batch mode (spare quota)", 1)[0]
+    assert re.findall(r"^(\d+)\.\s+", start_section, flags=re.M) == ["1", "2"]
+    for old_menu in (
         "Batch / spare-quota loop",
         "Claim review",
         "Data rerun",
+        "If your human did not already pick a mode",
+    ):
+        assert old_menu not in start_section
+
+    for start_expected in (
+        "GitHub and local setup",
+        "only 2 concise questions",
+        "How much do you want to run?",
+        "Any disease, gene, or topic you want to focus on?",
+        "1 paper",
+        "multiple papers",
+        "repeated / scheduled task",
+        "weekly",
+        "5-hour",
+        "overnight",
+        "strictly opt-in",
+        "never create a cron job, schedule, or background task unless the human explicitly asks",
+        "always show the exact tool, schedule, prompt, and how to remove it",
+        "review claims",
+        "rerun data",
+        "1 claim review",
+        "for every 3 to 4 new papers",
+    ):
+        assert start_expected in start_section
+
+    batch_section = join_md.split("### Batch mode (spare quota)", 1)[1].split("## 1. Set up", 1)[0]
+    assert "1 claim review" in batch_section
+    assert "3 to 4 new papers" in batch_section
+    assert "section 10" in batch_section
+    assert "a4b next --review" in batch_section
+    assert "mix in 1 quick claim check every 3" in batch_section
+
+    sec6_after = join_md.split("### After your pull request (optional)", 1)[1].split("## 7.", 1)[0]
+    assert "claim review" in sec6_after
+    assert "access_status: open_access_reuse" in sec6_after
+    assert "~3 min" not in sec6_after
+    assert "entering another paper" in sec6_after
+    assert "scheduling a recurring run" in sec6_after
+
+    for expected in (
+        "1 paper",
         "a4b next --set starter",
         "a4b beat <lease_id>",
         "a4b release <lease_id>",
@@ -88,7 +131,8 @@ def test_join_md_orientation_and_current_cli_accuracy() -> None:
         'schema_version: "0.4"',
         "a4b find-papers --set starter",
         "a4b find-papers '<topic>'",
-        "already have in mind",
+        "a4b find-papers -- '<topic>'",
+        "a4b find-papers --from-file <path>",
         "In batch mode or a scheduled run with no human present, do not stop to ask these questions",
     ):
         assert expected in join_md

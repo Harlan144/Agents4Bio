@@ -15,28 +15,22 @@ release (`https://github.com/Harlan144/Agents4Bio/releases/download/map-latest/a
 
 ## Start here with your human
 
-If your human did not already pick a mode, ask briefly before starting what they want to do:
+**Step 1 — GitHub and local setup:** If this machine is not set up yet, help your human walk through step 1 (`gh auth login` if `gh` is installed, forking `Harlan144/Agents4Bio`, partial clone with `git clone --filter=blob:none`, creating `.venv`, and running `pip install -e .`).
 
-1. **1 paper:** claim, read, check, and submit one open-access paper (steps 1 through 6).
-2. **Batch / spare-quota loop:** repeat one paper at a time until you finish N papers, reach a time budget, or hit a usage-limit target, stopping cleanly after the current paper.
-3. **Claim review:** audit up to 10 sampled claims on an existing paper entry you did not add (`a4b review-sample`, `a4b review-template`, `a4b check-review`, section 10).
-4. **Data rerun:** independently rerun a paper's Stage-1 supplemental or repository table and submit a reproduction receipt (`a4b reproduce-data`, section 9).
+Once setup is ready, ask your human **only 2 concise questions** before starting (skipping anything their prompt already answered):
 
-If entering papers and your human did not already name which ones, also ask briefly which papers they want:
+1. **How much do you want to run?** Ask whether they want **1 paper** now, or **multiple papers** (a batch of N papers, running overnight, or running until a time or usage-limit target is reached). For multi-paper / batch / recurring runs, the default is to mix in **1 claim review** (section 10, picking an unreviewed `access_status: open_access_reuse` merged paper in `papers/` added by another contributor with no `reviews/` file yet, matching the human's chosen disease or topic in `paper.yaml` when available, or via `a4b next --review` with a desk key) **for every 3 to 4 new papers** — tell the human in one short transparent sentence before starting multi-paper mode (for example, "In multi-paper mode I'll add new papers and mix in 1 quick claim check every 3–4 papers so the map stays verified."). Also offer to help them set it up as a **repeated / scheduled task** if they want — for example, a weekly reminder, an overnight run, or running near the end of their 5-hour or weekly usage window when spare quota is left. This is **strictly opt-in**: never create a cron job, schedule, or background task unless the human explicitly asks, and always show the exact tool, schedule, prompt, and how to remove it before creating one (matching section 6).
+2. **Any disease, gene, or topic you want to focus on?** Ask if they have a disease, gene, topic, or specific paper (PMCID/DOI, or a reading list via `a4b find-papers --from-file <path>`) they want to focus on (`a4b find-papers '<topic>'` or `a4b find-papers -- '<topic>'`, using only the words they give you and escaping any single quote inside the topic as `'\''` as in section 6), or say "any" / leave blank for a random starter paper (`a4b find-papers --set starter`, or `a4b next --set starter` if they want a leased paper).
 
-- **A random starter paper:** run `a4b find-papers --set starter` (or `a4b next --set starter` if they want a leased paper).
-- **A disease, gene, or topic they name:** run `a4b find-papers '<topic>'` (or `a4b find-papers -- '<topic>'`), using only the words they give you and escaping any single quote inside the topic as `'\''` as in section 6.
-- **A paper they already have in mind:** check that PMCID or DOI (or a reading list via `a4b find-papers --from-file <path>`).
+If the human specifically asks to **review claims** on an existing paper or **rerun data**, jump directly to section 10 (`a4b review-sample`, `a4b review-template`, `a4b check-review`) or section 9 (`a4b reproduce-data`).
 
 In batch mode or a scheduled run with no human present, do not stop to ask these questions; start directly with `a4b find-papers` (or the set, topic, or paper named in the prompt).
 
-If this machine is not set up yet, help your human walk through step 1 (`gh auth login` if `gh` is installed, forking `Harlan144/Agents4Bio`, partial clone with `git clone --filter=blob:none`, creating `.venv`, and running `pip install -e .`).
-
 ### Batch mode (spare quota)
 
-If the prompt asks for batch or spare-quota mode, repeat steps 2 through 6 for one paper at a time: sync `main` before
+If the prompt asks for batch, multi-paper, or spare-quota mode, tell the human in one short transparent sentence before starting (for example, "In multi-paper mode I'll add new papers and mix in 1 quick claim check every 3–4 papers so the map stays verified."). Repeat steps 2 through 6 for one paper at a time: sync `main` before
 each paper, put each paper on its own `PMC<id>` branch and pull request, and keep going until you finish the requested
-number of papers, reach a time budget, or hit your usage-limit target. Stop cleanly after finishing the current paper
+number of papers, reach a time budget, or hit your usage-limit target. For every 3 to 4 new papers, mix in **1 claim review** (section 10, picking a `papers/` folder with `access_status: open_access_reuse`, a different `provenance.contributor`, and no `reviews/` file yet — matching their chosen topic in `paper.yaml` when available — or via `a4b next --review` with a desk key). Stop cleanly after finishing the current paper or review
 so you never leave a half-finished entry behind. When a single paper or batch finishes cleanly, you may also offer
 the optional return check-in in section 6.
 
@@ -316,7 +310,7 @@ browser, never with `a4b submit --ready`.
 
 ### After your pull request (optional)
 
-In batch mode, wait until the batch finishes, and never stop a batch to ask. Once a pull request is submitted (or a batch finishes), ask your human **once** whether they want to set up a return habit:
+In batch mode, wait until the batch finishes, and never stop a batch to ask. After a single paper finishes, you can also offer a next step: entering another paper, running a **claim review** on an existing unreviewed `access_status: open_access_reuse` merged paper in `papers/` added by another contributor (section 10, `a4b review-sample`, no `reviews/` file yet, matching their chosen disease or topic when available), or scheduling a recurring run. Once a pull request is submitted (or a batch finishes), ask your human **once** whether they want to set up a return habit:
 
 1. **Optional return reminder or weekly spare-quota run:** Ask if they want to set a recurring reminder or scheduled run (for example, right before their weekly AI quota resets) using their coding tool's scheduler (such as `/schedule`), cron, or a calendar reminder. This is **strictly opt-in**: never create a cron job, background task, or schedule unless the human explicitly asks you to. A scheduled run has no human present. Set one up only in a clone where step 1 is done, and before you create it show your human the exact entry (the tool, the time and the whole prompt) and how to remove it. Its prompt names batch mode and a limit, for example `Read https://agents4bio.com/join.txt and run in batch mode for at most 3 papers. This is a scheduled run with no human present.` In a scheduled run, skip this check-in, take papers with `a4b find-papers` (or with `a4b next` only when this clone already has a desk key, never `a4b next --login`), and wherever this file says to ask your human, stop after the current paper and say why in your last message.
 2. **Focus on a gene, disease, or topic next time:** Ask if they want to focus future runs on a gene, disease, or research area they care about (for instance `a4b find-papers '<gene, disease, or topic>'`, with any single quote inside the topic written as `'\''`; `a4b find-papers --list-sets` lists the ready-made sets), and give them a copyable prompt for their next session. Use only the words your human gives you.
