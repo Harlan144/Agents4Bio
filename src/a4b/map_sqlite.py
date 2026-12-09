@@ -36,7 +36,7 @@ MAP_SQLITE_SHA256_FILENAME = "a4b_map.sqlite.sha256"
 MAP_RELEASE_META_FILENAME = "map_release_meta.json"
 DEFAULT_RELEASE_TAG = "map-latest"
 DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
-MAP_SQLITE_SCHEMA_VERSION = "0.1"
+MAP_SQLITE_SCHEMA_VERSION = "0.2"
 DATA_LICENSE_NOTE = "CC BY 4.0 (see LICENSE-DATA.md)"
 
 _SHORT_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
@@ -45,6 +45,7 @@ _RELEASE_TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _SAFE_ENTRY_REL_RE = re.compile(r"^papers/[A-Za-z0-9._/-]+$")
 _PMCID_RE = re.compile(r"^PMC\d+$")
 _DOI_RE = re.compile(r"^10\.\d{4,9}/[A-Za-z0-9._;()/:-]+$")
+_MONDO_ID_RE = re.compile(r"^MONDO:\d+$")
 _DEMO_PAPER_IDS = {"PMC0000001"}
 
 _GENERIC_RUNTIME_TOKENS = frozenset({"runner", "root", "user", "app", "appuser", "localhost"})
@@ -230,6 +231,15 @@ def _check_safe_release_dir(release_dir: Path, repo_root: Path, export_dir: Path
             raise ValueError(f"refusing to write release bundle inside protected directory {protected}")
 
 
+def _ctx_list(ctx: dict[str, Any], key: str) -> list[str]:
+    val = ctx.get(key)
+    if isinstance(val, str):
+        return [val] if val else []
+    if isinstance(val, (list, tuple)):
+        return [str(x) for x in val if x is not None]
+    return []
+
+
 def _namespace_for_registry_id(registry_id: str | None) -> str | None:
     if not registry_id:
         return None
@@ -395,6 +405,185 @@ def _read_method_perf_rows_from_papers_root(
     return rows
 
 
+def _collect_paper_first_commit_timestamps(papers_root: Path | None) -> dict[str, int]:
+    """Return earliest git-add UTC epoch seconds keyed by relative folder and `papers/<rel>`."""
+    if papers_root is None or not papers_root.is_dir() or papers_root.is_symlink():
+        return {}
+    try:
+        rev = subprocess.run(
+            ["git", "-C", str(papers_root), "rev-parse", "--show-toplevel", "--is-shallow-repository"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if rev.returncode != 0:
+        return {}
+    rev_lines = [ln.strip() for ln in rev.stdout.splitlines() if ln.strip()]
+    if len(rev_lines) < 2:
+        return {}
+    toplevel = Path(rev_lines[0]).resolve()
+    if rev_lines[1].lower() == "true":
+        return {}
+    resolved_pr = papers_root.resolve()
+    if not resolved_pr.is_relative_to(toplevel):
+        return {}
+    rel_pr = resolved_pr.relative_to(toplevel).as_posix()
+    pathspec = "." if rel_pr in ("", ".") else rel_pr
+    try:
+        log_res = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(toplevel),
+                "log",
+                "-M",
+                "--diff-filter=A",
+                "--format=%ct",
+                "--name-only",
+                "--",
+                pathspec,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if log_res.returncode != 0:
+        return {}
+
+    timestamps: dict[str, int] = {}
+    prefix = "" if pathspec == "." else f"{pathspec}/"
+    current_ts: int | None = None
+    for raw_line in log_res.stdout.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.isdigit():
+            current_ts = int(line)
+            continue
+        if current_ts is None:
+            continue
+        if prefix:
+            if not line.startswith(prefix):
+                continue
+            sub = line[len(prefix) :]
+        else:
+            sub = line
+        parts = sub.split("/")
+        if len(parts) < 2 or parts[-1] != "paper.yaml":
+            continue
+        rel_dir = "/".join(parts[:-1])
+        for key in (rel_dir, f"papers/{rel_dir}"):
+            if not _SAFE_ENTRY_REL_RE.fullmatch(f"papers/{rel_dir}"):
+                continue
+            prev = timestamps.get(key)
+            if prev is None or current_ts < prev:
+                timestamps[key] = current_ts
+    return timestamps
+
+
+def _resolve_paper_added_at(
+    *,
+    paper_id: str,
+    year: Any,
+    entry_rel: str | None,
+    paper_dir_rel: str | None,
+    git_timestamps: dict[str, int],
+    built_at_iso: str,
+) -> str:
+    for candidate in (entry_rel, paper_dir_rel, f"papers/{paper_dir_rel}" if paper_dir_rel else None):
+        if candidate and candidate in git_timestamps:
+            return datetime.fromtimestamp(git_timestamps[candidate], tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if isinstance(year, int) and not isinstance(year, bool) and 1 <= year <= 9999:
+        return f"{year:04d}-01-01T00:00:00Z"
+    return built_at_iso
+
+
+def _clean_opt_text(val: Any) -> str | None:
+    if not isinstance(val, str):
+        return None
+    cleaned = " ".join(val.split()).strip()
+    return cleaned or None
+
+
+def _project_claim_feed_meta(
+    claim_obj: dict[str, Any],
+    design_by_exp: dict[str, str],
+) -> tuple[str | None, str | None, str | None]:
+    """Allowlisted quote-free projection of claim locator and study design."""
+    raw_loc = claim_obj.get("locator")
+    loc_section: str | None = None
+    loc_fig: str | None = None
+    if isinstance(raw_loc, dict):
+        loc_section = _clean_opt_text(raw_loc.get("section"))
+        loc_fig = _clean_opt_text(raw_loc.get("figure_or_table"))
+    designs: set[str] = set()
+    for exp_id in claim_obj.get("backed_by") or ():
+        if isinstance(exp_id, str):
+            design = design_by_exp.get(exp_id)
+            if design:
+                designs.add(design)
+    study_design = ", ".join(sorted(designs)) if designs else None
+    return (loc_section, loc_fig, study_design)
+
+
+def _read_claim_feed_meta_from_papers_root(
+    papers_root: Path | None,
+    paper_ids: set[str],
+    excluded_folders: set[str] | None = None,
+) -> dict[str, tuple[str | None, str | None, str | None]]:
+    if papers_root is None or not papers_root.is_dir() or not paper_ids:
+        return {}
+    excluded = excluded_folders or set()
+    out: dict[str, tuple[str | None, str | None, str | None]] = {}
+    for p_yaml in sorted(papers_root.rglob("paper.yaml")):
+        rel_folder = p_yaml.parent.relative_to(papers_root).as_posix()
+        if rel_folder in excluded:
+            continue
+        if p_yaml.is_symlink() or not p_yaml.is_file():
+            raise ValueError(f"paper.yaml must be a regular file, not a symlink: {p_yaml}")
+        p_doc = safe_yaml_load(p_yaml.read_text(encoding="utf-8"))
+        if not isinstance(p_doc, dict):
+            raise ValueError(f"{p_yaml} must parse as a YAML mapping")
+        pid = p_doc.get("paper_id")
+        if not isinstance(pid, str) or pid not in paper_ids:
+            continue
+        pdir = p_yaml.parent
+        design_by_exp: dict[str, str] = {}
+        e_yaml = pdir / "experiments.yaml"
+        if e_yaml.is_symlink():
+            raise ValueError(f"experiments.yaml must be a regular file, not a symlink: {e_yaml}")
+        if e_yaml.is_file():
+            e_doc = safe_yaml_load(e_yaml.read_text(encoding="utf-8"))
+            if isinstance(e_doc, dict):
+                for exp in e_doc.get("experiments") or ():
+                    if isinstance(exp, dict) and isinstance(exp.get("experiment_id"), str):
+                        d_val = _clean_opt_text(exp.get("design"))
+                        if d_val:
+                            design_by_exp[exp["experiment_id"]] = d_val
+        c_yaml = pdir / "claims.yaml"
+        if c_yaml.is_symlink():
+            raise ValueError(f"claims.yaml must be a regular file, not a symlink: {c_yaml}")
+        if c_yaml.is_file():
+            c_doc = safe_yaml_load(c_yaml.read_text(encoding="utf-8"))
+            if isinstance(c_doc, dict):
+                for cl in c_doc.get("claims") or ():
+                    if not isinstance(cl, dict) or cl.get("claim_kind") == "method_performance":
+                        continue
+                    raw_cid = cl.get("claim_id")
+                    if not isinstance(raw_cid, str) or not raw_cid.strip():
+                        continue
+                    cid = raw_cid.strip()
+                    qual_id = cid if cid.startswith(f"{pid}.") or cid.startswith(f"{pid}:") else f"{pid}.{cid}"
+                    out[qual_id] = _project_claim_feed_meta(cl, design_by_exp)
+    return out
+
+
 def _create_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
@@ -428,7 +617,8 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             retracted INTEGER NOT NULL,
             contributor_handle TEXT,
             entry_rel TEXT,
-            claim_count INTEGER NOT NULL
+            claim_count INTEGER NOT NULL,
+            added_at TEXT
         );
 
         CREATE TABLE nodes (
@@ -488,7 +678,16 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             dataset_ids_json TEXT,
             evidence_summary TEXT,
             verification_status TEXT NOT NULL,
-            verification_status_label TEXT NOT NULL
+            verification_status_label TEXT NOT NULL,
+            locator_section TEXT,
+            locator_figure_or_table TEXT,
+            study_design TEXT
+        );
+
+        CREATE TABLE claim_diseases (
+            claim_id TEXT NOT NULL,
+            disease_id TEXT NOT NULL,
+            PRIMARY KEY (claim_id, disease_id)
         );
 
         CREATE TABLE method_performance_claims (
@@ -536,6 +735,9 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claims_link_key ON claims(link_key);
         CREATE INDEX idx_claims_claim_type ON claims(claim_type);
         CREATE INDEX idx_claims_verification_status ON claims(verification_status);
+        CREATE INDEX idx_claims_disease_ctx ON claims(disease_context);
+        CREATE INDEX idx_papers_added_at ON papers(added_at DESC, paper_id ASC);
+        CREATE INDEX idx_claim_diseases_disease ON claim_diseases(disease_id, claim_id);
         CREATE INDEX idx_links_source ON links(source_id);
         CREATE INDEX idx_links_target ON links(target_id);
         CREATE INDEX idx_links_status ON links(status);
@@ -659,6 +861,41 @@ def build_map_sqlite_release(
 
     stamp = _utc_timestamp_iso(built_at, root)
     commit = _resolve_build_commit(root, build_commit)
+    git_timestamps = _collect_paper_first_commit_timestamps(papers_root_path)
+    paper_dir_rels: dict[str, str] = {}
+    claim_feed_meta: dict[str, tuple[str | None, str | None, str | None]] = {}
+    covered_claim_meta_pids: set[str] = set()
+    if v02_entries is not None:
+        for entry in v02_entries:
+            pid = entry.get("paper_id")
+            if not isinstance(pid, str) or pid not in target_pids:
+                continue
+            covered_claim_meta_pids.add(pid)
+            raw_dir = entry.get("dir")
+            if isinstance(raw_dir, str) and papers_root_path is not None:
+                try:
+                    paper_dir_rels[pid] = Path(raw_dir).resolve().relative_to(papers_root_path.resolve()).as_posix()
+                except ValueError:
+                    pass
+            design_by_exp: dict[str, str] = {}
+            for exp in entry.get("experiments") or ():
+                if isinstance(exp, dict) and isinstance(exp.get("experiment_id"), str):
+                    d_val = _clean_opt_text(exp.get("design"))
+                    if d_val:
+                        design_by_exp[exp["experiment_id"]] = d_val
+            for item in entry.get("claims") or ():
+                if not isinstance(item, dict) or not isinstance(item.get("claim_id"), str):
+                    continue
+                claim_obj = item.get("stored") or item.get("normal") or {}
+                if isinstance(claim_obj, dict):
+                    claim_feed_meta[item["claim_id"]] = _project_claim_feed_meta(claim_obj, design_by_exp)
+    missing_meta_pids = target_pids - covered_claim_meta_pids
+    if missing_meta_pids:
+        claim_feed_meta.update(
+            _read_claim_feed_meta_from_papers_root(
+                papers_root_path, missing_meta_pids, excluded_folders=excluded_folders
+            )
+        )
 
     # 1. Papers rows
     paper_rows: list[tuple[Any, ...]] = []
@@ -678,6 +915,14 @@ def build_map_sqlite_release(
             cand_doi = url[len("https://doi.org/") :]
             if _DOI_RE.fullmatch(cand_doi):
                 doi = cand_doi
+        added_at = _resolve_paper_added_at(
+            paper_id=pid,
+            year=p.get("year"),
+            entry_rel=str(entry_rel) if entry_rel is not None else None,
+            paper_dir_rel=paper_dir_rels.get(pid),
+            git_timestamps=git_timestamps,
+            built_at_iso=stamp,
+        )
         row = (
             pid,
             str(p["title"]),
@@ -694,12 +939,14 @@ def build_map_sqlite_release(
             handle,
             entry_rel,
             int(p["claims_in_paper"]),
+            added_at,
         )
         _assert_no_private_strings(row, f"papers[{pid}]", forbidden_tokens, leak_matcher=leak_matcher)
         paper_rows.append(row)
 
     # 2. Nodes rows (only nodes actually in the map)
     node_rows: list[tuple[Any, ...]] = []
+    node_reg_by_id: dict[str, str | None] = {}
     for n in sorted(cm_doc["nodes"], key=lambda item: item["id"]):
         has_reg = bool(n["has_registry_id"])
         raw_key = str(n["key"])
@@ -708,6 +955,7 @@ def build_map_sqlite_release(
             reg_id = target_part.split(":", 1)[1] if ":" in target_part else target_part
         else:
             reg_id = raw_key if has_reg else None
+        node_reg_by_id[str(n["id"])] = reg_id
         term = loaded_reg.get(reg_id) if (loaded_reg is not None and reg_id) else None
         row = (
             str(n["id"]),
@@ -729,6 +977,7 @@ def build_map_sqlite_release(
     # 3. Links and biological claims rows (matching claims_map.json counts)
     link_rows: list[tuple[Any, ...]] = []
     claim_rows: list[tuple[Any, ...]] = []
+    claim_disease_pairs: set[tuple[str, str]] = set()
     sorted_links = sorted(cm_doc["links"], key=lambda lk: lk["key"])
     for idx, lk in enumerate(sorted_links, start=1):
         directions = list(lk["directions"])
@@ -766,9 +1015,10 @@ def build_map_sqlite_release(
         link_rows.append(l_row)
 
         taxon = ctx.get("taxon") if isinstance(ctx.get("taxon"), str) else None
-        diseases_ctx = ", ".join(str(x) for x in (ctx.get("disease") or [])) or None
-        tissues_ctx = ", ".join(str(x) for x in (ctx.get("anatomy") or [])) or None
-        cells_ctx = ", ".join(str(x) for x in (ctx.get("cell_type") or [])) or None
+        disease_vals = _ctx_list(ctx, "disease")
+        diseases_ctx = ", ".join(disease_vals) or None
+        tissues_ctx = ", ".join(_ctx_list(ctx, "anatomy")) or None
+        cells_ctx = ", ".join(_ctx_list(ctx, "cell_type")) or None
 
         for p in lk["papers"]:
             pid = str(p["paper_id"])
@@ -781,6 +1031,7 @@ def build_map_sqlite_release(
                     or resolved_statuses.get(qualified_id(pid, cid), resolved_statuses.get(cid, DEFAULT_VERIFICATION_STATUS))
                 )
                 vlabel = str(cl.get("verification_status_label") or verification_label(vstat))
+                loc_sec, loc_fig, study_design = claim_feed_meta.get(cid, (None, None, None))
                 c_row = (
                     cid,
                     pid,
@@ -805,11 +1056,24 @@ def build_map_sqlite_release(
                     ev_summary,
                     vstat,
                     vlabel,
+                    loc_sec,
+                    loc_fig,
+                    study_design,
                 )
                 _assert_no_private_strings(c_row, f"claims[{cid}]", forbidden_tokens, leak_matcher=leak_matcher)
                 claim_rows.append(c_row)
+                for end_id in (str(lk["source"]), str(lk["target"])):
+                    end_reg = node_reg_by_id.get(end_id)
+                    if end_reg and _MONDO_ID_RE.fullmatch(end_reg):
+                        claim_disease_pairs.add((cid, end_reg))
+                for d_ctx in disease_vals:
+                    if _MONDO_ID_RE.fullmatch(d_ctx):
+                        claim_disease_pairs.add((cid, d_ctx))
 
     claim_rows.sort(key=lambda r: r[0])
+    claim_disease_rows = sorted(claim_disease_pairs)
+    for cd_row in claim_disease_rows:
+        _assert_no_private_strings(cd_row, f"claim_diseases[{cd_row[0]}]", forbidden_tokens, leak_matcher=leak_matcher)
 
     # 4. Separate method_performance claims (Format 0.3), keeping biological claims clean
     mp_rows: list[tuple[Any, ...]] = []
@@ -980,10 +1244,11 @@ def build_map_sqlite_release(
             conn.execute("PRAGMA synchronous = NORMAL")
             _create_schema(conn)
             conn.execute("INSERT INTO meta VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", meta_row)
-            conn.executemany("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", paper_rows)
+            conn.executemany("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", paper_rows)
             conn.executemany("INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", node_rows)
             conn.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", link_rows)
-            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
+            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
+            conn.executemany("INSERT INTO claim_diseases VALUES (?,?)", claim_disease_rows)
             conn.executemany("INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mp_rows)
             conn.executemany("INSERT INTO open_targets_derived VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ot_rows)
             conn.commit()

@@ -96,6 +96,86 @@
     return "'" + String(text).replace(/'/g, "'\"'\"'") + "'";
   }
 
+  var ENTITY_CURIE_MAX_LEN = 64;
+  var STRICT_ENTITY_CURIE_PATTERNS = [
+    /^MONDO:[0-9]{7}$/,
+    /^UBERON:[0-9]{7}$/,
+    /^CL:[0-9]{7}$/,
+    /^MP:[0-9]{7}$/,
+    /^CHEBI:[0-9]+$/,
+    /^NCBITaxon:[0-9]+$/,
+    /^OBI:[0-9]+$/,
+    /^EFO:[0-9]+$/,
+    /^GO:[0-9]{7}$/,
+    /^HP:[0-9]{7}$/,
+    /^DOID:[0-9]+$/,
+    /^WBPhenotype:[0-9]+$/,
+    /^UniProt:[A-Za-z0-9_-]{4,16}$/,
+    /^(?:CONCEPT|DEF|SIG):[A-Za-z0-9_.-]{1,40}$/,
+    /^(?:HGNC|MGI|RGD|ZFIN|SGD|WB|FB):[A-Za-z0-9_.-]{1,40}$/
+  ];
+  var BARE_ENTITY_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*(?:\([A-Za-z0-9_.-]+\)[A-Za-z0-9_.-]*)*$/;
+
+  function isValidEntityCurie(val) {
+    if (typeof val !== 'string' || !val || val.length > ENTITY_CURIE_MAX_LEN) return false;
+    if (!/^[\x20-\x7E]+$/.test(val)) return false;
+    if (val.indexOf('..') >= 0 || /[\/\\;'"]/.test(val)) return false;
+    for (var i = 0; i < STRICT_ENTITY_CURIE_PATTERNS.length; i++) {
+      if (STRICT_ENTITY_CURIE_PATTERNS[i].test(val)) return true;
+    }
+    if (val.indexOf(':') >= 0) return false;
+    return BARE_ENTITY_ID_RE.test(val);
+  }
+
+  function extractEntityCurie(sel) {
+    if (!sel || !sel.hasReg || !sel.key) return '';
+    var raw = String(sel.key).trim();
+    if (isValidEntityCurie(raw)) return raw;
+    var sp = raw.indexOf(' ');
+    if (sp >= 0) {
+      var target = raw.slice(sp + 1);
+      var colon = target.indexOf(':');
+      var cand = colon >= 0 ? target.slice(colon + 1) : target;
+      if (isValidEntityCurie(cand)) return cand;
+    }
+    return '';
+  }
+
+  function probeDynamicFeeds(cb) {
+    if (window.location && window.location.protocol === 'file:') {
+      cb(false);
+      return;
+    }
+    var key = 'a4b_dynamic_feeds_v1';
+    try {
+      var cached = window.sessionStorage && window.sessionStorage.getItem(key);
+      if (cached === '1') { cb(true); return; }
+      if (cached === '0') { cb(false); return; }
+    } catch (err) {}
+    if (typeof window.fetch !== 'function') {
+      cb(false);
+      return;
+    }
+    window.fetch('/health', { headers: { 'Accept': 'application/json' } })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        var ok = !!(data && data.status === 'ok');
+        try {
+          if (window.sessionStorage) window.sessionStorage.setItem(key, ok ? '1' : '0');
+        } catch (err2) {}
+        cb(ok);
+      })
+      .catch(function () {
+        try {
+          if (window.sessionStorage) window.sessionStorage.setItem(key, '0');
+        } catch (err3) {}
+        cb(false);
+      });
+  }
+
   function buildAgentPrompt(siteUrl, label) {
     var base = String(siteUrl || 'https://agents4bio.com').replace(/\/+$/, '');
     var topic = cleanTopic(label) || 'biological claims';
@@ -925,6 +1005,25 @@
         inspector.appendChild(mk('code', 'map-prompt-preview', promptTxt));
       } else {
         inspector.appendChild(actions);
+      }
+
+      var entityCurie = extractEntityCurie(sel);
+      if (entityCurie) {
+        probeDynamicFeeds(function (enabled) {
+          if (!enabled) return;
+          if (!state.nodes[state.selectedIdx] || extractEntityCurie(state.nodes[state.selectedIdx]) !== entityCurie) return;
+          var feedRel = '/feeds/entity/' + entityCurie + '.xml';
+          var feedAbs = String(siteUrl || 'https://agents4bio.com').replace(/\/+$/, '') + feedRel;
+          var feedLink = mk('a', 'btn-secondary-sm', 'Entity feed (Atom)');
+          feedLink.setAttribute('href', feedRel);
+          actions.appendChild(feedLink);
+          var copyFeedBtn = mk('button', 'btn-secondary-sm', 'Copy entity feed');
+          copyFeedBtn.setAttribute('type', 'button');
+          copyFeedBtn.addEventListener('click', function () {
+            copyTextWithFeedback(copyFeedBtn, feedAbs);
+          });
+          actions.appendChild(copyFeedBtn);
+        });
       }
 
       var apiData = state.apiLinksData;

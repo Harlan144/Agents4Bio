@@ -5,6 +5,50 @@
   var PMCID_RE = /^PMC[0-9]{1,12}$/;
   var CONTROL_WS_RE = /[\u0000-\u0020\u007f-\u009f]/;
 
+  var _dynamicFeedsCache = null;
+
+  function probeDynamicFeeds(cb) {
+    if (window.location && window.location.protocol === 'file:') {
+      cb(false);
+      return;
+    }
+    if (_dynamicFeedsCache !== null) {
+      cb(_dynamicFeedsCache);
+      return;
+    }
+    if (typeof window.fetch !== 'function') {
+      cb(false);
+      return;
+    }
+    window.fetch('/health', { headers: { 'Accept': 'application/json' } })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        var ok = !!(data && data.status === 'ok');
+        _dynamicFeedsCache = ok;
+        cb(ok);
+      })
+      .catch(function () {
+        _dynamicFeedsCache = false;
+        cb(false);
+      });
+  }
+
+  function injectWatchHeadLink(paperId) {
+    if (!document.head || !PMCID_RE.test(paperId)) return;
+    var existing = document.head.querySelector('link[data-a4b-dynamic-feed="1"]');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var link = document.createElement('link');
+    link.rel = 'alternate';
+    link.type = 'application/atom+xml';
+    link.title = 'Watch ' + paperId + ' (Atom)';
+    link.href = '/feeds/paper/' + encodeURIComponent(paperId) + '.xml';
+    link.setAttribute('data-a4b-dynamic-feed', '1');
+    document.head.appendChild(link);
+  }
+
   function utf8Bytes(str) {
     if (typeof TextEncoder === 'function') {
       return new TextEncoder().encode(str);
@@ -254,6 +298,24 @@
     }
     headerCard.appendChild(actions);
     root.appendChild(headerCard);
+
+    if (PMCID_RE.test(rec.paper_id)) {
+      probeDynamicFeeds(function (enabled) {
+        if (!enabled) return;
+        injectWatchHeadLink(rec.paper_id);
+        var feedRel = '/feeds/paper/' + encodeURIComponent(rec.paper_id) + '.xml';
+        var feedAbs = shareBase + feedRel;
+        var watchLink = el('a', 'btn-secondary-sm', 'Watch paper (Atom)');
+        watchLink.setAttribute('href', feedRel);
+        actions.appendChild(watchLink);
+        var copyWatchBtn = el('button', 'btn-secondary-sm', 'Copy watch feed');
+        copyWatchBtn.type = 'button';
+        copyWatchBtn.addEventListener('click', function () {
+          copyText(feedAbs, copyWatchBtn);
+        });
+        actions.appendChild(copyWatchBtn);
+      });
+    }
 
     if (rec.reviews && rec.reviews.count > 0) {
       var revBox = el('div', 'progress-surface paper-viewer-reviews');

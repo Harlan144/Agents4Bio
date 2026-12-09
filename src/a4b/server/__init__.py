@@ -14,13 +14,32 @@ import weakref
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 import uvicorn
 
 from a4b._sqlite import sqlite3
+from a4b.feeds import (
+    ATOM_CONTENT_TYPE,
+    CACHE_CONTROL_PUBLIC,
+    FeedNotFoundError,
+    FeedTimeoutError,
+    InvalidFeedIdError,
+    build_all_feed_xml_from_sqlite,
+    build_disease_feed_xml,
+    build_entity_feed_xml,
+    build_paper_feed_xml,
+    compute_feed_etag,
+    disease_feed_exists,
+    entity_feed_exists,
+    etag_matches,
+    paper_feed_exists,
+    validate_entity_curie,
+    validate_mondo_id,
+    validate_pmcid,
+)
 from a4b.server.fts import (
     API_VERSION,
     FTS_DB_FILENAME,
@@ -399,11 +418,12 @@ def create_app(
     site_dir, db_path = validate_bundle_dir(bundle_dir)
     health_meta = read_health_payload(db_path, check_evidence_summary=False)
     status_path = Path(status_file) if status_file is not None else None
+    build_commit = str(health_meta["build_commit"])
     fts_path, tmp_fts_dir = _resolve_fts_db_path(
         db_path,
         fts_db=fts_db,
         enable_api=enable_api,
-        expected_commit=health_meta["build_commit"],
+        expected_commit=build_commit,
     )
 
     fastapi_app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -419,6 +439,57 @@ def create_app(
         status_code = int(exc.status_code)
         msg = "not found" if status_code == 404 else "request error"
         return _api_json(status_code, {"error": msg})
+
+    def _feed_error_response(status_code: int, message: str, *, retry_after: str | None = None) -> JSONResponse:
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if retry_after is not None:
+            headers["Retry-After"] = retry_after
+        return JSONResponse(status_code=status_code, content={"error": message}, headers=headers)
+
+    def _serve_feed_response(
+        request: Request,
+        route_key: str,
+        builder: Any,
+        *,
+        exists_check: Any = None,
+    ) -> Response:
+        etag = compute_feed_etag(build_commit, route_key)
+        try:
+            if etag_matches(request.headers.get("if-none-match"), etag):
+                if exists_check is not None:
+                    exists_check()
+                return Response(
+                    content=b"",
+                    status_code=304,
+                    headers={
+                        "ETag": etag,
+                        "Cache-Control": CACHE_CONTROL_PUBLIC,
+                        "X-Content-Type-Options": "nosniff",
+                    },
+                )
+            payload = builder()
+        except InvalidFeedIdError:
+            return _feed_error_response(400, "invalid feed identifier")
+        except FeedNotFoundError:
+            return _feed_error_response(404, "feed target not found")
+        except FeedTimeoutError:
+            return _feed_error_response(503, "feed query timed out", retry_after="5")
+        except Exception:
+            _LOGGER.exception("unexpected feed generation error for %s", route_key)
+            return _feed_error_response(500, "internal server error")
+
+        body = b"" if request.method == "HEAD" else payload
+        return Response(
+            content=body,
+            status_code=200,
+            headers={
+                "Content-Type": ATOM_CONTENT_TYPE,
+                "Content-Length": str(len(payload)),
+                "ETag": etag,
+                "Cache-Control": CACHE_CONTROL_PUBLIC,
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @fastapi_app.api_route("/health", methods=["GET", "HEAD"])
     def health() -> JSONResponse:
@@ -519,6 +590,58 @@ def create_app(
         @fastapi_app.api_route("/api/{rest:path}", methods=["GET", "HEAD"])
         def api_not_found(rest: str) -> JSONResponse:
             return _api_json(404, {"error": "not found"})
+
+    @fastapi_app.api_route("/feeds/all.xml", methods=["GET", "HEAD"])
+    def feed_all(request: Request) -> Response:
+        static_feed = site_dir / "feeds" / "all.xml"
+
+        def _load_or_build() -> bytes:
+            if static_feed.exists() and not static_feed.is_symlink() and static_feed.is_file():
+                resolved = static_feed.resolve(strict=True)
+                if resolved.is_relative_to(site_dir):
+                    return resolved.read_bytes()
+            return build_all_feed_xml_from_sqlite(db_path)
+
+        return _serve_feed_response(request, "/feeds/all.xml", _load_or_build)
+
+    @fastapi_app.api_route("/feeds/entity/{curie}.xml", methods=["GET", "HEAD"])
+    def feed_entity(request: Request, curie: str) -> Response:
+        try:
+            clean_curie = validate_entity_curie(curie)
+        except InvalidFeedIdError:
+            return _feed_error_response(400, "invalid feed identifier")
+        return _serve_feed_response(
+            request,
+            f"/feeds/entity/{clean_curie}.xml",
+            lambda: build_entity_feed_xml(db_path, clean_curie),
+            exists_check=lambda: entity_feed_exists(db_path, clean_curie),
+        )
+
+    @fastapi_app.api_route("/feeds/paper/{pmcid}.xml", methods=["GET", "HEAD"])
+    def feed_paper(request: Request, pmcid: str) -> Response:
+        try:
+            clean_pmcid = validate_pmcid(pmcid)
+        except InvalidFeedIdError:
+            return _feed_error_response(400, "invalid feed identifier")
+        return _serve_feed_response(
+            request,
+            f"/feeds/paper/{clean_pmcid}.xml",
+            lambda: build_paper_feed_xml(db_path, clean_pmcid),
+            exists_check=lambda: paper_feed_exists(db_path, clean_pmcid),
+        )
+
+    @fastapi_app.api_route("/feeds/disease/{mondo_id}.xml", methods=["GET", "HEAD"])
+    def feed_disease(request: Request, mondo_id: str) -> Response:
+        try:
+            clean_mondo = validate_mondo_id(mondo_id)
+        except InvalidFeedIdError:
+            return _feed_error_response(400, "invalid feed identifier")
+        return _serve_feed_response(
+            request,
+            f"/feeds/disease/{clean_mondo}.xml",
+            lambda: build_disease_feed_xml(db_path, clean_mondo),
+            exists_check=lambda: disease_feed_exists(db_path, clean_mondo),
+        )
 
     fastapi_app.mount("/", StaticFiles(directory=site_dir, html=True, follow_symlink=False), name="site")
     return _PathAndMethodGuardMiddleware(fastapi_app, site_dir=site_dir)

@@ -108,6 +108,7 @@ SAFE_ENTRY_REL_RE = re.compile(r"^papers/[A-Za-z0-9._/-]+$")
 SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
 SAFE_REVIEW_FILE_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\.yaml$")
 SAFE_PMCID_RE = re.compile(r"^PMC[0-9]{1,12}$")
+DOI_RE = re.compile(r"^10\.\d{4,9}/[A-Za-z0-9._;()/:-]+$")
 VERDICT_LABELS = {"agrees": "agrees", "different_form": "different form", "conflicts": "conflicts",
                   "cannot_check": "cannot check"}
 DEMO_PAPER_IDS = {"PMC0000001"}
@@ -1048,6 +1049,18 @@ def _twitter_intent_url(text: str, url: str) -> str:
     return f"https://twitter.com/intent/tweet?text={url_quote(text, safe='')}&url={url_quote(url, safe='')}"
 
 
+def _render_feed_bar(feed_rel_href: str, feed_abs_url: str, label: str = "Atom feed") -> str:
+    return (
+        f'<div class="share-bar feed-bar" data-feed-bar>\n'
+        f'        <span class="share-label">{e(label)}</span>\n'
+        f'        <div class="share-actions">\n'
+        f'          <a class="btn-secondary-sm" href="{e(feed_rel_href)}">All updates (Atom)</a>\n'
+        f'          <button type="button" class="btn-secondary-sm" data-copy-text="{e(feed_abs_url)}" data-copied-label="Copied!">Copy feed URL</button>\n'
+        f'        </div>\n'
+        f'      </div>'
+    )
+
+
 def _render_share_bar(share_url: str, tweet_text: str, label: str = "Share") -> str:
     tweet_href = _twitter_intent_url(tweet_text, share_url)
     return (
@@ -1608,10 +1621,24 @@ def _extract_observed_disease_edges(diseases: list[dict[str, Any]]) -> list[dict
     return rows
 
 
+def _normalize_paper_doi(raw_doi: Any, raw_url: Any = None) -> str | None:
+    if isinstance(raw_doi, str):
+        clean = re.sub(r"(?i)^(?:https?://(?:dx\.)?doi\.org/|doi:)", "", raw_doi.strip()).strip()
+        if clean and DOI_RE.fullmatch(clean):
+            return clean
+    if isinstance(raw_url, str) and raw_url.startswith("https://doi.org/"):
+        cand = raw_url[len("https://doi.org/") :].strip()
+        if cand and DOI_RE.fullmatch(cand):
+            return cand
+    return None
+
+
 def load_checked_export(
     export_dir: Path,
     repo_root: Path,
     claims_map_override: Path | None = None,
+    *,
+    papers_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Load and strictly validate `index.json`, every `<disease>.json`, and optional `claims_map.json`."""
     if not export_dir.is_dir():
@@ -1796,6 +1823,8 @@ def load_checked_export(
             raw_contrib = p.get("contributor")
             contrib = raw_contrib.strip() if isinstance(raw_contrib, str) and raw_contrib.strip() else None
             entry_rel = _safe_entry_rel(p.get("entry_rel"))
+            safe_url = _safe_https_url(p.get("url"))
+            doi = _normalize_paper_doi(p.get("doi"), safe_url)
             if pid not in papers_by_id:
                 papers_by_id[pid] = {
                     "paper_id": pid,
@@ -1804,7 +1833,8 @@ def load_checked_export(
                     "journal": journal,
                     "contributor": contrib,
                     "entry_rel": entry_rel,
-                    "url": _safe_https_url(p.get("url")),
+                    "url": safe_url,
+                    "doi": doi,
                     "licence": p.get("licence"),
                     "retracted": bool(p["retracted"]),
                     "claims_in_paper": int(p["claims_in_paper"]),
@@ -1819,6 +1849,8 @@ def load_checked_export(
                     papers_by_id[pid]["contributor"] = contrib
                 if papers_by_id[pid]["entry_rel"] is None and entry_rel is not None:
                     papers_by_id[pid]["entry_rel"] = entry_rel
+                if papers_by_id[pid]["doi"] is None and doi is not None:
+                    papers_by_id[pid]["doi"] = doi
                 if d_label not in papers_by_id[pid]["diseases"]:
                     papers_by_id[pid]["diseases"].append(d_label)
 
@@ -1841,6 +1873,35 @@ def load_checked_export(
                         papers_by_id[pid]["entry_rel"] = _safe_entry_rel(entry.get("entry_rel"))
 
     papers_list = sorted(papers_by_id.values(), key=lambda x: x["paper_id"])
+    papers_dir_cand: Path | None = None
+    if papers_root is not None:
+        cand = Path(papers_root)
+        if cand.is_dir() and not cand.is_symlink():
+            papers_dir_cand = cand
+    else:
+        sibling_papers = export_dir.parent / "papers"
+        if sibling_papers.is_dir() and not sibling_papers.is_symlink():
+            papers_dir_cand = sibling_papers
+    if papers_dir_cand is not None:
+        _ensure_src_on_path(repo_root)
+        from a4b.schema_v02 import safe_yaml_load
+
+        resolved_papers_cand = papers_dir_cand.resolve()
+        for p_rec in papers_list:
+            if p_rec["doi"] is not None or not p_rec.get("entry_rel"):
+                continue
+            entry_dir = _safe_entry_dir(papers_dir_cand, resolved_papers_cand, p_rec["entry_rel"])
+            if entry_dir is None:
+                continue
+            paper_yaml = entry_dir / "paper.yaml"
+            if paper_yaml.is_file() and not paper_yaml.is_symlink():
+                try:
+                    p_doc = safe_yaml_load(paper_yaml.read_text(encoding="utf-8"))
+                except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError):
+                    p_doc = None
+                if isinstance(p_doc, dict):
+                    p_rec["doi"] = _normalize_paper_doi(p_doc.get("doi"))
+
     total_claims_in_exported_papers = sum(p["claims_in_paper"] for p in papers_list)
     observed_edges = _extract_observed_disease_edges(diseases)
     disease_open_questions = _extract_disease_open_questions(diseases)
@@ -2893,6 +2954,7 @@ def _load_papers_metadata(
         model_label: str | None = None
         unlisted_raw: str | None = None
         agent_tool: str | None = None
+        paper_doi: str | None = None
         entry_errors: list[dict[str, str]] = []
 
         if papers_root is not None and resolved_root is not None and ref["entry_rel"]:
@@ -2940,6 +3002,7 @@ def _load_papers_metadata(
                         if not isinstance(p_doc, dict):
                             entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
                         else:
+                            paper_doi = _normalize_paper_doi(p_doc.get("doi"))
                             raw_prov = p_doc.get("provenance")
                             if raw_prov is None:
                                 pass
@@ -2968,6 +3031,7 @@ def _load_papers_metadata(
 
         by_paper[pid] = {
             "depth": depth,
+            "doi": paper_doi,
             "has_provenance": has_provenance,
             "model_family": model_family,
             "model_label": model_label,
@@ -4611,6 +4675,7 @@ def _render_shell(
     og_image_rel: str = OG_IMAGE_REL,
     github_repo: str = DEFAULT_GITHUB_REPO,
     extra_scripts: tuple[str, ...] = (),
+    feed_links: tuple[tuple[str, str], ...] = (),
 ) -> str:
     map_download_href = _map_sqlite_download_url(github_repo=github_repo)
     repo_url = f"https://github.com/{_github_repo_slug(github_repo)}"
@@ -4654,6 +4719,8 @@ def _render_shell(
         head_icon = f'<link rel="icon" type="image/svg+xml" href="{e(favicon_data_uri)}" />'
         head_styles = f"<style>\n{single_file_css}\n</style>"
         foot_scripts = f"<script>\n{single_file_js or ''}\n</script>"
+        feed_footer_html = ""
+        head_feed_links = ""
     else:
         prefix = "../" * depth
         home_href = f"{prefix}index.html"
@@ -4675,6 +4742,13 @@ def _render_shell(
         foot_scripts = f'<script src="{prefix}assets/app.js"></script>'
         if extra_scripts:
             foot_scripts += "".join(f'\n  <script src="{prefix}assets/{e(s)}"></script>' for s in extra_scripts)
+        all_feed_href = f"{prefix}feeds/all.xml"
+        feed_footer_html = f' &middot; <a href="{e(all_feed_href)}">Atom feed</a>'
+        all_feed_links = ((f"{SITE_NAME} - All Updates", all_feed_href), *feed_links)
+        head_feed_links = "\n  ".join(
+            f'<link rel="alternate" type="application/atom+xml" title="{e(ftitle)}" href="{e(fhref)}" />'
+            for ftitle, fhref in all_feed_links
+        )
 
     def _cls(key: str) -> str:
         return ' class="is-active"' if key == active_nav else ""
@@ -4761,6 +4835,7 @@ def _render_shell(
   <meta name="description" content="{e(description)}" />
   <meta name="a4b-built-at" content="{e(built_at_iso)}" />
   <link rel="canonical" href="{e(page_url)}" />
+  {head_feed_links}
   <meta property="og:site_name" content="{e(SITE_NAME)}" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{e(resolved_og_title)}" />
@@ -4788,7 +4863,7 @@ def _render_shell(
   <footer class="site-footer">
     <div class="container footer-row">
       <span>{e(SITE_NAME)} &middot; Open-core data under CC BY 4.0 &middot; Code under MIT</span>
-      <span>Last built {e(built_date_only)} &middot; Early research record &mdash; agent-extracted, not peer-reviewed or medical advice &middot; <a href="{e(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; <a href="{e(join_txt_href)}">join.txt</a> &middot; <a href="{e(support_href)}">Support &amp; Sponsors</a> &middot; <a href="{e(KOFI_URL)}" rel="noopener noreferrer">Support on Ko-fi</a></span>
+      <span>Last built {e(built_date_only)} &middot; Early research record &mdash; agent-extracted, not peer-reviewed or medical advice &middot; <a href="{e(repo_url)}" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; <a href="{e(join_txt_href)}">join.txt</a>{feed_footer_html} &middot; <a href="{e(support_href)}">Support &amp; Sponsors</a> &middot; <a href="{e(KOFI_URL)}" rel="noopener noreferrer">Support on Ko-fi</a></span>
       <button type="button" class="footer-theme-toggle" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><svg class="footer-theme-icon footer-theme-icon-sun" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg><svg class="footer-theme-icon footer-theme-icon-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3Z"/></svg><span data-theme-toggle-label>Dark</span></button>
     </div>
   </footer>
@@ -5874,6 +5949,7 @@ def _render_papers_body(
     map_release_meta: dict[str, Any] | None = None,
     papers_meta: dict[str, Any] | None = None,
     viewer_paper_ids: set[str] | frozenset[str] | None = None,
+    site_url: str = DEFAULT_SITE_URL,
 ) -> str:
     papers = sorted(
         export["papers"],
@@ -5994,12 +6070,18 @@ def _render_papers_body(
         map_release_meta=map_release_meta,
         github_repo=github_repo,
     )
+    feed_bar_html = _render_feed_bar(
+        "../feeds/all.xml",
+        f"{_public_site_url(site_url)}/feeds/all.xml",
+        label="Subscribe",
+    )
     return f"""
     <section id="papers" class="page-section" style="border-top:none;padding-top:var(--s-2);">
       <div class="section-head">
         <h2>All papers ({len(papers):,})</h2>
         <span class="muted" style="font-size:var(--text-sm);"><a href="../map/index.html">Open Map preview &rarr;</a></span>
       </div>
+      {feed_bar_html}
       {excluded_notice_html}
       {download_card_html}
       {unreadable_notice_html}
@@ -6549,6 +6631,7 @@ def _render_live_body(
     papers_meta: dict[str, Any] | None = None,
     timeline: dict[str, Any] | None = None,
     viewer_paper_ids: set[str] | frozenset[str] | None = None,
+    site_url: str = DEFAULT_SITE_URL,
 ) -> str:
     clean_repo = github_repo.strip() if GITHUB_REPO_RE.fullmatch((github_repo or "").strip()) else ""
     initial_notice = (
@@ -6628,8 +6711,14 @@ def _render_live_body(
         """
 
     timeline_html = _render_cumulative_timeline_card(timeline) if timeline is not None else ""
+    live_feed_bar_html = _render_feed_bar(
+        "../feeds/all.xml",
+        f"{_public_site_url(site_url)}/feeds/all.xml",
+        label="Atom feed",
+    )
     return f"""
     <section class="page-section" style="border-top:none;padding-top:var(--s-2);">
+      {live_feed_bar_html}
       <div class="section-head">
         <h2>Active agents right now</h2>
         <span class="muted" style="font-size:var(--text-sm);" data-live-feed-status>Live GitHub PR feed</span>
@@ -6924,7 +7013,9 @@ def _render_desk_body(
     *,
     contributor_slugs: dict[str, str] | None = None,
     topic_leads: dict[str, Any] | None = None,
+    site_url: str = DEFAULT_SITE_URL,
 ) -> str:
+    public_base = _public_site_url(site_url)
     disease_cards = []
     for d_doc in export["diseases"]:
         d_info = d_doc["disease"]
@@ -6957,6 +7048,7 @@ def _render_desk_body(
                 <div class="progress-seg-done" style="width:{bar_done:.2f}%;"></div>
               </div>
               {curators_strip}
+              <div class="portal-feed-slot" data-disease-feed-slot data-disease-id="{e(d_info['id'])}" data-site-url="{e(public_base)}" hidden></div>
             </article>"""
         )
 
@@ -7184,6 +7276,20 @@ def build_first_slice(
     map_links_meta: dict[str, Any] | None = None
     map_extra_scripts: tuple[str, ...] = ()
     extra_static_files: dict[str, str] = {}
+    for p_rec in export.get("papers") or ():
+        if p_rec.get("doi") is None:
+            meta_doi = (papers_meta.get("by_paper") or {}).get(p_rec["paper_id"], {}).get("doi")
+            if meta_doi is not None:
+                p_rec["doi"] = meta_doi
+    _ensure_src_on_path(root)
+    from a4b.feeds import build_all_feed_xml_from_export
+
+    extra_static_files["feeds/all.xml"] = build_all_feed_xml_from_export(
+        export,
+        built_at=stamp,
+        paper_timestamps=paper_timestamps,
+        site_url=site_url,
+    ).decode("utf-8")
     paper_pages = _load_paper_pages_module(root)
     shard_unreadable: list[dict[str, str]] = []
     shards_files = paper_pages.build_paper_shards(
@@ -7278,6 +7384,7 @@ def build_first_slice(
                 map_release_meta=release_meta,
                 papers_meta=papers_meta,
                 viewer_paper_ids=viewer_paper_ids,
+                site_url=site_url,
             ),
             stamp,
             with_hero_graph=False,
@@ -7341,6 +7448,7 @@ def build_first_slice(
                 papers_meta=papers_meta,
                 timeline=timeline,
                 viewer_paper_ids=viewer_paper_ids,
+                site_url=site_url,
             ),
             stamp,
             with_hero_graph=False,
@@ -7391,6 +7499,7 @@ def build_first_slice(
                 export,
                 contributor_slugs=contributor_slugs,
                 topic_leads=topic_leads,
+                site_url=site_url,
             ),
             stamp,
             with_hero_graph=False,

@@ -1927,4 +1927,107 @@
       });
     });
   });
+
+  // 11. Progressive /health-gated dynamic Atom feed links on /desk/
+  (function () {
+    var slots = Array.prototype.slice.call(document.querySelectorAll('[data-disease-feed-slot]'));
+    if (!slots.length) return;
+    var MONDO_RE = /^MONDO:[0-9]{7}$/;
+
+    function probeDynamicFeeds(cb) {
+      if (window.location && window.location.protocol === 'file:') {
+        cb(false);
+        return;
+      }
+      var key = 'a4b_dynamic_feeds_v1';
+      try {
+        var cached = window.sessionStorage && window.sessionStorage.getItem(key);
+        if (cached === '1') { cb(true); return; }
+        if (cached === '0') { cb(false); return; }
+      } catch (err) {}
+      if (typeof window.fetch !== 'function') {
+        cb(false);
+        return;
+      }
+      window.fetch('/health', { headers: { 'Accept': 'application/json' } })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.json();
+        })
+        .then(function (data) {
+          var ok = !!(data && data.status === 'ok');
+          try {
+            if (window.sessionStorage) window.sessionStorage.setItem(key, ok ? '1' : '0');
+          } catch (err2) {}
+          cb(ok);
+        })
+        .catch(function () {
+          try {
+            if (window.sessionStorage) window.sessionStorage.setItem(key, '0');
+          } catch (err3) {}
+          cb(false);
+        });
+    }
+
+    function copyUrlWithFeedback(btn, text) {
+      var orig = btn.textContent;
+      function markCopied() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('is-copied');
+        setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove('is-copied');
+        }, 1600);
+      }
+      function fallbackCopy() {
+        if (!document || !document.body || typeof document.execCommand !== 'function') return;
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand('copy')) markCopied();
+        } catch (err) {
+          // ignore unsupported execCommand failures
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+      if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markCopied, fallbackCopy);
+        return;
+      }
+      fallbackCopy();
+    }
+
+    probeDynamicFeeds(function (enabled) {
+      if (!enabled) return;
+      slots.forEach(function (slot) {
+        var diseaseId = (slot.getAttribute('data-disease-id') || '').trim();
+        if (!MONDO_RE.test(diseaseId)) return;
+        var siteUrl = (slot.getAttribute('data-site-url') || 'https://agents4bio.com').replace(/\/+$/, '');
+        var relPath = '/feeds/disease/' + diseaseId + '.xml';
+        var absUrl = siteUrl + relPath;
+
+        var link = document.createElement('a');
+        link.className = 'btn-secondary-sm';
+        link.href = relPath;
+        link.textContent = 'Disease feed (Atom)';
+        slot.appendChild(link);
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn-secondary-sm';
+        copyBtn.textContent = 'Copy feed URL';
+        copyBtn.addEventListener('click', function () {
+          copyUrlWithFeedback(copyBtn, absUrl);
+        });
+        slot.appendChild(copyBtn);
+        slot.hidden = false;
+      });
+    });
+  })();
 })();
