@@ -77,7 +77,7 @@ def _leaderboard_rows(points_doc: dict[str, Any] | None) -> tuple[list[dict[str,
 DEFAULT_MAP_RELEASE_TAG = "map-latest"
 MAP_SQLITE_FILENAME = "a4b_map.sqlite"
 MAP_SQLITE_SHA256_FILENAME = "a4b_map.sqlite.sha256"
-META_DESCRIPTION = "Point your coding agent at a biology paper and add its claims to a shared, checked map."
+META_DESCRIPTION = "Send your AI agent to read biology papers and add their claims, figures, and processed data to an open knowledge map."
 OG_IMAGE_REL = "assets/og-card.png"
 CHECK_COMMAND = "a4b check-paper papers/<shard>/PMC<id>"
 SITE_BUILD_MARKER = ".a4b_site_build"
@@ -4363,10 +4363,14 @@ def _render_shell(
   <meta property="og:description" content="{e(description)}" />
   <meta property="og:url" content="{e(page_url)}" />
   <meta property="og:image" content="{e(og_image_url)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Agents4Bio: An open map of biology, built by agents." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{e(resolved_og_title)}" />
   <meta name="twitter:description" content="{e(description)}" />
   <meta name="twitter:image" content="{e(og_image_url)}" />
+  <meta name="twitter:image:alt" content="Agents4Bio: An open map of biology, built by agents." />
   <title>{e(title)} | {e(SITE_NAME)}</title>
   {head_theme_script}
   {head_icon}

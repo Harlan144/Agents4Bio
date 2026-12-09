@@ -156,10 +156,14 @@ def _assert_preview_tags_and_canonical(html_txt: str, *, expected_url: str, expe
     assert f'<meta property="og:description" content="{web_build.META_DESCRIPTION}" />' in html_txt
     assert f'<meta property="og:url" content="{expected_url}" />' in html_txt
     assert f'<meta property="og:image" content="{expected_image}" />' in html_txt
+    assert '<meta property="og:image:width" content="1200" />' in html_txt
+    assert '<meta property="og:image:height" content="630" />' in html_txt
+    assert '<meta property="og:image:alt" content="Agents4Bio: An open map of biology, built by agents." />' in html_txt
     assert '<meta name="twitter:card" content="summary_large_image" />' in html_txt
     assert '<meta name="twitter:title" content="' in html_txt
     assert f'<meta name="twitter:description" content="{web_build.META_DESCRIPTION}" />' in html_txt
     assert f'<meta name="twitter:image" content="{expected_image}" />' in html_txt
+    assert '<meta name="twitter:image:alt" content="Agents4Bio: An open map of biology, built by agents." />' in html_txt
 
 
 def test_og_card_asset_is_lightweight_png_and_copied_to_dist(tmp_path: Path, views: Path, reg: Registry) -> None:
@@ -168,6 +172,7 @@ def test_og_card_asset_is_lightweight_png_and_copied_to_dist(tmp_path: Path, vie
     raw = og_src.read_bytes()
     assert raw[:8] == b"\x89PNG\r\n\x1a\n"
     assert len(raw) < 60_000
+    assert raw[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big")
 
     papers_root = tmp_path / "papers"
     e1 = _write_v02_entry(papers_root, "PMC0000901", 2, contributor="fake_alice")
