@@ -1,0 +1,97 @@
+schema_version: "0.3"
+paper_id: PMC13150072
+claims:
+- claim_id: PMC13150072.c01
+  subject:
+    kind: measured_outcome
+    label: aNK cell module score
+    measures:
+      kind: cell_type
+      id: CL:0000623
+      label: NK cells
+  predicate: differs_between
+  object:
+    kind: cell_type
+    label: the adaptive NK (aNK) subcluster
+  direction: increase
+  context_id: ctx_ank_cervix
+  comparison:
+    type: two_group
+    comparator:
+      label: the other NK cell subclusters
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - PMC13150072.e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Fig 1C
+    quote: The aNK population displayed higher module scores than other NK subsets, supporting its identity as a transcriptionally distinct NK state within the dataset (Fig.
+- claim_id: PMC13150072.c02
+  subject:
+    kind: measured_outcome
+    label: PRDM1 expression in adaptive NK (aNK) cells
+    measures:
+      kind: rna
+      id: ENSG00000057657
+      label: PRDM1
+  predicate: differs_between
+  object:
+    kind: cell_type
+    label: aNK cells after the first or second chemoradiotherapy fraction (onRT1, onRT2)
+  direction: increase
+  context_id: ctx_ank_cervix
+  comparison:
+    type: two_group
+    comparator:
+      label: aNK cells before chemoradiotherapy (preRT)
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC13150072.e01
+  notes: The authors report PRDM1 as consistently up-regulated in both the onRT1 versus preRT and onRT2 versus preRT comparisons within the aNK compartment; the text gives no p value for PRDM1 itself.
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Fig 1E, Fig 1F, Fig 1G
+    quote: Importantly, PRDM1 emerged as a consistently up-regulated transcription factor in both comparisons with high expression in the aNK cell cluster (Fig.
+- claim_id: PMC13150072.c03
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSG00000057657
+      label: PRDM1
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: predicted change in NK cell state-transition dynamics on the UMAP embedding
+  direction: increase
+  context_id: ctx_ank_cervix
+  comparison:
+    type: two_group
+    comparator:
+      label: the unperturbed (control) CellOracle simulation
+  significance: not_tested
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - PMC13150072.e03
+  supported_by_claims:
+  - PMC13150072.c02
+  notes: This is an in silico CellOracle simulation on a public scRNA-seq dataset, not an experimental knockout; no statistical test is reported.
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Fig 4B
+    quote: Simulating PRDM1 knockout (KO) produced a marked change in the predicted direction and magnitude of cell identity shifts across the embedding (Fig.
