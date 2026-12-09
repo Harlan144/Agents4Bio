@@ -48,7 +48,26 @@ def _load_gamification() -> Any:
     return mod
 
 
+def _load_node_ids() -> Any:
+    mod = sys.modules.get("a4b.server.node_ids")
+    if mod is not None:
+        return mod
+    path = Path(__file__).resolve().parents[1] / "src" / "a4b" / "server" / "node_ids.py"
+    if path.is_file():
+        spec = importlib.util.spec_from_file_location("a4b.server.node_ids", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Could not load node_ids helpers from {path}")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["a4b.server.node_ids"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    import a4b.server.node_ids as node_ids_mod
+
+    return node_ids_mod
+
+
 _gamification = _load_gamification()
+_is_valid_api_node_id = _load_node_ids().is_valid_node_id
 
 
 SITE_NAME = "Agents for Biology"
@@ -2306,8 +2325,13 @@ def _render_claims_map_focal_svg(
             f'<tspan x="{x + dx:.1f}" y="{first_y + i * line_h:.1f}">{e(ln)}</tspan>'
             for i, ln in enumerate(lines)
         )
+        node_id_attr = (
+            f' data-cmap-node-id="{e(nd["id"])}"'
+            if nd.get("has_registry_id") and _is_valid_api_node_id(nd.get("id"))
+            else ""
+        )
         svg_nodes.append(
-            f'<g class="cmap-node-group" data-cmap-node-label="{e(nd["label"])}">'
+            f'<g class="cmap-node-group" data-cmap-node-label="{e(nd["label"])}"{node_id_attr}>'
             f'<title>{e(full_label)}</title>'
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" style="fill:{fill_var};stroke:{stroke_var}" stroke-width="1.8"/>'
             f'<text text-anchor="{anchor}" font-size="13" style="fill:var(--ink-primary)">{tspans}</text>'

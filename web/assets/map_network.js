@@ -167,10 +167,121 @@
       boundMinY: -100,
       boundMaxY: 100,
       animRaf: 0,
-      drawPending: false
+      drawPending: false,
+      apiReady: false,
+      apiLinksData: null,
+      apiReqSeq: 0
     };
 
     var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+    var nodeIdxByKey = Object.create(null);
+
+    function fetchJsonTimeout(url, timeoutMs) {
+      if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timerId = null;
+      var settled = false;
+      var opts = ctrl ? { signal: ctrl.signal } : undefined;
+      var clear = function () {
+        settled = true;
+        if (timerId !== null && typeof clearTimeout === 'function') {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      };
+      return new Promise(function (resolve, reject) {
+        if (typeof setTimeout === 'function') {
+          timerId = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            timerId = null;
+            if (ctrl) {
+              try { ctrl.abort(); } catch (err) {}
+            }
+            reject(new Error('Request timed out'));
+          }, timeoutMs);
+        }
+        Promise.resolve(fetch(url, opts))
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'error'));
+            return res.json();
+          })
+          .then(
+            function (data) {
+              if (settled) return;
+              clear();
+              resolve(data);
+            },
+            function (err) {
+              if (settled) return;
+              clear();
+              reject(err);
+            }
+          );
+      });
+    }
+
+    function apiNodeIdFor(nd) {
+      if (!nd || !nd.hasReg) return '';
+      if (nd.id) return String(nd.id);
+      var key = String(nd.key || '');
+      if (!key) return '';
+      if (nd.kind === 'drug_or_perturbation') {
+        if (/^(?:knockout|knockdown|overexpression|mutation|treatment|other) [a-z_]+:.+/.test(key)) {
+          return 'perturbation:' + key;
+        }
+        if (/^CHEBI:[0-9]+$/.test(key)) return 'chemical:' + key;
+        return key;
+      }
+      if (nd.kind === 'gene' && key.indexOf(':') < 0) return 'gene:' + key;
+      if (nd.kind === 'disease' && /^(?:MONDO|DOID):/.test(key)) return 'disease:' + key;
+      if (nd.kind === 'cell_type' && /^CL:/.test(key)) return 'cell_type:' + key;
+      if (nd.kind === 'tissue' && /^UBERON:/.test(key)) return 'anatomy:' + key;
+      if (nd.kind === 'gene_set') return 'gene_set:' + key;
+      return key;
+    }
+
+    function probeMapApi() {
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) return;
+      fetchJsonTimeout('/api/health', 1500)
+        .then(function (data) {
+          if (
+            data &&
+            typeof data === 'object' &&
+            data.api_version === '1' &&
+            (data.ok === true || data.status === 'ok') &&
+            typeof data.build_commit === 'string'
+          ) {
+            state.apiReady = true;
+            if (state.selectedIdx >= 0) fetchInspectorNodeLinks(state.selectedIdx);
+          }
+        })
+        .catch(function () {
+          state.apiReady = false;
+        });
+    }
+
+    function fetchInspectorNodeLinks(idx) {
+      if (!state.apiReady || idx < 0 || !state.nodes[idx]) return;
+      var nd = state.nodes[idx];
+      var nodeId = apiNodeIdFor(nd);
+      if (!nodeId) return;
+      var seq = ++state.apiReqSeq;
+      fetchJsonTimeout('/api/links?node=' + encodeURIComponent(nodeId) + '&page=1', 4000)
+        .then(function (data) {
+          if (seq !== state.apiReqSeq || state.selectedIdx !== idx) return;
+          if (!data || typeof data !== 'object' || data.api_version !== '1' || !Array.isArray(data.links)) {
+            throw new Error('bad links payload');
+          }
+          state.apiLinksData = data;
+          renderInspector();
+        })
+        .catch(function () {
+          if (seq !== state.apiReqSeq) return;
+          state.apiLinksData = null;
+          renderInspector();
+        });
+    }
 
     function nodeGroup(nd) {
       return KIND_GROUPS[nd.kind] || 'other';
@@ -657,6 +768,8 @@
       var o = opts || {};
       state.selectedIdx = idx;
       state.neighborSet = {};
+      state.apiLinksData = null;
+      state.apiReqSeq += 1;
       if (idx >= 0 && state.adj[idx]) {
         state.adj[idx].forEach(function (item) {
           state.neighborSet[item.other] = true;
@@ -665,17 +778,23 @@
           var nd = state.nodes[idx];
           animateCamera(nd.x, nd.y, Math.max(state.zoom, 1.65), !!o.immediate);
         }
+        if (state.apiReady) {
+          fetchInspectorNodeLinks(idx);
+        }
       }
       renderInspector();
       scheduleDraw();
     }
 
-    function filterLedgerBelow(term) {
+    function filterLedgerBelow(term, apiNodeId) {
       var ledgerInput = document.getElementById('claims-map-filter');
       if (!ledgerInput) return;
       ledgerInput.value = term;
+      ledgerInput._a4bApiNodeId = apiNodeId || '';
       if (typeof Event === 'function' && typeof ledgerInput.dispatchEvent === 'function') {
-        ledgerInput.dispatchEvent(new Event('input', { bubbles: true }));
+        var ev = new Event('input', { bubbles: true });
+        ev._apiNodeId = apiNodeId || '';
+        ledgerInput.dispatchEvent(ev);
       }
       if (typeof ledgerInput.scrollIntoView === 'function') {
         ledgerInput.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
@@ -788,7 +907,7 @@
       filterBtn.setAttribute('type', 'button');
       filterBtn.setAttribute('data-map-filter-ledger', '1');
       filterBtn.addEventListener('click', function () {
-        filterLedgerBelow(sel.label);
+        filterLedgerBelow(sel.label, apiNodeIdFor(sel));
       });
       actions.appendChild(filterBtn);
 
@@ -806,6 +925,66 @@
         inspector.appendChild(mk('code', 'map-prompt-preview', promptTxt));
       } else {
         inspector.appendChild(actions);
+      }
+
+      var apiData = state.apiLinksData;
+      if (apiData && Array.isArray(apiData.links)) {
+        var apiLinks = apiData.links;
+        var apiTotal = Number(apiData.total || apiLinks.length);
+        inspector.appendChild(mk('div', 'map-inspector-label', 'Connected links (' + apiTotal.toLocaleString() + ')'));
+        var apiList = mk('div', 'map-inspector-links');
+        var apiCap = Math.min(apiLinks.length, 25);
+        for (var a = 0; a < apiCap; a++) {
+          (function (rec) {
+            var selApiId = apiNodeIdFor(sel);
+            var isOut = (selApiId && rec.source_id)
+              ? (rec.source_id === selApiId)
+              : ((sel.key && rec.sk === sel.key) || rec.s === sel.label);
+            var otherLabel = isOut ? rec.t : rec.s;
+            var otherKey = isOut ? rec.tk : rec.sk;
+            var otherIdx = (otherKey && Object.prototype.hasOwnProperty.call(nodeIdxByKey, otherKey)) ? nodeIdxByKey[otherKey] : -1;
+            var isEdge = rec.st === 'edge';
+            var card = mk('div', 'map-conn-card' + (isEdge ? ' is-edge' : ''));
+            var top = mk('div', 'map-conn-top');
+            var arrow = rec.dir ? (isOut ? ' \u2192 ' : ' \u2190 ') : ' \u2194 ';
+            top.appendChild(mk('span', 'map-conn-verb muted', (isOut ? sel.label : otherLabel) + arrow));
+            top.appendChild(mk('span', 'muted', String(rec.p || '') + ' \u00b7 '));
+            if (otherIdx >= 0) {
+              var jumpBtn = mk('button', 'map-conn-jump', otherLabel);
+              jumpBtn.setAttribute('type', 'button');
+              jumpBtn.addEventListener('click', function () {
+                selectNode(otherIdx, { fly: true });
+              });
+              top.appendChild(jumpBtn);
+            } else {
+              top.appendChild(mk('span', '', otherLabel));
+            }
+            card.appendChild(top);
+
+            var meta = mk('div', 'map-conn-meta');
+            if (isEdge) meta.appendChild(mk('span', 'map-stat-pill is-edge', 'Edge (' + rec.np + 'p)'));
+            var dc = rec.d === 'increase' ? 0 : (rec.d === 'decrease' ? 1 : (rec.d === 'null' ? 2 : ((rec.d === 'absent' && typeof DIR_META !== 'undefined' && DIR_META[4]) ? 4 : 3)));
+            var dm = DIR_META[dc] || DIR_META[3];
+            meta.appendChild(mk('span', 'map-dir-tag ' + dm.cls, rec.da ? dm.text : 'x directions differ'));
+            meta.appendChild(mk('span', 'muted', formatCount(Number(rec.nc || 0), 'claim')));
+            card.appendChild(meta);
+
+            var pids = Array.isArray(rec.pids) ? rec.pids : (Array.isArray(rec.papers) ? rec.papers.map(function (p) { return p.id; }) : []);
+            if (pids.length) {
+              var shownPids = pids.slice(0, 3).join(', ');
+              if (Number(rec.np || 0) > Math.min(3, pids.length)) {
+                shownPids += ' (+' + (Number(rec.np || 0) - Math.min(3, pids.length)).toLocaleString() + ' more)';
+              }
+              card.appendChild(mk('div', 'code-id muted map-conn-papers', shownPids));
+            }
+            apiList.appendChild(card);
+          })(apiLinks[a]);
+        }
+        if (apiTotal > apiCap) {
+          apiList.appendChild(mk('div', 'muted map-conn-more', '+ ' + (apiTotal - apiCap).toLocaleString() + ' more links (see ledger below)'));
+        }
+        inspector.appendChild(apiList);
+        return;
       }
 
       var conns = (state.adj[state.selectedIdx] || []).slice();
@@ -1102,13 +1281,18 @@
           deg: Number(row[7] || 0),
           comp: Number(row[8] || 0),
           x: Number(row[9] || 0),
-          y: Number(row[10] || 0)
+          y: Number(row[10] || 0),
+          id: (row.length > 11 && row[11]) ? String(row[11]) : ''
         };
       });
       state.compSizes = {};
+      nodeIdxByKey = Object.create(null);
       for (var i = 0; i < state.nodes.length; i++) {
         var cid = state.nodes[i].comp;
         state.compSizes[cid] = (state.compSizes[cid] || 0) + 1;
+        if (state.nodes[i].hasReg && state.nodes[i].key) {
+          nodeIdxByKey[state.nodes[i].key] = i;
+        }
       }
       state.adj = state.nodes.map(function () { return []; });
       state.links = data.links.map(function (row) {
@@ -1149,6 +1333,7 @@
     }
 
     wireInteractions();
+    probeMapApi();
     if (typeof fetch === 'function') {
       fetch(graphSrc)
         .then(function (res) {

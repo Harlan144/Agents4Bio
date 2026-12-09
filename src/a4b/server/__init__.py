@@ -1,4 +1,4 @@
-"""Phase 0 server: FastAPI + uvicorn + Starlette StaticFiles serving `site/` and `GET /health`."""
+"""Lab Server (Phase 0 + Phase 1): FastAPI + uvicorn serving `site/`, `/health`, and read-only `/api/*`."""
 
 from __future__ import annotations
 
@@ -7,16 +7,37 @@ import json
 import logging
 from pathlib import Path
 import sys
+import tempfile
 from typing import Any
 import urllib.parse
+import weakref
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 import uvicorn
 
 from a4b._sqlite import sqlite3
+from a4b.server.fts import (
+    API_VERSION,
+    FTS_DB_FILENAME,
+    PROGRESS_HANDLER_STEPS,
+    QUERY_TIMEOUT_SECONDS,
+    InvalidQueryError,
+    QueryTimeoutError,
+    assert_no_quote_fields,
+    build_fts_index,
+    has_full_map_tables,
+    open_ro_immutable,
+    query_fts_search,
+    query_node_links,
+    run_with_progress_timeout,
+    validate_fts_db,
+    validate_map_sqlite_no_quotes,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,40 +46,44 @@ def _reject_json_constant(token: str) -> Any:
     raise ValueError(f"non-finite JSON constant {token!r}")
 
 
-def read_health_payload(db_path: Path) -> dict[str, Any]:
+def read_health_payload(
+    db_path: Path,
+    *,
+    check_evidence_summary: bool = True,
+    timeout_seconds: float | None = None,
+    progress_steps: int = PROGRESS_HANDLER_STEPS,
+) -> dict[str, Any]:
     """Read SQLite metadata and counts from `a4b_map.sqlite` in immutable read-only mode."""
-    resolved = db_path.resolve(strict=True)
-    uri = f"{resolved.as_uri()}?mode=ro&immutable=1"
-    conn = sqlite3.connect(uri, uri=True)
-    conn.row_factory = sqlite3.Row
+    conn = open_ro_immutable(db_path)
     try:
-        rows = conn.execute("SELECT * FROM meta").fetchall()
-        if len(rows) != 1:
-            raise ValueError(f"expected 1 row in meta table, got {len(rows)}")
-        row = rows[0]
-        claims_cols = conn.execute("PRAGMA table_info(claims)").fetchall()
-        if not claims_cols:
-            raise ValueError("missing claims table in a4b_map.sqlite")
-        if any(str(col[1]).lower() == "quote" for col in claims_cols):
-            raise ValueError("claims table must not contain a quote column")
-        keys = set(row.keys())
-        return {
-            "status": "ok",
-            "build_commit": str(row["build_commit"]),
-            "built_at": str(row["built_at"]),
-            "counts": {
-                "papers": int(row["paper_count"]),
-                "claims": int(row["claim_count"]),
-                "nodes": int(row["node_count"]),
-                "links": int(row["link_count"]),
-                "edges": int(row["edge_count"]) if "edge_count" in keys else 0,
-                "single_claim_links": int(row["single_claim_link_count"]) if "single_claim_link_count" in keys else 0,
-                "method_performance_claims": (
-                    int(row["method_performance_claim_count"]) if "method_performance_claim_count" in keys else 0
-                ),
-                "open_targets_rows": int(row["open_targets_row_count"]) if "open_targets_row_count" in keys else 0,
-            },
-        }
+        def _read() -> dict[str, Any]:
+            rows = conn.execute("SELECT * FROM meta").fetchall()
+            if len(rows) != 1:
+                raise ValueError(f"expected 1 row in meta table, got {len(rows)}")
+            row = rows[0]
+            validate_map_sqlite_no_quotes(conn, check_evidence_summary=check_evidence_summary)
+            keys = set(row.keys())
+            return {
+                "status": "ok",
+                "build_commit": str(row["build_commit"]),
+                "built_at": str(row["built_at"]),
+                "counts": {
+                    "papers": int(row["paper_count"]),
+                    "claims": int(row["claim_count"]),
+                    "nodes": int(row["node_count"]),
+                    "links": int(row["link_count"]),
+                    "edges": int(row["edge_count"]) if "edge_count" in keys else 0,
+                    "single_claim_links": int(row["single_claim_link_count"]) if "single_claim_link_count" in keys else 0,
+                    "method_performance_claims": (
+                        int(row["method_performance_claim_count"]) if "method_performance_claim_count" in keys else 0
+                    ),
+                    "open_targets_rows": int(row["open_targets_row_count"]) if "open_targets_row_count" in keys else 0,
+                },
+            }
+
+        if timeout_seconds is not None:
+            return run_with_progress_timeout(conn, _read, timeout_seconds=timeout_seconds, steps=progress_steps)
+        return _read()
     finally:
         conn.close()
 
@@ -304,17 +329,106 @@ class _PathAndMethodGuardMiddleware:
                 _LOGGER.exception("unhandled exception after ASGI response started")
 
 
-def create_app(bundle_dir: str | Path, *, status_file: str | Path | None = None) -> ASGIApp:
+_API_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+
+
+def _api_json(status_code: int, content: dict[str, Any]) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content=content, headers=_API_HEADERS)
+
+
+def _resolve_fts_db_path(
+    db_path: Path,
+    *,
+    fts_db: str | Path | None = None,
+    enable_api: bool | None = None,
+    expected_commit: str | None = None,
+) -> tuple[Path | None, tempfile.TemporaryDirectory[str] | None]:
+    """Resolve and validate the FTS5 SQLite index path, returning `(fts_path, temp_dir_holder)`."""
+    if enable_api is False:
+        return None, None
+
+    if fts_db is not None:
+        cand = Path(fts_db)
+        if cand.is_symlink() or not cand.is_file():
+            raise ValueError(f"FTS5 index missing or is a symlink: {cand}")
+        if not has_full_map_tables(db_path):
+            raise ValueError("a4b_map.sqlite missing required map tables (nodes/links/papers/claims)")
+        resolved_fts = cand.resolve(strict=True)
+        validate_fts_db(resolved_fts, expected_commit=expected_commit)
+        return resolved_fts, None
+
+    default_fts = db_path.parent / FTS_DB_FILENAME
+    if default_fts.is_symlink():
+        raise ValueError(f"FTS5 index must not be a symlink: {default_fts}")
+    if default_fts.exists():
+        if not default_fts.is_file():
+            raise ValueError(f"FTS5 index is not a regular file: {default_fts}")
+        if not has_full_map_tables(db_path):
+            raise ValueError("a4b_map.sqlite missing required map tables (nodes/links/papers/claims)")
+        resolved_fts = default_fts.resolve(strict=True)
+        validate_fts_db(resolved_fts, expected_commit=expected_commit)
+        return resolved_fts, None
+
+    if enable_api is True:
+        if not has_full_map_tables(db_path):
+            raise ValueError("cannot enable API: a4b_map.sqlite missing required map tables")
+        tmp_dir = tempfile.TemporaryDirectory(prefix="a4b_fts_")
+        try:
+            tmp_fts = Path(tmp_dir.name) / FTS_DB_FILENAME
+            build_fts_index(db_path, tmp_fts)
+            resolved_fts = tmp_fts.resolve(strict=True)
+            validate_fts_db(resolved_fts, expected_commit=expected_commit)
+            return resolved_fts, tmp_dir
+        except Exception:
+            tmp_dir.cleanup()
+            raise
+
+    return None, None
+
+
+def create_app(
+    bundle_dir: str | Path,
+    *,
+    status_file: str | Path | None = None,
+    fts_db: str | Path | None = None,
+    enable_api: bool | None = None,
+    query_timeout_seconds: float = QUERY_TIMEOUT_SECONDS,
+    progress_steps: int = PROGRESS_HANDLER_STEPS,
+) -> ASGIApp:
     """Validate `bundle_dir` and return the configured FastAPI/Starlette ASGI app."""
     site_dir, db_path = validate_bundle_dir(bundle_dir)
+    health_meta = read_health_payload(db_path, check_evidence_summary=False)
     status_path = Path(status_file) if status_file is not None else None
+    fts_path, tmp_fts_dir = _resolve_fts_db_path(
+        db_path,
+        fts_db=fts_db,
+        enable_api=enable_api,
+        expected_commit=health_meta["build_commit"],
+    )
 
     fastapi_app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    if tmp_fts_dir is not None:
+        weakref.finalize(fastapi_app, tmp_fts_dir.cleanup)
+
+    @fastapi_app.exception_handler(RequestValidationError)
+    async def _on_validation_error(request: Request, _exc: RequestValidationError) -> JSONResponse:
+        return _api_json(400, {"error": "bad request"})
+
+    @fastapi_app.exception_handler(StarletteHTTPException)
+    async def _on_http_exc(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        status_code = int(exc.status_code)
+        msg = "not found" if status_code == 404 else "request error"
+        return _api_json(status_code, {"error": msg})
 
     @fastapi_app.api_route("/health", methods=["GET", "HEAD"])
     def health() -> JSONResponse:
         try:
-            payload = read_health_payload(db_path)
+            payload = read_health_payload(
+                db_path,
+                check_evidence_summary=False,
+                timeout_seconds=query_timeout_seconds,
+                progress_steps=progress_steps,
+            )
             deploy_info = read_deploy_status(status_path)
         except Exception:
             return JSONResponse(
@@ -328,6 +442,84 @@ def create_app(bundle_dir: str | Path, *, status_file: str | Path | None = None)
             headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-A4B-Server": "1"},
         )
 
+    if fts_path is not None:
+        @fastapi_app.api_route("/api/health", methods=["GET", "HEAD"])
+        def api_health() -> JSONResponse:
+            try:
+                map_info = read_health_payload(
+                    db_path,
+                    check_evidence_summary=False,
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                fts_info = validate_fts_db(
+                    fts_path,
+                    expected_commit=map_info["build_commit"],
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(503, {"error": "api unavailable"})
+            return _api_json(
+                200,
+                {
+                    "ok": True,
+                    "status": "ok",
+                    "api_version": API_VERSION,
+                    "build_commit": map_info["build_commit"],
+                    "built_at": map_info["built_at"],
+                    "indexed_nodes": fts_info["node_count"],
+                    "indexed_links": fts_info["link_count"],
+                },
+            )
+
+        @fastapi_app.api_route("/api/search", methods=["GET", "HEAD"])
+        def api_search(request: Request) -> JSONResponse:
+            qp = request.query_params
+            try:
+                result = query_fts_search(
+                    fts_path,
+                    q=qp.get("q", ""),
+                    kind=qp.get("kind", "all"),
+                    page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                assert_no_quote_fields(result)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _api_json(200, result)
+
+        @fastapi_app.api_route("/api/links", methods=["GET", "HEAD"])
+        def api_links(request: Request) -> JSONResponse:
+            qp = request.query_params
+            try:
+                result = query_node_links(
+                    db_path,
+                    node=qp.get("node", ""),
+                    page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                assert_no_quote_fields(result)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _api_json(200, result)
+
+        @fastapi_app.api_route("/api/{rest:path}", methods=["GET", "HEAD"])
+        def api_not_found(rest: str) -> JSONResponse:
+            return _api_json(404, {"error": "not found"})
+
     fastapi_app.mount("/", StaticFiles(directory=site_dir, html=True, follow_symlink=False), name="site")
     return _PathAndMethodGuardMiddleware(fastapi_app, site_dir=site_dir)
 
@@ -336,11 +528,13 @@ ALLOWED_BIND_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Serve a site bundle (site/ and /health) with FastAPI and uvicorn.")
+    parser = argparse.ArgumentParser(description="Serve a site bundle (site/, /health, and /api/*) with FastAPI and uvicorn.")
     parser.add_argument("--bundle", required=True, help="Bundle directory containing site/ and map/")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8090, help="Bind port (default: 8090)")
     parser.add_argument("--status-file", default=None, help="Optional path to deploy status.json")
+    parser.add_argument("--fts-db", default=None, help="Optional path to prebuilt FTS5 SQLite index")
+    parser.add_argument("--disable-api", action="store_true", help="Serve static site and /health only (no /api/*)")
     parser.add_argument(
         "--limit-concurrency",
         type=int,
@@ -358,7 +552,20 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"port must be in 1..65535, got {args.port}")
         if args.limit_concurrency < 1:
             raise ValueError(f"limit-concurrency must be >= 1, got {args.limit_concurrency}")
-        app = create_app(args.bundle, status_file=args.status_file)
+
+        bundle_path = Path(args.bundle)
+        _, db_path = validate_bundle_dir(bundle_path)
+        default_fts = db_path.parent / FTS_DB_FILENAME
+        enable_api: bool | None = False if args.disable_api else None
+        if not args.disable_api and args.fts_db is None and not default_fts.exists() and has_full_map_tables(db_path):
+            enable_api = True
+
+        app = create_app(
+            args.bundle,
+            status_file=args.status_file,
+            fts_db=args.fts_db,
+            enable_api=enable_api,
+        )
         uvicorn.run(
             app,
             host=args.host,
@@ -373,6 +580,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 __all__ = [
+    "API_VERSION",
+    "FTS_DB_FILENAME",
+    "InvalidQueryError",
+    "QueryTimeoutError",
+    "build_fts_index",
     "create_app",
     "main",
     "read_deploy_status",

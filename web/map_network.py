@@ -4,9 +4,27 @@ from __future__ import annotations
 
 import collections
 import heapq
+import importlib.util
 import json
 import math
-from typing import Any
+from pathlib import Path
+import sys
+from typing import Any, Callable
+
+
+def _get_node_id_validator() -> Callable[[str | None], bool] | None:
+    mod = sys.modules.get("a4b.server.node_ids")
+    if mod is not None and hasattr(mod, "is_valid_node_id"):
+        return mod.is_valid_node_id
+    path = Path(__file__).resolve().parents[1] / "src" / "a4b" / "server" / "node_ids.py"
+    if path.is_file():
+        spec = importlib.util.spec_from_file_location("a4b.server.node_ids", path)
+        if spec is not None and spec.loader is not None:
+            loaded = importlib.util.module_from_spec(spec)
+            sys.modules["a4b.server.node_ids"] = loaded
+            spec.loader.exec_module(loaded)
+            return loaded.is_valid_node_id
+    return None
 
 MAP_NETWORK_SCHEMA_VERSION = 1
 MAP_NETWORK_MAX_NODES = 1500
@@ -528,11 +546,13 @@ def build_map_network_payload(
     comp_coords = [_layout_component(comp, adj) for comp in raw_comps]
     coords_by_idx = _pack_components(raw_comps, comp_coords)
 
+    node_validator = _get_node_id_validator()
     node_rows: list[list[Any]] = []
     for idx, nid in enumerate(active_nids):
         nd = nodes_by_id[nid]
         has_reg = 1 if nd.get("has_registry_id") else 0
         key_val = str(nd.get("key") or "") if has_reg else ""
+        api_nid = str(nid) if (has_reg and (node_validator is None or node_validator(str(nid)))) else ""
         px, py = coords_by_idx[idx]
         node_rows.append(
             [
@@ -547,6 +567,7 @@ def build_map_network_payload(
                 comp_id_by_idx[idx],
                 px,
                 py,
+                api_nid,
             ]
         )
 
@@ -772,12 +793,14 @@ def validate_map_network_payload(
 
     n_nodes = len(nodes)
     for i, row in enumerate(nodes):
-        if not isinstance(row, list) or len(row) != 11:
-            raise ValueError(f"map/graph.json nodes[{i}] must be a 11-element list")
+        if not isinstance(row, list) or len(row) not in (11, 12):
+            raise ValueError(f"map/graph.json nodes[{i}] must be a 11- or 12-element list")
         if not _is_int(row[0]) or row[0] != i:
             raise ValueError(f"map/graph.json nodes[{i}][0] must equal {i}")
         if not isinstance(row[1], str) or not isinstance(row[2], str) or not isinstance(row[3], str):
             raise ValueError(f"map/graph.json nodes[{i}] label/kind/key must be strings")
+        if len(row) == 12 and not isinstance(row[11], str):
+            raise ValueError(f"map/graph.json nodes[{i}][11] api_node_id must be a string")
         if not _is_int(row[4]) or row[4] not in (0, 1):
             raise ValueError(f"map/graph.json nodes[{i}][4] must be 0 or 1")
         for idx in (5, 6, 7, 8):

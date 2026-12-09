@@ -1011,6 +1011,99 @@
     var fullLinksFailed = false;
     var dynamicRenderLimit = 200;
     var activeKind = 'all';
+    var activeNodeId = '';
+    var apiMode = 'unknown';
+    var apiMeta = null;
+    var apiPage = 1;
+    var apiReqSeq = 0;
+    var apiActiveRows = [];
+    var apiTotal = 0;
+    var apiTotalCapped = false;
+    var apiHasMore = false;
+    var apiLastKey = '';
+
+    function fetchJsonTimeout(url, timeoutMs) {
+      if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timerId = null;
+      var settled = false;
+      var opts = ctrl ? { signal: ctrl.signal } : undefined;
+      var clear = function () {
+        settled = true;
+        if (timerId !== null && typeof clearTimeout === 'function') {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      };
+      return new Promise(function (resolve, reject) {
+        if (typeof setTimeout === 'function') {
+          timerId = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            timerId = null;
+            if (ctrl) {
+              try { ctrl.abort(); } catch (err) {}
+            }
+            reject(new Error('Request timed out'));
+          }, timeoutMs);
+        }
+        Promise.resolve(fetch(url, opts))
+          .then(function (res) {
+            if (!res || !res.ok) {
+              var httpErr = new Error('HTTP ' + (res ? res.status : 'error'));
+              httpErr.status = res ? res.status : 0;
+              throw httpErr;
+            }
+            return res.json();
+          })
+          .then(
+            function (data) {
+              if (settled) return;
+              clear();
+              resolve(data);
+            },
+            function (err) {
+              if (settled) return;
+              clear();
+              reject(err);
+            }
+          );
+      });
+    }
+
+    function probeApiHealth() {
+      if (apiMode !== 'unknown') return;
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+        apiMode = 'failed';
+        return;
+      }
+      apiMode = 'probing';
+      fetchJsonTimeout('/api/health', 1500)
+        .then(function (data) {
+          if (
+            data &&
+            typeof data === 'object' &&
+            data.api_version === '1' &&
+            (data.ok === true || data.status === 'ok') &&
+            typeof data.build_commit === 'string'
+          ) {
+            apiMode = 'ready';
+            apiMeta = data;
+            syncClaimsMap();
+          } else {
+            apiMode = 'failed';
+            if ((cmapFilterInput && (cmapFilterInput.value || '').trim()) || activeKind !== 'all' || activeNodeId) {
+              syncClaimsMap();
+            }
+          }
+        })
+        .catch(function () {
+          apiMode = 'failed';
+          if ((cmapFilterInput && (cmapFilterInput.value || '').trim()) || activeKind !== 'all' || activeNodeId) {
+            syncClaimsMap();
+          }
+        });
+    }
 
     function pluralWord(n, singular) {
       return n === 1 ? singular : singular + 's';
@@ -1291,9 +1384,124 @@
         });
     }
 
+    function renderApiRows(qRaw) {
+      if (!cmapDynamic) return;
+      cmapRows.forEach(function (row) { row.hidden = true; });
+      while (cmapDynamic.firstChild) cmapDynamic.removeChild(cmapDynamic.firstChild);
+      for (var i = 0; i < apiActiveRows.length; i++) {
+        cmapDynamic.appendChild(buildDynamicRow(apiActiveRows[i]));
+      }
+      if (apiHasMore) {
+        var nextBtn = mkEl('button', 'btn-secondary-sm', 'Load next 50 matching links');
+        nextBtn.setAttribute('type', 'button');
+        nextBtn.style.marginTop = 'var(--s-2)';
+        nextBtn.addEventListener('click', function () {
+          apiPage += 1;
+          runApiSearchOrLinks(true, qRaw);
+        });
+        cmapDynamic.appendChild(nextBtn);
+      }
+      cmapDynamic.hidden = false;
+      if (cmapCountEl) {
+        var totalStr = apiTotalCapped ? ('first ' + apiTotal.toLocaleString() + '+') : apiTotal.toLocaleString();
+        if (activeNodeId) {
+          cmapCountEl.textContent = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' node links shown';
+        } else {
+          cmapCountEl.textContent = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' matching links across full map';
+        }
+      }
+      if (cmapEmptyEl) {
+        while (cmapEmptyEl.firstChild) cmapEmptyEl.removeChild(cmapEmptyEl.firstChild);
+        if (apiActiveRows.length === 0) {
+          cmapEmptyEl.appendChild(document.createTextNode('No matching links found across the full map.'));
+          cmapEmptyEl.hidden = false;
+        } else {
+          cmapEmptyEl.hidden = true;
+        }
+      }
+    }
+
+    function runApiSearchOrLinks(append, qRaw) {
+      if (!cmapDynamic) return;
+      var reqKey = activeNodeId ? ('node:' + activeNodeId) : ('q:' + activeKind + ':' + qRaw);
+      if (!append && reqKey !== apiLastKey) {
+        apiPage = 1;
+        apiActiveRows = [];
+        apiLastKey = reqKey;
+      }
+      if (!activeNodeId && qRaw.length > 200) {
+        cmapRows.forEach(function (row) { row.hidden = true; });
+        while (cmapDynamic.firstChild) cmapDynamic.removeChild(cmapDynamic.firstChild);
+        cmapDynamic.hidden = false;
+        if (cmapCountEl) cmapCountEl.textContent = 'Query must be at most 200 characters.';
+        if (cmapEmptyEl) {
+          while (cmapEmptyEl.firstChild) cmapEmptyEl.removeChild(cmapEmptyEl.firstChild);
+          cmapEmptyEl.appendChild(document.createTextNode('Query must be at most 200 characters.'));
+          cmapEmptyEl.hidden = false;
+        }
+        return;
+      }
+
+      var mySeq = ++apiReqSeq;
+      var isNodeLookup = !!activeNodeId;
+      if (!append && cmapCountEl) {
+        cmapCountEl.textContent = 'Searching full map...';
+      }
+      var url;
+      if (isNodeLookup) {
+        url = '/api/links?node=' + encodeURIComponent(activeNodeId) + '&page=' + encodeURIComponent(String(apiPage));
+      } else {
+        var apiKind = activeKind === 'all' ? 'link' : activeKind;
+        url = '/api/search?q=' + encodeURIComponent(qRaw) + '&kind=' + encodeURIComponent(apiKind) + '&page=' + encodeURIComponent(String(apiPage));
+      }
+
+      fetchJsonTimeout(url, 4000)
+        .then(function (data) {
+          if (mySeq !== apiReqSeq) return;
+          if (!data || typeof data !== 'object' || data.api_version !== '1' || !Array.isArray(data.links)) {
+            throw new Error('invalid API payload');
+          }
+          var rows = data.links;
+          if (!append) apiActiveRows = rows.slice();
+          else apiActiveRows = apiActiveRows.concat(rows);
+          apiTotal = (typeof data.total === 'number' && isFinite(data.total) && data.total >= 0) ? Math.floor(data.total) : apiActiveRows.length;
+          apiTotalCapped = !!data.total_capped;
+          apiHasMore = !!data.has_more;
+          renderApiRows(qRaw);
+        })
+        .catch(function (err) {
+          if (mySeq !== apiReqSeq) return;
+          if (err && err.status === 400 && isNodeLookup) {
+            activeNodeId = '';
+            apiLastKey = '';
+            apiPage = 1;
+            apiActiveRows = [];
+            syncClaimsMap();
+            return;
+          }
+          apiMode = 'failed';
+          activeNodeId = '';
+          syncClaimsMap();
+        });
+    }
+
     function syncClaimsMap() {
       var qRaw = cmapFilterInput ? (cmapFilterInput.value || '').trim() : '';
       var q = qRaw.toLowerCase();
+
+      if (apiMode === 'ready' && cmapDynamic && (q !== '' || activeKind !== 'all' || activeNodeId !== '')) {
+        runApiSearchOrLinks(false, qRaw);
+        return;
+      }
+
+      if (apiMode === 'unknown') {
+        probeApiHealth();
+      }
+      if (apiMode === 'probing' && (q !== '' || activeKind !== 'all' || activeNodeId !== '')) {
+        if (cmapCountEl) cmapCountEl.textContent = 'Checking map search API...';
+        return;
+      }
+
       var useFull = !!(fullLinksData && cmapDynamic && (q !== '' || activeKind !== 'all'));
 
       if ((q !== '' || activeKind !== 'all') && linksSrc && !fullLinksData && !fullLinksFailed) {
@@ -1338,6 +1546,16 @@
         return;
       }
 
+      if (q === '' && activeKind === 'all' && activeNodeId === '') {
+        apiLastKey = '';
+        apiPage = 1;
+        apiActiveRows = [];
+        apiTotal = 0;
+        apiTotalCapped = false;
+        apiHasMore = false;
+        apiReqSeq += 1;
+      }
+
       if (cmapDynamic) {
         cmapDynamic.hidden = true;
         while (cmapDynamic.firstChild) cmapDynamic.removeChild(cmapDynamic.firstChild);
@@ -1357,7 +1575,14 @@
       });
       if (cmapCountEl) {
         var totalMeta = cmapEmptyEl ? Number(cmapEmptyEl.getAttribute('data-total-links')) || cmapRows.length : cmapRows.length;
-        if (linksSrc && fullLinksFailed) {
+        if (apiMode === 'ready' && q === '' && activeKind === 'all') {
+          var apiTotalLinks = (apiMeta && typeof apiMeta.indexed_links === 'number' && apiMeta.indexed_links > 0) ? apiMeta.indexed_links : totalMeta;
+          if (apiTotalLinks > cmapRows.length) {
+            cmapCountEl.textContent = shown + ' of ' + cmapRows.length + ' preview links shown (filter searches all ' + apiTotalLinks.toLocaleString() + ' links)';
+          } else {
+            cmapCountEl.textContent = shown + ' of ' + cmapRows.length + ' links shown';
+          }
+        } else if (linksSrc && fullLinksFailed) {
           if (q === '' && activeKind === 'all') {
             cmapCountEl.textContent = shown + ' of ' + cmapRows.length + ' preview links shown (full index unavailable; filter searches preview only)';
           } else {
@@ -1379,9 +1604,17 @@
       renderCmapEmptyNotice(shown, false);
     }
 
+    function resetCmapKindToAll() {
+      activeKind = 'all';
+      cmapTabs.forEach(function (b) {
+        b.setAttribute('aria-selected', (b.getAttribute('data-cmap-tab') || '') === 'all' ? 'true' : 'false');
+      });
+    }
+
     cmapTabs.forEach(function (btn) {
       btn.addEventListener('click', function () {
         dynamicRenderLimit = 200;
+        activeNodeId = '';
         activeKind = btn.getAttribute('data-cmap-tab') || 'all';
         cmapTabs.forEach(function (b) {
           b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
@@ -1391,8 +1624,14 @@
     });
 
     if (cmapFilterInput) {
-      cmapFilterInput.addEventListener('input', function () {
+      cmapFilterInput.addEventListener('input', function (ev) {
         dynamicRenderLimit = 200;
+        var dispatchedNodeId = (ev && ev._apiNodeId) || cmapFilterInput._a4bApiNodeId || '';
+        cmapFilterInput._a4bApiNodeId = '';
+        if (dispatchedNodeId) {
+          resetCmapKindToAll();
+        }
+        activeNodeId = dispatchedNodeId;
         syncClaimsMap();
       });
     }
@@ -1400,14 +1639,19 @@
     cmapRoot.querySelectorAll('[data-cmap-node-label]').forEach(function (nd) {
       nd.addEventListener('click', function () {
         var label = nd.getAttribute('data-cmap-node-label') || '';
+        var nodeId = nd.getAttribute('data-cmap-node-id') || '';
         if (cmapFilterInput) {
           dynamicRenderLimit = 200;
+          resetCmapKindToAll();
+          activeNodeId = nodeId;
           cmapFilterInput.value = label;
           syncClaimsMap();
           cmapFilterInput.focus();
         }
       });
     });
+
+    probeApiHealth();
 
     if (cmapFilterInput && typeof URLSearchParams === 'function') {
       var urlQ = new URLSearchParams(window.location.search || '').get('q');

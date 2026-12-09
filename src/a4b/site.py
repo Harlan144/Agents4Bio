@@ -34,6 +34,7 @@ from typing import Any
 
 import yaml
 
+from a4b._common import INDEPENDENCE
 from a4b.contributors import NO_CONTRIBUTOR_LABEL, _entry_contributor_key, _normalise_contributor_name
 from a4b.compiler import dataset_ids_seen, normal_claim_rows
 from a4b.disease_view import GENE_ORDER_BASIS, NO_GENE_OBSERVED, OBSERVED, disease_view, load_v01_entry
@@ -1953,13 +1954,6 @@ NODE_KIND_LABELS = {"gene": "gene", "disease": "disease", "cell_type": "cell typ
                     "drug_or_perturbation": "drug or perturbation", "other": "other"}
 FAMILIES = {"differs_between": "differs between groups", "associated_with": "is associated with",
             "effect_on": "has an effect on"}
-INDEPENDENCE = {
-    "different_datasets": ("two claims of different papers count as two when every experiment behind both names its "
-                           "datasets by ID and no ID is shared; when the data behind one of them are not all named, "
-                           "when no dataset ID named behind either is shared or appears anywhere in the other "
-                           "paper's entry"),
-    "different_paper_ids": "two claims of different papers count as two when neither names a dataset ID behind it",
-}
 AUTHORS_NOT_RECORDED = "Entries record no author list, so shared authors are not shown and do not decide independence."
 V01_LEFT_OUT = "a version 0.1 entry: the claims map reads the normal form of version 0.2 claims only"
 

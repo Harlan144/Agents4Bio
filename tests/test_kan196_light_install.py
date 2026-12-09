@@ -151,6 +151,9 @@ def test_lightweight_modules_import_without_dataset_deps() -> None:
         "a4b.ast_guard",
         "a4b.verify",
         "a4b.catalogue",
+        "a4b.server",
+        "a4b.server.fts",
+        "a4b.server.node_ids",
     ]
     code = (
         f"import importlib\n"

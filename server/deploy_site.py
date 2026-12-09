@@ -783,12 +783,25 @@ def _smoke_check_unpacked(staging_dir: Path, manifest: dict[str, Any], *, venv_p
         for col_label, val in zip(("paper_count", "claim_count", "node_count", "link_count"), rows[0][2:]):
             if isinstance(val, bool) or not isinstance(val, int) or val < 0:
                 raise SmokeCheckError(f"smoke check failed: invalid SQLite meta.{col_label}: {val!r}")
-        claims_cols = conn.execute("PRAGMA table_info(claims)").fetchall()
-        if not claims_cols:
+        tables = [
+            str(r[0])
+            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            if r[0]
+        ]
+        if "claims" not in tables:
             raise SmokeCheckError("smoke check failed: SQLite claims table missing")
-        col_names = {str(r[1]).lower() for r in claims_cols}
-        if "quote" in col_names:
-            raise SmokeCheckError("smoke check failed: SQLite claims table must not have a quote column")
+        for tbl in tables:
+            escaped_tbl = tbl.replace('"', '""')
+            tbl_cols = conn.execute(f'PRAGMA table_info("{escaped_tbl}")').fetchall()
+            col_names = {str(r[1]).lower() for r in tbl_cols}
+            if "quote" in col_names:
+                raise SmokeCheckError(f"smoke check failed: SQLite {tbl} table must not have a quote column")
+            if tbl == "claims" and "evidence_summary" in col_names:
+                non_empty = conn.execute(
+                    "SELECT 1 FROM claims WHERE evidence_summary IS NOT NULL AND TRIM(evidence_summary) != '' LIMIT 1"
+                ).fetchone()
+                if non_empty is not None:
+                    raise SmokeCheckError("smoke check failed: SQLite claims.evidence_summary must be empty/null")
     except sqlite3.Error as exc:
         raise SmokeCheckError(f"smoke check failed: SQLite query error: {exc}") from exc
     finally:
@@ -816,6 +829,73 @@ def _smoke_check_unpacked(staging_dir: Path, manifest: dict[str, Any], *, venv_p
             mem.close()
         except sqlite3.Error as exc:
             raise SmokeCheckError(f"smoke check failed: Python sqlite3 lacks FTS5: {exc}") from exc
+
+
+def _build_release_fts_index(staging_dir: Path, *, venv_python: Path) -> Path | None:
+    """Build read-only FTS5 index `map/a4b_map_fts.sqlite` inside staging_dir when map tables exist."""
+    db_path = staging_dir / "map" / "a4b_map.sqlite"
+    fts_path = staging_dir / "map" / "a4b_map_fts.sqlite"
+    if fts_path.is_symlink():
+        raise SmokeCheckError("smoke check failed: map/a4b_map_fts.sqlite must not be a symlink")
+
+    uri = f"{db_path.resolve().as_uri()}?mode=ro&immutable=1"
+    try:
+        conn = sqlite3.connect(uri, uri=True)
+        try:
+            tables = {
+                str(r[0])
+                for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                if r[0]
+            }
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        raise SmokeCheckError(f"smoke check failed: cannot inspect map/a4b_map.sqlite tables: {exc}") from exc
+
+    if not {"meta", "papers", "nodes", "links", "claims"}.issubset(tables):
+        return None
+
+    try:
+        proc = subprocess.run(
+            [
+                str(venv_python),
+                "-P",
+                "-c",
+                "import sys; from a4b.server.fts import main; raise SystemExit(main(sys.argv[1:]))",
+                "--map-db",
+                str(db_path),
+                "--out",
+                str(fts_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise SmokeCheckError("smoke check failed: FTS5 index build timed out after 120s") from exc
+
+    if proc.returncode != 0:
+        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
+        raise SmokeCheckError(f"smoke check failed: failed to build FTS5 index: {detail}")
+
+    if fts_path.is_symlink() or not fts_path.is_file():
+        raise SmokeCheckError("smoke check failed: FTS5 build did not produce regular map/a4b_map_fts.sqlite")
+    os.chmod(fts_path, 0o644)
+
+    fts_uri = f"{fts_path.resolve().as_uri()}?mode=ro&immutable=1"
+    try:
+        fconn = sqlite3.connect(fts_uri, uri=True)
+        try:
+            meta_rows = fconn.execute("SELECT schema_version, build_commit FROM fts_meta").fetchall()
+            if len(meta_rows) != 1 or str(meta_rows[0][0]) != "1":
+                raise SmokeCheckError("smoke check failed: malformed fts_meta in map/a4b_map_fts.sqlite")
+            fconn.execute("SELECT count(*) FROM search_docs").fetchone()
+            fconn.execute("SELECT rowid FROM search_fts WHERE search_fts MATCH '\"a4b_smoke_probe\"' LIMIT 1").fetchall()
+        finally:
+            fconn.close()
+    except sqlite3.Error as exc:
+        raise SmokeCheckError(f"smoke check failed: FTS5 index query failed: {exc}") from exc
+    return fts_path
 
 
 def _poll_local_health(port: int, expected_commit: str, *, timeout: float, proc: subprocess.Popen[str] | None = None) -> dict[str, Any]:
@@ -919,6 +999,28 @@ def _smoke_check_server(
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         _poll_local_health(smoke_port, manifest["build_commit"], timeout=timeout, proc=proc)
+        if (staging_dir / "map" / "a4b_map_fts.sqlite").is_file():
+            conn: http.client.HTTPConnection | None = None
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", smoke_port, timeout=2)
+                conn.request("GET", "/api/health")
+                resp = conn.getresponse()
+                raw = resp.read()
+                if resp.status != 200:
+                    raise SmokeCheckError(f"smoke check failed: /api/health returned HTTP {resp.status}")
+                api_doc = _loads_strict_json(raw.decode("utf-8"), "/api/health")
+                if not isinstance(api_doc, dict) or api_doc.get("api_version") != "1" or not api_doc.get("ok"):
+                    raise SmokeCheckError(f"smoke check failed: unexpected /api/health payload: {api_doc!r}")
+                reported = str(api_doc.get("build_commit") or "").strip().lower()
+                if not _COMMIT_PREFIX_RE.fullmatch(reported) or not manifest["build_commit"].startswith(reported):
+                    raise SmokeCheckError(
+                        f"smoke check failed: /api/health build_commit {reported!r} != {manifest['build_commit']!r}"
+                    )
+            except (OSError, http.client.HTTPException, ValueError) as exc:
+                raise SmokeCheckError(f"smoke check failed: /api/health probe error: {exc}") from exc
+            finally:
+                if conn is not None:
+                    conn.close()
     except DeployError as exc:
         raise SmokeCheckError(str(exc)) from exc
     finally:
@@ -1250,6 +1352,7 @@ def deploy_site(
             _unpack_bundle_safely(tmp_tar, staging_dir)
             venv_python = _install_release_venv(staging_dir, python_bin=python_bin)
             _smoke_check_unpacked(staging_dir, manifest, venv_python=venv_python)
+            _build_release_fts_index(staging_dir, venv_python=venv_python)
             _smoke_check_server(
                 staging_dir,
                 manifest,

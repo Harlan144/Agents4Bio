@@ -17,6 +17,16 @@ STRICTNESS = ("open_core", "share_alike", "unreviewed", "restricted")
 DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels"})
 INSTALL_DATASETS_HINT = 'pip install -e ".[datasets]"'
 
+INDEPENDENCE = {
+    "different_datasets": (
+        "two claims of different papers count as two when every experiment behind both names its "
+        "datasets by ID and no ID is shared; when the data behind one of them are not all named, "
+        "when no dataset ID named behind either is shared or appears anywhere in the other "
+        "paper's entry"
+    ),
+    "different_paper_ids": "two claims of different papers count as two when neither names a dataset ID behind it",
+}
+
 
 class MissingDatasetsDependencyError(ImportError):
     """Raised when an optional `[datasets]` package is needed but not installed."""

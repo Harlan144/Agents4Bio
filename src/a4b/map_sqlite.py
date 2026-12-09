@@ -769,7 +769,7 @@ def build_map_sqlite_release(
             ds_json = json.dumps(p["dataset_ids"], ensure_ascii=False) if p["dataset_ids"] is not None else None
             for cl in p["claims"]:
                 cid = str(cl["claim_id"])
-                ev_summary = str(cl["significance_label"])
+                ev_summary = None
                 vstat = str(
                     cl.get("verification_status")
                     or resolved_statuses.get(qualified_id(pid, cid), resolved_statuses.get(cid, DEFAULT_VERIFICATION_STATUS))

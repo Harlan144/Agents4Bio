@@ -153,12 +153,25 @@ def _verify_map_sqlite(db_path: Path, build_commit: str) -> str:
         if not db_built_at:
             raise ValueError("a4b_map.sqlite meta.built_at must not be blank")
         _validate_iso8601_utc(db_built_at, "meta.built_at")
-        claims_cols = conn.execute("PRAGMA table_info(claims)").fetchall()
-        if not claims_cols:
+        tables = [
+            str(r[0])
+            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            if r[0]
+        ]
+        if "claims" not in tables:
             raise ValueError("a4b_map.sqlite missing claims table")
-        col_names = {str(row[1]).lower() for row in claims_cols}
-        if "quote" in col_names:
-            raise ValueError("a4b_map.sqlite claims table must not contain a quote column")
+        for tbl in tables:
+            escaped_tbl = tbl.replace('"', '""')
+            cols = conn.execute(f'PRAGMA table_info("{escaped_tbl}")').fetchall()
+            col_names = {str(row[1]).lower() for row in cols}
+            if "quote" in col_names:
+                raise ValueError(f"a4b_map.sqlite {tbl} table must not contain a quote column")
+            if tbl == "claims" and "evidence_summary" in col_names:
+                non_empty = conn.execute(
+                    "SELECT 1 FROM claims WHERE evidence_summary IS NOT NULL AND TRIM(evidence_summary) != '' LIMIT 1"
+                ).fetchone()
+                if non_empty is not None:
+                    raise ValueError("a4b_map.sqlite claims.evidence_summary must be empty/null")
         return db_built_at
     finally:
         conn.close()
