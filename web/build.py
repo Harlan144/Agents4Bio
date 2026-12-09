@@ -3599,6 +3599,8 @@ def _render_claims_map_body(
                 dir_summary = '<span style="color:var(--neg-fg);">- decrease</span>'
             elif d0 == "null":
                 dir_summary = '<span class="muted">0 no change</span>'
+            elif d0 == "absent":
+                dir_summary = '<span class="muted">&#8709; absent</span>'
             else:
                 dir_summary = f'<span class="muted">{e(d0.replace("_", " "))}</span>'
 

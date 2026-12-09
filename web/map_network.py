@@ -24,6 +24,7 @@ _DIR_CODES = {
     "increase": 0,
     "decrease": 1,
     "null": 2,
+    "absent": 4,
 }
 
 
@@ -795,8 +796,8 @@ def validate_map_network_payload(
             raise ValueError(f"map/graph.json links[{i}][2] status must be 0 or 1")
         if not _is_int(row[3]) or row[3] not in (0, 1):
             raise ValueError(f"map/graph.json links[{i}][3] directed must be 0 or 1")
-        if not _is_int(row[4]) or row[4] not in (0, 1, 2, 3):
-            raise ValueError(f"map/graph.json links[{i}][4] direction code must be 0..3")
+        if not _is_int(row[4]) or row[4] not in (0, 1, 2, 3, 4):
+            raise ValueError(f"map/graph.json links[{i}][4] direction code must be 0..4")
         if not _is_int(row[5]) or row[5] not in (0, 1):
             raise ValueError(f"map/graph.json links[{i}][5] agree must be 0 or 1")
         for cnt_col in (6, 7):

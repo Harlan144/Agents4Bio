@@ -96,9 +96,13 @@ PREDICATES = {
 DESCRIPTIVE = frozenset({"expressed_in", "marker_of", "component_of", "localizes_to", "under_selection_in",
                          "conserved_across", "gained_in", "lost_in"})
 DIRECTIONS = {"increase": "an increase", "decrease": "a decrease", "bidirectional": "in both directions",
-              "null": "no change", "present": "present", "not_stated": "direction not stated"}
+              "null": "no change", "present": "present", "absent": "absent: looked for and not found",
+              "not_stated": "direction not stated"}
+# A descriptive claim whose direction is absent reads as the negated relation, never as the relation itself.
+ABSENT_PHRASES = {"expressed_in": "is not expressed in", "binds": "does not bind",
+                  "component_of": "is not a component of", "localizes_to": "is not found in"}
 CONSISTENT = {"increases": {"increase"}, "decreases": {"decrease"}, "no_effect_on": {"null"}}
-DIRECTION_GLYPHS = {"increase": "+", "decrease": "−", "null": "0", "bidirectional": "±", "present": "•"}
+DIRECTION_GLYPHS = {"increase": "+", "decrease": "−", "null": "0", "bidirectional": "±", "present": "•", "absent": "∅"}
 NOT_RECORDED = "not_recorded"
 SIGNIFICANCE = {"significant": "significant, as the authors report it",
                 "not_significant": "not significant, as the authors report it",
@@ -152,7 +156,7 @@ NODE_TYPES = {"disease": "the disease", "gene": "a gene", "drug": "a drug", "tis
               "cell_type": "a cell type", "readout": "what a perturbed gene changes", "paper": "a paper read here"}
 EDGE_KINDS = {"association": "gene associated with the disease in databases (thicker: higher score)",
               "claim": "claim from a paper, not yet verified (+ increases, − decreases, 0 no effect found, "
-                       "± both directions, • present)",
+                       "± both directions, • present, ∅ absent)",
               "drug_target": "drug acts on gene", "drug_disease": "drug linked to the disease by trials or approvals"}
 UNRESOLVED = "UNRESOLVED:"
 
@@ -403,6 +407,8 @@ def claim_sentence(reg: Registry, claim: dict[str, Any]) -> tuple[str, list[str]
     """One claim as a sentence that says no more than the claim, and the marks that go with it."""
     subj, obj, pred, direction = claim["subject"], claim["object"], claim["predicate"], claim["direction"]
     phrase = plain(PREDICATES, pred, "predicate")
+    if direction == "absent":
+        phrase = plain(ABSENT_PHRASES, pred, "absent predicate")
     dir_text = plain(DIRECTIONS, direction, "direction")
     if obj.get("type") == "perturbation":
         obj_text, obj_name, obj_has_id = _perturbation(reg, obj)
@@ -416,8 +422,8 @@ def claim_sentence(reg: Registry, claim: dict[str, Any]) -> tuple[str, list[str]
         if not has_id:
             no_id.append(target_text)
         if pred in DESCRIPTIVE:
-            text = (f"With {pert}, the paper records {obj_text} as present" if pred == "expressed_in"
-                    and direction == "present" else
+            text = (f"With {pert}, the paper records {obj_text} as {direction}" if pred == "expressed_in"
+                    and direction in ("present", "absent") else
                     f"With {pert}, the paper records the relation “{phrase}” for {obj_text} ({dir_text})")
         else:
             text = f"{pert[0].upper()}{pert[1:]} {phrase} {obj_text}"

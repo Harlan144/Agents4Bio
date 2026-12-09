@@ -48,6 +48,9 @@ _DIRECTION_ALIASES = {
     "mixed": "bidirectional",
     "present": "present",
     "yes": "present",
+    "absent": "absent",
+    "not_detected": "absent",
+    "not_expressed": "absent",
     "not_stated": "not_stated",
     "unspecified": "not_stated",
 }

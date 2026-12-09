@@ -91,6 +91,13 @@ _PREDICATE_LABELS: dict[str, str] = {
     "occurs_in": "occurs in",
 }
 
+_ABSENT_PREDICATE_LABELS: dict[str, str] = {
+    "expressed_in": "is not expressed in",
+    "binds": "does not bind",
+    "component_of": "is not a component of",
+    "localizes_to": "is not found in",
+}
+
 _MODEL_SYSTEM_LABELS: dict[str, str] = {
     "human_in_vivo": "human, in vivo",
     "human_primary_ex_vivo": "human primary cells, ex vivo",
@@ -289,11 +296,25 @@ def _format_entity_label(end: Any) -> str:
     return _clean_text(end) or "entity"
 
 
+def _is_perturbation(end: Any) -> bool:
+    return isinstance(end, dict) and ("entity" in end or end.get("type") == "perturbation")
+
+
 def _format_claim_sentence(claim: dict[str, Any]) -> str:
-    subj_label = _format_entity_label(claim.get("subject"))
+    subj = claim.get("subject")
+    subj_label = _format_entity_label(subj)
     raw_pred = _clean_text(claim.get("predicate")) or "relates_to"
-    pred_label = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
     obj_label = _format_entity_label(claim.get("object"))
+    direction = _clean_text(claim.get("direction"))
+    if direction == "absent":
+        if _is_perturbation(subj):
+            return re.sub(r"\s+", " ", f"With {subj_label}, the paper records {obj_label} as absent").strip()
+        pred_label = _ABSENT_PREDICATE_LABELS.get(raw_pred)
+        if pred_label is None:
+            pred_label = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
+            return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label} (absent)").strip()
+        return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label}").strip()
+    pred_label = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
     return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label}").strip()
 
 

@@ -27,7 +27,8 @@
     { text: '+ increase', cls: 'is-pos' },
     { text: '- decrease', cls: 'is-neg' },
     { text: '0 no change', cls: 'is-null' },
-    { text: 'mixed / other', cls: 'is-mixed' }
+    { text: 'mixed / other', cls: 'is-mixed' },
+    { text: '\u2205 absent', cls: 'is-null' }
   ];
 
   function isDarkTheme() {

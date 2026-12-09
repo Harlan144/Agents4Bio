@@ -504,12 +504,24 @@ refuse:
     path: [claims, 10, predicate]
     set: binds
     also: {file: claims, path: [claims, 10, direction], set: increase}
-    error: ["claims.yaml: $.claims[10].direction", "binds, component_of, marker_of and expressed_in take direction present"]
+    error: ["claims.yaml: $.claims[10].direction", "binds, component_of and expressed_in take direction present, or absent when the authors looked and report it not there"]
+  - rule: marker_of takes direction present
+    file: claims
+    path: [claims, 10, predicate]
+    set: marker_of
+    also: {file: claims, path: [claims, 10, direction], set: increase}
+    error: ["claims.yaml: $.claims[10].direction", "marker_of takes direction present; a marker defined by its absence is written expressed_in with direction absent"]
+  - rule: direction absent goes only with the four descriptive predicates
+    file: claims
+    path: [claims, 10, predicate]
+    set: modifies
+    also: {file: claims, path: [claims, 10, direction], set: absent}
+    error: ["claims.yaml: $.claims[10].predicate", "direction absent is written only with expressed_in, binds, component_of or localizes_to"]
   - rule: localizes_to has no bidirectional direction
     file: claims
     path: [claims, 10, direction]
     set: bidirectional
-    error: ["claims.yaml: $.claims[10].direction", "localizes_to takes direction present (found there), increase or decrease (a change), or \"null\" (a form that did not move)"]
+    error: ["claims.yaml: $.claims[10].direction", "localizes_to takes direction present (found there), absent (looked for and not found there), increase or decrease (a change), or \"null\" (a form that did not move)"]
   - rule: an unquoted null direction is refused with a message to quote it
     file: claims
     path: [claims, 13, direction]

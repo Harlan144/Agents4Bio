@@ -198,13 +198,14 @@
       "x-reason": "the predicate is one of the effect predicates or the descriptive predicates"
     },
     "direction": {
-      "description": "not_stated is for a result the paper reports without saying which way it goes. It is written only with associated_with or differs_between (the open predicates are checked in a4b.schema_v02).",
+      "description": "not_stated is for a result the paper reports without saying which way it goes. It is written only with associated_with or differs_between (the open predicates are checked in a4b.schema_v02). absent is for a relation the authors looked for and report as not there, such as a gene product not detected in a cell type. It is written only with expressed_in, binds, component_of or localizes_to.",
       "enum": [
         "increase",
         "decrease",
         "null",
         "bidirectional",
         "present",
+        "absent",
         "not_stated"
       ]
     },
@@ -1655,9 +1656,42 @@
                 "enum": [
                   "binds",
                   "component_of",
-                  "marker_of",
                   "expressed_in"
                 ]
+              },
+              "direction": {
+                "$ref": "#/$defs/direction"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "present",
+                      "absent"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/migration_unknown"
+                  }
+                ],
+                "x-reason": "binds, component_of and expressed_in take direction present, or absent when the authors looked and report it not there"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "predicate",
+              "direction"
+            ],
+            "properties": {
+              "predicate": {
+                "const": "marker_of"
               },
               "direction": {
                 "$ref": "#/$defs/direction"
@@ -1675,7 +1709,32 @@
                     "$ref": "#/$defs/migration_unknown"
                   }
                 ],
-                "x-reason": "binds, component_of, marker_of and expressed_in take direction present"
+                "x-reason": "marker_of takes direction present; a marker defined by its absence is written expressed_in with direction absent"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "direction"
+            ],
+            "properties": {
+              "direction": {
+                "const": "absent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "predicate": {
+                "enum": [
+                  "expressed_in",
+                  "binds",
+                  "component_of",
+                  "localizes_to"
+                ],
+                "x-reason": "direction absent is written only with expressed_in, binds, component_of or localizes_to"
               }
             }
           }
@@ -1770,6 +1829,7 @@
                   {
                     "enum": [
                       "present",
+                      "absent",
                       "increase",
                       "decrease",
                       "null"
@@ -1779,7 +1839,7 @@
                     "$ref": "#/$defs/migration_unknown"
                   }
                 ],
-                "x-reason": "localizes_to takes direction present (found there), increase or decrease (a change), or \"null\" (a form that did not move)"
+                "x-reason": "localizes_to takes direction present (found there), absent (looked for and not found there), increase or decrease (a change), or \"null\" (a form that did not move)"
               }
             }
           }

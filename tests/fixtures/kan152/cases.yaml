@@ -360,11 +360,11 @@ refuse:
     error: ["claims.yaml: $.claims[3].direction", "'present' was expected"]
 
   # direction not_stated
-  - rule: direction is one of six values
+  - rule: direction is one of seven values
     file: claims
     path: [claims, 0, direction]
     set: unclear
-    error: ["claims.yaml: $.claims[0].direction", "is not one of ['increase', 'decrease', 'null', 'bidirectional', 'present', 'not_stated']"]
+    error: ["claims.yaml: $.claims[0].direction", "is not one of ['increase', 'decrease', 'null', 'bidirectional', 'present', 'absent', 'not_stated']"]
   - rule: not_stated is not written with predicts
     file: claims
     path: [claims, 4, direction]
@@ -386,7 +386,7 @@ refuse:
     file: claims
     path: [claims, 3, direction]
     set: not_stated
-    error: ["claims.yaml: $.claims[3].direction", "binds, component_of, marker_of and expressed_in take direction present"]
+    error: ["claims.yaml: $.claims[3].direction", "marker_of takes direction present; a marker defined by its absence is written expressed_in with direction absent"]
   - rule: not_stated is not written with positively_associated_with
     file: claims
     path: [claims, 1, direction]

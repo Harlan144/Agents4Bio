@@ -203,7 +203,7 @@ Descriptive predicates, where nothing is compared: binds, modifies, localizes_to
 
 The association predicates are positively_associated_with, negatively_associated_with, not_associated_with and associated_with. `associated_with` is an association whose direction the paper does not state. Subject and object of an association can be swapped without changing what the claim says. With a `continuous` comparison the two are stored in alphabetical order of their labels, ignoring case, with a measured outcome that has `measures` placed by the label of the thing it measures (rule 18). The order is sorted by code, whichever way the entry gives it. The list is `$defs/association_predicates` in `claims.schema.json`.
 
-Directions: increase, decrease, null, bidirectional, present, not_stated. Write a null direction in quotes, `direction: "null"`. YAML reads an unquoted `null` as empty, and an unquoted `NO`, `yes` or `off` as false or true, so quote such words wherever they are meant as text.
+Directions: increase, decrease, null, bidirectional, present, absent, not_stated. Write a null direction in quotes, `direction: "null"`. YAML reads an unquoted `null` as empty, and an unquoted `NO`, `yes` or `off` as false or true, so quote such words wherever they are meant as text.
 
 Predicate and direction must agree where the pairing is determinate:
 
@@ -211,8 +211,9 @@ Predicate and direction must agree where the pairing is determinate:
 - `decreases` and `negatively_associated_with` take `direction: decrease`.
 - `associated_with` takes `direction: not_stated`.
 - `no_effect_on` and `not_associated_with` take `direction: "null"`.
-- `binds`, `component_of`, `marker_of`, `expressed_in`, `precedes` and `occurs_in` take `direction: present`.
-- `localizes_to` takes `present` for "is found there" and `increase` or `decrease` for more or less of it there. It also takes `"null"`, for a form that did not move, as the design note writes that finding; only `bidirectional` is refused. Rule 14 lists only the first three, and the two are reconciled here by keeping `"null"`.
+- `binds`, `component_of` and `expressed_in` take `direction: present`, or `direction: absent` when the authors looked for the relation and report it not there (rule 36).
+- `marker_of`, `precedes` and `occurs_in` take `direction: present`. A marker defined by its absence, such as a cell type that lacks a surface protein, is written `expressed_in` with `direction: absent`. A count of zero in one group is `occurs_in` with `numerator: 0`.
+- `localizes_to` takes `present` for "is found there", `absent` for "looked for and not found there", and `increase` or `decrease` for more or less of it there. It also takes `"null"`, for a form that did not move, as the design note writes that finding; only `bidirectional` is refused. Rule 14 lists only the first three, and the two are reconciled here by keeping `"null"`.
 - `enriched_in` takes a gene set as subject and direction `increase`, `decrease` or `present`. Its object is a `pathway_or_process`, a `cellular_component` or a `gene_set` (rule 23). An enrichment of a set among the genes of the nucleus has `object: {kind: cellular_component, label: nucleus}`. Any other kind of object, such as a chemical, is refused.
 - `differs_between`, `required_for`, `sufficient_for`, `modifies`, `mediates`, `moderates`, `predicts`, `under_selection_in`, `conserved_across`, `gained_in` and `lost_in` are left open: their direction depends on the finding. A `predicts` claim is written with `present`: the predicate is for a score, a classifier, or a single measured thing used as a biomarker, whose performance in a cohort is given as an AUC or a C-index (rule 19). The validator does not check it.
 
@@ -257,6 +258,20 @@ direction: present
 significance: not_tested
 reported_stats: {events_per_hour: 1.2}
 ```
+
+`absent` is for a descriptive relation the authors looked for and report as not there: a gene product not detected in a cell type, a protein that does not bind another, a protein not found in a compartment (rule 36). It is written only with `expressed_in`, `binds`, `component_of` and `localizes_to`, and the schema refuses it with any other predicate. It is not `"null"`. `"null"` says a comparison found no change; `absent` says nothing was found, with nothing compared. "BDNF was not found in T cell subsets" is:
+
+```yaml
+subject: {kind: protein, label: BDNF}
+predicate: expressed_in
+object: {kind: cell_type, label: T cell}
+direction: absent
+significance: not_tested
+claim_type: qualitative_result
+asserted_strength: descriptive
+```
+
+The context says where the authors looked, and the experiment in `backed_by` says how. The absence holds there and nowhere else: the claim says nothing about other tissues, species or assays. A detection limit the paper gives goes in `reported_stats` under a key that names its unit.
 
 `not_stated` is for a significant result whose direction the paper does not state. It is written only with `associated_with` or `differs_between`. `associated_with` takes no other direction, and the two signed association predicates keep their signed directions. With any other predicate `not_stated` is refused: by the schema where the predicate fixes its direction, and by `a4b.schema_v02` for the predicates left open. "FAKE_GENE_1 was significantly associated with FAKE_GENE_2", with no word on the sign, is `predicate: associated_with` with `direction: not_stated`. "FAKE_GENE_1 differed between patients and healthy donors (p = 0.01)", with no word on which group was higher, is `predicate: differs_between` with `direction: not_stated`.
 
@@ -527,7 +542,7 @@ The effect predicates are `increases`, `decreases`, `required_for`, `sufficient_
 
 ## Writing rules
 
-The procedure's first sixteen rules for writing each thing one way, with the same meaning. Rules 17 to 35 follow them, in short form. Each is marked: **schema** where the schema files refuse a breach, **second step** where `a4b.schema_v02` does, and **writer** where neither can tell, because the two records are both legal and only the paper says which is right. Many rules are partly checked; the mark says which part.
+The procedure's first sixteen rules for writing each thing one way, with the same meaning. Rules 17 to 36 follow them, in short form. Each is marked: **schema** where the schema files refuse a breach, **second step** where `a4b.schema_v02` does, and **writer** where neither can tell, because the two records are both legal and only the paper says which is right. Many rules are partly checked; the mark says which part.
 
 1. **A readout.** When what was measured is the amount of one gene product, the object is that gene, RNA or protein. Anything else is a measured outcome. When the outcome is a property of a named thing, such as the IC50 of a drug, the label is the property alone and the thing goes in `measures`. *Writer.* The schema allows `measures` and `unit` only on a measured outcome, and cannot tell whether a label names a gene product or a property of a named thing.
 2. **Something the experimenter applied** is a perturbation, never a bare participant. *Schema*, for a bare `chemical` or `exposure` as the subject of `increases`, `decreases`, `required_for`, `sufficient_for` or `no_effect_on`, and in an `under`, `with`, `abolished_by` or `rescued_by` condition. *Writer* for anything else applied, such as a mixture entered as `other`.
@@ -542,11 +557,11 @@ The procedure's first sixteen rules for writing each thing one way, with the sam
 11. **A patient cohort's disease** is recorded on the context, as the state of the sample. A disease with no standard term is written by name with no identifier. *Schema*, for the shape of `disease_state`. *Writer*, for where the disease is recorded.
 12. **A phospho readout** is the protein with its modification, never the gene and never a measured outcome. A ratio of phospho to total protein is the modified protein with its form marked `relative_to_total: true`. An antibody that reads phosphorylation with no named site gives the modification with no residue or position. *Schema*, for a form only on a gene, RNA or protein, `relative_to_total` only with modifications, and a `unit` only on a measured outcome. *Writer*, for the gene against the protein and a phospho readout written as an outcome.
 13. **A rescue.** What lasts is the background, and what was applied is the subject. In "rapamycin rescued hypertrophy in Tsc2-knockout mice", the knockout is the model, rapamycin the subject, the claim that rapamycin decreases hypertrophy, and the comparison with untreated knockout mice. `rescued_by` is used only when both perturbations were applied within the same experiment. *Writer.*
-14. **Where something is in the cell** is written with `localizes_to`: `present` for "is found there", `increase` or `decrease` for more or less of it there. *Schema*, which also keeps `"null"` for a form that did not move, as the design note writes it, and refuses `bidirectional`.
+14. **Where something is in the cell** is written with `localizes_to`: `present` for "is found there", `absent` for "looked for and not found there" (rule 36), `increase` or `decrease` for more or less of it there. *Schema*, which also keeps `"null"` for a form that did not move, as the design note writes it, and refuses `bidirectional`.
 15. **The quantity** is the one the authors name in the quoted sentence. Stability is not rewritten as decay. *Writer.*
 16. **`qualifiers` never hold a condition, a dose or a comparison.** Those have their own fields. *Second step*, for the keys listed under "Conditions".
 
-Rules 17 to 35 are written in full in the procedure, which holds their wording. Each is given here by its title and by who enforces it. **Mark** means that `entry_marks` names the claim and the entry stays valid.
+Rules 17 to 36 are written in full in the procedure, which holds their wording. Each is given here by its title and by who enforces it. **Mark** means that `entry_marks` names the claim and the entry stays valid.
 
 17. **A difference between groups** is `differs_between`, with the group of interest as the object, the other group as the comparator, and direction `increase`, `decrease` or `not_stated`. *Mark*, for any other direction, and for `positively_associated_with` or `negatively_associated_with` with a `two_group` comparison. *Writer*, for the order of the groups, and for any other predicate written for a difference between groups.
 18. **A correlation between two measured things** is an association predicate with a `continuous` comparison, and `associated_with` when the paper does not state the direction. `not_associated_with` also writes a difference between groups reported as absent, with a `two_group` comparison (rule 17). *Schema*, for `associated_with` with `not_stated` and the signed predicates with their signs. With a `continuous` comparison the subject and the object are in alphabetical order of their labels, ignoring case, and code stores them so. *Mark*, for the same association entered in both orders. *Writer*, for the authors' causal reading in `asserted_strength`.
@@ -567,6 +582,7 @@ Rules 17 to 35 are written in full in the procedure, which holds their wording. 
 33. **A line or strain derived by selection or long exposure.** *Mark*, for `asserted_strength: causal` on its `differs_between` (rule 20). *Writer*, for the rest.
 34. **Several readouts of one experiment.** *Writer.*
 35. **Method performance and method comparisons.** A comparison of methods, or a method's benchmark on a task, is a `method_performance` claim. A single biological score, classifier or biomarker whose performance is given as an AUC or a C-index is a `predicts` claim (rule 19). *Schema*, for the fields, the comparator rule and the metrics. *Second step*, for the numbers and `comparison_outcome` against the metrics. *Writer*, for which of the two kinds a result is.
+36. **An absence.** A relation the authors looked for and report as not there is a claim with `direction: absent`. *Schema*, for `absent` only with `expressed_in`, `binds`, `component_of` and `localizes_to`, and never with `marker_of`. *Writer*, for whether the authors looked: a thing the paper does not mention is not an absence.
 
 A disease is recorded once: on the model for an engineered model (`models_disease`), on the context for a sample that has the disease (`disease_state`). *Writer.*
 

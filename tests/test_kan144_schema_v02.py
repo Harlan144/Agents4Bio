@@ -148,7 +148,7 @@ def _changed_entry(change: dict[str, Any]) -> dict[str, Any]:
     return entry
 
 
-def _schema_x_reasons() -> set[str]:
+def _schema_x_reasons(version: str | None = None) -> set[str]:
     found: set[str] = set()
 
     def walk(node: Any) -> None:
@@ -162,9 +162,18 @@ def _schema_x_reasons() -> set[str]:
             for val in node:
                 walk(val)
 
-    for path in (REPO_ROOT / "schema" / "v0.2").glob("*.schema.json"):
-        walk(json.loads(path.read_text(encoding="utf-8")))
-    return found
+    def reasons(ver: str) -> set[str]:
+        found.clear()
+        for path in (REPO_ROOT / "schema" / ver).glob("*.schema.json"):
+            walk(json.loads(path.read_text(encoding="utf-8")))
+        return set(found)
+
+    if version is not None:
+        return reasons(version)
+
+    # The fixtures are validated as version 0.3 (validate_entry_docs upgrades a 0.2 entry), so a reason counts when
+    # both versions state it. The predicate-direction reasons that only 0.3 states are checked explicitly below.
+    return reasons("v0.2") & reasons("v0.3")
 
 
 @pytest.mark.parametrize("change", REFUSALS["refuse"], ids=[c["rule"] for c in REFUSALS["refuse"]])
@@ -187,6 +196,18 @@ def test_accepted_variants(change: dict[str, Any]) -> None:
 def test_every_schema_reason_has_a_refusal_fixture() -> None:
     stated = {c["error"][1] for c in REFUSALS["refuse"]}
     assert _schema_x_reasons() - stated == set()
+    v03_absent_reasons = {
+        r for r in _schema_x_reasons("v0.3")
+        if any(tok in r for tok in ("absent", "marker_of", "localizes_to"))
+    }
+    expected_v03_absent_reasons = {
+        "binds, component_of and expressed_in take direction present, or absent when the authors looked and report it not there",
+        "marker_of takes direction present; a marker defined by its absence is written expressed_in with direction absent",
+        "direction absent is written only with expressed_in, binds, component_of or localizes_to",
+        'localizes_to takes direction present (found there), absent (looked for and not found there), increase or decrease (a change), or "null" (a form that did not move)',
+    }
+    assert expected_v03_absent_reasons <= v03_absent_reasons
+    assert v03_absent_reasons <= stated
 
 
 def test_single_file_errors_carry_the_path() -> None:

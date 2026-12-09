@@ -1076,6 +1076,8 @@
         dirText = '- decrease';
       } else if (rec.d === 'null') {
         dirText = '0 no change';
+      } else if (rec.d === 'absent') {
+        dirText = '\u2205 absent';
       } else {
         dirText = String(rec.d || '').replace(/_/g, ' ');
       }
@@ -1154,6 +1156,8 @@
         meta.appendChild(dec);
       } else if (rec.d === 'null') {
         meta.appendChild(mkEl('span', 'muted', '0 no change'));
+      } else if (rec.d === 'absent') {
+        meta.appendChild(mkEl('span', 'muted', '\u2205 absent'));
       } else {
         meta.appendChild(mkEl('span', 'muted', String(rec.d || '').replace(/_/g, ' ')));
       }

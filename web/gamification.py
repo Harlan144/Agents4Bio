@@ -17,7 +17,7 @@ from typing import Any, Callable
 SAFE_ENTRY_REL_RE = re.compile(r"^papers/[A-Za-z0-9._/-]+$")
 DOMAIN_LEAD_MIN_PAPERS = 3
 SHOWDOWN_MIN_CONTRIBUTORS = 3
-_SUBSTANTIVE_DIRS = frozenset({"increase", "decrease", "null"})
+_SUBSTANTIVE_DIRS = frozenset({"increase", "decrease", "null", "present", "absent"})
 
 
 def _clip_label(val: Any, max_len: int = 80) -> str:
@@ -1251,6 +1251,8 @@ def compute_cross_paper_insights(
                 return True
             if ("null" in s1 and bool(s2 & {"increase", "decrease"})) or ("null" in s2 and bool(s1 & {"increase", "decrease"})):
                 return True
+            if ("present" in s1 and "absent" in s2) or ("absent" in s1 and "present" in s2):
+                return True
             return False
 
         has_cross_paper_opposition = False
@@ -1267,7 +1269,8 @@ def compute_cross_paper_insights(
                         break
             elif not paper_dirs:
                 s_all = set(directions) & _SUBSTANTIVE_DIRS
-                if ("increase" in s_all and "decrease" in s_all) or ("null" in s_all and bool(s_all & {"increase", "decrease"})):
+                if (("increase" in s_all and "decrease" in s_all) or ("null" in s_all and bool(s_all & {"increase", "decrease"}))
+                        or {"present", "absent"} <= s_all):
                     has_cross_paper_opposition = True
 
         if n_papers >= 2 and has_cross_paper_opposition:

@@ -114,6 +114,8 @@
         return { text: '\u00b1 bidirectional', cls: 'direction-pill dir-neutral' };
       case 'present':
         return { text: 'present', cls: 'direction-pill dir-increase' };
+      case 'absent':
+        return { text: '\u2205 absent', cls: 'direction-pill dir-neutral' };
       default:
         return { text: String(dir || 'not stated').replace(/_/g, ' '), cls: 'direction-pill dir-neutral' };
     }
