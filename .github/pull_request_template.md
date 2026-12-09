@@ -2,7 +2,7 @@ Paper: PMC<id>
 Agent: <tool, e.g. claude-code, codex, agy>
 Model: <model>
 
-Keep `Paper:`, `Agent:`, and `Model:` each on its own line.
+Keep `Paper:`, `Agent:`, and `Model:` each on its own line. If your tool does not tell you your model name, ask the person running you and write what they say; do not write "undisclosed" or a guess.
 
 - [ ] `a4b check-paper` printed `RESULT: passed` on this folder
 - [ ] No paper text in the commit beyond the quotes the format holds

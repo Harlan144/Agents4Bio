@@ -713,7 +713,8 @@ def compute_agent_model_showdown(
         if owner_cf is None and isinstance(rec.get("contributor"), str) and rec["contributor"].strip():
             owner_cf = rec["contributor"].strip().casefold()
 
-        for buckets, key in ((agent_buckets, agent), (model_buckets, model)):
+        targets = ((agent_buckets, agent),) if model == "Undisclosed" else ((agent_buckets, agent), (model_buckets, model))
+        for buckets, key in targets:
             b = buckets.setdefault(key, _empty_showdown_bucket(key))
             b["papers"] += 1
             if owner_cf:

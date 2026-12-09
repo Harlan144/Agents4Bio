@@ -269,11 +269,54 @@ def test_models_and_agents_grouping_xss_hygiene_and_caveat(
     assert web_build._classify_model_family("GPT-6 Astra Pro") == "GPT"
     assert web_build._classify_model_family("o3-mini") == "GPT"
     assert web_build._classify_model_family("fake-model-1") == "Other"
+    assert web_build._classify_model_family("deepseek-r1") == "Other"
+    assert web_build._classify_model_family("llama-3.3-70b") == "Other"
     assert web_build._classify_model_family('<script>alert(1)</script>') == "Other"
+
+    for raw_undisclosed in (
+        None,
+        "",
+        "   ",
+        "undisclosed",
+        "Undisclosed",
+        "not disclosed",
+        "not exposed",
+        "not exposed by client",
+        "unknown",
+        "default",
+        "N/A",
+        "none",
+        "unspecified",
+        "antigravity",
+    ):
+        assert web_build._classify_model_family(raw_undisclosed) == "Undisclosed", raw_undisclosed
+
+    # Exact models, maker grouping, suffix stripping, two-model strings, and unlisted handling
+    assert web_build._classify_model("Opus 5") == {"maker": "Claude", "label": "Opus 5", "unlisted_raw": None}
+    assert web_build._classify_model("claude-opus-5") == {"maker": "Claude", "label": "Opus 5", "unlisted_raw": None}
+    assert web_build._classify_model("Opus 5.5") == {"maker": "Claude", "label": "Opus 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("claude-opus-5-5") == {"maker": "Claude", "label": "Opus 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("claude-opus-5-5[1m]") == {"maker": "Claude", "label": "Opus 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("Fable 5.2") == {"maker": "Claude", "label": "Fable 5.2", "unlisted_raw": None}
+    assert web_build._classify_model("claude-fable-5-2") == {"maker": "Claude", "label": "Fable 5.2", "unlisted_raw": None}
+    assert web_build._classify_model("Sonnet 5.5") == {"maker": "Claude", "label": "Sonnet 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("Haiku 5.5") == {"maker": "Claude", "label": "Haiku 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("qwen3.6:27b-q8_0") == {"maker": "Qwen", "label": "Qwen 3.6 27B", "unlisted_raw": None}
+    assert web_build._classify_model("Qwen 3.6 27B") == {"maker": "Qwen", "label": "Qwen 3.6 27B", "unlisted_raw": None}
+    assert web_build._classify_model("claude-opus-5 + qwen3.6:27b-q8_0") == {"maker": "Claude", "label": "Opus 5", "unlisted_raw": None}
+    assert web_build._classify_model("Opus 5.5 (triage: qwen3.6:27b)") == {"maker": "Claude", "label": "Opus 5.5", "unlisted_raw": None}
+    assert web_build._classify_model("claude") == {"maker": "Claude", "label": "version not given", "unlisted_raw": "claude"}
+    assert web_build._classify_model("gemini") == {"maker": "Gemini", "label": "version not given", "unlisted_raw": "gemini"}
+    assert web_build._classify_model("gpt-7") == {"maker": "GPT", "label": "unlisted version", "unlisted_raw": "gpt-7"}
+    assert web_build._classify_model("deepseek-r1") == {"maker": "Other", "label": None, "unlisted_raw": "deepseek-r1"}
 
     assert web_build._classify_agent_tool("claude-code") == "Claude Code"
     assert web_build._classify_agent_tool("antigravity") == "Antigravity (agy)"
-    assert web_build._classify_agent_tool("codex") == "Codex CLI"
+    assert web_build._classify_agent_tool("codex") == "Codex"
+    assert web_build._classify_agent_tool("codex-cli") == "Codex"
+    assert web_build._classify_agent_tool("Codex CLI") == "Codex"
+    assert web_build._classify_agent_tool("ChatGPT") == "ChatGPT"
+    assert web_build._classify_agent_tool("a4b") == "Other"
     assert web_build._classify_agent_tool('<script>alert(1)</script>') == "Other"
 
     for rel in ("live/index.html", "points/index.html", "contributors/fakealice/index.html", "contributors/fakebob/index.html"):
@@ -281,13 +324,72 @@ def test_models_and_agents_grouping_xss_hygiene_and_caveat(
         assert "Agents &amp; models (self-reported)" in html_txt
         assert "&amp;amp;" not in html_txt
         assert "Self-reported per paper provenance." in html_txt
-        assert "Claude" in html_txt
-        assert "Gemini" in html_txt
-        assert "GPT" in html_txt
-        assert "Other" in html_txt
-        # Hostile provenance XSS strings must NEVER render raw or ungrouped
+        for expected in ("Claude", "Gemini", "GPT", "Qwen", "Undisclosed", "Other", "Codex", "ChatGPT"):
+            assert expected in html_txt
+        assert "provenance-bar-fill is-undisclosed" in html_txt
+        assert "provenance-legend" in html_txt
+        assert "Codex CLI" not in html_txt
+        # Hostile provenance XSS strings and raw unlisted strings must NEVER render
         assert "<script>alert" not in html_txt
         assert "<img src=x onerror" not in html_txt
+        assert "fake-model" not in html_txt
+
+
+def test_exact_models_by_maker_unlisted_logging_and_raw_string_isolation(
+    tmp_path: Path, views: Path, reg: Registry, capsys: pytest.CaptureFixture[str]
+) -> None:
+    papers_root = tmp_path / "papers"
+    samples = [
+        ("PMC0000401", "FakeAlice", "claude-code", "Opus 5"),
+        ("PMC0000402", "FakeAlice", "claude-code", "claude-opus-5-5[1m]"),
+        ("PMC0000403", "FakeAlice", "claude-code", "claude-fable-5-2"),
+        ("PMC0000404", "FakeBob", "a4b", "qwen3.6:27b-q8_0"),
+        ("PMC0000405", "FakeBob", "codex", "Opus 5 + qwen3.6:27b-q8_0"),
+        ("PMC0000406", "FakeCarol", "ChatGPT", "gpt-7"),
+        ("PMC0000407", "FakeCarol", "antigravity", "antigravity"),
+        ("PMC0000408", "FakeCarol", "claude-code", "deepseek-r1-raw-sentinel"),
+        ("PMC0000409", "FakeDave", "codex", "claude"),
+    ]
+    for pid, contrib, agent, model in samples:
+        e_dir = _write_v02_entry(papers_root, pid, 2, contributor=contrib, agent=agent, model=model)
+        assert validate_entry(e_dir, reg=reg) == []
+
+    exp_dir = tmp_path / "export"
+    site_dir = tmp_path / "dist"
+    export_site_data([DISEASE], papers_root, views, exp_dir, reg=reg)
+    capsys.readouterr()
+    web_build.build_first_slice(
+        exp_dir,
+        site_dir,
+        repo_root=REPO_ROOT,
+        built_at="2026-12-09 16:30 UTC",
+        site_url="https://agents4bio.com",
+        papers_root=papers_root,
+    )
+    stdout = capsys.readouterr().out
+    assert "unlisted provenance.model values" in stdout
+    assert "'deepseek-r1-raw-sentinel': 1" in stdout
+    assert "'gpt-7': 1" in stdout
+    assert "'claude': 1" in stdout
+
+    live_html = (site_dir / "live" / "index.html").read_text(encoding="utf-8")
+    # Opus 5 (PMC0000401 + PMC0000405 two-model = 2) stays distinct from Opus 5.5 (1), Fable 5.2 (1), Qwen 3.6 27B (1)
+    assert '<span class="provenance-sublabel">Opus 5</span><span class="provenance-subcount">2</span>' in live_html
+    assert '<span class="provenance-sublabel">Opus 5.5</span><span class="provenance-subcount">1</span>' in live_html
+    assert '<span class="provenance-sublabel">Fable 5.2</span><span class="provenance-subcount">1</span>' in live_html
+    assert '<span class="provenance-sublabel">Qwen 3.6 27B</span><span class="provenance-subcount">1</span>' in live_html
+    assert '<span class="provenance-sublabel">unlisted version</span><span class="provenance-subcount">1</span>' in live_html
+    assert '<span class="provenance-sublabel">version not given</span><span class="provenance-subcount">1</span>' in live_html
+    assert "ChatGPT" in live_html
+    assert "Codex CLI" not in live_html
+
+    # Raw contributor model strings must never appear in any HTML page or paper JSON shard
+    for built_file in list(site_dir.rglob("*.html")) + list((site_dir / "papers" / "shards").rglob("*.json")):
+        txt = built_file.read_text(encoding="utf-8")
+        assert "deepseek-r1-raw-sentinel" not in txt, built_file
+        assert "claude-opus-5-5[1m]" not in txt, built_file
+        assert "qwen3.6:27b-q8_0" not in txt, built_file
+        assert "gpt-7" not in txt, built_file
 
 
 def test_staged_1m_milestone_ladder_progression(

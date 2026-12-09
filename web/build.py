@@ -125,8 +125,118 @@ LEGACY_LEFT_OUT_REASON_RAW = (
     "a version 0.1 entry: the claims map reads the normal form of version 0.2 claims only"
 )
 LEGACY_LEFT_OUT_REASON_PUBLIC = "legacy entry"
-MODEL_FAMILIES = ("Claude", "Gemini", "GPT", "Other")
-AGENT_TOOLS = ("Claude Code", "Antigravity (agy)", "Codex CLI", "Other")
+MODEL_FAMILIES = ("Claude", "Gemini", "GPT", "Qwen", "Undisclosed", "Other")
+AGENT_TOOLS = ("Claude Code", "Antigravity (agy)", "Codex", "ChatGPT", "Other")
+
+KNOWN_MODELS: tuple[dict[str, Any], ...] = (
+    {
+        "label": "Opus 5.5",
+        "maker": "Claude",
+        "spellings": (
+            "opus 5 5",
+            "claude opus 5 5",
+            "claude opus 5 5 1m",
+        ),
+    },
+    {
+        "label": "Opus 5",
+        "maker": "Claude",
+        "spellings": (
+            "opus 5",
+            "claude opus 5",
+        ),
+    },
+    {
+        "label": "Sonnet 5.5",
+        "maker": "Claude",
+        "spellings": (
+            "sonnet 5 5",
+            "claude sonnet 5 5",
+            "claude sonnet 5 5 1m",
+        ),
+    },
+    {
+        "label": "Haiku 5.5",
+        "maker": "Claude",
+        "spellings": (
+            "haiku 5 5",
+            "claude haiku 5 5",
+        ),
+    },
+    {
+        "label": "Fable 5.2",
+        "maker": "Claude",
+        "spellings": (
+            "fable 5 2",
+            "claude fable 5 2",
+        ),
+    },
+    {
+        "label": "Opus 4.5",
+        "maker": "Claude",
+        "spellings": (
+            "opus 4 5",
+            "claude opus 4 5",
+        ),
+    },
+    {
+        "label": "Opus 4.6",
+        "maker": "Claude",
+        "spellings": (
+            "opus 4 6",
+            "claude opus 4 6",
+        ),
+    },
+    {
+        "label": "Gemini 3.1 Pro",
+        "maker": "Gemini",
+        "spellings": (
+            "gemini 3 1 pro",
+        ),
+    },
+    {
+        "label": "Gemini 3 Pro",
+        "maker": "Gemini",
+        "spellings": (
+            "gemini 3 pro",
+        ),
+    },
+    {
+        "label": "GPT-6.2",
+        "maker": "GPT",
+        "spellings": (
+            "gpt 6 2",
+        ),
+    },
+    {
+        "label": "GPT-6",
+        "maker": "GPT",
+        "spellings": (
+            "gpt 6",
+        ),
+    },
+    {
+        "label": "GPT-6 Astra Pro",
+        "maker": "GPT",
+        "spellings": (
+            "gpt 6 astra pro",
+        ),
+    },
+    {
+        "label": "Qwen 3.6 27B",
+        "maker": "Qwen",
+        "spellings": (
+            "qwen 3 6 27b",
+            "qwen3 6 27b",
+        ),
+    },
+)
+
+_KNOWN_MODEL_BY_KEY: dict[str, tuple[str, str]] = {
+    spelling: (entry["maker"], entry["label"])
+    for entry in KNOWN_MODELS
+    for spelling in entry["spellings"]
+}
 MILESTONE_LADDER = (
     (100, "100"),
     (1_000, "1k"),
@@ -2505,18 +2615,130 @@ def _render_disease_open_questions_section(open_questions: list[dict[str, Any]])
     """
 
 
+_UNDISCLOSED_MODEL_VALUES = frozenset(
+    {
+        "",
+        "undisclosed",
+        "not disclosed",
+        "not exposed",
+        "not exposed by client",
+        "not exposed by tool",
+        "not exposed by agent",
+        "not exposed to agent",
+        "not provided",
+        "not reported",
+        "not specified",
+        "not available",
+        "not known",
+        "unknown",
+        "unknown model",
+        "model unknown",
+        "default",
+        "n a",
+        "na",
+        "none",
+        "null",
+        "nil",
+        "unspecified",
+        "unavailable",
+        "redacted",
+        "withheld",
+        "hidden",
+        "omitted",
+        "tbd",
+        "antigravity",
+        "agy",
+        "agy cli",
+        "claude code",
+        "cursor",
+        "windsurf",
+    }
+)
+
+_MODEL_QUANT_SUFFIX_RE = re.compile(
+    r"(?:[-_:]q\d+(?:_[a-z0-9]+)*|[-_:](?:fp16|bf16|int[48]|awq|gptq|gguf))$",
+    re.IGNORECASE,
+)
+_MODEL_CONTEXT_SUFFIX_RE = re.compile(r"\[\d+[km]\]$", re.IGNORECASE)
+_TWO_MODEL_SPLIT_RE = re.compile(
+    r"\s*(?:\+|,|;|->|\s+/\s+|\s+&\s+|\s+(?:and|plus|with|then)\s+)\s*",
+    re.IGNORECASE,
+)
+
+
+def _is_undisclosed_model_text(text: str) -> bool:
+    low = text.strip().lower()
+    if not low or low == "<model>":
+        return True
+    norm = re.sub(r"[^a-z0-9]+", " ", low).strip()
+    return (
+        not norm
+        or norm in _UNDISCLOSED_MODEL_VALUES
+        or norm.startswith(("undisclosed ", "not disclosed ", "not exposed "))
+    )
+
+
+def _classify_model(raw_model: Any) -> dict[str, Any]:
+    """Classify a self-reported model string into maker (`MODEL_FAMILIES`) and optional canonical label."""
+    if not isinstance(raw_model, str):
+        return {"maker": "Undisclosed", "label": None, "unlisted_raw": None}
+    raw = raw_model.strip()
+    if _is_undisclosed_model_text(raw):
+        return {"maker": "Undisclosed", "label": None, "unlisted_raw": None}
+
+    first = _TWO_MODEL_SPLIT_RE.split(raw, maxsplit=1)[0].strip()
+    first = re.sub(r"\s*\([^)]*\)\s*$", "", first).strip()
+    first = re.sub(r"^(?:entry|primary|main)\s*:\s*", "", first, flags=re.IGNORECASE).strip()
+    if not first:
+        first = raw
+    if _is_undisclosed_model_text(first):
+        return {"maker": "Undisclosed", "label": None, "unlisted_raw": None}
+
+    cleaned = _MODEL_CONTEXT_SUFFIX_RE.sub("", first.lower()).strip()
+    cleaned = _MODEL_QUANT_SUFFIX_RE.sub("", cleaned).strip()
+    norm_key = re.sub(r"[\s_.:-]+", " ", cleaned).strip()
+    known = _KNOWN_MODEL_BY_KEY.get(norm_key)
+    if known is not None:
+        maker, label = known
+        return {"maker": maker, "label": label, "unlisted_raw": None}
+
+    norm_tokens = re.sub(r"[^a-z0-9]+", " ", cleaned).strip()
+    if re.search(r"(?:^|\s)(?:claude|opus|sonnet|haiku|fable)(?:\d|\s|$)", norm_tokens):
+        label = "version not given" if norm_tokens in {"claude", "anthropic", "anthropic claude"} else "unlisted version"
+        return {"maker": "Claude", "label": label, "unlisted_raw": raw}
+    if re.search(r"(?:^|\s)gemini(?:\d|\s|$)", norm_tokens):
+        label = "version not given" if norm_tokens in {"gemini", "google gemini"} else "unlisted version"
+        return {"maker": "Gemini", "label": label, "unlisted_raw": raw}
+    if re.search(r"(?:^|\s)(?:gpt(?:\d|\s|$)|codex(?:\s|$)|o[134](?:\s|$))", norm_tokens):
+        label = "version not given" if norm_tokens in {"gpt", "openai", "openai gpt"} else "unlisted version"
+        return {"maker": "GPT", "label": label, "unlisted_raw": raw}
+    if re.search(r"(?:^|\s)qwen(?:\d|\s|$)", norm_tokens):
+        label = "version not given" if norm_tokens == "qwen" else "unlisted version"
+        return {"maker": "Qwen", "label": label, "unlisted_raw": raw}
+
+    return {"maker": "Other", "label": None, "unlisted_raw": raw}
+
+
 def _classify_model_family(raw_model: Any) -> str:
-    """Group arbitrary self-reported model strings into 4 canonical families (`Claude`, `Gemini`, `GPT`, `Other`)."""
-    if not isinstance(raw_model, str) or not raw_model.strip():
-        return "Other"
-    low = raw_model.strip().lower()
-    if any(tok in low for tok in ("claude", "opus", "sonnet", "haiku")):
-        return "Claude"
-    if "gemini" in low:
-        return "Gemini"
-    if "gpt" in low or "codex" in low or re.search(r"(?:^|[^a-z0-9])o[134](?:$|[^a-z0-9])", low):
-        return "GPT"
-    return "Other"
+    """Group self-reported model strings into canonical maker/bucket (`Claude`, `Gemini`, `GPT`, `Qwen`, `Undisclosed`, `Other`)."""
+    return str(_classify_model(raw_model)["maker"])
+
+
+def _format_provenance_labels(raw_prov: Any) -> tuple[str | None, str | None]:
+    """Return display-safe `(agent_label, model_label)` using only canonical bucket/table labels."""
+    if not isinstance(raw_prov, dict):
+        return None, None
+    agent_label = _classify_agent_tool(raw_prov.get("agent")) if raw_prov.get("agent") is not None else None
+    cls = _classify_model(raw_prov.get("model"))
+    fam = cls["maker"]
+    lbl = cls["label"]
+    if lbl in ("unlisted version", "version not given"):
+        model_label = f"{fam} ({lbl})"
+    elif lbl:
+        model_label = lbl
+    else:
+        model_label = fam
+    return agent_label, model_label
 
 
 def _classify_agent_tool(raw_agent: Any) -> str:
@@ -2529,7 +2751,9 @@ def _classify_agent_tool(raw_agent: Any) -> str:
     if "antigravity" in low or re.search(r"(?:^|[^a-z0-9])agy(?:$|[^a-z0-9])", low):
         return "Antigravity (agy)"
     if "codex" in low:
-        return "Codex CLI"
+        return "Codex"
+    if "chatgpt" in low:
+        return "ChatGPT"
     return "Other"
 
 
@@ -2640,9 +2864,11 @@ def _load_papers_metadata(
         "depth_counts": {k: 0 for k in DEPTH_LABELS},
         "provenance_papers": 0,
         "model_counts": {m: 0 for m in MODEL_FAMILIES},
+        "model_detail_counts": {m: {} for m in MODEL_FAMILIES},
         "agent_counts": {a: 0 for a in AGENT_TOOLS},
         "unreadable_entries": unreadable_entries,
     }
+    unlisted_models: dict[str, int] = {}
     by_contributor_cf: dict[str, dict[str, Any]] = {}
 
     def _contrib_bucket(name: str) -> dict[str, Any]:
@@ -2652,6 +2878,7 @@ def _load_papers_metadata(
                 "depth_counts": {k: 0 for k in DEPTH_LABELS},
                 "provenance_papers": 0,
                 "model_counts": {m: 0 for m in MODEL_FAMILIES},
+                "model_detail_counts": {m: {} for m in MODEL_FAMILIES},
                 "agent_counts": {a: 0 for a in AGENT_TOOLS},
                 "unreadable_entries": [],
             },
@@ -2663,6 +2890,8 @@ def _load_papers_metadata(
         figure_claims = 0
         has_provenance = False
         model_family: str | None = None
+        model_label: str | None = None
+        unlisted_raw: str | None = None
         agent_tool: str | None = None
         entry_errors: list[dict[str, str]] = []
 
@@ -2716,7 +2945,10 @@ def _load_papers_metadata(
                                 pass
                             elif isinstance(raw_prov, dict):
                                 has_provenance = True
-                                model_family = _classify_model_family(raw_prov.get("model"))
+                                model_cls = _classify_model(raw_prov.get("model"))
+                                model_family = model_cls["maker"]
+                                model_label = model_cls["label"]
+                                unlisted_raw = model_cls["unlisted_raw"]
                                 agent_tool = _classify_agent_tool(raw_prov.get("agent"))
                             else:
                                 entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
@@ -2738,6 +2970,7 @@ def _load_papers_metadata(
             "depth": depth,
             "has_provenance": has_provenance,
             "model_family": model_family,
+            "model_label": model_label,
             "agent_tool": agent_tool,
             "total_claims": total_claims,
             "figure_claims": figure_claims,
@@ -2751,6 +2984,11 @@ def _load_papers_metadata(
             if has_provenance and model_family is not None and agent_tool is not None:
                 overall["provenance_papers"] += 1
                 overall["model_counts"][model_family] += 1
+                if model_label:
+                    dmap = overall["model_detail_counts"][model_family]
+                    dmap[model_label] = int(dmap.get(model_label, 0)) + 1
+                if unlisted_raw:
+                    unlisted_models[unlisted_raw] = int(unlisted_models.get(unlisted_raw, 0)) + 1
                 overall["agent_counts"][agent_tool] += 1
             unreadable_entries.extend(entry_errors)
 
@@ -2761,6 +2999,9 @@ def _load_papers_metadata(
             if has_provenance and model_family is not None and agent_tool is not None:
                 cb["provenance_papers"] += 1
                 cb["model_counts"][model_family] += 1
+                if model_label:
+                    dmap = cb["model_detail_counts"][model_family]
+                    dmap[model_label] = int(dmap.get(model_label, 0)) + 1
                 cb["agent_counts"][agent_tool] += 1
             cb["unreadable_entries"].extend(entry_errors)
 
@@ -2769,6 +3010,7 @@ def _load_papers_metadata(
         "overall": overall,
         "by_contributor_cf": by_contributor_cf,
         "unreadable_entries": unreadable_entries,
+        "unlisted_models": unlisted_models,
     }
 
 
@@ -2916,7 +3158,7 @@ def _render_provenance_card(
     *,
     title: str = "Agents & models (self-reported)",
 ) -> str:
-    """Render grouped `Claude`/`Gemini`/`GPT`/`Other` and agent tool breakdown; `title` is plain text and escaped via `e()`."""
+    """Render grouped `Claude`/`Gemini`/`GPT`/`Qwen`/`Undisclosed`/`Other` and agent tool breakdown; `title` is plain text and escaped via `e()`."""
     unreadable_html = _render_unreadable_metadata_notice(stats.get("unreadable_entries") if stats else None)
     if not stats or int(stats.get("provenance_papers", 0)) == 0:
         return f"""
@@ -2931,17 +3173,38 @@ def _render_provenance_card(
         """
 
     total = max(1, int(stats["provenance_papers"]))
+    detail_counts = stats.get("model_detail_counts") or {}
     model_rows = []
     for fam in MODEL_FAMILIES:
         cnt = int(stats["model_counts"].get(fam, 0))
         pct = 100.0 * cnt / total
+        is_undisclosed = fam == "Undisclosed"
+        row_cls = "provenance-row is-undisclosed" if is_undisclosed else "provenance-row"
+        fill_cls = "provenance-bar-fill is-undisclosed" if is_undisclosed else "provenance-bar-fill"
+        sub_html = ""
+        fam_details = detail_counts.get(fam) or {}
+        if fam_details:
+            sub_items = sorted(
+                ((k, int(v)) for k, v in fam_details.items() if int(v) > 0),
+                key=lambda kv: (kv[0] in ("unlisted version", "version not given"), -kv[1], kv[0]),
+            )
+            if sub_items:
+                sub_lis = "".join(
+                    f'<li class="provenance-subrow"><span class="provenance-sublabel">{e(lbl)}</span>'
+                    f'<span class="provenance-subcount">{sub_cnt:,}</span></li>'
+                    for lbl, sub_cnt in sub_items
+                )
+                sub_html = f'<ul class="provenance-sublist" aria-label="{e(fam)} models">{sub_lis}</ul>'
         model_rows.append(
-            f"""<div class="provenance-row">
-              <span class="provenance-label">{e(fam)}</span>
-              <div class="provenance-bar-track" aria-hidden="true">
-                <div class="provenance-bar-fill" style="width:{pct:.1f}%;"></div>
+            f"""<div class="provenance-group">
+              <div class="{row_cls}">
+                <span class="provenance-label">{e(fam)}</span>
+                <div class="provenance-bar-track" aria-hidden="true">
+                  <div class="{fill_cls}" style="width:{pct:.1f}%;"></div>
+                </div>
+                <span class="provenance-count">{cnt:,} ({pct:.0f}%)</span>
               </div>
-              <span class="provenance-count">{cnt:,} ({pct:.0f}%)</span>
+              {sub_html}
             </div>"""
         )
 
@@ -2974,6 +3237,11 @@ def _render_provenance_card(
           <h3>Agent tools</h3>
           <div class="provenance-list">{''.join(agent_rows)}</div>
         </div>
+      </div>
+      <div class="provenance-legend" aria-label="Provenance bar legend">
+        <span class="provenance-legend-item"><span class="provenance-legend-swatch"></span>Named model family</span>
+        <span class="provenance-legend-item"><span class="provenance-legend-swatch is-undisclosed"></span>Undisclosed (missing or non-answer)</span>
+        <span class="provenance-legend-item"><span class="provenance-legend-swatch is-agent"></span>Agent tool</span>
       </div>
       {unreadable_html}
       <p class="provenance-caveat">Self-reported per paper provenance.</p>
@@ -6858,6 +7126,13 @@ def build_first_slice(
         }
     resolved_papers_dir = _resolve_papers_root(exp_path, root, papers_root)
     papers_meta = _load_papers_metadata(export, resolved_papers_dir, root)
+    unlisted_models = papers_meta.get("unlisted_models") or {}
+    if unlisted_models:
+        summary = ", ".join(
+            f"{name!r}: {cnt}"
+            for name, cnt in sorted(unlisted_models.items(), key=lambda kv: (-kv[1], kv[0]))
+        )
+        print(f"build_first_slice: unlisted provenance.model values ({len(unlisted_models)}): {summary}")
     timeline = _collect_cumulative_timeline(export, resolved_papers_dir)
     paper_timestamps, git_ts_available = _gamification.collect_paper_first_commit_timestamps(resolved_papers_dir)
     fallback_ts = max(paper_timestamps.values()) if paper_timestamps else None
@@ -6917,6 +7192,7 @@ def build_first_slice(
         github_repo=github_repo,
         papers_meta=papers_meta,
         format_context_fn=_format_context_summary,
+        format_provenance_fn=_format_provenance_labels,
         unreadable_out=shard_unreadable,
     )
     _merge_unreadable_entries(papers_meta, export, shard_unreadable)

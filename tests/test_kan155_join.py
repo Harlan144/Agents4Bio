@@ -436,3 +436,19 @@ def test_template_has_the_labelled_lines() -> None:
     lines = TEMPLATE.read_text(encoding="utf-8").splitlines()
     for label in ("Paper: PMC", "Agent: ", "Model: "):
         assert sum(line.startswith(label) for line in lines) == 1, label
+
+
+def test_model_name_guidance_in_join_template_and_cli_help(capsys: pytest.CaptureFixture[str]) -> None:
+    join_text = JOIN.read_text(encoding="utf-8")
+    tmpl_text = TEMPLATE.read_text(encoding="utf-8")
+    assert join_text.count('do not write\n  "undisclosed" or a guess') + join_text.count('do not write "undisclosed" or a guess') == 2
+    assert 'ask the person running you and write what they say' in join_text
+    assert 'do not write "undisclosed" or a guess' in tmpl_text
+
+    for subcmd in ("reproduce-data", "review-template"):
+        with pytest.raises(SystemExit) as exc:
+            main([subcmd, "--help"])
+        assert exc.value.code == 0
+        help_out = capsys.readouterr().out
+        assert "ask the person running you" in help_out
+        assert "undisclosed" in help_out

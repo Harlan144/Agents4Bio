@@ -336,7 +336,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rpd.add_argument("--contributor", required=True, help="GitHub login of the independent reproducer")
     p_rpd.add_argument("--contributor-id", type=int, required=True, help="Numeric GitHub user ID of the reproducer")
     p_rpd.add_argument("--agent", default="a4b-cli", help="Agent identifier")
-    p_rpd.add_argument("--model", default="unknown", help="Model identifier")
+    p_rpd.add_argument(
+        "--model",
+        default="unknown",
+        help="Model identifier (ask the person running you if your tool does not tell you; do not write 'undisclosed' or a guess)",
+    )
     p_rpd.add_argument(
         "--table-file",
         action="append",
@@ -359,7 +363,11 @@ def main(argv: list[str] | None = None) -> int:
     p_rt.add_argument("paper", help="Paper folder or PMCID")
     p_rt.add_argument("--reviewer", required=True, help="GitHub login of the reviewer")
     p_rt.add_argument("--reviewer-id", type=int, required=True, help="Numeric GitHub user ID of the reviewer")
-    p_rt.add_argument("--model", required=True, help="Model name")
+    p_rt.add_argument(
+        "--model",
+        required=True,
+        help="Model name (ask the person running you if your tool does not tell you; do not write 'undisclosed' or a guess)",
+    )
     p_rt.add_argument("--papers-root", default="papers", help="folder holding paper entries (used when PAPER is a PMCID)")
 
     p_sub = sub.add_parser(

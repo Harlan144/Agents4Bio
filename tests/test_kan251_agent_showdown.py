@@ -251,6 +251,9 @@ def test_agent_model_showdown_renders_on_points_and_links_from_live(tmp_path: Pa
         _write_prov_entry(
             papers_root, "PMC0000973", "carol", agent="codex", model="gpt-5", n_claims=2, n_figure_claims=0
         ),
+        _write_prov_entry(
+            papers_root, "PMC0000976", "frank", agent="codex-cli", model="not exposed by client", n_claims=1, n_figure_claims=0
+        ),
     ]
     build_open_targets_tables(OT_FIXTURE, tables_dir)
     compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
@@ -271,13 +274,17 @@ def test_agent_model_showdown_renders_on_points_and_links_from_live(tmp_path: Pa
     points_html = (site_dir / "points" / "index.html").read_text(encoding="utf-8")
     assert 'id="models"' in points_html
     models_sec = points_html.split('id="models"', 1)[1].split("</section>", 1)[0]
-    for expected in ("Claude Code", "Antigravity (agy)", "Codex CLI", "Claude", "Gemini", "GPT"):
+    for expected in ("Claude Code", "Antigravity (agy)", "Codex", "Claude", "Gemini", "GPT"):
         assert expected in models_sec
+    # Undisclosed is shown in the provenance breakdown card, not ranked in the showdown table
+    assert "<td><strong>Undisclosed</strong></td>" not in models_sec
+    assert "Codex CLI" not in models_sec
     # Gemini had 3 contributors with 3 of 6 claims resting on figure/"both" -> 50% share; 1-contributor rows keep median/share withheld.
     assert "<th>Contributors</th>" in models_sec
     assert "<td>3</td>" in models_sec
     assert "<td>50%</td>" in models_sec
-    assert "Across 5 papers with self-reported provenance" in models_sec
+    assert "Across 6 papers with self-reported provenance" in models_sec
+    assert "Undisclosed" in points_html
 
     live_html = (site_dir / "live" / "index.html").read_text(encoding="utf-8")
     assert '../points/index.html#models' in live_html
@@ -294,7 +301,16 @@ def test_agent_model_showdown_classifiers_thresholds_and_sorting() -> None:
     assert web_build._classify_model_family("o4-mini") == "GPT"
     assert web_build._classify_model_family("gpt-5-codex") == "GPT"
     assert web_build._classify_model_family("completely-unknown-llm") == "Other"
+    assert web_build._classify_model_family("deepseek-r1") == "Other"
+    assert web_build._classify_model_family("undisclosed") == "Undisclosed"
+    assert web_build._classify_model_family("not exposed by client") == "Undisclosed"
+    assert web_build._classify_model_family("") == "Undisclosed"
+    assert web_build._classify_model_family(None) == "Undisclosed"
     assert web_build._classify_agent_tool("agy-cli") == "Antigravity (agy)"
+    assert web_build._classify_agent_tool("codex") == "Codex"
+    assert web_build._classify_agent_tool("openai-codex") == "Codex"
+    assert web_build._classify_agent_tool("ChatGPT") == "ChatGPT"
+    assert web_build._classify_agent_tool("a4b") == "Other"
     assert web_build._classify_agent_tool("unknown-runner") == "Other"
 
     # Skewed claims list tests median vs mean (median([1, 1, 100]) == 1.0, mean == 34.0)
@@ -307,8 +323,10 @@ def test_agent_model_showdown_classifiers_thresholds_and_sorting() -> None:
                    "total_claims": 1, "figure_claims": 1, "has_data": False, "has_data_reproduced": False, "in_export_papers": True},
             "A3": {"has_provenance": True, "agent_tool": "Claude Code", "model_family": "Claude", "contributor": "u3",
                    "total_claims": 100, "figure_claims": 50, "has_data": False, "has_data_reproduced": False, "in_export_papers": True},
-            "B1": {"has_provenance": True, "agent_tool": "Codex CLI", "model_family": "GPT", "contributor": "u1",
+            "B1": {"has_provenance": True, "agent_tool": "Codex", "model_family": "GPT", "contributor": "u1",
                    "total_claims": 5, "figure_claims": 1, "has_data": False, "has_data_reproduced": False, "in_export_papers": True},
+            "C1": {"has_provenance": True, "agent_tool": "Codex", "model_family": "Undisclosed", "contributor": "u4",
+                   "total_claims": 3, "figure_claims": 1, "has_data": False, "has_data_reproduced": False, "in_export_papers": True},
         }
     }
     show = web_gami.compute_agent_model_showdown(
@@ -322,6 +340,7 @@ def test_agent_model_showdown_classifiers_thresholds_and_sorting() -> None:
         },
     )
     assert [r["label"] for r in show["models"]] == ["Claude", "GPT"]
+    assert {r["label"]: r["papers"] for r in show["agents"]}["Codex"] == 2
     assert show["models"][0]["median_claims"] == 1.0
     assert show["models"][0]["agreement_pct"] == 80.0
     assert show["models"][1]["agreement_pct"] is None

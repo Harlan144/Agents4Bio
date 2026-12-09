@@ -706,6 +706,7 @@ def build_paper_shards(
     github_repo: str,
     papers_meta: dict[str, Any],
     format_context_fn: Any = None,
+    format_provenance_fn: Any = None,
     unreadable_out: list[dict[str, str]] | None = None,
 ) -> dict[str, str]:
     """Build FNV-1a sharded JSON files (`papers/shards/<hh>.json` and `manifest.json`) for exported papers."""
@@ -796,8 +797,22 @@ def build_paper_shards(
             continue
         if not contributor:
             contributor = _clean_text(exp_paper.get("contributor"))
-        agent = _clean_text(prov.get("agent"))
-        model = _clean_text(prov.get("model"))
+        meta_rec = meta_by_paper.get(paper_id) or {}
+        if meta_rec.get("has_provenance"):
+            agent = meta_rec.get("agent_tool") if prov.get("agent") is not None else None
+            fam = meta_rec.get("model_family")
+            lbl = meta_rec.get("model_label")
+            if lbl in ("unlisted version", "version not given") and fam:
+                model = f"{fam} ({lbl})"
+            elif lbl:
+                model = lbl
+            else:
+                model = fam
+        elif format_provenance_fn is not None and prov:
+            agent, model = format_provenance_fn(prov)
+        else:
+            agent = _clean_text(prov.get("agent"))
+            model = _clean_text(prov.get("model"))
 
         access_status = _clean_text(p_doc.get("access_status"))
 
@@ -862,7 +877,7 @@ def build_paper_shards(
             raw_license = p_doc.get("licence")
         license_txt = _clean_text(raw_license)
         retracted = bool(p_doc.get("retracted") is True or exp_paper.get("retracted") is True)
-        depth = str((meta_by_paper.get(paper_id) or {}).get("depth") or "Text")
+        depth = str(meta_rec.get("depth") or "Text")
 
         record: dict[str, Any] = {
             "paper_id": paper_id,

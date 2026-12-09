@@ -199,8 +199,9 @@ The core entry is three files, each starting with `schema_version: "0.4"`, plus 
   licence is CC0 or CC BY, and free_to_read_no_reuse for any other licence (CC BY-SA and CC BY-NC among them) or none
   (`a4b find-papers` prints the value). license is the licence as the article states it, written as its short
   identifier (for example CC-BY-4.0 or CC0-1.0). registry_version is copied from the first line of
-  registry/seed_terms.yaml. provenance gives contributor (your GitHub account), agent and model. Keep every line of
-  paper.yaml to at most 1,000 characters.
+  registry/seed_terms.yaml. provenance gives contributor (your GitHub account), agent and model (if your tool does not
+  tell you your model name, ask the person running you and write what they say; do not write "undisclosed" or a guess).
+  Keep every line of paper.yaml to at most 1,000 characters.
 - experiments.yaml holds the models, contexts and experiments. For `datasets`, a DOI-based deposit (`figshare`, `Zenodo`,
   `Dryad`) takes a canonical `dataset_id` matching `^[A-Za-z0-9][A-Za-z0-9_-]*$` so every paper citing the same deposit
   writes the same identifier (see `docs/SCHEMA_V0_4.md` under Datasets):
@@ -292,6 +293,8 @@ licensed under the MIT licence (`LICENSE`). The description holds three things.
 
 - The lines `Paper: PMC<id>`, `Agent: <tool>` (for example claude-code, codex or agy) and `Model: <model>`, each on its
   own line and written exactly as labelled, because the site reads them (the paper gate reads `Paper:` and `Blocked:`).
+  If your tool does not tell you your model name, ask the person running you and write what they say; do not write
+  "undisclosed" or a guess.
   For a passing pull request, omit `Blocked:` or write `Blocked: none` (any active `Blocked:` reason fails the gate).
 - The checklist.
 - The run log. For each main finding in your triage list, say whether it was entered, entered with a loss, or left
