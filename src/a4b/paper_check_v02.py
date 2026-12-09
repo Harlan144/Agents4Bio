@@ -28,6 +28,7 @@ from typing import Any, NoReturn
 import yaml
 
 from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
+from a4b.completeness import check_completeness
 from a4b.grounding import (
     LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, check_closed_access_grounding, check_quote_grounding,
     covered_passage_sources, normalize_text, sentence_locator, sentence_sha256, word_runs,
@@ -764,6 +765,7 @@ def check_entry(
         "identity": "not checked: no text",
         "licence": "not checked", "statements_read_from_figure": 0,
         "verification_status": {},
+        "completeness": {"status": "not_checked"},
     }
 
     def error(kind: str, message: str) -> None:
@@ -836,7 +838,24 @@ def check_entry(
         if entry["paper"]["access_status"] != OPEN_ACCESS and not out["errors"]:
             for problem in _copied_text_problems(entry, text):
                 error("QUOTE", problem)
+        try:
+            out["completeness"] = check_completeness(entry, text)
+        except Exception as exc:
+            print(
+                f"warning: completeness check failed unexpectedly ({type(exc).__name__})",
+                file=sys.stderr,
+            )
+            out["completeness"] = {"status": "error"}
     out["marks"] = [{"claim_id": c, "mark": m, "sentence": s} for c, m, s in entry_marks(entry)]
+    if out["completeness"].get("sparse_flag"):
+        comp_reasons = out["completeness"].get("reasons") or [
+            "entry appears sparse relative to the paper's main figures, tables, or result sentences"
+        ]
+        out["marks"].append({
+            "claim_id": entry["paper"]["paper_id"],
+            "mark": "sparse_entry",
+            "sentence": "; ".join(comp_reasons),
+        })
     if out["errors"]:
         pass
     elif text is None:

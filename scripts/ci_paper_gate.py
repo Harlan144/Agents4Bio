@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -1911,6 +1912,78 @@ def _break_mentions(text: str) -> str:
     return MENTION_RE.sub("`@`", text)
 
 
+def _coerce_summary_int(val: Any, default: int = 0) -> int:
+    if isinstance(val, bool):
+        return default
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return int(val) if math.isfinite(val) else default
+    if isinstance(val, str):
+        text = val.strip()
+        if len(text) <= MAX_INT_TEXT:
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
+
+
+def _coerce_summary_int_list(raw: Any) -> list[int]:
+    if not isinstance(raw, (list, tuple)):
+        return []
+    out: list[int] = []
+    for item in raw:
+        if isinstance(item, bool):
+            continue
+        if isinstance(item, int):
+            out.append(item)
+        elif isinstance(item, float) and math.isfinite(item):
+            out.append(int(item))
+        elif isinstance(item, str):
+            text = item.strip()
+            if len(text) <= MAX_INT_TEXT:
+                try:
+                    out.append(int(text))
+                except ValueError:
+                    continue
+    return out
+
+
+def _format_completeness_summary(comp: Any) -> str | None:
+    """Format a compact, non-quoting completeness summary line for sticky PR comments."""
+    if not isinstance(comp, dict) or comp.get("status") != "checked":
+        return None
+    n_claims = _coerce_summary_int(comp.get("n_claims"))
+    n_figures = _coerce_summary_int(comp.get("n_figures"))
+    n_tables = _coerce_summary_int(comp.get("n_tables"))
+    word_count = _coerce_summary_int(comp.get("word_count"))
+    stat_sents = _coerce_summary_int(comp.get("result_stat_sentences"))
+    line = (
+        f"Completeness: {n_claims} claim(s), {n_figures} main figure(s), "
+        f"{n_tables} main table(s), ~{word_count} words, "
+        f"{stat_sents} quantitative result sentence(s)"
+    )
+    uncovered_figs = _coerce_summary_int_list(comp.get("uncovered_figures"))
+    uncovered_tabs = _coerce_summary_int_list(comp.get("uncovered_tables"))
+    uncovered_bits: list[str] = []
+    if uncovered_figs:
+        uncovered_bits.append(f"figures {', '.join(str(x) for x in uncovered_figs)}")
+    if uncovered_tabs:
+        uncovered_bits.append(f"tables {', '.join(str(x) for x in uncovered_tabs)}")
+    if uncovered_bits:
+        line += f"; uncovered: {'; '.join(uncovered_bits)}"
+    raw_sparse = comp.get("sparse_flag")
+    sparse_flag = (
+        raw_sparse
+        if isinstance(raw_sparse, bool)
+        else (bool(raw_sparse) if isinstance(raw_sparse, (int, float)) and math.isfinite(raw_sparse) else False)
+    )
+    if sparse_flag:
+        line += " (advisory: sparse entry)"
+    return line + "."
+
+
 def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: dict[str, Any]) -> str:
     """Render a hardened sticky comment with safe fencing, broken @-mentions, and anchored footer."""
     mode = summary.get("mode") or "entry"
@@ -1960,6 +2033,9 @@ def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: d
         )
     if summary.get("pages_dispatch_failed"):
         suffix_parts.append("Note: automatic site rebuild dispatch failed; the scheduled rebuild will pick up this entry.")
+    completeness_line = _format_completeness_summary(summary.get("completeness"))
+    if completeness_line:
+        suffix_parts.append(completeness_line)
 
     footer_bits = [f"mode: {mode}", f"sha: {checked_sha}"]
     if body_hash:
@@ -3566,6 +3642,23 @@ def run_check(
                 mode="suggestion" if is_suggestion else cls.kind,
             )
 
+    cp_out = (stage_out or {}).get("check_paper") or {}
+    completeness = cp_out.get("completeness") if isinstance(cp_out, dict) else None
+    completeness_summary: dict[str, Any] | None = None
+    if isinstance(completeness, dict) and completeness.get("status") == "checked":
+        completeness_summary = {
+            "status": "checked",
+            "n_claims": int(completeness.get("n_claims") or 0),
+            "n_figures": int(completeness.get("n_figures") or 0),
+            "n_tables": int(completeness.get("n_tables") or 0),
+            "word_count": int(completeness.get("word_count") or 0),
+            "result_stat_sentences": int(completeness.get("result_stat_sentences") or 0),
+            "uncovered_figures": [int(x) for x in (completeness.get("uncovered_figures") or [])],
+            "uncovered_tables": [int(x) for x in (completeness.get("uncovered_tables") or [])],
+            "claims_per_figure": completeness.get("claims_per_figure"),
+            "sparse_flag": bool(completeness.get("sparse_flag")),
+        }
+
     # Soft limits, orphaned claims, replaceable_junk replacement, & body rules -> flag
     flag_reasons = (
         check_soft_limits(raw_blobs, docs, classification=cls)
@@ -3584,12 +3677,19 @@ def run_check(
                 f"{', '.join(claim_ids) or 'unknown'}"
             )
 
+    extra_summary: dict[str, Any] = {}
+    if completeness_summary is not None:
+        extra_summary["completeness"] = completeness_summary
+
     mode = "suggestion" if is_suggestion else cls.kind
     if flag_reasons:
-        return result("flag", cls.pmcid, flag_reasons, mode=mode)
+        return result("flag", cls.pmcid, flag_reasons, mode=mode, **extra_summary)
     if is_suggestion and not approved_by_comment:
-        return result("suggest", cls.pmcid, ["passed all checks; awaiting contributor or owner approval"], mode="suggestion")
-    return result("merge", cls.pmcid, [], mode=mode)
+        return result(
+            "suggest", cls.pmcid, ["passed all checks; awaiting contributor or owner approval"],
+            mode="suggestion", **extra_summary,
+        )
+    return result("merge", cls.pmcid, [], mode=mode, **extra_summary)
 
 
 def refresh_main_checkout(repo_root: Path, remote_url: str, *, allow_local_remote: bool = False) -> None:

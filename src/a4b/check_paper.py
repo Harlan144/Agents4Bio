@@ -205,6 +205,7 @@ def _refuse(problems: list[str], as_json: bool) -> int:
         "reason": None, "counts": {"text": 0, "figure": 0, "both": 0}, "text_source": "none", "paper_source": "none",
         "identity": "not checked: no text", "licence": "not checked", "statements_read_from_figure": 0,
         "verification_status": {},
+        "completeness": {"status": "not_checked"},
     }
     paper_check_v02._print_result(out, as_json)
     return paper_check_v02.EXIT["refused"]
