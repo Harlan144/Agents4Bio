@@ -43,11 +43,11 @@
         bg: '#151B22',
         grid: 'rgba(197, 198, 199, 0.06)',
         edgeStrong: '#66FCF1',
-        edgeQuiet: 'rgba(136, 153, 170, 0.34)',
+        edgeQuiet: 'rgba(155, 174, 194, 0.52)',
         edgeHighlight: '#66FCF1',
         edgeConflict: '#F87171',
         ring: '#F2F5F7',
-        halo: 'rgba(102, 252, 241, 0.28)',
+        halo: 'rgba(102, 252, 241, 0.34)',
         label: '#F2F5F7',
         labelMuted: '#9BA6B2',
         labelHalo: 'rgba(21, 27, 34, 0.90)',
@@ -65,11 +65,11 @@
       bg: '#F1F5F8',
       grid: 'rgba(17, 24, 32, 0.05)',
       edgeStrong: '#1E7A76',
-      edgeQuiet: 'rgba(75, 87, 101, 0.28)',
+      edgeQuiet: 'rgba(51, 65, 85, 0.48)',
       edgeHighlight: '#145B58',
       edgeConflict: '#B91C1C',
       ring: '#111820',
-      halo: 'rgba(30, 122, 118, 0.22)',
+      halo: 'rgba(30, 122, 118, 0.28)',
       label: '#111820',
       labelMuted: '#4B5765',
       labelHalo: 'rgba(241, 245, 248, 0.92)',
@@ -180,7 +180,7 @@
     }
 
     function nodeRadius(nd) {
-      return 3.2 + Math.min(9.8, 2.4 * Math.log(1 + Math.max(1, nd.deg)) + 1.2 * Math.log(1 + Math.max(1, nd.nPapers)));
+      return 2.8 + Math.min(12.2, 2.7 * Math.log(1 + Math.max(1, nd.deg)) + 1.4 * Math.log(1 + Math.max(1, nd.nPapers)));
     }
 
     function recomputeVisibility() {
@@ -285,6 +285,20 @@
         for (var j = 0; j < state.nodes.length; j++) idxs.push(j);
       }
       fitIndices(idxs, immediate);
+    }
+
+    function fitClusterCore(immediate) {
+      var core = [];
+      for (var i = 0; i < state.nodes.length; i++) {
+        if (state.visibleMask[i] && (state.compSizes[state.nodes[i].comp] || 0) >= 5) {
+          core.push(i);
+        }
+      }
+      if (core.length >= 5) {
+        fitIndices(core, immediate);
+        return;
+      }
+      fitAll(immediate);
     }
 
     function fitLargestCluster() {
@@ -445,8 +459,8 @@
         if (Math.max(p1.x, p2.x) < -40 || Math.min(p1.x, p2.x) > w + 40 || Math.max(p1.y, p2.y) < -40 || Math.min(p1.y, p2.y) > h + 40) {
           continue;
         }
-        ctx.globalAlpha = hasSel ? 0.14 : (lk.status === 1 ? 0.85 : 0.55);
-        ctx.lineWidth = lk.status === 1 ? clamp(1.8 * Math.sqrt(state.zoom), 1.4, 3.0) : clamp(0.9 * Math.sqrt(state.zoom), 0.7, 1.5);
+        ctx.globalAlpha = hasSel ? 0.16 : (lk.status === 1 ? 0.92 : 0.78);
+        ctx.lineWidth = lk.status === 1 ? clamp(2.1 * Math.sqrt(state.zoom), 1.6, 3.4) : clamp(1.15 * Math.sqrt(state.zoom), 0.9, 1.9);
         if (lk.agree === 0) {
           ctx.strokeStyle = palette.edgeConflict;
         } else if (lk.status === 1) {
@@ -508,13 +522,14 @@
         var isSel = k === state.selectedIdx;
         var isHover = k === state.hoverIdx;
         var isNeighbor = hasSel && !!state.neighborSet[k];
+        var isHub = nd.nPapers >= 2 || nd.deg >= 4;
         var r = nodeRadius(nd) * radiusScale;
 
         ctx.globalAlpha = hasSel && !isSel && !isNeighbor ? 0.14 : 0.96;
 
-        if (nd.nPapers >= 2 || isSel) {
+        if (isHub || isSel) {
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, r + 3.2, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, r + 3.6, 0, Math.PI * 2);
           ctx.fillStyle = palette.halo;
           ctx.fill();
         }
@@ -527,6 +542,10 @@
         if (isSel || isHover || isNeighbor) {
           ctx.lineWidth = isSel ? 2.4 : 1.6;
           ctx.strokeStyle = palette.ring;
+          ctx.stroke();
+        } else if (isHub) {
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = palette.bg;
           ctx.stroke();
         }
       }
@@ -716,7 +735,7 @@
           stats.appendChild(mk('span', 'map-stat-pill', formatCount(state.links.length, 'link')));
         }
         if (edgeLinks > 0) stats.appendChild(mk('span', 'map-stat-pill is-edge', formatCount(edgeLinks, '2+ paper edge')));
-        if (multiNodes > 0) stats.appendChild(mk('span', 'map-stat-pill', formatCount(multiNodes, 'multi-paper entity')));
+        if (multiNodes > 0) stats.appendChild(mk('span', 'map-stat-pill', formatCount(multiNodes, 'multi-paper entity', 'multi-paper entities')));
         inspector.appendChild(stats);
 
         inspector.appendChild(mk('div', 'map-inspector-label', 'Top connected hubs'));
@@ -1123,7 +1142,7 @@
         : [];
       resizeCanvas();
       recomputeVisibility();
-      fitAll(true);
+      fitClusterCore(true);
       renderInspector();
       scheduleDraw();
     }

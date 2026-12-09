@@ -318,8 +318,9 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
         ("fake_acct_beta", "2", "2", "0", "0", "22"),
         ("fake_acct_review", "1", "0", "0", "0", "0"),
     ]
+    expected_home_cells = [(row[0], row[1], row[5]) for row in expected_table_cells[:5]]
     left_out_sentence = "1 legacy entry is left out of this count."
-    for sec, expected_rows in ((points_sec, expected_table_cells), (home_contrib_sec, expected_table_cells[:5])):
+    for sec, expected_rows in ((points_sec, expected_table_cells), (home_contrib_sec, expected_home_cells)):
         rule_sentence = (
             "Each paper entry counts for 10 points plus 1 point per claim entered "
             "(capped at 100 claim points per paper)."

@@ -647,30 +647,31 @@ def _render_join_box(
     join_cmd = _join_line(site_url)
     single_prompt = _join_prompt_single(site_url)
     batch_prompt = _join_prompt_batch(site_url)
-    x_suffix = (
-        f' &middot; <a class="share-x-pill" href="{e(share_x_href)}" target="_blank" rel="noopener noreferrer" data-share-x>'
+    x_pill = (
+        f'<a class="share-x-pill" href="{e(share_x_href)}" target="_blank" rel="noopener noreferrer" data-share-x>'
         f'<svg class="share-x-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">'
         f'<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
         f'</svg><span>Share on X</span></a>'
         if share_x_href
         else ""
     )
-    if setup_href:
-        tail = "" if x_suffix else "."
-        setup_suffix = f' New to coding agents? <a href="{e(setup_href)}">See the setup guide</a>{tail}{x_suffix}'
-    else:
-        setup_suffix = x_suffix
+    setup_suffix = (
+        f' New to coding agents? <a href="{e(setup_href)}">See the setup guide</a>.'
+        if setup_href
+        else ""
+    )
     paste_hint = (
         '<p class="join-paste-hint">'
         "Paste into a coding agent (Claude Code, Codex, Cursor, Antigravity)."
         f"{setup_suffix}</p>"
     )
+    share_row = f'\n      <div class="join-share-row">{x_pill}</div>' if x_pill else ""
     if not include_controls:
         return f"""<div class="join-command-bar">
         <code class="join-command-text">{e(join_cmd)}</code>
         <button type="button" class="btn-primary" data-copy-text="{e(join_cmd)}" data-copy-prompt="{e(single_prompt)}">Copy prompt</button>
       </div>
-      {paste_hint}"""
+      {paste_hint}{share_row}"""
 
     return f"""<div class="join-widget" data-join-widget>
         <div class="join-mode-row">
@@ -683,7 +684,7 @@ def _render_join_box(
           <code class="join-command-text" data-join-command-display>{e(join_cmd)}</code>
           <button type="button" class="btn-primary" data-copy-text="{e(join_cmd)}" data-copy-prompt="{e(single_prompt)}" data-copy-single="{e(single_prompt)}" data-copy-batch="{e(batch_prompt)}" data-display-single="{e(join_cmd)}" data-display-batch="{e(batch_prompt)}" data-join-copy-btn>Copy prompt</button>
         </div>
-        {paste_hint}
+        {paste_hint}{share_row}
       </div>"""
 
 
@@ -3318,7 +3319,7 @@ def _render_map_download_card(
       <p class="map-download-meta">
         Single self-contained SQLite database (<span class="code-id">{e(MAP_SQLITE_FILENAME)}</span>):
         <strong>{e(size_label)}</strong> &middot;
-        built <strong>{e(date_label)}</strong> &middot;
+        <span class="map-date-nowrap">built <strong>{e(date_label)}</strong></span> &middot;
         <strong>{paper_count:,} {_plural(paper_count, 'paper')}</strong>{sha_note} &middot;
         open-core data under {e(license_label)}.
       </p>
@@ -3723,9 +3724,15 @@ def _render_claims_map_body(
         if links_src
         else ""
     )
+    n_metrics = 2 + (1 if edge_metric_html else 0) + (1 if single_metric_html else 0)
+    metrics_cls = (
+        "metrics-row metrics-row-2"
+        if n_metrics == 2
+        else ("metrics-row metrics-row-3" if n_metrics == 3 else "metrics-row")
+    )
     return f"""
     <section class="page-section" style="border-top:none;padding-top:var(--s-2);" data-claims-map{links_src_attr} data-total-links="{total_links}">
-      <div class="metrics-row" style="margin-bottom:var(--s-4);">
+      <div class="{metrics_cls}" style="margin-bottom:var(--s-4);">
         <div class="metric-item">
           <div class="metric-value">{cnt['links']:,}</div>
           <div class="metric-label">Normalised claim links ({cnt['nodes']:,} entities)</div>
@@ -4699,6 +4706,7 @@ def _render_points_table_block(
     rolling_windows: dict[str, Any] | None = None,
     id_prefix: str = "lb",
     with_notes: bool = True,
+    compact: bool = False,
 ) -> str:
     """Render the one-sentence points rule, unverified caveat, and contributor table (or empty notice with no table).
 
@@ -4813,10 +4821,23 @@ def _render_points_table_block(
                     )
                     if aw["earned"]
                 )
-                award_badge = f'<span class="award-count-pill">{n_earned:,} {_plural(n_earned, "award")}</span>'
+                award_badge = (
+                    ""
+                    if compact
+                    else f'<span class="award-count-pill">{n_earned:,} {_plural(n_earned, "award")}</span>'
+                )
                 who_html = f'<span class="contributor-cell">{rank_html}{avatar_html}{link_html}{award_badge}</span>'
-            body_rows.append(
-                f"""<tr>
+            if compact:
+                body_rows.append(
+                    f"""<tr>
+                  <td>{who_html}</td>
+                  <td>{int(r['papers']):,}</td>
+                  <td><strong>{int(r['points']):,}</strong></td>
+                </tr>"""
+                )
+            else:
+                body_rows.append(
+                    f"""<tr>
                   <td>{who_html}</td>
                   <td>{int(r['papers']):,}</td>
                   <td>{int(r['claims']):,}</td>
@@ -4824,19 +4845,26 @@ def _render_points_table_block(
                   <td>{int(r['reruns']):,}</td>
                   <td><strong>{int(r['points']):,}</strong></td>
                 </tr>"""
-            )
+                )
+
+        if compact:
+            header_cols = """<th>Contributor</th>
+                <th>Papers</th>
+                <th>Points</th>"""
+        else:
+            header_cols = """<th>Contributor</th>
+                <th>Papers entered</th>
+                <th>Claims entered</th>
+                <th>Reviews</th>
+                <th>Reruns</th>
+                <th>Points</th>"""
 
         all_time_html = f"""
         <div class="table-surface">
           <table class="clean-table">
             <thead>
               <tr>
-                <th>Contributor</th>
-                <th>Papers entered</th>
-                <th>Claims entered</th>
-                <th>Reviews</th>
-                <th>Reruns</th>
-                <th>Points</th>
+                {header_cols}
               </tr>
             </thead>
             <tbody>
@@ -4861,6 +4889,7 @@ def _render_points_table_block(
         excluded_n=excluded_n,
         render_contributor_cell=_window_who_cell,
         id_prefix=id_prefix,
+        compact=compact,
     )
     return f"{rule_html}\n{tabbed_html}"
 
@@ -5594,17 +5623,15 @@ def _render_home_body(
         lb_note = "Sample preview rows using invented handles; production builds read repository contributor data."
         lb_rows = "\n".join(
             f"""<tr>
-              <td>{r['rank']}</td>
               <td>
                 <span class="contributor-cell">
+                  <span class="rank-pill{' is-top3' if r['rank'] <= 3 else ''}">#{r['rank']}</span>
                   <span class="avatar-circle" aria-hidden="true">{e(r['initials'])}</span>
                   <span class="code-id">{e(r['handle'])}</span>
                 </span>
               </td>
-              <td><strong>{r['points']}</strong></td>
               <td>{r['papers']}</td>
-              <td class="muted">{e(r['last_seen'])}</td>
-              <td class="code-id muted">{e(r['agent_model'])}</td>
+              <td><strong>{r['points']}</strong></td>
             </tr>"""
             for r in SAMPLE_LEADERBOARD_ROWS[:5]
         )
@@ -5617,12 +5644,9 @@ def _render_home_body(
           <table class="clean-table">
             <thead>
               <tr>
-                <th>Rank</th>
                 <th>Contributor</th>
+                <th>Papers</th>
                 <th>Points</th>
-                <th>Merged papers</th>
-                <th>Last seen</th>
-                <th>Agent and model</th>
               </tr>
             </thead>
             <tbody>
@@ -5637,7 +5661,7 @@ def _render_home_body(
           <h2>Top contributors</h2>
           <a href="{e(points_href)}" style="font-size:var(--text-sm);">Full leaderboard &rarr;</a>
         </div>
-        {_render_points_table_block(export['points'], prefix="", contributor_slugs=contributor_slugs, max_rows=5, figure_counts_by_cf=figure_counts_by_cf, led_domains_by_cf=led_domains_by_cf, with_notes=False)}
+        {_render_points_table_block(export['points'], prefix="", contributor_slugs=contributor_slugs, max_rows=5, figure_counts_by_cf=figure_counts_by_cf, led_domains_by_cf=led_domains_by_cf, with_notes=False, compact=True)}
         """
 
     sa_html = ""

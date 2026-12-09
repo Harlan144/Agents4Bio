@@ -229,50 +229,138 @@ def _pack_components(
     if not components:
         return {}
 
+    aabb_gap = 2.5
     centered_list: list[list[tuple[float, float]]] = []
     radii: list[float] = []
+    local_boxes: list[tuple[float, float, float, float]] = []
+    extents: list[float] = []
     for comp, local_pts in zip(components, comp_coords):
         n = len(comp)
         cx = sum(x for x, _ in local_pts) / n
         cy = sum(y for _, y in local_pts) / n
         centered = [(x - cx, y - cy) for x, y in local_pts]
-        rad = max((math.hypot(x, y) for x, y in centered), default=0.0) + 24.0
+        pad = 8.0 if n <= 3 else (12.0 if n <= 10 else 18.0)
+        rad = max((math.hypot(x, y) for x, y in centered), default=0.0) + pad
+        lx0 = min(x for x, _ in centered)
+        lx1 = max(x for x, _ in centered)
+        ly0 = min(y for _, y in centered)
+        ly1 = max(y for _, y in centered)
+        box_r = math.hypot(max(abs(lx0), abs(lx1)) + aabb_gap, max(abs(ly0), abs(ly1)) + aabb_gap)
         centered_list.append(centered)
         radii.append(rad)
+        local_boxes.append((lx0, lx1, ly0, ly1))
+        extents.append(max(rad, box_r))
 
-    max_rad = max(radii)
-    total_area = sum((2.0 * r) ** 2 for r in radii)
-    target_w = max(2.0 * max_rad, 1.45 * math.sqrt(total_area))
-
+    # Place largest component centered at (0, 0) and orbit smaller components
+    # along a deterministic golden-angle spiral with spatial-hashed circle + AABB non-overlap.
+    level_grids: dict[int, dict[tuple[int, int], list[tuple[float, float, float, float, float, float, float]]]] = {}
+    level_items: dict[int, list[tuple[float, float, float, float, float, float, float]]] = {}
+    active_levels: list[tuple[int, float]] = []
     out: dict[int, tuple[float, float]] = {}
-    cur_x = 0.0
-    cur_y = 0.0
-    row_h = 0.0
-    for comp, centered, rad in zip(components, centered_list, radii):
-        diam = 2.0 * rad
-        if cur_x > 0.0 and cur_x + diam > target_w:
-            cur_y += row_h
-            cur_x = 0.0
-            row_h = 0.0
-        px = cur_x + rad
-        py = cur_y + rad
-        cur_x += diam
-        if diam > row_h:
-            row_h = diam
+
+    circle_pad = 0.35
+
+    def _fits(px: float, py: float, rad: float, lx0: float, lx1: float, ly0: float, ly1: float) -> bool:
+        ax0 = px + lx0 - aabb_gap
+        ax1 = px + lx1 + aabb_gap
+        ay0 = py + ly0 - aabb_gap
+        ay1 = py + ly1 + aabb_gap
+        for lvl, cell in active_levels:
+            items = level_items[lvl]
+            reach = rad + 0.5 * cell + circle_pad + 1e-6
+            gx0 = math.floor((px - reach) / cell)
+            gx1 = math.floor((px + reach) / cell)
+            gy0 = math.floor((py - reach) / cell)
+            gy1 = math.floor((py + reach) / cell)
+            if (gx1 - gx0 + 1) * (gy1 - gy0 + 1) > len(items):
+                cand_lists: Any = (items,)
+            else:
+                grid = level_grids[lvl]
+                cand_lists = (
+                    grid[(gx, gy)]
+                    for gx in range(gx0, gx1 + 1)
+                    for gy in range(gy0, gy1 + 1)
+                    if (gx, gy) in grid
+                )
+            for bucket in cand_lists:
+                for ox, oy, orad, ox0, ox1, oy0, oy1 in bucket:
+                    dx = px - ox
+                    dy = py - oy
+                    min_d = rad + orad + circle_pad
+                    if dx * dx + dy * dy < min_d * min_d:
+                        return False
+                    if not (ax1 < ox0 or ox1 < ax0 or ay1 < oy0 or oy1 < ay0):
+                        return False
+        return True
+
+    def _register(px: float, py: float, rad: float, lx0: float, lx1: float, ly0: float, ly1: float) -> None:
+        entry = (px, py, rad, px + lx0, px + lx1, py + ly0, py + ly1)
+        lvl = max(6, math.ceil(math.log2(max(64.0, 2.0 * rad))))
+        if lvl not in level_grids:
+            level_grids[lvl] = {}
+            level_items[lvl] = []
+            active_levels.append((lvl, float(1 << lvl)))
+        cell = float(1 << lvl)
+        key = (math.floor(px / cell), math.floor(py / cell))
+        level_grids[lvl].setdefault(key, []).append(entry)
+        level_items[lvl].append(entry)
+
+    filled_area = 0.0
+    max_outer_r = 0.0
+    cursor_r = 0.0
+    cursor_theta = 0.0
+    cursor_rad = 0.0
+    for idx, (comp, centered, rad, (lx0, lx1, ly0, ly1), extent) in enumerate(
+        zip(components, centered_list, radii, local_boxes, extents)
+    ):
+        if idx == 0:
+            px, py = 0.0, 0.0
+        else:
+            if cursor_r > 0.0 and 0.75 * cursor_rad <= rad <= cursor_rad + 1e-6:
+                r_cur = max(radii[0] + rad, cursor_r)
+                theta = cursor_theta
+            else:
+                r_cur = max(radii[0] + rad, 1.05 * math.sqrt(filled_area / math.pi))
+                theta = idx * _GOLDEN_ANGLE
+            radial_step = max(10.0, 0.70 * rad)
+            arc = max(16.0, 0.85 * rad)
+            placed_ok = False
+            for _ in range(4000):
+                cand_x = r_cur * math.cos(theta)
+                cand_y = r_cur * math.sin(theta)
+                if _fits(cand_x, cand_y, rad, lx0, lx1, ly0, ly1):
+                    px, py = cand_x, cand_y
+                    placed_ok = True
+                    break
+                d_theta = min(0.55, arc / max(r_cur, 20.0))
+                theta += d_theta
+                r_cur += radial_step * (d_theta / (2.0 * math.pi))
+            if not placed_ok:
+                r_cur = max(r_cur, max_outer_r + extent + 1.0)
+                for _ in range(1024):
+                    cand_x = r_cur * math.cos(theta)
+                    cand_y = r_cur * math.sin(theta)
+                    if _fits(cand_x, cand_y, rad, lx0, lx1, ly0, ly1):
+                        px, py = cand_x, cand_y
+                        placed_ok = True
+                        break
+                    theta += _GOLDEN_ANGLE
+                    r_cur += max(10.0, 0.5 * rad)
+                if not placed_ok:
+                    raise RuntimeError(f"failed to place component {idx} without overlap")
+            cursor_r = math.hypot(px, py)
+            cursor_theta = theta + min(0.55, arc / max(max(cursor_r, r_cur), 20.0))
+            cursor_rad = rad
+        _register(px, py, rad, lx0, lx1, ly0, ly1)
+        max_outer_r = max(max_outer_r, math.hypot(px, py) + extent)
+        filled_area += math.pi * rad * rad
         for u, (lx, ly) in zip(comp, centered):
             out[u] = (px + lx, py + ly)
 
-    min_x = min(x for x, _ in out.values())
-    max_x = max(x for x, _ in out.values())
-    min_y = min(y for _, y in out.values())
-    max_y = max(y for _, y in out.values())
-    mid_x = 0.5 * (min_x + max_x)
-    mid_y = 0.5 * (min_y + max_y)
-
     centered_out: dict[int, tuple[float, float]] = {}
     for u, (x, y) in out.items():
-        rx = round(x - mid_x, 1)
-        ry = round(y - mid_y, 1)
+        rx = round(x, 1)
+        ry = round(y, 1)
         if not (math.isfinite(rx) and math.isfinite(ry)):
             raise ValueError(f"non-finite network coordinate computed for node index {u}")
         centered_out[u] = (rx, ry)

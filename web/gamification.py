@@ -203,6 +203,7 @@ def _render_window_panel(
     max_rows: int | None,
     excluded_n: int,
     render_contributor_cell: Callable[[str, int], str],
+    compact: bool = False,
 ) -> str:
     if not git_available:
         return (
@@ -222,14 +223,23 @@ def _render_window_panel(
         rank_cls = "rank-pill is-top3" if rank_idx <= 3 else "rank-pill"
         rank_html = f'<span class="{rank_cls}">#{rank_idx}</span>'
         who_html = f'<span class="contributor-cell">{rank_html}{render_contributor_cell(r["contributor"], rank_idx)}</span>'
-        body_rows.append(
-            f"""<tr>
-              <td>{who_html}</td>
-              <td>{int(r['papers']):,}</td>
-              <td>{int(r['claims']):,}</td>
-              <td><strong>{int(r['points']):,}</strong></td>
-            </tr>"""
-        )
+        if compact:
+            body_rows.append(
+                f"""<tr>
+                  <td>{who_html}</td>
+                  <td>{int(r['papers']):,}</td>
+                  <td><strong>{int(r['points']):,}</strong></td>
+                </tr>"""
+            )
+        else:
+            body_rows.append(
+                f"""<tr>
+                  <td>{who_html}</td>
+                  <td>{int(r['papers']):,}</td>
+                  <td>{int(r['claims']):,}</td>
+                  <td><strong>{int(r['points']):,}</strong></td>
+                </tr>"""
+            )
     truncated_note = ""
     if max_rows is not None and len(rows) > max_rows:
         truncated_note = (
@@ -246,15 +256,17 @@ def _render_window_panel(
         '\n    <p class="muted" style="margin-top:var(--s-2);font-size:var(--text-sm);">'
         "7-day and 30-day windows count merged paper entries by git commit date; All-Time also includes reviews and data reruns.</p>"
     )
+    header_cols = (
+        "<th>Contributor</th><th>Papers</th><th>Points</th>"
+        if compact
+        else "<th>Contributor</th><th>Papers entered</th><th>Claims entered</th><th>Points</th>"
+    )
     return f"""
     <div class="table-surface">
       <table class="clean-table">
         <thead>
           <tr>
-            <th>Contributor</th>
-            <th>Papers entered</th>
-            <th>Claims entered</th>
-            <th>Points</th>
+            {header_cols}
           </tr>
         </thead>
         <tbody>
@@ -275,6 +287,7 @@ def render_rolling_leaderboard_tabs(
     excluded_n: int,
     render_contributor_cell: Callable[[str, int], str],
     id_prefix: str = "lb",
+    compact: bool = False,
 ) -> str:
     """Wrap the All-Time leaderboard block with Last 30 days and Last 7 days tab panels."""
     panel_30d = _render_window_panel(
@@ -284,6 +297,7 @@ def render_rolling_leaderboard_tabs(
         max_rows=max_rows,
         excluded_n=excluded_n,
         render_contributor_cell=render_contributor_cell,
+        compact=compact,
     )
     panel_7d = _render_window_panel(
         rows_7d,
@@ -292,6 +306,7 @@ def render_rolling_leaderboard_tabs(
         max_rows=max_rows,
         excluded_n=excluded_n,
         render_contributor_cell=render_contributor_cell,
+        compact=compact,
     )
     return f"""
     <div class="lb-tabs-row">
