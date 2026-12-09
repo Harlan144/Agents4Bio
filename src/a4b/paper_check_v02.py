@@ -44,12 +44,19 @@ from a4b.paper_text import (
 from a4b.schema_v02 import (
     ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, validate_entry_docs,
 )
+from a4b.verification import (
+    _SAFE_PAPER_ID_RE,
+    machine_statuses_from_check,
+    remove_claim_verifications,
+    write_claim_verifications,
+)
 
 NEWEST = VERSIONS[-1]
 
 EXIT = {"passed": 0, "refused": 1, "not checked": 2, "error": 4}
 USAGE_EXIT = 3
 OPEN_ACCESS = "open_access_reuse"
+FREE_TO_READ_NO_REUSE = "free_to_read_no_reuse"
 CLOSED_ACCESS = "closed_access"
 MAX_ENTRY_FILE_BYTES = 5_000_000
 MAX_STRING_LENGTH = 4_000
@@ -749,12 +756,14 @@ def check_entry(
     verify_licence: bool = False,
     *,
     allow_older_v02: bool = False,
+    verifications_dir: Path | None = None,
 ) -> dict[str, Any]:
     out: dict[str, Any] = {
         "result": "refused", "errors": [], "marks": [], "reason": None,
         "counts": {"text": 0, "figure": 0, "both": 0}, "text_source": "none", "paper_source": "none",
         "identity": "not checked: no text",
         "licence": "not checked", "statements_read_from_figure": 0,
+        "verification_status": {},
     }
 
     def error(kind: str, message: str) -> None:
@@ -766,6 +775,11 @@ def check_entry(
     for problem in format_problems:
         error("FORMAT", problem)
     if format_problems:
+        if verifications_dir is not None:
+            paper_obj = entry.get("paper") if isinstance(entry, dict) else None
+            pid = paper_obj.get("paper_id") if isinstance(paper_obj, dict) else None
+            if isinstance(pid, str) and _SAFE_PAPER_ID_RE.fullmatch(pid):
+                remove_claim_verifications(pid, verifications_dir)
         return out
     problems, out["counts"] = _structure_problems(entry["claims"]["claims"], entry["paper"]["access_status"])
     problems += _empty_fingerprint_problems(entry)
@@ -829,6 +843,23 @@ def check_entry(
         out["result"] = "not checked"
     else:
         out["result"] = "passed"
+    out["verification_status"] = machine_statuses_from_check(entry, out)
+    if verifications_dir is not None:
+        if (
+            out["result"] == "passed"
+            and entry["paper"]["access_status"] in (OPEN_ACCESS, FREE_TO_READ_NO_REUSE)
+            and out["text_source"] in ("fetched", "cache")
+        ):
+            write_claim_verifications(
+                entry_dir,
+                verifications_dir,
+                out["verification_status"],
+                text_source=out["text_source"],
+                paper_source=out["paper_source"],
+                identity=out["identity"],
+            )
+        elif out["result"] != "passed":
+            remove_claim_verifications(entry["paper"]["paper_id"], verifications_dir)
     return out
 
 
@@ -897,9 +928,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-fetch", action="store_true", help="do not fetch the paper's text")
     parser.add_argument("--verify-licence", action="store_true", help="verify licence against Europe PMC and article XML")
     parser.add_argument("--json", action="store_true", help="print one JSON object")
+    parser.add_argument(
+        "--verifications-dir",
+        type=Path,
+        default=None,
+        help="directory outside papers/ to write system claim verification artifacts when grounding passes",
+    )
     args = parser.parse_args(argv)
     try:
-        out = check_entry(args.entry_dir, args.text, fetch=not args.no_fetch, verify_licence=args.verify_licence)
+        out = check_entry(
+            args.entry_dir,
+            args.text,
+            fetch=not args.no_fetch,
+            verify_licence=args.verify_licence,
+            verifications_dir=args.verifications_dir,
+        )
     except UsageError as exc:
         print(exc, file=sys.stderr)
         return USAGE_EXIT

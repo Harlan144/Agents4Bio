@@ -21,7 +21,12 @@ import tempfile
 from typing import Any
 
 from a4b.registry import Registry, find_repo_root
-from a4b.schema_v02 import safe_yaml_load
+from a4b.schema_v02 import qualified_id, safe_yaml_load
+from a4b.verification import (
+    DEFAULT_VERIFICATION_STATUS,
+    resolve_papers_verification_statuses,
+    verification_label,
+)
 
 OPEN_CORE_LAYER = "open_core"
 
@@ -328,12 +333,14 @@ def _read_method_perf_rows_from_papers_root(
     papers_root: Path | None,
     paper_ids: set[str],
     excluded_folders: set[str] | None = None,
+    claim_statuses: dict[str, str] | None = None,
 ) -> list[tuple[Any, ...]]:
     if papers_root is None or not papers_root.is_dir():
         return []
     import yaml
 
     excluded = excluded_folders or set()
+    statuses = claim_statuses or {}
     rows: list[tuple[Any, ...]] = []
     for p_yaml in sorted(papers_root.rglob("paper.yaml")):
         rel_folder = p_yaml.parent.relative_to(papers_root).as_posix()
@@ -359,6 +366,7 @@ def _read_method_perf_rows_from_papers_root(
                 continue
             cid = str(cl["claim_id"])
             qual_id = cid if cid.startswith(f"{pid}.") or cid.startswith(f"{pid}:") else f"{pid}.{cid}"
+            vstat = statuses.get(qualified_id(pid, cid), statuses.get(qual_id, DEFAULT_VERIFICATION_STATUS))
             method = cl.get("method") or {}
             comp = cl.get("comparator") or {}
             task = cl.get("task") or {}
@@ -380,6 +388,8 @@ def _read_method_perf_rows_from_papers_root(
                     str(cl.get("evaluation_split") or ""),
                     str(cl.get("context_id") or ""),
                     cl.get("dataset_count"),
+                    vstat,
+                    verification_label(vstat),
                 )
             )
     return rows
@@ -475,7 +485,9 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             cell_type_context TEXT,
             context_json TEXT NOT NULL,
             dataset_ids_json TEXT,
-            evidence_summary TEXT
+            evidence_summary TEXT,
+            verification_status TEXT NOT NULL,
+            verification_status_label TEXT NOT NULL
         );
 
         CREATE TABLE method_performance_claims (
@@ -493,7 +505,9 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             significance TEXT NOT NULL,
             evaluation_split TEXT NOT NULL,
             context_id TEXT NOT NULL,
-            dataset_count INTEGER
+            dataset_count INTEGER,
+            verification_status TEXT NOT NULL,
+            verification_status_label TEXT NOT NULL
         );
 
         CREATE TABLE open_targets_derived (
@@ -519,6 +533,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claims_paper ON claims(paper_id);
         CREATE INDEX idx_claims_predicate ON claims(predicate);
         CREATE INDEX idx_claims_link_key ON claims(link_key);
+        CREATE INDEX idx_claims_verification_status ON claims(verification_status);
         CREATE INDEX idx_links_source ON links(source_id);
         CREATE INDEX idx_links_target ON links(target_id);
         CREATE INDEX idx_links_status ON links(status);
@@ -539,6 +554,7 @@ def build_map_sqlite_release(
     repo_root: str | Path | None = None,
     reg: Registry | None = None,
     v02_entries: list[dict[str, Any]] | None = None,
+    claim_statuses: dict[str, str] | None = None,
     built_at: str | None = None,
     build_commit: str | None = None,
     github_repo: str = DEFAULT_GITHUB_REPO,
@@ -631,6 +647,11 @@ def build_map_sqlite_release(
 
     loaded_reg = _maybe_load_registry(root, reg)
     licence_table = _open_core_sources(root)
+    resolved_statuses: dict[str, str] = dict(claim_statuses or {})
+    if claim_statuses is None and papers_root_path is not None and papers_root_path.is_dir():
+        resolved_statuses.update(
+            resolve_papers_verification_statuses(papers_root_path, v02_entries, repo_root=root)
+        )
     forbidden_tokens = _runtime_forbidden_tokens()
     leak_matcher = _load_leak_matcher(root)
 
@@ -749,6 +770,11 @@ def build_map_sqlite_release(
             for cl in p["claims"]:
                 cid = str(cl["claim_id"])
                 ev_summary = str(cl["significance_label"])
+                vstat = str(
+                    cl.get("verification_status")
+                    or resolved_statuses.get(qualified_id(pid, cid), resolved_statuses.get(cid, DEFAULT_VERIFICATION_STATUS))
+                )
+                vlabel = str(cl.get("verification_status_label") or verification_label(vstat))
                 c_row = (
                     cid,
                     pid,
@@ -770,6 +796,8 @@ def build_map_sqlite_release(
                     ctx_json,
                     ds_json,
                     ev_summary,
+                    vstat,
+                    vlabel,
                 )
                 _assert_no_private_strings(c_row, f"claims[{cid}]", forbidden_tokens, leak_matcher=leak_matcher)
                 claim_rows.append(c_row)
@@ -789,8 +817,10 @@ def build_map_sqlite_release(
                 comp = st.get("comparator") or {}
                 task = st["task"]
                 target = task.get("target_entity") or {}
+                mcid = item["claim_id"]
+                vstat = resolved_statuses.get(qualified_id(pid, mcid), resolved_statuses.get(mcid, DEFAULT_VERIFICATION_STATUS))
                 m_row = (
-                    item["claim_id"],
+                    mcid,
                     pid,
                     method["label"],
                     method.get("version"),
@@ -805,12 +835,14 @@ def build_map_sqlite_release(
                     st["evaluation_split"],
                     st["context_id"],
                     st.get("dataset_count"),
+                    vstat,
+                    verification_label(vstat),
                 )
                 _assert_no_private_strings(m_row, f"method_performance_claims[{item['claim_id']}]", forbidden_tokens, leak_matcher=leak_matcher)
                 mp_rows.append(m_row)
     else:
         for m_row in _read_method_perf_rows_from_papers_root(
-            papers_root_path, set(papers_by_id), excluded_folders=excluded_folders
+            papers_root_path, set(papers_by_id), excluded_folders=excluded_folders, claim_statuses=resolved_statuses
         ):
             _assert_no_private_strings(m_row, f"method_performance_claims[{m_row[0]}]", forbidden_tokens, leak_matcher=leak_matcher)
             mp_rows.append(m_row)
@@ -944,8 +976,8 @@ def build_map_sqlite_release(
             conn.executemany("INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", paper_rows)
             conn.executemany("INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", node_rows)
             conn.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", link_rows)
-            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
-            conn.executemany("INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mp_rows)
+            conn.executemany("INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", claim_rows)
+            conn.executemany("INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mp_rows)
             conn.executemany("INSERT INTO open_targets_derived VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ot_rows)
             conn.commit()
             conn.execute("VACUUM")

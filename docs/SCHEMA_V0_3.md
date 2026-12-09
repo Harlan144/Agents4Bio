@@ -155,7 +155,7 @@ datasets:
 
 `claims.yaml` holds `schema_version`, `paper_id`, `claims` and, optionally, `citations` and `discrepancies`. `schema_version`, `paper_id` and `claims` are required.
 
-One claim per readout and per comparison the authors make, with no limit. A direct measure and a summary of it count as one readout (rule 34). Every biological claim has `subject`, `predicate`, `object` and `direction`, and also `claim_id`, `context_id`, `claim_type`, `asserted_strength`, `author_certainty`, `backed_by`, `locator` and `rests_on`. Optional fields are `magnitude`, `conditions`, `comparison`, `significance`, `qualifiers`, `notes`, `supported_by_claims`, `reported_stats`, `verification_status` and `claim_kind`. `asserted_strength` is `causal`, `associational` or `descriptive`. `author_certainty` is `demonstrated`, `suggested` or `speculated`. `claim_kind: biological` is the default and may be left out. A claim with `claim_kind: method_performance` is a different kind of claim, described under "Method performance claims". Biological-only fields are refused on it, and its method-only fields are refused on a biological claim.
+One claim per readout and per comparison the authors make, with no limit. A direct measure and a summary of it count as one readout (rule 34). Every biological claim has `subject`, `predicate`, `object` and `direction`, and also `claim_id`, `context_id`, `claim_type`, `asserted_strength`, `author_certainty`, `backed_by`, `locator` and `rests_on`. Optional fields are `magnitude`, `conditions`, `comparison`, `significance`, `qualifiers`, `notes`, `supported_by_claims`, `reported_stats` and `claim_kind`. `asserted_strength` is `causal`, `associational` or `descriptive`. `author_certainty` is `demonstrated`, `suggested` or `speculated`. `claim_kind: biological` is the default and may be left out. A claim with `claim_kind: method_performance` is a different kind of claim, described under "Method performance claims". Biological-only fields are refused on it, and its method-only fields are refused on a biological claim.
 
 ### Participants
 
@@ -362,7 +362,9 @@ reported_stats:
 ### What a claim rests on, and verification
 
 - `rests_on` is required on every claim: `text`, `figure` or `both`.
-- `verification_status` is set by the system (`unverified`, `machine_verified`, `reader_verified`, `disputed`). A contributor's file leaves it out or writes `unverified`.
+- `verification_status` is set by the system (`unverified`, `machine_verified`, `reader_verified`, `disputed`) and stored outside contributor-editable files; a contributor's `claims.yaml` never sets it.
+
+Machine grounding results for `open_access_reuse` (quote-grounded) and `free_to_read_no_reuse` (`sentence_sha256` and `short_anchor` hash-grounded) entries that pass `a4b check-paper --verifications-dir` against fetched or cached full text are written to `trusted_verifications/<paper_id>.claims.json`, keyed by `claims_content_sha256` (`closed_access` and `--text` runs never earn `machine_verified`; a failed or `not checked` run removes any existing machine verification artifact for that paper). A claim's status is derived with precedence `disputed` > `reader_verified` > `machine_verified` > `unverified`: `disputed` when any accepted review records `conflicts`, `overclaim: true`, or `data_supports: "no"`, surviving edits unless the claim's canonical content changed and a current review that caught its planted check explicitly supports it (`agrees` or `different_form`) without disputing it (and the paper gate automatically refuses edits that delete, rename, or split a `disputed` claim ID, since disputes stay until a reader re-reviews); `reader_verified` when at least one current accepted review that caught its planted check records `agrees` or `different_form` (reviews on papers with no planted-check candidate never count toward `reader_verified`); `machine_verified` when the trusted grounding artifact matches the current `claims_content_sha256` and the claim has a grounded `locator.quote` (`open_access_reuse`) or grounded `locator.sentence_sha256` and `locator.short_anchor` (`free_to_read_no_reuse`); and `unverified` otherwise.
 
 ### Locator
 
@@ -425,7 +427,6 @@ A `method_performance` claim states how well a method, model, normalization, cla
 | `house_model_setting_ref` | No | array of 1 to 10 `{setting, relation, note?}` |
 | `rests_on` | Yes | `text`, `figure` or `both` |
 | `locator` | Yes | the `locator` object of biological claims |
-| `verification_status` | No | `"unverified"` only, in a contributor's file |
 | `notes` | No | string (1 to 2000 characters, never only spaces) |
 
 The `method` and the `comparator` are participants of kind `method`. A participant of kind `method` is allowed only in these two fields and is refused anywhere else, including a biological claim and `task.target_entity`. Its `label` is required, one line of free text of 1 to 200 characters. Its `version` is optional, one line of 1 to 100 characters. Its `id` is optional and one line, and is never `UNRESOLVED:` or `PENDING:`. A contributor leaves `id` out, and it is not looked up in the registry.

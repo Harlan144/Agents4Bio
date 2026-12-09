@@ -121,6 +121,19 @@
     }
   }
 
+  function verificationBadgeMeta(status) {
+    switch (status) {
+      case 'reader_verified':
+        return { text: 'reader verified', cls: 'status-pill status-passed' };
+      case 'machine_verified':
+        return { text: 'machine verified', cls: 'status-pill status-passed' };
+      case 'disputed':
+        return { text: 'disputed', cls: 'status-pill status-refused' };
+      default:
+        return { text: 'not yet verified', cls: 'status-pill status-pending' };
+    }
+  }
+
   function depthBadgeClass(depth) {
     var d = String(depth || 'Text');
     if (d.indexOf('(Reproduced)') !== -1) return 'depth-badge is-data-reproduced';
@@ -304,6 +317,10 @@
           el('span', 'status-pill status-pending', 'Certainty: ' + String(cl.author_certainty).replace(/_/g, ' '))
         );
       }
+      if (cl.verification_status) {
+        var verMeta = verificationBadgeMeta(cl.verification_status);
+        head.appendChild(el('span', verMeta.cls, verMeta.text));
+      }
       if (cl.claim_type) {
         head.appendChild(el('span', 'muted paper-viewer-claim-type', String(cl.claim_type).replace(/_/g, ' ')));
       }
@@ -341,6 +358,7 @@
         cl.significance || '',
         cl.claim_type || '',
         cl.author_certainty || '',
+        cl.verification_status || '',
         cl.qualifiers || '',
         cl.context || '',
         cl.locator || '',

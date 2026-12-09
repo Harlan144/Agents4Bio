@@ -507,6 +507,15 @@ CLAIMS_MAP_SCHEMA: dict[str, Any] = {
                                             "direction_label": {"type": "string"},
                                             "significance": {"type": ["string", "null"]},
                                             "significance_label": {"type": "string"},
+                                            "verification_status": {
+                                                "enum": [
+                                                    "unverified",
+                                                    "machine_verified",
+                                                    "reader_verified",
+                                                    "disputed",
+                                                ]
+                                            },
+                                            "verification_status_label": {"type": "string"},
                                         },
                                     },
                                 },

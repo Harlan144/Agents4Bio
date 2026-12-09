@@ -2402,10 +2402,12 @@ def _stage_and_check_entry(
     target_dir = repo_root / classification.folder
     backup_dir: Path | None = None
     main_invalid: set[str] = set()
+    main_disputed: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="a4b_stage_") as stage_tmp:
         try:
             if target_dir.exists():
                 from a4b.reviews import contributor_claim_agreement, review_tally
+                from a4b.verification import resolve_papers_verification_statuses
 
                 main_invalid_items: list[dict[str, str]] = []
                 main_history: dict[Path, Any] = {}
@@ -2418,6 +2420,14 @@ def _stage_and_check_entry(
                     history_cache=main_history,
                 )
                 main_invalid = {item["path"] for item in main_invalid_items}
+                if classification.kind == "edit":
+                    main_statuses = resolve_papers_verification_statuses(
+                        repo_root / "papers",
+                        repo_root=repo_root,
+                        only_dirs={target_dir.resolve()},
+                        history_cache=main_history,
+                    )
+                    main_disputed = {qid for qid, st in main_statuses.items() if st == "disputed"}
                 backup_dir = Path(stage_tmp) / "backup"
                 shutil.copytree(target_dir, backup_dir)
                 shutil.rmtree(target_dir)
@@ -2635,6 +2645,22 @@ def _stage_and_check_entry(
             existing_invalid = [
                 f"{Path(item['path']).name}: {item['reason']}" for item in export_invalid if item["path"] in main_invalid
             ]
+
+            if main_disputed:
+                from a4b.verification import resolve_papers_verification_statuses
+
+                # Fresh history_cache: main_history predates the staged claims.yaml edit and would miss newly stale reviews.
+                staged_statuses = resolve_papers_verification_statuses(
+                    repo_root / "papers",
+                    repo_root=repo_root,
+                    only_dirs={target_dir.resolve()},
+                )
+                cleared = sorted(qid for qid in main_disputed if staged_statuses.get(qid) != "disputed")
+                if cleared:
+                    return None, [
+                        f"edit would clear disputed status on {', '.join(cleared)}; "
+                        "keep the disputed claim id — a dispute stays until a reader re-reviews"
+                    ]
 
             return {
                 "docs": docs, "check_paper": cp_out, "check_data": cd_out,

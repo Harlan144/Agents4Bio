@@ -55,12 +55,14 @@ CLAIM_RECORD_KEYS = frozenset(
         "significance",
         "claim_type",
         "author_certainty",
+        "verification_status",
         "qualifiers",
         "context",
         "locator",
         "stats",
     }
 )
+VERIFICATION_STATUSES = frozenset({"unverified", "machine_verified", "reader_verified", "disputed"})
 
 _PREDICATE_LABELS: dict[str, str] = {
     "increases": "increases",
@@ -460,6 +462,34 @@ def _format_stats(raw_stats: Any) -> str | None:
     return " \u00b7 ".join(items) if items else None
 
 
+def _export_claim_statuses(export: dict[str, Any] | None) -> dict[str, str]:
+    statuses: dict[str, str] = {}
+    if not isinstance(export, dict):
+        return statuses
+    for d in export.get("diseases") or []:
+        if not isinstance(d, dict):
+            continue
+        for cl in d.get("claims") or []:
+            if isinstance(cl, dict) and isinstance(cl.get("claim_id"), str) and isinstance(cl.get("status"), str):
+                statuses[cl["claim_id"]] = cl["status"]
+    cm = export.get("claims_map")
+    if isinstance(cm, dict):
+        for lk in cm.get("links") or []:
+            if not isinstance(lk, dict):
+                continue
+            for p in lk.get("papers") or []:
+                if not isinstance(p, dict):
+                    continue
+                for cl in p.get("claims") or []:
+                    if (
+                        isinstance(cl, dict)
+                        and isinstance(cl.get("claim_id"), str)
+                        and isinstance(cl.get("verification_status"), str)
+                    ):
+                        statuses[cl["claim_id"]] = cl["verification_status"]
+    return statuses
+
+
 def _reviews_map(export: dict[str, Any]) -> dict[str, dict[str, Any]]:
     raw = export.get("paper_reviews")
     if raw is None:
@@ -631,6 +661,10 @@ def validate_paper_shards(
                     raise ValueError(f"{key} record {pid!r} claims[{idx}] has invalid keys")
                 if not isinstance(cl["id"], str) or not isinstance(cl["sentence"], str):
                     raise ValueError(f"{key} record {pid!r} claims[{idx}] id/sentence must be strings")
+                if cl["verification_status"] not in VERIFICATION_STATUSES:
+                    raise ValueError(
+                        f"{key} record {pid!r} claims[{idx}] invalid verification_status {cl['verification_status']!r}"
+                    )
             actual_papers += 1
 
     if declared_papers != actual_papers:
@@ -696,6 +730,10 @@ def build_paper_shards(
 
     meta_by_paper = (papers_meta or {}).get("by_paper", {}) if isinstance(papers_meta, dict) else {}
     reviews_by_paper = _reviews_map(export or {})
+    claim_statuses = _export_claim_statuses(export)
+    _ensure_src_importable()
+    from a4b.schema_v02 import qualified_id
+    from a4b.verification import resolve_papers_verification_statuses
 
     listed_papers = [p for p in (export.get("papers") or []) if isinstance(p, dict)]
     listed_papers.sort(key=lambda p: str(p.get("paper_id") or ""))
@@ -761,6 +799,18 @@ def build_paper_shards(
 
         access_status = _clean_text(p_doc.get("access_status"))
 
+        missing = any(
+            isinstance(rc, dict)
+            and (rcid := _clean_text(rc.get("claim_id")))
+            and qualified_id(paper_id, rcid) not in claim_statuses
+            for rc in raw_claims_list
+        )
+        if missing:
+            for k, v in resolve_papers_verification_statuses(
+                root_path, only_dirs={entry_dir.resolve()}
+            ).items():
+                claim_statuses.setdefault(k, v)
+
         claims_out: list[dict[str, Any]] = []
         for raw_claim in raw_claims_list:
             if not isinstance(raw_claim, dict):
@@ -776,6 +826,10 @@ def build_paper_shards(
                 "significance": _clean_text(raw_claim.get("significance")) or "not_reported",
                 "claim_type": _clean_text(raw_claim.get("claim_type")) or "",
                 "author_certainty": _clean_text(raw_claim.get("author_certainty")) or "",
+                "verification_status": claim_statuses.get(
+                    qualified_id(paper_id, cid),
+                    "unverified",
+                ),
                 "qualifiers": _format_qualifiers(raw_claim.get("qualifiers")),
                 "context": _format_claim_context(raw_ctx, format_context_fn),
                 "locator": _format_locator(raw_loc),

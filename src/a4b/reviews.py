@@ -22,7 +22,7 @@ from a4b.data_tables import (
     _validate_json_schema,
 )
 from a4b.charset import scan_bytes, scan_parsed_values
-from a4b.claims_hash import ClaimsHashError, claims_content_sha256
+from a4b.claims_hash import ClaimsHashError, _canonical, claims_content_sha256
 from a4b.grounding import check_quote_grounding
 from a4b.paper_text import fetch_open_access_text
 from a4b.registry import find_repo_root
@@ -357,7 +357,8 @@ def contributor_claim_agreement(
 class _Accepted(NamedTuple):
     """A review the claim agreement counts: its file, paper folder, the paper's contributor login, the review as it is
     now without its quotes and notes (`_counted_fields`), the claim ids of the claims version it is judged against, the
-    claim ids data.yaml backs, and whether that version is the current claims.yaml."""
+    claim ids data.yaml backs, whether that version is the current claims.yaml, and the claim ids whose single-claim
+    canonical content matches the current claims.yaml."""
 
     path: Path
     paper_dir: Path
@@ -366,6 +367,26 @@ class _Accepted(NamedTuple):
     real_ids: set[str]
     backed: set[str]
     current: bool
+    unchanged_ids: frozenset[str] = frozenset()
+    caught_plant: bool = False
+
+
+def _claims_canonical_by_id(claims_doc: Any) -> dict[str, str]:
+    """Return `{claim_id: canonical_text}` for uniquely identified claim mappings in `claims_doc`."""
+    claims = claims_doc.get("claims") if isinstance(claims_doc, dict) else None
+    if not isinstance(claims, list):
+        return {}
+    out: dict[str, str] = {}
+    seen: set[str] = set()
+    for cl in claims:
+        if isinstance(cl, dict) and isinstance(cl.get("claim_id"), str) and cl["claim_id"]:
+            cid = cl["claim_id"]
+            if cid in seen:
+                out.pop(cid, None)
+                continue
+            seen.add(cid)
+            out[cid] = _canonical(cl)
+    return out
 
 
 def _counted_fields(doc: dict[str, Any]) -> dict[str, Any]:
@@ -378,6 +399,55 @@ def _counted_fields(doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _first_filing_for_tally(
+    filings: "_FirstFilings",
+    path: Path,
+    doc: dict[str, Any],
+    skipped: list[dict[str, str]] | None = None,
+) -> dict[str, Any] | None:
+    """Return the first filing of `path` using `review_tally`'s rules, or None when disqualified."""
+    if filings.docs is None:
+        if skipped is not None:
+            skipped.append({"path": str(path), "reason": FIRST_FILING_NOT_IN_GIT})
+        return doc
+    if path not in filings.docs:
+        return doc
+    filed = filings.docs[path]
+    if path in filings.merged:
+        if skipped is not None:
+            skipped.append({"path": str(path), "reason": FIRST_FILING_MERGE_COMMIT})
+        return None
+    if filed is None:
+        if skipped is not None:
+            skipped.append({"path": str(path), "reason": FIRST_FILING_UNREADABLE})
+        return None
+    if filed["provenance"]["reviewer_id"] != doc["provenance"]["reviewer_id"]:
+        if skipped is not None:
+            skipped.append({"path": str(path), "reason": FIRST_FILING_OTHER_ACCOUNT})
+        return None
+    return filed
+
+
+def _review_plant_status(
+    paper_id: str,
+    claims: list[dict[str, Any]],
+    filed: dict[str, Any] | None,
+) -> tuple[int, int, bool]:
+    """Return `(planted, caught, passed_plant)` for `filed` against `claims` using `planted_check`."""
+    if filed is None:
+        return 0, 0, False
+    plant = planted_check(paper_id, filed["provenance"]["reviewer_id"], claims)
+    if plant is None:
+        return 0, 0, True
+    caught = int(
+        any(
+            v["claim_id"] == plant["claim_id"] and v["verdict"] == "conflicts"
+            for v in filed["verdicts"]
+        )
+    )
+    return 1, caught, bool(caught)
+
+
 def _accepted_reviews(
     papers_root: Path,
     *,
@@ -386,11 +456,14 @@ def _accepted_reviews(
     data_changed_reviews: list[dict[str, str]] | None,
     invalid_reviews: list[dict[str, str]] | None,
     history_cache: dict[Path, "_FolderHistory"] | None,
+    check_plant: bool = False,
+    first_filings: "_FirstFilings | None" = None,
 ) -> list[_Accepted]:
     """The reviews `contributor_claim_agreement` counts, in file path order; stale, invalid and no-contributor reviews
     are left out and listed as its docstring says."""
     skipped = stale_reviews if stale_reviews is not None else []
     accepted: list[_Accepted] = []
+    pending_plant: list[tuple[_Accepted, dict[str, Any], list[dict[str, Any]]]] = []
     history: _FolderHistory | None = None
     for path in sorted(Path(papers_root).glob("*/*/reviews/*.yaml")):
         if only_dirs is not None and path.parent.parent.resolve() not in only_dirs:
@@ -403,7 +476,8 @@ def _accepted_reviews(
             if errs:
                 raise ReviewError(f"{path}: " + "; ".join(errs))
             paper_dir = path.parent.parent
-            claims_raw, claims_doc = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+            claims_raw, current_claims_doc = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+            claims_doc = current_claims_doc
             old: tuple[bytes, Any] | None = None
             key = _review_key(doc)
             if not _key_is_current(key, claims_raw):
@@ -424,6 +498,15 @@ def _accepted_reviews(
                     continue
                 claims_doc = old[1]
             real_ids = set(claim_ids_of(claims_doc))
+            if old is None:
+                unchanged_ids = frozenset(real_ids)
+            else:
+                reviewed_canon = _claims_canonical_by_id(claims_doc)
+                current_canon = _claims_canonical_by_id(current_claims_doc)
+                unchanged_ids = frozenset(
+                    cid for cid in real_ids
+                    if cid in reviewed_canon and current_canon.get(cid) == reviewed_canon[cid]
+                )
             usable = _data_usable(paper_dir, real_ids)
             data_changed = usable and _data_evidence_changed(paper_dir, doc, real_ids)
             if data_changed_reviews is not None:
@@ -446,13 +529,31 @@ def _accepted_reviews(
                                           data_usable=usable)
             if problems:
                 raise ReviewError(f"{path}: " + "; ".join(problems))
-            accepted.append(_Accepted(path, paper_dir, login, _counted_fields(doc), real_ids, set(backed), old is None))
+            item = _Accepted(
+                path, paper_dir, login, _counted_fields(doc), real_ids, set(backed),
+                old is None, unchanged_ids, True,
+            )
+            accepted.append(item)
+            if check_plant:
+                pending_plant.append((item, doc, claims_doc["claims"]))
         except HistoryUnavailable:
             raise
         except ReviewError as exc:
             if invalid_reviews is None:
                 raise
             invalid_reviews.append({"path": str(path), "reason": str(exc)})
+    if check_plant and pending_plant:
+        filings = first_filings if first_filings is not None else _FirstFilings(
+            Path(papers_root), [item.path for item, _, _ in pending_plant]
+        )
+        out_accepted: list[_Accepted] = []
+        for item, full_doc, claims_list in pending_plant:
+            filed = _first_filing_for_tally(filings, item.path, full_doc)
+            planted, _, passed_plant = _review_plant_status(item.paper_dir.name, claims_list, filed)
+            if filed is not None and planted == 0:
+                passed_plant = False
+            out_accepted.append(item._replace(caught_plant=passed_plant))
+        return out_accepted
     return accepted
 
 
@@ -572,6 +673,8 @@ def review_disagreement(
     data_changed_reviews: list[dict[str, str]] | None = None,
     invalid_reviews: list[dict[str, str]] | None = None,
     history_cache: dict[Path, "_FolderHistory"] | None = None,
+    verdicts_out: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+    first_filings: "_FirstFilings | None" = None,
 ) -> dict[str, Any]:
     """Where two reviews of the same claims differ (KAN-248), from one scan of the review files.
 
@@ -592,7 +695,12 @@ def review_disagreement(
     """
     accepted = _accepted_reviews(papers_root, stale_reviews=stale_reviews, only_dirs=only_dirs,
                                  data_changed_reviews=data_changed_reviews, invalid_reviews=invalid_reviews,
-                                 history_cache=history_cache)
+                                 history_cache=history_cache, check_plant=verdicts_out is not None,
+                                 first_filings=first_filings)
+    if verdicts_out is not None:
+        from a4b.verification import collect_current_claim_verdicts
+
+        collect_current_claim_verdicts(accepted, out=verdicts_out)
     groups = _review_groups(accepted)
     differ = _claims_reviews_differ(groups)
     papers: dict[Path, dict[str, Any]] = {}
@@ -1141,6 +1249,7 @@ def review_tally(
     data_changed_reviews: list[dict[str, str]] | None = None,
     invalid_reviews: list[dict[str, str]] | None = None,
     history_cache: dict[Path, "_FolderHistory"] | None = None,
+    first_filings_out: list["_FirstFilings"] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Per reviewer, keyed by casefolded login: `reviews` that earn points, `planted` checks given and `caught`.
 
@@ -1239,26 +1348,13 @@ def review_tally(
             if judged is not None:
                 if filings is None:
                     filings = _FirstFilings(Path(papers_root), paths)
-                if filings.docs is None:
-                    skipped.append({"path": str(path), "reason": FIRST_FILING_NOT_IN_GIT})
-                elif path in filings.docs:
-                    filed = filings.docs[path]
-                    if path in filings.merged:
-                        skipped.append({"path": str(path), "reason": FIRST_FILING_MERGE_COMMIT})
-                    elif filed is None:
-                        skipped.append({"path": str(path), "reason": FIRST_FILING_UNREADABLE})
-                    elif filed["provenance"]["reviewer_id"] != prov["reviewer_id"]:
-                        filed = None
-                        skipped.append({"path": str(path), "reason": FIRST_FILING_OTHER_ACCOUNT})
+                    if first_filings_out is not None:
+                        first_filings_out.append(filings)
+                filed = _first_filing_for_tally(filings, path, doc, skipped=skipped)
             if judged is None or filed is None:
                 earns = False
             else:
-                plant = planted_check(paper_dir.name, filed["provenance"]["reviewer_id"], judged["claims"])
-                if plant is not None:
-                    planted = 1
-                    caught = int(any(v["claim_id"] == plant["claim_id"] and v["verdict"] == "conflicts"
-                                     for v in filed["verdicts"]))
-                    earns = bool(caught)
+                planted, caught, earns = _review_plant_status(paper_dir.name, judged["claims"], filed)
             if earns or planted:
                 row = out.setdefault(login.casefold(), {"login": login, "reviews": 0, "planted": 0, "caught": 0})
                 row["reviews"] += int(earns)

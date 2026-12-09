@@ -146,7 +146,7 @@
       ]
     },
     "verification_status": {
-      "description": "Values the plan names. The system sets them in the compiled map; a contributor's file holds only unverified, or leaves the field out.",
+      "description": "System-set claim verification statuses. Stored apart from contributor-editable claims.yaml; a contributor's file never sets verification_status.",
       "enum": [
         "unverified",
         "machine_verified",
@@ -1375,9 +1375,8 @@
           ]
         },
         "verification_status": {
-          "$ref": "#/$defs/verification_status",
-          "const": "unverified",
-          "x-reason": "the system sets verification_status; a contributor's file holds only unverified"
+          "not": {},
+          "x-reason": "the system sets verification_status; a contributor's file never sets it"
         },
         "locator": {
           "type": "object",
@@ -1896,7 +1895,8 @@
         "rescued_by",
         "abolished_by",
         "significance",
-        "form"
+        "form",
+        "verification_status"
       ]
     },
     "applied_effect_predicates": {

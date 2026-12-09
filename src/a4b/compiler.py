@@ -22,11 +22,13 @@ from a4b.imports import (
 from a4b.models import LARGE_SHIFT_STATUS
 from a4b.normaliser import CURRENT_VERSIONS, check_unique_paper_ids, entry_version, read_entry, report, term_of
 from a4b.registry import Registry, find_repo_root
+from a4b.schema_v02 import qualified_id
+from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verification_statuses
 
 PAPER_COLUMNS = ["paper_id", "title", "year", "access_status"]
 CLAIM_COLUMNS = [
     "claim_id", "paper_id", "subject_json", "predicate", "object_id", "direction",
-    "magnitude", "context_id", "backed_by", "quote_or_anchor",
+    "magnitude", "context_id", "backed_by", "quote_or_anchor", "verification_status",
 ]
 CONTRAST_COLUMNS = [
     "contrast_id", "dataset_id", "question_title", "unit_of_replication",
@@ -38,13 +40,13 @@ LINK_COLUMNS = [
 ]
 NORMAL_CLAIM_COLUMNS = [
     "claim_id", "paper_id", "claim_key", "subject_json", "predicate", "object_json", "direction", "significance",
-    "claim_type", "normalised", "dataset_ids", "named_dataset_ids", "entry_dataset_ids",
+    "claim_type", "normalised", "dataset_ids", "named_dataset_ids", "entry_dataset_ids", "verification_status",
 ]
 METHOD_CLAIM_COLUMNS = [
     "claim_id", "paper_id", "method_label", "method_version", "comparator_label", "comparator_version",
     "comparison_outcome", "task_label", "target_entity_id", "target_entity_label", "assay_ref",
     "significance", "evaluation_split", "split_notes", "is_authors_own_method", "context_id",
-    "backed_by", "dataset_count", "quote_or_anchor",
+    "backed_by", "dataset_count", "quote_or_anchor", "verification_status",
 ]
 METHOD_METRIC_COLUMNS = [
     "claim_id", "paper_id", "metric_index", "name", "higher_is_better", "method_value",
@@ -56,7 +58,10 @@ HOUSE_MODEL_EVIDENCE_COLUMNS = [
 ]
 
 
-def method_performance_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
+def method_performance_rows(
+    entry: dict[str, Any],
+    claim_statuses: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """Rows of `method_performance_claims` for one entry read by a4b.normaliser.read_entry."""
     rows = []
     for item in entry.get("method_performance_claims", []):
@@ -65,7 +70,7 @@ def method_performance_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
         comp = cl.get("comparator") or {}
         task = cl["task"]
         target = task.get("target_entity") or {}
-        rows.append({
+        row = {
             "claim_id": item["claim_id"],
             "paper_id": entry["paper_id"],
             "method_label": method["label"],
@@ -85,7 +90,10 @@ def method_performance_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
             "backed_by": ",".join(cl["backed_by"]),
             "dataset_count": cl.get("dataset_count"),
             "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
-        })
+        }
+        if claim_statuses is not None:
+            row["verification_status"] = claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS)
+        rows.append(row)
     return rows
 
 
@@ -196,7 +204,11 @@ def dataset_ids_seen(entries: list[dict[str, Any]]) -> dict[str, list[str]]:
     return seen
 
 
-def normal_claim_rows(entry: dict[str, Any], seen: list[str]) -> list[dict[str, Any]]:
+def normal_claim_rows(
+    entry: dict[str, Any],
+    seen: list[str],
+    claim_statuses: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """The rows of `claims_normalised` for one entry read by a4b.normaliser.read_entry, given the dataset IDs seen in
     it (`dataset_ids_seen`).
 
@@ -209,7 +221,7 @@ def normal_claim_rows(entry: dict[str, Any], seen: list[str]) -> list[dict[str, 
     for item in entry["claims"]:
         normal = item["normal"]
         behind = [used[eid] for eid in normal["backed_by"]]
-        rows.append({
+        row = {
             "claim_id": item["claim_id"], "paper_id": entry["paper_id"], "claim_key": item["key"],
             "subject_json": json.dumps(normal["subject"], sort_keys=True),
             "predicate": normal["predicate"],
@@ -222,7 +234,10 @@ def normal_claim_rows(entry: dict[str, Any], seen: list[str]) -> list[dict[str, 
             if all(ids and all(ids) for ids in behind) else None,
             "named_dataset_ids": json.dumps(sorted({i for ids in behind for i in ids if i})),
             "entry_dataset_ids": json.dumps(seen),
-        })
+        }
+        if claim_statuses is not None:
+            row["verification_status"] = claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS)
+        rows.append(row)
     return rows
 
 
@@ -271,6 +286,11 @@ def compile_map(
     papers, claims, links, contrasts = [], [], [], []
     normal_claims, changes, entries_v02 = [], [], []
     method_claims, method_metrics, house_model_ev = [], [], []
+    claim_statuses: dict[str, str] = {}
+    for r in content_roots:
+        papers_dir = r / "papers"
+        if papers_dir.is_dir():
+            claim_statuses.update(resolve_papers_verification_statuses(papers_dir, repo_root=root))
     for p_yaml in sorted(p for r in content_roots for p in (r / "papers").rglob("paper.yaml")):
         pdir = p_yaml.parent
         if entry_version(pdir) in CURRENT_VERSIONS:
@@ -288,9 +308,10 @@ def compile_map(
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
+                    "verification_status": claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS),
                 })
                 changes.append((entry["paper_id"], item["claim_id"], item["changes"]))
-            method_claims += method_performance_rows(entry)
+            method_claims += method_performance_rows(entry, claim_statuses)
             method_metrics += method_metric_rows(entry)
             house_model_ev += house_model_evidence_rows(entry)
             entries_v02.append(entry)
@@ -307,6 +328,7 @@ def compile_map(
         )
         cdoc = yaml.safe_load((pdir / "claims.yaml").read_text(encoding="utf-8"))
         for cl in cdoc.get("claims", []):
+            qid = qualified_id(pdoc["paper_id"], cl["claim_id"])
             claims.append(
                 {
                     "claim_id": cl["claim_id"],
@@ -319,6 +341,7 @@ def compile_map(
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
+                    "verification_status": claim_statuses.get(qid, DEFAULT_VERIFICATION_STATUS),
                 }
             )
         lpath = pdir / "links.yaml"
@@ -341,7 +364,9 @@ def compile_map(
         )
     check_unique_paper_ids([p["paper_id"] for p in papers], root / "papers")
     seen = dataset_ids_seen(entries_v02)
-    normal_claims = [r for entry in entries_v02 for r in normal_claim_rows(entry, seen[entry["paper_id"]])]
+    normal_claims = [
+        r for entry in entries_v02 for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses)
+    ]
 
     pq_files = sorted(vdir.rglob("*.parquet"))
     obs_df = pd.concat([pq.read_table(p).to_pandas() for p in pq_files], ignore_index=True) if pq_files else pd.DataFrame()

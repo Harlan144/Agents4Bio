@@ -21,6 +21,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 from typing import Any, Iterator
 import warnings
 import weakref
@@ -618,12 +619,13 @@ def check_dose_ranges(claims_doc: dict[str, Any], repo_root: Path | None = None)
 
 
 def check_qualifier_keys(claims_doc: dict[str, Any], repo_root: Path | None = None) -> list[str]:
-    """qualifiers never hold a key that has its own field (Writing Rule 16), compared without regard to case."""
+    """qualifiers never hold a key that has its own field (Writing Rule 16), compared ignoring case, spaces, and hyphens."""
     reserved = set(fixed_list("reserved_qualifier_keys", repo_root))
     errors = []
     for i, claim in enumerate(claims_doc.get("claims", [])):
         for key in claim.get("qualifiers") or {}:
-            if str(key).casefold() in reserved:
+            norm = re.sub(r"[\s-]+", "_", str(key).strip()).casefold()
+            if norm in reserved:
                 errors.append(
                     f"$.claims[{i}].qualifiers.{key}: qualifiers never hold {key!r}; it has its own field "
                     "(a dose or time on the perturbation or the comparison, a condition in conditions, "

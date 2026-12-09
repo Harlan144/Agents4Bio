@@ -45,7 +45,12 @@ from a4b.normaliser import (
 )
 from a4b.paper_search import reuse_licence
 from a4b.registry import Registry, find_repo_root
-from a4b.schema_v02 import ENTRY_FILES as V02_ENTRY_FILES, REGISTRY_TYPE_BY_KIND, fixed_list, safe_yaml_load
+from a4b.schema_v02 import ENTRY_FILES as V02_ENTRY_FILES, REGISTRY_TYPE_BY_KIND, fixed_list, qualified_id, safe_yaml_load
+from a4b.verification import (
+    DEFAULT_VERIFICATION_STATUS,
+    VERIFICATION_LABELS,
+    resolve_papers_verification_statuses,
+)
 
 SITE_NAME = "Agents for Biology"
 PREVIEW_MARK = "Preview · unverified"
@@ -403,7 +408,12 @@ def _perturbation(reg: Registry, end: dict[str, Any]) -> tuple[str, str, bool]:
     return f"{kind} of {target_text}", target_text, has_id
 
 
-def claim_sentence(reg: Registry, claim: dict[str, Any]) -> tuple[str, list[str]]:
+def claim_sentence(
+    reg: Registry,
+    claim: dict[str, Any],
+    *,
+    verification_status: str = DEFAULT_VERIFICATION_STATUS,
+) -> tuple[str, list[str]]:
     """One claim as a sentence that says no more than the claim, and the marks that go with it."""
     subj, obj, pred, direction = claim["subject"], claim["object"], claim["predicate"], claim["direction"]
     phrase = plain(PREDICATES, pred, "predicate")
@@ -415,7 +425,7 @@ def claim_sentence(reg: Registry, claim: dict[str, Any]) -> tuple[str, list[str]
     else:
         obj_text, obj_has_id = _term(reg, obj.get("id"))
         obj_name = obj_text
-    marks = ["not yet verified"]
+    marks = [plain(CLAIM_VERIFICATION_LABELS, verification_status, "verification status")]
     no_id = [] if obj_has_id else [obj_name]
     if subj.get("type") == "perturbation":
         pert, target_text, has_id = _perturbation(reg, subj)
@@ -467,9 +477,22 @@ def _scalar(v: Any) -> Any:
 class _Export:
     """Builds the structured export for one disease; every source and layer goes through one place."""
 
-    def __init__(self, reg: Registry, papers: dict[str, dict[str, Any]], sources: _Sources):
+    def __init__(
+        self,
+        reg: Registry,
+        papers: dict[str, dict[str, Any]],
+        sources: _Sources,
+        claim_statuses: dict[str, str] | None = None,
+    ):
         self.reg, self.papers, self.src = reg, papers, sources
+        self.claim_statuses = claim_statuses or {}
         self.claims = {cid: (pid, c) for pid, p in papers.items() for cid, c in p["claims"].items()}
+
+    def _claim_status(self, paper_id: str, claim_id: str) -> str:
+        return self.claim_statuses.get(
+            qualified_id(paper_id, claim_id),
+            self.claim_statuses.get(claim_id, CLAIM_VERIFICATION_CODE),
+        )
 
     def layer(self, layer: str) -> dict[str, str]:
         return {"layer": layer, "layer_label": plain(LAYER_LABELS, layer, "layer")}
@@ -486,11 +509,13 @@ class _Export:
     def claim(self, claim_id: str, layer: str, linked: bool, reason: str | None = None) -> dict[str, Any]:
         pid, c = self.claims[claim_id]
         p = self.papers[pid]
-        sentence, marks = claim_sentence(self.reg, c)
+        status = self._claim_status(pid, claim_id)
+        status_label = plain(CLAIM_VERIFICATION_LABELS, status, "verification status")
+        sentence, marks = claim_sentence(self.reg, c, verification_status=status)
         loc = c["locator"]
         where = ", ".join(x for x in (loc.get("section"), loc.get("figure_or_table")) if isinstance(x, str) and x)
         rec = {"claim_id": claim_id, "paper_id": pid, "sentence": sentence,
-               "status": CLAIM_VERIFICATION_CODE, "status_label": "not yet verified",
+               "status": status, "status_label": status_label,
                "claim_type": c["claim_type"], "claim_type_label": plain(CLAIM_TYPES, c["claim_type"], "claim type"),
                "asserted_strength": c["asserted_strength"],
                "asserted_strength_label": plain(STRENGTHS, c["asserted_strength"], "asserted strength"),
@@ -517,7 +542,8 @@ class _Export:
         return rec
 
 
-CLAIM_VERIFICATION_CODE = "unverified"
+CLAIM_VERIFICATION_CODE = DEFAULT_VERIFICATION_STATUS
+CLAIM_VERIFICATION_LABELS = VERIFICATION_LABELS
 
 
 def _sa_extras(combined: dict[str, Any] | None) -> dict[str, Any]:
@@ -544,7 +570,8 @@ def _sa_extras(combined: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dict[str, dict[str, Any]],
-              reg: Registry, sources: _Sources) -> dict[str, Any]:
+              reg: Registry, sources: _Sources,
+              claim_statuses: dict[str, str] | None = None) -> dict[str, Any]:
     """The checked, structured content of one disease page, ready for JSON (see site_export.schema.json).
 
     Both views are checked with `_check_view` first. Every row carries its layer; raw codes travel with a
@@ -553,7 +580,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
     _check_view(view, (OPEN,), sources.table)
     if combined is not None:
         _check_view(combined, (OPEN, SHARE_ALIKE), sources.table)
-    x = _Export(reg, papers, sources)
+    x = _Export(reg, papers, sources, claim_statuses=claim_statuses)
     sa = _sa_extras(combined)
 
     genes, by_id = [], {}
@@ -2104,6 +2131,8 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
             "papers": [{"paper_id": pid, "year": years[pid], "dataset_ids": per_paper[pid],
                         "claims": [{"claim_id": r["claim_id"], "predicate": r["predicate"],
                                     "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
+                                    "verification_status": (vstat := (r.get("verification_status") or CLAIM_VERIFICATION_CODE)),
+                                    "verification_status_label": plain(CLAIM_VERIFICATION_LABELS, vstat, "verification status"),
                                     **_as_recorded(r)} for r in by_paper[pid]]} for pid in pids],
             "directions": directions, "directions_agree": len(directions) == 1,
             "independence_rule": rule, "status": "edge" if best_rule is not None else "claim",
@@ -2139,10 +2168,11 @@ def _read_v02_and_v01(papers_root: Path, reg: Registry) -> tuple[list[dict[str, 
 
 
 def _claims_map_rows_and_years(entries: list[dict[str, Any]],
-                               left_out: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
+                               left_out: list[dict[str, Any]],
+                               claim_statuses: dict[str, str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
     years = {entry["paper_id"]: entry["paper"].get("year") for entry in entries}
     seen = dataset_ids_seen(entries)
-    return [r for entry in entries for r in normal_claim_rows(entry, seen[entry["paper_id"]])], years, left_out
+    return [r for entry in entries for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses)], years, left_out
 
 
 def claims_map_input(papers_root: Path, reg: Registry) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
@@ -2150,7 +2180,8 @@ def claims_map_input(papers_root: Path, reg: Registry) -> tuple[list[dict[str, A
     each claim of a version 0.1 entry, which the claims map leaves out, with the reason. Raises on a paper_id carried
     by two entry folders."""
     entries, left_out, _ = _read_v02_and_v01(papers_root, reg)
-    return _claims_map_rows_and_years(entries, left_out)
+    claim_statuses = resolve_papers_verification_statuses(papers_root, entries)
+    return _claims_map_rows_and_years(entries, left_out, claim_statuses=claim_statuses)
 
 
 # ---------------------------------------------------------------- contributor points
@@ -2237,13 +2268,16 @@ def review_and_rerun_tallies(
     data_changed: list[dict[str, str]] = []
     invalid: list[dict[str, str]] = []
     history: dict[Path, Any] = {}
+    first_filings_out: list[Any] = []
     return {
         "reviews": review_tally(Path(papers_root), stale_reviews=unscored, only_dirs=keep,
-                                data_changed_reviews=data_changed, invalid_reviews=invalid, history_cache=history),
+                                data_changed_reviews=data_changed, invalid_reviews=invalid, history_cache=history,
+                                first_filings_out=first_filings_out),
         "unscored_reviews": unscored,
         "data_changed_reviews": data_changed,
         "invalid_reviews": invalid,
         "history": history,
+        "first_filings": first_filings_out[0] if first_filings_out else None,
         "reruns": _rerun_counts_by_login(Path(papers_root), data_dirs),
         "keep": keep,
         "data_dirs": data_dirs,
@@ -2935,7 +2969,9 @@ def _write_exclusions_csv(path: Path, excluded_entries: list[dict[str, str]]) ->
 
 def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path,
                  include_share_alike: bool = False, reg: Registry | None = None,
-                 _loaded: dict[str, Any] | None = None, _demo_checked: bool = False):
+                 _loaded: dict[str, Any] | None = None, _demo_checked: bool = False,
+                 claim_statuses: dict[str, str] | None = None,
+                 repo_root: str | Path | None = None):
     """Yield (disease ID, site_data) for each disease, after the demo guard and the layer and source checks."""
     if not disease_ids:
         raise ValueError("give at least one disease ID")
@@ -2949,19 +2985,23 @@ def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str
         papers_root, reg, preloaded_papers=preloaded_papers
     )
     view_entries = loaded["view_entries"]
+    statuses = (
+        claim_statuses if claim_statuses is not None
+        else resolve_papers_verification_statuses(papers_root, view_entries, repo_root=repo_root)
+    )
     papers = _paper_info(view_entries, papers_root=papers_root, paper_docs=loaded["paper_docs"])
     with tempfile.TemporaryDirectory(prefix="a4b_site_") as tmp:
         staged = _stage_views(views_dir, [OPEN] + (["combined"] if include_share_alike else []), Path(tmp))
         for raw in disease_ids:
             disease = normalise_curie(raw)
-            kwargs = {"entries": view_entries} if disease_view is _REAL_DISEASE_VIEW else {}
+            kwargs = {"entries": view_entries, "claim_statuses": statuses} if disease_view is _REAL_DISEASE_VIEW else {}
             view = disease_view(disease, papers_root, staged, OPEN, reg, **kwargs)
             _check_view(view, (OPEN,), table)
             combined = None
             if include_share_alike:
                 combined = disease_view(disease, papers_root, staged, "combined", reg, **kwargs)
                 _check_view(combined, (OPEN, SHARE_ALIKE), table)
-            yield disease, site_data(view, combined, papers, reg, _Sources(table))
+            yield disease, site_data(view, combined, papers, reg, _Sources(table), claim_statuses=statuses)
 
 
 def _summary(disease: str, data: dict[str, Any], fname: str) -> dict[str, Any]:
@@ -2995,22 +3035,39 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     preloaded_papers = _refuse_demo(papers_path)
     reg = reg or Registry.load()
     loaded = _load_site_entries(papers_path, reg, preloaded_papers=preloaded_papers, cache_dir=cache_dir)
-    pages = list(disease_data(
-        disease_ids, papers_path, views_dir, include_share_alike, reg, _loaded=loaded, _demo_checked=True
-    ))
     v02_entries = loaded["v02_entries"]
     left_out = list(loaded["left_out"])
     n_entries_left_out = loaded["n_v01"]
     excluded_entries = loaded["excluded_entries"]
-    normal_rows, years, left_out = _claims_map_rows_and_years(v02_entries, left_out)
-    claims = claims_map(normal_rows, years, left_out, reg)
-    stale_reviews: list[dict[str, str]] = []
-    tallies = review_and_rerun_tallies(papers_path, v02_entries, only_dirs=only_dirs)
-    points = contributor_points(v02_entries, entries_left_out=n_entries_left_out, papers_root=papers_path, scan=tallies)
     from a4b.reviews import review_disagreement
 
-    disagreement = review_disagreement(papers_path, stale_reviews=stale_reviews, only_dirs=tallies["keep"],
-                                       invalid_reviews=tallies["invalid_reviews"], history_cache=tallies["history"])
+    stale_reviews: list[dict[str, str]] = []
+    tallies = review_and_rerun_tallies(papers_path, v02_entries, only_dirs=only_dirs)
+    verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    disagreement = review_disagreement(
+        papers_path,
+        stale_reviews=stale_reviews,
+        only_dirs=tallies["keep"],
+        invalid_reviews=tallies["invalid_reviews"],
+        history_cache=tallies["history"],
+        verdicts_out=verdicts_by_paper,
+        first_filings=tallies.get("first_filings"),
+    )
+    claim_statuses = resolve_papers_verification_statuses(
+        papers_path,
+        loaded["view_entries"] + v02_entries,
+        repo_root=repo_root,
+        only_dirs=tallies["keep"],
+        history_cache=tallies["history"],
+        verdicts_by_paper=verdicts_by_paper,
+    )
+    pages = list(disease_data(
+        disease_ids, papers_path, views_dir, include_share_alike, reg,
+        _loaded=loaded, _demo_checked=True, claim_statuses=claim_statuses, repo_root=repo_root,
+    ))
+    normal_rows, years, left_out = _claims_map_rows_and_years(v02_entries, left_out, claim_statuses=claim_statuses)
+    claims = claims_map(normal_rows, years, left_out, reg)
+    points = contributor_points(v02_entries, entries_left_out=n_entries_left_out, papers_root=papers_path, scan=tallies)
     profiles = contributor_profiles(v02_entries, papers_root=papers_path, stale_reviews=stale_reviews, scan=tallies,
                                     disagreement=disagreement)
     reviews_doc = paper_reviews(disagreement, papers_path)
@@ -3084,6 +3141,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
             repo_root=repo_root,
             reg=reg,
             v02_entries=v02_entries,
+            claim_statuses=claim_statuses,
             github_repo=github_repo,
             release_tag=release_tag,
         )

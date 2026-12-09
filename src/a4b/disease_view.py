@@ -55,8 +55,9 @@ from a4b.compiler import disease_query  # must precede pyarrow
 from a4b.imports import LAYERS, STRICTNESS, normalise_curie, strictest
 from a4b.normaliser import CURRENT_VERSIONS, MODEL_WIDE_DELIVERY, check_unique_paper_ids, entry_version, report, view_entry
 from a4b.registry import Registry, find_repo_root
-from a4b.schema_v02 import GENE_KINDS, MIGRATION_MARKER, fixed_list
+from a4b.schema_v02 import GENE_KINDS, MIGRATION_MARKER, fixed_list, qualified_id
 from a4b.schema_validator import load_and_validate
+from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verification_statuses
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
@@ -671,6 +672,7 @@ def disease_view(
     reg: Registry | None = None, vectors_dir: str | Path | None = None,
     preregistered_n_tests: int | dict[str, int] | None = None,
     entries: list[dict[str, Any]] | None = None,
+    claim_statuses: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """The five-part disease view from one edges view and the paper entries under papers_root."""
     reg = reg or Registry.load()
@@ -706,6 +708,23 @@ def disease_view(
     associated = {g["gene_id"]: g for g in q["genes"]}
     if entries is None:
         entries = load_entries(papers_root, reg)
+    resolved_statuses = (
+        claim_statuses if claim_statuses is not None else resolve_papers_verification_statuses(papers_root, entries)
+    )
+
+    def status_of(paper_id: str, claim_id: str) -> str:
+        return resolved_statuses.get(
+            qualified_id(paper_id, claim_id),
+            resolved_statuses.get(claim_id, DEFAULT_VERIFICATION_STATUS),
+        )
+
+    def row_verification(items: list[tuple[dict[str, Any], dict[str, Any]]]) -> str:
+        seen = {status_of(e["paper_id"], c["claim_id"]) for e, c in items}
+        if not seen:
+            return CLAIM_VERIFICATION
+        if "disputed" in seen:
+            return "disputed"
+        return next(iter(seen)) if len(seen) == 1 else "mixed"
 
     links: list[dict[str, Any]] = []
     disease_values: collections.Counter = collections.Counter()
@@ -738,7 +757,8 @@ def disease_view(
                     "disease_id": disease, "disease_match": DISEASE_MATCH,
                     "assertion": {k: e[k] for k in ("source", "relationship_source", "relationship_type", "score",
                                                     "release", "source_tier", "licence_layer")},
-                    "claim_layer": CLAIM_LAYER, "licence_layer": row_layer, "claim_verification": CLAIM_VERIFICATION,
+                    "claim_layer": CLAIM_LAYER, "licence_layer": row_layer,
+                    "claim_verification": status_of(entry["paper_id"], claim["claim_id"]),
                     **{k: claim[k] for k in CLAIM_MARKS},
                     "predicate": claim["predicate"], "direction": claim["direction"],
                     "significance": claim.get("significance"),
@@ -880,7 +900,7 @@ def disease_view(
                 "term_id": term_id,
                 "term_name": reg.get(term_id)["name"], "claim_ids": [c["claim_id"] for _, c, _ in rows],
                 "n_claims": len(rows), "n_papers": len({e["paper_id"] for e, _, _ in rows}),
-                "verification": CLAIM_VERIFICATION, "disease_match": DISEASE_MATCH,
+                "verification": row_verification([(e, c) for e, c, _ in rows]), "disease_match": DISEASE_MATCH,
                 "gene_grades": sorted({lk["grade"] for lk in lks}),
                 "licence_layer": _loosest(lk["licence_layer"] for lk in lks),
                 "delivery": [delivery(e, c, x) for e, c, x in rows], "tissue_targeting": TISSUE_TARGETING,
@@ -909,7 +929,7 @@ def disease_view(
             "object_name": obj_term["name"] if obj_term else None, "direction": first["direction"],
             "qualifiers": rows[0][1].get("qualifiers") or {}, "studied_no_effect": _no_effect(rows[0][1]),
             "claim_ids": [c["claim_id"] for _, c in rows], "n_papers": len({e["paper_id"] for e, _ in rows}),
-            "verification": CLAIM_VERIFICATION, "gene_grades": sorted({lk["grade"] for lk in lks}),
+            "verification": row_verification(rows), "gene_grades": sorted({lk["grade"] for lk in lks}),
             "licence_layer": _loosest(lk["licence_layer"] for lk in lks),
         })
 
@@ -1019,7 +1039,7 @@ def disease_view(
                         "claim_id": cid, "paper_id": entry["paper_id"], "link_type": "subject_perturbation",
                         "disease_link": GENE_ONLY_GRADE, "status": LINK_STATUS,
                         "grade": match["grade"], "claim_gene_id": gene["id"], "claim_gene_name": gene["name"],
-                        "claim_verification": CLAIM_VERIFICATION, **{k: claim[k] for k in CLAIM_MARKS},
+                        "claim_verification": status_of(entry["paper_id"], cid), **{k: claim[k] for k in CLAIM_MARKS},
                         "sources": [e["source"] for e in curated_edges],
                         "licence_layers": row_layers,
                         "recomputed_evidence": ev_rows,
@@ -1036,7 +1056,7 @@ def disease_view(
             item = claims_under.setdefault((lk["claim_id"], lk["link_type"]), {
                 "claim_id": lk["claim_id"], "paper_id": lk["paper_id"], "link_type": lk["link_type"],
                 "status": LINK_STATUS, "grade": lk["grade"], "claim_gene_id": lk["claim_gene_id"],
-                "claim_verification": CLAIM_VERIFICATION, **{k: lk[k] for k in CLAIM_MARKS},
+                "claim_verification": lk["claim_verification"], **{k: lk[k] for k in CLAIM_MARKS},
                 "direction": lk["direction"], "significance": lk["significance"],
                 "sources": [], "licence_layers": []})
             item["sources"].append(lk["assertion"]["source"])
@@ -1108,10 +1128,12 @@ def disease_view(
                       f"no drug-to-gene target row for a drug linked to {disease} or one of its genes in view "
                       f"{layer!r}" + elsewhere("drug_to_gene_rows")),
     }
+    link_verifs = {lk["claim_verification"] for lk in links}
+    top_verif = next(iter(link_verifs)) if len(link_verifs) == 1 else ("mixed" if link_verifs else CLAIM_VERIFICATION)
     out = {
         "disease_id": disease, "disease_name": reg.get(disease)["name"], "view": layer, "layers": view_layers,
         "licence_label": q["licence_label"], "disease_matching": DISEASE_MATCHING,
-        "claim_layer": CLAIM_LAYER, "claim_verification": CLAIM_VERIFICATION, "link_status": LINK_STATUS,
+        "claim_layer": CLAIM_LAYER, "claim_verification": top_verif, "link_status": LINK_STATUS,
         "n_papers": len(entries), "n_claims": n_claims, "disease_values_seen": dict(disease_values),
         "n_claims_recording_disease": n_under, "n_claims_linked": len(linked),
         "n_claims_observed": len(observed_ids),
