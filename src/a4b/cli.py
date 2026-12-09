@@ -22,6 +22,7 @@ from a4b.paper_search import (ACCESS_FILTERS, DEFAULT_STALE_DRAFT_HOURS, MAX_LIM
                               search_from_file, upstream_notes)
 from a4b.registry import Registry
 from a4b.schema_v02 import id_pattern
+from a4b.taxonomy_release import DEFAULT_GITHUB_REPO as TAXONOMY_GITHUB_REPO, TAXONOMY_RELEASE_TAG
 from a4b.verify import generate_verification_pack
 
 FETCH_FIGURES_HELP = "Download the figure images of an open-access paper into a folder outside any repository"
@@ -85,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     p_lt.add_argument("query")
     p_lt.add_argument("--limit", type=int, default=10)
     p_lt.add_argument("--taxonomy-dir", default=None, help="folder holding registry_v1_taxonomy.jsonl.gz (or A4B_TAXONOMY_DIR)")
+    p_lt.add_argument(
+        "--online",
+        action="store_true",
+        help="fall back to NCBI E-utilities over HTTPS when local/cached taxonomy has no match (off by default)",
+    )
 
     p_pk = sub.add_parser("peek-file", help="Inspect a staged local file's headers, SHA256, and 10-row sample preview")
     p_pk.add_argument("filepath")
@@ -408,6 +414,13 @@ def main(argv: list[str] | None = None) -> int:
     p_brr.add_argument("--build-commit", default=None, help="Optional source commit SHA")
     p_brr.add_argument("--json", action="store_true", help="Print JSON output")
 
+    p_ft = sub.add_parser("fetch-taxonomy", help="Download and verify the external NCBI Taxonomy dump into the local cache")
+    p_ft.add_argument("--repo", default=TAXONOMY_GITHUB_REPO, help="GitHub OWNER/REPO publishing taxonomy releases")
+    p_ft.add_argument("--tag", default=TAXONOMY_RELEASE_TAG, help="GitHub release tag to fetch from")
+    p_ft.add_argument("--out-dir", default=None, help="Target cache folder outside any git repository (default: user cache)")
+    p_ft.add_argument("--force", action="store_true", help="Re-download even if a verified archive is already cached")
+    p_ft.add_argument("--json", action="store_true", help="Print JSON output")
+
     args = parser.parse_args(argv)
 
     try:
@@ -446,9 +459,47 @@ def _dispatch(args: argparse.Namespace) -> int:
         return 0
 
     if args.cmd == "lookup-taxon":
-        reg = Registry.load(taxonomy_dir=args.taxonomy_dir)
-        print(json.dumps(reg.lookup_taxon(args.query, limit=args.limit), indent=2))
-        return 0
+        from a4b.taxonomy_release import (
+            TaxonomyOnlineError,
+            TaxonomyReleaseError,
+            lookup_taxon_online,
+            open_cached_taxonomy_db,
+        )
+
+        use_explicit_tax = args.taxonomy_dir is not None or bool(os.environ.get("A4B_TAXONOMY_DIR", "").strip())
+        tax_db = None
+        if use_explicit_tax:
+            reg = Registry.load(taxonomy_dir=args.taxonomy_dir)
+        else:
+            try:
+                tax_db = open_cached_taxonomy_db()
+            except TaxonomyReleaseError as exc:
+                print(f"lookup-taxon failed: {exc}", file=sys.stderr)
+                return 2
+            reg = Registry.load(taxonomy_db=tax_db) if tax_db is not None else Registry.load()
+        try:
+            if not args.online:
+                print(json.dumps(reg.lookup_taxon(args.query, limit=args.limit), indent=2))
+                return 0
+            hits = reg.lookup_taxon(args.query, limit=args.limit, emit_notices=False)
+            if hits or not args.query.strip():
+                for n in hits.notices:
+                    print(n, file=sys.stderr)
+                print(json.dumps(hits, indent=2))
+                return 0
+            try:
+                online_hits = lookup_taxon_online(args.query, limit=args.limit)
+            except TaxonomyOnlineError as exc:
+                print(f"lookup-taxon --online failed: {exc}", file=sys.stderr)
+                return 2
+            if not online_hits:
+                for n in hits.notices:
+                    print(n, file=sys.stderr)
+            print(json.dumps(online_hits, indent=2))
+            return 0
+        finally:
+            if tax_db is not None:
+                tax_db.close()
 
     if args.cmd == "peek-file":
         sdk = import_datasets_module("a4b.sdk", "a4b peek-file")
@@ -904,6 +955,26 @@ def _dispatch(args: argparse.Namespace) -> int:
             print(json.dumps(result, indent=2))
         else:
             print(f"built {result['archive_path']} ({result['gz_size_bytes']} bytes, sha256={result['gz_sha256']})")
+        return 0
+
+    if args.cmd == "fetch-taxonomy":
+        import http.client
+        from a4b.taxonomy_release import TaxonomyReleaseError, download_taxonomy
+
+        try:
+            result = download_taxonomy(
+                out_dir=args.out_dir,
+                github_repo=args.repo,
+                release_tag=args.tag,
+                force=args.force,
+            )
+        except (TaxonomyReleaseError, http.client.HTTPException, OSError, RuntimeError) as exc:
+            print(f"fetch-taxonomy failed: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"taxonomy {result['status']}: {result['taxonomy_path']}")
         return 0
 
     return 1

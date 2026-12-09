@@ -73,7 +73,13 @@ The first command that reads the registry (`a4b lookup`, `a4b lookup-taxon` or `
 it (about 600 MB on disk, about 130 MB of RAM) in registry/build/ (git ignores it), once, in 1 to 2 minutes. To
 share one built index across clones or worktrees on the same registry version, set `A4B_REGISTRY_INDEX` to a private
 folder outside any repository. You can also run `a4b fetch-registry-index` before your first read to download a
-checksum-checked prebuilt copy from the latest release (falling back to a local build if unavailable).
+checksum-checked prebuilt copy from the latest release (falling back to a local build if unavailable). To resolve any
+organism outside the shipped registry species offline, run `a4b fetch-taxonomy` to download and verify the external
+NCBI Taxonomy archive (36.7 MB, expanding on first `a4b lookup-taxon` to a separate ~1.28 GB cache index under
+`$XDG_CACHE_HOME/a4b/taxonomy` or `.cache/a4b/taxonomy` in the user's home directory, leaving
+`registry/build/registry_v1.sqlite` unchanged). Leave `A4B_TAXONOMY_DIR` unset to use that user cache; setting
+`A4B_TAXONOMY_DIR` instead routes every registry command through a merged 1.85 GB
+`registry/build/registry_v1_with_taxonomy.sqlite` index.
 
 ## 2. Find a paper
 
@@ -236,9 +242,11 @@ output of `a4b lookup` on stdout is JSON, and its notices (no match, more than 1
 
 Two cases need care. A phenotype takes only an MP identifier, so when `a4b lookup` returns a phenotype with another
 prefix (its row carries `not_a_format_0_2_phenotype_id`), do not use it: take an MP term, or write the label with no
-id. And every model and context must give a taxon, but `a4b lookup-taxon` resolves only the species the registry holds
-genes for. For another organism, take the identifier from the NCBI Taxonomy record for its full species name, and say
-in the run log where you took it from.
+id. And every model and context must give a taxon, while `a4b lookup-taxon` resolves only the shipped registry
+species offline unless you have cached the external taxonomy dump. For any other organism, either fetch the verified
+user cache once with `a4b fetch-taxonomy` (~1.28 GB on first lookup, offline thereafter) or pass
+`a4b lookup-taxon "<name>" --online` to query NCBI E-utilities on demand (and say in the run log where you took it
+from).
 
 Two rules for experiments.yaml and the files you write. A drug or other treatment that no model covers needs
 `delivery` on the experiment's variable, for example `delivery: {mode: in_culture}` for cells in a dish (the modes are

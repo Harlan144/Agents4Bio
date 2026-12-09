@@ -229,9 +229,17 @@ leaked = sorted(set(sys.modules) & set({HEAVY_PACKAGES!r}))
 assert not leaked, f'heavy deps imported during v0.2 CLI run: {{leaked}}'
 print('V02_OK')
 """
-    # Mark repo as a git working tree for fetch-figures inside-repo check, while keeping A4B_REGISTRY_INDEX outside
+    # Mark repo as a git working tree for fetch-figures inside-repo check, while keeping caches isolated in tmp_path
     (repo / ".git").mkdir()
-    res = _run_blocked_python(code, cwd=repo, env_extra={INDEX_ENV: str(index_dir)})
+    res = _run_blocked_python(
+        code,
+        cwd=repo,
+        env_extra={
+            INDEX_ENV: str(index_dir),
+            "XDG_CACHE_HOME": str(tmp_path / "xdg_cache"),
+            "A4B_TAXONOMY_DIR": "",
+        },
+    )
     assert res.returncode == 0, res.stderr + res.stdout
     assert "V02_OK" in res.stdout
 

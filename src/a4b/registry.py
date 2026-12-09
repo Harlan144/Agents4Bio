@@ -48,8 +48,20 @@ TAXON_PREFIX = "NCBITaxon:"
 INDEX_FORMAT = "6"
 TAXON_ID_RE = re.compile(r"NCBITaxon:[0-9]+")
 EXACT_TAXON_POOL = 1000
+TAXON_LINE_MAX_BYTES = 1024 * 1024
 LISTED, SPECIES_RANK, OTHER_RANK = 0, 1, 2
 EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM, PREFIX, SUBSTRING = 0, 1, 2, 3, 4
+
+_CURATED_TAXA: dict[str, dict[str, Any]] = {
+    "NCBITaxon:105023": {
+        "id": "NCBITaxon:105023",
+        "type": "taxon",
+        "name": "Nothobranchius furzeri",
+        "rank": "species",
+        "source": "curated",
+        "synonyms": ["killifish", "turquoise killifish", "African turquoise killifish"],
+    },
+}
 
 
 @functools.lru_cache(maxsize=64)
@@ -149,8 +161,15 @@ def _load_taxa(conn: sqlite3.Connection, path: Path, skip: set[str], listed: boo
         taxa_rows.clear()
         key_rows.clear()
 
-    with gzip.open(path, "rt", encoding="utf-8") as f:
-        for line in f:
+    with open(path, "rb") as raw_f, gzip.GzipFile(fileobj=raw_f, mode="rb") as gz:
+        while raw_line := gz.readline(TAXON_LINE_MAX_BYTES + 1):
+            if len(raw_line) > TAXON_LINE_MAX_BYTES:
+                raise RuntimeError(
+                    f"{path.name}: taxon JSONL line exceeded {TAXON_LINE_MAX_BYTES} bytes"
+                )
+            line = raw_line.decode("utf-8").rstrip("\r\n")
+            if not line:
+                continue
             t = json.loads(line)
             if t["id"] in skip:
                 continue
@@ -161,7 +180,7 @@ def _load_taxa(conn: sqlite3.Connection, path: Path, skip: set[str], listed: boo
             for syn in t["synonyms"]:
                 keys.setdefault(syn.lower(), EXACT_SYNONYM)
             key_rows.extend((k, t["id"], r, tier) for k, r in keys.items())
-            taxa_rows.append((t["id"], line.rstrip("\n")))
+            taxa_rows.append((t["id"], line))
             if len(taxa_rows) >= 50_000:
                 flush()
     flush()
@@ -319,6 +338,21 @@ def _check_index_trust(index: Path) -> None:
 
 
 REQUIRED_INDEX_TABLES = frozenset({"meta", "terms", "keys", "taxa", "taxon_keys", "orthologs", "ortholog_files"})
+
+
+def pinned_taxonomy_sha256(repo_root: Path | None = None) -> str:
+    """Return the pinned SHA-256 hex digest for registry_v1_taxonomy.jsonl.gz from registry_v1_sources.yaml."""
+    root = find_repo_root(repo_root)
+    manifest_path = root / "registry" / V1_MANIFEST
+    if manifest_path.is_symlink():
+        raise RuntimeError(f"{manifest_path} is a symlink; refusing to read it")
+    _require_plain_file(manifest_path)
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    tax_block = manifest.get("taxonomy") if isinstance(manifest, dict) else None
+    sha = tax_block.get("sha256") if isinstance(tax_block, dict) else None
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise RuntimeError(f"{manifest_path.name} has no valid pinned taxonomy sha256")
+    return sha
 
 
 def compute_v1_index_plan(
@@ -498,10 +532,18 @@ class _Terms(Mapping):
 class Registry:
     _LOOKUP_CACHE_MAXSIZE = 50_000
 
-    def __init__(self, data: dict[str, Any], v1: sqlite3.Connection, v1_sha256: str):
+    def __init__(
+        self,
+        data: dict[str, Any],
+        v1: sqlite3.Connection,
+        v1_sha256: str,
+        *,
+        taxonomy_db: sqlite3.Connection | None = None,
+    ):
         self.version: str = data["registry_version"]
         self._seed: dict[str, dict[str, Any]] = {t["id"]: t for t in data.get("terms", [])}
         self._db = v1
+        self._taxonomy_db = taxonomy_db
         self._db_get_cache: collections.OrderedDict[tuple[str, bool], str | None] = collections.OrderedDict()
         self._get_cache: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
         self._gene_table_taxa_cache: tuple[str, ...] | None = None
@@ -525,6 +567,8 @@ class Registry:
         self._gene_table_taxa_set_cache = None
         self._taxonomy_loaded_cache = None
         self._db.close()
+        if self._taxonomy_db is not None:
+            self._taxonomy_db.close()
 
     @classmethod
     def load(
@@ -532,6 +576,8 @@ class Registry:
         repo_root: Path | None = None,
         data_dir: Path | None = None,
         taxonomy_dir: Path | None = None,
+        *,
+        taxonomy_db: sqlite3.Connection | None = None,
     ) -> "Registry":
         """data_dir is the folder holding the v1 files and their manifest; default registry/ of the repository.
         taxonomy_dir (or A4B_TAXONOMY_DIR) optionally points to an external folder holding
@@ -541,7 +587,7 @@ class Registry:
         with open(seed, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
         conn, digest = _open_v1(Path(data_dir) if data_dir else root / "registry", seed, taxonomy_dir=taxonomy_dir)
-        return cls(data, conn, digest)
+        return cls(data, conn, digest, taxonomy_db=taxonomy_db)
 
     def _db_get(self, term_id: str, taxa: bool = True) -> dict[str, Any] | None:
         key = (term_id, taxa)
@@ -553,6 +599,8 @@ class Registry:
         row = self._db.execute("SELECT record FROM terms WHERE id=?", (term_id,)).fetchone()
         if row is None and taxa and term_id.startswith(TAXON_PREFIX):
             row = self._db.execute("SELECT record FROM taxa WHERE id=?", (term_id,)).fetchone()
+            if row is None and self._taxonomy_db is not None:
+                row = self._taxonomy_db.execute("SELECT record FROM taxa WHERE id=?", (term_id,)).fetchone()
         raw = row[0] if row else None
         cache[key] = raw
         if len(cache) > self._LOOKUP_CACHE_MAXSIZE:
@@ -571,7 +619,8 @@ class Registry:
     def taxonomy_loaded(self) -> bool:
         if self._taxonomy_loaded_cache is None:
             self._taxonomy_loaded_cache = (
-                self._db.execute("SELECT v FROM meta WHERE k='taxonomy_loaded'").fetchone()[0] == "1"
+                self._taxonomy_db is not None
+                or self._db.execute("SELECT v FROM meta WHERE k='taxonomy_loaded'").fetchone()[0] == "1"
             )
         return self._taxonomy_loaded_cache
 
@@ -603,20 +652,28 @@ class Registry:
                     f"(taxonomy_dir or {TAXONOMY_DIR_ENV}) to resolve any organism.")
         return term.get("note")
 
-    def lookup_taxon(self, query: str, limit: int = 10) -> LookupResult:
+    def _curated_taxon_records(self) -> dict[str, dict[str, Any]]:
+        out = {tid: term for tid, term in self._seed.items() if term.get("type") == "taxon"}
+        for tid, term in _CURATED_TAXA.items():
+            out.setdefault(tid, term)
+        return out
+
+    def lookup_taxon(self, query: str, limit: int = 10, *, emit_notices: bool = True) -> LookupResult:
         """Organisms by NCBITaxon ID (a bare number is read as one), scientific name or synonym. Stages, in order:
         exact (case-insensitive); only when nothing matched exactly, for the species with a gene table, a whole
         word of one of their names (so "yeast" finds baker's yeast); name prefix. Within the exact stage: species
-        with a gene table, then other species-rank taxa, then other ranks; then a scientific name before a
-        synonym; then the scientific name alphabetically (the ID only if those are identical). Within the prefix
-        stage: the same tiers, then the shorter matched name, then the matched name alphabetically, then the ID.
-        The seed record of a taxon wins over the NCBI one as in get(). A query that finds nothing explains why in
-        .notices when it is an NCBITaxon ID. An empty query returns nothing and says so."""
+        with a gene table (or curated core organisms), then other species-rank taxa, then other ranks; then a
+        scientific name before a synonym; then the scientific name alphabetically (the ID only if those are
+        identical). Within the prefix stage: the same tiers, then the shorter matched name, then the matched name
+        alphabetically, then the ID. The seed record of a taxon wins over the NCBI one as in get(). A query that
+        finds nothing explains why in .notices when it is an NCBITaxon ID. An empty query returns nothing and says
+        so."""
         q = query.strip().lower()
         if not q:
             out = LookupResult([], ["The query is empty, so no organism was looked up."])
-            for n in out.notices:
-                print(n, file=sys.stderr)
+            if emit_notices:
+                for n in out.notices:
+                    print(n, file=sys.stderr)
             return out
         if q.isdigit():
             q = f"{TAXON_PREFIX.lower()}{q}"
@@ -627,38 +684,105 @@ class Registry:
                 if tid not in ids:
                     ids.append(tid)
 
-        exact = self._db.execute(
-            "SELECT k.id, k.tier, k.rank, json_extract(t.record, '$.name') FROM taxon_keys k "
-            "JOIN taxa t ON t.id = k.id WHERE k.key = ? LIMIT ?", (q, EXACT_TAXON_POOL)).fetchall()
-        add(r[0] for r in sorted(exact, key=lambda r: (r[1], r[2], r[3].lower(), r[0])))
+        dbs = [self._db] if self._taxonomy_db is None else [self._db, self._taxonomy_db]
+        curated = self._curated_taxon_records()
+
+        exact_best: dict[str, tuple[int, int, str, str]] = {}
+        for db in dbs:
+            for tid, tier, rank, name in db.execute(
+                "SELECT k.id, k.tier, k.rank, json_extract(t.record, '$.name') FROM taxon_keys k "
+                "JOIN taxa t ON t.id = k.id WHERE k.key = ? LIMIT ?",
+                (q, EXACT_TAXON_POOL),
+            ):
+                cand = (tier, rank, name.lower(), tid)
+                if tid not in exact_best or cand < exact_best[tid]:
+                    exact_best[tid] = cand
+        for tid, term in curated.items():
+            tname = term["name"]
+            if q in (tid.lower(), tname.lower()):
+                rank = EXACT_ID_OR_NAME
+            elif q in {x.lower() for x in term.get("synonyms", [])}:
+                rank = EXACT_SYNONYM
+            else:
+                continue
+            cand = (LISTED, rank, tname.lower(), tid)
+            if tid not in exact_best or cand < exact_best[tid]:
+                exact_best[tid] = cand
+        add(tid for tid, _ in sorted(exact_best.items(), key=lambda item: item[1]))
+
         if not ids:
             words = f" {_words(q)} "
-            add(tid for key, tid in self._db.execute("SELECT key, id FROM taxon_keys WHERE tier = ? ORDER BY key, id",
-                                                     (LISTED,)) if words in f" {_words(key)} ")
+            if words.strip():
+                word_hits: list[tuple[str, str]] = []
+                for db in dbs:
+                    for key, tid in db.execute(
+                        "SELECT key, id FROM taxon_keys WHERE tier = ? ORDER BY key, id", (LISTED,)
+                    ):
+                        if words in f" {_words(key)} ":
+                            word_hits.append((key, tid))
+                for tid, term in curated.items():
+                    for key in (term["name"], *term.get("synonyms", [])):
+                        low = key.lower()
+                        if words in f" {_words(low)} ":
+                            word_hits.append((low, tid))
+                add(tid for _, tid in sorted(word_hits))
+
         if len(ids) < limit:
-            add(r[0] for r in self._db.execute(
-                "SELECT id FROM (SELECT id, tier, length(key) AS n, key, row_number() OVER "
-                "(PARTITION BY id ORDER BY tier, length(key), key) AS best FROM taxon_keys WHERE key >= ? AND key < ?) "
-                "WHERE best = 1 ORDER BY tier, n, key, id LIMIT ?", (q, q + "\U0010ffff", limit)))
-        for tid, term in self._seed.items():
-            if term["type"] == "taxon" and tid not in ids and q in {term["name"].lower(), tid.lower(),
-                                                                    *(x.lower() for x in term.get("synonyms", []))}:
-                ids.append(tid)
+            prefix_best: dict[str, tuple[int, int, str, str]] = {}
+            hi = q + "\U0010ffff"
+            for db in dbs:
+                for tid, tier, n, key in db.execute(
+                    "SELECT id, tier, n, key FROM ("
+                    "SELECT id, tier, length(key) AS n, key, row_number() OVER "
+                    "(PARTITION BY id ORDER BY tier, length(key), key) AS best "
+                    "FROM taxon_keys WHERE key >= ? AND key < ?) "
+                    "WHERE best = 1 ORDER BY tier, n, key, id LIMIT ?",
+                    (q, hi, limit),
+                ):
+                    cand = (tier, n, key, tid)
+                    if tid not in prefix_best or cand < prefix_best[tid]:
+                        prefix_best[tid] = cand
+            for tid, term in curated.items():
+                matches = [
+                    k.lower()
+                    for k in (tid, term["name"], *term.get("synonyms", []))
+                    if k.lower().startswith(q)
+                ]
+                if matches:
+                    best_key = min(matches, key=lambda k: (len(k), k))
+                    cand = (LISTED, len(best_key), best_key, tid)
+                    if tid not in prefix_best or cand < prefix_best[tid]:
+                        prefix_best[tid] = cand
+            add(tid for tid, _ in sorted(prefix_best.items(), key=lambda item: item[1]))
+
         out = LookupResult([self.get(tid) for tid in ids[:limit]])
         as_id = re.fullmatch(r"ncbitaxon:([0-9]+)", q)
         if not out and as_id:
             out.notices.append(self.taxon_note(TAXON_PREFIX + as_id[1]))
         elif not out and not self.taxonomy_loaded():
-            out.notices.append(f"No organism matches '{query}'. NCBI Taxonomy is not loaded in this registry, so only "
-                               f"these species resolve: {self._species_text()}.")
-        for n in out.notices:
-            print(n, file=sys.stderr)
+            out.notices.append(
+                f"No organism matches '{query}'. NCBI Taxonomy is not loaded in this registry, so only "
+                f"these species resolve: {self._species_text()}."
+            )
+        if emit_notices:
+            for n in out.notices:
+                print(n, file=sys.stderr)
         return out
 
     def get(self, term_id: str) -> dict[str, Any] | None:
         seed = self._seed.get(term_id)
         if seed is None:
-            return self._db_get(term_id)
+            curated = _CURATED_TAXA.get(term_id)
+            if curated is None:
+                return self._db_get(term_id)
+            v1 = self._db_get(term_id)
+            if v1 is None:
+                return copy.deepcopy(curated)
+            syns = list(v1.get("synonyms", []))
+            for syn in curated.get("synonyms", []):
+                if syn not in syns and syn.lower() != v1["name"].lower():
+                    syns.append(syn)
+            return {**v1, "synonyms": syns}
         cache = self._get_cache
         if term_id in cache:
             cache.move_to_end(term_id)
