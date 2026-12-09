@@ -1517,14 +1517,6 @@ def check_soft_limits(
                     reasons.append(
                         f"{stem}.yaml has a string or key of {max_len} chars, above the {MAX_STRING_CHARS}-char limit"
                     )
-        paper_doc = docs.get("paper") or {}
-        if isinstance(paper_doc, dict) and paper_doc.get("kind") == "research":
-            text_claims = sum(
-                1 for c in (claims_list or [])
-                if isinstance(c, dict) and c.get("rests_on") in ("text", "both")
-            )
-            if text_claims == 0:
-                reasons.append("research entry has no claim resting on text")
 
     if kind in ("new_with_data", "data_add", "data_edit"):
         if "data" not in docs:

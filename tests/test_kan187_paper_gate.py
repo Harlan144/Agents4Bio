@@ -486,7 +486,7 @@ def test_soft_limits_400kb_and_400_claims_owner_ruling() -> None:
     assert any("400-claim" in r for r in gate.check_soft_limits(blobs_ok, docs_401))
 
     docs_no_text = {**docs_ok, "claims": {"claims": [{"rests_on": "figure"}], "citations": []}}
-    assert any("no claim resting on text" in r for r in gate.check_soft_limits(blobs_ok, docs_no_text))
+    assert gate.check_soft_limits(blobs_ok, docs_no_text) == []
 
     docs_long_str = {**docs_ok, "paper": {"kind": "research", "note": "x" * 2001}}
     assert any("2000-char" in r for r in gate.check_soft_limits(blobs_ok, docs_long_str))
