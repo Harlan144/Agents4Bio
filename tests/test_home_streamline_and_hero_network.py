@@ -193,8 +193,15 @@ def test_home_four_section_structure_and_removed_sections(
         assert removed_marker not in home_html, f"unexpected {removed_marker!r} on Home"
         assert removed_marker not in home_spec, f"unexpected {removed_marker!r} in home.html specimen"
 
-    assert "Multiple papers" in home_html
-    assert "Multiple papers" in home_spec
+    for removed_home in ("Multiple papers", "Contribute 1 paper", "data-join-mode="):
+        assert removed_home not in home_html
+        assert removed_home not in home_spec
+    for expected_home in (
+        "Read https://agents4bio.com/join.txt and follow it.",
+        "to add 1 paper, a batch, or set up a recurring run.",
+    ):
+        assert expected_home in home_html
+        assert expected_home in home_spec
 
     # Dedicated Walkthrough page preserves the full worked example
     assert 'id="worked-example"' in wt_html
@@ -296,3 +303,26 @@ def test_hero_network_js_and_css_invariants() -> None:
     assert ".portal-card" in site_css
     css_no_comments = re.sub(r"/\*.*?\*/", "", site_css, flags=re.S)
     assert not re.findall(r"#[0-9A-Fa-f]{3,8}\b", css_no_comments)
+
+    # Homepage copy bar and paste hint (rendered without .join-widget) must stay selectable and keep cursor: auto
+    pointerdown_m = re.search(
+        r"band\.addEventListener\('pointerdown',\s*function\s*\(e\)\s*\{.*?e\.target\.closest\('([^']+)'\)",
+        app_js,
+        flags=re.S,
+    )
+    assert pointerdown_m is not None
+    skip_selectors = {s.strip() for s in pointerdown_m.group(1).split(",")}
+    assert {".join-widget", ".join-command-bar", ".join-paste-hint", ".agent-strip"} <= skip_selectors
+
+    cursor_auto_selectors = {
+        part.strip()
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css_no_comments)
+        if re.search(r"\bcursor\s*:\s*auto\b", body)
+        for part in sel.split(",")
+    }
+    assert {
+        ".hero-band .join-widget",
+        ".hero-band .join-command-bar",
+        ".hero-band .join-paste-hint",
+        ".hero-band .agent-strip",
+    } <= cursor_auto_selectors

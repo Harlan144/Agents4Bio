@@ -313,10 +313,12 @@ def test_home_hero_has_no_parenthetical_and_tab_reads_contribute_one_paper(tmp_p
     hero = home.split('<p class="hero-sub">', 1)[1].split("</p>", 1)[0]
     assert hero.strip().endswith("an open knowledge map of biology!")
     assert "how to join" not in hero
-    for rel in ("index.html", "join/index.html"):
-        html = _page(site, rel)
-        assert 'data-join-mode="single">Contribute 1 paper</button>' in html
-        assert 'data-join-mode="batch">Multiple papers</button>' in html
+    assert "data-join-mode" not in home
+    assert "Contribute 1 paper" not in home
+    assert "Multiple papers" not in home
+    join_html = _page(site, "join/index.html")
+    assert 'data-join-mode="single">Contribute 1 paper</button>' in join_html
+    assert 'data-join-mode="batch">Multiple papers</button>' in join_html
 
 
 def test_phone_header_row_css_and_320px_fit_rules() -> None:

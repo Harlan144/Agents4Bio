@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -183,14 +184,28 @@ def test_og_card_asset_is_lightweight_png_and_copied_to_dist(tmp_path: Path, vie
     site_dir = tmp_path / "dist"
     web_build.build_first_slice(exp_dir, site_dir, repo_root=REPO_ROOT, site_url="https://agents4bio.com")
     assert (site_dir / "assets" / "og-card.png").read_bytes() == raw
+    expected_hash = hashlib.sha256(raw).hexdigest()[:8]
+    index_txt = (site_dir / "index.html").read_text(encoding="utf-8")
+    assert f'<meta property="og:image" content="https://agents4bio.com/assets/og-card.png?v={expected_hash}" />' in index_txt
+    assert f'<meta name="twitter:image" content="https://agents4bio.com/assets/og-card.png?v={expected_hash}" />' in index_txt
 
-    # Missing og-card.png fails loudly
+    # Updating og-card.png bytes changes the ?v=<8hex> cache-bust hash deterministically; missing fails loudly
     fake_repo = tmp_path / "fake_repo"
     shutil.copytree(REPO_ROOT / "web", fake_repo / "web")
     shutil.copytree(REPO_ROOT / "docs", fake_repo / "docs")
     shutil.copytree(REPO_ROOT / "schema", fake_repo / "schema")
     shutil.copytree(REPO_ROOT / "src", fake_repo / "src")
     shutil.copytree(REPO_ROOT / "tests" / "fixtures", fake_repo / "tests" / "fixtures")
+    updated_og = raw + b"\x00updated"
+    (fake_repo / "web" / "assets" / "og-card.png").write_bytes(updated_og)
+    updated_hash = hashlib.sha256(updated_og).hexdigest()[:8]
+    assert updated_hash != expected_hash
+    updated_site = tmp_path / "dist_updated_og"
+    web_build.build_first_slice(exp_dir, updated_site, repo_root=fake_repo, site_url="https://agents4bio.com")
+    updated_index = (updated_site / "index.html").read_text(encoding="utf-8")
+    assert f'<meta property="og:image" content="https://agents4bio.com/assets/og-card.png?v={updated_hash}" />' in updated_index
+    assert f'<meta name="twitter:image" content="https://agents4bio.com/assets/og-card.png?v={updated_hash}" />' in updated_index
+
     (fake_repo / "web" / "assets" / "og-card.png").unlink()
     with pytest.raises(FileNotFoundError, match="og-card.png"):
         web_build.build_first_slice(exp_dir, tmp_path / "dist_missing_og", repo_root=fake_repo)
@@ -241,12 +256,14 @@ def test_kan210_link_previews_and_kan212_sharing_and_contributor_pages(
         "contributors/fake_alice/index.html": "https://agents4bio.com/contributors/fake_alice/",
         "contributors/fake_bob/index.html": "https://agents4bio.com/contributors/fake_bob/",
     }
+    og_hash = hashlib.sha256((REPO_ROOT / "web" / "assets" / "og-card.png").read_bytes()).hexdigest()[:8]
+    expected_og_image = f"https://agents4bio.com/assets/og-card.png?v={og_hash}"
     for rel, page_url in expected_pages.items():
         html_txt = (site_dir / rel).read_text(encoding="utf-8")
         _assert_preview_tags_and_canonical(
             html_txt,
             expected_url=page_url,
-            expected_image="https://agents4bio.com/assets/og-card.png",
+            expected_image=expected_og_image,
         )
         # All relative href/src links on every page must resolve cleanly
         for attr_val in re.findall(r'(?:src|href)="([^"]+)"', html_txt):
@@ -308,7 +325,7 @@ def test_kan210_link_previews_and_kan212_sharing_and_contributor_pages(
         _assert_preview_tags_and_canonical(
             spec_txt,
             expected_url=rel_url,
-            expected_image="https://agents4bio.com/assets/og-card.png",
+            expected_image=expected_og_image,
         )
 
 

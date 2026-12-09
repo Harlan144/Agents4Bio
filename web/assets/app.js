@@ -394,7 +394,7 @@
 
     band.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'touch' || e.button !== 0) return;
-      if (e.target.closest && e.target.closest('a, button, input, textarea, select, .join-widget, .agent-strip')) return;
+      if (e.target.closest && e.target.closest('a, button, input, textarea, select, .join-widget, .join-command-bar, .join-paste-hint, .agent-strip')) return;
       drag = { x: e.clientX, y: e.clientY, t: performance.now() };
       spin = 0;
       tilt = 0;

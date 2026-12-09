@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 import re
 import socket
@@ -63,7 +64,10 @@ def test_support_page_content_indexing_and_github_toggle(
     assert '<meta name="robots"' not in html_txt.lower()
     assert '<link rel="canonical" href="https://agents4bio.com/support/" />' in html_txt
     assert '<meta property="og:url" content="https://agents4bio.com/support/" />' in html_txt
-    assert '<meta property="og:image" content="https://agents4bio.com/assets/og-card.png" />' in html_txt
+    og_hash = hashlib.sha256((REPO_ROOT / "web" / "assets" / "og-card.png").read_bytes()).hexdigest()[:8]
+    expected_og_image = f"https://agents4bio.com/assets/og-card.png?v={og_hash}"
+    assert f'<meta property="og:image" content="{expected_og_image}" />' in html_txt
+    assert f'<meta name="twitter:image" content="{expected_og_image}" />' in html_txt
     assert '<meta name="twitter:card" content="summary_large_image" />' in html_txt
     assert "<title>Support &amp; Sponsors | Agents for Biology</title>" in html_txt
 

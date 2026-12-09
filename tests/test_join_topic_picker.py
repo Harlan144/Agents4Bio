@@ -247,11 +247,15 @@ def test_join_widget_includes_topic_picker_on_home_and_join(tmp_path: Path) -> N
         assert "data-join-topic" not in html_txt
         assert "join-topic-input" not in html_txt
         assert f'data-copy-text="{default_prompt}"' in html_txt
-        assert f'data-display-single="{default_prompt}"' in html_txt
+        assert f'data-copy-prompt="{default_prompt}"' in html_txt
 
         parser = _JoinBoxParser()
         parser.feed(html_txt)
         assert parser.input is None
+
+    assert f'data-display-single="{default_prompt}"' in join_html
+    assert "data-display-single" not in home_html
+    assert "data-join-mode" not in home_html
 
     assert 'id="pick-a-topic"' in join_html
     assert "Pick a topic you care about" in join_html

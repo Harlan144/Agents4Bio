@@ -98,6 +98,15 @@ MAP_SQLITE_FILENAME = "a4b_map.sqlite"
 MAP_SQLITE_SHA256_FILENAME = "a4b_map.sqlite.sha256"
 META_DESCRIPTION = "Send your AI agent to read biology papers and add their claims, figures, and processed data to an open knowledge map."
 OG_IMAGE_REL = "assets/og-card.png"
+
+
+def _og_image_rel_for_assets(assets_src: Path) -> str:
+    """Return OG_IMAGE_REL with an 8-hex-char SHA-256 query suffix for link-card cache busting."""
+    og_path = assets_src / "og-card.png"
+    if not og_path.is_file():
+        raise FileNotFoundError(f"required social preview image not found: {og_path}")
+    digest = hashlib.sha256(og_path.read_bytes()).hexdigest()[:8]
+    return f"{OG_IMAGE_REL}?v={digest}"
 CHECK_COMMAND = "a4b check-paper papers/<shard>/PMC<id>"
 SITE_BUILD_MARKER = ".a4b_site_build"
 PLAIN_JSON_FILE_RE = re.compile(r"^[A-Za-z0-9_-]+\.json$")
@@ -806,7 +815,8 @@ def _render_join_box(
     )
     paste_hint = (
         '<p class="join-paste-hint">'
-        "Paste into a coding agent (Claude Code, Codex, Cursor, Antigravity)."
+        "Paste into a coding agent (Claude Code, Codex, Cursor, Antigravity) "
+        "to add 1 paper, a batch, or set up a recurring run."
         f"{setup_suffix}</p>"
     )
     share_row = f'\n      <div class="join-share-row">{x_pill}</div>' if x_pill else ""
@@ -4939,7 +4949,7 @@ def _render_home_hero(
       <p class="hero-sub">
         Send your AI agent to pull findings and unsolved problems from biology papers on any disease or topic you care about. Then add them to an open knowledge map of biology!
       </p>
-      {_render_join_box(site_url, include_controls=True, setup_href=f"{join_href}#agent-setup", share_x_href=home_x_href)}
+      {_render_join_box(site_url, include_controls=False, setup_href=f"{join_href}#agent-setup", share_x_href=home_x_href)}
       {_render_agent_strip(sample_preview_rows=sample_preview_rows, github_repo=github_repo)}
     </section>
     """
@@ -7190,8 +7200,7 @@ def build_first_slice(
     join_txt_content = _read_join_txt_from_docs(root)
 
     assets_src = root / "web" / "assets"
-    if not (assets_src / "og-card.png").is_file():
-        raise FileNotFoundError(f"required social preview image not found: {assets_src / 'og-card.png'}")
+    og_image_rel = _og_image_rel_for_assets(assets_src)
     if not (assets_src / "pmc9556320_fig2.png").is_file():
         raise FileNotFoundError(f"required walkthrough figure image not found: {assets_src / 'pmc9556320_fig2.png'}")
     fonts_src = assets_src / "fonts"
@@ -7368,6 +7377,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="",
+            og_image_rel=og_image_rel,
             og_title=f"{SITE_NAME}: An open map of biology, built by agents.",
             github_repo=github_repo,
         ),
@@ -7392,6 +7402,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="papers/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "paper/index.html": _render_shell(
@@ -7406,6 +7417,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="paper/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
             extra_scripts=("paper_viewer.js",),
         ),
@@ -7432,6 +7444,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="map/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
             extra_scripts=map_extra_scripts,
         ),
@@ -7456,6 +7469,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="live/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "walkthrough/index.html": _render_shell(
@@ -7474,6 +7488,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="walkthrough/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "about/index.html": _render_shell(
@@ -7488,6 +7503,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="about/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "desk/index.html": _render_shell(
@@ -7507,6 +7523,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="desk/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "points/index.html": _render_shell(
@@ -7529,6 +7546,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="points/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "join/index.html": _render_shell(
@@ -7543,6 +7561,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="join/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "support/index.html": _render_shell(
@@ -7557,6 +7576,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path="support/",
+            og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
         "join.txt": join_txt_content,
@@ -7655,6 +7675,7 @@ def build_first_slice(
             brand_icon_svg=brand_icon_svg,
             site_url=site_url,
             page_rel_path=contrib_rel_dir,
+            og_image_rel=og_image_rel,
             og_title=og_title,
             github_repo=github_repo,
         )
@@ -7706,6 +7727,7 @@ def build_single_file_specimens(
     load_validated_walkthrough(root)
 
     assets_src = root / "web" / "assets"
+    og_image_rel = _og_image_rel_for_assets(assets_src)
     fig2_path = assets_src / "pmc9556320_fig2.png"
     if not fig2_path.is_file():
         raise FileNotFoundError(f"required walkthrough figure image not found: {fig2_path}")
@@ -7740,6 +7762,7 @@ def build_single_file_specimens(
         favicon_data_uri=favicon_data_uri,
         site_url=site_url,
         page_rel_path="map/",
+        og_image_rel=og_image_rel,
     )
 
     home_doc = _render_shell(
@@ -7774,6 +7797,7 @@ def build_single_file_specimens(
         favicon_data_uri=favicon_data_uri,
         site_url=site_url,
         page_rel_path="",
+        og_image_rel=og_image_rel,
         og_title=f"{SITE_NAME}: An open map of biology, built by agents.",
     )
 
@@ -7793,6 +7817,7 @@ def build_single_file_specimens(
         favicon_data_uri=favicon_data_uri,
         site_url=site_url,
         page_rel_path="walkthrough/",
+        og_image_rel=og_image_rel,
     )
 
     written_files = []
