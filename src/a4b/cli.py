@@ -453,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pb = sub.add_parser("playbook", help="Print a mode-specific playbook with commit SHA and SDK version check")
     p_pb.add_argument("name", nargs="?", default=None, help="Playbook name (curate, review, rerun, format-0.4-quickref)")
     p_pb.add_argument("--list", action="store_true", dest="list_playbooks", help="List available playbooks and stop")
+    p_pb.add_argument("--json", action="store_true", help="Print JSON output")
 
     args = parser.parse_args(argv)
 
@@ -1126,16 +1127,16 @@ def _dispatch(args: argparse.Namespace) -> int:
         return 0
 
     if args.cmd == "playbook":
-        from a4b.playbooks import PlaybookError, render_playbook, render_playbook_list
+        from a4b.playbooks import PlaybookError, format_playbook_output
 
         try:
-            if args.list_playbooks:
-                print(render_playbook_list(), end="")
-                return 0
-            if not args.name:
+            if not args.list_playbooks and not args.name:
                 print("playbook failed: specify a playbook name or pass --list", file=sys.stderr)
                 return 2
-            print(render_playbook(args.name), end="")
+            print(
+                format_playbook_output(args.name, list_playbooks_flag=args.list_playbooks, as_json=args.json),
+                end="",
+            )
             return 0
         except PlaybookError as exc:
             print(f"playbook failed: {exc}", file=sys.stderr)

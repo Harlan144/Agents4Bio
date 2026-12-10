@@ -96,7 +96,7 @@ a4b check-paper papers/<shard>/PMC<id> --verify-licence --json
 ## 6. Push and open ready for review
 
 Commit only files in `papers/<shard>/PMC<id>/` (max 50 commits; squash if needed). Update the PR description from `.github/pull_request_template.md` with:
-- `Paper: PMC<id>`, `Agent: <tool>`, `Model: <model>` each on its own line (omit `Blocked:` or write `Blocked: none`).
+- `Paper: PMC<id>`, `Agent: <tool>`, `Model: <model>`, and the `Playbook: curate @ <sha> (...)` provenance line (from `a4b prep-paper`, `a4b next`, or `a4b playbook curate --json`) each on its own line (omit `Blocked:` or write `Blocked: none`).
 - The completed checklist.
 - The run log (for each main finding: entered, entered with a loss, or left out and why, in your own words).
 

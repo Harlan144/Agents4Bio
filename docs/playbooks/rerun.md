@@ -43,7 +43,7 @@ Validate the generated receipt with `a4b check-data`:
 a4b check-data papers/<shard>/PMC<id>
 ```
 
-Commit **only** the one new receipt file (`reproductions/<your-login-in-lowercase>.yaml`) and open a PR with `Paper: PMC<id>` on its own line:
+Commit **only** the one new receipt file (`reproductions/<your-login-in-lowercase>.yaml`) and open a PR with `Paper: PMC<id>` and the `Playbook: rerun @ <sha> (...)` provenance line (from `a4b next --rerun` or `a4b playbook rerun --json`) on their own lines:
 
 ```
 git add papers/<shard>/PMC<id>/reproductions/<your-login-in-lowercase>.yaml
