@@ -265,9 +265,8 @@ def _records(values: list[Any], disease: str) -> bool:
 
 
 def _no_effect(claim: dict[str, Any]) -> bool:
-    """A claim that reports the gene's perturbation was studied and changed nothing, or that the thing was looked for
-    and found absent."""
-    return claim["predicate"] == "no_effect_on" or claim["direction"] in ("null", "absent")
+    """A claim that reports the gene's perturbation was studied and changed nothing."""
+    return claim["predicate"] == "no_effect_on" or claim["direction"] == "null"
 
 
 def _qualifier_key(value: Any) -> tuple:

@@ -271,12 +271,12 @@ significance: not_tested
 reported_stats: {events_per_hour: 1.2}
 ```
 
-`absent` is for a descriptive relation the authors looked for and report as not there: a gene product not detected in a cell type, a protein that does not bind another, a protein not found in a compartment (rule 36). It is written only with `expressed_in`, `binds`, `component_of` and `localizes_to`, and the schema refuses it with any other predicate. It is not `"null"`. `"null"` says a comparison found no change; `absent` says nothing was found, with nothing compared. "BDNF was not found in T cell subsets" is:
+`absent` is for a descriptive relation the authors looked for and report as not there: a gene product not detected in a cell type, a protein that does not bind another, a protein not found in a compartment (rule 36). It is written only with `expressed_in`, `binds`, `component_of` and `localizes_to`, and the schema refuses it with any other predicate. It is not `"null"`. `"null"` says a comparison found no change; `absent` says nothing was found, with nothing compared. A fixture sentence "FAKE_GENE_1 was not detected in fixture T cells" is:
 
 ```yaml
-subject: {kind: protein, label: BDNF}
+subject: {kind: protein, label: FAKE_GENE_1}
 predicate: expressed_in
-object: {kind: cell_type, label: T cell}
+object: {kind: cell_type, label: fixture T cells}
 direction: absent
 significance: not_tested
 claim_type: qualitative_result
@@ -550,6 +550,8 @@ The effect predicates are `increases`, `decreases`, `required_for`, `sufficient_
 - `enrichment_not_associational`: the predicate is `enriched_in` and `asserted_strength` is not `associational` (rule 23). A causal enrichment also carries `wording_beyond_design`.
 - `group_difference_without_direction`: the predicate is `differs_between` and the direction is not `increase`, `decrease` or `not_stated` (rule 17). The sentence tells the reader that a difference reported as absent, with nothing applied, is written `not_associated_with`.
 - `same_association_twice`: two claims in the entry state the same association with subject and object in the opposite order (rule 18). Both claims are marked, and each sentence names the other.
+- `absent_with_perturbation`: `direction` is `absent` and the subject is a perturbation (rule 36). A loss caused by something applied is written `decreases`, not `absent`.
+- `absent_with_comparison_or_stats`: `direction` is `absent` and the claim carries a `comparison`, a tested `significance` (`significant`, `not_significant`, `nominal` or `asserted_without_test`), or comparative/effect statistics in `reported_stats` (rule 36). Detection limits in `reported_stats` are unmarked.
 
 `association_key(claim)` is the key behind `same_association_twice`, for code that counts claims. It is built from the predicate, the subject and the object, the context, the whole comparison and the conditions. Two claims whose comparisons differ in their time, dose or covariates have different keys. The conditions and the covariates in `adjusted_for` are sets, so their order does not change the key. With an association predicate the subject and the object are sorted, so the two orders give the same key. With any other predicate they keep their order. A participant with an `id` is compared by its `id` and not its label. The claim that FAKE_GENE_1 is positively associated with FAKE_GENE_2 and the claim that FAKE_GENE_2 is positively associated with FAKE_GENE_1, in one context with one comparison, have the same key.
 

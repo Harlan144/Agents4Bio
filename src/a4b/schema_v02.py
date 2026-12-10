@@ -98,6 +98,12 @@ REGISTRY_TYPE_BY_KIND: dict[str, set[str]] = {
 }
 INTERVENTIONAL_DESIGNS = ("randomised_controlled_trial", "non_randomised_intervention", "controlled_laboratory_experiment")
 SIGNED_ASSOCIATION = ("positively_associated_with", "negatively_associated_with")
+ABSENT_TESTED_SIGNIFICANCE = frozenset({"significant", "not_significant", "nominal", "asserted_without_test"})
+ABSENT_COMPARATIVE_STAT_KEYS = frozenset({
+    "p_value", "adjusted_p_value", "p_value_adjusted", "fdr", "q_value",
+    "fold_change", "log2_fold_change", "log_fold_change", "effect_size",
+    "odds_ratio", "hazard_ratio", "risk_ratio", "r", "r_squared", "rho", "beta",
+})
 
 
 def _is_finite_number(checker: Any, instance: Any) -> bool:
@@ -994,6 +1000,23 @@ def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tu
                         cid, "same_association_twice",
                         f"Claim {other['claim_id']} states the same association with subject and object in the opposite order.",
                     ))
+        if claim.get("direction") == "absent":
+            if applied:
+                marks.append((
+                    cid, "absent_with_perturbation",
+                    "A loss caused by something applied is written decreases, not absent; absent is kept for a "
+                    "descriptive relation looked for with nothing applied.",
+                ))
+            stats = claim.get("reported_stats")
+            has_comp_stats = isinstance(stats, dict) and any(k in ABSENT_COMPARATIVE_STAT_KEYS for k in stats)
+            if (isinstance(comparison, dict)
+                    or claim.get("significance") in ABSENT_TESTED_SIGNIFICANCE
+                    or has_comp_stats):
+                marks.append((
+                    cid, "absent_with_comparison_or_stats",
+                    "An absent claim states that nothing was found with nothing compared, so its significance is "
+                    "usually not_tested and it carries no comparison or effect statistics.",
+                ))
     return marks
 
 

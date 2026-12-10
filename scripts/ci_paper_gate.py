@@ -16,6 +16,7 @@ import base64
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -2432,6 +2433,44 @@ def _stage_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
+def _load_web_build_module(repo_root: Path) -> tuple[Any, Path]:
+    """Load web/build.py cleanly without mutating sys.path; fall back to this script's checkout for minimal test repos."""
+    build_root = repo_root if (repo_root / "web" / "build.py").is_file() else Path(__file__).resolve().parents[1]
+    mod_path = build_root / "web" / "build.py"
+    if mod_path.is_symlink() or not mod_path.is_file():
+        raise FileNotFoundError(f"required site builder missing: {mod_path}")
+    mod_key = hashlib.sha256(str(mod_path.resolve()).encode("utf-8")).hexdigest()[:12]
+    mod_name = f"_a4b_gate_web_build_{mod_key}"
+    cached = sys.modules.get(mod_name)
+    if cached is not None:
+        return cached, build_root
+    spec = importlib.util.spec_from_file_location(mod_name, mod_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load {mod_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod, build_root
+
+
+def _run_site_build_dry_run(
+    repo_root: Path,
+    export_dir: Path,
+    dist_dir: Path,
+    release_dir: Path,
+) -> None:
+    """Dry-run web/build.py's static site builder on the staged export so build-only crashes fail the gate."""
+    build_mod, build_root = _load_web_build_module(repo_root)
+    meta_path = release_dir / "map_release_meta.json"
+    build_mod.build_first_slice(
+        export_dir,
+        dist_dir,
+        repo_root=build_root,
+        papers_root=repo_root / "papers",
+        map_release_meta=meta_path if meta_path.is_file() else None,
+    )
+
+
 def _stage_and_check_entry(
     repo_root: Path,
     classification: FileClassification,
@@ -2658,6 +2697,7 @@ def _stage_and_check_entry(
                 views_dir = Path(stage_tmp) / "views"
                 export_dir = Path(stage_tmp) / "export"
                 release_dir = Path(stage_tmp) / "release"
+                dist_dir = Path(stage_tmp) / "dist"
                 materialize_open_core_views(
                     [repo_root / VIEWS_REL / folder for folder in load_disease_folders(repo_root)], views_dir
                 )
@@ -2671,6 +2711,7 @@ def _stage_and_check_entry(
                     repo_root=repo_root,
                     only_dirs={target_dir.resolve()},
                 )
+                _run_site_build_dry_run(repo_root, export_dir, dist_dir, release_dir)
                 invalid = (export_summary.get("invalid_reviews") if isinstance(export_summary, dict) else None) or []
                 export_invalid[:] = invalid
 

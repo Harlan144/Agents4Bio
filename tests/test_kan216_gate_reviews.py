@@ -212,6 +212,7 @@ def _stub_real_stage(monkeypatch: pytest.MonkeyPatch, repo: Path) -> dict[str, A
     monkeypatch.setattr(site_mod, "claims_map", lambda *a, **kw: {})
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
     return seen
 
 

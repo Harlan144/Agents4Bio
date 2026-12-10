@@ -970,6 +970,7 @@ def test_stage_and_check_entry_ordering_leak_counts_and_not_checked(
 
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     # 1. new_with_data -> check-paper (before data.yaml written) -> check-data --verify-sources -> path leaks (4 files)
     cls_nwd = gate.FileClassification(
@@ -1280,6 +1281,7 @@ def test_soft_limits_and_stage_env_allowlist_for_check_data_and_leak_scan(
 
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     cls_valid = gate.FileClassification(
         kind="data_add", pmcid=PMCID, shard=SHARD, folder=FOLDER, files_by_name={"data.yaml": {"filename": f"{FOLDER}/data.yaml"}}

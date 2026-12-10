@@ -1517,6 +1517,7 @@ def test_gate_refuses_edit_clearing_disputed_status_across_id_changes(
     monkeypatch.setattr(site_mod, "claims_map", lambda *a, **kw: {})
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: {"invalid_reviews": []})
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     base_blobs = {
         "paper.yaml": (folder / "paper.yaml").read_bytes(),
