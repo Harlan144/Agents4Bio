@@ -40,7 +40,7 @@ from a4b.paper_search import (
 )
 from a4b.paper_text import (
     ArticleRecord, PaperTextError, default_cache_dir, fetch_open_access_article, fetch_open_access_bundle,
-    fetch_open_access_record,
+    fetch_open_access_record, sentences_path,
 )
 from a4b.schema_v02 import (
     ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, upgrade_v03_to_v04,
@@ -808,6 +808,11 @@ def check_entry(
     xml_cc_urls = record.cc_urls if record else []
     if record:
         out["paper_source"] = record.source
+        cache_dir = None if verify_licence else default_cache_dir()
+        if cache_dir is not None and entry["paper"].get("pmcid"):
+            tsv_path = sentences_path(entry["paper"]["pmcid"], cache_dir.expanduser().resolve())
+            if tsv_path.is_file() and not tsv_path.is_symlink():
+                out["sentences_tsv"] = str(tsv_path)
     if text is not None and ids is None:
         out["identity"] = "not checked: a --text file states no identifiers to compare"
     elif text is not None:
@@ -938,6 +943,8 @@ def _print_result(out: dict[str, Any], as_json: bool) -> None:
         _say(f"MARK    {m['claim_id']}: {m['mark']}: {m['sentence']}")
     if out["statements_read_from_figure"]:
         _say(f"NOTE    {out['statements_read_from_figure']} discrepancy statement(s) read from a figure, not matched against the paper's text")
+    if out.get("sentences_tsv"):
+        _say(f"NOTE    sentences TSV cached at {out['sentences_tsv']}")
     if out["result"] == "not checked":
         _say(f"RESULT: not checked: {out['reason']}")
     elif out["result"] == "refused":

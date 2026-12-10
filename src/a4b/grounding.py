@@ -14,6 +14,7 @@ from a4b.charset import strip_format_chars
 
 MAX_ANCHOR_WORDS = 8
 LOCATOR_ANCHOR_WORDS = 5
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 _INVISIBLE = re.compile(r"[\u00ad\u200b-\u200f\u2060\ufeff]")
 _OUTER_PUNCT = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~“”‘’«»‹›—–‐‑"
 
@@ -72,15 +73,24 @@ def _blocks(text: str) -> Iterator[str]:
     yield " ".join(block)
 
 
+def split_sentences(paper_text: str) -> list[str]:
+    """Split paper text into the normalized sentences hashed by closed-access grounding."""
+    return [
+        sent
+        for line in _blocks(paper_text)
+        if (norm := normalize_text(line))
+        for sent in _SENTENCE_SPLIT_RE.split(norm)
+    ]
+
+
+def sentence_short_anchor(sentence: str) -> str:
+    """First LOCATOR_ANCHOR_WORDS whitespace-separated words of a normalized sentence."""
+    return " ".join(normalize_text(sentence).split()[:LOCATOR_ANCHOR_WORDS])
+
+
 def check_closed_access_grounding(target_hash: str, anchor: str | None, local_paper_text: str) -> bool:
     """Verify a closed-access sentence hash against a contributor's local text."""
-    sentences = [
-        sent
-        for line in _blocks(local_paper_text)
-        if (norm := normalize_text(line))
-        for sent in re.split(r"(?<=[.!?])\s+", norm)
-    ]
-    for sent in sentences:
+    for sent in split_sentences(local_paper_text):
         if sentence_sha256(sent) == target_hash:
             if anchor and normalize_text(anchor).lower() not in sent.lower():
                 return False
@@ -134,7 +144,7 @@ def _block_sentences(block: str) -> list[tuple[str, list[str]]]:
     if not norm:
         return []
     out: list[tuple[str, list[str]]] = []
-    for sent in re.split(r"(?<=[.!?])\s+", norm):
+    for sent in _SENTENCE_SPLIT_RE.split(norm):
         tokens = _tokens(sent)
         if tokens:
             out.append((sent, tokens))
@@ -254,7 +264,7 @@ def covered_passage_sources(
 def sentence_locator(sentence: str, paper_text: str) -> dict[str, str] | None:
     """The sentence_sha256 and short_anchor of `sentence` when it is one sentence of the text, else None."""
     sha = sentence_sha256(sentence)
-    anchor = " ".join(normalize_text(sentence).split()[:LOCATOR_ANCHOR_WORDS])
+    anchor = sentence_short_anchor(sentence)
     if not anchor or not check_closed_access_grounding(sha, anchor, paper_text):
         return None
     return {"sentence_sha256": sha, "short_anchor": anchor}

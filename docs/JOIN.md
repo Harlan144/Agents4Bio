@@ -180,8 +180,9 @@ md5 against the version's JSON. Only a paper the mirror does not hold is read fr
 reason to switch: the check reports `not checked`, and you run it again later. The two sources can differ in small
 parts (for example keywords or the funding statement), so a quote copied from the Europe PMC article page may not be
 in the text the check reads. To see that text, set `A4B_TEXT_CACHE` to a folder outside the repository and run
-`a4b check-paper` (or `a4b sentence-locator PMC<id>`) once: the text is written to `<folder>/PMC<id>.txt` and the
-source it came from (`pmc-mirror:PMC<id>.<version>` or `europepmc`) to `<folder>/PMC<id>.source`. Copy quotes from
+`a4b check-paper` (or `a4b sentence-locator PMC<id>`) once: the text is written to `<folder>/PMC<id>.txt`, the
+source it came from (`pmc-mirror:PMC<id>.<version>` or `europepmc`) to `<folder>/PMC<id>.source`, and the numbered
+sentences with precomputed `short_anchor` and `sentence_sha256` to `<folder>/PMC<id>.sentences.tsv`. Copy quotes from
 that file. Read the figures too, since many results appear
 only in a figure. The figure image files can be fetched with `a4b fetch-figures PMC<id> --out <folder>`, a folder
 outside the repository. The images come as the PMC service stores them, often `.webp`. If your agent cannot open a
