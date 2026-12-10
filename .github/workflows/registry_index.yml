@@ -36,7 +36,11 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e .
+      - name: Verify and install hash-pinned core dependencies
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt --pyproject pyproject.toml --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - name: Build compressed prebuilt registry SQLite release bundle
         env:
           GITHUB_SHA_VAL: ${{ github.sha }}

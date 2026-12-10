@@ -1334,15 +1334,28 @@ def test_fastapi_server_serves_static_health_and_blocks_b2_edge_cases(
 def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     pages_raw = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     wf = yaml.safe_load(pages_raw)
+    wh_job = wf["jobs"]["build-wheelhouse"]
+    assert wh_job["permissions"] == {"contents": "read"}
+    assert wh_job["env"]["SERVER_PYTHON_VERSION"] == "3.13"
+    wh_runs = "\n".join(s.get("run", "") for s in wh_job["steps"])
+    assert "pip wheel --no-deps --no-build-isolation . -w _site_work/wheels" in wh_runs
+    assert "--only-binary=:all:" in wh_runs
+    assert "--platform manylinux2014_x86_64" in wh_runs
+    assert '--python-version "$SERVER_PYTHON_VERSION"' in wh_runs
+    assert any(
+        s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "server-wheelhouse"
+        for s in wh_job["steps"]
+    )
+
     build_job = wf["jobs"]["build"]
-    assert build_job["env"]["SERVER_PYTHON_VERSION"] == "3.13"
+    assert build_job["needs"] == "build-wheelhouse"
     build_runs = "\n".join(s.get("run", "") for s in build_job["steps"])
-    assert "pip wheel --no-deps . -w _site_work/wheels" in build_runs
-    assert "--only-binary=:all:" in build_runs
-    assert "--platform manylinux2014_x86_64" in build_runs
-    assert '--python-version "$SERVER_PYTHON_VERSION"' in build_runs
     assert "python -I scripts/pack_site_bundle.py" in build_runs
     assert "--wheels-dir _site_work/wheels" in build_runs
+    assert any(
+        s.get("uses", "").startswith("actions/download-artifact@") and (s.get("with") or {}).get("name") == "server-wheelhouse"
+        for s in build_job["steps"]
+    )
     assert any(
         s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "site-bundle"
         for s in build_job["steps"]
