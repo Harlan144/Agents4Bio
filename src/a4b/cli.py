@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
                   "are for reading only and must not be copied into the repository or shared.", file=sys.stderr)
         print(json.dumps(index, indent=2))
         return 0
+    if argv[:1] == ["prep-paper"]:
+        from a4b.prep_paper import cli_main
+
+        return cli_main(argv[1:])
 
     parser = argparse.ArgumentParser(prog="a4b", description="Agents for Biology (a4b) verification toolkit")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -435,6 +439,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ft.add_argument("--out-dir", default=None, help="Target cache folder outside any git repository (default: user cache)")
     p_ft.add_argument("--force", action="store_true", help="Re-download even if a verified archive is already cached")
     p_ft.add_argument("--json", action="store_true", help="Print JSON output")
+
+    sub.add_parser(
+        "prep-paper",
+        help="Stage paper text, sentence hashes, figures, supplements, and starter drafts outside any git repository",
+    )
 
     p_pb = sub.add_parser("playbook", help="Print a mode-specific playbook with commit SHA and SDK version check")
     p_pb.add_argument("name", nargs="?", default=None, help="Playbook name (curate, review, rerun, format-0.4-quickref)")

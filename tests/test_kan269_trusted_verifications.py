@@ -6,6 +6,7 @@ import base64
 import contextlib
 import dataclasses
 import errno
+import hashlib
 import io
 import json
 import os
@@ -68,6 +69,11 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket, "create_connection", refuse)
     monkeypatch.setattr(paper_text, "_http_get", lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("no http")))
     patch_registry_load(monkeypatch)
+
+
+@pytest.fixture(autouse=True)
+def clear_github_run_number(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GITHUB_RUN_NUMBER", raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -2406,3 +2412,46 @@ def test_r4_2_probe15_stale_failing_never_starves_unverified(
     assert (vdir / f"{new_pid}.claims.json").is_file()
     assert len(set(stale_orders)) >= 2
 
+
+def test_github_run_number_2_rotates_target_selection_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    papers = repo / "papers"
+    vdir = repo / "trusted_verifications"
+
+    p_explicit = "PMC0000990"
+    stale_ids = ["PMC0000981", "PMC0000982", "PMC0000983"]
+    unverified_ids = ["PMC0000984", "PMC0000985", "PMC0000986"]
+    q1 = "SYNTH_GENE_A RNA increased in rotation test."
+    q2 = "SYNTH_GENE_A RNA decreased in rotation test."
+
+    for idx, pid in enumerate(stale_ids, start=1):
+        d = _write_entry(papers, pid, [_bio_claim("c01", quote=q1)])
+        write_claim_verifications(
+            d, vdir, {"c01": "machine_verified"}, text_source="fetched", paper_source="europepmc", identity="checked"
+        )
+        _write_entry(papers, pid, [_bio_claim("c01", quote=q1), _bio_claim("c02", quote=q2)])
+        os.utime(vdir / f"{pid}.claims.json", (100 + idx * 10, 100 + idx * 10))
+    for idx, pid in enumerate(unverified_ids, start=1):
+        d = _write_entry(papers, pid, [_bio_claim("c01", quote=q1)])
+        os.utime(d / "claims.yaml", (200 + idx * 10, 200 + idx * 10))
+    d_exp = _write_entry(papers, p_explicit, [_bio_claim("c01", quote=q1)])
+    os.utime(d_exp / "claims.yaml", (900, 900))
+
+    seen: list[str] = []
+
+    def fake_verify(edir: Path, out_vdir: Path, *, verify_licence: bool = True) -> dict[str, Any]:
+        seen.append(edir.name)
+        return {"paper_id": edir.name, "entry_dir": str(edir), "outcome": "not_checked", "result": "not checked"}
+
+    monkeypatch.setattr(trusted_verifications, "verify_and_write_paper", fake_verify)
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "2")
+
+    run_trusted_verifications(repo_root=repo, paper_ids=[p_explicit], reconcile=True)
+
+    expected_unverified = sorted(unverified_ids, key=lambda pid: hashlib.sha256(f"2:{pid}".encode("utf-8")).hexdigest())
+    expected_stale = sorted(stale_ids, key=lambda pid: hashlib.sha256(f"2:{pid}".encode("utf-8")).hexdigest())
+    expected_order = [p_explicit, *expected_unverified, *expected_stale]
+    assert expected_unverified != unverified_ids or expected_stale != stale_ids
+    assert seen == expected_order

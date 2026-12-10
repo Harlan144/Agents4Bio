@@ -63,6 +63,8 @@ a4b check-paper papers/<shard>/PMC<id>   # writes <A4B_TEXT_CACHE>/PMC<id>.txt, 
 a4b fetch-figures PMC<id> --out /path/outside/repo/figures/PMC<id>
 ```
 
+To stage text, sentence hashes, figures (with `.webp` converted to `.png`), supplement listings, and starter drafts in one step outside the repository, run `a4b prep-paper PMC<id> --out /path/outside/repo/scratch`.
+
 Running `a4b check-paper` (or `a4b sentence-locator PMC<id>`) once with `A4B_TEXT_CACHE` set writes the text to `<A4B_TEXT_CACHE>/PMC<id>.txt`, the source (`pmc-mirror:PMC<id>.<version>` or `europepmc`) to `<A4B_TEXT_CACHE>/PMC<id>.source`, and the numbered sentences with precomputed `short_anchor` and `sentence_sha256` to `<A4B_TEXT_CACHE>/PMC<id>.sentences.tsv`.
 
 Read the figures too, since many results appear only in a figure. If a downloaded figure is `.webp` and your tool cannot open it, convert it to PNG and read that (`sips -s format png <f>.webp --out <f>.png`, `dwebp <f>.webp -o <f>.png`, or Pillow in `.venv`). If a figure image will not load at all, never bypass browser challenges — enter what the text and legends state with `rests_on: text` (never `both` for a figure you could not read), and read any tables in the XML (`both` when a sentence and a table state it, `figure` when only a table shows it).
