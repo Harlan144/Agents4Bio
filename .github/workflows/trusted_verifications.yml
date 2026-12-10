@@ -56,7 +56,11 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[datasets]"
+      - name: Verify and install hash-pinned dependencies
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-datasets-lock.txt --pyproject pyproject.toml --extras datasets --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: registry/build/registry_v1.sqlite

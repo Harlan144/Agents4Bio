@@ -38,7 +38,11 @@ jobs:
         with:
           path: registry/build/registry_v1.sqlite
           key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'src/a4b/registry.py') }}
-      - run: pip install -e ".[dev]"
+      - name: Verify and install hash-pinned dev dependencies
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-dev-lock.txt --pyproject pyproject.toml --extras dev --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-dev-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - name: Fetch prebuilt registry index once, before the parallel test workers
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -159,10 +163,13 @@ jobs:
           DATASETS: ${{ needs.guard.outputs.datasets }}
         run: |
           if [ -n "$DATASETS" ]; then
-            pip install -e ".[datasets]"
+            python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-datasets-lock.txt --pyproject pyproject.toml --extras datasets --include-build-system
+            pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt
           else
-            pip install -e .
+            python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt --pyproject pyproject.toml --include-build-system
+            pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt
           fi
+          pip install --no-deps --no-build-isolation -e .
       - name: Refuse symlinks and removed folders
         env:
           PAPERS: ${{ needs.guard.outputs.papers }}
@@ -199,10 +206,13 @@ jobs:
           DATASETS: ${{ needs.guard.outputs.datasets }}
         run: |
           if [ -n "$DATASETS" ]; then
-            pip install -e "trusted[datasets]"
+            python -I trusted/scripts/verify_ci_lockfile.py --lockfile trusted/requirements/ci-datasets-lock.txt --pyproject trusted/pyproject.toml --extras datasets --include-build-system
+            pip install --only-binary=:all: --require-hashes -r trusted/requirements/ci-datasets-lock.txt
           else
-            pip install -e trusted
+            python -I trusted/scripts/verify_ci_lockfile.py --lockfile trusted/requirements/ci-core-lock.txt --pyproject trusted/pyproject.toml --include-build-system
+            pip install --only-binary=:all: --require-hashes -r trusted/requirements/ci-core-lock.txt
           fi
+          pip install --no-deps --no-build-isolation -e trusted
       - name: Re-run the path guard and static checks with code from main
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -252,7 +262,10 @@ jobs:
           key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'src/a4b/registry.py') }}
       - name: Install a4b core
         if: steps.scope.outputs.run == 'true'
-        run: pip install -e .
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt --pyproject pyproject.toml --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - name: Fetch prebuilt registry index (fallback to local build on miss)
         if: steps.scope.outputs.run == 'true'
         env:

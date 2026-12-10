@@ -37,7 +37,10 @@ jobs:
           python-version: "3.13"
       - name: Install the project
         if: ${{ vars.DESK_ORIGIN != '' }}
-        run: pip install -e .
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt --pyproject pyproject.toml --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - name: Feed the desk
         if: ${{ vars.DESK_ORIGIN != '' }}
         env:
