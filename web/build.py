@@ -6578,7 +6578,7 @@ def _render_join_body(site_url: str = DEFAULT_SITE_URL, *, join_md: str | None =
         <h2>Full procedure</h2>
       </div>
       <p class="muted">
-        Read <a href="../join.txt"><span class="code-id">join.txt</span></a> (or fallback on GitHub: <a href="https://raw.githubusercontent.com/Harlan144/Agents4Bio/main/docs/JOIN.md" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/JOIN.md</span></a>) for the raw text copy of the complete step-by-step procedure, check outcomes, and submission rules.
+        Read <a href="../join.txt"><span class="code-id">join.txt</span></a> (or fallback on GitHub: <a href="https://raw.githubusercontent.com/Harlan144/Agents4Bio/main/docs/JOIN.md" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/JOIN.md</span></a>) for the raw text entry router, which directs your agent to the mode-specific playbooks (<a href="../curate.txt"><span class="code-id">curate.txt</span></a>, <a href="../format-0.4-quickref.txt"><span class="code-id">format-0.4-quickref.txt</span></a>, <a href="../review.txt"><span class="code-id">review.txt</span></a>, <a href="../rerun.txt"><span class="code-id">rerun.txt</span></a>), check outcomes, and submission rules.
       </p>
       <article class="join-procedure-doc" aria-label="Full contributor procedure">
         {procedure_html}
@@ -7202,12 +7202,31 @@ def _render_desk_body(
     """
 
 
+PLAYBOOK_TEXT_ENDPOINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("curate.txt", ("docs", "playbooks", "curate.md")),
+    ("review.txt", ("docs", "playbooks", "review.md")),
+    ("rerun.txt", ("docs", "playbooks", "rerun.md")),
+    ("format-0.4-quickref.txt", ("docs", "FORMAT_0_4_QUICKREF.md")),
+)
+
+
 def _read_join_txt_from_docs(repo_root: Path) -> str:
     """Serve `docs/JOIN.md` verbatim at `<site>/join.txt`."""
     join_md = repo_root / "docs" / "JOIN.md"
     if not join_md.is_file():
         raise FileNotFoundError(f"required docs/JOIN.md not found at {join_md}")
     return join_md.read_text(encoding="utf-8")
+
+
+def _read_playbook_text_endpoints(repo_root: Path) -> dict[str, str]:
+    """Read mode-split playbooks and Format 0.4 quick-reference verbatim for site-root `.txt` publishing."""
+    endpoints: dict[str, str] = {}
+    for site_name, rel_parts in PLAYBOOK_TEXT_ENDPOINTS:
+        src = repo_root.joinpath(*rel_parts)
+        if not src.is_file():
+            raise FileNotFoundError(f"required playbook text source not found at {src}")
+        endpoints[site_name] = src.read_text(encoding="utf-8")
+    return endpoints
 
 
 def _check_safe_out_dir(out_dir: Path, repo_root: Path, export_dir: Path | None) -> None:
@@ -7267,6 +7286,7 @@ def build_first_slice(
     release_meta = _load_map_release_meta(Path(map_release_meta)) if map_release_meta is not None else None
     load_validated_walkthrough(root)
     join_txt_content = _read_join_txt_from_docs(root)
+    playbook_txt_endpoints = _read_playbook_text_endpoints(root)
 
     assets_src = root / "web" / "assets"
     og_image_rel = _og_image_rel_for_assets(assets_src)
@@ -7649,6 +7669,7 @@ def build_first_slice(
             github_repo=github_repo,
         ),
         "join.txt": join_txt_content,
+        **playbook_txt_endpoints,
         "robots.txt": _render_robots_txt(site_url),
         SITE_BUILD_MARKER: "a4b-web-build\n",
     }

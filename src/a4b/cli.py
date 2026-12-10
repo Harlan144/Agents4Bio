@@ -436,6 +436,10 @@ def main(argv: list[str] | None = None) -> int:
     p_ft.add_argument("--force", action="store_true", help="Re-download even if a verified archive is already cached")
     p_ft.add_argument("--json", action="store_true", help="Print JSON output")
 
+    p_pb = sub.add_parser("playbook", help="Print a mode-specific playbook with commit SHA and SDK version check")
+    p_pb.add_argument("name", nargs="?", default=None, help="Playbook name (curate, review, rerun, format-0.4-quickref)")
+    p_pb.add_argument("--list", action="store_true", dest="list_playbooks", help="List available playbooks and stop")
+
     args = parser.parse_args(argv)
 
     try:
@@ -1104,6 +1108,22 @@ def _dispatch(args: argparse.Namespace) -> int:
         else:
             print(f"taxonomy {result['status']}: {result['taxonomy_path']}")
         return 0
+
+    if args.cmd == "playbook":
+        from a4b.playbooks import PlaybookError, render_playbook, render_playbook_list
+
+        try:
+            if args.list_playbooks:
+                print(render_playbook_list(), end="")
+                return 0
+            if not args.name:
+                print("playbook failed: specify a playbook name or pass --list", file=sys.stderr)
+                return 2
+            print(render_playbook(args.name), end="")
+            return 0
+        except PlaybookError as exc:
+            print(f"playbook failed: {exc}", file=sys.stderr)
+            return 1
 
     return 1
 
