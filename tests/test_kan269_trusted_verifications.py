@@ -685,8 +685,13 @@ def test_ci_paper_gate_and_codeowners_forbid_pr_changes_to_trusted_verifications
         assert any("trusted_verifications" in r for r in cls.reasons), cls.reasons
 
     assert "/trusted_verifications/ @Harlan144" in CODEOWNERS.read_text(encoding="utf-8")
-    gate_text = (REPO_ROOT / "scripts" / "ci_paper_gate.py").read_text(encoding="utf-8")
-    assert "--verifications-dir" not in gate_text
+    gate_paths = [
+        REPO_ROOT / "scripts" / "ci_paper_gate.py",
+        *sorted((REPO_ROOT / "scripts" / "_paper_gate").rglob("*.py")),
+    ]
+    assert len(gate_paths) > 1
+    for gate_path in gate_paths:
+        assert "--verifications-dir" not in gate_path.read_text(encoding="utf-8"), gate_path
 
 
 def test_trusted_verifications_workflow_security_and_structure() -> None:

@@ -180,22 +180,34 @@ def test_legacy_project_user_agent_strings_removed() -> None:
         "scripts/build_seed_registry.py",
         "scripts/check_site_health.py",
         "scripts/count_in_progress_prs.py",
-        "scripts/ci_paper_gate.py",
+        "scripts/_paper_gate/common.py",
         "scripts/sweep_paper_gate.py",
         "scripts/publish_trusted_verifications.py",
         "server/deploy_site.py",
         "server/install.sh",
     )
+    gate_pkg_files = sorted(
+        p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "scripts" / "_paper_gate").rglob("*.py")
+    )
+    assert gate_pkg_files
+    html_marker_files = {
+        "scripts/_paper_gate/common.py",
+        "scripts/_paper_gate/report.py",
+        "scripts/sweep_paper_gate.py",
+    }
     for rel in target_files:
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
         assert GENERIC_UA in text, f"{rel} should send generic {GENERIC_UA!r}"
+
+    scan_files = list(dict.fromkeys([*target_files, "scripts/ci_paper_gate.py", *gate_pkg_files]))
+    for rel in scan_files:
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        check_text = text
+        if rel in html_marker_files:
+            # HTML sticky/queued comment markers are not HTTP User-Agent headers.
+            check_text = check_text.replace("<!-- a4b-paper-gate-queued -->", "").replace("<!-- a4b-paper-gate -->", "")
         for tok in legacy_tokens:
-            if tok == "a4b-paper-gate" and rel in ("scripts/ci_paper_gate.py", "scripts/sweep_paper_gate.py"):
-                # HTML sticky comment marker `<!-- a4b-paper-gate -->` is not an HTTP User-Agent.
-                assert f'"User-Agent": "{tok}"' not in text
-                assert f'"User-Agent": "{tok}-sweep"' not in text
-            else:
-                assert tok not in text, f"legacy User-Agent token {tok!r} still present in {rel}"
+            assert tok not in check_text, f"legacy User-Agent token {tok!r} still present in {rel}"
 
     desk_worker = (REPO_ROOT / "desk/worker/src/index.js").read_text(encoding="utf-8")
     assert '"user-agent": "Mozilla/5.0"' in desk_worker
