@@ -1598,6 +1598,33 @@ def _extract_disease_open_questions(diseases: list[dict[str, Any]]) -> list[dict
     return rows
 
 
+def _extract_disease_context_claims(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collect graded context.disease_state links from exported disease files."""
+    rows: list[dict[str, Any]] = []
+    for d_doc in diseases:
+        dname = d_doc["disease"]["name"]
+        did = d_doc["disease"]["id"]
+        claims_by_id = {c["claim_id"]: c for c in d_doc.get("claims", [])}
+        for dc in d_doc.get("disease_context_claims", []):
+            claim = claims_by_id.get(dc["claim_id"], {})
+            rows.append(
+                {
+                    "disease_id": did,
+                    "disease_name": dname,
+                    "claim_id": dc["claim_id"],
+                    "paper_id": dc["paper_id"],
+                    "sentence": claim.get("sentence") or dc["claim_id"],
+                    "grade": dc["grade"],
+                    "grade_label": dc["grade_label"],
+                    "disease_match": dc["disease_match"],
+                    "disease_match_label": dc["disease_match_label"],
+                    "matched_label": dc.get("matched_label"),
+                    "link_type_label": dc["link_type_label"],
+                }
+            )
+    return rows
+
+
 def _extract_observed_disease_edges(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Collect disease-page map edges carrying `observed: true` with their plain-language explanation."""
     rows: list[dict[str, Any]] = []
@@ -1914,6 +1941,7 @@ def load_checked_export(
 
     total_claims_in_exported_papers = sum(p["claims_in_paper"] for p in papers_list)
     observed_edges = _extract_observed_disease_edges(diseases)
+    disease_context_claims = _extract_disease_context_claims(diseases)
     disease_open_questions = _extract_disease_open_questions(diseases)
 
     return {
@@ -1929,6 +1957,7 @@ def load_checked_export(
         "paper_reviews": paper_reviews,
         "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
+        "disease_context_claims": disease_context_claims,
         "disease_open_questions": disease_open_questions,
         "counts": {
             "diseases_exported": len(diseases),
@@ -2634,6 +2663,59 @@ def _render_observed_disease_section(observed_edges: list[dict[str, Any]]) -> st
               <th>Paper to gene link</th>
               <th>Claims</th>
               <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+      {overflow_note}
+    </section>
+    """
+
+
+def _render_disease_context_section(context_claims: list[dict[str, Any]]) -> str:
+    """Render graded context.disease_state claims separately from direct disease-gene links."""
+    if not context_claims:
+        return ""
+    shown = context_claims[:MAP_OBSERVED_EDGE_CAP]
+    rows_html = []
+    for row in shown:
+        match_txt = (
+            f"{row['disease_match_label']} ({row['matched_label']})"
+            if row.get("matched_label")
+            else row["disease_match_label"]
+        )
+        rows_html.append(
+            f"""<tr>
+              <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
+              <td class="code-id">{e(row['claim_id'])}</td>
+              <td>{e(row['sentence'])}</td>
+              <td><span class="obs-tag">{e(row['grade_label'])}</span> <span class="muted">({e(match_txt)})</span></td>
+            </tr>"""
+        )
+    overflow_note = ""
+    if len(context_claims) > MAP_OBSERVED_EDGE_CAP:
+        overflow_note = (
+            f'<p class="muted" style="font-size:var(--text-sm);margin-top:var(--s-2);">'
+            f"Showing {len(shown):,} of {len(context_claims):,} disease-context claims "
+            f"(full list in the exported disease JSON files).</p>"
+        )
+    return f"""
+    <section id="disease-context-claims" class="page-section">
+      <div class="section-head">
+        <h2>Disease-context claims ({len(context_claims):,})</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Linked via sample disease context (context.disease_state), kept separate from direct disease-gene perturbation counts</span>
+      </div>
+      <div class="table-surface">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Disease view</th>
+              <th>Claim ID</th>
+              <th>Claim</th>
+              <th>Link grade</th>
             </tr>
           </thead>
           <tbody>
@@ -3958,6 +4040,7 @@ def _render_claims_map_body(
 ) -> str:
     cm = export["claims_map"]
     observed_disease_html = _render_observed_disease_section(export["observed_disease_edges"])
+    disease_context_html = _render_disease_context_section(export.get("disease_context_claims", []))
     disease_open_questions_html = _render_disease_open_questions_section(export.get("disease_open_questions", []))
     excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
     download_card_html = _render_map_download_card(
@@ -3981,6 +4064,7 @@ def _render_claims_map_body(
         </section>
         {_render_what_you_can_ask_section()}
         {observed_disease_html}
+        {disease_context_html}
         {disease_open_questions_html}
         """
 
@@ -4253,6 +4337,7 @@ def _render_claims_map_body(
     </section>
     {_render_what_you_can_ask_section()}
     {observed_disease_html}
+    {disease_context_html}
     {disease_open_questions_html}
     """
 
@@ -7103,9 +7188,15 @@ def _render_desk_body(
         n_genes = int(stats["genes_associated"])
         n_covered = int(cov["genes_with_claims"])
         n_claims = int(stats["claims_from_papers"])
+        n_ctx_claims = len(d_doc.get("disease_context_claims") or [])
         n_sources = sum(1 for s in d_doc["sources"] if "open_core" in s["layers"])
         pct = (100.0 * n_covered / n_genes) if n_genes > 0 else 0.0
         bar_done = max(1.2, pct) if n_covered > 0 else 0.0
+        ctx_meta = (
+            f" &middot; {n_ctx_claims:,} {_plural(n_ctx_claims, 'disease-context claim')}"
+            if n_ctx_claims > 0
+            else ""
+        )
         curators_strip = _gamification.render_disease_lead_curators_strip(
             d_info["id"],
             d_info["name"],
@@ -7120,7 +7211,7 @@ def _render_desk_body(
               </div>
               <div class="directory-meta">
                 {n_covered:,} of {n_genes:,} open-core genes covered ({pct:.1f}%) &middot;
-                {n_claims:,} {_plural(n_claims, 'claim')} linked &middot;
+                {n_claims:,} {_plural(n_claims, 'claim')} linked{ctx_meta} &middot;
                 {n_sources:,} Open Targets open-core {_plural(n_sources, 'source')}
               </div>
               <div class="progress-bar-track portal-progress-track" role="img" aria-label="Gene coverage for {e(d_info['name'])}: {n_covered:,} of {n_genes:,} genes">

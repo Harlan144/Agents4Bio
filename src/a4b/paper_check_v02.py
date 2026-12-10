@@ -42,9 +42,10 @@ from a4b.paper_text import (
     ArticleRecord, PaperTextError, default_cache_dir, fetch_open_access_article, fetch_open_access_bundle,
     fetch_open_access_record, sentences_path,
 )
+from a4b.registry import is_non_disease_state_label, is_short_disease_abbreviation
 from a4b.schema_v02 import (
-    ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, upgrade_v03_to_v04,
-    validate_entry_docs,
+    ENTRY_FILES, _default_registry, _schema_dir, check_uniform_schema_version, entry_marks,
+    upgrade_v02_to_v03, upgrade_v03_to_v04, validate_entry_docs,
 )
 from a4b.verification import (
     _SAFE_PAPER_ID_RE,
@@ -760,6 +761,49 @@ def _format_problems(
         return ["entry: nested too deeply"], checked_entry
 
 
+def _disease_state_marks(entry: dict[str, Any], reg: Any = None) -> list[dict[str, str]]:
+    """Non-blocking marks for bare free-text context.disease_state labels that match a MONDO term."""
+    candidates: list[tuple[str, str, str]] = []
+    for ctx in (entry.get("experiments") or {}).get("contexts") or []:
+        if not isinstance(ctx, dict):
+            continue
+        ctx_id = str(ctx.get("context_id") or "")
+        ds = ctx.get("disease_state")
+        if isinstance(ds, dict) and not ds.get("id"):
+            label = ds.get("label")
+            if isinstance(label, str) and not is_non_disease_state_label(label):
+                candidates.append((f"context:{ctx_id}", f"context {ctx_id!r}", label))
+    if not candidates:
+        return []
+    if reg is None:
+        reg = _default_registry(str(Path(_schema_dir(None)).parents[1]))
+    marks: list[dict[str, str]] = []
+    for target_id, where, label in candidates:
+        term = reg.resolve_disease_label(label)
+        if term is not None:
+            marks.append({
+                "claim_id": target_id,
+                "mark": "unlinked_disease_state",
+                "sentence": (
+                    f"{where} uses bare disease_state label {label!r} without an id; "
+                    f"it matches {term['id']} ({term['name']}) in the registry (add id: {term['id']})."
+                ),
+            })
+        elif is_short_disease_abbreviation(label):
+            cand = reg.resolve_disease_label(label, allow_short_abbrevs=True)
+            if cand is not None:
+                marks.append({
+                    "claim_id": target_id,
+                    "mark": "ambiguous_disease_abbreviation",
+                    "sentence": (
+                        f"{where} uses bare short abbreviation {label!r} as disease_state without an id; "
+                        f"short abbreviations are not auto-linked (matches MONDO exact synonym {cand['id']} "
+                        f"{cand['name']!r}; verify the intended disease and add an explicit MONDO id if appropriate)."
+                    ),
+                })
+    return marks
+
+
 def check_entry(
     entry_dir: Path,
     text_file: Path | None = None,
@@ -866,6 +910,7 @@ def check_entry(
             )
             out["completeness"] = {"status": "error"}
     out["marks"] = [{"claim_id": c, "mark": m, "sentence": s} for c, m, s in entry_marks(entry)]
+    out["marks"].extend(_disease_state_marks(entry))
     if out["completeness"].get("sparse_flag"):
         comp_reasons = out["completeness"].get("reasons") or [
             "entry appears sparse relative to the paper's main figures, tables, or result sentences"

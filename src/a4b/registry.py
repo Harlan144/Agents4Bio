@@ -39,6 +39,7 @@ import yaml
 V1_SNAPSHOT = "registry_v1_terms.jsonl.gz"
 V1_ORTHOLOGS = "registry_v1_orthologs.tsv.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
+MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
 V1_INDEX = Path("build") / "registry_v1.sqlite"
 V1_INDEX_WITH_TAXONOMY = Path("build") / "registry_v1_with_taxonomy.sqlite"
 INDEX_ENV = "A4B_REGISTRY_INDEX"
@@ -51,6 +52,59 @@ EXACT_TAXON_POOL = 1000
 TAXON_LINE_MAX_BYTES = 1024 * 1024
 LISTED, SPECIES_RANK, OTHER_RANK = 0, 1, 2
 EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM, PREFIX, SUBSTRING = 0, 1, 2, 3, 4
+_MONDO_CURIE_RE = re.compile(r"^MONDO[:_]([0-9]+)$", re.IGNORECASE)
+_CURIE_LIKE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*:[A-Za-z0-9_.-]+$")
+_SHORT_ALLCAPS_RE = re.compile(r"^[A-Z]{1,5}$")
+NON_DISEASE_STATE_LABELS = frozenset({
+    "healthy",
+    "normal",
+    "control",
+    "controls",
+    "wild type",
+    "wildtype",
+    "wt",
+    "none",
+    "null",
+    "n/a",
+    "na",
+    "uninfected",
+    "non diseased",
+    "nondiseased",
+    "disease free",
+    "naive",
+    "naïve",
+    "mock",
+    "vehicle",
+    "untreated",
+    "sham",
+    "baseline",
+    "unknown",
+    "not stated",
+    "not reported",
+    "unspecified",
+    "unknown from v0 1",
+})
+
+
+def is_non_disease_state_label(value: Any) -> bool:
+    """Return True for empty, healthy, control, or non-diseased context.disease_state values."""
+    if value is None or not isinstance(value, str):
+        return True
+    text = value.strip()
+    if text.startswith("UNRESOLVED:"):
+        text = text[len("UNRESOLVED:"):].strip()
+    norm = re.sub(r"[\s_-]+", " ", text).strip().casefold()
+    return not norm or norm in NON_DISEASE_STATE_LABELS
+
+
+def is_short_disease_abbreviation(value: Any) -> bool:
+    """Return True for bare short all-caps tokens (1-5 ASCII uppercase letters) like FAP, MM, or BRCA."""
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    if text.startswith("UNRESOLVED:"):
+        text = text[len("UNRESOLVED:"):].strip()
+    return bool(_SHORT_ALLCAPS_RE.fullmatch(text))
 
 _CURATED_TAXA: dict[str, dict[str, Any]] = {
     "NCBITaxon:105023": {
@@ -539,11 +593,14 @@ class Registry:
         v1_sha256: str,
         *,
         taxonomy_db: sqlite3.Connection | None = None,
+        registry_dir: Path | None = None,
     ):
         self.version: str = data["registry_version"]
         self._seed: dict[str, dict[str, Any]] = {t["id"]: t for t in data.get("terms", [])}
         self._db = v1
         self._taxonomy_db = taxonomy_db
+        self._registry_dir: Path | None = registry_dir
+        self._mondo_exact_synonyms_cache: dict[str, frozenset[str]] | None = None
         self._db_get_cache: collections.OrderedDict[tuple[str, bool], str | None] = collections.OrderedDict()
         self._get_cache: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
         self._gene_table_taxa_cache: tuple[str, ...] | None = None
@@ -566,6 +623,7 @@ class Registry:
         self._gene_table_taxa_cache = None
         self._gene_table_taxa_set_cache = None
         self._taxonomy_loaded_cache = None
+        self._mondo_exact_synonyms_cache = None
         self._db.close()
         if self._taxonomy_db is not None:
             self._taxonomy_db.close()
@@ -586,8 +644,9 @@ class Registry:
         seed = root / "registry" / "seed_terms.yaml"
         with open(seed, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-        conn, digest = _open_v1(Path(data_dir) if data_dir else root / "registry", seed, taxonomy_dir=taxonomy_dir)
-        return cls(data, conn, digest, taxonomy_db=taxonomy_db)
+        reg_dir = Path(data_dir) if data_dir else root / "registry"
+        conn, digest = _open_v1(reg_dir, seed, taxonomy_dir=taxonomy_dir)
+        return cls(data, conn, digest, taxonomy_db=taxonomy_db, registry_dir=reg_dir)
 
     def _db_get(self, term_id: str, taxa: bool = True) -> dict[str, Any] | None:
         key = (term_id, taxa)
@@ -978,6 +1037,113 @@ class Registry:
         for n in out.notices:
             print(n, file=sys.stderr)
         return out
+
+    def _mondo_exact_synonyms(self) -> dict[str, frozenset[str]]:
+        """Map lower-cased MONDO EXACT synonyms to their MONDO IDs from registry/mondo_exact_synonyms.tsv.gz."""
+        if self._mondo_exact_synonyms_cache is not None:
+            return self._mondo_exact_synonyms_cache
+        by_syn: dict[str, set[str]] = {}
+        reg_dir = self._registry_dir
+        if reg_dir is None:
+            try:
+                reg_dir = find_repo_root() / "registry"
+            except FileNotFoundError:
+                reg_dir = None
+        syn_path = (reg_dir / MONDO_EXACT_SYNONYMS) if reg_dir is not None else None
+        if syn_path is not None and syn_path.is_file() and not syn_path.is_symlink():
+            with gzip.open(syn_path, "rt", encoding="utf-8") as f:
+                header = f.readline().rstrip("\n").split("\t")
+                if header != ["id", "synonym"]:
+                    raise RuntimeError(f"{syn_path.name} has unexpected header {header!r}")
+                for line in f:
+                    parts = line.rstrip("\n").split("\t", 1)
+                    if len(parts) == 2:
+                        mid, syn = parts
+                        by_syn.setdefault(syn, set()).add(mid)
+        self._mondo_exact_synonyms_cache = {k: frozenset(v) for k, v in by_syn.items()}
+        return self._mondo_exact_synonyms_cache
+
+    def resolve_disease_label(self, label: str, *, allow_short_abbrevs: bool = False) -> dict[str, Any] | None:
+        """Resolve a free-text disease_state label unambiguously to a canonical MONDO disease term.
+
+        Returns None for negative-control states (healthy/normal/control/wild-type/none/uninfected/non-diseased),
+        empty strings, unknown CURIEs, or ambiguous labels matching more than one MONDO disease.
+        Resolves strictly through canonical MONDO term names, curated seed synonyms, and MONDO EXACT synonyms
+        (never MONDO RELATED/BROAD/NARROW synonyms, never prefix or substring matching). Bare short all-caps
+        abbreviations (1-5 uppercase letters, e.g. FAP, MM, BRCA) are rejected unless explicitly curated in
+        seed_terms.yaml or ``allow_short_abbrevs=True`` (used only for advisory checker marks).
+        """
+        if not isinstance(label, str) or is_non_disease_state_label(label):
+            return None
+        text = label.strip()
+        if text.startswith("UNRESOLVED:"):
+            text = text[len("UNRESOLVED:"):].strip()
+        if is_non_disease_state_label(text):
+            return None
+        mondo_match = _MONDO_CURIE_RE.fullmatch(text)
+        if mondo_match:
+            term = self.get(f"MONDO:{mondo_match.group(1)}")
+            return term if term is not None and term.get("type") == "disease" else None
+        if _CURIE_LIKE_RE.fullmatch(text):
+            return None
+        is_short_abbrev = bool(_SHORT_ALLCAPS_RE.fullmatch(text))
+        q = text.lower()
+        q_norm = re.sub(r"[\s_]+", " ", q).strip()
+        candidates = (q,) if q_norm == q else (q, q_norm)
+
+        # Pass 1: exact canonical MONDO term name
+        name_seed_hits: set[str] = set()
+        name_db_hits: set[str] = set()
+        for term in self._seed.values():
+            if term.get("type") != "disease" or not str(term.get("id", "")).startswith("MONDO:"):
+                continue
+            if term["name"].lower() in candidates:
+                name_seed_hits.add(term["id"])
+        marks = ",".join("?" * len(candidates))
+        for (tid,) in self._db.execute(
+            f"SELECT DISTINCT t.id FROM keys k JOIN terms t ON t.seq = k.seq "
+            f"WHERE k.key IN ({marks}) AND k.rank = ? AND t.type = 'disease' AND t.id LIKE 'MONDO:%'",
+            (*candidates, EXACT_ID_OR_NAME),
+        ):
+            if tid in self._label_conflicts:
+                continue
+            if tid in self._seed and self._seed[tid].get("type") != "disease":
+                continue
+            name_db_hits.add(tid)
+        name_hits = name_seed_hits | name_db_hits
+        if name_hits:
+            if is_short_abbrev and not allow_short_abbrevs and not name_seed_hits:
+                return None
+            if len(name_hits) == 1:
+                return self.get(next(iter(name_hits)))
+            return None
+
+        # Pass 2: curated seed synonyms + MONDO EXACT synonyms only (never MONDO RELATED/BROAD/NARROW)
+        seed_hits: set[str] = set()
+        for term in self._seed.values():
+            if term.get("type") != "disease" or not str(term.get("id", "")).startswith("MONDO:"):
+                continue
+            if any(s.lower() in candidates for s in term.get("synonyms", ())):
+                seed_hits.add(term["id"])
+        exact_index = self._mondo_exact_synonyms()
+        mondo_exact_hits: set[str] = set()
+        for cand in candidates:
+            for tid in exact_index.get(cand, ()):
+                if tid in self._label_conflicts:
+                    continue
+                if tid in self._seed and self._seed[tid].get("type") != "disease":
+                    continue
+                mondo_exact_hits.add(tid)
+        hits = seed_hits | mondo_exact_hits
+        if not hits:
+            return None
+        if is_short_abbrev and not allow_short_abbrevs and not seed_hits:
+            return None
+        if len(hits) == 1:
+            return self.get(next(iter(hits)))
+        if len(hits) > 1:
+            return None
+        return None
 
     def _one_per_species_first(self, ranked: list[str], group: dict[str, str | None], limit: int) -> list[str]:
         order = {t: i for i, t in enumerate(self.gene_table_taxa())}
