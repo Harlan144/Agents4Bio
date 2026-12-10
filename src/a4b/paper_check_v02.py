@@ -30,8 +30,10 @@ import yaml
 from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.completeness import check_completeness
 from a4b.grounding import (
-    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, check_closed_access_grounding, check_quote_grounding,
-    covered_passage_sources, normalize_text, sentence_locator, sentence_sha256, word_runs,
+    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, PaperLabelSkeletonIndex, check_closed_access_grounding,
+    check_quote_grounding, covered_passage_sources, label_word_runs, normalize_text, paper_label_skeleton_index,
+    paper_sentence_index, reproduces_paper_label_skeleton, reproduces_paper_sentence, sentence_locator,
+    sentence_sha256, word_runs,
 )
 from a4b.normaliser import VERSIONS
 from a4b.yaml_bounds import MAX_INT_TEXT, AliasUsed, BoundedSafeLoader, IntTooLong, YamlTooDeep
@@ -446,6 +448,17 @@ _ANCHOR_PATH = re.compile(
     r"claims\.yaml: \$\.(?:claims\[\d+\]\.locator|discrepancies\[\d+\]\.statements\[\d+\])\.short_anchor"
     r"|experiments\.yaml: \$\.models\[\d+\]\.models_disease\[\d+\]\.short_anchor"
 )
+_STRUCTURAL_LABEL_PATH = re.compile(
+    r"claims\.yaml: \$\.(?:"
+    r"(?:claims\[\d+\]|discrepancies\[\d+\]\.statements\[\d+\])\.locator\.(?:section|figure_or_table)"
+    r"|discrepancies\[\d+\]\.statements\[\d+\]\.(?:repository|accession|field)"
+    r")"
+    r"|experiments\.yaml: \$\.experiments\[\d+\]\.(?:"
+    r"locator"
+    r"|data_availability\.accession_or_file"
+    r"|datasets\[\d+\]\.repository"
+    r")"
+)
 
 
 def _joined_nested(items: list[Any]) -> Iterator[str]:
@@ -467,22 +480,42 @@ def _joined_nested(items: list[Any]) -> Iterator[str]:
             yield " ".join(parts)
 
 
-def _strings(value: Any, path: str) -> Iterator[tuple[str, str]]:
+_FREE_FORM_CITATIONS_ITEM_RE = re.compile(r"\.citations\[\d+\]$")
+
+
+def _strings_with_safe_paths(
+    value: Any, path: str, safe_path: str | None = None, free_form: bool = False
+) -> Iterator[tuple[str, str, str]]:
+    if safe_path is None:
+        safe_path = path
     if isinstance(value, dict):
-        for key, item in value.items():
+        is_free_parent = (
+            free_form
+            or path.endswith((".qualifiers", ".reported_stats"))
+            or bool(_FREE_FORM_CITATIONS_ITEM_RE.search(path))
+        )
+        for idx, (key, item) in enumerate(value.items(), start=1):
+            key_label = f"<key {idx}>" if is_free_parent else str(key)
+            next_raw = f"{path}.{key}"
+            next_safe = f"{safe_path}.{key_label}"
             if isinstance(key, str):
-                yield f"{path}.{key}", key
-            yield from _strings(item, f"{path}.{key}")
+                yield next_raw, next_safe, key
+            yield from _strings_with_safe_paths(item, next_raw, next_safe, is_free_parent)
     elif isinstance(value, list):
         if ".qualifiers" in path or ".reported_stats" in path:
             for joined in _joined_nested(value):
-                yield path, joined
+                yield path, safe_path, joined
         elif sum(isinstance(s, str) for s in value) > 1:
-            yield path, " ".join(s for s in value if isinstance(s, str))
+            yield path, safe_path, " ".join(s for s in value if isinstance(s, str))
         for index, item in enumerate(value):
-            yield from _strings(item, f"{path}[{index}]")
+            yield from _strings_with_safe_paths(item, f"{path}[{index}]", f"{safe_path}[{index}]", free_form)
     elif isinstance(value, str):
-        yield path, value
+        yield path, safe_path, value
+
+
+def _strings(value: Any, path: str) -> Iterator[tuple[str, str]]:
+    for raw_path, _, text in _strings_with_safe_paths(value, path):
+        yield raw_path, text
 
 
 def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
@@ -508,26 +541,50 @@ def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
     return out
 
 
+def _whole_sentence_problem(display_path: str, status: str) -> str:
+    return (
+        f"{display_path}: the paper is {status}, which does not permit reuse, so no field may reproduce a whole "
+        "sentence of its text; write this in your own words"
+    )
+
+
 def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
     """Every string anywhere in an entry whose paper does not permit reuse that holds more consecutive words of the
     paper's text than a short_anchor may. The paper's title is left out."""
     n = MAX_ANCHOR_WORDS + 1
     status = entry["paper"]["access_status"]
     paper_runs = word_runs(text, n, paper=True)
-    all_strings = [
-        (path, value)
+    raw_and_safe = [
+        (path, safe_path, value)
         for name, doc in entry.items()
-        for path, value in _strings(doc, f"{name}.yaml: $")
+        for path, safe_path, value in _strings_with_safe_paths(doc, f"{name}.yaml: $")
         if path != "paper.yaml: $.title"
     ]
+    all_strings = [(path, value) for path, _, value in raw_and_safe]
+    safe_paths = {path: safe_path for path, safe_path, _ in raw_and_safe if safe_path != path}
     problems: list[str] = []
     for path, value in all_strings:
         if word_runs(value, n) & paper_runs:
             guidance = "shorten short_anchor" if _ANCHOR_PATH.fullmatch(path) else "write this in your own words"
             problems.append(
-                f"{path}: the paper is {status}, which does not permit reuse, so no field holds {n} "
+                f"{safe_paths.get(path, path)}: the paper is {status}, which does not permit reuse, so no field holds {n} "
                 f"or more consecutive words of its text; {guidance}"
             )
+    if problems:
+        return list(dict.fromkeys(problems))
+    paper_label_runs: set[tuple[str, ...]] | None = None
+    paper_label_skels: PaperLabelSkeletonIndex | None = None
+    for path, value in all_strings:
+        if _STRUCTURAL_LABEL_PATH.fullmatch(path):
+            if paper_label_runs is None:
+                paper_label_runs = label_word_runs(text, n, paper=True)
+                paper_label_skels = paper_label_skeleton_index(text, n)
+            assert paper_label_skels is not None
+            if label_word_runs(value, n) & paper_label_runs or reproduces_paper_label_skeleton(value, paper_label_skels):
+                problems.append(
+                    f"{safe_paths.get(path, path)}: the paper is {status}, which does not permit reuse, so no field holds {n} "
+                    "or more consecutive words of its text; write this in your own words"
+                )
     if problems:
         return list(dict.fromkeys(problems))
     anchor_map = _anchor_entries(entry)
@@ -541,7 +598,18 @@ def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
                 anchors.append((path, sha, value))
         else:
             other_fields.append((path, value))
-    for paths in covered_passage_sources(text, anchors, other_fields, LOCATOR_ANCHOR_WORDS, n):
+    sentence_index = paper_sentence_index(text)
+    for path, value in other_fields:
+        if _STRUCTURAL_LABEL_PATH.fullmatch(path):
+            if reproduces_paper_sentence(value, sentence_index, structural_label=True):
+                problems.append(_whole_sentence_problem(safe_paths.get(path, path), status))
+            continue
+        if reproduces_paper_sentence(value, sentence_index):
+            problems.append(_whole_sentence_problem(safe_paths.get(path, path), status))
+    if problems:
+        return list(dict.fromkeys(problems))
+    safe_other = [(safe_paths.get(path, path), value) for path, value in other_fields]
+    for paths in covered_passage_sources(text, anchors, safe_other, LOCATOR_ANCHOR_WORDS, n):
         files = sorted({p.split(":", 1)[0] for p in paths})
         where = ", ".join(files) if files else "entry"
         has_anchor = any(_ANCHOR_PATH.fullmatch(p) for p in paths)
