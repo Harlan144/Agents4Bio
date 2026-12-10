@@ -660,6 +660,34 @@ def test_layout_is_deterministic_and_keeps_nodes_apart():
                for i, p in enumerate(pts) for q in pts[i + 1:]) >= site.DMIN
 
 
+def test_layout_spread_repeating_fraction_and_check_apart_tolerance():
+    ys = site._spread([1038.0, 1039.0, 1039.0], site.ROW_GAP)
+    assert len(ys) == 3
+    gap = ys[1] - ys[0]
+    assert site.DMIN - 1e-6 < gap < site.DMIN
+
+    col_x = 4 * site.COLUMN_GAP
+    pos = {f"n{i}": (col_x, y, None) for i, y in enumerate(ys)}
+    site._check_apart(pos, ["n0", "n1", "n2"])
+
+    # Exercise the list-cell branch in _check_apart for both repeating-fraction pass and true overlap failure.
+    list_pos = {
+        "n0": (0.0, ys[0], None),
+        "n0_peer": (23.9, 1026.6666666666666, None),
+        "n1": (0.0, ys[1], None),
+    }
+    site._check_apart(list_pos, ["n0", "n0_peer", "n1"])
+
+    with pytest.raises(ValueError, match=rf"closer than {site.DMIN}"):
+        site._check_apart({"a": (0.0, 1000.0, None), "b": (0.0, 1023.99, None)}, ["a", "b"])
+
+    with pytest.raises(ValueError, match=rf"closer than {site.DMIN}"):
+        site._check_apart(
+            {"a": (0.0, 1000.0, None), "peer": (23.9, 995.0, None), "b": (0.0, 1023.99, None)},
+            ["a", "peer", "b"],
+        )
+
+
 def test_map_data_parses_and_every_edge_names_existing_nodes(reg, views_sa, tmp_path):
     page = _build(tmp_path, views_sa, reg, include_share_alike=True)
     data = _data(page)

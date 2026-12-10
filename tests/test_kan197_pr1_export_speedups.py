@@ -25,7 +25,7 @@ from a4b import normaliser, paper_check_v02, schema_v02, site  # noqa: E402
 from a4b.compiler import compile_edge_views  # noqa: E402
 from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry, find_repo_root  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, with_synth_ot_registry  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
@@ -450,6 +450,8 @@ def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: P
     stored = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))
     claim_lists = [yaml.safe_load((p.parent / "claims.yaml").read_text(encoding="utf-8"))["claims"] for p in stored]
     n_claims = sum(len(cs) for cs in claim_lists)
+    n_open_questions = sum(1 for cs in claim_lists for c in cs if site._is_open_question_item(c))
+    n_scored_papers = sum(1 for cs in claim_lists if len(cs) == 0 or any(not site._is_open_question_item(c) for c in cs))
     n_bio_claims = sum(1 for cs in claim_lists for c in cs if not schema_v02.is_method_performance_claim(c))
     assert len(stored) >= 17
 
@@ -458,14 +460,65 @@ def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: P
     summary = site.export_site_data([DISEASE], REPO_ROOT / "papers", views, out_dir, reg=reg)
     elapsed = time.perf_counter() - t0
 
+    points_doc = json.loads((out_dir / site.POINTS_FILE).read_text(encoding="utf-8"))
     assert summary["excluded_entries"] == []
     assert summary["counts"] == {"excluded_entries": 0, "legacy_entries_excluded": 0}
-    assert summary["points"]["papers"] == len(stored)
-    assert summary["points"]["claims"] == n_claims
+    assert summary["points"]["papers"] == n_scored_papers
+    assert summary["points"]["claims"] == n_claims - n_open_questions
+    assert sum(row.get("open_questions", 0) for row in points_doc["rows"]) == n_open_questions
     assert summary["claims_map"]["claims"] == n_bio_claims
     assert 0 < summary["claims_map"]["nodes"]
     assert 0 < summary["claims_map"]["links"] <= n_bio_claims
     assert elapsed < max(30.0, 0.03 * n_claims)
+
+
+def test_export_site_data_counts_open_questions_separately_from_claims(tmp_path: Path, views: Path, reg: Registry) -> None:
+    papers_root = tmp_path / "papers_oq"
+    oq_claim = {
+        "claim_id": "c02",
+        "subject": {"kind": "gene", "id": SYNTH_GENE_A, "label": "FAKE_GENE_1"},
+        "predicate": "differs_between",
+        "object": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
+        "direction": "not_stated",
+        "context_id": "ctx1",
+        "claim_type": "open_question",
+        "asserted_strength": "associational",
+        "author_certainty": "speculated",
+        "backed_by": ["exp1"],
+        "rests_on": "text",
+        "locator": {"section": "Discussion", "quote": "Whether FAKE_GENE_1 alters tuberous sclerosis remains open."},
+    }
+
+    for paper_id, contributor, include_finding in (("PMC9900001", "fake_alice", True), ("PMC9900002", "fake_bob", False)):
+        dest = _write_v02_entry(papers_root, paper_id, contributor=contributor)
+        paper_doc = yaml.safe_load((dest / "paper.yaml").read_text(encoding="utf-8"))
+        paper_doc["schema_version"] = "0.4"
+        (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
+
+        exp_doc = yaml.safe_load((dest / "experiments.yaml").read_text(encoding="utf-8"))
+        exp_doc["schema_version"] = "0.4"
+        (dest / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
+
+        claims_doc = yaml.safe_load((dest / "claims.yaml").read_text(encoding="utf-8"))
+        claims_doc["schema_version"] = "0.4"
+        claims_doc["claims"] = ([*claims_doc["claims"], oq_claim] if include_finding else [{**oq_claim, "claim_id": "c01"}])
+        (dest / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
+
+    out_dir = tmp_path / "export_oq"
+    summary = site.export_site_data([DISEASE], papers_root, views, out_dir, reg=reg)
+    points_doc = json.loads((out_dir / site.POINTS_FILE).read_text(encoding="utf-8"))
+    by_user = {row["contributor"]: row for row in points_doc["rows"]}
+
+    assert summary["excluded_entries"] == []
+    assert summary["points"]["papers"] == 1
+    assert summary["points"]["claims"] == 1
+    assert sum(row.get("open_questions", 0) for row in points_doc["rows"]) == 2
+    assert by_user["fake_alice"]["claims"] == 1
+    assert by_user["fake_alice"]["open_questions"] == 1
+    assert by_user["fake_bob"]["papers"] == 0
+    assert by_user["fake_bob"]["claims"] == 0
+    assert by_user["fake_bob"]["open_questions"] == 1
+    assert summary["claims_map"]["claims"] == 3
 
 
 def test_export_site_data_excludes_method_performance_from_claims_map(tmp_path: Path, views: Path, reg: Registry) -> None:

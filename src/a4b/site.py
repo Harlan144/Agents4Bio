@@ -918,6 +918,7 @@ def _check_apart(pos: dict[str, tuple], keys: list[str]) -> None:
     if missing:
         raise ValueError(f"layout has no place for nodes {sorted(missing)}")
     dmin = DMIN
+    dmin_tol = dmin - 1e-6
     inv = 1.0 / dmin
     hypot = math.hypot
     floor = math.floor
@@ -937,11 +938,11 @@ def _check_apart(pos: dict[str, tuple], keys: list[str]) -> None:
                     continue
                 if type(cell) is list:
                     for other, ox, oy in cell:
-                        if hypot(x - ox, y - oy) < dmin:
+                        if hypot(x - ox, y - oy) < dmin_tol:
                             raise ValueError(f"layout put {other} and {k} closer than {dmin}")
                 else:
                     other, ox, oy = cell
-                    if hypot(x - ox, y - oy) < dmin:
+                    if hypot(x - ox, y - oy) < dmin_tol:
                         raise ValueError(f"layout put {other} and {k} closer than {dmin}")
         ck = (gx, gy)
         prev = grid_get(ck)
