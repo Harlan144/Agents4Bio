@@ -1576,6 +1576,11 @@ def _strip_real_paper_quotes(disease_doc: dict[str, Any]) -> dict[str, Any]:
             {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
             for c in disease_doc.get("open_questions", [])
         ]
+    if "gene_only_claims" in disease_doc:
+        cleaned["gene_only_claims"] = [
+            {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
+            for c in disease_doc.get("gene_only_claims", [])
+        ]
     return cleaned
 
 
@@ -1621,6 +1626,33 @@ def _extract_disease_context_claims(diseases: list[dict[str, Any]]) -> list[dict
                     "disease_match_label": dc["disease_match_label"],
                     "matched_label": dc.get("matched_label"),
                     "link_type_label": dc["link_type_label"],
+                }
+            )
+    return rows
+
+
+def _extract_gene_only_claims(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collect weaker gene-only links (no disease on record) from exported disease files."""
+    rows: list[dict[str, Any]] = []
+    for d_doc in diseases:
+        dname = d_doc["disease"]["name"]
+        did = d_doc["disease"]["id"]
+        for go in d_doc.get("gene_only_claims", []):
+            rows.append(
+                {
+                    "disease_id": did,
+                    "disease_name": dname,
+                    "claim_id": go["claim_id"],
+                    "paper_id": go["paper_id"],
+                    "human_gene_id": go["human_gene_id"],
+                    "human_gene_symbol": go["human_gene_symbol"],
+                    "sentence": go["sentence"],
+                    "disease_link": go["disease_link"],
+                    "disease_link_label": go["disease_link_label"],
+                    "grade_label": go["grade_label"],
+                    "claim_status_label": go.get("claim_status_label") or "",
+                    "paper_retracted": bool(go.get("paper_retracted")),
+                    "source_names": [s["source_name"] for s in go.get("sources", [])],
                 }
             )
     return rows
@@ -1951,6 +1983,7 @@ def load_checked_export(
     total_claims_in_exported_papers = sum(p["claims_in_paper"] for p in papers_list)
     observed_edges = _extract_observed_disease_edges(diseases)
     disease_context_claims = _extract_disease_context_claims(diseases)
+    gene_only_claims = _extract_gene_only_claims(diseases)
     disease_open_questions = _extract_disease_open_questions(diseases)
 
     return {
@@ -1967,6 +2000,7 @@ def load_checked_export(
         "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
         "disease_context_claims": disease_context_claims,
+        "gene_only_claims": gene_only_claims,
         "disease_open_questions": disease_open_questions,
         "counts": {
             "diseases_exported": len(diseases),
@@ -2721,6 +2755,68 @@ def _render_disease_context_section(context_claims: list[dict[str, Any]]) -> str
       <div class="section-head">
         <h2>Disease-context claims ({len(context_claims):,})</h2>
         <span class="muted" style="font-size:var(--text-sm);">Linked via sample disease context (context.disease_state), kept separate from direct disease-gene perturbation counts</span>
+      </div>
+      <div class="table-surface">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Disease view</th>
+              <th>Claim ID</th>
+              <th>Claim</th>
+              <th>Link grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+      {overflow_note}
+    </section>
+    """
+
+
+def _render_gene_only_section(gene_only_claims: list[dict[str, Any]]) -> str:
+    """Render weaker gene-only claims (no disease on record) separately from direct disease links."""
+    if not gene_only_claims:
+        return ""
+    n_go_claims = len({row["claim_id"] for row in gene_only_claims})
+    shown = gene_only_claims[:MAP_OBSERVED_EDGE_CAP]
+    rows_html = []
+    for row in shown:
+        srcs = ", ".join(row.get("source_names") or [])
+        gene_txt = f"{row['human_gene_symbol']} ({row['human_gene_id']})"
+        grade_detail = f"{row['grade_label']}; {srcs}" if srcs else row["grade_label"]
+        status_tag = (
+            f' <span class="obs-tag">{e(row["claim_status_label"])}</span>'
+            if row.get("claim_status_label")
+            else ""
+        )
+        retracted_tag = (
+            ' <span class="obs-tag">the paper has been retracted</span>'
+            if row.get("paper_retracted")
+            else ""
+        )
+        rows_html.append(
+            f"""<tr>
+              <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
+              <td class="code-id">{e(row['claim_id'])}</td>
+              <td>{e(row['sentence'])}</td>
+              <td><span class="obs-tag">{e(row['disease_link_label'])}</span>{status_tag}{retracted_tag} <span class="muted">{e(gene_txt)} &mdash; {e(grade_detail)}</span></td>
+            </tr>"""
+        )
+    overflow_note = ""
+    if len(gene_only_claims) > MAP_OBSERVED_EDGE_CAP:
+        overflow_note = (
+            f'<p class="muted" style="font-size:var(--text-sm);margin-top:var(--s-2);">'
+            f"Showing {len(shown):,} of {len(gene_only_claims):,} gene-only claims "
+            f"(full list in the exported disease JSON files).</p>"
+        )
+    return f"""
+    <section id="gene-only-claims" class="page-section">
+      <div class="section-head">
+        <h2>Gene-only claims (no disease on record) ({n_go_claims:,})</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Perturbed disease genes with curated genetic evidence and no disease recorded on context, kept separate from direct disease-linked counts</span>
       </div>
       <div class="table-surface">
         <table class="clean-table">
@@ -4085,6 +4181,7 @@ def _render_claims_map_body(
     cm = export["claims_map"]
     observed_disease_html = _render_observed_disease_section(export["observed_disease_edges"])
     disease_context_html = _render_disease_context_section(export.get("disease_context_claims", []))
+    gene_only_html = _render_gene_only_section(export.get("gene_only_claims", []))
     disease_open_questions_html = _render_disease_open_questions_section(export.get("disease_open_questions", []))
     excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
     download_card_html = _render_map_download_card(
@@ -4109,6 +4206,7 @@ def _render_claims_map_body(
         {_render_what_you_can_ask_section()}
         {observed_disease_html}
         {disease_context_html}
+        {gene_only_html}
         {disease_open_questions_html}
         """
 
@@ -4386,6 +4484,7 @@ def _render_claims_map_body(
     {_render_what_you_can_ask_section()}
     {observed_disease_html}
     {disease_context_html}
+    {gene_only_html}
     {disease_open_questions_html}
     """
 
@@ -7237,12 +7336,18 @@ def _render_desk_body(
         n_covered = int(cov["genes_with_claims"])
         n_claims = int(stats["claims_from_papers"])
         n_ctx_claims = len(d_doc.get("disease_context_claims") or [])
+        n_gene_only_claims = int(stats.get("gene_only_claims") or len(d_doc.get("gene_only_claims") or []))
         n_sources = sum(1 for s in d_doc["sources"] if "open_core" in s["layers"])
         pct = (100.0 * n_covered / n_genes) if n_genes > 0 else 0.0
         bar_done = max(1.2, pct) if n_covered > 0 else 0.0
         ctx_meta = (
             f" &middot; {n_ctx_claims:,} {_plural(n_ctx_claims, 'disease-context claim')}"
             if n_ctx_claims > 0
+            else ""
+        )
+        go_meta = (
+            f" &middot; {n_gene_only_claims:,} {_plural(n_gene_only_claims, 'gene-only claim')}"
+            if n_gene_only_claims > 0
             else ""
         )
         curators_strip = _gamification.render_disease_lead_curators_strip(
@@ -7259,7 +7364,7 @@ def _render_desk_body(
               </div>
               <div class="directory-meta">
                 {n_covered:,} of {n_genes:,} open-core genes covered ({pct:.1f}%) &middot;
-                {n_claims:,} {_plural(n_claims, 'claim')} linked{ctx_meta} &middot;
+                {n_claims:,} {_plural(n_claims, 'claim')} linked{ctx_meta}{go_meta} &middot;
                 {n_sources:,} Open Targets open-core {_plural(n_sources, 'source')}
               </div>
               <div class="progress-bar-track portal-progress-track" role="img" aria-label="Gene coverage for {e(d_info['name'])}: {n_covered:,} of {n_genes:,} genes">
