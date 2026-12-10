@@ -995,6 +995,14 @@ def disease_view(
         return {"claim_id": claim["claim_id"], "perturbation_kind": kind if isinstance(kind, str) else None,
                 "model_system": ctx["model_system"], "experiments": exps}
 
+    def _aggregate_disease_match(lks: list[dict[str, Any]]) -> str:
+        row_matches = {lk["disease_match"] for lk in lks}
+        if row_matches == {DISEASE_MATCH}:
+            return DISEASE_MATCH
+        if row_matches == {DISEASE_MATCH_ALIAS}:
+            return DISEASE_MATCH_ALIAS
+        return "mixed"
+
     affects: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
     no_effect: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
     unresolved: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
@@ -1019,11 +1027,7 @@ def disease_view(
                                              "reason": "none recorded" if not value else f"not a registry {reg_type} ID"})
         for (studied_only, term_id), rows in sorted(groups.items()):
             lks = [lk for _, c, _ in rows for lk in subject_links[c["claim_id"]]]
-            row_matches = {lk["disease_match"] for lk in lks}
-            row_disease_match = (
-                DISEASE_MATCH if row_matches == {DISEASE_MATCH}
-                else (DISEASE_MATCH_ALIAS if row_matches == {DISEASE_MATCH_ALIAS} else "mixed")
-            )
+            row_disease_match = _aggregate_disease_match(lks)
             (no_effect if studied_only else affects)[kind].append({
                 "disease_id": disease, "relation": NO_EFFECT if studied_only else "affects", "kind": kind,
                 "term_id": term_id,
@@ -1058,7 +1062,8 @@ def disease_view(
             "object_name": obj_term["name"] if obj_term else None, "direction": first["direction"],
             "qualifiers": rows[0][1].get("qualifiers") or {}, "studied_no_effect": _no_effect(rows[0][1]),
             "claim_ids": [c["claim_id"] for _, c in rows], "n_papers": len({e["paper_id"] for e, _ in rows}),
-            "verification": row_verification(rows), "gene_grades": sorted({lk["grade"] for lk in lks}),
+            "verification": row_verification(rows), "disease_match": _aggregate_disease_match(lks),
+            "gene_grades": sorted({lk["grade"] for lk in lks}),
             "licence_layer": _loosest(lk["licence_layer"] for lk in lks),
         })
 

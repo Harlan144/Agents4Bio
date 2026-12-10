@@ -40,6 +40,7 @@ V1_SNAPSHOT = "registry_v1_terms.jsonl.gz"
 V1_ORTHOLOGS = "registry_v1_orthologs.tsv.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
 MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
+MONDO_EXACT_SYNONYMS_SHA256 = "936d43ef43930c15afc55c60b14fbdd1c01983fc528bc41902ceb0f681211302"
 V1_INDEX = Path("build") / "registry_v1.sqlite"
 V1_INDEX_WITH_TAXONOMY = Path("build") / "registry_v1_with_taxonomy.sqlite"
 INDEX_ENV = "A4B_REGISTRY_INDEX"
@@ -54,7 +55,7 @@ LISTED, SPECIES_RANK, OTHER_RANK = 0, 1, 2
 EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM, PREFIX, SUBSTRING = 0, 1, 2, 3, 4
 _MONDO_CURIE_RE = re.compile(r"^MONDO[:_]([0-9]+)$", re.IGNORECASE)
 _CURIE_LIKE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*:[A-Za-z0-9_.-]+$")
-_SHORT_ALLCAPS_RE = re.compile(r"^[A-Z]{1,5}$")
+_SHORT_ALLCAPS_RE = re.compile(r"^[A-Za-z]{1,5}$")
 NON_DISEASE_STATE_LABELS = frozenset({
     "healthy",
     "normal",
@@ -98,7 +99,7 @@ def is_non_disease_state_label(value: Any) -> bool:
 
 
 def is_short_disease_abbreviation(value: Any) -> bool:
-    """Return True for bare short all-caps tokens (1-5 ASCII uppercase letters) like FAP, MM, or BRCA."""
+    """Return True for bare short letter-only tokens (1-5 ASCII letters) like FAP, fap, MM, or BRCA."""
     if not isinstance(value, str):
         return False
     text = value.strip()
@@ -152,6 +153,41 @@ def _sha256(path: Path) -> str:
 def _require_plain_file(path: Path) -> None:
     if not path.is_file():
         raise FileNotFoundError(f"{path} is missing; it is committed with the repository")
+
+
+def _validate_mondo_exact_synonyms_file(
+    registry_dir: Path, manifest: dict[str, Any] | None = None
+) -> Path:
+    """Validate that mondo_exact_synonyms.tsv.gz is a non-symlink regular file matching its pinned SHA-256."""
+    syn_path = registry_dir / MONDO_EXACT_SYNONYMS
+    if syn_path.is_symlink():
+        raise RuntimeError(f"{syn_path} is a symlink; refusing to read it")
+    _require_plain_file(syn_path)
+    if manifest is None:
+        manifest_path = registry_dir / V1_MANIFEST
+        if manifest_path.is_symlink():
+            raise RuntimeError(f"{manifest_path} is a symlink; refusing to read it")
+        if manifest_path.is_file():
+            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    if isinstance(manifest, dict) and "mondo_exact_synonyms" in manifest:
+        block = manifest["mondo_exact_synonyms"]
+        sha = block.get("sha256") if isinstance(block, dict) else None
+        if (
+            not isinstance(block, dict)
+            or block.get("file") != MONDO_EXACT_SYNONYMS
+            or not isinstance(sha, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", sha)
+        ):
+            raise RuntimeError(f"{V1_MANIFEST} has an invalid mondo_exact_synonyms block")
+        expected_sha = sha
+    else:
+        expected_sha = MONDO_EXACT_SYNONYMS_SHA256
+    got_sha = _sha256(syn_path)
+    if got_sha != expected_sha:
+        raise RuntimeError(
+            f"{syn_path.name} does not match pinned sha256 ({got_sha} != {expected_sha})"
+        )
+    return syn_path
 
 
 class LookupResult(list):
@@ -439,6 +475,8 @@ def compute_v1_index_plan(
         shas[name] = _sha256(p)
         if shas[name] != want:
             raise RuntimeError(f"{name} does not match the sha256 in {manifest_path.name}")
+    if isinstance(manifest, dict) and "mondo_exact_synonyms" in manifest:
+        _validate_mondo_exact_synonyms_file(registry_dir, manifest=manifest)
 
     tax_path: Path | None = None
     external_taxonomy = False
@@ -1042,24 +1080,31 @@ class Registry:
         """Map lower-cased MONDO EXACT synonyms to their MONDO IDs from registry/mondo_exact_synonyms.tsv.gz."""
         if self._mondo_exact_synonyms_cache is not None:
             return self._mondo_exact_synonyms_cache
+        reg_dir = self._registry_dir if self._registry_dir is not None else find_repo_root() / "registry"
+        syn_path = reg_dir / MONDO_EXACT_SYNONYMS
+        manifest_path = reg_dir / V1_MANIFEST
+        if (
+            not syn_path.exists()
+            and not syn_path.is_symlink()
+            and manifest_path.is_file()
+            and not manifest_path.is_symlink()
+        ):
+            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(manifest, dict) and "mondo_exact_synonyms" not in manifest and "sources" not in manifest:
+                # Minimal synthetic test manifests without sources/mondo_exact_synonyms have no synonym TSV.
+                self._mondo_exact_synonyms_cache = {}
+                return self._mondo_exact_synonyms_cache
+        syn_path = _validate_mondo_exact_synonyms_file(reg_dir)
         by_syn: dict[str, set[str]] = {}
-        reg_dir = self._registry_dir
-        if reg_dir is None:
-            try:
-                reg_dir = find_repo_root() / "registry"
-            except FileNotFoundError:
-                reg_dir = None
-        syn_path = (reg_dir / MONDO_EXACT_SYNONYMS) if reg_dir is not None else None
-        if syn_path is not None and syn_path.is_file() and not syn_path.is_symlink():
-            with gzip.open(syn_path, "rt", encoding="utf-8") as f:
-                header = f.readline().rstrip("\n").split("\t")
-                if header != ["id", "synonym"]:
-                    raise RuntimeError(f"{syn_path.name} has unexpected header {header!r}")
-                for line in f:
-                    parts = line.rstrip("\n").split("\t", 1)
-                    if len(parts) == 2:
-                        mid, syn = parts
-                        by_syn.setdefault(syn, set()).add(mid)
+        with gzip.open(syn_path, "rt", encoding="utf-8") as f:
+            header = f.readline().rstrip("\n").split("\t")
+            if header != ["id", "synonym"]:
+                raise RuntimeError(f"{syn_path.name} has unexpected header {header!r}")
+            for line in f:
+                parts = line.rstrip("\n").split("\t", 1)
+                if len(parts) == 2:
+                    mid, syn = parts
+                    by_syn.setdefault(syn, set()).add(mid)
         self._mondo_exact_synonyms_cache = {k: frozenset(v) for k, v in by_syn.items()}
         return self._mondo_exact_synonyms_cache
 
@@ -1069,9 +1114,10 @@ class Registry:
         Returns None for negative-control states (healthy/normal/control/wild-type/none/uninfected/non-diseased),
         empty strings, unknown CURIEs, or ambiguous labels matching more than one MONDO disease.
         Resolves strictly through canonical MONDO term names, curated seed synonyms, and MONDO EXACT synonyms
-        (never MONDO RELATED/BROAD/NARROW synonyms, never prefix or substring matching). Bare short all-caps
-        abbreviations (1-5 uppercase letters, e.g. FAP, MM, BRCA) are rejected unless explicitly curated in
-        seed_terms.yaml or ``allow_short_abbrevs=True`` (used only for advisory checker marks).
+        (never MONDO RELATED/BROAD/NARROW synonyms, never prefix or substring matching). Short letter-only
+        tokens (1-5 ASCII letters, e.g. FAP, fap, MM, BRCA, all) are rejected in the synonym pass unless
+        explicitly curated in seed_terms.yaml or ``allow_short_abbrevs=True`` (used only for advisory
+        checker marks); exact canonical MONDO names (e.g. AIDS, CADDS) always resolve.
         """
         if not isinstance(label, str) or is_non_disease_state_label(label):
             return None
@@ -1091,7 +1137,7 @@ class Registry:
         q_norm = re.sub(r"[\s_]+", " ", q).strip()
         candidates = (q,) if q_norm == q else (q, q_norm)
 
-        # Pass 1: exact canonical MONDO term name
+        # Pass 1: exact canonical MONDO term name (exempt from short-token guard)
         name_seed_hits: set[str] = set()
         name_db_hits: set[str] = set()
         for term in self._seed.values():
@@ -1112,8 +1158,6 @@ class Registry:
             name_db_hits.add(tid)
         name_hits = name_seed_hits | name_db_hits
         if name_hits:
-            if is_short_abbrev and not allow_short_abbrevs and not name_seed_hits:
-                return None
             if len(name_hits) == 1:
                 return self.get(next(iter(name_hits)))
             return None

@@ -1653,6 +1653,14 @@ def _extract_observed_disease_edges(diseases: list[dict[str, Any]]) -> list[dict
                         "claim_ids": cids,
                         "sentences": claim_sentences,
                         "plain_label": OBSERVED_IN_DISEASE_LABEL,
+                        **(
+                            {
+                                "disease_match": ed["disease_match"],
+                                "disease_match_label": ed.get("disease_match_label"),
+                            }
+                            if ed.get("disease_match")
+                            else {}
+                        ),
                     }
                 )
     return rows
@@ -2632,12 +2640,17 @@ def _render_observed_disease_section(observed_edges: list[dict[str, Any]]) -> st
                 cids_txt += f" (+{len(claim_ids) - MAP_OBSERVED_CLAIMS_PER_ROW:,} more in export JSON)"
         else:
             cids_txt = "linked claim"
+        match_note = (
+            f' <span class="muted">({e(row["disease_match_label"])})</span>'
+            if row.get("disease_match_label")
+            else ""
+        )
         rows_html.append(
             f"""<tr>
               <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
               <td>{e(row['source_label'])} &rarr; <strong>{e(row['target_label'])}</strong></td>
               <td class="code-id">{e(cids_txt)}</td>
-              <td><span class="obs-tag">Observed in disease</span>: {e(row['plain_label'])}</td>
+              <td><span class="obs-tag">Observed in disease</span>: {e(row['plain_label'])}{match_note}</td>
             </tr>"""
         )
 
