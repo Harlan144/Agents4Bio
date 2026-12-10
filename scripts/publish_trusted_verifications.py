@@ -54,7 +54,7 @@ class GitHubAPI:
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "a4b-trusted-verifications",
+            "User-Agent": "Python-urllib/3",
             "Authorization": f"Bearer {self.token}",
         }
         data = None

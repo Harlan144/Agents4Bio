@@ -176,7 +176,7 @@ class _ReleaseRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 def _urlopen_release(url: str, *, timeout: int):
     _validate_https_release_url(url)
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-site-deploy"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
     opener = urllib.request.build_opener(_ReleaseRedirectHandler())
     return opener.open(req, timeout=timeout)
 

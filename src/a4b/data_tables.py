@@ -32,13 +32,13 @@ import zipfile
 import jsonschema
 import yaml
 
-from a4b import __version__ as A4B_VERSION
 from a4b._common import import_datasets_module, read_regular_file
 from a4b.paper_text import article_ids
 from a4b.yaml_bounds import BoundedSafeLoader
 from a4b.registry import Registry, find_repo_root
 
 DATA_SCHEMA_VERSION = "0.1"
+USER_AGENT = "Python-urllib/3"
 CANONICAL_FORMAT = "a4b_canonical_tsv_v1"
 FLOAT_SIGFIGS = 8
 CANONICAL_HEADER = "feature_id\teffect_metric\teffect_value\tse\tp_value\tp_adjust\tsource_row_index\n"
@@ -337,7 +337,7 @@ def fetch_allowlisted_source(
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
     opener = urllib.request.build_opener(_AllowlistRedirectHandler())
-    req = urllib.request.Request(source_uri, headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(source_uri, headers={"User-Agent": USER_AGENT})
     buf = bytearray()
     with opener.open(req, timeout=timeout) as resp:
         while True:
@@ -1310,7 +1310,7 @@ def fetch_epmc_fulltext_xml(
         raise DataTableError(f"Invalid PMCID for source verification: {pmcid!r}")
     url = f"{EPMC_REST_BASE}/{pmcid}/fullTextXML"
     opener = urllib.request.build_opener(_NoRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     deadline = time.monotonic() + timeout
     try:
         with opener.open(req, timeout=timeout) as resp:
@@ -2161,7 +2161,7 @@ def fetch_epmc_supplement_zip(
     if not isinstance(pmcid, str) or not re.fullmatch(r"PMC[0-9]{1,12}", pmcid):
         raise DataTableError(f"Invalid PMCID for supplement fetch: {pmcid!r}")
     opener = urllib.request.build_opener(_NoRedirect())
-    req = urllib.request.Request(epmc_supplement_uri(pmcid), headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(epmc_supplement_uri(pmcid), headers={"User-Agent": USER_AGENT})
     for attempt in (1, 2):
         deadline = time.monotonic() + timeout
         try:

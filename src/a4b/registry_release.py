@@ -80,7 +80,7 @@ class _ReleaseRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()):
     _validate_https_release_url(url, allow_custom_hosts=extra_hosts)
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-registry-fetch"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
     opener = urllib.request.build_opener(_ReleaseRedirectHandler(extra_hosts))
     return opener.open(req, timeout=timeout)
 

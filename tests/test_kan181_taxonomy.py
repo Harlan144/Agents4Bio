@@ -670,6 +670,7 @@ def test_real_urllib_openers_enforce_allowlists_redirects_and_zero_ncbi_identity
 
     res = download_taxonomy(out_dir=tmp_path / "real_cache", repo_root=repo)
     assert res["status"] == "downloaded" and res["sha256"] == tax_sha
+    assert attempts and all(ua == "Python-urllib/3" for _, _, ua in attempts)
 
     for forbidden_target in (
         "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
@@ -699,7 +700,7 @@ def test_real_urllib_openers_enforce_allowlists_redirects_and_zero_ncbi_identity
     assert len(attempts) == 2
     for scheme, url, ua in attempts:
         assert scheme == "https"
-        assert ua == "a4b-taxonomy-lookup"
+        assert ua == "Python-urllib/3"
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         assert not ({"email", "tool", "api_key"} & set(qs))
 

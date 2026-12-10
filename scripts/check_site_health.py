@@ -67,7 +67,7 @@ def _default_fetch_url(url: str, timeout: float) -> tuple[int, str]:
         raise ValueError(f"refusing non-HTTP(S) URL: {url!r}")
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Agents4Bio-SiteHealthCheck/1.0"},
+        headers={"User-Agent": "Python-urllib/3"},
         method="GET",
     )
     try:
@@ -357,7 +357,7 @@ def _github_headers(token: str) -> dict[str, str]:
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "User-Agent": "Agents4Bio-SiteHealthCheck/1.0",
+        "User-Agent": "Python-urllib/3",
         "X-GitHub-Api-Version": "2022-11-28",
     }
 

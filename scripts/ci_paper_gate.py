@@ -300,7 +300,7 @@ class GitHubAPI:
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "a4b-paper-gate",
+            "User-Agent": "Python-urllib/3",
         }
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"

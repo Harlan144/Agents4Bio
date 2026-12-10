@@ -631,7 +631,7 @@ class TestDeskTransport:
         assert desk_feed.Desk("https://desk.example", "s3cret").post({"op": "papers", "after": ""}) == {"ok": True}
         assert seen["url"] == "https://desk.example/v1/feed"
         headers = {k.lower(): v for k, v in seen["headers"].items()}
-        assert headers["authorization"] == "Bearer s3cret" and headers["user-agent"] == "a4b-desk-feed"
+        assert headers["authorization"] == "Bearer s3cret" and headers["user-agent"] == "Python-urllib/3"
         assert set(headers) == {"content-type", "authorization", "user-agent"}
 
     def test_errors_carry_a_status_and_a_fixed_code_never_desk_text_or_the_secret(self, monkeypatch):

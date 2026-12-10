@@ -829,7 +829,7 @@ class Desk:
         request = urllib.request.Request(
             self.url, data=json.dumps(body, ensure_ascii=False).encode(), method="POST",
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.secret}",
-                     "User-Agent": "a4b-desk-feed"})
+                     "User-Agent": "Python-urllib/3"})
         try:
             with urllib.request.build_opener(_RefuseRedirect).open(request, timeout=DESK_TIMEOUT) as response:
                 raw = response.read(DESK_MAX_RESPONSE + 1)
