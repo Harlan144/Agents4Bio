@@ -428,12 +428,33 @@ def _select_connected_nodes(
     return selected
 
 
-def build_map_network_payload(
+def _get_postprocess_fn(repo_root: Path | None = None) -> Any:
+    mod = sys.modules.get("a4b.map_postprocess")
+    if mod is not None and hasattr(mod, "postprocess_claims_map"):
+        return mod.postprocess_claims_map
+    try:
+        from a4b.map_postprocess import postprocess_claims_map
+        return postprocess_claims_map
+    except ImportError:
+        pass
+    base = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[1]
+    path = base / "src" / "a4b" / "map_postprocess.py"
+    if path.is_file():
+        spec = importlib.util.spec_from_file_location("a4b.map_postprocess", path)
+        if spec is not None and spec.loader is not None:
+            loaded = importlib.util.module_from_spec(spec)
+            sys.modules["a4b.map_postprocess"] = loaded
+            spec.loader.exec_module(loaded)
+            return loaded.postprocess_claims_map
+    raise ImportError("unable to locate a4b.map_postprocess.postprocess_claims_map")
+
+
+def _build_map_network_payload_with_trace(
     cm: dict[str, Any],
     *,
     max_nodes: int = MAP_NETWORK_MAX_NODES,
     max_links: int = MAP_NETWORK_MAX_LINKS,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
     """Build deterministic compact graph JSON payload (`map/graph.json`) from validated `claims_map.json`."""
     if max_nodes <= 0 or max_links <= 0:
         raise ValueError("max_nodes and max_links must be positive")
@@ -461,7 +482,7 @@ def build_map_network_payload(
                 edge_nodes.add(tgt)
 
     if not connected_ids or not raw_links:
-        return {
+        empty = {
             "v": MAP_NETWORK_SCHEMA_VERSION,
             "meta": {
                 "total_nodes": len(raw_nodes),
@@ -477,6 +498,7 @@ def build_map_network_payload(
             "links": [],
             "papers": [],
         }
+        return empty, [], []
 
     selected_ids = _select_connected_nodes(connected_ids, nodes_by_id, deg_full, edge_nodes, raw_links, max_nodes)
 
@@ -620,7 +642,7 @@ def build_map_network_payload(
                     pset.add(v)
     paper_rows = [[pid, sorted(paper_nodes[pid])] for pid in sorted(paper_nodes)]
 
-    return {
+    payload = {
         "v": MAP_NETWORK_SCHEMA_VERSION,
         "meta": {
             "total_nodes": len(raw_nodes),
@@ -635,6 +657,164 @@ def build_map_network_payload(
         "nodes": node_rows,
         "links": link_rows,
         "papers": paper_rows,
+    }
+    return payload, active_nids, cand_links
+
+
+def build_map_network_payload(
+    cm: dict[str, Any],
+    *,
+    max_nodes: int = MAP_NETWORK_MAX_NODES,
+    max_links: int = MAP_NETWORK_MAX_LINKS,
+) -> dict[str, Any]:
+    """Build deterministic compact graph JSON payload (`map/graph.json`) from validated `claims_map.json`."""
+    payload, _, _ = _build_map_network_payload_with_trace(
+        cm,
+        max_nodes=max_nodes,
+        max_links=max_links,
+    )
+    return payload
+
+
+def build_layered_map_network_payloads(
+    cm: dict[str, Any],
+    *,
+    reg: Any = None,
+    repo_root: Path | None = None,
+    max_nodes: int = MAP_NETWORK_MAX_NODES,
+    max_links: int = MAP_NETWORK_MAX_LINKS,
+    max_bytes: int = MAP_NETWORK_MAX_BYTES,
+) -> dict[str, Any]:
+    """Build additive L1 (`graph_gene.json`), L2 (`graph_bundles.json`), L2+ortholog, and `map_layers.json`."""
+    postprocess_fn = _get_postprocess_fn(repo_root)
+    pp = postprocess_fn(cm, reg=reg, repo_root=repo_root)
+
+    layer_specs = (
+        ("gene", "L1"),
+        ("bundle", "L2"),
+        ("bundle_ortholog", "L2_ortholog"),
+    )
+    graphs: dict[str, dict[str, Any]] = {}
+    node_meta: dict[str, dict[str, Any]] = {}
+    link_meta: dict[str, dict[str, Any]] = {}
+    summary: dict[str, Any] = {
+        "strict": {
+            "node_count": len(cm.get("nodes") or []),
+            "link_count": len(cm.get("links") or []),
+            "edge_count": int((cm.get("counts") or {}).get("edge") or 0),
+        }
+    }
+
+    cg_by_node: dict[str, str] = {}
+    concept_groups_out: list[dict[str, Any]] = []
+    for grp in pp["concept_groups"]["groups"]:
+        gid = str(grp["group_id"])
+        members_compact = [
+            {
+                "id": str(m["node_id"]),
+                "kind": str(m["kind"]),
+                "label": str(m["label"]),
+                "np": int(m["n_papers"]),
+                "nc": int(m["n_claims"]),
+            }
+            for m in grp["members"]
+        ]
+        concept_groups_out.append(
+            {
+                "id": gid,
+                "label": str(grp["canonical_label"]),
+                "members": members_compact,
+            }
+        )
+        for m in grp["members"]:
+            cg_by_node[str(m["node_id"])] = gid
+
+    for ui_key, layer_name in layer_specs:
+        layer_doc = pp["layers"][layer_name]
+        layer_cm = {"nodes": layer_doc["nodes"], "links": layer_doc["links"]}
+        payload, shown_nids, shown_links = _build_map_network_payload_with_trace(
+            layer_cm,
+            max_nodes=max_nodes,
+            max_links=max_links,
+        )
+        validate_map_network_payload(payload, max_bytes=max_bytes)
+        graphs[ui_key] = payload
+        summary[ui_key] = layer_doc["stats"]
+
+        nodes_by_id = {str(nd["id"]): nd for nd in layer_doc["nodes"]}
+        n_meta: dict[str, Any] = {}
+        for idx, nid in enumerate(shown_nids):
+            nd = nodes_by_id.get(nid)
+            if not nd:
+                continue
+            mods = nd.get("modalities") or []
+            species = nd.get("species") or []
+            mem_ids = nd.get("member_node_ids") or []
+            cg_id = next((cg_by_node[mid] for mid in mem_ids if mid in cg_by_node), None)
+            if mods or len(species) > 1 or len(mem_ids) > 1 or cg_id:
+                rec_n: dict[str, Any] = {}
+                if mods:
+                    rec_n["mods"] = mods
+                if species:
+                    rec_n["species"] = species
+                if len(mem_ids) > 1:
+                    rec_n["n_members"] = len(mem_ids)
+                if cg_id:
+                    rec_n["cg"] = cg_id
+                n_meta[str(idx)] = rec_n
+        node_meta[ui_key] = n_meta
+
+        l_meta: dict[str, Any] = {}
+        for idx, lk in enumerate(shown_links):
+            n_strict = int(lk.get("strict_link_count") or 1)
+            has_se = bool(lk.get("has_strict_edge"))
+            rec_l: dict[str, Any] = {
+                "st": str(lk.get("bundle_status") or ""),
+                "se": has_se,
+                "n_strict": n_strict,
+            }
+            if has_se:
+                rec_l["sep"] = int(lk.get("strict_edge_papers") or 0)
+            if lk.get("cross_modality_consistent"):
+                rec_l["cmc"] = True
+            if lk.get("modality_discordant"):
+                rec_l["md"] = True
+            if lk.get("form_discordant"):
+                rec_l["fd"] = True
+            if lk.get("gene_modalities"):
+                rec_l["mods"] = lk["gene_modalities"]
+            if lk.get("species"):
+                rec_l["species"] = lk["species"]
+            if ui_key != "gene":
+                rec_l["ca"] = str(lk.get("context_agreement") or "consistent_across_contexts")
+            cd = lk.get("context_diff")
+            if isinstance(cd, dict) and (
+                ui_key != "gene"
+                or n_strict > 1
+                or lk.get("modality_discordant")
+                or lk.get("form_discordant")
+            ):
+                cd_rows = cd.get("rows") or []
+                if len(cd_rows) > 12:
+                    rec_l["cd"] = {**cd, "rows": cd_rows[:12], "rows_total": len(cd_rows)}
+                else:
+                    rec_l["cd"] = cd
+            l_meta[str(idx)] = rec_l
+        link_meta[ui_key] = l_meta
+
+    layers_payload = {
+        "v": MAP_NETWORK_SCHEMA_VERSION,
+        "summary": summary,
+        "node_meta": node_meta,
+        "link_meta": link_meta,
+        "concept_groups": concept_groups_out,
+    }
+    _check_serialized_size(layers_payload, max_bytes, "map/map_layers.json")
+
+    return {
+        "graphs": graphs,
+        "layers_payload": layers_payload,
+        "postprocess": pp,
     }
 
 

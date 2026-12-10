@@ -20,6 +20,7 @@ import html
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -3937,6 +3938,10 @@ def _render_claims_map_network_stage(
     links: list[dict[str, Any]] | None = None,
     graph_src: str | None = None,
     graph_meta: dict[str, Any] | None = None,
+    graph_gene_src: str | None = None,
+    graph_bundles_src: str | None = None,
+    graph_orthologs_src: str | None = None,
+    map_layers_src: str | None = None,
     site_url: str = DEFAULT_SITE_URL,
 ) -> str:
     """Render interactive Canvas network stage (with side inspector) when `graph_src` is given, else focal SVG."""
@@ -3981,15 +3986,37 @@ def _render_claims_map_network_stage(
     )
 
     static_fallback_html = _render_claims_map_focal_svg(cm, nodes_by_id, links=links)
+    layered_attrs = ""
+    layer_controls_html = ""
+    if graph_gene_src and graph_bundles_src and map_layers_src:
+        orth_attr = f' data-graph-orthologs-src="{e(graph_orthologs_src)}"' if graph_orthologs_src else ""
+        layered_attrs = (
+            f' data-graph-gene-src="{e(graph_gene_src)}"'
+            f' data-graph-bundles-src="{e(graph_bundles_src)}"'
+            f"{orth_attr}"
+            f' data-map-layers-src="{e(map_layers_src)}"'
+            f' data-map-default-layer="gene"'
+        )
+        layer_controls_html = """
+          <div class="map-layer-chips" role="group" aria-label="Claims map layer">
+            <button type="button" class="seg-tab" data-map-layer="strict" aria-pressed="false">Strict links (L0)</button>
+            <button type="button" class="seg-tab" data-map-layer="gene" aria-pressed="true">Gene-unified (L1)</button>
+            <button type="button" class="seg-tab" data-map-layer="bundle" aria-pressed="false">Cross-context bundles (L2)</button>
+          </div>
+          <label class="map-ortholog-toggle">
+            <input type="checkbox" data-map-orthologs />
+            <span>Bridge 1:1 orthologs</span>
+          </label>"""
 
     return f"""
-    <div class="claims-graph-stage map-network-stage" data-map-network data-graph-src="{e(graph_src)}" data-site-url="{e(_public_site_url(site_url))}">
+    <div class="claims-graph-stage map-network-stage" data-map-network data-graph-src="{e(graph_src)}"{layered_attrs} data-site-url="{e(_public_site_url(site_url))}">
       <div class="map-network-header">
         <div>
           <h3>Interactive claims network</h3>
           <div class="muted map-network-status" data-map-status>{e(status_init)}</div>
         </div>
         <div class="map-network-toolbar">
+          {layer_controls_html}
           <div class="map-network-search-wrap">
             <input type="search" class="search-field map-network-search" data-map-search placeholder="Search gene, disease, drug, CURIE, or PMCID..." aria-label="Search network nodes or papers" autocomplete="off" />
             <div class="map-search-results" data-map-search-results hidden></div>
@@ -4048,6 +4075,10 @@ def _render_claims_map_body(
     site_url: str = DEFAULT_SITE_URL,
     graph_src: str | None = None,
     graph_meta: dict[str, Any] | None = None,
+    graph_gene_src: str | None = None,
+    graph_bundles_src: str | None = None,
+    graph_orthologs_src: str | None = None,
+    map_layers_src: str | None = None,
     links_src: str | None = None,
     links_meta: dict[str, Any] | None = None,
 ) -> str:
@@ -4123,6 +4154,10 @@ def _render_claims_map_body(
         links=preview_links,
         graph_src=graph_src,
         graph_meta=graph_meta,
+        graph_gene_src=graph_gene_src,
+        graph_bundles_src=graph_bundles_src,
+        graph_orthologs_src=graph_orthologs_src,
+        map_layers_src=map_layers_src,
         site_url=site_url,
     )
 
@@ -7473,6 +7508,10 @@ def build_first_slice(
     }
 
     map_graph_src: str | None = None
+    map_graph_gene_src: str | None = None
+    map_graph_bundles_src: str | None = None
+    map_graph_orthologs_src: str | None = None
+    map_layers_src: str | None = None
     map_links_src: str | None = None
     map_graph_meta: dict[str, Any] | None = None
     map_links_meta: dict[str, Any] | None = None
@@ -7524,6 +7563,50 @@ def build_first_slice(
             separators=(",", ":"),
             allow_nan=False,
         )
+        layered_reg = None
+        from a4b.registry import INDEX_ENV, Registry, V1_INDEX, V1_MANIFEST
+        env_idx = os.environ.get(INDEX_ENV, "").strip()
+        default_idx = root / "registry" / V1_INDEX
+        if (
+            (root / "registry" / "seed_terms.yaml").is_file()
+            and (root / "registry" / V1_MANIFEST).is_file()
+            and ((env_idx and Path(env_idx).is_file()) or default_idx.is_file())
+        ):
+            layered_reg = Registry.load(root)
+        layered = map_mod.build_layered_map_network_payloads(
+            export["claims_map"],
+            reg=layered_reg,
+            repo_root=root,
+        )
+        extra_static_files["map/graph_gene.json"] = json.dumps(
+            layered["graphs"]["gene"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/graph_bundles.json"] = json.dumps(
+            layered["graphs"]["bundle"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/graph_bundles_orthologs.json"] = json.dumps(
+            layered["graphs"]["bundle_ortholog"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/map_layers.json"] = json.dumps(
+            layered["layers_payload"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        map_graph_gene_src = "graph_gene.json"
+        map_graph_bundles_src = "graph_bundles.json"
+        map_graph_orthologs_src = "graph_bundles_orthologs.json"
+        map_layers_src = "map_layers.json"
+        map_graph_meta = layered["graphs"]["gene"]["meta"]
         links_payload = map_mod.build_map_links_payload(
             export["claims_map"],
             format_context=_format_context_summary,
@@ -7628,6 +7711,10 @@ def build_first_slice(
                 site_url=site_url,
                 graph_src=map_graph_src,
                 graph_meta=map_graph_meta,
+                graph_gene_src=map_graph_gene_src,
+                graph_bundles_src=map_graph_bundles_src,
+                graph_orthologs_src=map_graph_orthologs_src,
+                map_layers_src=map_layers_src,
                 links_src=map_links_src,
                 links_meta=map_links_meta,
             ),

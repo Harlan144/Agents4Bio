@@ -278,9 +278,9 @@ def test_map_sqlite_v02_columns_git_timestamps_and_no_quotes(
 
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
-        assert MAP_SQLITE_SCHEMA_VERSION == "0.2"
+        assert MAP_SQLITE_SCHEMA_VERSION == "0.3"
         sv = conn.execute("SELECT schema_version FROM meta").fetchone()[0]
-        assert sv == "0.2"
+        assert sv == "0.3"
 
         claim_cols = {str(r[1]).lower() for r in conn.execute("PRAGMA table_info(claims)")}
         assert {"locator_section", "locator_figure_or_table", "study_design"} <= claim_cols

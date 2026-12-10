@@ -53,6 +53,7 @@ from a4b.server.fts import (
     open_ro_immutable,
     query_fts_search,
     query_node_links,
+    query_unresolved_candidates,
     run_with_progress_timeout,
     validate_fts_db,
     validate_map_sqlite_no_quotes,
@@ -574,6 +575,27 @@ def create_app(
                 result = query_node_links(
                     db_path,
                     node=qp.get("node", ""),
+                    page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    view=qp.get("view", "strict"),
+                    orthologs=qp.get("orthologs", "0"),
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                assert_no_quote_fields(result)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _api_json(200, result)
+
+        @fastapi_app.api_route("/api/unresolved", methods=["GET", "HEAD"])
+        def api_unresolved(request: Request) -> JSONResponse:
+            qp = request.query_params
+            try:
+                result = query_unresolved_candidates(
+                    db_path,
                     page=qp.get("page", "1"),  # type: ignore[arg-type]
                     timeout_seconds=query_timeout_seconds,
                     progress_steps=progress_steps,
