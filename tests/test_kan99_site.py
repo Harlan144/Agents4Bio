@@ -617,7 +617,10 @@ def test_a_value_with_no_plain_language_text_fails_the_build(reg, views, views_s
 
 def test_drug_names_and_trial_stages_read_from_the_data():
     assert site.drug_name("EVEROLIMUS") == "Everolimus" and site.drug_name("ABT-737") == "ABT-737"
-    assert [site.plain(site.STAGES, x, "trial stage") for x in ("APPROVAL", "WITHDRAWN")] == ["approved", "withdrawn"]
+    assert [
+        site.plain(site.STAGES, x, "trial stage")
+        for x in ("APPROVAL", "WITHDRAWN", "WITHDRAWAL", "EARLY_PHASE_1", "PREAPPROVAL")
+    ] == ["approved", "withdrawn", "withdrawn", "early phase 1", "preapproval"]
 
 
 def test_each_trial_stage_is_given_with_its_own_source(reg, views_sa, tmp_path):

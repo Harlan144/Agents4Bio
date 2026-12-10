@@ -22,15 +22,22 @@ import re
 import shutil
 import sys
 import time
+import urllib.error
 import urllib.request
 
 API_URL = "https://api.platform.opentargets.org/api/v4/graphql"
 USER_AGENT = "Python-urllib/3"
 ENABLE_INDIRECT = True
+TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504})
 
 Q_META = "query { meta { apiVersion { x y z } dataVersion { year month iteration } } }"
 Q_ASSOCIATIONS = """query($id: String!, $index: Int!, $size: Int!) { disease(efoId: $id) { id name
   associatedTargets(enableIndirect: %s, page: {index: $index, size: $size}) { count rows {
+    target { id approvedSymbol } score datatypeScores { id score } datasourceScores { id score } } } } }""" % str(
+    ENABLE_INDIRECT
+).lower()
+Q_ASSOCIATIONS_FILTERED = """query($id: String!, $bf: String!, $index: Int!, $size: Int!) { disease(efoId: $id) { id name
+  associatedTargets(enableIndirect: %s, BFilter: $bf, page: {index: $index, size: $size}) { count rows {
     target { id approvedSymbol } score datatypeScores { id score } datasourceScores { id score } } } } }""" % str(
     ENABLE_INDIRECT
 ).lower()
@@ -52,28 +59,87 @@ Q_EXPRESSION = """query($gene: String!, $index: Int!, $size: Int!) { target(ense
 
 
 class Client:
-    def __init__(self, pause_s: float):
+    def __init__(self, pause_s: float, max_retries: int = 4):
         self.pause_s = pause_s
+        self.max_retries = max_retries
         self.n_requests = 0
 
     def post(self, query: str, variables: dict) -> dict:
-        if self.n_requests:
-            time.sleep(self.pause_s)
-        self.n_requests += 1
         body = json.dumps({"query": query, "variables": variables}).encode()
-        req = urllib.request.Request(
-            API_URL, data=body, headers={"Content-Type": "application/json", "User-Agent": USER_AGENT}
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            doc = json.load(resp)
-        if doc.get("errors"):
-            raise RuntimeError(f"GraphQL errors for variables {variables}: {doc['errors']}")
-        return doc
+        for attempt in range(self.max_retries + 1):
+            if attempt > 0:
+                time.sleep(min(30.0, float(2 ** attempt)))
+            elif self.n_requests:
+                time.sleep(self.pause_s)
+            self.n_requests += 1
+            req = urllib.request.Request(
+                API_URL, data=body, headers={"Content-Type": "application/json", "User-Agent": USER_AGENT}
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    doc = json.load(resp)
+            except urllib.error.HTTPError as exc:
+                if exc.code in TRANSIENT_HTTP_CODES and attempt < self.max_retries:
+                    continue
+                raise
+            except (urllib.error.URLError, TimeoutError):
+                if attempt < self.max_retries:
+                    continue
+                raise
+            if doc.get("errors"):
+                raise RuntimeError(f"GraphQL errors for variables {variables}: {doc['errors']}")
+            return doc
+        raise AssertionError("unreachable")
 
 
 def _check_count(rows: list, count: int, what: str) -> None:
     if len(rows) != count:
         raise RuntimeError(f"{what}: fetched {len(rows)} rows but the API reports count={count}")
+
+
+def _fetch_associations(client: Client, disease_id: str, max_rows: int, record) -> tuple[list[dict], str]:
+    variables = {"id": disease_id, "index": 0, "size": max_rows}
+    doc = client.post(Q_ASSOCIATIONS, variables)
+    if doc["data"]["disease"] is None:
+        raise RuntimeError(f"Open Targets has no disease {disease_id}")
+    at = doc["data"]["disease"]["associatedTargets"]
+    total = at["count"]
+    if total <= max_rows:
+        _check_count(at["rows"], total, "associatedTargets (raise --max-rows)")
+        if len({r["target"]["id"] for r in at["rows"]}) != len(at["rows"]):
+            raise RuntimeError("associatedTargets: a target appears twice")
+        record("associations", "associations.json", Q_ASSOCIATIONS, variables, doc)
+        return at["rows"], "one page per list: paging over tied scores returned overlapping pages on 2026-12-01"
+
+    head_vars = {"id": disease_id, "index": 0, "size": 0}
+    head_doc = client.post(Q_ASSOCIATIONS, head_vars)
+    record("associations", "associations_total.json", Q_ASSOCIATIONS, head_vars, head_doc)
+
+    probe = client.post(Q_ASSOCIATIONS_FILTERED, {"id": disease_id, "bf": "ENSG00000", "index": 0, "size": 0})
+    probe_count = probe["data"]["disease"]["associatedTargets"]["count"]
+    prefix_base = "ENSG00000" if probe_count == total else "ENSG0000"
+    stack = [f"{prefix_base}{d}" for d in range(9, -1, -1)]
+    rows: list[dict] = []
+    while stack:
+        bf = stack.pop()
+        v = {"id": disease_id, "bf": bf, "index": 0, "size": max_rows}
+        pdoc = client.post(Q_ASSOCIATIONS_FILTERED, v)
+        pat = pdoc["data"]["disease"]["associatedTargets"]
+        if pat["count"] == 0:
+            continue
+        if pat["count"] > max_rows:
+            if len(bf) >= 15:
+                raise RuntimeError(f"associatedTargets {bf}: count {pat['count']} still exceeds max_rows={max_rows}")
+            stack.extend(f"{bf}{d}" for d in range(9, -1, -1))
+            continue
+        _check_count(pat["rows"], pat["count"], f"associatedTargets {bf}")
+        record("associations", f"associations_{bf}.json", Q_ASSOCIATIONS_FILTERED, v, pdoc)
+        rows.extend(pat["rows"])
+
+    _check_count(rows, total, "associatedTargets (partitioned by Ensembl ID prefix)")
+    if len({r["target"]["id"] for r in rows}) != len(rows):
+        raise RuntimeError("associatedTargets: a target appears twice")
+    return rows, "partitioned by BFilter Ensembl ID prefix when count > max_rows"
 
 
 def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int, max_rows: int, pause_s: float) -> Path:
@@ -97,16 +163,8 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
     if final_dir.exists() or final_dir.is_symlink():
         raise FileExistsError(f"{final_dir} already exists; refusing to overwrite a previous fetch")
 
-    variables = {"id": disease_id, "index": 0, "size": max_rows}
-    doc = client.post(Q_ASSOCIATIONS, variables)
-    if doc["data"]["disease"] is None:
-        raise RuntimeError(f"Open Targets has no disease {disease_id}")
-    at = doc["data"]["disease"]["associatedTargets"]
-    _check_count(at["rows"], at["count"], "associatedTargets (raise --max-rows)")
-    if len({r["target"]["id"] for r in at["rows"]}) != len(at["rows"]):
-        raise RuntimeError("associatedTargets: a target appears twice")
-    record("associations", "associations.json", Q_ASSOCIATIONS, variables, doc)
-    print(f"associations: {at['count']} targets", file=sys.stderr)
+    assoc_rows, paging_note = _fetch_associations(client, disease_id, max_rows, record)
+    print(f"associations: {len(assoc_rows)} targets", file=sys.stderr)
 
     doc = client.post(Q_DRUGS, {"id": disease_id})
     dc = doc["data"]["disease"]["drugAndClinicalCandidates"]
@@ -114,7 +172,7 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
     record("drugs", "drugs.json", Q_DRUGS, {"id": disease_id}, doc)
     print(f"drugs: {dc['count']} clinical candidates", file=sys.stderr)
 
-    ranked = sorted(at["rows"], key=lambda r: (-r["score"], r["target"]["id"]))[:top_n]
+    ranked = sorted(assoc_rows, key=lambda r: (-r["score"], r["target"]["id"]))[:top_n]
     top_genes = [r["target"]["id"] for r in ranked]
     for r in ranked:
         gene = r["target"]["id"]
@@ -157,7 +215,7 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
             "top_n": top_n,
             "evidence_per_source": evidence_per_source,
             "max_rows": max_rows,
-            "paging": "one page per list: paging over tied scores returned overlapping pages on 2026-12-01",
+            "paging": paging_note,
             "pause_s": pause_s,
             "user_agent": USER_AGENT,
             "n_requests": client.n_requests,

@@ -129,9 +129,11 @@ CERTAINTIES = {"demonstrated": "the authors say it is shown", "suggested": "the 
 QUALIFIERS = {"assay_level": "measured as", "cell_population": "in", "percent_marker_positive":
               "percent of cells positive for the marker", "increased": "number increased", "threshold": "threshold",
               "cultures_per_genotype": "cultures per genotype", "clusters": "clusters"}
-STAGES = {"UNKNOWN": "stage not known", "PRECLINICAL": "preclinical", "PHASE_1": "phase 1", "PHASE_1_2": "phase 1/2",
+STAGES = {"UNKNOWN": "stage not known", "PRECLINICAL": "preclinical", "EARLY_PHASE_1": "early phase 1",
+          "PHASE_1": "phase 1", "PHASE_1_2": "phase 1/2",
           "PHASE_2": "phase 2", "PHASE_2_3": "phase 2/3", "PHASE_3": "phase 3", "PHASE_4": "phase 4",
-          "APPROVAL": "approved", "WITHDRAWN": "withdrawn"}
+          "PREAPPROVAL": "preapproval", "APPROVAL": "approved",
+          "WITHDRAWAL": "withdrawn", "WITHDRAWN": "withdrawn"}
 ACTIONS = {"INHIBITOR": "inhibitor", "ANTAGONIST": "antagonist", "AGONIST": "agonist", "MODULATOR": "modulator",
            "NEGATIVE ALLOSTERIC MODULATOR": "negative allosteric modulator",
            "POSITIVE ALLOSTERIC MODULATOR": "positive allosteric modulator", "BLOCKER": "blocker",

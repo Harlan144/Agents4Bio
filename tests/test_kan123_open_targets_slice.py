@@ -476,6 +476,63 @@ def test_fetch_script_requires_an_output_folder():
     assert res.returncode == 2 and "--out-root" in res.stderr
 
 
+def test_fetch_partitions_associations_by_bfilter_when_count_exceeds_max_rows(tmp_path, monkeypatch):
+    """When associatedTargets.count > max_rows, fetch partitions by Ensembl ID prefix without overlap or loss."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import fetch_open_targets_slice as fots
+    import verify_ot_slice as vos
+
+    all_targets = [
+        {"target": {"id": "ENSG00000000001", "approvedSymbol": "G1"}, "score": 0.9,
+         "datatypeScores": [{"id": "genetic_association", "score": 0.9}],
+         "datasourceScores": [{"id": "eva", "score": 0.9}]},
+        {"target": {"id": "ENSG00000100001", "approvedSymbol": "G2"}, "score": 0.8,
+         "datatypeScores": [{"id": "genetic_association", "score": 0.8}],
+         "datasourceScores": [{"id": "eva", "score": 0.8}]},
+        {"target": {"id": "ENSG00000100002", "approvedSymbol": "G3"}, "score": 0.7,
+         "datatypeScores": [{"id": "genetic_association", "score": 0.7}],
+         "datasourceScores": [{"id": "eva", "score": 0.7}]},
+        {"target": {"id": "ENSG00000110001", "approvedSymbol": "G4"}, "score": 0.6,
+         "datatypeScores": [{"id": "genetic_association", "score": 0.6}],
+         "datasourceScores": [{"id": "eva", "score": 0.6}]},
+        {"target": {"id": "ENSG00000200001", "approvedSymbol": "G5"}, "score": 0.5,
+         "datatypeScores": [{"id": "genetic_association", "score": 0.5}],
+         "datasourceScores": [{"id": "eva", "score": 0.5}]},
+    ]
+
+    def fake_post(self, query, variables):
+        if "meta {" in query:
+            return {"data": {"meta": {"apiVersion": {"x": 26, "y": 9, "z": 0},
+                                      "dataVersion": {"year": 26, "month": 9, "iteration": None}}}}
+        if "associatedTargets(" in query:
+            bf = variables.get("BFilter") or variables.get("bf")
+            pool = [r for r in all_targets if r["target"]["id"].startswith(bf)] if bf else all_targets
+            size = variables["size"]
+            return {"data": {"disease": {"id": "MONDO_9999002", "name": "synthetic partitioned disease",
+                                         "associatedTargets": {"count": len(pool), "rows": pool[:size]}}}}
+        if "drugAndClinicalCandidates" in query:
+            return {"data": {"disease": {"id": "MONDO_9999002",
+                                         "drugAndClinicalCandidates": {"count": 0, "rows": []}}}}
+        if "evidences(" in query:
+            return {"data": {"disease": {"evidences": {"count": 0, "rows": []}}}}
+        if "baselineExpression(" in query:
+            gene = variables["gene"]
+            return {"data": {"target": {"id": gene, "approvedSymbol": "G1",
+                                        "baselineExpression": {"count": 0, "rows": []}}}}
+        raise AssertionError(f"unexpected query: {query}")
+
+    monkeypatch.setattr(fots.Client, "post", fake_post)
+    raw_dir = fots.fetch("MONDO_9999002", tmp_path / "out", top_n=1, evidence_per_source=5, max_rows=2, pause_s=0.0)
+    manifest = json.loads((raw_dir / "manifest.json").read_text(encoding="utf-8"))
+    assoc_files = [r["file"] for r in manifest["requests"] if r["kind"] == "associations"]
+    assert assoc_files[0] == "associations_total.json"
+    assert "associations_ENSG0000010.json" in assoc_files
+    assert "associations_ENSG0000011.json" in assoc_files
+    assert vos.verify_ot_slice(raw_dir, disease_id="MONDO_9999002", mode="raw")["disease_id"] == "MONDO_9999002"
+    summary = build_open_targets_tables(raw_dir, tmp_path / "tables")
+    assert summary["open_targets_overall_rows_by_layer"] == {"open_core": 5}
+
+
 @pytest.mark.parametrize("detail,expected", [
     ('{"clinicalStages": null}', 'no clinical stage given; detail: {"clinicalStages": null}'),
     ('{"clinicalStages": ["PHASE_2", null]}', 'no clinical stage given; detail: {"clinicalStages": ["PHASE_2", null]}'),
