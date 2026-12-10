@@ -2105,7 +2105,9 @@ CLAIMS_MAP_FILE = "claims_map.json"
 NODE_KINDS = {"gene": "gene", "rna": "gene", "protein": "gene", "disease": "disease", "cell_type": "cell_type",
               "anatomy": "tissue", "measured_outcome": "measured_outcome", "gene_set": "gene_set",
               "chemical": "drug_or_perturbation"}
-ID_KINDS = (*REGISTRY_TYPE_BY_KIND, "gene_set")
+OPTIONAL_ID_KINDS = ("pathway_or_process", "measured_outcome")
+STRICT_ID_KINDS = tuple(k for k in (*REGISTRY_TYPE_BY_KIND, "gene_set") if k not in OPTIONAL_ID_KINDS)
+ID_KINDS = STRICT_ID_KINDS
 NODE_KIND_LABELS = {"gene": "gene", "disease": "disease", "cell_type": "cell type", "tissue": "tissue",
                     "measured_outcome": "measured outcome", "gene_set": "gene set",
                     "drug_or_perturbation": "drug or perturbation", "other": "other"}
@@ -2135,7 +2137,7 @@ def _thing(reg: Registry, participant: dict[str, Any]) -> tuple[str, str, str, b
     key = participant.get("id") or _fold(label)
     if participant.get("defined_as"):
         key = f"{key} defined as {_fold(participant['defined_as'])}"
-    per_paper = kind in ID_KINDS or kind == "other"
+    per_paper = kind in STRICT_ID_KINDS or kind == "other" or (kind in OPTIONAL_ID_KINDS and bool(participant.get("id")))
     if participant.get("measures"):
         _, measured_key, measured_label, _, measured_per_paper = _thing(reg, participant["measures"])
         key, label = f"{key} of {measured_key}", f"{label} of {measured_label}"
@@ -2149,9 +2151,9 @@ def _node(reg: Registry, participant: dict[str, Any], paper_id: str) -> dict[str
 
     - An ID the registry resolves is the key, and the node joins every paper that names it (has_registry_id).
     - A gene set with a source and an ID is keyed by both and joins papers, though the registry holds no gene sets.
-    - A kind with an identifier source (ID_KINDS) whose ID is missing or not in the registry, and the kind `other`,
-      are keyed by the ID as written or else the label, and scoped to their paper: <paper_id>:<kind>:<key>.
-    - A kind with no identifier source yet (a measured outcome, a pathway or process, a cellular component, ...) is
+    - A kind requiring an identifier source (STRICT_ID_KINDS) whose ID is missing or not in the registry, and the kind
+      `other`, are keyed by the ID as written or else the label, and scoped to their paper: <paper_id>:<kind>:<key>.
+    - A kind with optional or no identifier source yet (OPTIONAL_ID_KINDS, a cellular component, ...) without an ID is
       keyed by its label in lower case with single spaces, and joins papers.
     A measured outcome adds what it measures to its key, and a perturbation is its action and its target; either is
     scoped to its paper when the thing inside is."""
@@ -2164,13 +2166,16 @@ def _node(reg: Registry, participant: dict[str, Any], paper_id: str) -> dict[str
 
 def _end(participant: dict[str, Any], node_id: str) -> str:
     """One end of a claim as a link compares it: its node, and what else the claim_key compares there (a form, a
-    unit, a dose)."""
+    unit on a measured outcome, a dose)."""
     of_the_thing = ("kind", "label", "id", "measures", "source", "defined_as")
     if "action" in participant:
         rest = {k: v for k, v in participant.items() if k != "entity"}
-        rest["entity"] = {k: v for k, v in participant["entity"].items() if k not in of_the_thing}
+        ent = participant["entity"]
+        drop = (*of_the_thing, "unit") if ent.get("kind") == "phenotype" else of_the_thing
+        rest["entity"] = {k: v for k, v in ent.items() if k not in drop}
     else:
-        rest = {k: v for k, v in participant.items() if k not in of_the_thing}
+        drop = (*of_the_thing, "unit") if participant.get("kind") == "phenotype" else of_the_thing
+        rest = {k: v for k, v in participant.items() if k not in drop}
     return json.dumps({**rest, "node": node_id}, sort_keys=True)
 
 

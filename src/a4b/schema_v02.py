@@ -95,6 +95,7 @@ REGISTRY_TYPE_BY_KIND: dict[str, set[str]] = {
     "cell_type": {"cell_type"},
     "phenotype": {"phenotype"},
     "organism": {"taxon"},
+    "pathway_or_process": {"pathway_or_process", "biological_process"},
 }
 INTERVENTIONAL_DESIGNS = ("randomised_controlled_trial", "non_randomised_intervention", "controlled_laboratory_experiment")
 SIGNED_ASSOCIATION = ("positively_associated_with", "negatively_associated_with")
@@ -920,9 +921,13 @@ def _claims_post_checks(claims_doc: dict[str, Any], repo_root: Path | None) -> l
 
 
 def _identity(node: Any) -> Any:
-    """A participant without its label where it has an id, so two spellings of one resolved thing compare equal."""
+    """A participant without its label where it has an id (and without unit on phenotype), so resolved variants compare equal."""
     if isinstance(node, dict):
-        return {k: _identity(v) for k, v in node.items() if not (k == "label" and "id" in node)}
+        return {
+            k: _identity(v)
+            for k, v in node.items()
+            if not (k == "label" and "id" in node) and not (k == "unit" and node.get("kind") == "phenotype")
+        }
     if isinstance(node, list):
         return [_identity(v) for v in node]
     return node

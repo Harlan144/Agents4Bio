@@ -555,8 +555,35 @@
           "then": {
             "properties": {
               "id": {
-                "pattern": "^MP:[0-9]{7}$",
-                "x-reason": "a phenotype takes an MP identifier"
+                "pattern": "^(?:MP:[0-9]{7}|EFO:[0-9]+|OBA:(?:[0-9]{7}|VT[0-9]{7})|WBPhenotype:[0-9]+)$",
+                "x-reason": "a phenotype takes an MP, EFO, OBA or WBPhenotype identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "pathway_or_process"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^GO:[0-9]{7}$",
+                "not": {
+                  "enum": [
+                    "GO:0007568",
+                    "GO:0007569",
+                    "GO:0010149"
+                  ]
+                },
+                "x-reason": "a pathway_or_process takes an active GO biological process identifier (obsolete GO:0007568/0007569/0010149 are refused)"
               }
             }
           }
@@ -594,7 +621,6 @@
                   "variant",
                   "cell_line",
                   "exposure",
-                  "pathway_or_process",
                   "cellular_component",
                   "measured_outcome",
                   "other"
@@ -661,24 +687,33 @@
         },
         {
           "if": {
-            "anyOf": [
-              {
-                "required": [
-                  "measures"
-                ]
-              },
-              {
-                "required": [
-                  "unit"
-                ]
-              }
+            "required": [
+              "measures"
             ]
           },
           "then": {
             "properties": {
               "kind": {
                 "const": "measured_outcome",
-                "x-reason": "only a measured outcome has measures and unit"
+                "x-reason": "only a measured outcome has measures"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "unit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "measured_outcome",
+                  "phenotype"
+                ],
+                "x-reason": "only a measured outcome or phenotype has unit"
               }
             }
           }
