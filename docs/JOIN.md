@@ -228,9 +228,12 @@ The core entry is three files, each starting with `schema_version: "0.4"`, plus 
 Leave out links.yaml. Look up identifiers with `a4b lookup "<label>" --taxon NCBITaxon:<number>` and organisms with
 `a4b lookup-taxon "<name>"`. Add `--kind <type>` (for example `--kind phenotype`) when genes crowd out the term you
 want, so that only terms of that type are returned. A gene, a transcript and a protein are all found with
-`--kind gene`. When a lookup finds nothing, write the label with no id. An experiment's assay has no label, so an
-assay the lookup does not find is written `UNRESOLVED:<assay name>`. Never coin an identifier. The
-output of `a4b lookup` on stdout is JSON, and its notices (no match, more than 10 candidates) go to stderr.
+`--kind gene`. To resolve many terms in one registry load with concise output, use
+`a4b lookup --batch --compact --taxon NCBITaxon:<number> "gene:<symbol>" "disease:<label>" ...` (or pipe one query per
+line on stdin; `--compact` defaults to `--limit 3` and hides non-MP phenotypes). When a lookup finds nothing, write
+the label with no id. An experiment's assay has no label, so an assay the lookup does not find is written
+`UNRESOLVED:<assay name>`. Never coin an identifier. The output of `a4b lookup` on stdout is JSON (or one line per hit
+with `--compact`), and its notices (no match, more than 10 candidates) go to stderr.
 
 Two cases need care. A phenotype takes only an MP identifier, so when `a4b lookup` returns a phenotype with another
 prefix (its row carries `not_a_format_0_2_phenotype_id`), do not use it: take an MP term, or write the label with no
