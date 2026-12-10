@@ -446,6 +446,9 @@ class _RaceAPI:
     def dispatch_pages(self, ref: str = "main") -> None:
         pass
 
+    def dispatch_trusted_verifications(self, ref: str = "main", inputs: dict[str, Any] | None = None) -> None:
+        pass
+
 
 @pytest.fixture
 def merge_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, _Main, list[float]]:

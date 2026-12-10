@@ -255,16 +255,18 @@ def test_a_paper_yaml_that_does_not_read_cleanly_is_refused_and_never_reaches_a_
 
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root reads any file")
 @pytest.mark.parametrize(("entry", "name"), [(V02_ENTRY, "paper.yaml"), (V02_ENTRY, "claims.yaml"), (V01_ENTRY, "claims.yaml")])
-def test_an_unreadable_entry_file_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str], entry: Path, name: str) -> None:
+def test_an_unreadable_entry_file_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str], entry: Path, name: str) -> None:
     folder = tmp_path / "entry"
     shutil.copytree(entry, folder)
     (folder / name).chmod(0)
     try:
-        code, out = run(capsys, main, ["check-paper", str(folder), *([STORED_V01_FLAG] if entry == V01_ENTRY else [])])
+        code = main(["check-paper", str(folder), *([STORED_V01_FLAG] if entry == V01_ENTRY else [])])
     finally:
         (folder / name).chmod(0o600)
-    assert code == 1
-    assert f"{name}: cannot be read (Permission denied)" in out
+    captured = capsys.readouterr()
+    assert code == 4
+    assert captured.out == ""
+    assert "Permission denied" in captured.err
 
 
 @pytest.mark.parametrize("spoil", ["fifo", "link"])

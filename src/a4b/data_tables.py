@@ -1653,7 +1653,7 @@ def check_data_entry(
 
     try:
         raw_data = _read_regular_file_bounded(data_path, MAX_DATA_YAML_BYTES, "data.yaml")
-    except (ValueError, OSError) as exc:
+    except ValueError as exc:
         return _fail_early([str(exc)])
 
     try:
@@ -1702,7 +1702,7 @@ def check_data_entry(
                     f"skipped_method_performance_claims={data_doc['skipped_method_performance_claims']} "
                     f"does not match method_performance claims in claims.yaml ({method_perf_count})"
                 )
-        except (ValueError, OSError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
+        except (ValueError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
             errors.append(f"Failed to read claims.yaml: {exc}")
 
     seen_table_ids: set[str] = set()

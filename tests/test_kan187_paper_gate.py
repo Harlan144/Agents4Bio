@@ -206,6 +206,9 @@ class FakeGitHubAPI(gate.GitHubAPI):
             raise gate.GateError("simulated Pages dispatch failure")
         self.dispatched_refs.append(ref)
 
+    def dispatch_trusted_verifications(self, ref: str = "main", inputs: dict[str, Any] | None = None) -> None:
+        pass
+
     def list_issue_labels(self, pr_number: int) -> list[str]:
         return list(self.labels)
 

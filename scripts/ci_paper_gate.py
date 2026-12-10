@@ -386,6 +386,16 @@ class GitHubAPI:
     def dispatch_pages(self, ref: str = "main") -> None:
         self.request("POST", f"/repos/{self.repo}/actions/workflows/pages.yml/dispatches", {"ref": ref})
 
+    def dispatch_trusted_verifications(self, ref: str = "main", inputs: dict[str, Any] | None = None) -> None:
+        body: dict[str, Any] = {"ref": ref}
+        if inputs:
+            body["inputs"] = inputs
+        self.request(
+            "POST",
+            f"/repos/{self.repo}/actions/workflows/trusted_verifications.yml/dispatches",
+            body,
+        )
+
     def dispatch_sweep(self, ref: str = "main") -> None:
         self.request("POST", f"/repos/{self.repo}/actions/workflows/paper_gate_sweep.yml/dispatches", {"ref": ref})
 
@@ -709,6 +719,20 @@ def classify_pr_files(
         )
 
     filenames = [str(f.get("filename") or "") for f in files]
+    trusted_verif_paths = [
+        p
+        for f in files
+        for p in (str(f.get("filename") or ""), str(f.get("previous_filename") or ""))
+        if p and (p.lstrip("./").split("/", 1)[0] == "trusted_verifications")
+    ]
+    if trusted_verif_paths:
+        return FileClassification(
+            "fail",
+            reasons=[
+                "pull request cannot touch trusted_verifications/: "
+                + ", ".join(list(dict.fromkeys(trusted_verif_paths))[:5])
+            ],
+        )
     under_papers = [p for p in filenames if p.startswith("papers/")]
     outside_papers = [p for p in filenames if not p.startswith("papers/")]
 
@@ -4254,6 +4278,14 @@ def run_merge(
             f"::warning::Pages workflow dispatch failed after merge (scheduled rebuild will recover): {exc}",
             file=sys.stderr,
         )
+    if cls.kind in ("new", "new_with_data", "edit"):
+        try:
+            api.dispatch_trusted_verifications("main", {"paper_ids": cls.pmcid, "reconcile": "true"})
+        except GateError as exc:
+            print(
+                f"::warning::Trusted verifications workflow dispatch failed after merge (scheduled reconcile will recover): {exc}",
+                file=sys.stderr,
+            )
     return {"merged": "true", "pages_dispatched": dispatched}
 
 

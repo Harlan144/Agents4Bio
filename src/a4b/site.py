@@ -3083,6 +3083,13 @@ def _write_exclusions_csv(path: Path, excluded_entries: list[dict[str, str]]) ->
     path.write_text(buf.getvalue(), encoding="utf-8")
 
 
+def _paper_access_statuses(paper_docs: dict[str, dict[str, Any]]) -> dict[str, str]:
+    return {
+        pid: (doc.get("access_status") if isinstance(doc, dict) and isinstance(doc.get("access_status"), str) else "")
+        for pid, doc in paper_docs.items()
+    }
+
+
 def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path,
                  include_share_alike: bool = False, reg: Registry | None = None,
                  _loaded: dict[str, Any] | None = None, _demo_checked: bool = False,
@@ -3103,7 +3110,12 @@ def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str
     view_entries = loaded["view_entries"]
     statuses = (
         claim_statuses if claim_statuses is not None
-        else resolve_papers_verification_statuses(papers_root, view_entries, repo_root=repo_root)
+        else resolve_papers_verification_statuses(
+            papers_root,
+            view_entries,
+            repo_root=repo_root,
+            access_statuses=_paper_access_statuses(loaded["paper_docs"]),
+        )
     )
     papers = _paper_info(view_entries, papers_root=papers_root, paper_docs=loaded["paper_docs"])
     with tempfile.TemporaryDirectory(prefix="a4b_site_") as tmp:
@@ -3179,6 +3191,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         only_dirs=tallies["keep"],
         history_cache=tallies["history"],
         verdicts_by_paper=verdicts_by_paper,
+        access_statuses=_paper_access_statuses(loaded["paper_docs"]),
     )
     pages = list(disease_data(
         disease_ids, papers_path, views_dir, include_share_alike, reg,

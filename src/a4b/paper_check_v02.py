@@ -790,7 +790,11 @@ def check_entry(
         if verifications_dir is not None:
             paper_obj = entry.get("paper") if isinstance(entry, dict) else None
             pid = paper_obj.get("paper_id") if isinstance(paper_obj, dict) else None
-            if isinstance(pid, str) and _SAFE_PAPER_ID_RE.fullmatch(pid):
+            if (
+                isinstance(pid, str)
+                and _SAFE_PAPER_ID_RE.fullmatch(pid)
+                and not (entry_dir.parent.parent.name == "papers" and pid != entry_dir.name)
+            ):
                 remove_claim_verifications(pid, verifications_dir)
         return out
     problems, out["counts"] = _structure_problems(entry["claims"]["claims"], entry["paper"]["access_status"])
@@ -892,8 +896,12 @@ def check_entry(
                 paper_source=out["paper_source"],
                 identity=out["identity"],
             )
-        elif out["result"] != "passed":
-            remove_claim_verifications(entry["paper"]["paper_id"], verifications_dir)
+        elif (out["result"] == "refused" and out["text_source"] != "file") or (
+            entry["paper"]["access_status"] == CLOSED_ACCESS and text_file is None
+        ):
+            pid = entry["paper"]["paper_id"]
+            if not (entry_dir.parent.parent.name == "papers" and pid != entry_dir.name):
+                remove_claim_verifications(pid, verifications_dir)
     return out
 
 

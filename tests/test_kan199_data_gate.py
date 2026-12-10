@@ -345,6 +345,9 @@ class FakeGitHubAPI(gate.GitHubAPI):
     def dispatch_pages(self, ref: str = "main") -> None:
         self.dispatched_refs.append(ref)
 
+    def dispatch_trusted_verifications(self, ref: str = "main", inputs: dict[str, Any] | None = None) -> None:
+        pass
+
     def list_recent_workflow_runs(
         self,
         *,
