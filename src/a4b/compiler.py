@@ -28,7 +28,8 @@ from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verific
 PAPER_COLUMNS = ["paper_id", "title", "year", "access_status"]
 CLAIM_COLUMNS = [
     "claim_id", "paper_id", "subject_json", "predicate", "object_id", "direction",
-    "magnitude", "context_id", "backed_by", "quote_or_anchor", "verification_status",
+    "magnitude", "reported_stats_json", "context_id", "backed_by", "quote_or_anchor",
+    "verification_status",
 ]
 CONTRAST_COLUMNS = [
     "contrast_id", "dataset_id", "question_title", "unit_of_replication",
@@ -37,6 +38,7 @@ CONTRAST_COLUMNS = [
 LINK_COLUMNS = [
     "paper_id", "claim_id", "contrast_id", "link_status", "link_type",
     "variable_match", "context_match", "modality_match", "feature_id", "notes",
+    "direction_agreement", "reproduction_status", "reproduction_detail",
 ]
 NORMAL_CLAIM_COLUMNS = [
     "claim_id", "paper_id", "claim_key", "subject_json", "predicate", "object_json", "direction", "significance",
@@ -241,6 +243,342 @@ def normal_claim_rows(
     return rows
 
 
+REPRO_EXACT_REL_TOL = 0.10
+REPRO_APPROX_REL_TOL = 0.50
+REPRO_SCALE_FLOOR = 1e-6
+_REPRO_EPS = 1e-6
+_REPRO_ZERO_TOL = 1e-12
+_PLAIN_FLOAT_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
+_UNPAIRED_TWOGROUP_TTEST_RE = re.compile(
+    r"^(?:(?:unpaired|two[- ]sample|independent(?:[- ]samples?)?|student(?:'?s)?|ols)[\s_]+){0,2}"
+    r"t(?:[-_\s]*test)?$",
+    re.IGNORECASE,
+)
+_LOG2_EFFECT_KEYS = ("log2fc", "log2FC", "log2_fc", "log2_fold_change")
+_RAW_DIFF_KEYS = ("mean_diff", "mean_difference")
+_OTHER_SCALE_EFFECT_KEYS = frozenset({
+    "log_fc",
+    "ln_fc",
+    "effect",
+    "effect_size",
+    "beta",
+    "mean_beta_difference",
+    "cohens_d",
+    "cohens_dz",
+    "smd",
+    "hedges_g",
+    "unstandardized_b",
+    "slope",
+    "fold_change",
+    "mean_diff",
+    "mean_difference",
+    "log2fc",
+    "log2FC",
+    "log2_fc",
+    "log2_fold_change",
+})
+
+
+def _parse_finite_float(val: Any) -> float | None:
+    if val is None or isinstance(val, (bool, np.bool_)):
+        return None
+    if isinstance(val, (int, float, np.integer, np.floating)):
+        f = float(val)
+        return f if math.isfinite(f) else None
+    if isinstance(val, str):
+        s = val.strip()
+        if _PLAIN_FLOAT_RE.fullmatch(s):
+            f = float(s)
+            return f if math.isfinite(f) else None
+    return None
+
+
+def _is_measured(measured: Any) -> bool:
+    if measured is None:
+        return True
+    if isinstance(measured, (bool, np.bool_)):
+        return bool(measured)
+    if isinstance(measured, (int, float, np.integer, np.floating)):
+        f = float(measured)
+        return math.isfinite(f) and f != 0.0
+    if isinstance(measured, str):
+        return measured.strip().lower() not in {"false", "0", "no", ""}
+    return bool(measured)
+
+
+def _parse_reported_stats(raw: Any) -> dict[str, Any]:
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+    return {}
+
+
+def _apply_claim_sign(val: float, claim_direction: str | None) -> float:
+    """Sign an unsigned positive reported value negative when the claim states a decrease."""
+    if claim_direction == "decrease" and val > 0.0:
+        return -val
+    return val
+
+
+def _extract_claimed_quantity(
+    claim_direction: str | None,
+    claimed_magnitude: Any,
+    stats: dict[str, Any],
+    effect_metric: str | None,
+) -> tuple[float | None, str | None, str | None]:
+    """Return ``(claimed_value, compared_quantity, reason)`` matching only m0's declared scale."""
+    if effect_metric == "log2FC":
+        for key in _LOG2_EFFECT_KEYS:
+            val = _parse_finite_float(stats.get(key))
+            if val is not None:
+                return _apply_claim_sign(val, claim_direction), "effect", None
+
+        if "fold_change" in stats:
+            fc = _parse_finite_float(stats.get("fold_change"))
+            if fc is not None and fc > 0.0:
+                if claim_direction == "increase" and fc >= 1.0:
+                    return math.log2(fc), "effect", None
+                if claim_direction == "decrease" and fc <= 1.0:
+                    return math.log2(fc), "effect", None
+                if claim_direction == "null" and fc == 1.0:
+                    return 0.0, "effect", None
+                return None, None, "statistics present, not comparable (ambiguous fold_change for claim direction)"
+    elif effect_metric == "SMD_or_diff":
+        for key in _RAW_DIFF_KEYS:
+            val = _parse_finite_float(stats.get(key))
+            if val is not None:
+                return _apply_claim_sign(val, claim_direction), "effect", None
+
+    test_str = str(stats.get("test") or "").strip()
+    t_val = _parse_finite_float(stats.get("t_value"))
+    stat_val = _parse_finite_float(stats.get("statistic"))
+    if test_str and _UNPAIRED_TWOGROUP_TTEST_RE.fullmatch(test_str):
+        chosen = t_val if t_val is not None else stat_val
+        if chosen is not None:
+            return _apply_claim_sign(chosen, claim_direction), "t_statistic", None
+
+    if t_val is not None and not test_str:
+        return None, None, "statistics present, not comparable (t_value without named unpaired two-group t-test)"
+    if stat_val is not None or t_val is not None:
+        if test_str:
+            return None, None, f"statistics present, not comparable (test {test_str!r} is not an unpaired two-group t-test)"
+        return None, None, "statistics present, not comparable (statistic without named unpaired two-group t-test)"
+
+    mismatched = [k for k in _OTHER_SCALE_EFFECT_KEYS if k in stats]
+    if mismatched:
+        return None, None, f"statistics present, not comparable (scale {mismatched[0]!r} does not match m0 {effect_metric!r})"
+    if stats:
+        return None, None, "statistics present, not comparable (no declared-scale effect or unpaired t-statistic)"
+    if claimed_magnitude is not None and (not isinstance(claimed_magnitude, str) or claimed_magnitude.strip()):
+        return None, None, "statistics present, not comparable (bare magnitude has no declared scale)"
+    return None, None, "no quantitative claimed statistics"
+
+
+def classify_claim_reproduction(
+    claim_direction: str | None,
+    claimed_magnitude: Any,
+    reported_stats: dict[str, Any] | str | None,
+    observed_effect: float | None,
+    observed_std_error: float | None = None,
+    *,
+    observed_p_value: float | None = None,
+    effect_metric: str | None = None,
+    model_status: str | None = None,
+    measured: Any = True,
+    link_status: str | None = None,
+    link_type: str | None = None,
+    modality_match: str | None = None,
+    context_match: str | None = None,
+) -> dict[str, Any]:
+    """Compare a claim against same-data ``m0_author`` output using tight numerical tolerances.
+
+    Never uses 95% CI inclusion. Only ``model_status == "estimable"`` rows on exact same-experiment,
+    same-modality, exact-context links are judged, and only metrics declared on ``m0``'s scale are compared.
+    Returns ``direction_agreement`` in ``{"agrees", "disagrees", "null_vs_claimed", "not_comparable"}`` and
+    ``reproduction_status`` in
+    ``{"reproduced_exact", "approximate_reconstruction", "not_reproduced", "not_applicable", "not_computable"}``.
+    """
+    obs_eff = _parse_finite_float(observed_effect)
+    obs_se = _parse_finite_float(observed_std_error)
+    obs_p = _parse_finite_float(observed_p_value)
+    measured_ok = _is_measured(measured)
+    model_status_clean = (
+        None
+        if (model_status is None or (isinstance(model_status, float) and math.isnan(model_status)))
+        else str(model_status)
+    )
+    status_ok = model_status_clean is None or model_status_clean == "estimable"
+    m0_estimable = obs_eff is not None and measured_ok and status_ok
+
+    if not m0_estimable:
+        dir_agree = "not_comparable"
+    elif claim_direction == "increase":
+        dir_agree = "null_vs_claimed" if obs_eff == 0.0 else ("agrees" if obs_eff > 0.0 else "disagrees")
+    elif claim_direction == "decrease":
+        dir_agree = "null_vs_claimed" if obs_eff == 0.0 else ("agrees" if obs_eff < 0.0 else "disagrees")
+    elif claim_direction == "null":
+        if obs_p is not None and obs_p < 0.05 and abs(obs_eff) > _REPRO_ZERO_TOL:
+            dir_agree = "disagrees"
+        elif abs(obs_eff) <= _REPRO_ZERO_TOL or (obs_p is not None and obs_p >= 0.05):
+            dir_agree = "agrees"
+        else:
+            dir_agree = "not_comparable"
+    else:
+        dir_agree = "not_comparable"
+
+    is_proxy = (
+        link_status == "proxy_only"
+        or (link_type is not None and link_type != "same_experiment")
+        or (modality_match is not None and modality_match != "same")
+        or (context_match is not None and context_match != "exact")
+    )
+    if is_proxy:
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_applicable",
+            "claimed_value": None,
+            "observed_value": obs_eff if m0_estimable else None,
+            "compared_quantity": None,
+            "detail": (
+                f"non-reproduction link ({link_status or 'unknown'}/{link_type or 'unknown'}, "
+                f"modality={modality_match or 'unknown'}, context={context_match or 'unknown'})"
+            ),
+        }
+
+    if not measured_ok:
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_computable",
+            "claimed_value": None,
+            "observed_value": None,
+            "compared_quantity": None,
+            "detail": "m0_author feature was not measured",
+        }
+    if not status_ok:
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_computable",
+            "claimed_value": None,
+            "observed_value": None,
+            "compared_quantity": None,
+            "detail": f"m0_author model_status is {model_status_clean!r} (only 'estimable' is judged)",
+        }
+    if obs_eff is None:
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_computable",
+            "claimed_value": None,
+            "observed_value": None,
+            "compared_quantity": None,
+            "detail": "m0_author observation missing or not estimable",
+        }
+
+    stats = _parse_reported_stats(reported_stats)
+    claimed_val, quantity, reason = _extract_claimed_quantity(claim_direction, claimed_magnitude, stats, effect_metric)
+    if claimed_val is None or quantity is None:
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_computable",
+            "claimed_value": None,
+            "observed_value": obs_eff,
+            "compared_quantity": None,
+            "detail": reason or "no quantitative claimed statistics",
+        }
+
+    if quantity == "t_statistic":
+        if obs_se is None or obs_se <= 0.0:
+            return {
+                "direction_agreement": dir_agree,
+                "reproduction_status": "not_computable",
+                "claimed_value": claimed_val,
+                "observed_value": None,
+                "compared_quantity": quantity,
+                "detail": "m0_author std_error missing or non-positive for t-statistic comparison",
+            }
+        obs_val = obs_eff / obs_se
+    else:
+        obs_val = obs_eff
+
+    if dir_agree in ("disagrees", "null_vs_claimed"):
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_reproduced",
+            "claimed_value": claimed_val,
+            "observed_value": obs_val,
+            "compared_quantity": quantity,
+            "detail": f"{quantity}: claimed={claimed_val:.4g}, m0={obs_val:.4g} (direction {dir_agree})",
+        }
+
+    if claimed_val != 0.0 and (
+        obs_val == 0.0 or (claimed_val > 0.0) != (obs_val > 0.0)
+    ):
+        return {
+            "direction_agreement": dir_agree,
+            "reproduction_status": "not_reproduced",
+            "claimed_value": claimed_val,
+            "observed_value": obs_val,
+            "compared_quantity": quantity,
+            "detail": f"{quantity}: claimed={claimed_val:.4g}, m0={obs_val:.4g} (sign mismatch or zero observed)",
+        }
+
+    abs_diff = abs(obs_val - claimed_val)
+    denom = abs(claimed_val) if claimed_val != 0.0 else REPRO_SCALE_FLOOR
+    rel_diff = abs_diff / denom
+
+    if rel_diff <= REPRO_EXACT_REL_TOL + _REPRO_EPS:
+        repro_status = "reproduced_exact"
+    elif rel_diff <= REPRO_APPROX_REL_TOL + _REPRO_EPS:
+        repro_status = "approximate_reconstruction"
+    else:
+        repro_status = "not_reproduced"
+
+    return {
+        "direction_agreement": dir_agree,
+        "reproduction_status": repro_status,
+        "claimed_value": claimed_val,
+        "observed_value": obs_val,
+        "compared_quantity": quantity,
+        "detail": f"{quantity}: claimed={claimed_val:.4g}, m0={obs_val:.4g}, abs_diff={abs_diff:.4g}, rel_diff={100.0 * rel_diff:.1f}%",
+    }
+
+
+def _link_reproduction(
+    cl: dict[str, Any] | None,
+    m0: dict[str, Any] | None,
+    lk: Any,
+) -> dict[str, Any]:
+    if cl is None:
+        return {
+            "direction_agreement": "not_comparable",
+            "reproduction_status": "not_computable",
+            "claimed_value": None,
+            "observed_value": None,
+            "compared_quantity": None,
+            "detail": "claim not found in biological claims table (missing or method_performance)",
+        }
+    m0_row = m0 or {}
+    return classify_claim_reproduction(
+        cl["direction"],
+        cl.get("magnitude"),
+        cl.get("reported_stats_json"),
+        m0_row.get("effect"),
+        m0_row.get("std_error"),
+        observed_p_value=m0_row.get("p_value"),
+        effect_metric=m0_row.get("effect_metric"),
+        model_status=m0_row.get("model_status"),
+        measured=m0_row.get("measured"),
+        link_status=lk.get("link_status"),
+        link_type=lk.get("link_type"),
+        modality_match=lk.get("modality_match"),
+        context_match=lk.get("context_match"),
+    )
+
+
 def classify_model_comparison(beta_ref: float, se_ref: float, beta_alt: float, se_alt: float) -> str:
     """Separate magnitude shift from precision loss (never call unchanged beta with wider SE 'attenuated')."""
     if not np.isfinite(beta_alt) or not np.isfinite(se_alt):
@@ -305,6 +643,11 @@ def compile_map(
                     "object_id": term_of(cl["object"]),
                     "direction": cl["direction"],
                     "magnitude": cl.get("magnitude"),
+                    "reported_stats_json": (
+                        json.dumps(cl["reported_stats"], sort_keys=True)
+                        if cl.get("reported_stats") is not None
+                        else None
+                    ),
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
@@ -338,6 +681,11 @@ def compile_map(
                     "object_id": cl["object"]["id"],
                     "direction": cl["direction"],
                     "magnitude": cl.get("magnitude"),
+                    "reported_stats_json": (
+                        json.dumps(cl["reported_stats"], sort_keys=True)
+                        if cl.get("reported_stats") is not None
+                        else None
+                    ),
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
@@ -399,6 +747,23 @@ def compile_map(
         obs_df["specificity_z"] = (obs_df["z_stat"].abs().to_numpy(dtype=float) * prior_penalty).astype(np.float32)
         obs_df["is_generic_responder"] = priors >= 0.30
 
+    claims_by_key = {(c["paper_id"], c["claim_id"]): c for c in claims}
+    m0_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    if not obs_df.empty and "model_id" in obs_df.columns:
+        m0_rows = obs_df[obs_df["model_id"] == "m0_author"]
+        for _, mrow in m0_rows.iterrows():
+            m0_by_key.setdefault((str(mrow["contrast_id"]), str(mrow["feature_id"])), mrow.to_dict())
+
+    repro_counts: dict[str, int] = {}
+    for lk in links:
+        cl = claims_by_key.get((lk["paper_id"], lk["claim_id"]))
+        m0 = m0_by_key.get((lk["contrast_id"], lk["feature_id"]))
+        repro = _link_reproduction(cl, m0, lk)
+        lk["direction_agreement"] = repro["direction_agreement"]
+        lk["reproduction_status"] = repro["reproduction_status"]
+        lk["reproduction_detail"] = repro["detail"]
+        repro_counts[repro["reproduction_status"]] = repro_counts.get(repro["reproduction_status"], 0) + 1
+
     conn = sqlite3.connect(db_path)
     try:
         pd.DataFrame(list(reg.terms.values())).drop(columns=["synonyms"], errors="ignore").to_sql("entities", conn, index=False)
@@ -427,6 +792,7 @@ def compile_map(
         "n_contrasts": len(contrasts),
         "n_observations": len(obs_df),
         "n_m1_rows_excluded_normalization_uncertain": n_uncertain_excluded,
+        "link_reproduction_counts": repro_counts,
         "normalisation_report": str(report_path),
         "normalisation": {k: normalisation[k] for k in ("n_claims_read", "n_claims_normalised", "normalised",
                                                         "not_normalised")},
@@ -439,7 +805,10 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
     try:
         claims_df = pd.read_sql_query("SELECT * FROM claims", conn)
         links_df = pd.read_sql_query("SELECT * FROM links", conn)
-        obs_df = pd.read_sql_query("SELECT * FROM observations", conn)
+        has_obs = bool(
+            conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='observations'").fetchone()
+        )
+        obs_df = pd.read_sql_query("SELECT * FROM observations", conn) if has_obs else pd.DataFrame()
         ents_df = pd.read_sql_query("SELECT * FROM entities", conn).set_index("id")
     finally:
         conn.close()
@@ -458,22 +827,32 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         oname = ents_df.loc[cl["object_id"], "name"] if cl["object_id"] in ents_df.index else cl["object_id"]
         lines.append(f"  - [{cl['claim_id']}] {cl['predicate']} -> {oname} ({cl['direction']}) | Backed by: {cl['backed_by']}")
 
-    lines.append("\n2. MODEL SENSITIVITY & LINK STATUS (Only RUBRIC_CONFIRMED count toward public claim rollups):")
+    claims_by_key = {
+        (str(r["paper_id"]), str(r["claim_id"])): r.to_dict()
+        for _, r in claims_df.iterrows()
+    }
+
+    lines.append("\n2. MODEL SENSITIVITY & PER-LINK REPRODUCTION STATUS (Only RUBRIC_CONFIRMED count toward public claim rollups):")
     for _, lk in links_df.iterrows():
         if target_feature_id and lk["feature_id"] != target_feature_id:
             continue
-        sub = obs_df[(obs_df["contrast_id"] == lk["contrast_id"]) & (obs_df["feature_id"] == lk["feature_id"])].set_index("model_id")
-        if sub.empty:
-            continue
-        m0 = sub.loc["m0_author"] if "m0_author" in sub.index else None
-        m1 = sub.loc["m1_replicate_adjusted"] if "m1_replicate_adjusted" in sub.index else None
-        m2 = sub.loc["m2_composition_adjusted"] if "m2_composition_adjusted" in sub.index else None
+        if not obs_df.empty:
+            sub = obs_df[(obs_df["contrast_id"] == lk["contrast_id"]) & (obs_df["feature_id"] == lk["feature_id"])].set_index("model_id")
+        else:
+            sub = pd.DataFrame()
+        m0 = sub.loc["m0_author"] if (not sub.empty and "m0_author" in sub.index) else None
+        m1 = sub.loc["m1_replicate_adjusted"] if (not sub.empty and "m1_replicate_adjusted" in sub.index) else None
+        m2 = sub.loc["m2_composition_adjusted"] if (not sub.empty and "m2_composition_adjusted" in sub.index) else None
         status = (
             classify_model_comparison(float(m0["effect"]), float(m0["std_error"]), float(m1["effect"]), float(m1["std_error"]))
             if (m0 is not None and m1 is not None)
             else "n/a"
         )
-        m0_str = f"{m0['effect']:.2f}±{m0['std_error']:.2f}" if m0 is not None else "n/a"
+        m0_str = (
+            f"{m0['effect']:.2f}±{m0['std_error']:.2f}"
+            if (m0 is not None and np.isfinite(m0["effect"]) and np.isfinite(m0["std_error"]))
+            else (str(m0["model_status"]) if m0 is not None else "n/a")
+        )
         m1_str = f"{m1['effect']:.2f}±{m1['std_error']:.2f} (q={m1['q_value']:.3g}, N={m1['n_units_case']}v{m1['n_units_ref']})" if m1 is not None else "n/a"
         m2_str = (
             f"{m2['effect']:.2f}±{m2['std_error']:.2f}"
@@ -486,13 +865,31 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             else txt
             for m, txt in ((m0, m0_str), (m1, m1_str), (m2, m2_str))
         )
+        cl = claims_by_key.get((str(lk["paper_id"]), str(lk["claim_id"])))
+        repro = _link_reproduction(cl, m0.to_dict() if m0 is not None else None, lk)
+        raw_dir = lk.get("direction_agreement")
+        raw_repro = lk.get("reproduction_status")
+        dir_agree = str(raw_dir) if (raw_dir is not None and pd.notna(raw_dir) and str(raw_dir)) else repro["direction_agreement"]
+        repro_status = str(raw_repro) if (raw_repro is not None and pd.notna(raw_repro) and str(raw_repro)) else repro["reproduction_status"]
+        if repro["claimed_value"] is not None and repro["observed_value"] is not None:
+            if repro["compared_quantity"] == "t_statistic":
+                repro_summary = f"claimed_t={repro['claimed_value']:.2f}, m0_t={repro['observed_value']:.2f}, direction={dir_agree}"
+            else:
+                repro_summary = f"claimed={repro['claimed_value']:.2f}, m0={repro['observed_value']:.2f}, direction={dir_agree}"
+        elif repro_status == "not_applicable":
+            repro_summary = f"direction={dir_agree} ({lk.get('link_status')}/{lk.get('link_type')})"
+        else:
+            repro_summary = f"{repro['detail']}, direction={dir_agree}"
         lines.append(
             f"  - Link [{lk['link_status'].upper()}] {lk['claim_id']} <-> {lk['contrast_id']}:\n"
-            f"      m0={m0_str} | m1={m1_str} | m2={m2_str} -> Replicate comparison: [{status}]"
+            f"      m0={m0_str} | m1={m1_str} | m2={m2_str} -> Replicate comparison: [{status}]\n"
+            f"      Claim vs m0: {repro_summary} -> Reproduction: [{repro_status}]"
         )
 
     lines.append("\n3. MEASURED IN DATASET & ABSENT FROM EXTRACTED CLAIMS (FDR q < 0.05):")
     claimed_ids = set(claims_df["object_id"])
+    if obs_df.empty:
+        return "\n".join(lines)
     m1_obs = obs_df[
         (obs_df["model_id"] == "m1_replicate_adjusted")
         & (~obs_df["feature_id"].isin(claimed_ids))

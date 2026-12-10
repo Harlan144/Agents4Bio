@@ -22,10 +22,27 @@ import tempfile
 from typing import Any
 
 from a4b._common import (  # noqa: F401
+    BACKBONE_LICENCE_TABLE,
+    BACKBONE_SOURCE_LAYERS,
+    EVIDENCE_CHANNELS,
+    EXCLUDED_SOURCE_LAYERS,
+    FORBIDDEN_OPEN_CORE_CHANNELS,
+    GO_CHANNEL_BY_CODE,
+    GO_CLASSICAL_EXPERIMENTAL,
+    GO_CURATED_KNOWLEDGE_CODES,
+    GO_ELECTRONIC_CODES,
+    GO_EXPERIMENTAL_CODES,
+    GO_HTP_EXPERIMENTAL,
+    GO_OPEN_CORE_CODES,
+    GO_PHYLOGENETIC_CODES,
     LAYERS,
     STRICTNESS,
+    VARIANT_ONLY_SOURCES,
+    is_forbidden_backbone_filename,
+    load_backbone_sources,
     prepare_out_dir,
     read_regular_file,
+    require_open_core_source,
     strictest,
     write_bytes_new,
 )
@@ -39,7 +56,7 @@ LICENCE_TABLE = Path(str(resources.files("a4b").joinpath("open_targets_sources.t
 AGGREGATOR = "open_targets"
 UNLISTED_LICENCE = "not in the licence table"
 
-_S, _F, _I, _LS = pa.string(), pa.float64(), pa.int64(), pa.list_(pa.string())
+_S, _F, _I, _B, _LS = pa.string(), pa.float64(), pa.int64(), pa.bool_(), pa.list_(pa.string())
 SCHEMAS: dict[str, pa.Schema] = {
     "assertions": pa.schema([
         ("assertion_id", _S), ("subject_id", _S), ("subject_type", _S), ("subject_name", _S),
@@ -72,6 +89,54 @@ REQUIRED = {
                "source_tier", "licence", "licence_layer"],
 }
 ID_COLUMN = {"assertions": "assertion_id", "evidence": "evidence_id", "levels": "level_id"}
+
+_BACKBONE_ASSERTIONS_SCHEMA = pa.schema([
+    *SCHEMAS["assertions"],
+    ("evidence_channel", _S),
+    ("negated", _B),
+    ("upstream_release", _S),
+])
+BACKBONE_SCHEMAS: dict[str, pa.Schema] = {
+    "backbone_assertions": _BACKBONE_ASSERTIONS_SCHEMA,
+    "phylogenetic_iba": _BACKBONE_ASSERTIONS_SCHEMA,
+    "backbone_levels": pa.schema([
+        *SCHEMAS["levels"],
+        ("evidence_channel", _S),
+        ("upstream_release", _S),
+    ]),
+    "variant_assertions": pa.schema([
+        ("assertion_id", _S), ("variant_id", _S), ("rsid", _S),
+        ("subject_id", _S), ("subject_type", _S), ("subject_name", _S),
+        ("object_id", _S), ("object_type", _S), ("object_name", _S),
+        ("relationship_source", _S), ("study_id", _S), ("project_id", _S),
+        ("beta", _F), ("p_value", _F), ("finemapping_method", _S), ("confidence", _S),
+        ("biosample_id", _S), ("biosample_name", _S), ("publication_ids", _LS),
+        ("original_source", _S), ("aggregator", _S), ("release", _S), ("upstream_release", _S),
+        ("evidence_channel", _S), ("source_detail", _S), ("source_tier", _S),
+        ("licence", _S), ("licence_layer", _S),
+    ]),
+}
+BACKBONE_REQUIRED: dict[str, list[str]] = {
+    "backbone_assertions": [
+        *REQUIRED["assertions"], "aggregator", "evidence_channel", "negated", "upstream_release",
+    ],
+    "phylogenetic_iba": [
+        *REQUIRED["assertions"], "aggregator", "evidence_channel", "negated", "upstream_release",
+    ],
+    "backbone_levels": [*REQUIRED["levels"], "evidence_channel", "upstream_release"],
+    "variant_assertions": [
+        "assertion_id", "variant_id", "subject_id", "subject_type", "object_id", "object_type",
+        "relationship_source", "study_id", "publication_ids", "original_source", "aggregator",
+        "release", "upstream_release", "evidence_channel", "source_tier", "licence", "licence_layer",
+    ],
+}
+BACKBONE_ID_COLUMN: dict[str, str] = {
+    "backbone_assertions": "assertion_id",
+    "phylogenetic_iba": "assertion_id",
+    "backbone_levels": "level_id",
+    "variant_assertions": "assertion_id",
+}
+DEDUP_KEY_FIELDS = ("subject_id", "object_id", "relationship_source", "original_source")
 
 
 def validate_table(table: pa.Table, name: str) -> None:
@@ -128,6 +193,265 @@ def write_table(table: pa.Table, path: Path, name: str) -> None:
     buf = io.BytesIO()
     pq.write_table(table, buf)
     write_bytes_new(path, buf.getvalue())
+
+
+def validate_backbone_table(
+    table: pa.Table,
+    name: str,
+    *,
+    require_open_core: bool = True,
+    sources_table: dict[str, dict[str, str]] | None = None,
+) -> None:
+    """Validate an extended backbone Parquet table against BACKBONE_SCHEMAS, channel gates, and licence gates."""
+    expected = BACKBONE_SCHEMAS[name]
+    have = {f.name: f.type for f in table.schema}
+    problems = [f"missing column {f.name!r}" for f in expected if f.name not in have]
+    problems += [f"unexpected column {c!r}" for c in have if c not in expected.names]
+    problems += [
+        f"column {f.name!r} has type {have[f.name]}, expected {f.type}"
+        for f in expected if f.name in have and not have[f.name].equals(f.type)
+    ]
+    if problems:
+        raise ValueError(f"{name} table: " + "; ".join(problems))
+    for col in BACKBONE_REQUIRED[name]:
+        if table.column(col).null_count:
+            raise ValueError(f"{name} table: column {col!r} has {table.column(col).null_count} nulls")
+    layers = set(table.column("licence_layer").to_pylist())
+    if layers - set(BACKBONE_SOURCE_LAYERS):
+        raise ValueError(f"{name} table: unknown licence_layer values {sorted(layers - set(BACKBONE_SOURCE_LAYERS))}")
+    if require_open_core and layers - {"open_core"}:
+        raise ValueError(
+            f"{name} table: non-open_core licence_layer values {sorted(layers - {'open_core'})} refused"
+        )
+    tiers = set(table.column("source_tier").to_pylist())
+    if tiers - set(SOURCE_TIERS):
+        raise ValueError(f"{name} table: unknown source_tier values {sorted(tiers - set(SOURCE_TIERS))}")
+
+    channels = set(table.column("evidence_channel").to_pylist())
+    if channels - set(EVIDENCE_CHANNELS):
+        raise ValueError(f"{name} table: unknown evidence_channel values {sorted(channels - set(EVIDENCE_CHANNELS))}")
+    if require_open_core:
+        bad_channels = sorted(channels & FORBIDDEN_OPEN_CORE_CHANNELS)
+        if bad_channels:
+            raise ValueError(f"{name} table: forbidden open_core evidence_channel(s) {bad_channels} refused")
+        if name == "backbone_assertions" and "phylogenetic_iba" in channels:
+            raise ValueError(
+                "backbone_assertions table: phylogenetic_iba must live in the dedicated phylogenetic_iba table"
+            )
+        if name == "phylogenetic_iba" and channels - {"phylogenetic_iba"}:
+            raise ValueError(
+                f"phylogenetic_iba table: unexpected evidence_channel(s) {sorted(channels - {'phylogenetic_iba'})}"
+            )
+
+    if require_open_core:
+        resolved_sources = load_backbone_sources() if sources_table is None else sources_table
+        rows_list = table.to_pylist()
+        for idx, r in enumerate(rows_list):
+            src = r["original_source"]
+            ch = r["evidence_channel"]
+            src_meta = require_open_core_source(src, resolved_sources, channel=ch)
+            if name != "variant_assertions" and src in VARIANT_ONLY_SOURCES:
+                raise ValueError(
+                    f"{name} table[{idx}]: variant-only source {src!r} is not allowed in {name}"
+                )
+            expected_lic = src_meta["licence_as_read"]
+            if not expected_lic.strip() or r.get("licence") != expected_lic:
+                raise ValueError(
+                    f"{name} table[{idx}]: licence {r.get('licence')!r} != registry {expected_lic!r} for {src!r}"
+                )
+            ev_type = r.get("evidence_type")
+            if isinstance(ev_type, str) and ev_type.strip().upper() == "IEA":
+                raise ValueError(f"{name} table[{idx}]: evidence_type 'IEA' is forbidden in open_core")
+            det_raw = r.get("source_detail")
+            det = _json_or_none(det_raw) if isinstance(det_raw, str) else None
+            if isinstance(det, dict):
+                det_code = det.get("evidence_code")
+                if isinstance(det_code, str) and det_code.strip().upper() == "IEA":
+                    raise ValueError(f"{name} table[{idx}]: source_detail.evidence_code 'IEA' is forbidden in open_core")
+            if src == "goa_human":
+                if not isinstance(ev_type, str) or not ev_type:
+                    raise ValueError(f"{name} table[{idx}]: goa_human row missing evidence_type")
+                if not isinstance(det, dict) or det.get("evidence_code") != ev_type:
+                    raise ValueError(
+                        f"{name} table[{idx}]: goa_human source_detail.evidence_code must match evidence_type {ev_type!r}"
+                    )
+                expected_ch = GO_CHANNEL_BY_CODE.get(ev_type)
+                if expected_ch is None or expected_ch != ch:
+                    raise ValueError(
+                        f"{name} table[{idx}]: goa_human evidence code {ev_type!r} requires channel "
+                        f"{expected_ch!r}, got {ch!r}"
+                    )
+                allowed_codes = GO_PHYLOGENETIC_CODES if name == "phylogenetic_iba" else GO_OPEN_CORE_CODES
+                if ev_type not in allowed_codes:
+                    raise ValueError(f"{name} table[{idx}]: goa_human evidence code {ev_type!r} not allowed in {name}")
+                extra_codes = det.get("evidence_codes")
+                if extra_codes is not None and (
+                    not isinstance(extra_codes, list)
+                    or any(not isinstance(c, str) or c not in allowed_codes for c in extra_codes)
+                ):
+                    raise ValueError(
+                        f"{name} table[{idx}]: goa_human source_detail.evidence_codes holds disallowed code in {extra_codes!r}"
+                    )
+            if name == "backbone_assertions" and src == "open_targets":
+                if not isinstance(det, dict):
+                    raise ValueError(f"{name} table[{idx}]: open_targets row missing JSON object source_detail")
+                combines = det.get("combines_datasources")
+                if not isinstance(combines, list) or not combines or not all(isinstance(ds, str) for ds in combines):
+                    raise ValueError(
+                        f"{name} table[{idx}]: open_targets combines_datasources must be a non-empty list[str]"
+                    )
+                if "open_targets" in combines:
+                    raise ValueError(f"{name} table[{idx}]: open_targets combines_datasources cannot reference itself")
+                for ds in combines:
+                    if ds in VARIANT_ONLY_SOURCES:
+                        raise ValueError(f"{name} table[{idx}]: combines_datasources cannot include {ds!r}")
+                    require_open_core_source(ds, resolved_sources)
+
+    id_col = BACKBONE_ID_COLUMN[name]
+    ids = table.column(id_col).to_pylist()
+    if len(ids) != len(set(ids)):
+        dup = [k for k, n in collections.Counter(ids).items() if n > 1][:5]
+        raise ValueError(f"{name} table: duplicate {id_col} values, e.g. {dup}")
+    if "publication_ids" in have:
+        bad = [i for i, v in zip(ids, table.column("publication_ids").to_pylist()) if any(p is None for p in v)]
+        if bad:
+            raise ValueError(f"{name} table: publication_ids holds a null item in rows {bad[:10]}")
+    if "source_detail" in have:
+        bad = [i for i, d in zip(ids, table.column("source_detail").to_pylist())
+               if d is not None and not isinstance(_json_or_none(d), dict)]
+        if bad:
+            raise ValueError(f"{name} table: source_detail must be absent or a JSON object; rows {bad[:10]}")
+
+
+def read_backbone_table(
+    path: str | Path,
+    name: str,
+    *,
+    require_open_core: bool = True,
+    sources_table: dict[str, dict[str, str]] | None = None,
+) -> pa.Table:
+    if is_forbidden_backbone_filename(path):
+        raise ValueError(f"{path}: forbidden backbone filename")
+    table = pq.read_table(io.BytesIO(read_regular_file(path)))
+    validate_backbone_table(table, name, require_open_core=require_open_core, sources_table=sources_table)
+    return table
+
+
+def write_backbone_table(
+    table: pa.Table,
+    path: Path,
+    name: str,
+    *,
+    require_open_core: bool = True,
+    sources_table: dict[str, dict[str, str]] | None = None,
+    compression: str = "zstd",
+) -> None:
+    validate_backbone_table(table, name, require_open_core=require_open_core, sources_table=sources_table)
+    buf = io.BytesIO()
+    pq.write_table(table, buf, compression=compression)
+    write_bytes_new(path, buf.getvalue())
+
+
+def deduplicate_assertions(
+    rows: list[dict[str, Any]],
+    *,
+    direct_sources: set[str] | None = None,
+    aggregator_sources: set[str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Deduplicate assertions on (subject_id, object_id, relationship_source, original_source).
+
+    When `direct_sources` is provided, rows from `aggregator_sources` (default `{"open_targets",
+    "jensen_compartments"}`) whose `(subject_id, object_id)` is already covered by a direct source
+    with matching `negated` polarity are suppressed and counted in the returned exclusions list.
+    """
+    exclusions: list[dict[str, Any]] = []
+    agg_set = aggregator_sources if aggregator_sources is not None else {"open_targets", "jensen_compartments"}
+
+    grouped: dict[tuple[Any, ...], list[dict[str, Any]]] = collections.OrderedDict()
+    for row in rows:
+        key = tuple(row[k] for k in DEDUP_KEY_FIELDS)
+        grouped.setdefault(key, []).append(row)
+
+    channel_priority = {
+        "curated_experimental": 0,
+        "high_throughput_experimental": 1,
+        "curated_knowledge": 2,
+    }
+    deduped: list[dict[str, Any]] = []
+    dup_examples: list[str] = []
+    dup_dropped = 0
+    for key, group in grouped.items():
+        if len(group) == 1:
+            deduped.append(group[0])
+            continue
+        best = min(group, key=lambda r: channel_priority.get(r.get("evidence_channel") or "", 99))
+        first = dict(best)
+        merged_pubs = sorted({p for r in group for p in (r.get("publication_ids") or []) if p})
+        first["publication_ids"] = merged_pubs
+        codes = []
+        by_code: dict[str, list[str]] = {}
+        for r in group:
+            det = _json_or_none(r.get("source_detail") or "") if r.get("source_detail") else None
+            if isinstance(det, dict) and det.get("evidence_code"):
+                code = det["evidence_code"]
+                codes.append(code)
+                by_code.setdefault(code, [])
+                for p in (r.get("publication_ids") or []):
+                    if p and p not in by_code[code]:
+                        by_code[code].append(p)
+        if len(set(codes)) > 1:
+            det0 = _json_or_none(first.get("source_detail") or "") if first.get("source_detail") else {}
+            if isinstance(det0, dict):
+                det0 = dict(det0)
+                det0["evidence_codes"] = sorted(set(codes))
+                det0["publications_by_code"] = {k: sorted(v) for k, v in sorted(by_code.items())}
+                first["source_detail"] = json.dumps(det0, sort_keys=True)
+        n_extra = len(group) - 1
+        dup_dropped += n_extra
+        if len(dup_examples) < 10:
+            dup_examples.append(f"{key[0]}->{key[1]} ({key[2]}, {key[3]}, x{len(group)})")
+        deduped.append(first)
+
+    if dup_dropped:
+        exclusions.append({
+            "table": "backbone_assertions",
+            "source": "deduplicate_assertions",
+            "reason": "duplicate (subject_id, object_id, relationship_source, original_source) collapsed",
+            "count": dup_dropped,
+            "examples": dup_examples,
+        })
+
+    if not direct_sources:
+        return deduped, exclusions
+
+    direct_pairs = {
+        (r["subject_id"], r["object_id"], bool(r.get("negated", False)))
+        for r in deduped
+        if r["original_source"] in direct_sources
+    }
+    kept: list[dict[str, Any]] = []
+    suppressed_by_source: dict[str, list[str]] = collections.defaultdict(list)
+    suppressed_counts: collections.Counter[str] = collections.Counter()
+    for r in deduped:
+        src = r["original_source"]
+        if src in agg_set and src not in direct_sources:
+            pair = (r["subject_id"], r["object_id"], bool(r.get("negated", False)))
+            if pair in direct_pairs:
+                suppressed_counts[src] += 1
+                if len(suppressed_by_source[src]) < 10:
+                    suppressed_by_source[src].append(f"{r['subject_id']}->{r['object_id']}")
+                continue
+        kept.append(r)
+
+    for src in sorted(suppressed_counts):
+        exclusions.append({
+            "table": "backbone_assertions",
+            "source": src,
+            "reason": "aggregator row suppressed because direct source covers (subject_id, object_id)",
+            "count": suppressed_counts[src],
+            "examples": suppressed_by_source[src],
+        })
+    return kept, exclusions
 
 
 def load_licence_table(path: str | Path = LICENCE_TABLE) -> dict[str, dict[str, str]]:
