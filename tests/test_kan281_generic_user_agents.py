@@ -1,4 +1,4 @@
-"""KAN-281: enforce generic outbound User-Agent headers across src/, scripts/, server/, and web/."""
+"""KAN-281/KAN-282: enforce generic outbound User-Agent headers across src/, scripts/, server/, web/, and desk/."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-SCAN_DIRS = ("src", "scripts", "server", "web")
-SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", "node_modules"}
+SCAN_DIRS = ("src", "scripts", "server", "web", "desk")
+SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", "node_modules", ".wrangler"}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".sqlite", ".db", ".gz", ".zip"}
 FORBIDDEN_UA_RE = re.compile(r"(a4b|agents4bio)", re.IGNORECASE)
 UA_HEADER_LINE_RE = re.compile(
@@ -196,6 +196,10 @@ def test_legacy_project_user_agent_strings_removed() -> None:
                 assert f'"User-Agent": "{tok}-sweep"' not in text
             else:
                 assert tok not in text, f"legacy User-Agent token {tok!r} still present in {rel}"
+
+    desk_worker = (REPO_ROOT / "desk/worker/src/index.js").read_text(encoding="utf-8")
+    assert '"user-agent": "Mozilla/5.0"' in desk_worker
+    assert '"user-agent": "a4b-desk"' not in desk_worker.lower()
 
 
 def _load_module(name: str, rel_path: str):

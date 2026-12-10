@@ -678,7 +678,7 @@ def write_paper(root, n, contributor_id=7, title=None, reviewers=(), login=None,
     (folder / "reviews").mkdir(parents=True, exist_ok=True)
     login = login if login is not None else f"user{contributor_id}"
     prov = {**({"contributor": login} if login else {}), **({"contributor_id": contributor_id} if contributor_id is not None else {})}
-    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": f"PMC{n}", "title": title or f"Paper {n}", "provenance": prov}))
+    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": f"PMC{n}", "title": title or f"Paper {n}", "access_status": "open_access_reuse", "provenance": prov}))
     (folder / "claims.yaml").write_text(CLAIMS)
     for who in reviewers:
         (folder / "reviews" / f"{who}.yaml").write_text(yaml.safe_dump({"claims_sha256": CLAIMS_SHA}))

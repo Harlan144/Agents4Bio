@@ -302,8 +302,13 @@ def main(argv: list[str] | None = None) -> int:
                       help="ask for this PMCID, or with no value ask for a new paper (never a review)")
     p_nx.add_argument("--review", action="store_true", help="ask for a review of a merged paper (never a new paper)")
     p_nx.add_argument("--rerun", action="store_true", help="ask for a data rerun of a merged paper (never a new paper)")
+    p_nx.add_argument("--no-auto-review", action="store_true",
+                      help="ask for a new paper only (skip automatic review balancing)")
+    p_nx.add_argument("--auto-review-threshold", type=int, default=None, metavar="N",
+                      help="minimum unreviewed eligible paper backlog before auto-assigning reviews (default 3)")
     p_nx.add_argument("--login", default=None, help="your GitHub login; needed once, to get a desk key")
     p_nx.add_argument("--papers-root", default="papers", help="folder holding paper entries")
+    p_nx.add_argument("--json", action="store_true", help="Print JSON output")
     p_bt = sub.add_parser("beat", help="Extend a desk lease; run it at your own steps")
     p_bt.add_argument("lease_id")
     p_bt.add_argument("--pr", type=int, default=None, help="your pull request number, as a hint")
@@ -873,8 +878,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         from a4b import desk_client
 
         if args.cmd == "next":
-            return desk_client.next_paper(
-                args, lambda: main(["find-papers", "--set", args.set, "--papers-root", args.papers_root]))
+            fb_argv = ["find-papers", "--set", args.set, "--papers-root", args.papers_root]
+            if getattr(args, "json", False):
+                fb_argv.append("--json")
+            return desk_client.next_paper(args, lambda: main(fb_argv))
         return getattr(desk_client, args.cmd)(args)
 
     if args.cmd == "ingest-table":
