@@ -533,7 +533,7 @@ def test_stale_reviews_not_counted_and_reported(
     p_fresh = _write_v03_entry(papers_root, "PMC0000401", 10, contributor="fake-stale-author", reg=reg)
     p_stale = _write_v03_entry(papers_root, "PMC0000402", 10, contributor="fake-stale-author", reg=reg)
 
-    _write_review(p_fresh, "fake-stale-rev", 7001)
+    fresh_path = _write_review(p_fresh, "fake-stale-rev", 7001)
     stale_path = _write_review(p_stale, "fake-stale-rev", 7001)
 
     # Edit claims.yaml after the review so its claims_sha256 becomes stale (entry remains valid)
@@ -547,7 +547,10 @@ def test_stale_reviews_not_counted_and_reported(
     summary = export_site_data([DISEASE], papers_root, views, exp_dir, reg=reg)
     err = capsys.readouterr().err
 
-    assert {Path(x["path"]) for x in summary["stale_reviews"] if x["reason"] != reviews_mod.FIRST_FILING_NOT_IN_GIT} == {stale_path}
+    assert {(Path(x["path"]), x["reason"]) for x in summary["stale_reviews"]} == {
+        (fresh_path, reviews_mod.FIRST_FILING_NOT_IN_GIT),
+        (stale_path, reviews_mod.NOT_IN_HISTORY),
+    }
     reasons = [x["reason"] for x in summary["stale_reviews"]]
     assert any(r == reviews_mod.NOT_IN_HISTORY for r in reasons)
     assert "Skipped 1 stale review from claim agreement counts." in err
@@ -1288,8 +1291,9 @@ def test_export_writes_the_reviews_it_left_out_with_their_reasons(tmp_path: Path
     summary = export_site_data([DISEASE], papers_root, views, tmp_path / "export", reg=reg)
     rows = (tmp_path / "export" / summary["review_exclusions_file"]).read_text(encoding="utf-8").splitlines()
     assert rows[0] == "review,outcome,reason"
+    assert len(rows) == 3
     assert sum("fake-rev2.yaml,invalid_left_out," in r for r in rows) == 1
-    assert not any("fake-rev.yaml" in r and ",scored_on_current_file," not in r for r in rows)
+    assert sum("fake-rev.yaml,scored_on_current_file," in r for r in rows) == 1
 
 
 def test_points_and_profiles_without_a_scan_name_invalid_reviews_on_stderr(
@@ -1303,3 +1307,24 @@ def test_points_and_profiles_without_a_scan_name_invalid_reviews_on_stderr(
     assert "invalid review" in capsys.readouterr().err
     site.contributor_profiles(_site_entries(papers_root, reg), papers_root=papers_root)
     assert "invalid review" in capsys.readouterr().err
+
+
+def test_warn_unscored_reviews_distinguishes_first_filing_reasons_from_missing_claims_history(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for reason, expected in (
+        (reviews_mod.FIRST_FILING_NOT_IN_GIT, "scored 1 review on the file as it is now: the folder is in no git repository"),
+        (reviews_mod.FIRST_FILING_UNTRACKED, "scored 1 review on the file as it is now: the review file is not tracked by git"),
+        (reviews_mod.FIRST_FILING_UNREADABLE, "gave 0 points to 1 review: first filing of the review cannot be read from git"),
+        (reviews_mod.FIRST_FILING_OTHER_ACCOUNT, "gave 0 points to 1 review: first filing of the review was filed by another account"),
+        (reviews_mod.FIRST_FILING_MERGE_COMMIT, "gave 0 points to 1 review: first filing of the review reached main in a merge commit"),
+    ):
+        capsys.readouterr()
+        site._warn_unscored_reviews([{"path": "p/reviews/r.yaml", "reason": reason}])
+        err = capsys.readouterr().err
+        assert expected in err
+        assert "not found in git history" not in err
+
+    capsys.readouterr()
+    site._warn_unscored_reviews([{"path": "p/reviews/r.yaml", "reason": reviews_mod.NOT_IN_HISTORY}])
+    assert "gave 0 points to 1 stale review: the reviewed claims version was not found in git history." in capsys.readouterr().err

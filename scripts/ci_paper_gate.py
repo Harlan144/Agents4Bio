@@ -2701,6 +2701,11 @@ def _stage_and_check_entry(
                 materialize_open_core_views(
                     [repo_root / VIEWS_REL / folder for folder in load_disease_folders(repo_root)], views_dir
                 )
+                allow_untracked = (
+                    {(target_dir / rel).resolve() for rel in classification.files_by_name}
+                    if classification.kind == "review_add"
+                    else None
+                )
                 export_summary = export_site_data(
                     load_disease_curies(repo_root),
                     repo_root / "papers",
@@ -2710,6 +2715,7 @@ def _stage_and_check_entry(
                     release_dir=release_dir,
                     repo_root=repo_root,
                     only_dirs={target_dir.resolve()},
+                    allow_untracked_reviews=allow_untracked,
                 )
                 _run_site_build_dry_run(repo_root, export_dir, dist_dir, release_dir)
                 invalid = (export_summary.get("invalid_reviews") if isinstance(export_summary, dict) else None) or []
@@ -3058,42 +3064,106 @@ def _review_main_side(
     return "ok", [], owner_id
 
 
-_REVIEW_CHANGE_RE = re.compile(r"(A|M|D|R100)\t([A-Za-z0-9_./-]+)(?:\t([A-Za-z0-9_./-]+))?")
+_REVIEW_RAW_CHANGE_RE = re.compile(r":[0-7]{6} [0-7]{6} ([0-9a-f]{40,64}) ([0-9a-f]{40,64}) (A|M|D|T|R\d+)")
+
+
+def _parse_review_changes_raw(raw_stdout: bytes, *, label: str) -> list[tuple[str, str, str, str, bool, str, str]]:
+    """Parse `git log --first-parent -m -M --no-abbrev --raw -z --format=@%H %P` stdout; raise GateError on unparsable records."""
+    parts = raw_stdout.decode("utf-8", errors="replace").split("\0")
+    if parts and parts[-1] == "":
+        parts.pop()
+    changes: list[tuple[str, str, str, str, bool, str, str]] = []
+    commit, merge = "", False
+    i = 0
+    while i < len(parts):
+        tok = parts[i]
+        if tok.startswith("@"):
+            header = tok[1:].rstrip()
+            if not re.fullmatch(r"[0-9a-f]{40,64}(?: [0-9a-f]{40,64})*", header):
+                raise GateError(f"unexpected git log commit header while counting {label}: {tok[:120]!r}")
+            commit, _, parents = header.partition(" ")
+            merge = len(parents.split()) > 1
+            i += 1
+            continue
+        meta = tok[1:] if tok.startswith("\n") else tok
+        match = _REVIEW_RAW_CHANGE_RE.fullmatch(meta)
+        if not match or not commit:
+            raise GateError(f"unexpected git log entry while counting {label}: {tok[:120]!r}")
+        old_oid, new_oid, status = match.groups()
+        if status.startswith("R"):
+            if i + 2 >= len(parts):
+                raise GateError(f"truncated git log rename entry while counting {label}: {tok[:120]!r}")
+            old_path, new_path = parts[i + 1], parts[i + 2]
+            changes.append((commit, status, new_path, old_path, merge, old_oid, new_oid))
+            i += 3
+        else:
+            if i + 1 >= len(parts):
+                raise GateError(f"truncated git log path entry while counting {label}: {tok[:120]!r}")
+            path = parts[i + 1]
+            changes.append((commit, status, path, "", merge, old_oid, new_oid))
+            i += 2
+    return changes
 
 
 def _review_amendment_count(repo_root: Path, rel_path: str, merges: list[str] | None = None) -> int:
     """How many commits on main's first-parent line changed the review file now at `rel_path` after it was added: a squash
     commit counts once and a merge commit counts once however many commits its branch held. The file is followed back
-    across exact moves (100% similarity), and a deletion and re-add keeps the earlier changes. This is the walk and the
-    rule of a4b.reviews.review_file_changes and trace_review_files, which find the first filing that scores the review;
-    the gate keeps its own copy (merge runs with the standard library only) and a test holds the two equal. With `merges`
-    given, each merge commit (two or more parents) among the changes followed for the file (A, M and R100) is appended
-    to it: a merge on main's line can hide changes from this count. Anything from a pull request is never read."""
+    across exact moves (R100), same-filename edited moves (R<100, which also count as a modification), cross-folder
+    copy-then-delete or delete-then-readd of the same blob, and a deletion and re-add at the same path keeps earlier
+    changes. This is the walk and the rule of a4b.reviews.review_file_changes and trace_review_files, which find the
+    first filing that scores the review; the gate keeps its own copy (merge runs with the standard library only) and a
+    test holds the two equal. With `merges` given, each merge commit (two or more parents) among the changes followed for
+    the file (A, M and R*) is appended to it: a merge on main's line can hide changes from this count. Anything from a
+    pull request is never read."""
     shallow = _git(repo_root, "rev-parse", "--is-shallow-repository", check=False)
     if shallow.returncode == 0 and shallow.stdout.decode("ascii", errors="replace").strip() == "true":
         raise GateError("main history unavailable (shallow checkout), so the amendments of a review cannot be counted")
     proc = _git(
-        repo_root, "log", "--first-parent", "-m", "-M100%", "--name-status", "--format=@%H %P", "HEAD", "--",
+        repo_root, "log", "--first-parent", "-m", "-M", "--no-abbrev", "--raw", "-z", "--format=@%H %P", "HEAD", "--",
         ":(top,glob)**/reviews/*.yaml", check=False,
     )
     if proc.returncode != 0:
         raise GateError(f"git log failed while counting the amendments of {rel_path}: {proc.stderr.decode('utf-8', errors='replace').strip()[:300]}")
-    path, count, commit, merge = rel_path, 0, "", False
-    for line in proc.stdout.decode("ascii", errors="replace").splitlines():
-        if line.startswith("@"):
-            commit, _, parents = line[1:].partition(" ")
-            merge = len(parents.split()) > 1
-            continue
-        match = _REVIEW_CHANGE_RE.fullmatch(line)
-        if not match or not re.fullmatch(r"[0-9a-f]{40,64}", commit):
-            continue
-        status, first, second = match.groups()
-        if (second or first) != path:
+    changes = _parse_review_changes_raw(proc.stdout, label=rel_path)
+    deletes_by_oid: dict[str, list[tuple[int, str]]] = {}
+    for idx, (_, status, p, old, _, old_oid, _) in enumerate(changes):
+        if status == "D" and old_oid:
+            deletes_by_oid.setdefault(old_oid, []).append((idx, p))
+        elif status.startswith("R") and status != "R100" and old_oid and old.rsplit("/", 1)[-1] != p.rsplit("/", 1)[-1]:
+            deletes_by_oid.setdefault(old_oid, []).append((idx, old))
+    consumed: set[int] = set()
+    path, count = rel_path, 0
+    for idx, (commit, status, p, old, merge, _, new_oid) in enumerate(changes):
+        if p != path:
             continue
         if merge and status != "D" and merges is not None:
             merges.append(commit)
         if status == "R100":
-            path = first
+            path = old
+        elif status.startswith("R"):
+            if old.rsplit("/", 1)[-1] == p.rsplit("/", 1)[-1]:
+                path = old
+                count += 1
+            else:
+                candidates = [
+                    (d_idx, d_path)
+                    for d_idx, d_path in deletes_by_oid.get(new_oid, ())
+                    if d_idx not in consumed and d_path != p
+                ]
+                if candidates:
+                    d_idx, d_path = min(candidates, key=lambda item: (abs(item[0] - idx), item[0]))
+                    consumed.add(d_idx)
+                    path = d_path
+        elif status == "A":
+            candidates = [
+                (d_idx, d_path)
+                for d_idx, d_path in deletes_by_oid.get(new_oid, ())
+                if d_idx not in consumed and d_path != p
+            ]
+            if candidates:
+                d_idx, d_path = min(candidates, key=lambda item: (abs(item[0] - idx), item[0]))
+                consumed.add(d_idx)
+                path = d_path
         elif status == "M":
             count += 1
     return count

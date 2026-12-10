@@ -485,9 +485,11 @@ commits on main that changed the file after it was added, so one pull request wi
 owner's edit of your review is such a commit too, so it uses up one of your 2 corrections. The third correction fails.
 Your credit comes from the first filing: points, planted checks given and planted checks caught are read from the file
 as it was when it was first added to main, so a correction never changes what the review earned. An owner's move of the
-paper folder that changes nothing else keeps both the first filing and the count. If the first filing was made by another
-account, the review earns nothing. A review that reached main in a merge commit earns nothing and is named for the owner,
-and its corrections are refused until the owner looks. The
+paper folder keeps both the first filing and the count (including a copy-then-delete, a delete-and-readd of the same
+file under another folder, or a move that also edits the review, which counts as one correction). A review re-filed at
+the same path after the owner deletes it or moves it away keeps that earlier first filing and correction count. If the
+first filing was made by another account, the review earns nothing. A review that reached main in a merge commit earns
+nothing and is named for the owner, and its corrections are refused until the owner looks. The
 contributor's conflicts count and what the site shows use the review as it is now. A correction never merges from an
 `a4b-approve` comment, and goes to the owner while the review switch is off. A change by any other account fails.
 

@@ -2321,7 +2321,8 @@ def _rerun_counts_by_login(papers_root: Path, dirs: set[Path]) -> dict[str, tupl
 
 
 def review_and_rerun_tallies(
-    papers_root: Path, entries: list[dict[str, Any]], *, only_dirs: set[Path] | None = None
+    papers_root: Path, entries: list[dict[str, Any]], *, only_dirs: set[Path] | None = None,
+    allow_untracked_reviews: set[Path] | None = None,
 ) -> dict[str, Any]:
     """Scan reviews, rerun receipts and data checks once, for the paper folders in `entries` only.
 
@@ -2345,7 +2346,8 @@ def review_and_rerun_tallies(
     return {
         "reviews": review_tally(Path(papers_root), stale_reviews=unscored, only_dirs=keep,
                                 data_changed_reviews=data_changed, invalid_reviews=invalid, history_cache=history,
-                                first_filings_out=first_filings_out),
+                                first_filings_out=first_filings_out,
+                                allow_untracked_reviews=allow_untracked_reviews),
         "unscored_reviews": unscored,
         "data_changed_reviews": data_changed,
         "invalid_reviews": invalid,
@@ -2379,14 +2381,29 @@ def _data_agreement_by_login(papers_root: Path, dirs: set[Path]) -> dict[str, di
 
 
 def _warn_unscored_reviews(unscored: list[dict[str, str]]) -> None:
-    from a4b.reviews import FIRST_FILING_NOT_IN_GIT
+    from a4b.reviews import (
+        FIRST_FILING_MERGE_COMMIT,
+        FIRST_FILING_NOT_IN_GIT,
+        FIRST_FILING_OTHER_ACCOUNT,
+        FIRST_FILING_UNREADABLE,
+        FIRST_FILING_UNTRACKED,
+    )
 
-    scored = sum(x["reason"] == FIRST_FILING_NOT_IN_GIT for x in unscored)
-    if scored:
-        noun = "review" if scored == 1 else "reviews"
-        print(f"WARNING: scored {scored} {noun} on the file as it is now: the folder is in no git repository, so no first "
-              "filing could be read.", file=sys.stderr)
-    zero = len(unscored) - scored
+    by_reason = (
+        (FIRST_FILING_NOT_IN_GIT, "scored {n} {noun} on the file as it is now: the folder is in no git repository, so no first filing could be read."),
+        (FIRST_FILING_UNTRACKED, "scored {n} {noun} on the file as it is now: the review file is not tracked by git, so no first filing could be read."),
+        (FIRST_FILING_UNREADABLE, "gave 0 points to {n} {noun}: first filing of the review cannot be read from git."),
+        (FIRST_FILING_OTHER_ACCOUNT, "gave 0 points to {n} {noun}: first filing of the review was filed by another account."),
+        (FIRST_FILING_MERGE_COMMIT, "gave 0 points to {n} {noun}: first filing of the review reached main in a merge commit."),
+    )
+    handled = 0
+    for reason, template in by_reason:
+        n = sum(x["reason"] == reason for x in unscored)
+        if n:
+            handled += n
+            noun = "review" if n == 1 else "reviews"
+            print("WARNING: " + template.format(n=n, noun=noun), file=sys.stderr)
+    zero = len(unscored) - handled
     if not zero:
         return
     noun = "review" if zero == 1 else "reviews"
@@ -2409,7 +2426,7 @@ def _write_review_exclusions_csv(
     data_changed: list[dict[str, str]],
 ) -> None:
     """One row per review left out or counted with a check skipped: file, what happened and why."""
-    from a4b.reviews import FIRST_FILING_NOT_IN_GIT
+    from a4b.reviews import FIRST_FILING_NOT_IN_GIT, FIRST_FILING_UNTRACKED
 
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=["review", "outcome", "reason"], lineterminator="\n")
@@ -2421,7 +2438,11 @@ def _write_review_exclusions_csv(
                 rel = Path(item["path"]).resolve().relative_to(root).as_posix()
             except ValueError:
                 rel = item["path"]
-            named = "scored_on_current_file" if item["reason"] == FIRST_FILING_NOT_IN_GIT else outcome
+            named = (
+                "scored_on_current_file"
+                if item["reason"] in (FIRST_FILING_NOT_IN_GIT, FIRST_FILING_UNTRACKED)
+                else outcome
+            )
             writer.writerow({"review": rel, "outcome": named, "reason": item["reason"].replace(str(root) + "/", "")})
     path.write_text(buf.getvalue(), encoding="utf-8")
 
@@ -3114,7 +3135,8 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
                      release_tag: str = "map-latest",
                      repo_root: str | Path | None = None,
                      only_dirs: set[Path] | None = None,
-                     cache_dir: str | Path | None = None) -> dict[str, Any]:
+                     cache_dir: str | Path | None = None,
+                     allow_untracked_reviews: set[Path] | None = None) -> dict[str, Any]:
     """Write one JSON file of site_data per disease, claims_map.json, points.json, contributors.json, reviews.json,
     exclusions.csv and index.json listing them, into out_dir. Nothing is written unless every disease passes the checks.
 
@@ -3137,7 +3159,9 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     from a4b.reviews import review_disagreement
 
     stale_reviews: list[dict[str, str]] = []
-    tallies = review_and_rerun_tallies(papers_path, v02_entries, only_dirs=only_dirs)
+    tallies = review_and_rerun_tallies(
+        papers_path, v02_entries, only_dirs=only_dirs, allow_untracked_reviews=allow_untracked_reviews,
+    )
     verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] = {}
     disagreement = review_disagreement(
         papers_path,

@@ -871,3 +871,208 @@ def test_a_symlinked_review_on_main_cannot_be_amended(tmp_path: Path, link: str)
     _git(repo, "commit", "-qm", "Owner links the review")
     cls = _classify(repo, [_file("reviews/bob-reviewer.yaml", "modified")])
     assert cls.kind == "fail" and "is not a regular file on main" in " ".join(cls.reasons), cls
+
+
+# ------------------------------------------------------------------ R2-F2..R2-F4 and mutant regression tests
+
+
+def test_a_move_with_an_edit_keeps_the_first_filing_and_counts_the_edit(tmp_path: Path) -> None:
+    repo, pulls = _main_repo(tmp_path)
+    _plant_claim(repo, BOB)
+    _move_folder(repo, FOLDER, EARLIER)
+    _land_review_with(repo, pulls, BOB, _set_plant_verdict("agrees"), folder=EARLIER)
+    _land_amendment(repo, _set_plant_verdict("conflicts"), folder=EARLIER)
+    _land_amendment(repo, _revision(2), folder=EARLIER)
+    (repo / FOLDER).parent.mkdir(parents=True, exist_ok=True)
+    _git(repo, "mv", EARLIER, FOLDER)
+    review = _review_path(repo)
+    review.write_bytes(review.read_bytes() + b"# moved\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "Owner moves the folder and edits the review")
+    unscored: list[dict[str, str]] = []
+    assert _scores(reviews.review_tally(repo / "papers", stale_reviews=unscored)) == (0, 1, 0) and unscored == []
+    assert _traced(repo)[1] == gate._review_amendment_count(repo, REL) == 3
+    api, remote, head = _amend_pr(tmp_path, repo, pulls, _third)
+    _refused(_check(api, repo, remote, head), "fail", f"at most {gate.REVIEW_MAX_AMENDMENTS} amendments")
+    with pytest.raises(gate.GateError, match="at most 2 amendments"):
+        _merge(api, repo, remote, head)
+
+
+@pytest.mark.parametrize("mode", ["copy_delete", "delete_readd"])
+def test_a_copy_then_delete_or_delete_then_readd_elsewhere_keeps_first_filing_and_count(
+    tmp_path: Path, mode: str
+) -> None:
+    repo, pulls = _main_repo(tmp_path)
+    _plant_claim(repo, BOB)
+    _move_folder(repo, FOLDER, EARLIER)
+    _land_review_with(repo, pulls, BOB, _set_plant_verdict("agrees"), folder=EARLIER)
+    _land_amendment(repo, _set_plant_verdict("conflicts"), folder=EARLIER)
+    _land_amendment(repo, _revision(2), folder=EARLIER)
+    if mode == "copy_delete":
+        (repo / FOLDER).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(repo / EARLIER, repo / FOLDER)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "Owner copies the folder")
+        _git(repo, "rm", "-rq", EARLIER)
+        _git(repo, "commit", "-qm", "Owner deletes the old folder")
+    else:
+        kept = {p.relative_to(repo / EARLIER): p.read_bytes() for p in (repo / EARLIER).rglob("*") if p.is_file()}
+        _git(repo, "rm", "-rq", EARLIER)
+        _git(repo, "commit", "-qm", "Owner deletes the old folder")
+        for rel_p, raw in kept.items():
+            dest = repo / FOLDER / rel_p
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "Owner re-adds the folder under the new layout")
+    unscored: list[dict[str, str]] = []
+    assert _scores(reviews.review_tally(repo / "papers", stale_reviews=unscored)) == (0, 1, 0) and unscored == []
+    assert _traced(repo)[1] == gate._review_amendment_count(repo, REL) == 2
+    api, remote, head = _amend_pr(tmp_path, repo, pulls, _third)
+    _refused(_check(api, repo, remote, head), "fail", f"at most {gate.REVIEW_MAX_AMENDMENTS} amendments")
+    with pytest.raises(gate.GateError, match="at most 2 amendments"):
+        _merge(api, repo, remote, head)
+
+
+def test_inexact_rename_with_different_review_filename_does_not_inherit_other_reviews_history(tmp_path: Path) -> None:
+    repo, pulls = _main_repo(tmp_path)
+    _plant_claim(repo, BOB)
+    _land_review_with(repo, pulls, BOB, _set_plant_verdict("agrees"))
+    _land_amendment(repo, _set_plant_verdict("conflicts"))
+    _land_amendment(repo, _revision(2))
+    carol_doc = yaml.safe_load(_review_bytes(repo / FOLDER, CAROL))
+    _git(repo, "rm", "-q", str(_review_path(repo, BOB)))
+    _review_path(repo, CAROL).parent.mkdir(exist_ok=True)
+    _review_path(repo, CAROL).write_bytes(_dump(carol_doc))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "Replace bob review with carol review")
+    carol_rel = f"{FOLDER}/reviews/{CAROL['login']}.yaml"
+    assert _traced(repo, carol_rel)[1] == gate._review_amendment_count(repo, carol_rel) == 0
+
+
+def test_root_commit_with_review_parses_in_both_walks(tmp_path: Path) -> None:
+    repo = tmp_path / "root_repo"
+    rev = repo / FOLDER / "reviews" / f"{BOB['login']}.yaml"
+    rev.parent.mkdir(parents=True)
+    rev.write_text("schema_version: review-0.1\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    _git(repo, "config", "user.name", "Test")
+    _git(repo, "config", "user.email", "user@example.org")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "Root commit with review")
+    changes = reviews.review_file_changes(repo / "papers") or []
+    assert len(changes) == 1 and changes[0][1] == "A" and not changes[0][4]
+    assert gate._review_amendment_count(repo, REL) == 0
+
+
+@pytest.mark.parametrize("shard", ["old 0001", "oldé0001", 'old"0001', "old\t0001", "old\n0001"])
+def test_exact_move_from_a_path_with_spaces_quotes_tabs_newlines_or_non_ascii_is_followed(
+    tmp_path: Path, shard: str
+) -> None:
+    repo, pulls = _main_repo(tmp_path)
+    _plant_claim(repo, BOB)
+    odd = f"papers/{shard}/{PMCID}"
+    _move_folder(repo, FOLDER, odd)
+    _land_review_with(repo, pulls, BOB, _set_plant_verdict("agrees"), folder=odd)
+    _land_amendment(repo, _set_plant_verdict("conflicts"), folder=odd)
+    _land_amendment(repo, _revision(2), folder=odd)
+    _move_folder(repo, odd, FOLDER)
+    unscored: list[dict[str, str]] = []
+    assert _scores(reviews.review_tally(repo / "papers", stale_reviews=unscored)) == (0, 1, 0) and unscored == []
+    assert _traced(repo)[1] == gate._review_amendment_count(repo, REL) == 2
+    api, remote, head = _amend_pr(tmp_path, repo, pulls, _third)
+    _refused(_check(api, repo, remote, head), "fail", f"at most {gate.REVIEW_MAX_AMENDMENTS} amendments")
+    with pytest.raises(gate.GateError, match="at most 2 amendments"):
+        _merge(api, repo, remote, head)
+
+
+def test_unparsable_git_log_output_raises_in_both_walks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo, _ = _landed(tmp_path)
+    bad = b"@" + b"a" * 40 + b"\x00\nBAD_STATUS\x00papers/x/reviews/bob.yaml\x00"
+    monkeypatch.setattr(reviews, "_git_stdout", lambda *a, **kw: bad)
+    with pytest.raises(reviews.HistoryUnavailable, match="unexpected git log"):
+        reviews.review_file_changes(repo / "papers")
+    monkeypatch.setattr(gate, "_git", lambda *a, **kw: subprocess.CompletedProcess([], 0, stdout=bad, stderr=b""))
+    with pytest.raises(gate.GateError, match="unexpected git log"):
+        gate._review_amendment_count(repo, REL)
+
+
+def test_a_copy_inside_another_git_repository_is_named_and_marked_in_csv(tmp_path: Path) -> None:
+    repo, pulls = _main_repo(tmp_path / "src")
+    _plant_claim(repo, BOB)
+    _land_review_with(repo, pulls, BOB, _set_plant_verdict("agrees"))
+    _land_amendment(repo, _set_plant_verdict("conflicts"))
+    other = tmp_path / "other_project"
+    subprocess.run(["git", "init", "-q", "-b", "main", str(other)], check=True)
+    _git(other, "config", "user.name", "Test")
+    _git(other, "config", "user.email", "user@example.org")
+    (other / "README.md").write_text("other\n", encoding="utf-8")
+    _git(other, "add", "README.md")
+    _git(other, "commit", "-qm", "Init other repo")
+    copied = other / "data" / "papers"
+    shutil.copytree(repo / "papers", copied, symlinks=True)
+    unscored: list[dict[str, str]] = []
+    assert _scores(reviews.review_tally(copied, stale_reviews=unscored)) == (1, 1, 1)
+    assert [(Path(u["path"]).name, u["reason"]) for u in unscored] == [
+        (f"{BOB['login']}.yaml", reviews.FIRST_FILING_UNTRACKED)
+    ]
+    out = tmp_path / "review_exclusions.csv"
+    site_mod._write_review_exclusions_csv(out, copied, invalid=[], unscored=unscored, data_changed=[])
+    rel = REL.removeprefix("papers/")
+    assert out.read_text(encoding="utf-8").splitlines()[1].startswith(f"{rel},scored_on_current_file,")
+
+
+def test_the_gate_stage_of_a_new_review_exempts_the_staged_file_from_untracked_naming(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, pulls = _main_repo(tmp_path)
+    _real_stage(monkeypatch, repo)
+    seen_untracked: list[set[Path] | None] = []
+    real_export = site_mod.export_site_data
+
+    def capture_export(*args: Any, allow_untracked_reviews: set[Path] | None = None, **kwargs: Any) -> dict[str, Any]:
+        seen_untracked.append(allow_untracked_reviews)
+        return real_export(*args, allow_untracked_reviews=allow_untracked_reviews, **kwargs)
+
+    monkeypatch.setattr(site_mod, "export_site_data", capture_export)
+    api, remote, head = _open_review_pr(tmp_path, repo, pulls, BOB)
+    out = gate.run_check(api, repo, 40, "pull_request_target", expected_sha=head, remote_url=remote, allow_local_remote=True)
+    assert _summary(out)["verdict"] == "merge"
+    assert seen_untracked == [{_review_path(repo, BOB).resolve()}]
+    # Direct review_tally with allow_untracked_reviews suppresses FIRST_FILING_UNTRACKED for that file only.
+    _review_path(repo, BOB).parent.mkdir(exist_ok=True)
+    _review_path(repo, BOB).write_bytes(_review_bytes(repo / FOLDER, BOB))
+    unscored: list[dict[str, str]] = []
+    reviews.review_tally(repo / "papers", stale_reviews=unscored, allow_untracked_reviews={_review_path(repo, BOB).resolve()})
+    assert unscored == []
+
+
+def test_amendment_content_problems_checks_staged_claims_hashes_directly(tmp_path: Path) -> None:
+    repo, _ = _landed(tmp_path)
+    review_rel = f"reviews/{BOB['login']}.yaml"
+    cls = _classify(repo, [_file(review_rel, "modified")])
+    doc = yaml.safe_load(_review_path(repo).read_bytes())
+    _flip(doc)
+    raw_blobs = {
+        name: (repo / FOLDER / name).read_bytes()
+        for name in ("paper.yaml", "claims.yaml")
+    }
+    raw_blobs[review_rel] = _dump(doc)
+    raw_blobs["claims.yaml"] = raw_blobs["claims.yaml"] + b"# edited after review\n"
+    probs, not_checked = gate._amendment_content_problems(cls, raw_blobs, repo, BOB["id"], None)
+    assert not not_checked
+    assert any("the claims hashes no longer match" in p for p in probs), probs
+
+
+def test_merge_refuses_another_accounts_amendment_via_main_side_check_with_switch_on_and_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, pulls = _landed(tmp_path)
+    api, remote, head = _amend_pr(tmp_path, repo, pulls, _flip, author=CAROL)
+    assert gate.REVIEW_AUTO_MERGE
+    with pytest.raises(gate.GateError, match="was filed by another account"):
+        _merge(api, repo, remote, head)
+    monkeypatch.setattr(gate, "REVIEW_AUTO_MERGE", False)
+    with pytest.raises(gate.GateError, match="was filed by another account"):
+        _merge(api, repo, remote, head)
+    assert api.merged_calls == []
