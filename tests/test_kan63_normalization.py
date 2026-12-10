@@ -204,7 +204,10 @@ def test_one_sample_per_group_is_not_compared() -> None:
     res = fit_contrast(counts, meta)
     assert single_value(res, "normalization_method") == "median_of_ratios"
     assert single_value(res, "normalization_flag") == "not_compared"
-    assert res["effect"].isna().all()
+    assert single_value(res, "model_status") == "low_n_descriptive"
+    assert res["effect"].notna().all()
+    assert res["std_error"].isna().all()
+    assert res["p_value"].isna().all() and res["q_value"].isna().all() and res["z_stat"].isna().all()
 
 
 def test_demo_records_method_in_vectors() -> None:
