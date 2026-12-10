@@ -1,0 +1,159 @@
+schema_version: '0.4'
+paper_id: PMC13646166
+models: []
+contexts:
+- context_id: ctx_pool
+  taxon: NCBITaxon:562
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: exponentially growing culture at an OD600 of 0.4
+  strain_or_population: pooled CRISPR interference knockdown library in Escherichia coli Fr-E01, which carries a chromosomally integrated dCas9 and one sgRNA plasmid per transcription factor, grown in M9 glucose medium
+  disease_state: null
+- context_id: ctx_single_kd
+  taxon: NCBITaxon:562
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: exponentially growing culture
+  strain_or_population: single CRISPR interference knockdown strains grown on their own, each carrying dCas9 and one sgRNA plasmid against its transcription factor
+  disease_state: null
+- context_id: ctx_strain_eng
+  taxon: NCBITaxon:562
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: exponentially growing culture
+  strain_or_population: single engineered strains grown on their own, each carrying one chromosomal deletion or one overexpression plasmid
+  disease_state: null
+- context_id: ctx_tf_ko
+  taxon: NCBITaxon:562
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: exponential phase after seven generations, harvested near an OD600 of 0.4
+  strain_or_population: transcription factor deletion strains and the wild type, grown in M9 glucose medium
+  disease_state: null
+experiments:
+- experiment_id: PMC13646166.e_amp
+  locator: Figure 2A,B, pooled RTK-seq screen under ampicillin
+  assay: OBI:0003659
+  design: controlled_laboratory_experiment
+  context_id: ctx_pool
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 2
+- experiment_id: PMC13646166.e_strep
+  locator: Figure 4A, pooled RTK-seq screen under streptomycin
+  assay: OBI:0003659
+  design: controlled_laboratory_experiment
+  context_id: ctx_pool
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 4
+- experiment_id: PMC13646166.e_oflox
+  locator: Figure 4B, pooled RTK-seq screen under ofloxacin
+  assay: OBI:0003659
+  design: controlled_laboratory_experiment
+  context_id: ctx_pool
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 5
+- experiment_id: PMC13646166.e_growth
+  locator: Figure 2D, growth rates of knockdown strains
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: ctx_single_kd
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13646166.e_qpcr
+  locator: Figure 2E, RT-qPCR of transcription factor repression
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_single_kd
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13646166.e_ompf
+  locator: Figure 3B, time-kill assay of the ompF overexpression strain
+  assay: UNRESOLVED:time-kill assay with colony-forming unit counting
+  design: controlled_laboratory_experiment
+  context_id: ctx_strain_eng
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ompF
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13646166.e_cara
+  locator: Supplementary Figure 4, time-kill assay of the carA knockout strain
+  assay: UNRESOLVED:time-kill assay with colony-forming unit counting
+  design: controlled_laboratory_experiment
+  context_id: ctx_strain_eng
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: carA
+    delivery:
+      mode: germline
+- experiment_id: PMC13646166.e_down
+  locator: Supplementary Figure 4, time-kill assays of the other downstream candidate strains
+  assay: UNRESOLVED:time-kill assay with colony-forming unit counting
+  design: controlled_laboratory_experiment
+  context_id: ctx_strain_eng
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13646166.e_rnaseq_rcsa
+  locator: Figure 3C, transcriptome of the rcsA deletion strain
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_tf_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE347678
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: rcsA
+    delivery:
+      mode: germline
+  datasets:
+  - dataset_id: GSE347678
+    repository: GEO
+    use: deposited
+    described_as: the RNA sequencing data generated in this study
+    source_kind: repository
+    locatable: true

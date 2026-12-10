@@ -38,7 +38,7 @@ def ensembl_batch_lookup(species: str, symbols: list[str]) -> dict[str, dict]:
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "a4b-registry-builder/0.1",
+            "User-Agent": "Python-urllib/3",
         },
         method="POST",
     )
@@ -48,7 +48,7 @@ def ensembl_batch_lookup(species: str, symbols: list[str]) -> dict[str, dict]:
 
 def ensembl_single_lookup(species: str, symbol: str) -> dict | None:
     url = f"https://rest.ensembl.org/lookup/symbol/{species}/{symbol}?content-type=application/json"
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-registry-builder/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             return json.loads(resp.read().decode("utf-8"))

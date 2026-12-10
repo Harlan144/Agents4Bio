@@ -25,9 +25,11 @@ from a4b.sdk import pseudobulk
 
 
 MOR_MIN_FEATURES = 1000
+MIN_REPLICATES_PER_GROUP = 3
 MAX_UNCHANGED_SHIFT_LOG2 = 0.15
 DISAGREE_FACTOR = 2.0
 NOT_DEFENSIBLE = "not_defensible"
+LOW_N_STATUS = "low_n_descriptive"
 LARGE_SHIFT_FLAG = "large_one_way_shift"
 LARGE_SHIFT_STATUS = "estimable_normalization_uncertain"
 TOTALS_DIFFER_FLAG = "totals_differ_between_arms"
@@ -292,6 +294,15 @@ def _finite_mean(vals: np.ndarray) -> float:
     return float(finite.mean()) if finite.size else np.nan
 
 
+def _descriptive_diff(case_vals: np.ndarray, ref_vals: np.ndarray) -> float:
+    """Return mean(case) - mean(ref) over finite values, or NaN if either arm has none."""
+    c_mean = _finite_mean(case_vals)
+    r_mean = _finite_mean(ref_vals)
+    if np.isfinite(c_mean) and np.isfinite(r_mean):
+        return float(c_mean - r_mean)
+    return np.nan
+
+
 def _pvalue_to_calibrated_z(beta: float, pval: float) -> float:
     """Convert exact two-sided t-test p-value into a tail-calibrated standard normal z-score."""
     if not (np.isfinite(beta) and np.isfinite(pval)):
@@ -357,12 +368,26 @@ def _run_panel_model(
     n_ref = len(ref_ids)
     n_eff = (4.0 * n_case * n_ref) / max(n_case + n_ref, 1)
 
-    X, err_reason = _build_design_matrix(sub_meta, group_col, case_val, covariates)
-    fits, info = _select_normalization(expr_df, s_ids, X)
-    if fits is None and X is not None:
-        X, err_reason = None, info["status"]
-    elif err_reason is None:
-        err_reason = info["status"]
+    if "replicate_unit_id" in sub_meta.columns:
+        rep_n_case = int(sub_meta.loc[sub_meta[group_col] == case_val, "replicate_unit_id"].nunique())
+        rep_n_ref = int(sub_meta.loc[sub_meta[group_col] == ref_val, "replicate_unit_id"].nunique())
+    else:
+        rep_n_case = n_case
+        rep_n_ref = n_ref
+    is_low_n = rep_n_case < MIN_REPLICATES_PER_GROUP or rep_n_ref < MIN_REPLICATES_PER_GROUP
+
+    if is_low_n:
+        info = expr_df.attrs.get("normalization", NOT_RECORDED)
+        X = None
+        fits = None
+        err_reason = info["status"] if info["normalization_method"] == NOT_DEFENSIBLE else LOW_N_STATUS
+    else:
+        X, err_reason = _build_design_matrix(sub_meta, group_col, case_val, covariates)
+        fits, info = _select_normalization(expr_df, s_ids, X)
+        if fits is None and X is not None:
+            X, err_reason = None, info["status"]
+        elif err_reason is None:
+            err_reason = info["status"]
     norm_info = {k: info[k] for k in ("normalization_method", "normalization_flag", "normalization_detail")}
     rows: list[dict[str, Any]] = []
 
@@ -380,15 +405,26 @@ def _run_panel_model(
             det_r = float(np.mean(np.isfinite(r_raw)))
             measured = bool((det_c + det_r) > 0)
 
-        n_det_c = int(round(det_c * n_case))
-        n_det_r = int(round(det_r * n_ref))
-        _, hurdle_p = stats.fisher_exact([[n_det_c, n_case - n_det_c], [n_det_r, n_ref - n_det_r]])
-
-        if X is None or not measured:
-            beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
+        if is_low_n:
+            hurdle_p = np.nan
+            if not measured or err_reason != LOW_N_STATUS:
+                beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
+            else:
+                beta = _descriptive_diff(
+                    expr_df.loc[fid, case_ids].to_numpy(dtype=float),
+                    expr_df.loc[fid, ref_ids].to_numpy(dtype=float),
+                )
+                se, pval, z_cal = np.nan, np.nan, np.nan
         else:
-            beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
-            z_cal = _pvalue_to_calibrated_z(beta, pval)
+            n_det_c = int(round(det_c * n_case))
+            n_det_r = int(round(det_r * n_ref))
+            _, hurdle_p = stats.fisher_exact([[n_det_c, n_case - n_det_c], [n_det_r, n_ref - n_det_r]])
+
+            if X is None or not measured:
+                beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
+            else:
+                beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
+                z_cal = _pvalue_to_calibrated_z(beta, pval)
 
         rows.append(
             {
@@ -424,7 +460,7 @@ def _run_panel_model(
         out_df.loc[valid_p, "q_value"] = qvals.astype(np.float32)
 
     # Replicate-level signature & concept scoring (preserves inter-gene correlation across replicates!)
-    out_df = _score_signatures_replicate_level(out_df, expr_df, s_ids, X, err_reason, repo_root)
+    out_df = _score_signatures_replicate_level(out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root)
     return out_df
 
 
@@ -432,6 +468,8 @@ def _score_signatures_replicate_level(
     obs_df: pd.DataFrame,
     expr_df: pd.DataFrame,
     s_ids: list[str],
+    case_ids: list[str],
+    is_low_n: bool,
     X: np.ndarray | None,
     err_reason: str | None,
     repo_root: Path,
@@ -456,6 +494,8 @@ def _score_signatures_replicate_level(
 
     extra_rows: list[dict[str, Any]] = []
     template = obs_df.iloc[0].to_dict()
+    case_set = set(case_ids)
+    case_mask = np.array([sid in case_set for sid in s_ids], dtype=bool)
 
     for sig in sigs:
         members = sig.get("members", [])
@@ -469,7 +509,13 @@ def _score_signatures_replicate_level(
         # Weighted mean expression per replicate on the log2 scale -> preserves log2FC units & inter-gene covariance!
         composite_score = np.sum(mat * weights[:, None], axis=0) / np.sum(np.abs(weights))
 
-        if X is None:
+        if is_low_n:
+            if err_reason == LOW_N_STATUS:
+                beta = _descriptive_diff(composite_score[case_mask], composite_score[~case_mask])
+            else:
+                beta = np.nan
+            se, pval, z_cal = np.nan, np.nan, np.nan
+        elif X is None:
             beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
         else:
             beta, se, pval = _fit_feature_ols(composite_score, X)
@@ -489,12 +535,12 @@ def _score_signatures_replicate_level(
                     "effect": np.float32(beta),
                     "std_error": np.float32(se),
                     "p_value": np.float32(pval),
-                    "q_value": np.float32(pval),  # Pre-registered single signature/concept hypothesis
+                    "q_value": np.float32(np.nan) if is_low_n else np.float32(pval),  # Pre-registered single signature/concept hypothesis
                     "z_stat": np.float32(z_cal),
                     "mean_abundance": np.float32(_finite_mean(composite_score)),
                     "fraction_detected_case": np.float32(1.0),
                     "fraction_detected_ref": np.float32(1.0),
-                    "hurdle_p_value": np.float32(1.0),
+                    "hurdle_p_value": np.float32(np.nan) if is_low_n else np.float32(1.0),
                     "measured": True,
                 }
             )

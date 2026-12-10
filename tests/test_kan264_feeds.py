@@ -278,9 +278,9 @@ def test_map_sqlite_v02_columns_git_timestamps_and_no_quotes(
 
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
-        assert MAP_SQLITE_SCHEMA_VERSION == "0.2"
+        assert MAP_SQLITE_SCHEMA_VERSION == "0.3"
         sv = conn.execute("SELECT schema_version FROM meta").fetchone()[0]
-        assert sv == "0.2"
+        assert sv == "0.3"
 
         claim_cols = {str(r[1]).lower() for r in conn.execute("PRAGMA table_info(claims)")}
         assert {"locator_section", "locator_figure_or_table", "study_design"} <= claim_cols
@@ -1481,7 +1481,28 @@ def test_r2_real_corpus_all_entities_200_and_static_sqlite_parity(tmp_path: Path
     static_all = (site_dir / "feeds" / "all.xml").read_bytes()
     sqlite_all = a4b_feeds.build_all_feed_xml_from_sqlite(db_path, site_url="https://agents4bio.com")
     assert static_all == sqlite_all
-    assert static_all.decode("utf-8").count("DOI: ") == 21
+
+    paper_dois: dict[str, str] = {}
+    for p_yaml in (REPO_ROOT / "papers").rglob("paper.yaml"):
+        p_doc = yaml.safe_load(p_yaml.read_text(encoding="utf-8"))
+        clean_doi = a4b_feeds._clean_text(p_doc.get("doi")) if isinstance(p_doc, dict) else ""
+        if isinstance(p_doc, dict) and isinstance(p_doc.get("paper_id"), str) and clean_doi:
+            paper_dois[p_doc["paper_id"]] = clean_doi
+
+    all_entries = _parse_atom(static_all).findall(f"{ATOM_TAG}entry")
+    assert 21 <= len(all_entries) <= a4b_feeds.FEED_MAX_ENTRIES
+    feed_paper_ids = [
+        eid.rsplit(":paper/", 1)[1]
+        for ent in all_entries
+        if (eid := (ent.findtext(f"{ATOM_TAG}id") or "")) and ":paper/" in eid
+    ]
+    expected_dois = sum(1 for pid in feed_paper_ids if pid in paper_dois)
+    assert expected_dois >= 21
+    static_text = static_all.decode("utf-8")
+    assert static_text.count("DOI: ") == expected_dois
+    for pid in feed_paper_ids:
+        if pid in paper_dois:
+            assert f"DOI: {paper_dois[pid]}" in static_text
 
 
 def test_r2_fable_f1_f3_f4_f5_hardening_and_mutant_kills(

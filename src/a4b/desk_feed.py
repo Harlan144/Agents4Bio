@@ -38,7 +38,7 @@ import yaml
 
 from a4b import paper_search
 from a4b._common import read_regular_file
-from a4b.desk_client import PAPER, TOPIC_LABEL, _printable
+from a4b.desk_client import PAPER, REVIEW_ELIGIBLE_ACCESS_STATUSES, TOPIC_LABEL, _printable
 from a4b.paper_search import PULL_TITLE, SearchError, _RefuseRedirect
 from a4b.claims_hash import ClaimsHashError, claims_content_sha256
 
@@ -556,6 +556,12 @@ def _review_tasks(papers_root: Path, held, resolve):
     seen: dict[object, int] = {}
     for path, doc in found:
         paper = path.parent.name
+        if doc.get("retracted") is True:
+            exclude(paper, "review", "excluded", "paper is retracted")
+            continue
+        if doc.get("access_status") not in REVIEW_ELIGIBLE_ACCESS_STATUSES:
+            exclude(paper, "review", "excluded", f"access_status {doc.get('access_status')!r} is not review-eligible")
+            continue
         owner = _contributor(doc)
         who = owner[1] or owner[0]
         position = seen[who] = seen.get(who, -1) + 1
@@ -586,7 +592,14 @@ def _review_tasks(papers_root: Path, held, resolve):
             candidates.append({"paper": paper, "task": "review", "login": owner[1], "when": times[paper], "bound": bound[paper], "commit": commits[paper],
                                "names": names, "dir": "reviews", "count": "excluded", "fresh": fresh,
                                "stale": [n for n in names if n not in fresh]})
-    with_data = [(path, doc) for path, doc in found if (path.parent / "data.yaml").is_file()]
+    with_data = []
+    for path, doc in found:
+        if (path.parent / "data.yaml").is_file():
+            if doc.get("retracted") is True:
+                counts["reruns"] += 1
+                exclude(path.parent.name, "rerun", "reruns_excluded", "paper is retracted")
+            else:
+                with_data.append((path, doc))
     data_times = merge_times(papers_root, "data.yaml") if with_data else {}
     data_commits = merge_commits(papers_root, "data.yaml") if with_data else {}
     data_bound = bound_commits(papers_root, "data.yaml") if with_data else {}
@@ -829,7 +842,7 @@ class Desk:
         request = urllib.request.Request(
             self.url, data=json.dumps(body, ensure_ascii=False).encode(), method="POST",
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.secret}",
-                     "User-Agent": "a4b-desk-feed"})
+                     "User-Agent": "Python-urllib/3"})
         try:
             with urllib.request.build_opener(_RefuseRedirect).open(request, timeout=DESK_TIMEOUT) as response:
                 raw = response.read(DESK_MAX_RESPONSE + 1)

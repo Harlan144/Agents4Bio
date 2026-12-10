@@ -339,7 +339,7 @@ def test_a_comment_only_edit_does_not_move_the_desk_reopen_date_but_a_content_ed
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, env=GIT_ENV, check=True)
     monkeypatch.chdir(repo)
     base = _claims_bytes()
-    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": "PMC1", "provenance": {"contributor": "alice", "contributor_id": 7}}))
+    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": "PMC1", "access_status": "open_access_reuse", "provenance": {"contributor": "alice", "contributor_id": 7}}))
     (folder / "claims.yaml").write_bytes(base)
     _commit_at(repo, 1_700_000_000, "alice")
     (folder / "reviews" / "cy.yaml").write_text(yaml.safe_dump({

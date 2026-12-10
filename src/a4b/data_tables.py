@@ -32,13 +32,13 @@ import zipfile
 import jsonschema
 import yaml
 
-from a4b import __version__ as A4B_VERSION
 from a4b._common import import_datasets_module, read_regular_file
 from a4b.paper_text import article_ids
 from a4b.yaml_bounds import BoundedSafeLoader
 from a4b.registry import Registry, find_repo_root
 
 DATA_SCHEMA_VERSION = "0.1"
+USER_AGENT = "Python-urllib/3"
 CANONICAL_FORMAT = "a4b_canonical_tsv_v1"
 FLOAT_SIGFIGS = 8
 CANONICAL_HEADER = "feature_id\teffect_metric\teffect_value\tse\tp_value\tp_adjust\tsource_row_index\n"
@@ -337,7 +337,7 @@ def fetch_allowlisted_source(
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
     opener = urllib.request.build_opener(_AllowlistRedirectHandler())
-    req = urllib.request.Request(source_uri, headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(source_uri, headers={"User-Agent": USER_AGENT})
     buf = bytearray()
     with opener.open(req, timeout=timeout) as resp:
         while True:
@@ -1310,7 +1310,7 @@ def fetch_epmc_fulltext_xml(
         raise DataTableError(f"Invalid PMCID for source verification: {pmcid!r}")
     url = f"{EPMC_REST_BASE}/{pmcid}/fullTextXML"
     opener = urllib.request.build_opener(_NoRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     deadline = time.monotonic() + timeout
     try:
         with opener.open(req, timeout=timeout) as resp:
@@ -1653,7 +1653,7 @@ def check_data_entry(
 
     try:
         raw_data = _read_regular_file_bounded(data_path, MAX_DATA_YAML_BYTES, "data.yaml")
-    except (ValueError, OSError) as exc:
+    except ValueError as exc:
         return _fail_early([str(exc)])
 
     try:
@@ -1702,7 +1702,7 @@ def check_data_entry(
                     f"skipped_method_performance_claims={data_doc['skipped_method_performance_claims']} "
                     f"does not match method_performance claims in claims.yaml ({method_perf_count})"
                 )
-        except (ValueError, OSError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
+        except (ValueError, UnicodeDecodeError, yaml.YAMLError, RecursionError) as exc:
             errors.append(f"Failed to read claims.yaml: {exc}")
 
     seen_table_ids: set[str] = set()
@@ -2149,6 +2149,87 @@ def source_uri_is_gate_citable(source_uri: str, pmcid: str, supplement_filename:
     return re.fullmatch(mirror, source_uri, re.ASCII) is not None
 
 
+class _DeadlineRawSocket(io.RawIOBase):
+    """Raw socket reader that enforces a total monotonic wall-clock deadline across every recv call."""
+
+    def __init__(self, sock: Any, deadline: float) -> None:
+        self._sock = sock
+        self._raw = sock.makefile("rb", buffering=0)
+        self._deadline = deadline
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, b: bytearray | memoryview) -> int:  # type: ignore[override]
+        remaining = self._deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("HTTP response exceeded total deadline")
+        self._sock.settimeout(remaining)
+        return int(self._raw.readinto(b))
+
+    def close(self) -> None:
+        try:
+            self._raw.close()
+        finally:
+            super().close()
+
+
+class _DeadlineSocketProxy:
+    """Proxy passed to ``http.client.HTTPResponse`` so ``makefile('rb')`` returns a deadline-bound reader."""
+
+    def __init__(self, sock: Any, deadline: float) -> None:
+        self._sock = sock
+        self._deadline = deadline
+
+    def makefile(self, mode: str = "rb") -> io.BufferedReader:
+        return io.BufferedReader(_DeadlineRawSocket(self._sock, self._deadline))
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._sock, name)
+
+
+def _make_deadline_handlers(deadline: float) -> tuple[urllib.request.HTTPHandler, urllib.request.HTTPSHandler]:
+    """Build urllib HTTP/HTTPS handlers enforcing ``deadline`` across connect, headers, and body."""
+
+    class _DeadlineHTTPResponse(http.client.HTTPResponse):
+        def __init__(self, sock: Any, *args: Any, **kwargs: Any) -> None:
+            super().__init__(_DeadlineSocketProxy(sock, deadline), *args, **kwargs)  # type: ignore[arg-type]
+
+    class _DeadlineHTTPConnection(http.client.HTTPConnection):
+        response_class = _DeadlineHTTPResponse
+
+        def connect(self) -> None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("HTTP connect exceeded total deadline")
+            self.timeout = remaining
+            super().connect()
+
+    class _DeadlineHTTPSConnection(http.client.HTTPSConnection):
+        response_class = _DeadlineHTTPResponse
+
+        def connect(self) -> None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("HTTPS connect exceeded total deadline")
+            self.timeout = remaining
+            super().connect()
+
+    class _DeadlineHTTPHandler(urllib.request.HTTPHandler):
+        handler_order = 400
+
+        def do_open(self, http_class: Any, req: urllib.request.Request, **http_conn_args: Any) -> Any:
+            return super().do_open(_DeadlineHTTPConnection, req, **http_conn_args)
+
+    class _DeadlineHTTPSHandler(urllib.request.HTTPSHandler):
+        handler_order = 400
+
+        def do_open(self, http_class: Any, req: urllib.request.Request, **http_conn_args: Any) -> Any:
+            return super().do_open(_DeadlineHTTPSConnection, req, **http_conn_args)
+
+    return _DeadlineHTTPHandler(), _DeadlineHTTPSHandler()
+
+
 def fetch_epmc_supplement_zip(
     pmcid: str,
     *,
@@ -2160,12 +2241,12 @@ def fetch_epmc_supplement_zip(
     Each attempt has its own deadline. A timeout or connection error is retried once; an HTTP error status is not."""
     if not isinstance(pmcid, str) or not re.fullmatch(r"PMC[0-9]{1,12}", pmcid):
         raise DataTableError(f"Invalid PMCID for supplement fetch: {pmcid!r}")
-    opener = urllib.request.build_opener(_NoRedirect())
-    req = urllib.request.Request(epmc_supplement_uri(pmcid), headers={"User-Agent": f"a4b/{A4B_VERSION}"})
+    req = urllib.request.Request(epmc_supplement_uri(pmcid), headers={"User-Agent": USER_AGENT})
     for attempt in (1, 2):
         deadline = time.monotonic() + timeout
+        attempt_opener = urllib.request.build_opener(_NoRedirect(), *_make_deadline_handlers(deadline))
         try:
-            with opener.open(req, timeout=timeout) as resp:
+            with attempt_opener.open(req, timeout=timeout) as resp:
                 return _stream_read_bounded(
                     resp, max_bytes, f"Europe PMC supplement package for {pmcid}", deadline=deadline
                 )

@@ -215,15 +215,27 @@
     var statusEl = stage.querySelector('[data-map-status]');
     var tooltip = stage.querySelector('[data-map-tooltip]');
     var filterBtns = Array.prototype.slice.call(stage.querySelectorAll('[data-map-filter]'));
+    var layerBtns = Array.prototype.slice.call(stage.querySelectorAll('[data-map-layer]'));
+    var orthologChk = stage.querySelector('[data-map-orthologs]');
     var kindBtns = Array.prototype.slice.call(stage.querySelectorAll('[data-map-kind-toggle]'));
     var zoomBtns = Array.prototype.slice.call(stage.querySelectorAll('[data-map-zoom]'));
     var staticFallback = stage.querySelector('[data-map-static-fallback]');
     var graphSrc = stage.getAttribute('data-graph-src') || 'graph.json';
+    var graphGeneSrc = stage.getAttribute('data-graph-gene-src') || '';
+    var graphBundlesSrc = stage.getAttribute('data-graph-bundles-src') || '';
+    var graphOrthologsSrc = stage.getAttribute('data-graph-orthologs-src') || '';
+    var layersSrc = stage.getAttribute('data-map-layers-src') || '';
+    var defaultLayer = stage.getAttribute('data-map-default-layer') || 'strict';
+    var initialLayer = (defaultLayer === 'gene' && graphGeneSrc) ? 'gene' : 'strict';
     var siteUrl = stage.getAttribute('data-site-url') || 'https://agents4bio.com';
     var canvasActive = false;
 
     var state = {
       loaded: false,
+      layer: initialLayer,
+      orthologs: false,
+      layersData: null,
+      graphCache: Object.create(null),
       meta: null,
       nodes: [],
       links: [],
@@ -250,7 +262,8 @@
       drawPending: false,
       apiReady: false,
       apiLinksData: null,
-      apiReqSeq: 0
+      apiReqSeq: 0,
+      graphReqSeq: 0
     };
 
     var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
@@ -341,13 +354,150 @@
         });
     }
 
+    function layerMetaKey(layer, orthologs) {
+      if (layer === 'bundle') return orthologs ? 'bundle_ortholog' : 'bundle';
+      return layer;
+    }
+
+    function graphUrlFor(layer, orthologs) {
+      if (layer === 'gene' && graphGeneSrc) return graphGeneSrc;
+      if (layer === 'bundle') {
+        if (orthologs && graphOrthologsSrc) return graphOrthologsSrc;
+        if (graphBundlesSrc) return graphBundlesSrc;
+      }
+      return graphSrc;
+    }
+
+    function currentNodeLayerMeta(idx) {
+      if (!state.layersData || !state.layersData.node_meta) return null;
+      var lkey = layerMetaKey(state.layer, state.orthologs);
+      var bucket = state.layersData.node_meta[lkey];
+      return bucket ? (bucket[String(idx)] || null) : null;
+    }
+
+    function currentLinkLayerMeta(linkIdx) {
+      if (!state.layersData || !state.layersData.link_meta) return null;
+      var lkey = layerMetaKey(state.layer, state.orthologs);
+      var bucket = state.layersData.link_meta[lkey];
+      return bucket ? (bucket[String(linkIdx)] || null) : null;
+    }
+
+    function formatModalityName(m) {
+      return m === 'rna' ? 'RNA' : String(m || '');
+    }
+
+    function formatSharedContextText(shared) {
+      if (!shared || typeof shared !== 'object') return '';
+      var parts = [];
+      var keys = ['taxon', 'host_taxon', 'disease', 'anatomy', 'cell_type', 'cell_line', 'model', 'delivery', 'comparison', 'conditions', 'modality', 'form'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var v = shared[k];
+        if (!v || (Array.isArray(v) && !v.length)) continue;
+        var valStr = Array.isArray(v) ? v.join(', ') : String(v);
+        if (valStr === 'total' && k === 'form') continue;
+        parts.push(k.replace(/_/g, ' ') + ': ' + valStr);
+      }
+      return parts.join(' \u00b7 ');
+    }
+
+    function formatDiffSummary(differing) {
+      if (!differing || typeof differing !== 'object') return '\u2014';
+      var parts = [];
+      Object.keys(differing).forEach(function (k) {
+        if (k === 'modality' || k === 'form') return;
+        var v = differing[k];
+        if (!v || (Array.isArray(v) && !v.length)) return;
+        var valStr = Array.isArray(v) ? v.join(', ') : String(v);
+        parts.push(k.replace(/_/g, ' ') + ': ' + valStr);
+      });
+      return parts.length ? parts.join(' \u00b7 ') : 'general context';
+    }
+
+    function renderContextDiffBlock(cd) {
+      if (!cd || !Array.isArray(cd.rows) || !cd.rows.length) return null;
+      var box = mk('div', 'map-context-diff');
+      var sharedTxt = formatSharedContextText(cd.shared);
+      if (sharedTxt) {
+        box.appendChild(mk('div', 'map-context-shared muted', 'Shared: ' + sharedTxt));
+      }
+      var tbl = mk('table', 'map-context-diff-table');
+      var thead = mk('thead');
+      var hrow = mk('tr');
+      ['Paper', 'Modality / Form', 'Dir.', 'Differing Context'].forEach(function (lbl) {
+        hrow.appendChild(mk('th', null, lbl));
+      });
+      thead.appendChild(hrow);
+      tbl.appendChild(thead);
+      var tbody = mk('tbody');
+      var rowCap = Math.min(cd.rows.length, 12);
+      for (var r = 0; r < rowCap; r++) {
+        var row = cd.rows[r];
+        var tr = mk('tr');
+        var papTxt = Array.isArray(row.paper_ids) ? row.paper_ids.join(', ') : '';
+        if (Array.isArray(row.species) && row.species.length) {
+          papTxt += (papTxt ? ' ' : '') + '(' + row.species.join('/') + ')';
+        }
+        tr.appendChild(mk('td', 'code-id', papTxt || '\u2014'));
+        var modForm = String(row.modality || '');
+        if (row.form && row.form !== 'total') modForm += (modForm ? ' \u00b7 ' : '') + row.form;
+        tr.appendChild(mk('td', null, modForm || '\u2014'));
+        tr.appendChild(mk('td', null, Array.isArray(row.directions) ? row.directions.join('/') : '\u2014'));
+        tr.appendChild(mk('td', null, formatDiffSummary(row.differing)));
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      box.appendChild(tbl);
+      var totalDiffRows = Number(cd.rows_total || cd.rows.length);
+      if (totalDiffRows > rowCap) {
+        box.appendChild(mk('div', 'muted map-conn-more', '+ ' + (totalDiffRows - rowCap) + ' more strict links'));
+      }
+      return box;
+    }
+
+    function appendBundleBadges(meta, metaInfo) {
+      if (!metaInfo) return;
+      var nStrict = Number(metaInfo.n_strict || metaInfo.strict_link_count || 1);
+      var hasSe = !!(metaInfo.se || metaInfo.has_strict_edge);
+      var sep = Number(metaInfo.sep !== undefined ? metaInfo.sep : (metaInfo.strict_edge_papers || 0));
+      if (hasSe && nStrict > 1 && sep > 0) {
+        meta.appendChild(mk('span', 'map-stat-pill is-edge', 'Includes L0 edge (' + sep + 'p)'));
+      }
+      var mods = metaInfo.mods || metaInfo.gene_modalities || [];
+      if (Array.isArray(mods) && mods.length) {
+        meta.appendChild(mk('span', 'map-stat-pill is-modality', mods.map(formatModalityName).join(' \u00b7 ')));
+      }
+      if (metaInfo.md || metaInfo.modality_discordant) {
+        meta.appendChild(mk('span', 'map-stat-pill is-warn', 'mRNA != protein'));
+      }
+      if (metaInfo.fd || metaInfo.form_discordant) {
+        meta.appendChild(mk('span', 'map-stat-pill is-warn', 'PTM != total'));
+      } else if (metaInfo.cmc || metaInfo.cross_modality_consistent) {
+        meta.appendChild(mk('span', 'map-stat-pill is-consistent', 'RNA + protein agree'));
+      }
+      var ca = metaInfo.ca || metaInfo.context_agreement;
+      if (ca === 'context_divergent') {
+        meta.appendChild(mk('span', 'map-stat-pill is-warn', 'Context-divergent'));
+      } else if (ca === 'mixed_with_null') {
+        meta.appendChild(mk('span', 'map-stat-pill is-warn', 'Mixed with null'));
+      } else if (ca === 'consistent_across_contexts' && (metaInfo.n_strict > 1 || metaInfo.strict_link_count > 1)) {
+        meta.appendChild(mk('span', 'map-stat-pill is-consistent', 'Consistent across contexts'));
+      }
+    }
+
     function fetchInspectorNodeLinks(idx) {
       if (!state.apiReady || idx < 0 || !state.nodes[idx]) return;
       var nd = state.nodes[idx];
       var nodeId = apiNodeIdFor(nd);
       if (!nodeId) return;
       var seq = ++state.apiReqSeq;
-      fetchJsonTimeout('/api/links?node=' + encodeURIComponent(nodeId) + '&page=1', 4000)
+      var url = '/api/links?node=' + encodeURIComponent(nodeId) + '&page=1';
+      if (state.layer === 'gene') url += '&view=gene';
+      else if (state.layer === 'bundle') {
+        url += '&view=bundle';
+        if (state.orthologs) url += '&orthologs=1';
+      }
+      fetchJsonTimeout(url, 4000)
         .then(function (data) {
           if (seq !== state.apiReqSeq || state.selectedIdx !== idx) return;
           if (!data || typeof data !== 'object' || data.api_version !== '1' || !Array.isArray(data.links)) {
@@ -978,9 +1128,67 @@
       var badges = mk('div', 'map-inspector-stats');
       badges.appendChild(mk('span', 'map-stat-pill', KIND_LABELS[sel.kind] || sel.kind));
       if (sel.hasReg && sel.key) badges.appendChild(mk('span', 'map-stat-pill code-id', sel.key));
+      var selMeta = currentNodeLayerMeta(state.selectedIdx);
+      if (selMeta && Array.isArray(selMeta.mods) && selMeta.mods.length) {
+        badges.appendChild(mk('span', 'map-stat-pill is-modality', selMeta.mods.map(formatModalityName).join(' \u00b7 ')));
+      }
+      if (selMeta && Array.isArray(selMeta.species) && selMeta.species.length) {
+        badges.appendChild(mk('span', 'map-stat-pill', selMeta.species.join(' \u00b7 ')));
+      }
       badges.appendChild(mk('span', 'map-stat-pill', formatCount(sel.nPapers, 'paper')));
       badges.appendChild(mk('span', 'map-stat-pill', formatCount(sel.nClaims, 'claim')));
       inspector.appendChild(badges);
+
+      var apiData = state.apiLinksData;
+      var conceptGroups = [];
+      if (apiData && Array.isArray(apiData.concept_groups) && apiData.concept_groups.length) {
+        conceptGroups = apiData.concept_groups;
+      } else if (selMeta && selMeta.cg && state.layersData && Array.isArray(state.layersData.concept_groups)) {
+        state.layersData.concept_groups.forEach(function (g) {
+          if (g.id === selMeta.cg) conceptGroups.push(g);
+        });
+      }
+      if (conceptGroups.length) {
+        var cgBox = mk('div', 'map-concept-groups');
+        conceptGroups.forEach(function (cg) {
+          var row = mk('div', 'map-concept-group-row muted');
+          var groupId = String(cg.id || cg.group_id || '');
+          var canonLbl = String(cg.canonical_label || cg.label || '').toLowerCase();
+          row.appendChild(mk('span', null, 'Concept group (' + String(cg.canonical_label || cg.label || '') + '): '));
+          var sibs = Array.isArray(cg.members) ? cg.members : [];
+          sibs.forEach(function (mem, sIdx) {
+            if (sIdx > 0) row.appendChild(mk('span', null, ' \u00b7 '));
+            var rawMemKind = String(mem.member_role || mem.kind || '');
+            var memKind = rawMemKind.replace(/_/g, ' ');
+            var targetUiKind = rawMemKind === 'pathway_or_process' ? 'other' : rawMemKind;
+            var memLbl = String(mem.label || '').toLowerCase();
+            var matchIdx = -1;
+            for (var ni = 0; ni < state.nodes.length; ni++) {
+              if (ni === state.selectedIdx) continue;
+              if (state.nodes[ni].kind !== targetUiKind) continue;
+              var nodeMetaNi = currentNodeLayerMeta(ni);
+              var sameCg = !!(groupId && nodeMetaNi && nodeMetaNi.cg === groupId);
+              var nodeLbl = String(state.nodes[ni].label || '').toLowerCase();
+              if (state.nodes[ni].label === mem.label || (memLbl && nodeLbl === memLbl) || (canonLbl && nodeLbl === canonLbl) || sameCg) {
+                matchIdx = ni;
+                break;
+              }
+            }
+            if (matchIdx >= 0) {
+              var sibBtn = mk('button', 'map-conn-jump', memKind);
+              sibBtn.setAttribute('type', 'button');
+              sibBtn.addEventListener('click', function () {
+                selectNode(matchIdx, { fly: true });
+              });
+              row.appendChild(sibBtn);
+            } else {
+              row.appendChild(mk('span', null, memKind));
+            }
+          });
+          cgBox.appendChild(row);
+        });
+        inspector.appendChild(cgBox);
+      }
 
       var actions = mk('div', 'map-inspector-actions');
       var filterBtn = mk('button', 'btn-secondary-sm', 'Filter ledger below');
@@ -1026,7 +1234,6 @@
         });
       }
 
-      var apiData = state.apiLinksData;
       if (apiData && Array.isArray(apiData.links)) {
         var apiLinks = apiData.links;
         var apiTotal = Number(apiData.total || apiLinks.length);
@@ -1066,6 +1273,7 @@
             var dm = DIR_META[dc] || DIR_META[3];
             meta.appendChild(mk('span', 'map-dir-tag ' + dm.cls, rec.da ? dm.text : 'x directions differ'));
             meta.appendChild(mk('span', 'muted', formatCount(Number(rec.nc || 0), 'claim')));
+            if (rec.bundle) appendBundleBadges(meta, rec.bundle);
             card.appendChild(meta);
 
             var pids = Array.isArray(rec.pids) ? rec.pids : (Array.isArray(rec.papers) ? rec.papers.map(function (p) { return p.id; }) : []);
@@ -1075,6 +1283,10 @@
                 shownPids += ' (+' + (Number(rec.np || 0) - Math.min(3, pids.length)).toLocaleString() + ' more)';
               }
               card.appendChild(mk('div', 'code-id muted map-conn-papers', shownPids));
+            }
+            if (rec.bundle && rec.bundle.context_diff && (rec.bundle.strict_link_count > 1 || state.layer === 'bundle' || rec.bundle.modality_discordant || rec.bundle.form_discordant)) {
+              var apiDiffEl = renderContextDiffBlock(rec.bundle.context_diff);
+              if (apiDiffEl) card.appendChild(apiDiffEl);
             }
             apiList.appendChild(card);
           })(apiLinks[a]);
@@ -1120,6 +1332,8 @@
           var dm = DIR_META[lk.dirCode] || DIR_META[3];
           meta.appendChild(mk('span', 'map-dir-tag ' + dm.cls, lk.agree ? dm.text : 'x directions differ'));
           meta.appendChild(mk('span', 'muted', formatCount(lk.nClaims, 'claim')));
+          var lMeta = currentLinkLayerMeta(lk.idx);
+          if (lMeta) appendBundleBadges(meta, lMeta);
           card.appendChild(meta);
 
           if (lk.samplePapers && lk.samplePapers.length) {
@@ -1128,6 +1342,10 @@
               papersLine += ' (+' + (lk.nPapers - lk.samplePapers.length).toLocaleString() + ' more)';
             }
             card.appendChild(mk('div', 'code-id muted map-conn-papers', papersLine));
+          }
+          if (lMeta && lMeta.cd && (lMeta.n_strict > 1 || state.layer === 'bundle' || lMeta.md || lMeta.fd)) {
+            var staticDiffEl = renderContextDiffBlock(lMeta.cd);
+            if (staticDiffEl) card.appendChild(staticDiffEl);
           }
           list.appendChild(card);
         })(conns[c]);
@@ -1220,7 +1438,62 @@
       searchResults.hidden = false;
     }
 
+    function syncLayerControls() {
+      layerBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', (b.getAttribute('data-map-layer') || 'strict') === state.layer ? 'true' : 'false');
+      });
+      if (orthologChk) orthologChk.checked = !!state.orthologs;
+    }
+
+    function switchLayer(nextLayer, nextOrthologs) {
+      state.layer = nextLayer;
+      state.orthologs = !!nextOrthologs;
+      syncLayerControls();
+      state.selectedIdx = -1;
+      state.hoverIdx = -1;
+      state.neighborSet = {};
+      state.apiLinksData = null;
+      var cacheKey = layerMetaKey(state.layer, state.orthologs);
+      if (state.graphCache[cacheKey]) {
+        loadPayload(state.graphCache[cacheKey], cacheKey);
+        return;
+      }
+      var reqSeq = ++state.graphReqSeq;
+      var url = graphUrlFor(state.layer, state.orthologs);
+      if (statusEl) statusEl.textContent = 'Loading layer\u2026';
+      fetch(url)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (reqSeq !== state.graphReqSeq) return;
+          loadPayload(data, cacheKey);
+        })
+        .catch(function () {
+          if (reqSeq !== state.graphReqSeq) return;
+          if (statusEl) statusEl.textContent = 'Interactive graph unavailable (open over HTTP(S) or use links below).';
+          renderInspector();
+        });
+    }
+
     function wireInteractions() {
+      layerBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetLayer = btn.getAttribute('data-map-layer') || 'strict';
+          var nextOrth = targetLayer === 'bundle' ? state.orthologs : false;
+          switchLayer(targetLayer, nextOrth);
+        });
+      });
+
+      if (orthologChk) {
+        orthologChk.addEventListener('change', function () {
+          var checked = !!orthologChk.checked;
+          var targetLayer = checked ? 'bundle' : state.layer;
+          switchLayer(targetLayer, checked);
+        });
+      }
+
       filterBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           state.filterMode = btn.getAttribute('data-map-filter') || 'all';
@@ -1359,10 +1632,12 @@
       }
     }
 
-    function loadPayload(data) {
+    function loadPayload(data, cacheKey) {
       if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.links)) {
         throw new Error('Invalid graph payload');
       }
+      var keyToStore = cacheKey || layerMetaKey(state.layer, state.orthologs);
+      state.graphCache[keyToStore] = data;
       state.loaded = true;
       state.meta = data.meta && typeof data.meta === 'object' ? data.meta : null;
       if (staticFallback) {
@@ -1394,8 +1669,9 @@
         }
       }
       state.adj = state.nodes.map(function () { return []; });
-      state.links = data.links.map(function (row) {
+      state.links = data.links.map(function (row, rowIdx) {
         var lk = {
+          idx: rowIdx,
           src: Number(row[0]),
           tgt: Number(row[1]),
           status: Number(row[2] || 0),
@@ -1432,14 +1708,33 @@
     }
 
     wireInteractions();
+    syncLayerControls();
     probeMapApi();
     if (typeof fetch === 'function') {
-      fetch(graphSrc)
+      if (layersSrc) {
+        fetch(layersSrc)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (ldata) {
+            if (ldata && typeof ldata === 'object') {
+              state.layersData = ldata;
+              if (state.loaded) renderInspector();
+            }
+          })
+          .catch(function () {});
+      }
+      var initialUrl = graphUrlFor(state.layer, state.orthologs);
+      var initialKey = layerMetaKey(state.layer, state.orthologs);
+      fetch(initialUrl)
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
         })
-        .then(loadPayload)
+        .then(function (data) {
+          loadPayload(data, initialKey);
+        })
         .catch(function () {
           if (statusEl) statusEl.textContent = 'Interactive graph unavailable (open over HTTP(S) or use links below).';
           renderInspector();

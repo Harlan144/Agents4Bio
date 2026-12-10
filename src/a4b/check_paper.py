@@ -1,6 +1,6 @@
 """`a4b check-paper <folder>`: the check of a new paper entry, which is in format 0.4.
 
-The folder and its paper.yaml are read here first, following no link and opening no special file. A folder that is
+The folder and its paper.yaml are read here first, following no link and opening no special file (OS read errors exit 4). A folder that is
 missing, a link or not a folder, a paper.yaml that does not read cleanly as a YAML mapping, and an entry file that
 cannot be read safely are refused here, never handed on. A paper.yaml that states schema_version "0.4" (or "0.2" /
 "0.3", which are refused as older formats for new entries) sends the folder
@@ -23,12 +23,14 @@ from pathlib import Path
 import re
 import stat
 import sys
+import traceback
 from typing import Any
 
 from a4b import paper_check_v02
 from a4b._common import MissingDatasetsDependencyError, import_datasets_module
 from a4b.normaliser import VERSIONS
 from a4b.schema_v02 import ENTRY_FILES
+from a4b.verification import _SAFE_PAPER_ID_RE, remove_claim_verifications
 
 V02_ONLY = ("--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir")
 NEWEST = VERSIONS[-1]
@@ -44,16 +46,11 @@ def _folder_problem(folder: Path) -> str | None:
         mode = os.lstat(folder).st_mode
     except (FileNotFoundError, NotADirectoryError):
         return f"{folder}: no such folder"
-    except OSError as exc:
-        return f"{folder}: cannot be read ({exc.strerror})"
     if stat.S_ISLNK(mode):
         return f"{folder}: is a symbolic link, not a folder"
     if not stat.S_ISDIR(mode):
         return f"{folder}: is not a folder"
-    try:
-        os.listdir(folder)
-    except OSError as exc:
-        return f"{folder}: cannot be read ({exc.strerror})"
+    os.listdir(folder)
     return None
 
 
@@ -63,19 +60,14 @@ def _file_problem(path: Path) -> str | None:
         mode = os.lstat(path).st_mode
     except FileNotFoundError:
         return None
-    except OSError as exc:
-        return f"{path.name}: cannot be read ({exc.strerror})"
     if stat.S_ISLNK(mode):
         return f"{path.name}: is a symbolic link, not a regular file"
     if stat.S_ISDIR(mode):
         return f"{path.name}: is a folder, not a file"
     if not stat.S_ISREG(mode):
         return f"{path.name}: is not a regular file"
-    try:
-        with open(path, "rb"):
-            pass
-    except OSError as exc:
-        return f"{path.name}: cannot be read ({exc.strerror})"
+    with open(path, "rb"):
+        pass
     return None
 
 
@@ -87,24 +79,15 @@ def _reproductions_problems(folder: Path, repro_dir: Path) -> list[str]:
         data_mode = os.lstat(data_path).st_mode
     except FileNotFoundError:
         problems.append("reproductions: folder is only allowed alongside data.yaml")
-    except OSError as exc:
-        problems.append(f"reproductions: cannot check data.yaml ({exc.strerror})")
     else:
         if stat.S_ISLNK(data_mode) or not stat.S_ISREG(data_mode):
             problems.append("reproductions: folder is only allowed alongside a regular data.yaml file")
 
-    try:
-        children = sorted(os.listdir(repro_dir))
-    except OSError as exc:
-        return problems + [f"reproductions: cannot be read ({exc.strerror})"]
+    children = sorted(os.listdir(repro_dir))
 
     for child_name in children:
         cpath = repro_dir / child_name
-        try:
-            cmode = os.lstat(cpath).st_mode
-        except OSError as exc:
-            problems.append(f"reproductions/{child_name}: cannot be read ({exc.strerror})")
-            continue
+        cmode = os.lstat(cpath).st_mode
         if stat.S_ISLNK(cmode):
             problems.append(f"reproductions/{child_name}: is a symbolic link, not a regular .yaml file")
         elif stat.S_ISDIR(cmode):
@@ -119,16 +102,9 @@ def _reproductions_problems(folder: Path, repro_dir: Path) -> list[str]:
 def _reviews_problems(review_dir: Path) -> list[str]:
     """Validate optional `reviews/` subfolder: regular `<lowercase login>.yaml` files only."""
     problems: list[str] = []
-    try:
-        children = sorted(os.listdir(review_dir))
-    except OSError as exc:
-        return [f"reviews: cannot be read ({exc.strerror})"]
+    children = sorted(os.listdir(review_dir))
     for child_name in children:
-        try:
-            cmode = os.lstat(review_dir / child_name).st_mode
-        except OSError as exc:
-            problems.append(f"reviews/{child_name}: cannot be read ({exc.strerror})")
-            continue
+        cmode = os.lstat(review_dir / child_name).st_mode
         if stat.S_ISLNK(cmode):
             problems.append(f"reviews/{child_name}: is a symbolic link, not a regular .yaml file")
         elif stat.S_ISDIR(cmode):
@@ -201,28 +177,49 @@ def _version(paper: dict[str, Any]) -> str | None:
     return None
 
 
-def _refuse(problems: list[str], as_json: bool) -> int:
-    out = {
+def _refuse_payload(problems: list[str]) -> dict[str, Any]:
+    return {
         "result": "refused", "errors": [{"kind": "FORMAT", "message": p} for p in problems], "marks": [],
         "reason": None, "counts": {"text": 0, "figure": 0, "both": 0}, "text_source": "none", "paper_source": "none",
         "identity": "not checked: no text", "licence": "not checked", "statements_read_from_figure": 0,
         "verification_status": {},
         "completeness": {"status": "not_checked"},
     }
-    paper_check_v02._print_result(out, as_json)
+
+
+def _refuse(problems: list[str], as_json: bool) -> int:
+    paper_check_v02._print_result(_refuse_payload(problems), as_json)
     return paper_check_v02.EXIT["refused"]
 
 
-def _check_v02(parser: paper_check_v02._Parser, args: Any, folder: Path, paper: dict[str, Any]) -> int:
-    if args.trusted_text_dir is not None:
-        parser.error("--trusted-text-dir is for a format 0.1 entry; give a format 0.2 entry's text with --text FILE")
+def _error(exc: BaseException, as_json: bool) -> int:
+    traceback.print_exc()
+    if as_json:
+        print(json.dumps({"result": "error", "error_type": type(exc).__name__, "message": str(exc)}, indent=2))
+    return paper_check_v02.EXIT["error"]
+
+
+def _cleanup_on_refusal(folder: Path, paper: dict[str, Any] | None, verifications_dir: str | Path | None) -> None:
+    if verifications_dir is None:
+        return
+    pid = paper.get("paper_id") if isinstance(paper, dict) else None
+    if isinstance(pid, str) and _SAFE_PAPER_ID_RE.fullmatch(pid):
+        if not (folder.parent.parent.name == "papers" and pid != folder.name):
+            remove_claim_verifications(pid, verifications_dir)
+    elif folder.parent.parent.name == "papers" and _SAFE_PAPER_ID_RE.fullmatch(folder.name):
+        remove_claim_verifications(folder.name, verifications_dir)
+
+
+def _v02_preflight(folder: Path, paper: dict[str, Any]) -> tuple[list[str], bool]:
+    """Return (problems, has_layout_mismatch) for folder-level v0.2/v0.3 checks."""
     problems = _extra_entries(folder) + [
         p for name in (*ENTRY_FILE_NAMES, "data.yaml") if (p := _file_problem(folder / name))
     ]
-    if layout := _layout_problem(folder, paper):
+    layout = _layout_problem(folder, paper)
+    if layout:
         problems.append(layout)
     if problems:
-        return _refuse(problems, args.json)
+        return problems, bool(layout)
     data_path = folder / "data.yaml"
     if data_path.is_file() and not data_path.is_symlink():
         from a4b.data_tables import check_data_entry
@@ -230,7 +227,21 @@ def _check_v02(parser: paper_check_v02._Parser, args: Any, folder: Path, paper: 
         dres = check_data_entry(folder, verify_sources=False)
         if not dres.get("passed"):
             data_errs = [f"data: {err}" for err in (dres.get("errors") or [])] or ["data: data.yaml failed check-data"]
-            return _refuse(data_errs, args.json)
+            return data_errs, False
+    return [], False
+
+
+def _check_v02(parser: paper_check_v02._Parser, args: Any, folder: Path, paper: dict[str, Any]) -> int:
+    if args.trusted_text_dir is not None:
+        parser.error("--trusted-text-dir is for a format 0.1 entry; give a format 0.2 entry's text with --text FILE")
+    try:
+        problems, has_layout = _v02_preflight(folder, paper)
+    except OSError as exc:
+        return _error(exc, args.json)
+    if problems:
+        if args.text is None and not has_layout:
+            _cleanup_on_refusal(folder, paper, args.verifications_dir)
+        return _refuse(problems, args.json)
     forward = [] if args.text is None else [f"--text={args.text}"]
     if args.no_fetch:
         forward.append("--no-fetch")
@@ -269,6 +280,8 @@ def _check_v01(parser: paper_check_v02._Parser, args: Any, folder: Path) -> int:
     except MissingDatasetsDependencyError as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    except OSError as exc:
+        return _error(exc, args.json)
     print(json.dumps(res.__dict__, indent=2))
     return 0 if res.passed else 1
 
@@ -293,9 +306,13 @@ def main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     folder = Path(args.paper_dir)
-    paper, problem = None, _folder_problem(folder)
-    if problem is None:
-        paper, problem = _read_paper(folder)
+    try:
+        folder_err = _folder_problem(folder)
+        paper, problem = None, folder_err
+        if problem is None:
+            paper, problem = _read_paper(folder)
+    except OSError as exc:
+        return _error(exc, args.json)
     if paper is not None and _version(paper) is None:
         problem = (
             f"paper.yaml: schema_version is {paper['schema_version']!r}; a new entry states schema_version: \"{NEWEST}\""
@@ -307,6 +324,8 @@ def main(argv: list[str]) -> int:
             f"write schema_version: \"{NEWEST}\""
         )
     if problem:
+        if folder_err is None and args.text is None:
+            _cleanup_on_refusal(folder, paper, args.verifications_dir)
         return _refuse([problem], args.json)
     if _version(paper) in ("0.2", "0.3", "0.4"):
         return _check_v02(parser, args, folder, paper)

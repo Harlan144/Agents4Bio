@@ -171,7 +171,7 @@ class _AllowlistedRedirectHandler(urllib.request.HTTPRedirectHandler):
 def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()):
     allowed = ALLOWED_RELEASE_HOSTS | extra_hosts
     _validate_https_url(url, allowed_hosts=allowed, error_cls=TaxonomyReleaseError, label="release")
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-taxonomy-fetch"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
     opener = urllib.request.build_opener(
         _AllowlistedRedirectHandler(allowed, TaxonomyReleaseError, "release")
     )
@@ -180,7 +180,7 @@ def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = fr
 
 def _urlopen_ncbi(url: str, *, timeout: int):
     _validate_https_url(url, allowed_hosts=ALLOWED_NCBI_HOSTS, error_cls=TaxonomyOnlineError, label="NCBI")
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-taxonomy-lookup"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
     opener = urllib.request.build_opener(
         _AllowlistedRedirectHandler(ALLOWED_NCBI_HOSTS, TaxonomyOnlineError, "NCBI")
     )

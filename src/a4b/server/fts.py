@@ -22,6 +22,7 @@ PAGE_SIZE = 50
 MAX_QUERY_LEN = 200
 MAX_SEARCH_PAGE = 20
 MAX_LINKS_PAGE = 100
+ALLOWED_LINK_VIEWS: frozenset[str] = frozenset({"strict", "gene", "bundle"})
 QUERY_TIMEOUT_SECONDS = 0.250
 PROGRESS_HANDLER_STEPS = 1000
 
@@ -225,6 +226,30 @@ def validate_node_id(raw_node: str | None) -> str:
     if not is_valid_node_id(node):
         raise InvalidQueryError("invalid node id")
     return node
+
+
+def validate_link_view(raw_view: str | None) -> str:
+    """Validate optional `/api/links` `view` parameter (`strict`, `gene`, or `bundle`)."""
+    if raw_view is None or raw_view == "":
+        return "strict"
+    if not isinstance(raw_view, str) or raw_view not in ALLOWED_LINK_VIEWS:
+        raise InvalidQueryError("invalid view filter")
+    return raw_view
+
+
+def validate_orthologs_flag(raw_val: str | bool | None) -> bool:
+    """Validate optional `/api/links` `orthologs` boolean flag."""
+    if raw_val is None or raw_val == "":
+        return False
+    if isinstance(raw_val, bool):
+        return raw_val
+    if isinstance(raw_val, str):
+        norm = raw_val.strip().lower()
+        if norm in ("1", "true", "yes"):
+            return True
+        if norm in ("0", "false", "no"):
+            return False
+    raise InvalidQueryError("invalid orthologs filter")
 
 
 def quote_fts5_query(clean_q: str) -> str:
@@ -967,21 +992,106 @@ def query_fts_search(
     return payload
 
 
+def _strip_layer_prefix(cluster_id: str, layer: str) -> str:
+    prefix = f"{layer}:"
+    return cluster_id[len(prefix) :] if cluster_id.startswith(prefix) else cluster_id
+
+
+def _query_concept_groups_for_nodes(conn: sqlite3.Connection, strict_node_ids: list[str]) -> list[dict[str, Any]]:
+    if not strict_node_ids:
+        return []
+    ph = ",".join("?" for _ in strict_node_ids)
+    cg_ids = [
+        str(r[0])
+        for r in conn.execute(
+            f"SELECT DISTINCT m.cluster_id FROM node_cluster_members m "
+            f"JOIN node_clusters c ON c.cluster_id = m.cluster_id "
+            f"WHERE c.layer = 'concept_group' AND m.node_id IN ({ph}) ORDER BY m.cluster_id",
+            strict_node_ids,
+        ).fetchall()
+    ]
+    if not cg_ids:
+        return []
+    cg_ph = ",".join("?" for _ in cg_ids)
+    clusters = {
+        str(r["cluster_id"]): r
+        for r in conn.execute(
+            f"SELECT * FROM node_clusters WHERE cluster_id IN ({cg_ph})",
+            cg_ids,
+        ).fetchall()
+    }
+    mem_rows = conn.execute(
+        f"SELECT m.cluster_id, m.node_id, m.member_role, n.label, n.kind, n.paper_count, n.claim_count "
+        f"FROM node_cluster_members m LEFT JOIN nodes n ON n.node_id = m.node_id "
+        f"WHERE m.cluster_id IN ({cg_ph}) ORDER BY m.cluster_id, m.member_role, m.node_id",
+        cg_ids,
+    ).fetchall()
+    by_cg: dict[str, list[dict[str, Any]]] = {}
+    for mr in mem_rows:
+        by_cg.setdefault(str(mr["cluster_id"]), []).append(
+            {
+                "node_id": str(mr["node_id"]),
+                "member_role": str(mr["member_role"]),
+                "label": str(mr["label"] or mr["node_id"]),
+                "kind": str(mr["kind"] or mr["member_role"]),
+                "n_papers": int(mr["paper_count"] or 0),
+                "n_claims": int(mr["claim_count"] or 0),
+            }
+        )
+    out: list[dict[str, Any]] = []
+    for cgid in cg_ids:
+        cl = clusters.get(cgid)
+        if cl is None:
+            continue
+        out.append(
+            {
+                "group_id": cgid,
+                "canonical_label": str(cl["canonical_label"]),
+                "members": by_cg.get(cgid, []),
+            }
+        )
+    return out
+
+
 def query_node_links(
     map_db_path: Path,
     *,
     node: str,
     page: int,
+    view: str = "strict",
+    orthologs: str | bool | None = False,
     timeout_seconds: float = QUERY_TIMEOUT_SECONDS,
     progress_steps: int = PROGRESS_HANDLER_STEPS,
 ) -> dict[str, Any]:
-    """Query all links touching `node` directly from `a4b_map.sqlite` in immutable read-only mode."""
+    """Query links touching `node` from `a4b_map.sqlite` in immutable read-only mode (`strict`, `gene`, or `bundle`)."""
     clean_node = validate_node_id(node)
+    clean_view = validate_link_view(view)
+    include_orthologs = validate_orthologs_flag(orthologs)
     clean_page = validate_page(page, max_page=MAX_LINKS_PAGE)
     offset = (clean_page - 1) * PAGE_SIZE
 
     conn = open_ro_immutable(map_db_path)
     try:
+        if clean_view in ("gene", "bundle"):
+            tables = {
+                str(r[0])
+                for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                if r[0]
+            }
+            if {"node_clusters", "node_cluster_members", "link_bundles", "link_bundle_members"}.issubset(tables):
+                sql_layer = "L1" if clean_view == "gene" else ("L2_ortholog" if include_orthologs else "L2")
+                return _query_bundled_node_links(
+                    conn,
+                    clean_node=clean_node,
+                    clean_view=clean_view,
+                    include_orthologs=include_orthologs,
+                    sql_layer=sql_layer,
+                    clean_page=clean_page,
+                    offset=offset,
+                    timeout_seconds=timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+
         def _run() -> tuple[
             list[sqlite3.Row],
             list[sqlite3.Row],
@@ -1113,6 +1223,382 @@ def query_node_links(
         "has_more": (offset + len(links_out)) < total and clean_page < MAX_LINKS_PAGE,
         "nodes": nodes_out,
         "links": links_out,
+    }
+    assert_no_quote_fields(payload)
+    return payload
+
+
+def _query_bundled_node_links(
+    conn: sqlite3.Connection,
+    *,
+    clean_node: str,
+    clean_view: str,
+    include_orthologs: bool,
+    sql_layer: str,
+    clean_page: int,
+    offset: int,
+    timeout_seconds: float,
+    progress_steps: int,
+) -> dict[str, Any]:
+    """Query `L1` (`gene`), `L2` (`bundle`), or `L2_ortholog` bundles and member strict links."""
+    def _serialize_node_rows(rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+        return [
+            {
+                "node_id": str(nd["node_id"]),
+                "registry_id": str(nd["registry_id"]) if nd["registry_id"] is not None else None,
+                "label": str(nd["label"]),
+                "kind": str(nd["kind"]),
+                "kind_label": str(nd["kind_label"]),
+                "namespace": str(nd["namespace"]) if nd["namespace"] is not None else None,
+                "taxon": str(nd["taxon"]) if nd["taxon"] is not None else None,
+                "has_registry_id": bool(nd["has_registry_id"]),
+                "n_claims": int(nd["claim_count"]),
+                "n_papers": int(nd["paper_count"]),
+            }
+            for nd in rows
+        ]
+
+    def _run() -> dict[str, Any]:
+        if is_full_node_id(clean_node):
+            matched_nodes = conn.execute(
+                "SELECT * FROM nodes WHERE node_id = ? ORDER BY node_id",
+                (clean_node,),
+            ).fetchall()
+        else:
+            matched_nodes = conn.execute(
+                "SELECT * FROM nodes WHERE node_id = ? OR registry_id = ? ORDER BY node_id",
+                (clean_node, clean_node),
+            ).fetchall()
+
+        strict_node_ids = [str(r["node_id"]) for r in matched_nodes]
+        cluster_ids_set: set[str] = set()
+        if strict_node_ids:
+            n_ph = ",".join("?" for _ in strict_node_ids)
+            for row in conn.execute(
+                f"SELECT DISTINCT m.cluster_id FROM node_cluster_members m "
+                f"JOIN node_clusters c ON c.cluster_id = m.cluster_id "
+                f"WHERE c.layer = ? AND m.node_id IN ({n_ph})",
+                [sql_layer, *strict_node_ids],
+            ).fetchall():
+                cluster_ids_set.add(str(row[0]))
+
+        for row in conn.execute(
+            "SELECT cluster_id FROM node_clusters WHERE layer = ? AND (cluster_id = ? OR registry_id = ?)",
+            (sql_layer, f"{sql_layer}:{clean_node}", clean_node),
+        ).fetchall():
+            cluster_ids_set.add(str(row[0]))
+
+        if not cluster_ids_set:
+            return {
+                "nodes_out": _serialize_node_rows(matched_nodes),
+                "links_out": [],
+                "total": 0,
+                "concept_groups": _query_concept_groups_for_nodes(conn, strict_node_ids),
+            }
+
+        cluster_ids = sorted(cluster_ids_set)
+        c_ph = ",".join("?" for _ in cluster_ids)
+        cluster_rows = conn.execute(
+            f"SELECT * FROM node_clusters WHERE cluster_id IN ({c_ph}) ORDER BY cluster_id",
+            cluster_ids,
+        ).fetchall()
+
+        if not matched_nodes:
+            # Populate strict member nodes when queried by unified gene:ENSG... ID
+            mem_strict_ids = [
+                str(r[0])
+                for r in conn.execute(
+                    f"SELECT DISTINCT node_id FROM node_cluster_members WHERE cluster_id IN ({c_ph}) ORDER BY node_id",
+                    cluster_ids,
+                ).fetchall()
+            ]
+            if mem_strict_ids:
+                ms_ph = ",".join("?" for _ in mem_strict_ids)
+                matched_nodes = conn.execute(
+                    f"SELECT * FROM nodes WHERE node_id IN ({ms_ph}) ORDER BY node_id",
+                    mem_strict_ids,
+                ).fetchall()
+                strict_node_ids = [str(r["node_id"]) for r in matched_nodes]
+
+        total = int(
+            conn.execute(
+                f"SELECT COUNT(*) FROM link_bundles WHERE layer = ? AND "
+                f"(source_cluster_id IN ({c_ph}) OR target_cluster_id IN ({c_ph}))",
+                [sql_layer, *cluster_ids, *cluster_ids],
+            ).fetchone()[0]
+        )
+        bundle_rows = conn.execute(
+            f"SELECT * FROM link_bundles WHERE layer = ? AND "
+            f"(source_cluster_id IN ({c_ph}) OR target_cluster_id IN ({c_ph})) "
+            f"ORDER BY CASE WHEN json_extract(context_diff_json, '$.has_strict_edge') = 1 THEN 0 ELSE 1 END, "
+            f"paper_count DESC, claim_count DESC, bundle_id ASC LIMIT ? OFFSET ?",
+            [sql_layer, *cluster_ids, *cluster_ids, PAGE_SIZE, offset],
+        ).fetchall()
+
+        if not bundle_rows:
+            return {
+                "nodes_out": _serialize_node_rows(matched_nodes),
+                "links_out": [],
+                "total": total,
+                "concept_groups": _query_concept_groups_for_nodes(conn, strict_node_ids),
+            }
+
+        end_cids = sorted(
+            {str(b["source_cluster_id"]) for b in bundle_rows}
+            | {str(b["target_cluster_id"]) for b in bundle_rows}
+        )
+        ec_ph = ",".join("?" for _ in end_cids)
+        end_clusters = {
+            str(r["cluster_id"]): r
+            for r in conn.execute(f"SELECT * FROM node_clusters WHERE cluster_id IN ({ec_ph})", end_cids).fetchall()
+        }
+
+        max_members_per_bundle = 10
+        max_diff_rows = 12
+        bundle_ids = [str(b["bundle_id"]) for b in bundle_rows]
+        b_ph = ",".join("?" for _ in bundle_ids)
+        bm_rows = conn.execute(
+            f"SELECT sub.* FROM ("
+            f"  SELECT bm.bundle_id, l.*, "
+            f"         ROW_NUMBER() OVER ("
+            f"           PARTITION BY bm.bundle_id "
+            f"           ORDER BY CASE WHEN l.status = 'edge' THEN 0 ELSE 1 END, "
+            f"                    l.paper_count DESC, l.claim_count DESC, l.link_id ASC"
+            f"         ) AS rn "
+            f"  FROM link_bundle_members bm "
+            f"  JOIN links l ON l.link_key = bm.link_key "
+            f"  WHERE bm.bundle_id IN ({b_ph})"
+            f") sub WHERE sub.rn <= ? ORDER BY sub.bundle_id ASC, sub.rn ASC",
+            [*bundle_ids, max_members_per_bundle],
+        ).fetchall()
+        member_links_by_bundle: dict[str, list[sqlite3.Row]] = {}
+        all_link_keys: set[str] = set()
+        strict_end_ids: set[str] = set()
+        pids: set[str] = set()
+        for mr in bm_rows:
+            bid = str(mr["bundle_id"])
+            member_links_by_bundle.setdefault(bid, []).append(mr)
+            all_link_keys.add(str(mr["link_key"]))
+            strict_end_ids.add(str(mr["source_id"]))
+            strict_end_ids.add(str(mr["target_id"]))
+            for pid in json.loads(mr["supporting_papers"]):
+                pids.add(str(pid))
+
+        nodes_by_id: dict[str, sqlite3.Row] = {}
+        if strict_end_ids:
+            se_list = sorted(strict_end_ids)
+            se_ph = ",".join("?" for _ in se_list)
+            for nr in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({se_ph})", se_list).fetchall():
+                nodes_by_id[str(nr["node_id"])] = nr
+
+        claims_by_link: dict[str, list[sqlite3.Row]] = {}
+        if all_link_keys:
+            lk_list = sorted(all_link_keys)
+            lk_ph = ",".join("?" for _ in lk_list)
+            for cl in conn.execute(
+                f"SELECT claim_id, paper_id, link_key, predicate_label, direction_label, significance_label, dataset_ids_json "
+                f"FROM claims WHERE link_key IN ({lk_ph}) ORDER BY claim_id",
+                lk_list,
+            ).fetchall():
+                claims_by_link.setdefault(str(cl["link_key"]), []).append(cl)
+                pids.add(str(cl["paper_id"]))
+
+        paper_years: dict[str, int | None] = {}
+        if pids:
+            pid_list = sorted(pids)
+            p_ph = ",".join("?" for _ in pid_list)
+            for pr in conn.execute(f"SELECT paper_id, year FROM papers WHERE paper_id IN ({p_ph})", pid_list).fetchall():
+                paper_years[str(pr["paper_id"])] = pr["year"]
+
+        labels_by_id: dict[str, str] = {}
+        for nd in nodes_by_id.values():
+            lbl = str(nd["label"] or "")
+            labels_by_id[str(nd["node_id"])] = lbl
+            if nd["registry_id"]:
+                labels_by_id[str(nd["registry_id"])] = lbl
+
+        links_out: list[dict[str, Any]] = []
+        for br in bundle_rows:
+            bid = str(br["bundle_id"])
+            diff_doc = json.loads(br["context_diff_json"]) if br["context_diff_json"] else {}
+            src_cl = end_clusters.get(str(br["source_cluster_id"]))
+            tgt_cl = end_clusters.get(str(br["target_cluster_id"]))
+            src_nid = _strip_layer_prefix(str(br["source_cluster_id"]), sql_layer)
+            tgt_nid = _strip_layer_prefix(str(br["target_cluster_id"]), sql_layer)
+            src_lbl = str(src_cl["canonical_label"]) if src_cl is not None else src_nid
+            tgt_lbl = str(tgt_cl["canonical_label"]) if tgt_cl is not None else tgt_nid
+            src_reg = str(src_cl["registry_id"] or "") if (src_cl is not None and src_cl["registry_id"]) else ""
+            tgt_reg = str(tgt_cl["registry_id"] or "") if (tgt_cl is not None and tgt_cl["registry_id"]) else ""
+
+            m_rows = member_links_by_bundle.get(bid, [])
+            strict_link_count = int(br["strict_link_count"])
+            member_payloads: list[dict[str, Any]] = []
+            all_pids: list[str] = []
+            seen_pids: set[str] = set()
+            for ml in m_rows:
+                ml_rec, _, _ = _build_link_payload(
+                    ml,
+                    nodes_by_id[str(ml["source_id"])],
+                    nodes_by_id[str(ml["target_id"])],
+                    claims_by_link.get(str(ml["link_key"]), []),
+                    paper_years,
+                    labels_by_id,
+                    has_variants=strict_link_count > 1,
+                )
+                ml_rec["link_key"] = str(ml["link_key"])
+                member_payloads.append(ml_rec)
+                for pid in json.loads(ml["supporting_papers"]):
+                    ps = str(pid)
+                    if ps not in seen_pids:
+                        seen_pids.add(ps)
+                        all_pids.append(ps)
+
+            dirs = list(diff_doc.get("directions") or [])
+            agree = bool(diff_doc.get("directions_agree", len(dirs) <= 1))
+            d0 = str(dirs[0]) if agree and dirs else ""
+            has_strict_edge = bool(diff_doc.get("has_strict_edge", False))
+            strict_edge_papers = int(diff_doc.get("strict_edge_papers") or 0)
+            is_unbundled_edge = has_strict_edge and strict_link_count == 1
+            rep_ctx = member_payloads[0]["ctx"] if member_payloads else "context: general"
+            rep_rule = member_payloads[0]["rule"] if member_payloads else _INDEPENDENCE_RULE_LABELS["different_paper_ids"]
+            rep_pred = member_payloads[0]["p"] if member_payloads else str(br["predicate_family"]).replace("_", " ")
+            rep_papers = member_payloads[0]["papers"] if member_payloads else []
+            rows_all = diff_doc.get("rows") or []
+
+            rec: dict[str, Any] = {
+                "source_id": src_nid,
+                "s": src_lbl,
+                "sk": src_reg,
+                "t": tgt_lbl,
+                "tk": tgt_reg,
+                "p": rep_pred,
+                "dir": bool(br["directed"]),
+                "st": "edge" if is_unbundled_edge else "claim",
+                "u": 0 if br["directed"] else 1,
+                "da": agree,
+                "d": d0,
+                "np": int(br["paper_count"]),
+                "nc": int(br["claim_count"]),
+                "ctx": rep_ctx,
+                "var": "",
+                "rule": rep_rule,
+                "papers": rep_papers,
+                "more_p": max(0, int(br["paper_count"]) - len(rep_papers)),
+                "bundle": {
+                    "bundle_id": bid,
+                    "layer": sql_layer,
+                    "status": str(diff_doc.get("bundle_status") or ("gene_unified_same_ctx" if sql_layer == "L1" else "related_across_contexts")),
+                    "has_strict_edge": has_strict_edge,
+                    "strict_edge_papers": strict_edge_papers,
+                    "strict_link_count": strict_link_count,
+                    "member_links_total": strict_link_count,
+                    "member_links_truncated": strict_link_count > len(member_payloads),
+                    "context_agreement": str(br["context_agreement"]),
+                    "cross_modality_consistent": bool(diff_doc.get("cross_modality_consistent", False)),
+                    "modality_discordant": bool(br["modality_discordant"]),
+                    "form_discordant": bool(diff_doc.get("form_discordant", False)),
+                    "modality_breakdown": diff_doc.get("modality_breakdown") or {},
+                    "gene_modalities": diff_doc.get("gene_modalities") or [],
+                    "species": diff_doc.get("species") or [],
+                    "context_diff": {
+                        "shared": diff_doc.get("shared") or {},
+                        "differing_fields": diff_doc.get("differing_fields") or [],
+                        "rows": rows_all[:max_diff_rows],
+                        "rows_total": len(rows_all),
+                    },
+                    "member_links": member_payloads,
+                },
+            }
+            if len(all_pids) > MAP_SEARCH_PAPERS_PER_LINK:
+                rec["pids"] = all_pids[:25]
+            links_out.append(rec)
+
+        nodes_out = _serialize_node_rows(matched_nodes)
+        all_cg_node_ids = sorted(set(strict_node_ids) | set(nodes_by_id.keys()))
+        return {
+            "nodes_out": nodes_out,
+            "links_out": links_out,
+            "total": total,
+            "concept_groups": _query_concept_groups_for_nodes(conn, all_cg_node_ids),
+        }
+
+    try:
+        res = run_with_progress_timeout(conn, _run, timeout_seconds=timeout_seconds, steps=progress_steps)
+    finally:
+        conn.close()
+
+    nodes_out = res["nodes_out"]
+    links_out = res["links_out"]
+
+    payload = {
+        "api_version": API_VERSION,
+        "node": clean_node,
+        "view": clean_view,
+        "orthologs": include_orthologs,
+        "page": clean_page,
+        "page_size": PAGE_SIZE,
+        "total": res["total"],
+        "has_more": (offset + len(links_out)) < res["total"] and clean_page < MAX_LINKS_PAGE,
+        "nodes": nodes_out,
+        "links": links_out,
+        "concept_groups": res["concept_groups"],
+    }
+    assert_no_quote_fields(payload)
+    return payload
+
+
+def query_unresolved_candidates(
+    map_db_path: Path,
+    *,
+    page: int | str = 1,
+    timeout_seconds: float = QUERY_TIMEOUT_SECONDS,
+    progress_steps: int = PROGRESS_HANDLER_STEPS,
+) -> dict[str, Any]:
+    """Query ranked `unresolved_term_candidates` from `a4b_map.sqlite` (quote-free)."""
+    clean_page = validate_page(page, max_page=MAX_LINKS_PAGE)
+    offset = (clean_page - 1) * PAGE_SIZE
+    conn = open_ro_immutable(map_db_path)
+    try:
+        def _run() -> tuple[list[sqlite3.Row], int]:
+            tables = {
+                str(r[0])
+                for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                if r[0]
+            }
+            if "unresolved_term_candidates" not in tables:
+                return [], 0
+            total = int(conn.execute("SELECT COUNT(*) FROM unresolved_term_candidates").fetchone()[0])
+            rows = conn.execute(
+                "SELECT kind, canonical_label, sample_label, paper_count, occurrence_count, suggested_action "
+                "FROM unresolved_term_candidates "
+                "ORDER BY paper_count DESC, occurrence_count DESC, kind ASC, canonical_label ASC "
+                "LIMIT ? OFFSET ?",
+                (PAGE_SIZE, offset),
+            ).fetchall()
+            return rows, total
+
+        rows, total = run_with_progress_timeout(conn, _run, timeout_seconds=timeout_seconds, steps=progress_steps)
+    finally:
+        conn.close()
+
+    candidates = [
+        {
+            "kind": str(r["kind"]),
+            "canonical_label": str(r["canonical_label"]),
+            "sample_label": str(r["sample_label"]),
+            "paper_count": int(r["paper_count"]),
+            "occurrence_count": int(r["occurrence_count"]),
+            "suggested_action": str(r["suggested_action"]),
+        }
+        for r in rows
+    ]
+    payload = {
+        "api_version": API_VERSION,
+        "page": clean_page,
+        "page_size": PAGE_SIZE,
+        "total": total,
+        "has_more": (offset + len(candidates)) < total and clean_page < MAX_LINKS_PAGE,
+        "candidates": candidates,
     }
     assert_no_quote_fields(payload)
     return payload

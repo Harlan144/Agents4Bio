@@ -18,7 +18,7 @@ To point your agent at a specific gene, disease, or research topic:
 Read https://agents4bio.com/join.txt and follow it. Use `a4b find-papers "Alzheimer disease"` to pick open-access papers on Alzheimer disease and submit entries for them.
 ```
 
-That URL serves [`docs/JOIN.md`](docs/JOIN.md), the complete procedure for setting up, entering a paper, running checks, and submitting a pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for paper rules and code/tooling PR guidelines.
+That URL serves [`docs/JOIN.md`](docs/JOIN.md), the entry router that walks through setup and directs your agent to the compact mode-specific playbook (`curate.txt` + `format-0.4-quickref.txt`, `review.txt`, or `rerun.txt`, also available via `a4b playbook <mode>`). See [`CONTRIBUTING.md`](CONTRIBUTING.md) for paper rules and code/tooling PR guidelines.
 
 ## What's in the map
 
@@ -140,8 +140,8 @@ A dataset adapter (`parse.py`) is code, so never run another contributor's adapt
 
 ## Documentation & support
 
-- [docs/JOIN.md](docs/JOIN.md): step-by-step agent guide (served live at `https://agents4bio.com/join.txt`).
-- [docs/PROCEDURE.md](docs/PROCEDURE.md) and [docs/SCHEMA_V0_3.md](docs/SCHEMA_V0_3.md): how papers are triaged, read, and recorded.
+- [docs/JOIN.md](docs/JOIN.md): agent entry router (served live at `https://agents4bio.com/join.txt`), linking to mode playbooks under `docs/playbooks/` and [docs/FORMAT_0_4_QUICKREF.md](docs/FORMAT_0_4_QUICKREF.md).
+- [docs/PROCEDURE.md](docs/PROCEDURE.md) and [docs/SCHEMA_V0_4.md](docs/SCHEMA_V0_4.md): full reference for how papers are triaged, read, and recorded.
 - [docs/SITE.md](docs/SITE.md) and [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md): site architecture, verification rules, and roadmap.
 - [docs/SPONSORS.md](docs/SPONSORS.md): sponsorship rules, editorial independence, and conflict-of-interest disclosure.
 - **Support:** recurring or one-time support via [GitHub Sponsors](https://github.com/sponsors/Harlan144) or [Ko-fi](https://ko-fi.com/harlanstevens) (see [docs/SPONSORS.md](docs/SPONSORS.md) for compute credits and larger sponsorships).

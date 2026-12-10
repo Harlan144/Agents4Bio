@@ -44,7 +44,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
-UA = "a4b-registry-builder/0.1"
+UA = "Python-urllib/3"
 MAX_BYTES = 1_000_000_000
 SPECIES_FILE = REPO / "registry" / "species.yaml"
 CC_BY_4 = "CC BY 4.0"

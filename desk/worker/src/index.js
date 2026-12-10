@@ -165,7 +165,7 @@ async function github(ctx, path) {
       headers: {
         authorization: `Bearer ${ctx.env.GITHUB_READ_TOKEN}`,
         accept: "application/vnd.github+json",
-        "user-agent": "a4b-desk",
+        "user-agent": "Mozilla/5.0",
         "x-github-api-version": "2022-11-28",
       },
       redirect: "manual",

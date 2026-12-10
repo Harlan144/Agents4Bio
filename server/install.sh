@@ -277,7 +277,7 @@ import sys, urllib.request
 url, dest = sys.argv[1], sys.argv[2]
 if not url.startswith("https://raw.githubusercontent.com/"):
     raise SystemExit("Refusing unexpected URL")
-with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "a4b-install"}), timeout=30) as resp:
+with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"}), timeout=30) as resp:
     data = resp.read(2 * 1024 * 1024)
 with open(dest, "wb") as fh:
     fh.write(data)

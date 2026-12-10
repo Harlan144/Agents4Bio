@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
                   "are for reading only and must not be copied into the repository or shared.", file=sys.stderr)
         print(json.dumps(index, indent=2))
         return 0
+    if argv[:1] == ["prep-paper"]:
+        from a4b.prep_paper import cli_main
+
+        return cli_main(argv[1:])
 
     parser = argparse.ArgumentParser(prog="a4b", description="Agents for Biology (a4b) verification toolkit")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -298,8 +302,13 @@ def main(argv: list[str] | None = None) -> int:
                       help="ask for this PMCID, or with no value ask for a new paper (never a review)")
     p_nx.add_argument("--review", action="store_true", help="ask for a review of a merged paper (never a new paper)")
     p_nx.add_argument("--rerun", action="store_true", help="ask for a data rerun of a merged paper (never a new paper)")
+    p_nx.add_argument("--no-auto-review", action="store_true",
+                      help="ask for a new paper only (skip automatic review balancing)")
+    p_nx.add_argument("--auto-review-threshold", type=int, default=None, metavar="N",
+                      help="minimum unreviewed eligible paper backlog before auto-assigning reviews (default 3)")
     p_nx.add_argument("--login", default=None, help="your GitHub login; needed once, to get a desk key")
     p_nx.add_argument("--papers-root", default="papers", help="folder holding paper entries")
+    p_nx.add_argument("--json", action="store_true", help="Print JSON output")
     p_bt = sub.add_parser("beat", help="Extend a desk lease; run it at your own steps")
     p_bt.add_argument("lease_id")
     p_bt.add_argument("--pr", type=int, default=None, help="your pull request number, as a hint")
@@ -435,6 +444,15 @@ def main(argv: list[str] | None = None) -> int:
     p_ft.add_argument("--out-dir", default=None, help="Target cache folder outside any git repository (default: user cache)")
     p_ft.add_argument("--force", action="store_true", help="Re-download even if a verified archive is already cached")
     p_ft.add_argument("--json", action="store_true", help="Print JSON output")
+
+    sub.add_parser(
+        "prep-paper",
+        help="Stage paper text, sentence hashes, figures, supplements, and starter drafts outside any git repository",
+    )
+
+    p_pb = sub.add_parser("playbook", help="Print a mode-specific playbook with commit SHA and SDK version check")
+    p_pb.add_argument("name", nargs="?", default=None, help="Playbook name (curate, review, rerun, format-0.4-quickref)")
+    p_pb.add_argument("--list", action="store_true", dest="list_playbooks", help="List available playbooks and stop")
 
     args = parser.parse_args(argv)
 
@@ -860,8 +878,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         from a4b import desk_client
 
         if args.cmd == "next":
-            return desk_client.next_paper(
-                args, lambda: main(["find-papers", "--set", args.set, "--papers-root", args.papers_root]))
+            fb_argv = ["find-papers", "--set", args.set, "--papers-root", args.papers_root]
+            if getattr(args, "json", False):
+                fb_argv.append("--json")
+            return desk_client.next_paper(args, lambda: main(fb_argv))
         return getattr(desk_client, args.cmd)(args)
 
     if args.cmd == "ingest-table":
@@ -1104,6 +1124,22 @@ def _dispatch(args: argparse.Namespace) -> int:
         else:
             print(f"taxonomy {result['status']}: {result['taxonomy_path']}")
         return 0
+
+    if args.cmd == "playbook":
+        from a4b.playbooks import PlaybookError, render_playbook, render_playbook_list
+
+        try:
+            if args.list_playbooks:
+                print(render_playbook_list(), end="")
+                return 0
+            if not args.name:
+                print("playbook failed: specify a playbook name or pass --list", file=sys.stderr)
+                return 2
+            print(render_playbook(args.name), end="")
+            return 0
+        except PlaybookError as exc:
+            print(f"playbook failed: {exc}", file=sys.stderr)
+            return 1
 
     return 1
 

@@ -1162,7 +1162,7 @@ def test_claims_map_page_observed_disease_edges_and_pages_workflow(
     assert "pull_request" not in pages_raw.replace("github.event_name != 'pull_request'", "")
     assert "pull_request_target" not in pages_raw
     assert pages_doc["permissions"] == {}
-    assert set(pages_doc["jobs"].keys()) == {"build", "deploy", "publish-map-release", "publish-site-bundle"}
+    assert set(pages_doc["jobs"].keys()) == {"build-wheelhouse", "build", "deploy", "publish-map-release", "publish-site-bundle"}
     build_job = pages_doc["jobs"]["build"]
     deploy_job = pages_doc["jobs"]["deploy"]
     assert build_job["permissions"] == {"contents": "read", "pages": "read"}

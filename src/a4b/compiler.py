@@ -19,7 +19,7 @@ from a4b.imports import (
     AGGREGATOR, LAYERS, REQUIRED, SCHEMAS, SOURCE_TIERS, STRICTNESS, load_licence_table, normalise_curie,
     prepare_out_dir, read_regular_file, read_table, strictest, write_bytes_new,
 )
-from a4b.models import LARGE_SHIFT_STATUS
+from a4b.models import LARGE_SHIFT_STATUS, LOW_N_STATUS
 from a4b.normaliser import CURRENT_VERSIONS, check_unique_paper_ids, entry_version, read_entry, report, term_of
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import qualified_id
@@ -443,6 +443,9 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         ents_df = pd.read_sql_query("SELECT * FROM entities", conn).set_index("id")
     finally:
         conn.close()
+    for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "specificity_z"):
+        if col in obs_df.columns:
+            obs_df[col] = pd.to_numeric(obs_df[col], errors="coerce")
 
     lines: list[str] = ["=== AGENTS FOR BIOLOGY (Biology, Revisited): COMPILED EVIDENCE & SENSITIVITY VIEW ==="]
     if target_feature_id and target_feature_id in ents_df.index:
@@ -478,7 +481,9 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             else (str(m2["model_status"]) if m2 is not None else "n/a")
         )
         m0_str, m1_str, m2_str = (
-            f"{txt} [{LARGE_SHIFT_STATUS}]" if (m is not None and m["model_status"] == LARGE_SHIFT_STATUS and np.isfinite(m["effect"])) else txt
+            f"{txt} [{m['model_status']}]"
+            if (m is not None and m["model_status"] in {LARGE_SHIFT_STATUS, LOW_N_STATUS} and np.isfinite(m["effect"]))
+            else txt
             for m, txt in ((m0, m0_str), (m1, m1_str), (m2, m2_str))
         )
         lines.append(

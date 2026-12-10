@@ -120,7 +120,7 @@ def test_join_md_orientation_and_current_cli_accuracy() -> None:
         "a4b next --set starter",
         "a4b beat <lease_id>",
         "a4b release <lease_id>",
-        "a4b-desk-client",
+        "User-Agent: Python-urllib/3",
         "a4b next --review",
         "a4b next --rerun",
         "a4b-approve <40-hex sha>",
