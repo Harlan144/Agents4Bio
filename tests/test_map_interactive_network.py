@@ -8,7 +8,6 @@ import math
 from pathlib import Path
 import random
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -25,7 +24,7 @@ from a4b.compiler import compile_edge_views  # noqa: E402
 from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
-from ot_synth_fixture import HUMAN, SYNTH_DISEASE, patch_registry_load, stage_synth_kan129_papers, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import HUMAN, SYNTH_DISEASE, stage_synth_kan129_papers  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.map_network as map_network  # noqa: E402
 
@@ -33,19 +32,11 @@ OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_network", "patch_synth_registry")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
 def base_export(tmp_path_factory: pytest.TempPathFactory, reg: Registry) -> Path:

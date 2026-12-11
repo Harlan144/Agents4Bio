@@ -6,107 +6,38 @@ from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.gamification as web_gami  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(papers_root: Path, paper_id: str, contributor: str, n_claims: int) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": None,
-        "title": f"FAKE rolling study {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": contributor, "agent": "claude-code", "model": "claude-sonnet-4-5"},
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-            "disease_state": {"kind": "disease", "id": DISEASE, "label": "lymphangioleiomyomatosis"},
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [
-        {
-            "claim_id": f"c{i + 1:02d}",
-            "subject": {"kind": "rna", "label": f"FAKE_GENE_{i + 1}"},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "id": DISEASE, "label": "lymphangioleiomyomatosis"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_CONTROL"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": "text",
-            "locator": {"section": "Results"},
-        }
-        for i in range(n_claims)
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
+    return write_paper_entry(
+        papers_root, paper_id, n_claims=n_claims, contributor=contributor,
+        agent="claude-code", model="claude-sonnet-4-5",
+        title=f"FAKE rolling study {paper_id}", disease_label="lymphangioleiomyomatosis",
     )
-    (dest / "claims.yaml").write_text(yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False), encoding="utf-8")
-    return dest
 
 
 def _git_commit(repo_dir: Path, when: datetime, msg: str) -> None:
@@ -129,11 +60,11 @@ def _panel_html(page_html: str, tab_key: str) -> str:
     return m.group(1)
 
 
-def test_rolling_7d_and_30d_leaderboards_respect_windows_and_exclude_maintainers(tmp_path: Path) -> None:
+def test_rolling_7d_and_30d_leaderboards_respect_windows_and_exclude_maintainers(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     repo = tmp_path / "repo"
     papers_root = repo / "papers"
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
 
@@ -159,13 +90,10 @@ def test_rolling_7d_and_30d_leaderboards_respect_windows_and_exclude_maintainers
     (old_entry / "notes_marker.txt").write_text("touch\n", encoding="utf-8")
     _git_commit(repo, ref_dt - timedelta(hours=6), "Touch old folder")
 
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     for entry_dir in (old_entry, mid_entry, recent_entry, maint_entry):
-        assert validate_entry(entry_dir, reg=reg) == []
+        assert validate_entry(entry_dir, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,
@@ -218,20 +146,17 @@ def test_rolling_7d_and_30d_leaderboards_respect_windows_and_exclude_maintainers
     assert "recent_alice" in later_30d
 
 
-def test_rolling_windows_degrade_cleanly_without_git_history(tmp_path: Path) -> None:
+def test_rolling_windows_degrade_cleanly_without_git_history(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     papers_root = tmp_path / "plain_papers"
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
 
     entry = _write_v02_entry(papers_root, "PMC0000911", "plain_alice", 3)
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
-    assert validate_entry(entry, reg=reg) == []
+    assert validate_entry(entry, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,

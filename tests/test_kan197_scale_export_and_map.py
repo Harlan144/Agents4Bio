@@ -25,8 +25,6 @@ sys.path.insert(0, str(REPO_ROOT / "tests"))
 sys.path.insert(0, str(REPO_ROOT))
 
 from a4b import cli, disease_view as dv, map_sqlite, normaliser, site  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, SYNTH_GENE_B, with_synth_ot_registry  # noqa: E402
 import web.build as web_build  # noqa: E402
@@ -52,11 +50,10 @@ def reg() -> Registry:
 
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan197_scale_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views")
-    return out / "views"
+def views(views_dir_uncombined: Path) -> Path:
+    return views_dir_uncombined
+
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(
@@ -70,87 +67,11 @@ def _write_v02_entry(
     n_claims: int = 2,
     dataset_ids: list[str] | None = None,
 ) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": None,
-        "title": title or f"FAKE scale study {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": contributor, "agent": "fake-agent", "model": "fake-model"},
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-            "disease_state": {"kind": "disease", "id": DISEASE, "label": "synthetic fixture condition A"},
-        }
-    ]
-    exp_doc: dict[str, Any] = {
-        "experiment_id": "exp1",
-        "locator": "Figure 1",
-        "assay": "UNRESOLVED:FAKE_ASSAY",
-        "design": "cross_sectional",
-        "context_id": "ctx1",
-        "reported_n": "not_reported",
-        "reported_unit": "not_reported",
-        "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-    }
-    if dataset_ids is not None:
-        exp_doc["data_availability"] = {"kind": "deposited_accession", "accession_or_file": dataset_ids[0]}
-        exp_doc["datasets"] = [
-            {
-                "dataset_id": did,
-                "source_kind": "repository",
-                "repository": "GEO",
-                "described_as": "synthetic scale test dataset",
-                "locatable": True,
-                "use": "reused",
-            }
-            for did in dataset_ids
-        ]
-    claims = [
-        {
-            "claim_id": f"c{i + 1:02d}",
-            "subject": {"kind": "rna", "id": gene_id, "label": gene_symbol},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "id": DISEASE, "label": "synthetic fixture condition A"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": f"FAKE_CTRL_{i + 1}"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": "text",
-            "locator": {"section": "Results"},
-        }
-        for i in range(n_claims)
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": [exp_doc]}, sort_keys=False),
-        encoding="utf-8",
+    return write_paper_entry(
+        papers_root, paper_id, n_claims=n_claims, contributor=contributor,
+        title=title or f"FAKE scale study {paper_id}", gene_id=gene_id, gene_label=gene_symbol,
+        dataset_ids=dataset_ids,
     )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
 
 
 def test_export_site_data_cache_bit_identical_and_no_abs_paths(

@@ -41,6 +41,8 @@ V1_ORTHOLOGS = "registry_v1_orthologs.tsv.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
 MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
 MONDO_EXACT_SYNONYMS_SHA256 = "936d43ef43930c15afc55c60b14fbdd1c01983fc528bc41902ceb0f681211302"
+CURATED_SYNONYMS = "curated_synonyms.yaml"
+CURATED_SYNONYMS_SCHEMA_VERSION = "0.1"
 V1_INDEX = Path("build") / "registry_v1.sqlite"
 V1_INDEX_WITH_TAXONOMY = Path("build") / "registry_v1_with_taxonomy.sqlite"
 INDEX_ENV = "A4B_REGISTRY_INDEX"
@@ -85,6 +87,106 @@ NON_DISEASE_STATE_LABELS = frozenset({
     "unspecified",
     "unknown from v0 1",
 })
+
+CURATED_SYNONYM_BLOCKLIST = frozenset({
+    "control",
+    "controls",
+    "wt",
+    "wild type",
+    "wildtype",
+    "vehicle",
+    "mock",
+    "empty vector",
+    "scramble",
+    "scrambled",
+    "non target",
+    "baseline",
+    "normal",
+    "healthy",
+    "untreated",
+    "placebo",
+    "sham",
+    "sample",
+    "samples",
+    "group",
+    "group 1",
+    "group 2",
+    "model",
+    "treatment",
+    "cells",
+    "mice",
+    "patients",
+    "other",
+    "unknown",
+})
+_GENE_TYPES = frozenset({"gene", "rna", "protein"})
+
+
+def _normalize_synonym_guard(value: str) -> str:
+    return re.sub(r"[\s\u2010-\u2015/_-]+", " ", value).strip().casefold()
+
+
+def validate_curated_synonyms_doc(doc: Any, source_name: str = CURATED_SYNONYMS) -> dict[str, dict[str, Any]]:
+    """Strictly validate a parsed curated_synonyms.yaml mapping, returning entries keyed by term id."""
+    if not isinstance(doc, dict):
+        raise RuntimeError(f"{source_name}: expected a YAML mapping")
+    if doc.get("schema_version") != CURATED_SYNONYMS_SCHEMA_VERSION:
+        raise RuntimeError(
+            f"{source_name}: expected schema_version {CURATED_SYNONYMS_SCHEMA_VERSION!r}, got {doc.get('schema_version')!r}"
+        )
+    entries = doc.get("synonyms")
+    if not isinstance(entries, list):
+        raise RuntimeError(f"{source_name}: 'synonyms' must be a list")
+    by_id: dict[str, dict[str, Any]] = {}
+    seen_synonyms: dict[str, str] = {}
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"{source_name}: synonyms[{idx}] must be a mapping")
+        tid = entry.get("id")
+        ttype = entry.get("type")
+        add_syns = entry.get("add_synonyms")
+        if not isinstance(tid, str) or not tid.strip() or any(c in tid for c in "\n\r\t"):
+            raise RuntimeError(f"{source_name}: synonyms[{idx}].id must be a non-empty single-line string")
+        tid = tid.strip()
+        if tid in by_id:
+            raise RuntimeError(f"{source_name}: duplicate id {tid!r}")
+        if not isinstance(ttype, str) or not ttype.strip() or any(c in ttype for c in "\n\r\t"):
+            raise RuntimeError(f"{source_name}: synonyms[{idx}].type must be a non-empty single-line string")
+        ttype = ttype.strip()
+        if not isinstance(add_syns, list) or not add_syns:
+            raise RuntimeError(f"{source_name}: synonyms[{idx}].add_synonyms must be a non-empty list")
+        cleaned_syns: list[str] = []
+        for s_idx, syn in enumerate(add_syns):
+            if not isinstance(syn, str) or not syn.strip() or any(c in syn for c in "\n\r\t"):
+                raise RuntimeError(
+                    f"{source_name}: synonyms[{idx}].add_synonyms[{s_idx}] must be a non-empty single-line string"
+                )
+            syn_clean = syn.strip()
+            norm = _normalize_synonym_guard(syn_clean)
+            if norm in CURATED_SYNONYM_BLOCKLIST:
+                raise RuntimeError(f"{source_name}: blocklisted synonym {syn_clean!r} on {tid}")
+            if len(syn_clean) <= 4:
+                raise RuntimeError(
+                    f"{source_name}: short synonym {syn_clean!r} (<= 4 chars) is disallowed on {tid} ({ttype})"
+                )
+            syn_key = syn_clean.casefold()
+            if syn_key in seen_synonyms:
+                raise RuntimeError(
+                    f"{source_name}: colliding synonym {syn_clean!r} on {tid} (already claimed by {seen_synonyms[syn_key]})"
+                )
+            seen_synonyms[syn_key] = tid
+            cleaned_syns.append(syn_clean)
+        by_id[tid] = {"id": tid, "type": ttype, "add_synonyms": cleaned_syns}
+    return by_id
+
+
+def load_curated_synonyms(path: Path) -> dict[str, dict[str, Any]]:
+    """Load and strictly validate registry/curated_synonyms.yaml, keyed by term id."""
+    if path.is_symlink():
+        raise RuntimeError(f"{path} is a symlink; refusing to read it")
+    _require_plain_file(path)
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return validate_curated_synonyms_doc(doc, path.name)
 
 
 def is_non_disease_state_label(value: Any) -> bool:
@@ -306,11 +408,39 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
             term_rows.clear()
             key_rows.clear()
 
+        curated_map = load_curated_synonyms(files["curated_synonyms"]) if files.get("curated_synonyms") else {}
+        curated_syn_targets = {
+            syn.lower(): cid
+            for cid, centry in curated_map.items()
+            for syn in centry["add_synonyms"]
+        }
+        matched_curated: set[str] = set()
+
         seq = 0
         for name in files["terms"]:
             with gzip.open(registry_dir / name, "rt", encoding="utf-8") as f:
                 for line in f:
                     t = json.loads(line)
+                    if curated_syn_targets:
+                        existing_keys = [t["id"].lower(), t["name"].lower(), *(s.lower() for s in t["synonyms"]), *(s.lower() for s in t.get("ambiguous_synonyms", []))]
+                        for k_low in existing_keys:
+                            owner_id = curated_syn_targets.get(k_low)
+                            if owner_id is not None and owner_id != t["id"]:
+                                raise RuntimeError(
+                                    f"{CURATED_SYNONYMS}: curated synonym {k_low!r} on {owner_id} collides with existing term {t['id']} ({t['name']})"
+                                )
+                    if t["id"] in curated_map:
+                        centry = curated_map[t["id"]]
+                        if centry["type"] != t["type"]:
+                            raise RuntimeError(
+                                f"{CURATED_SYNONYMS}: {t['id']} has type {centry['type']!r}, expected {t['type']!r}"
+                            )
+                        existing_lower = {t["name"].lower(), *(s.lower() for s in t["synonyms"])}
+                        for syn in centry["add_synonyms"]:
+                            if syn.lower() not in existing_lower:
+                                t["synonyms"].append(syn)
+                                existing_lower.add(syn.lower())
+                        matched_curated.add(t["id"])
                     amb = t.pop("ambiguous_synonyms", [])
                     keys = {t["id"].lower(): EXACT_ID_OR_NAME, t["name"].lower(): EXACT_ID_OR_NAME}
                     for s in t["synonyms"]:
@@ -325,6 +455,11 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
                     if len(term_rows) >= 50_000:
                         flush()
         flush()
+        unmatched_curated = set(curated_map) - matched_curated
+        if unmatched_curated:
+            raise RuntimeError(
+                f"{CURATED_SYNONYMS} references unknown v1 term ID(s): {sorted(unmatched_curated)}"
+            )
         conn.executescript(
             """
             CREATE INDEX keys_key ON keys(key);
@@ -512,6 +647,18 @@ def compute_v1_index_plan(
 
     files["taxonomy"] = tax_path
     files["orthologs"] = list(files["orthologs"])
+    curated_path = registry_dir / CURATED_SYNONYMS
+    if curated_path.is_symlink():
+        raise RuntimeError(f"{curated_path} is a symlink; refusing to read it")
+    if curated_path.exists():
+        _require_plain_file(curated_path)
+        load_curated_synonyms(curated_path)
+        shas[CURATED_SYNONYMS] = _sha256(curated_path)
+        files["curated_synonyms"] = curated_path
+    elif isinstance(manifest, dict) and ("sources" in manifest or "curated_synonyms" in manifest):
+        _require_plain_file(curated_path)
+    else:
+        files["curated_synonyms"] = None
     sha = shas[manifest["snapshot"]["file"]]
     digest = ":".join([*(shas[n] for n in sorted(shas)), f"format{INDEX_FORMAT}"])
     index = _resolve_index_path(registry_dir, external_taxonomy)
@@ -703,6 +850,12 @@ class Registry:
         if len(cache) > self._LOOKUP_CACHE_MAXSIZE:
             cache.popitem(last=False)
         return json.loads(raw) if raw is not None else None
+
+    def v1_term(self, term_id: str) -> dict[str, Any] | None:
+        """Return the v1 terms-table record if term_id exists in v1 (not seed-only, taxon, or label-conflicted)."""
+        if term_id in self._label_conflicts:
+            return None
+        return self._db_get(term_id, taxa=False)
 
     def gene_table_taxa(self) -> list[str]:
         """Taxon IDs that have genes in this registry."""
@@ -1202,16 +1355,18 @@ class Registry:
 
     def orthologs_of(self, term_id: str) -> list[dict[str, Any]]:
         """Relations of the seed (ortholog_of and encodes), then the Ensembl Compara orthologs between a species
-        of the gene tables and human, in either direction. A Compara record has the seed keys (target, subject, predicate, object,
-        cardinality, source) plus release (source and release are those recorded for the ortholog file the pair is
-        in, e.g. Ensembl Genomes Pan Compara for Arabidopsis), relation_type, ensembl_homology_type, member_type,
-        is_high_confidence, goc_score and wga_coverage. subject is the non-human gene and object the human gene;
-        relation_type and cardinality are seen from term_id (one2many, 1:n: term_id has several targets), so a
-        one2many or many2many record is a weaker link than one2one. An unknown ID or a gene with no ortholog
-        gives an empty list."""
-        out = self._seed_relations_of(term_id)
+        of the gene tables and human, in either direction; when Compara covers an ortholog_of pair, the Compara
+        record replaces the matching seed pair so pairs are not returned twice. A Compara record has the seed keys
+        (target, subject, predicate, object, cardinality, source) plus release (source and release are those recorded
+        for the ortholog file the pair is in, e.g. Ensembl Genomes Pan Compara for Arabidopsis), relation_type,
+        ensembl_homology_type, member_type, is_high_confidence, goc_score and wga_coverage. subject is the non-human
+        gene and object the human gene; relation_type and cardinality are seen from term_id (one2many, 1:n: term_id
+        has several targets), so a one2many or many2many record is a weaker link than one2one. An unknown ID or a
+        gene with no ortholog gives an empty list."""
         cols = "gene, human_gene, relation_type, ensembl_homology_type, member_type, is_high_confidence, " \
                "goc_score, wga_coverage, f.source, f.release"
+        compara: list[dict[str, Any]] = []
+        compara_pairs: set[frozenset[str]] = set()
         for side, other in (("gene", "human_gene"), ("human_gene", "gene")):
             for m, h, rel, label, member, hc, goc, wga, source, release in self._db.execute(
                     f"SELECT {cols} FROM orthologs JOIN ortholog_files f ON f.id = file_id "
@@ -1219,12 +1374,17 @@ class Registry:
                 if side == "human_gene":
                     rel = {"one2many": "many2one", "many2one": "one2many"}.get(rel, rel)
                 one, many = rel.split("2")
-                out.append({"target": h if side == "gene" else m, "subject": m, "predicate": "ortholog_of",
-                            "object": h, "cardinality": f"{'1' if one == 'one' else 'n'}:{'1' if many == 'one' else 'n'}",
-                            "source": source, "release": release,
-                            "relation_type": rel, "ensembl_homology_type": label, "member_type": member,
-                            "is_high_confidence": bool(hc), "goc_score": goc, "wga_coverage": wga})
-        return out
+                compara.append({"target": h if side == "gene" else m, "subject": m, "predicate": "ortholog_of",
+                                "object": h, "cardinality": f"{'1' if one == 'one' else 'n'}:{'1' if many == 'one' else 'n'}",
+                                "source": source, "release": release,
+                                "relation_type": rel, "ensembl_homology_type": label, "member_type": member,
+                                "is_high_confidence": bool(hc), "goc_score": goc, "wga_coverage": wga})
+                compara_pairs.add(frozenset((m, h)))
+        seed = [
+            r for r in self._seed_relations_of(term_id)
+            if r["predicate"] != "ortholog_of" or frozenset((r["subject"], r["object"])) not in compara_pairs
+        ]
+        return seed + compara
 
     def _seed_relations_of(self, term_id: str) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []

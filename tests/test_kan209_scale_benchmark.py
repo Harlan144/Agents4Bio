@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import socket
 import subprocess
 import sys
 
@@ -18,14 +17,9 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import benchmark_scale  # noqa: E402
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
-
+@pytest.mark.slow
 def test_benchmark_scale_five_papers(tmp_path: Path) -> None:
     out_json = tmp_path / "bench_5.json"
     rc = benchmark_scale.main(

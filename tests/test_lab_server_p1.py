@@ -28,8 +28,6 @@ sys.path.insert(0, str(REPO_ROOT / "server"))
 sys.path.insert(0, str(REPO_ROOT))
 
 import a4b.server as a4b_server  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.map_sqlite import MAP_SQLITE_FILENAME, build_map_sqlite_release  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
@@ -54,7 +52,6 @@ from ot_synth_fixture import (  # noqa: E402
     SYNTH_GENE_A,
     SYNTH_GENE_B,
     patch_registry_load,
-    with_synth_ot_registry,
 )
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
@@ -78,17 +75,12 @@ def no_external_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("p1_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core"])
-    return out / "views"
-
+def views(views_dir_open_core: Path) -> Path:
+    return views_dir_open_core
 
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -830,6 +822,7 @@ def test_build_link_payload_populates_var_on_variant_links(tmp_path: Path) -> No
     assert s_res["links"][0]["var"] == ""
 
 
+@pytest.mark.slow
 def test_real_papers_export_focal_svg_and_registry_nodes_pass_api_links(
     tmp_path: Path, views: Path, reg: Registry
 ) -> None:

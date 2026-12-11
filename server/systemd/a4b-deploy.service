@@ -6,6 +6,8 @@ Type=oneshot
 UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes
+ProtectHome=read-only
+ReadWritePaths=%h/a4b-site
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 TimeoutStartSec=300
 TimeoutStopSec=120
@@ -15,7 +17,8 @@ Environment=A4B_REPO=Harlan144/Agents4Bio
 Environment=A4B_TAG=site-latest
 Environment=A4B_DEPLOY_ROOT=%h/a4b-site
 Environment=A4B_DEPLOY_SCRIPT=%h/a4b-server/server/deploy_site.py
+Environment=A4B_PINNED_LOCK=%h/a4b-server/server-lock.txt
 Environment=A4B_PYTHON=/usr/bin/python3
 Environment=A4B_PORT=8090
 EnvironmentFile=-%h/.config/a4b/deploy.env
-ExecStart=/usr/bin/python3 -I "${A4B_DEPLOY_SCRIPT}" --repo ${A4B_REPO} --tag ${A4B_TAG} --root "${A4B_DEPLOY_ROOT}" --python "${A4B_PYTHON}" --serve-port "${A4B_PORT}" --smoke-port 8091
+ExecStart=/usr/bin/python3 -I "${A4B_DEPLOY_SCRIPT}" --repo ${A4B_REPO} --tag ${A4B_TAG} --root "${A4B_DEPLOY_ROOT}" --python "${A4B_PYTHON}" --serve-port "${A4B_PORT}" --smoke-port 8091 --pinned-lock "${A4B_PINNED_LOCK}"

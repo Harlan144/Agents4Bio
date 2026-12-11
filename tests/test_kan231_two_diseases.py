@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -35,7 +34,6 @@ from ot_synth_fixture import (  # noqa: E402
     SYNTH_DISEASE_ALT,
     SYNTH_DISEASE_RAW,
     stage_synth_kan129_papers,
-    with_synth_ot_registry,
 )
 import web.build as web_build  # noqa: E402
 
@@ -44,13 +42,7 @@ FOLDER_A = SYNTH_DISEASE_RAW
 FOLDER_B = SYNTH_DISEASE_ALT.replace(":", "_")
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _resign(folder: Path) -> None:
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -86,9 +78,8 @@ def stored(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 def _rows(db: Path, table: str) -> list[tuple[Any, ...]]:
     with sqlite3.connect(db) as conn:

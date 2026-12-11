@@ -5,49 +5,37 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan229_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core", "share_alike"])
-    return out / "views"
+def views(views_dir: Path) -> Path:
+    return views_dir
+
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(
@@ -61,79 +49,12 @@ def _write_v02_entry(
     rests_on: str = "text",
     year: int = 2025,
 ) -> Path:
-    shard = paper_id[:7]
-    dest = papers_root / shard / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "title": f"FAKE study on {paper_id}",
-        "year": year,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {
-            "contributor": contributor,
-            "agent": agent,
-            "model": model,
-        },
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [
-        {
-            "claim_id": f"c{i + 1:03d}",
-            "subject": {"kind": "rna", "label": f"FAKE_GENE_{i + 1}"},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "label": "FAKE_DISEASE_A"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_HEALTHY_GROUP"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": rests_on if i == 0 else "text",
-            "locator": {"section": "Figure 1" if rests_on in ("figure", "both") and i == 0 else "Results"},
-        }
-        for i in range(n_claims)
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
+    return write_paper_entry(
+        papers_root, paper_id, n_claims=n_claims, contributor=contributor, agent=agent, model=model,
+        title=f"FAKE study on {paper_id}", year=year, include_doi=False,
+        include_context_disease=False, disease_id=None, disease_label="FAKE_DISEASE_A",
+        comparator_label="FAKE_HEALTHY_GROUP", claim_id_width=3, first_claim_rests_on=rests_on,
     )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
 
 
 def _git_commit_at(repo_dir: Path, message: str, iso_date: str) -> None:

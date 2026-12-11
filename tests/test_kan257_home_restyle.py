@@ -9,8 +9,10 @@ import re
 
 import pytest
 
-from test_home_streamline_and_hero_network import built_streamlined_site, no_network  # noqa: F401
+from test_home_streamline_and_hero_network import built_streamlined_site  # noqa: F401
 import web.build as web_build
+
+pytestmark = pytest.mark.usefixtures("no_network")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ASSETS = REPO_ROOT / "web" / "assets"

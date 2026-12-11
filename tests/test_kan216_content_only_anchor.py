@@ -268,6 +268,7 @@ def test_when_x_changes_the_sample_the_move_keeps_bob_tallied_and_in_the_agreeme
 # ------------------------------------------------------------------ the rule before the claim sort
 
 
+@pytest.mark.slow
 def test_the_unsorted_content_hash_equals_the_one_the_gate_used_before_the_claim_sort() -> None:
     legacy = _legacy_hash_module()
     listing = subprocess.run(

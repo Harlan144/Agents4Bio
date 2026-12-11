@@ -110,15 +110,31 @@ def _validate_ref_arg(value: Any, label: str) -> str:
     return cleaned
 
 
-def format_pr_body(paper_id: str, agent: str, model: str) -> str:
-    """Format PR description with Paper:, Agent:, and Model: on separate clean lines."""
+def format_pr_body(paper_id: str, agent: str, model: str, *, playbook: str | None = None) -> str:
+    """Format PR description with Paper:, Agent:, Model:, and optional Playbook: on separate clean lines."""
     pid = validate_paper_id(paper_id)
     clean_agent = _validate_single_line(agent, "agent")
     clean_model = _validate_single_line(model, "model")
-    body = f"Paper: {pid}\nAgent: {clean_agent}\nModel: {clean_model}\n"
+    lines = [f"Paper: {pid}", f"Agent: {clean_agent}", f"Model: {clean_model}"]
+    if playbook is not None:
+        lines.append(f"Playbook: {_validate_single_line(playbook, 'playbook', max_len=500)}")
+    body = "\n".join(lines) + "\n"
     if len(body) > MAX_PR_BODY_CHARS:
         raise SubmitError(f"PR body length {len(body)} exceeds {MAX_PR_BODY_CHARS}-char limit")
     return body
+
+
+def _extract_playbook_line(body: Any) -> str | None:
+    """Extract a valid single-line `Playbook:` stamp from an existing PR body if present."""
+    if not isinstance(body, str):
+        return None
+    m = re.search(r"(?im)^[ \t]*Playbook:[ \t]*([^\r\n]+)$", body)
+    if not m:
+        return None
+    val = m.group(1).strip()
+    if not val or len(val) > 500 or _has_forbidden_chars(val, allow_newlines=False):
+        return None
+    return val
 
 
 def format_pr_title(
@@ -644,8 +660,15 @@ def submit_pr(
     else:
         pr_ref = _validate_ref_arg(branch, "branch")
 
+    edit_body = resolved_body
+    preserved_playbook = _extract_playbook_line(existing_pr.get("body"))
+    if preserved_playbook is not None:
+        edit_body = f"{resolved_body}Playbook: {preserved_playbook}\n"
+        if len(edit_body) > MAX_PR_BODY_CHARS:
+            raise SubmitError(f"PR body length {len(edit_body)} exceeds {MAX_PR_BODY_CHARS}-char limit")
+
     _run_cmd_with_retry(
-        ["gh", "pr", "edit", *r_args, "--title", resolved_title, "--body", resolved_body, "--", pr_ref],
+        ["gh", "pr", "edit", *r_args, "--title", resolved_title, "--body", edit_body, "--", pr_ref],
         cwd=repo_root,
         max_attempts=max_attempts,
         base_delay=base_delay,
@@ -692,7 +715,7 @@ def submit_pr(
         "branch": branch,
         "base": clean_base,
         "title": resolved_title,
-        "body": resolved_body,
+        "body": edit_body,
         "draft": is_draft,
         "pr_number": pr_number,
         "pr_url": pr_url,

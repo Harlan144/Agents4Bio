@@ -6,7 +6,6 @@ import copy
 import json
 from pathlib import Path
 import shutil
-import socket
 import sys
 
 import numpy as np
@@ -19,7 +18,6 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b.checker import check_dataset_dir, check_paper_dir  # noqa: E402
 from a4b.cli import main  # noqa: E402  (loads sqlite3 before pyarrow)
-from a4b.compiler import compile_edge_views  # noqa: E402
 import a4b.disease_view as dv_mod  # noqa: E402
 from a4b.disease_view import (  # noqa: E402
     CLAIM_LAYER,
@@ -29,7 +27,7 @@ from a4b.disease_view import (  # noqa: E402
     disease_view,
     render_disease_view,
 )
-from a4b.imports import LAYERS, build_open_targets_tables, strictest  # noqa: E402
+from a4b.imports import LAYERS, strictest  # noqa: E402
 from a4b.paper_check_v02 import check_entry as check_v02_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate as validate_v02, validate_entry as validate_v02_entry  # noqa: E402
@@ -45,9 +43,7 @@ from ot_synth_fixture import (  # noqa: E402
     SYNTH_GENE_R,
     SYNTH_MOUSE_B,
     SYNTH_MOUSE_R,
-    patch_registry_load,
     stage_synth_kan129_papers,
-    with_synth_ot_registry,
 )
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
@@ -77,27 +73,15 @@ REAL_ALDOC = "ENSMUSG00000017390"
 REAL_CKB = "ENSMUSG00000001270"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_network", "patch_synth_registry")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory) -> Path:
-    out = tmp_path_factory.mktemp("kan140_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=list(LAYERS))
-    return out / "views"
-
+def views(views_dir_all: Path) -> Path:
+    return views_dir_all
 
 def _make_model_row(
     feature_id: str,

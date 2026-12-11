@@ -807,7 +807,14 @@ def test_pages_workflow_publish_map_release_security_invariants() -> None:
     assert wf["permissions"] == {}
 
     jobs = wf["jobs"]
-    assert set(jobs) == {"build-wheelhouse", "build", "deploy", "publish-map-release", "publish-site-bundle"}
+    assert set(jobs) == {
+        "build-wheelhouse",
+        "build",
+        "deploy",
+        "publish-map-release",
+        "pack-site-bundle",
+        "publish-site-bundle",
+    }
     assert jobs["build"]["permissions"] == {"contents": "read", "pages": "read"}
     assert jobs["deploy"]["permissions"] == {"pages": "write", "id-token": "write"}
     # B2: deploy must wait for both build and publish-map-release

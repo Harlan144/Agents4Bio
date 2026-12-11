@@ -67,6 +67,7 @@ def test_step2_runs_with_parse_py_deleted(staged: dict[str, Path]) -> None:
     assert (staged["out"] / VECTOR).is_file()
 
 
+@pytest.mark.slow
 def test_step2_never_imports_or_opens_contributor_code(staged: dict[str, Path]) -> None:
     (staged["ds"] / "parse.py").write_text(RAISING_ADAPTER)
     code = STEP2_PROBE.format(

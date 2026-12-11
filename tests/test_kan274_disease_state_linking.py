@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import sys
 from typing import Any
 
@@ -20,7 +19,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views
 from a4b.disease_view import (
     DISEASE_CONTEXT_GRADE,
     DISEASE_CONTEXT_LINK_TYPE,
@@ -30,7 +28,6 @@ from a4b.disease_view import (
     disease_view,
     render_disease_view,
 )
-from a4b.imports import build_open_targets_tables
 from a4b.paper_check_v02 import check_entry
 from a4b.registry import (
     MONDO_EXACT_SYNONYMS,
@@ -48,7 +45,6 @@ from ot_synth_fixture import (
     SYNTH_DISEASE_RAW,
     SYNTH_GENE_B,
     SYNTH_MOUSE_B,
-    patch_registry_load,
     with_synth_ot_registry,
 )
 
@@ -62,14 +58,7 @@ SYNTH_AMBIG_ALIAS = "SYNTH_SHARED_ALIAS"
 SUBTYPE_DISEASE = "MONDO:0008612"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_network", "patch_synth_registry")
 
 @pytest.fixture(scope="module")
 def reg() -> Registry:
@@ -92,11 +81,10 @@ def reg() -> Registry:
 
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan274_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core"])
-    return out / "views"
+def views(views_dir_open_core: Path) -> Path:
+    return views_dir_open_core
+
+from conftest import write_paper_entry
 
 
 def _write_v04_entry(
@@ -108,22 +96,6 @@ def _write_v04_entry(
     models: list[dict[str, Any]] | None = None,
     experiments: list[dict[str, Any]] | None = None,
 ) -> Path:
-    pdir = root / paper_id
-    pdir.mkdir(parents=True, exist_ok=True)
-    paper = {
-        "schema_version": "0.4",
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "paper_id": paper_id,
-        "pmcid": paper_id,
-        "title": f"Synthetic KAN-274 paper {paper_id}",
-        "year": 2026,
-        "journal": "Synthetic Biology Journal",
-        "kind": "research",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": "kan274-test", "agent": "a4b", "model": "none"},
-    }
     exps = experiments if experiments is not None else [
         {
             "experiment_id": f"e_{ctx['context_id']}",
@@ -137,22 +109,12 @@ def _write_v04_entry(
         }
         for ctx in contexts
     ]
-    exp_doc = {
-        "schema_version": "0.4",
-        "paper_id": paper_id,
-        "models": models or [],
-        "contexts": contexts,
-        "experiments": exps,
-    }
-    claims_doc = {
-        "schema_version": "0.4",
-        "paper_id": paper_id,
-        "claims": claims,
-        "citations": [],
-    }
-    for name, doc in (("paper.yaml", paper), ("experiments.yaml", exp_doc), ("claims.yaml", claims_doc)):
-        (pdir / name).write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    return pdir
+    return write_paper_entry(
+        root, paper_id, schema_version="0.4", contributor="kan274-test", agent="a4b", model="none",
+        title=f"Synthetic KAN-274 paper {paper_id}", journal="Synthetic Biology Journal",
+        include_doi=False, sharded=False, models_override=models or [],
+        contexts_override=contexts, experiments_override=exps, claims_override=claims,
+    )
 
 
 def _ctx(

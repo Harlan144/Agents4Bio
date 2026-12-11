@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import gzip
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -41,15 +39,7 @@ BLOCKER_PREAMBLE = (
 )
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _write_gz(path: Path, text: str) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        f.write(text)
-    return _sha256(path)
+from conftest import write_gz as _write_gz
 
 
 def _make_mini_repo(root: Path, *, with_taxonomy_file: bool = False) -> tuple[Path, Path | None]:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import socket
 import sys
 
 import pytest
@@ -17,13 +16,7 @@ from a4b import cli, paper_search  # noqa: E402
 from a4b.paper_search import FROM_FILE_BATCH_SIZE, FROM_FILE_MAX_BYTES, FROM_FILE_MAX_IDS, SearchError  # noqa: E402
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _epmc_rec(
     pmcid: str | None,

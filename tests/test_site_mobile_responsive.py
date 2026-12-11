@@ -4,23 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import shutil
-import socket
 import sys
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
-from a4b.site import export_site_data  # noqa: E402
-import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 PAPERS_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
@@ -28,33 +21,18 @@ DISEASE = SYNTH_DISEASE
 PID = "PMC9900129"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+from conftest import build_kan129_site
 
 
 @pytest.fixture(scope="module")
-def built_mobile_site(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
-    base = tmp_path_factory.mktemp("site_mobile_polish")
-    tables_dir = base / "tables"
-    views_dir = base / "views"
-    papers_root = base / "papers"
-    exp_dir = base / "export"
-    site_dir = base / "dist"
-    spec_dir = base / "specimens"
-
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-
-    stage_synth_kan129_papers(base, licence="CC-BY-4.0")
-
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
-    web_build.build_first_slice(exp_dir, site_dir, repo_root=REPO_ROOT, site_url="https://example.org")
-    web_build.build_single_file_specimens(exp_dir, spec_dir, repo_root=REPO_ROOT, site_url="https://example.org")
+def built_mobile_site(
+    tmp_path_factory: pytest.TempPathFactory, views_dir: Path, synth_reg: Registry,
+) -> tuple[Path, Path]:
+    _, _, site_dir, spec_dir = build_kan129_site(
+        tmp_path_factory, "site_mobile_polish", views_dir, synth_reg, site_url="https://example.org",
+    )
     return site_dir, spec_dir
 
 

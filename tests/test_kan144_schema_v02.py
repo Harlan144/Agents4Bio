@@ -148,6 +148,14 @@ def _changed_entry(change: dict[str, Any]) -> dict[str, Any]:
     return entry
 
 
+REWORDED_V04 = {
+    "a phenotype takes an MP, EFO, OBA or WBPhenotype identifier",
+    "only a measured outcome has measures",
+    "only a measured outcome or phenotype has unit",
+    "a pathway_or_process takes an active GO biological process identifier (obsolete GO:0007568/0007569/0010149 are refused)",
+}
+
+
 def _schema_x_reasons(version: str | None = None) -> set[str]:
     found: set[str] = set()
 
@@ -171,9 +179,9 @@ def _schema_x_reasons(version: str | None = None) -> set[str]:
     if version is not None:
         return reasons(version)
 
-    # The fixtures are validated as version 0.3 (validate_entry_docs upgrades a 0.2 entry), so a reason counts when
-    # both versions state it. The predicate-direction reasons that only 0.3 states are checked explicitly below.
-    return reasons("v0.2") & reasons("v0.3")
+    # The fixtures are validated against schema/v0.4 (validate_entry_docs upgrades 0.2/0.3 entries to 0.4), so a
+    # reason counts when all three released versions share it, plus the reworded/added v0.4 participant reasons.
+    return (reasons("v0.2") & reasons("v0.3") & reasons("v0.4")) | REWORDED_V04
 
 
 @pytest.mark.parametrize("change", REFUSALS["refuse"], ids=[c["rule"] for c in REFUSALS["refuse"]])

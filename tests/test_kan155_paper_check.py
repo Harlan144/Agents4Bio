@@ -672,6 +672,7 @@ def _run(*args: str, env: dict[str, str] | None = None, timeout: float | None = 
     )
 
 
+@pytest.mark.slow
 def test_exit_codes_as_the_shell_sees_them(tmp_path: Path, text_file: Path) -> None:
     entry = make_entry(tmp_path)
     assert _run(str(entry), "--text", str(text_file)).returncode == 0

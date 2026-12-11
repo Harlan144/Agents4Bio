@@ -160,5 +160,8 @@ def test_site_code_has_no_hard_wired_disease() -> None:
     gate_modules = sorted((REPO_ROOT / "scripts" / "_paper_gate").rglob("*.py"))
     assert gate_modules
     targets.extend(gate_modules)
+    cli_modules = sorted((REPO_ROOT / "src" / "a4b" / "_cli").rglob("*.py"))
+    assert cli_modules
+    targets.extend(cli_modules)
     for path in targets:
         assert not LITERAL.search(path.read_text(encoding="utf-8")), path.relative_to(REPO_ROOT)

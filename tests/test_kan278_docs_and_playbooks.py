@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import tomllib
@@ -19,12 +18,10 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import a4b  # noqa: E402
 from a4b import cli, playbooks  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers  # noqa: E402
 
 QUICKREF_PATH = REPO_ROOT / "docs" / "FORMAT_0_4_QUICKREF.md"
 SCHEMA_DOC_PATH = REPO_ROOT / "docs" / "SCHEMA_V0_4.md"
@@ -37,13 +34,7 @@ PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _has_token(text: str, token: str) -> bool:
     return re.search(rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])", text) is not None
@@ -444,19 +435,16 @@ def test_cli_playbook_errors_on_unknown_missing_and_outdated_sdk(
         playbooks.render_playbook("rerun", repo_root=standalone, sdk_version="0.1.0")
 
 
-def test_web_build_publishes_mode_playbook_txt_endpoints_alongside_join_txt(tmp_path: Path) -> None:
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
+def test_web_build_publishes_mode_playbook_txt_endpoints_alongside_join_txt(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     papers_root = tmp_path / "papers"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
 
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
     stage_synth_kan129_papers(tmp_path, licence="CC-BY-4.0")
 
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
-    export_site_data([SYNTH_DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([SYNTH_DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(exp_dir, site_dir, repo_root=REPO_ROOT, site_url="https://agents4bio.com")
 
     expected_txt_files = {

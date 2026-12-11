@@ -7,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 import time
@@ -22,107 +21,29 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from a4b._sqlite import sqlite3  # noqa: E402
 from a4b.compiler import dataset_ids_seen  # noqa: E402
 from a4b import normaliser, paper_check_v02, schema_v02, site  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry, find_repo_root  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan197_pr1_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views")
-    return out / "views"
+def views(views_dir_uncombined: Path) -> Path:
+    return views_dir_uncombined
+
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(papers_root: Path, paper_id: str, contributor: str = "fake_alice") -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": None,
-        "title": f"FAKE study for {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": contributor, "agent": "fake-agent", "model": "fake-model"},
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-            "disease_state": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [
-        {
-            "claim_id": "c01",
-            "subject": {"kind": "rna", "label": "FAKE_GENE_1"},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_CONTROL"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": "text",
-            "locator": {"section": "Results"},
-        }
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
-    )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
+    return write_paper_entry(papers_root, paper_id, contributor=contributor, disease_label="tuberous sclerosis")
 
 
 def test_csafeloader_identical_on_stored_papers_examples_and_hostile_yaml(tmp_path: Path) -> None:
@@ -445,6 +366,7 @@ def test_claims_map_short_circuit_and_schema_defs_cache(reg: Registry) -> None:
     assert find_repo_root() == REPO_ROOT
 
 
+@pytest.mark.slow
 def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: Path, reg: Registry) -> None:
     # Contributors add papers through the gate, so the expected counts come from the folder, not fixed numbers.
     stored = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))

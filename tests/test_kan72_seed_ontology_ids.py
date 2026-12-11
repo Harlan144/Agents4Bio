@@ -17,8 +17,19 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b.registry import Registry
 
-ONTOLOGY_TYPES = {"anatomy", "cell_type", "assay", "chemical", "disease", "phenotype"}
-WORM_ONTOLOGY_PREFIXES = ("WBPhenotype:",)
+ONTOLOGY_TYPES = {"anatomy", "cell_type", "assay", "chemical", "disease", "phenotype", "pathway_or_process"}
+# Seed-only ontology terms vetted against local OBO sources outside registry_v1_terms.jsonl.gz:
+# WBPhenotype, OBA (oba-basic 2026-10-10), non-assay EFO (efo v3.96.0), and GO (go-basic 2026-07-26).
+# Any new seed ontology term absent from registry_v1_terms.jsonl.gz fails until vetted and listed here.
+SEED_ONLY_ONTOLOGY_TERMS = {
+    "WBPhenotype:0000061": ("phenotype", "extended life span", "WormBase / uPheno"),
+    "EFO:0000246": ("phenotype", "age", "efo.obo v3.96.0"),
+    "EFO:0022597": ("phenotype", "aging", "efo.obo v3.96.0"),
+    "OBA:VT0005372": ("phenotype", "life span determination trait", "oba-basic.obo 2026-10-10 / efo.obo v3.96.0"),
+    "GO:0090398": ("pathway_or_process", "cellular senescence", "go-basic.obo 2026-07-26"),
+    "GO:0090399": ("pathway_or_process", "replicative senescence", "go-basic.obo 2026-07-26"),
+    "GO:0008340": ("pathway_or_process", "determination of adult lifespan", "go-basic.obo 2026-07-26"),
+}
 FIXED_WRONG_IDS = {
     "OBI:0000616",
     "EFO:0009026",
@@ -56,7 +67,12 @@ def test_every_non_worm_ontology_seed_term_matches_v1_snapshot(seed_doc: dict, v
         if term["type"] not in ONTOLOGY_TYPES:
             continue
         tid = term["id"]
-        if tid.startswith(WORM_ONTOLOGY_PREFIXES):
+        if tid in SEED_ONLY_ONTOLOGY_TERMS:
+            expected_type, expected_name, _source = SEED_ONLY_ONTOLOGY_TERMS[tid]
+            assert term["type"] == expected_type, f"{tid}: expected seed-only type {expected_type}, got {term['type']}"
+            assert term["name"].lower() == expected_name.lower(), (
+                f"{tid}: seed name {term['name']!r} != vetted source name {expected_name!r}"
+            )
             continue
         checked += 1
         assert tid in v1_ontology_terms, f"{tid} ({term['name']}) is absent from registry_v1_terms.jsonl.gz"
@@ -70,9 +86,15 @@ def test_every_non_worm_ontology_seed_term_matches_v1_snapshot(seed_doc: dict, v
 
 def test_v1_synonyms_merged_and_searchable(seed_doc: dict, v1_ontology_terms: dict[str, dict], reg: Registry) -> None:
     for term in seed_doc["terms"]:
-        if term["type"] not in ONTOLOGY_TYPES or term["id"].startswith(WORM_ONTOLOGY_PREFIXES):
+        if term["type"] not in ONTOLOGY_TYPES:
             continue
         tid = term["id"]
+        if tid in SEED_ONLY_ONTOLOGY_TERMS:
+            got = reg.get(tid)
+            assert got is not None and got["name"] == term["name"]
+            hits = [h["id"] for h in reg.lookup(term["name"], kind=term["type"])]
+            assert tid in hits, f"{tid} not returned when looking up {term['name']!r}"
+            continue
         assert tid not in reg._label_conflicts, f"{tid} is flagged as a label conflict"
         got = reg.get(tid)
         assert got is not None

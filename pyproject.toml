@@ -34,8 +34,13 @@ all = ["a4b[datasets,duckdb,server]"]
 [project.scripts]
 a4b = "a4b.cli:main"
 
+[tool.pytest.ini_options]
+markers = [
+    "slow: tests taking >=10s (run in pre-merge and CI)",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-a4b = ["open_targets_sources.tsv", "site_export.schema.json", "priority_sets.yaml"]
+a4b = ["open_targets_sources.tsv", "backbone_sources.tsv", "backbone_sources_pins.yaml", "site_export.schema.json", "priority_sets.yaml"]

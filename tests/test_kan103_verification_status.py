@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import builtins
 import copy
+import errno
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -1629,4 +1631,90 @@ def test_gate_refuses_edit_clearing_disputed_status_across_id_changes(
     summary = gate.decode_summary(check_out["summary_b64"])
     assert summary["verdict"] == "fail"
     assert any(f"edit would clear disputed status on {pmcid}.c02" in r for r in summary["reasons"]), summary["reasons"]
+
+
+def test_write_claim_verifications_refuses_symlink_fifo_and_oversized_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pmcid = "PMC0000899"
+    entry_dir = _write_v03_entry(
+        tmp_path / "papers",
+        pmcid,
+        [_bio_claim("c01", quote="SYNTH_GENE_A RNA increased.")],
+    )
+    vdir = tmp_path / "trusted_verifications"
+
+    # 1. Symlinked paper.yaml is refused by is_symlink and O_NOFOLLOW
+    sym_entry = tmp_path / "sym_entry"
+    shutil.copytree(entry_dir, sym_entry)
+    real_paper = tmp_path / "real_paper.yaml"
+    real_paper.write_text((entry_dir / "paper.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    (sym_entry / "paper.yaml").unlink()
+    (sym_entry / "paper.yaml").symlink_to(real_paper)
+    with pytest.raises(ValueError, match="symlink"):
+        write_claim_verifications(
+            sym_entry,
+            vdir,
+            {f"{pmcid}.c01": "machine_verified"},
+            text_source="fetched",
+            paper_source="europepmc",
+            identity="checked",
+        )
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "is_symlink", lambda _self: False)
+        with pytest.raises(OSError) as exc_info:
+            write_claim_verifications(
+                sym_entry,
+                vdir,
+                {f"{pmcid}.c01": "machine_verified"},
+                text_source="fetched",
+                paper_source="europepmc",
+                identity="checked",
+            )
+        assert exc_info.value.errno == errno.ELOOP
+
+    # 2. FIFO (non-regular file) is refused immediately without blocking
+    fifo_entry = tmp_path / "fifo_entry"
+    shutil.copytree(entry_dir, fifo_entry)
+    (fifo_entry / "claims.yaml").unlink()
+    os.mkfifo(fifo_entry / "claims.yaml")
+    with pytest.raises(ValueError, match="not a regular file"):
+        write_claim_verifications(
+            fifo_entry,
+            vdir,
+            {f"{pmcid}.c01": "machine_verified"},
+            text_source="fetched",
+            paper_source="europepmc",
+            identity="checked",
+        )
+
+    # 3. Oversized paper.yaml (> 1_000_000 bytes) and claims.yaml (> 5_000_000 bytes) are rejected
+    big_paper_entry = tmp_path / "big_paper_entry"
+    shutil.copytree(entry_dir, big_paper_entry)
+    with open(big_paper_entry / "paper.yaml", "ab") as fh:
+        fh.truncate(1_000_001)
+    with pytest.raises(ValueError, match="exceeds maximum size"):
+        write_claim_verifications(
+            big_paper_entry,
+            vdir,
+            {f"{pmcid}.c01": "machine_verified"},
+            text_source="fetched",
+            paper_source="europepmc",
+            identity="checked",
+        )
+
+    big_claims_entry = tmp_path / "big_claims_entry"
+    shutil.copytree(entry_dir, big_claims_entry)
+    with open(big_claims_entry / "claims.yaml", "ab") as fh:
+        fh.truncate(5_000_001)
+    with pytest.raises(ValueError, match="exceeds maximum size"):
+        write_claim_verifications(
+            big_claims_entry,
+            vdir,
+            {f"{pmcid}.c01": "machine_verified"},
+            text_source="fetched",
+            paper_source="europepmc",
+            identity="checked",
+        )
+
 

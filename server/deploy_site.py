@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch, verify, unpack, install, smoke-test, and atomically activate site-latest bundles."""
+"""Fetch, verify, unpack, install, smoke-test, and atomically activate site-latest bundles.
+
+Per design ruling 3, each site-latest bundle contains static site assets, map SQLite, and the
+a4b[server] wheelhouse, so the 5-minute deploy timer rolls out both content and a4b server code
+from main. Third-party wheels are anchored against the host-pinned server-lock.txt installed by
+install.sh (--pinned-lock), while deploy_site.py and systemd units update only via install.sh.
+"""
 
 from __future__ import annotations
 
@@ -18,6 +24,7 @@ import shlex
 import shutil
 import signal
 import sqlite3
+import stat
 import subprocess
 import sys
 import tarfile
@@ -48,12 +55,15 @@ MAX_ARCHIVE_MEMBERS = 100_000
 MAX_PAX_HEADER_CHARS = 16_384
 KEEP_RELEASES = 5
 MAX_CONSECUTIVE_MISMATCHES = 3
-FAILED_ENTRY_TTL_SECS = 3600
+DEPLOY_TIMER_INTERVAL_SECS = 300
 MAX_FAILURE_BACKOFF_CYCLES = 12
+MAX_FAILURE_BACKOFF_SECS = MAX_FAILURE_BACKOFF_CYCLES * DEPLOY_TIMER_INTERVAL_SECS
+FAILED_ENTRY_TTL_SECS = 24 * 3600
 DEFAULT_SMOKE_PORT = 8091
 DEFAULT_SERVE_PORT = 8090
 DEFAULT_HEALTH_TIMEOUT = 30
 DEFAULT_PYTHON_BIN = "/usr/bin/python3"
+DEFAULT_PINNED_LOCK = Path(__file__).resolve().parent / "server-lock.txt"
 _CHUNK_BYTES = 1 << 20
 
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -62,6 +72,9 @@ _COMMIT_40_RE = re.compile(r"^[0-9a-f]{40}$")
 _COMMIT_PREFIX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _FAILURE_KEY_RE = re.compile(r"^(?:commit:[0-9a-f]{40}|sha:[0-9a-f]{64})$")
+_WHEEL_PART_RE = re.compile(r"^[A-Za-z0-9_.+!]+$")
+_REQ_PIN_RE = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[A-Za-z0-9_.,-]+\])?==([A-Za-z0-9_.+!]+)$")
+_HASH_OPT_RE = re.compile(r"^--hash=sha256:([0-9a-f]{64})$")
 
 
 class DeployError(RuntimeError):
@@ -665,14 +678,240 @@ def _unpack_bundle_safely(tar_path: Path, staging_dir: Path) -> None:
             raise DeployError(f"failed to unpack archive: {exc}") from exc
 
 
-def _install_release_venv(staging_dir: Path, *, python_bin: str) -> Path:
-    _validate_python_bin(python_bin)
+_CAPTURE_PIP_VER_CODE = (
+    "import importlib.metadata\n"
+    "print(importlib.metadata.version('pip'))\n"
+)
+
+_VERIFY_INSTALLED_CODE = (
+    "import importlib.metadata, json, re, sys\n"
+    "expected = json.loads(sys.argv[1])\n"
+    "expected_pip = sys.argv[2]\n"
+    "norm = lambda n: re.sub(r'[-_.]+', '-', n).lower()\n"
+    "installed = {}\n"
+    "for d in importlib.metadata.distributions():\n"
+    "    name = d.metadata.get('Name')\n"
+    "    if name:\n"
+    "        key = norm(name)\n"
+    "        if key in installed:\n"
+    "            raise SystemExit(f'duplicate installed distribution: {key}')\n"
+    "        installed[key] = str(d.version)\n"
+    "if installed.get('pip') != expected_pip:\n"
+    "    raise SystemExit(f'pip version mismatch: {installed.get(\"pip\")!r} != {expected_pip!r}')\n"
+    "extra = sorted(k for k in installed if k not in expected and k != 'pip')\n"
+    "if extra:\n"
+    "    raise SystemExit(f'unpinned packages installed: {extra}')\n"
+    "for k, ver in sorted(expected.items()):\n"
+    "    if installed.get(k) != ver:\n"
+    "        raise SystemExit(f'installed version mismatch for {k}: {installed.get(k)!r} != {ver!r}')\n"
+)
+
+
+def _normalize_dist_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _parse_wheel_filename(filename: str) -> tuple[str, str]:
+    if not filename.endswith(".whl") or "/" in filename or "\\" in filename:
+        raise DeployError(f"invalid wheel filename: {filename!r}")
+    parts = filename[:-4].split("-")
+    if len(parts) not in (5, 6) or any(not p or not _WHEEL_PART_RE.fullmatch(p) for p in parts):
+        raise DeployError(f"invalid PEP 427 wheel filename: {filename!r}")
+    return _normalize_dist_name(parts[0]), parts[1]
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(_CHUNK_BYTES):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_requirements_lock(lock_path: Path) -> dict[str, tuple[str, set[str]]]:
+    try:
+        raw_text = lock_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError as exc:
+        raise DeployError(f"{lock_path.name} must be valid UTF-8") from exc
+    for idx, ch in enumerate(raw_text):
+        if ch != "\n" and not (0x20 <= ord(ch) <= 0x7E):
+            raise DeployError(
+                f"unsupported control or non-ASCII character {ch!r} at offset {idx} in {lock_path.name}"
+            )
+    raw_lines = raw_text.split("\n")
+    logical_lines: list[str] = []
+    for raw_ln in raw_lines:
+        if "#" in raw_ln or "\\" in raw_ln:
+            raise DeployError(f"comments and line continuations are forbidden in {lock_path.name}: {raw_ln!r}")
+        if raw_ln == "":
+            continue
+        if raw_ln != raw_ln.strip() or not raw_ln:
+            raise DeployError(f"invalid whitespace in {lock_path.name}: {raw_ln!r}")
+        logical_lines.append(raw_ln)
+    if not logical_lines:
+        raise DeployError(f"wheelhouse lockfile is empty: {lock_path.name}")
+
+    entries: dict[str, tuple[str, set[str]]] = {}
+    for line in logical_lines:
+        tokens = line.split()
+        if len(tokens) != 2:
+            raise DeployError(f"unhashed or malformed entry in {lock_path.name}: {line!r}")
+        pin_match = _REQ_PIN_RE.fullmatch(tokens[0])
+        if pin_match is None:
+            raise DeployError(f"wheelhouse lockfile entry must use == version pin: {tokens[0]!r}")
+        dist_norm = _normalize_dist_name(pin_match.group(1))
+        if dist_norm == "pip":
+            raise DeployError(f"{lock_path.name} must not include pip")
+        version = pin_match.group(2)
+        hm = _HASH_OPT_RE.fullmatch(tokens[1])
+        if hm is None:
+            raise DeployError(f"unsupported option in {lock_path.name} for {dist_norm}: {tokens[1]!r}")
+        if dist_norm in entries:
+            raise DeployError(f"duplicate package in {lock_path.name}: {dist_norm}")
+        entries[dist_norm] = (version, {hm.group(1)})
+    return entries
+
+
+def _load_pinned_lock(pinned_lock_path: Path) -> dict[str, tuple[str, set[str]]]:
+    if pinned_lock_path.is_symlink():
+        raise DeployError(f"pinned server lockfile must not be a symlink: {pinned_lock_path}")
+    try:
+        st = os.lstat(pinned_lock_path)
+    except OSError as exc:
+        raise DeployError(f"pinned server lockfile missing or unreadable: {pinned_lock_path}") from exc
+    if stat.S_ISLNK(st.st_mode):
+        raise DeployError(f"pinned server lockfile must not be a symlink: {pinned_lock_path}")
+    if not stat.S_ISREG(st.st_mode):
+        raise DeployError(f"pinned server lockfile must be a regular file: {pinned_lock_path}")
+    if st.st_size <= 0:
+        raise DeployError(f"pinned server lockfile is empty: {pinned_lock_path}")
+    entries = _parse_requirements_lock(pinned_lock_path)
+    if "a4b" in entries:
+        raise DeployError(f"{pinned_lock_path.name} must not pin a4b")
+    return entries
+
+
+def _verify_wheelhouse_lock(
+    staging_dir: Path,
+    *,
+    pinned_lock: str | Path | None = None,
+) -> tuple[dict[str, str], list[str]]:
+    effective_pinned_lock = Path(pinned_lock) if pinned_lock is not None else DEFAULT_PINNED_LOCK
+    pinned_entries = _load_pinned_lock(effective_pinned_lock)
+
     wheels_dir = staging_dir / "wheels"
     if wheels_dir.is_symlink() or not wheels_dir.is_dir():
         raise DeployError("wheels/ directory missing from unpacked bundle")
-    wheel_files = sorted(p for p in wheels_dir.iterdir() if p.is_file() and p.name.endswith(".whl"))
+
+    wheel_files: list[Path] = []
+    lock_path = wheels_dir / "requirements-lock.txt"
+    for entry in sorted(wheels_dir.iterdir()):
+        if entry.is_symlink():
+            raise DeployError(f"refusing symlink in wheels/: {entry.name!r}")
+        if entry.is_dir() or not entry.is_file():
+            raise DeployError(f"refusing non-regular entry in wheels/: {entry.name!r}")
+        if entry.name == "requirements-lock.txt":
+            continue
+        if not entry.name.endswith(".whl"):
+            raise DeployError(f"unexpected file in wheels/: {entry.name!r}")
+        wheel_files.append(entry)
+
     if not wheel_files or not any(p.name.startswith("a4b-") for p in wheel_files):
         raise DeployError("wheels/ missing a4b-*.whl or wheelhouse packages")
+    if lock_path.is_symlink() or not lock_path.is_file() or lock_path.stat().st_size <= 0:
+        raise DeployError("wheels/requirements-lock.txt missing from unpacked bundle")
+
+    meta_path = staging_dir / "meta" / "bundle_meta.json"
+    if meta_path.is_symlink() or not meta_path.is_file():
+        raise DeployError("meta/bundle_meta.json missing for wheelhouse hash verification")
+    bundle_meta = _loads_strict_json(meta_path.read_text(encoding="utf-8"), "meta/bundle_meta.json")
+    if not isinstance(bundle_meta, dict):
+        raise DeployError("meta/bundle_meta.json must be a JSON object")
+    raw_wheels_sha = bundle_meta.get("wheels_sha256")
+    if not isinstance(raw_wheels_sha, dict) or not raw_wheels_sha:
+        raise DeployError("meta/bundle_meta.json missing wheels_sha256 map")
+
+    manifest_hashes: dict[str, str] = {}
+    for whl_name, sha_val in raw_wheels_sha.items():
+        if (
+            not isinstance(whl_name, str)
+            or not whl_name.endswith(".whl")
+            or "/" in whl_name
+            or "\\" in whl_name
+            or not isinstance(sha_val, str)
+            or not _SHA256_HEX_RE.fullmatch(sha_val)
+        ):
+            raise DeployError(f"invalid wheels_sha256 entry in meta/bundle_meta.json: {whl_name!r}")
+        manifest_hashes[whl_name] = sha_val
+
+    actual_names = {p.name for p in wheel_files}
+    if set(manifest_hashes.keys()) != actual_names:
+        extra = sorted(actual_names - set(manifest_hashes.keys()))
+        missing = sorted(set(manifest_hashes.keys()) - actual_names)
+        raise DeployError(
+            f"wheelhouse manifest mismatch (extra unpinned={extra}, missing={missing})"
+        )
+
+    lock_entries = _parse_requirements_lock(lock_path)
+    expected_dists: dict[str, str] = {}
+    canonical_lines: list[tuple[str, str]] = []
+    for whl in wheel_files:
+        dist_norm, whl_ver = _parse_wheel_filename(whl.name)
+        if dist_norm == "pip":
+            raise DeployError(f"wheels/ must not contain pip wheel: {whl.name!r}")
+        if dist_norm in expected_dists:
+            raise DeployError(f"duplicate wheel distribution in wheels/: {dist_norm}")
+        actual_sha = _sha256_file(whl)
+        if actual_sha != manifest_hashes[whl.name]:
+            raise DeployError(
+                f"wheel SHA-256 mismatch for {whl.name}: {actual_sha} != {manifest_hashes[whl.name]}"
+            )
+        if dist_norm not in lock_entries:
+            raise DeployError(f"wheel {whl.name!r} missing from wheels/requirements-lock.txt")
+        pinned_ver, locked_hashes = lock_entries[dist_norm]
+        if whl_ver != pinned_ver:
+            raise DeployError(
+                f"wheel {whl.name!r} version {whl_ver!r} != locked {pinned_ver!r}"
+            )
+        if actual_sha not in locked_hashes:
+            raise DeployError(f"wheel {whl.name!r} SHA-256 mismatch against wheels/requirements-lock.txt")
+        if dist_norm != "a4b":
+            if dist_norm not in pinned_entries:
+                raise DeployError(
+                    f"wheel {whl.name!r} is not pinned in host {effective_pinned_lock.name}"
+                )
+            host_ver, host_hashes = pinned_entries[dist_norm]
+            if whl_ver != host_ver:
+                raise DeployError(
+                    f"wheel {whl.name!r} version {whl_ver!r} != host pinned {host_ver!r}"
+                )
+            if actual_sha not in host_hashes:
+                raise DeployError(
+                    f"wheel {whl.name!r} SHA-256 mismatch against host {effective_pinned_lock.name}"
+                )
+        expected_dists[dist_norm] = whl_ver
+        spec = f"{dist_norm}[server]=={whl_ver}" if dist_norm == "a4b" else f"{dist_norm}=={whl_ver}"
+        canonical_lines.append((dist_norm, f"{spec} --hash=sha256:{actual_sha}"))
+
+    if set(lock_entries.keys()) != set(expected_dists.keys()):
+        missing_locked = sorted(set(lock_entries.keys()) - set(expected_dists.keys()))
+        raise DeployError(f"locked wheel missing from wheels/: {', '.join(missing_locked)}")
+    if "a4b" not in expected_dists:
+        raise DeployError("a4b package missing from wheels/requirements-lock.txt")
+
+    canonical_lines.sort(key=lambda item: item[0])
+    return expected_dists, [line for _, line in canonical_lines]
+
+
+def _install_release_venv(
+    staging_dir: Path,
+    *,
+    python_bin: str,
+    pinned_lock: str | Path | None = None,
+) -> Path:
+    _validate_python_bin(python_bin)
+    wheels_dir = staging_dir / "wheels"
+    expected_dists, canonical_lock_lines = _verify_wheelhouse_lock(staging_dir, pinned_lock=pinned_lock)
 
     pip_env = {k: v for k, v in os.environ.items() if not k.startswith("PIP_")}
     pip_env["PIP_CONFIG_FILE"] = os.devnull
@@ -692,31 +931,82 @@ def _install_release_venv(staging_dir: Path, *, python_bin: str) -> Path:
     if not venv_python.exists():
         raise DeployError(f"venv python missing after creation: {venv_python}")
 
-    pip_proc = subprocess.run(
+    pip_ver_proc = subprocess.run(
+        [str(venv_python), "-I", "-c", _CAPTURE_PIP_VER_CODE],
+        env=pip_env,
+        cwd=str(staging_dir),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    initial_pip_version = pip_ver_proc.stdout.strip()
+    if pip_ver_proc.returncode != 0 or not initial_pip_version:
+        detail = pip_ver_proc.stderr.strip() or pip_ver_proc.stdout.strip() or "empty pip version"
+        raise DeployError(f"failed to inspect initial venv pip version: {detail}")
+
+    with tempfile.TemporaryDirectory(prefix="a4b-lock-") as lock_tmp_dir:
+        canonical_lock_path = Path(lock_tmp_dir) / "requirements-lock.txt"
+        canonical_lock_path.write_text("\n".join(canonical_lock_lines) + "\n", encoding="utf-8")
+        os.chmod(canonical_lock_path, 0o600)
+        pip_proc = subprocess.run(
+            [
+                str(venv_python),
+                "-I",
+                "-m",
+                "pip",
+                "install",
+                "--isolated",
+                "--disable-pip-version-check",
+                "--no-input",
+                "--no-index",
+                "--no-deps",
+                "--only-binary=:all:",
+                "--require-hashes",
+                "--find-links",
+                str(wheels_dir),
+                "-r",
+                str(canonical_lock_path),
+            ],
+            env=pip_env,
+            cwd=str(staging_dir),
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    if pip_proc.returncode != 0:
+        err_msg = pip_proc.stderr.strip() or pip_proc.stdout.strip()
+        raise DeployError(f"offline wheel install failed: {err_msg}")
+
+    verify_proc = subprocess.run(
         [
             str(venv_python),
             "-I",
-            "-m",
-            "pip",
-            "install",
-            "--isolated",
-            "--disable-pip-version-check",
-            "--no-input",
-            "--no-index",
-            "--only-binary=:all:",
-            "--find-links",
-            str(wheels_dir),
-            "a4b[server]",
+            "-c",
+            _VERIFY_INSTALLED_CODE,
+            json.dumps(expected_dists, sort_keys=True),
+            initial_pip_version,
         ],
         env=pip_env,
         cwd=str(staging_dir),
         capture_output=True,
         text=True,
-        timeout=300,
+        timeout=60,
     )
-    if pip_proc.returncode != 0:
-        err_msg = pip_proc.stderr.strip() or pip_proc.stdout.strip()
-        raise DeployError(f"offline wheel install failed: {err_msg}")
+    if verify_proc.returncode != 0:
+        detail = verify_proc.stderr.strip() or verify_proc.stdout.strip()
+        raise DeployError(f"installed wheel verification failed: {detail}")
+
+    check_proc = subprocess.run(
+        [str(venv_python), "-I", "-m", "pip", "check"],
+        env=pip_env,
+        cwd=str(staging_dir),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if check_proc.returncode != 0:
+        detail = check_proc.stderr.strip() or check_proc.stdout.strip()
+        raise DeployError(f"installed wheel dependency check failed: {detail}")
     return venv_python
 
 
@@ -1219,6 +1509,7 @@ def deploy_site(
     health_timeout: int = DEFAULT_HEALTH_TIMEOUT,
     restart_cmd: list[str] | None = None,
     skip_restart: bool = False,
+    pinned_lock: str | Path | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """Run one deployment cycle. Returns `(exit_code, result_dict)`."""
     if not _REPO_RE.fullmatch(repo) or ".." in repo or any(p in {".", ".."} for p in repo.split("/")):
@@ -1226,6 +1517,8 @@ def deploy_site(
     if not _TAG_RE.fullmatch(tag) or ".." in tag or tag in {".", ".."}:
         raise DeployError(f"invalid --tag {tag!r}")
     _validate_python_bin(python_bin)
+    if pinned_lock is not None:
+        _load_pinned_lock(Path(pinned_lock))
     _validate_port(smoke_port, "--smoke-port")
     _validate_port(serve_port, "--serve-port")
     if smoke_port == serve_port:
@@ -1276,6 +1569,7 @@ def deploy_site(
         }
         staging_dir: Path | None = None
         tmp_tar: Path | None = None
+        bundle_stage_started = False
         effective_restart_cmd = restart_cmd if restart_cmd is not None else ["systemctl", "--user", "restart", "a4b-server.service"]
         prev_sigterm_handler: Any = None
         installed_sigterm = False
@@ -1349,8 +1643,12 @@ def deploy_site(
 
             staging_dir = Path(tempfile.mkdtemp(prefix=f".staging-{manifest_commit[:12]}-", dir=releases_dir))
             os.chmod(staging_dir, 0o755)
+            bundle_stage_started = True
             _unpack_bundle_safely(tmp_tar, staging_dir)
-            venv_python = _install_release_venv(staging_dir, python_bin=python_bin)
+            if pinned_lock is not None:
+                venv_python = _install_release_venv(staging_dir, python_bin=python_bin, pinned_lock=pinned_lock)
+            else:
+                venv_python = _install_release_venv(staging_dir, python_bin=python_bin)
             _smoke_check_unpacked(staging_dir, manifest, venv_python=venv_python)
             _build_release_fts_index(staging_dir, venv_python=venv_python)
             _smoke_check_server(
@@ -1691,7 +1989,7 @@ def deploy_site(
 
         except Exception as exc:
             detail_msg = str(exc)
-            if isinstance(exc, SmokeCheckError) and manifest_sha:
+            if (isinstance(exc, SmokeCheckError) or (bundle_stage_started and isinstance(exc, DeployError))) and manifest_sha:
                 records = copy.deepcopy(state.get("failure_records", {}))
                 _update_failure_record(records, f"sha:{manifest_sha}", immediate_skip=True, now_iso=_utc_now_iso())
                 failed_shas = [s for s in state.get("failed_shas", []) if s != manifest_sha]
@@ -1746,6 +2044,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--health-timeout", type=int, default=DEFAULT_HEALTH_TIMEOUT, help="Live /health timeout in seconds (default: 30)")
     parser.add_argument("--restart-cmd", default=None, help="Optional shell-quoted restart command replacing systemctl --user restart")
     parser.add_argument("--skip-restart", action="store_true", help="Skip restarting the live server and polling --serve-port")
+    parser.add_argument(
+        "--pinned-lock",
+        default=str(DEFAULT_PINNED_LOCK),
+        help="Host-pinned third-party requirements lockfile (default: <script_dir>/server-lock.txt)",
+    )
     args = parser.parse_args(argv)
 
     restart_cmd = shlex.split(args.restart_cmd) if args.restart_cmd else None
@@ -1762,6 +2065,7 @@ def main(argv: list[str] | None = None) -> int:
             health_timeout=args.health_timeout,
             restart_cmd=restart_cmd,
             skip_restart=args.skip_restart,
+            pinned_lock=args.pinned_lock,
         )
     except Exception as exc:
         print(f"deploy_site error: {exc}", file=sys.stderr)

@@ -216,12 +216,17 @@ refuse:
     file: claims
     path: [claims, 11, object, id]
     set: "MONDO:0001734"
-    error: ["claims.yaml: $.claims[11].object.id", "a phenotype takes an MP identifier"]
+    error: ["claims.yaml: $.claims[11].object.id", "a phenotype takes an MP, EFO, OBA or WBPhenotype identifier"]
   - rule: an organism takes an NCBI Taxonomy identifier
     file: claims
     path: [claims, 6, subject, entity]
     set: {kind: organism, id: "TAXON:0000", label: fixture organism}
     error: ["claims.yaml: $.claims[6].subject.entity.id", "an organism takes an NCBI Taxonomy identifier"]
+  - rule: a pathway_or_process takes an active GO identifier
+    file: claims
+    path: [claims, 7, object, id]
+    set: "GO:0007568"
+    error: ["claims.yaml: $.claims[7].object.id", "a pathway_or_process takes an active GO biological process identifier (obsolete GO:0007568/0007569/0010149 are refused)"]
   - rule: kinds with no identifier source have no id
     file: claims
     path: [claims, 0, object, id]
@@ -276,12 +281,12 @@ refuse:
     file: claims
     path: [claims, 1, object, measures]
     set: {kind: chemical, label: napabucasin}
-    error: ["claims.yaml: $.claims[1].object.kind", "only a measured outcome has measures and unit"]
+    error: ["claims.yaml: $.claims[1].object.kind", "only a measured outcome has measures"]
   - rule: only a measured outcome has a unit, not a phospho ratio
     file: claims
     path: [claims, 6, object, unit]
     set: relative to total
-    error: ["claims.yaml: $.claims[6].object.kind", "only a measured outcome has measures and unit"]
+    error: ["claims.yaml: $.claims[6].object.kind", "only a measured outcome or phenotype has unit"]
   - rule: kind other needs a description
     file: claims
     path: [claims, 4, subject, entity, description]

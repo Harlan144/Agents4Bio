@@ -212,7 +212,7 @@ def test_no_match_of_a_kind_names_the_kind(run) -> None:
 
 
 def test_phenotype_id_the_schema_refuses_is_marked(run, reg: Registry) -> None:
-    schema = json.loads((REPO_ROOT / "schema" / "v0.2" / "claims.schema.json").read_text(encoding="utf-8"))
+    schema = json.loads((REPO_ROOT / "schema" / "v0.4" / "claims.schema.json").read_text(encoding="utf-8"))
     patterns = [b["then"]["properties"]["id"]["pattern"] for b in schema["$defs"]["entity"]["allOf"]
                 if b.get("if", {}).get("properties", {}).get("kind", {}).get("const") == "phenotype"]
     assert patterns == [id_pattern("phenotype")]

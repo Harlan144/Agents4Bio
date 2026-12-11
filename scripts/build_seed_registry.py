@@ -85,8 +85,18 @@ def main() -> None:
         {"id": "CHEBI:9168", "type": "chemical", "name": "sirolimus", "synonyms": ["rapamycin"]},
         {"id": "CHEBI:6801", "type": "chemical", "name": "metformin", "synonyms": []},
         {"id": "MONDO:0007027", "type": "disease", "name": "metabolic dysfunction-associated steatohepatitis", "synonyms": ["non-alcoholic steatohepatitis", "MASH", "NASH"]},
+        {"id": "MONDO:0013209", "type": "disease", "name": "metabolic dysfunction-associated steatotic liver disease", "source": "mondo releases/2026-12-01", "synonyms": ["non-alcoholic fatty liver disease", "MASLD", "NAFLD"]},
+        {"id": "MONDO:0005005", "type": "disease", "name": "clear cell renal carcinoma", "source": "mondo releases/2026-12-01", "synonyms": ["clear cell renal cell carcinoma", "ccRCC"]},
+        {"id": "MONDO:0005932", "type": "disease", "name": "pseudorabies", "source": "mondo releases/2026-12-01", "synonyms": ["pseudorabies virus infection", "Aujeszky disease", "Aujeszky's disease"]},
+        {"id": "MONDO:0100096", "type": "disease", "name": "COVID-19", "source": "mondo releases/2026-12-01", "synonyms": ["SARS-CoV-2 infection", "COVID19", "coronavirus disease 2019"]},
         {"id": "MP:0010768", "type": "phenotype", "name": "mortality/aging", "synonyms": ["lifespan", "longevity", "median survival"]},
         {"id": "WBPhenotype:0000061", "type": "phenotype", "name": "extended life span", "synonyms": ["worm lifespan extension"]},
+        {"id": "EFO:0000246", "type": "phenotype", "name": "age", "synonyms": ["chronological age", "organism age", "patient age", "age in years", "age at assessment", "age at colonoscopy"]},
+        {"id": "EFO:0022597", "type": "phenotype", "name": "aging", "synonyms": ["ageing", "biological aging", "biological ageing", "organismal aging", "organismal ageing"]},
+        {"id": "OBA:VT0005372", "type": "phenotype", "name": "life span determination trait", "synonyms": ["lifespan", "life span", "lifespan trait", "life span trait", "lifespan duration trait", "life span duration trait", "lifespan determination trait"]},
+        {"id": "GO:0090398", "type": "pathway_or_process", "name": "cellular senescence", "synonyms": ["cell aging", "cell ageing"]},
+        {"id": "GO:0090399", "type": "pathway_or_process", "name": "replicative senescence", "synonyms": []},
+        {"id": "GO:0008340", "type": "pathway_or_process", "name": "determination of adult lifespan", "synonyms": []},
         {"id": "UniProt:P08243", "type": "protein", "taxon": "NCBITaxon:9606", "name": "ASNS_HUMAN", "synonyms": ["human ASNS protein"]},
 
         # Concepts & Signatures
@@ -159,6 +169,7 @@ def main() -> None:
         {"subject": resolved_ids[("human", "ASNS")], "predicate": "encodes", "object": "UniProt:P08243", "cardinality": "1:1", "source": "UniProt"},
         {"subject": "CL:0000182", "predicate": "part_of", "object": "UBERON:0002107", "source": "UBERON"},
         {"subject": "WBPhenotype:0000061", "predicate": "phenotype_equivalent", "object": "MP:0010768", "source": "uPheno"},
+        {"subject": "OBA:VT0005372", "predicate": "phenotype_equivalent", "object": "MP:0010768", "source": "uPheno"},
         {"subject": "DEF:ATF4_MEAN_Z_V1", "predicate": "operationalizes", "object": "CONCEPT:ATF4_STRESS_AXIS", "source": "a4b"},
     ]
 

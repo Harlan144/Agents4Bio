@@ -32,7 +32,7 @@ import zipfile
 
 import yaml
 
-from a4b import catalogue, data_tables, figures, paper_check_v02, paper_search, paper_text, submit
+from a4b import catalogue, data_tables, figures, paper_check_v02, paper_search, paper_text, playbooks, submit
 from a4b.charset import is_forbidden_char
 from a4b.registry import find_repo_root
 from a4b.yaml_bounds import BoundedSafeLoader
@@ -1111,14 +1111,29 @@ def render_paper_draft_yaml(metadata: dict[str, Any], registry_version: str) -> 
     return "\n".join(lines) + "\n"
 
 
-def render_pr_body(pmcid: str, repo_root: Path) -> str:
-    """Render starter ``pr_body.md`` matching ``.github/pull_request_template.md``."""
+def render_pr_body(
+    pmcid: str,
+    repo_root: Path,
+    *,
+    playbook_prov: dict[str, Any] | None = None,
+) -> str:
+    """Render starter ``pr_body.md`` matching ``.github/pull_request_template.md`` with playbook provenance."""
     template_path = repo_root / ".github" / "pull_request_template.md"
     if template_path.is_file():
         template = template_path.read_text(encoding="utf-8")
     else:
         template = _FALLBACK_PR_TEMPLATE
+    prov = (
+        playbook_prov
+        if playbook_prov is not None
+        else playbooks.safe_playbook_provenance("curate", repo_root=repo_root)
+    )
+    playbook_line = f"Playbook: {prov['formatted']}"
     body = template.replace("Paper: PMC<id>", f"Paper: {pmcid}", 1)
+    if "Model: <model>" in body:
+        body = body.replace("Model: <model>", f"Model: <model>\n{playbook_line}", 1)
+    else:
+        body = body.replace(f"Paper: {pmcid}", f"Paper: {pmcid}\n{playbook_line}", 1)
     if not body.endswith("\n"):
         body += "\n"
     return body
@@ -1184,7 +1199,7 @@ def prep_paper(
     """Mechanically stage a paper into ``<out_dir>/<PMCID>/`` outside any git repository."""
     pmcid = validate_pmcid(pmcid)
     stage_dir = validate_scratch_out(out_dir, pmcid)
-    resolved_repo_root = Path(repo_root).resolve() if repo_root is not None else find_repo_root(Path(__file__).resolve())
+    resolved_repo_root = Path(repo_root).resolve() if repo_root is not None else find_repo_root()
     registry_version = read_registry_version(resolved_repo_root)
 
     warnings: list[str] = []
@@ -1263,13 +1278,18 @@ def prep_paper(
     paper_draft_content = render_paper_draft_yaml(metadata, registry_version)
     _write_text_atomic(paper_draft_path, paper_draft_content, stage_dir)
 
-    pr_body_content = render_pr_body(pmcid, resolved_repo_root)
+    playbook_prov = playbooks.safe_playbook_provenance(
+        "curate",
+        repo_root=resolved_repo_root if repo_root is not None else None,
+    )
+    pr_body_content = render_pr_body(pmcid, resolved_repo_root, playbook_prov=playbook_prov)
     _write_text_atomic(pr_body_path, pr_body_content, stage_dir)
 
     summary = {
         "pmcid": pmcid,
         "stage_dir": str(stage_dir),
         "source": article.source,
+        "playbook_provenance": playbook_prov,
         "paths": {
             "text": str(text_path),
             "sentences": str(sentences_path),
@@ -1339,12 +1359,14 @@ def format_cli_summary(summary: dict[str, Any]) -> str:
     """Format a concise human-readable staging summary for non-``--json`` CLI output."""
     figs = summary["figures"]
     supps = summary["supplements"]
+    pb = (summary.get("playbook_provenance") or {}).get("formatted")
+    pb_part = f", playbook={pb}" if pb else ""
     return (
         f"staged {summary['pmcid']} -> {summary['stage_dir']} "
         f"(source={summary['source']}, sentences={summary['text']['sentence_count']}, "
         f"figures={figs['status']}:{len(figs['downloaded_files'])}, "
         f"supplements={supps['epmc_zip_status']}:{supps['epmc_zip_member_count']}, "
-        f"exclusions={len(summary['exclusions'])})"
+        f"exclusions={len(summary['exclusions'])}{pb_part})"
     )
 
 

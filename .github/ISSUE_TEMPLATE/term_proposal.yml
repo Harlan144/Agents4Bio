@@ -1,0 +1,102 @@
+name: Term or map inclusion proposal
+description: Suggest a missing ontology term, synonym, species gene table, or map inclusion (run `a4b suggest-term` first to check duplicates and quote rules).
+title: "[Term proposal] "
+labels: ["term-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prefer running `a4b suggest-term` locally before opening an issue manually: it checks `Registry`, blocklists, paralog ambiguity, open/closed duplicates, and `free_to_read_no_reuse` quote/9-word overlap rules (using `A4B_TEXT_CACHE` or fetched open-access full text, failing closed when unavailable).
+        **Important:** Never paste quotes from `free_to_read_no_reuse` papers into public issues.
+  - type: dropdown
+    id: proposal_type
+    attributes:
+      label: Proposal type
+      description: Disposition category for this term or map inclusion request.
+      options:
+        - synonym_or_alias_for_existing_id
+        - new_ontology_term
+        - species_gene_table
+        - map_inclusion_or_tier2_alias
+        - protein_family_or_group
+    validations:
+      required: true
+  - type: dropdown
+    id: target_kind
+    attributes:
+      label: Target kind
+      description: Participant or assay kind for the proposed term.
+      options:
+        - chemical
+        - gene
+        - rna
+        - protein
+        - disease
+        - anatomy
+        - cell_type
+        - phenotype
+        - organism
+        - assay
+        - gene_set
+        - pathway_or_process
+        - cellular_component
+        - measured_outcome
+        - exposure
+        - complex
+    validations:
+      required: true
+  - type: input
+    id: surface_label
+    attributes:
+      label: Surface label
+      description: Exact term string as written in the paper.
+      placeholder: "MG132"
+    validations:
+      required: true
+  - type: input
+    id: pmcid
+    attributes:
+      label: PMCID
+      description: PMC identifier of the paper where the term appears (`PMC[0-9]{1,12}`).
+      placeholder: "PMC13719796"
+    validations:
+      required: true
+  - type: input
+    id: candidate_curie
+    attributes:
+      label: Candidate CURIE
+      description: Proposed ontology/gene/family CURIE or NONE.
+      placeholder: "CHEBI:75142"
+    validations:
+      required: false
+  - type: input
+    id: official_uri
+    attributes:
+      label: Official URI
+      description: Canonical HTTPS ontology or provider URL (if proposing a CURIE).
+      placeholder: "https://purl.obolibrary.org/obo/CHEBI_75142"
+    validations:
+      required: false
+  - type: input
+    id: taxon
+    attributes:
+      label: Taxon
+      description: Required `NCBITaxon:<digits>` when target kind is gene, rna, protein, or species_gene_table.
+      placeholder: "NCBITaxon:9606"
+    validations:
+      required: false
+  - type: textarea
+    id: justification
+    attributes:
+      label: Justification
+      description: Why existing registry lookup failed, synonym/paralog/species disambiguation, and source notes (never quote text from `free_to_read_no_reuse` papers).
+    validations:
+      required: true
+  - type: input
+    id: dedup_key
+    attributes:
+      label: Dedup key
+      description: Deterministic key `<kind>:<normalized_label>` (computed automatically by `a4b suggest-term`).
+      placeholder: "chemical:mg132"
+    validations:
+      required: true

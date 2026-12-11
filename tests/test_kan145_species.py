@@ -145,6 +145,7 @@ def built(tmp_path_factory) -> dict:
     _write_sources(sources, cfg)
     out.mkdir()
     builder.build(sources, cfg, out)
+    shutil.copy2(REPO_ROOT / "registry" / "curated_synonyms.yaml", out / "curated_synonyms.yaml")
     return {"out": out, "cfg": cfg, "sources": sources, "tmp": tmp}
 
 
@@ -395,6 +396,7 @@ def test_dump_of_another_species_does_not_override_a_pair_it_does_not_own(built,
     out = tmp_path / "out"
     out.mkdir()
     builder.build(sources, built["cfg"], out)
+    shutil.copy2(REPO_ROOT / "registry" / "curated_synonyms.yaml", out / "curated_synonyms.yaml")
     data = Registry.load(REPO_ROOT, data_dir=out)
     (rel,) = [r for r in data.orthologs_of(TSC2_M) if "relation_type" in r]
     assert rel["is_high_confidence"] is True and rel["goc_score"] == 100.0
@@ -681,6 +683,7 @@ def test_ortholog_source_and_release_are_recorded_per_file(built, tmp_path: Path
     out = tmp_path / "out"
     out.mkdir()
     builder.build(built["sources"], cfg, out)
+    shutil.copy2(REPO_ROOT / "registry" / "curated_synonyms.yaml", out / "curated_synonyms.yaml")
     manifest = yaml.safe_load((out / "registry_v1_sources.yaml").read_text(encoding="utf-8"))
     assert manifest["species_files"]["rat"]["orthologs"]["source"] == "Test Compara"
     assert manifest["orthologs"]["source"] == "Ensembl Compara" and manifest["orthologs"]["release"] == "Ensembl 116"

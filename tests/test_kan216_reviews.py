@@ -59,11 +59,7 @@ def good_doc(folder: Path, reviewer: str = REVIEWER, reviewer_id: int = REVIEWER
     }
 
 
-def write_review(folder: Path, doc: dict, name: str | None = None) -> Path:
-    path = folder / "reviews" / (name or doc["provenance"]["reviewer"].lower() + ".yaml")
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(yaml.safe_dump(doc, sort_keys=False))
-    return path
+from conftest import write_review_file as write_review
 
 
 @pytest.fixture

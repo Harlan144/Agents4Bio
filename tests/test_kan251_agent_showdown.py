@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import socket
 import sys
 
 import pytest
@@ -13,27 +12,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.gamification as web_gami  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _write_prov_entry(
     papers_root: Path,
@@ -225,10 +216,10 @@ def test_agent_model_showdown_aggregation_zero_guards_and_escaping() -> None:
     assert "contributor-declared" in rendered
 
 
-def test_agent_model_showdown_renders_on_points_and_links_from_live(tmp_path: Path) -> None:
+def test_agent_model_showdown_renders_on_points_and_links_from_live(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     papers_root = tmp_path / "papers"
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
 
@@ -255,13 +246,10 @@ def test_agent_model_showdown_renders_on_points_and_links_from_live(tmp_path: Pa
             papers_root, "PMC0000976", "frank", agent="codex-cli", model="not exposed by client", n_claims=1, n_figure_claims=0
         ),
     ]
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     for e_dir in entries:
-        assert validate_entry(e_dir, reg=reg) == []
+        assert validate_entry(e_dir, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,

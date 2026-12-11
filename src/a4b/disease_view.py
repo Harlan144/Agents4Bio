@@ -31,12 +31,16 @@ to the assertions on that gene or its human orthologs. It carries its direction 
 never yields a tissue, cell type or regulation row, which come from perturbations only. Claims whose context records
 no disease are listed with the reason.
 
+Claims whose context records no disease at all (``disease_state`` absent or a non-disease state such as ``healthy``, and
+``models_disease`` empty, and whose object does not name another disease) and whose perturbed gene (or its human
+ortholog) matches an associated disease gene with at least one curated genetic source with a positive score
+(``score > 0``) in the layer being viewed (``CURATED_GENETIC_SOURCES``; animal-phenotype, text-mining, and zero-score
+rows do not qualify) are shown separately under the weaker grade ``gene_only_weaker`` (never mixed into ``links``,
+``n_claims_linked``, ``n_claims_linked_resolved_label``, or derived tissue, cell-type, or regulation rows, never
+linking a different disease or non-perturbation subject, and checked by the same licence-layer guard).
+
 When ``vectors_dir`` is passed, recomputed contrast vectors and their required ``receipt.json`` are loaded to attach
-verdicts under associated genes. Claims in ``links.yaml`` whose context has ``disease_state: null`` and whose perturbed
-gene matches an associated disease gene with at least one curated genetic source in the layer being viewed
-(``CURATED_GENETIC_SOURCES``; animal-phenotype and text-mining scores alone do not qualify) are shown separately under
-the weaker grade ``gene_only_weaker`` (never mixed into exact disease links or derived rows, never showing a different
-disease, and checked by the same licence-layer guard).
+verdicts under associated genes for both direct and ``gene_only_weaker`` claims.
 
 Normalization uncertainty vs caution flags: only ``model_status == "estimable_normalization_uncertain"`` or
 ``normalization_flag in {"large_one_way_shift", "no_defensible_method"}`` triggers ``normalisation flagged uncertain``
@@ -1119,65 +1123,98 @@ def disease_view(
             )
         return out_ev
 
+    def _object_names_other_disease(claim: dict[str, Any]) -> bool:
+        obj = claim.get("object") or {}
+        obj_id = obj.get("id")
+        if obj.get("type") == "disease":
+            resolved_id, _, _ = _resolve_context_disease_state(obj_id, reg, ds_cache)
+            return resolved_id != disease
+        if isinstance(obj_id, str) and not is_non_disease_state_label(obj_id):
+            norm = normalise_curie(obj_id)
+            if reg.exists(norm, {"disease"}) and norm != disease:
+                return True
+        return False
+
     gene_only_by_gene: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    gene_only_links: list[dict[str, Any]] = []
     gene_only_claim_ids: set[str] = set()
     excluded_gene_only_claims: list[dict[str, Any]] = []
-    if vectors_root is not None:
-        for entry in entries:
-            for claim in entry["claims"]:
-                cid = claim["claim_id"]
-                if cid not in paper_links_by_claim:
-                    continue
-                ctx = entry["contexts"].get(claim["context_id"])
-                if ctx is None:
-                    continue
-                if any(isinstance(v, str) for v in _diseases_recorded(ctx, reg, ds_cache)):
-                    continue
-                subj = claim["subject"]
-                if subj["type"] != "perturbation" or not subj.get("target"):
-                    continue
-                gene = _gene_term(reg, subj["target"])
-                if gene is None:
-                    continue
-                matches = {h: m for h, m in gene_matches(reg, gene["id"]).items() if h in associated}
-                if not matches:
-                    continue
-                curated_matches = {
-                    h: (m, [e for e in associated[h]["edges"] if e["source"] in CURATED_GENETIC_SOURCES])
-                    for h, m in matches.items()
-                }
-                for human, (_, curated_edges) in curated_matches.items():
-                    if not curated_edges:
-                        excluded_gene_only_claims.append({
-                            "claim_id": cid,
-                            "paper_id": entry["paper_id"],
-                            "gene_id": human,
-                            "symbol": associated[human]["symbol"],
-                            "sources": [e["source"] for e in associated[human]["edges"]],
-                            "reason": "no curated genetic source in view",
-                        })
-                curated_matches = {h: pair for h, pair in curated_matches.items() if pair[1]}
-                if not curated_matches:
-                    continue
-                ev_rows = eval_claim_evidence(cid)
-                gene_only_claim_ids.add(cid)
-                for human, (match, curated_edges) in curated_matches.items():
-                    row_layers_set: set[str] = set()
-                    for e in curated_edges:
-                        row_layer = strictest([CLAIM_LAYER, e["licence_layer"]])
-                        if row_layer not in view_layers:
-                            raise RuntimeError(f"link layer {row_layer} is outside view {layer} ({view_layers})")
-                        row_layers_set.add(row_layer)
-                    row_layers = sorted(row_layers_set, key=LAYERS.index)
-                    gene_only_by_gene[human].append({
-                        "claim_id": cid, "paper_id": entry["paper_id"], "link_type": "subject_perturbation",
-                        "disease_link": GENE_ONLY_GRADE, "status": LINK_STATUS,
-                        "grade": match["grade"], "claim_gene_id": gene["id"], "claim_gene_name": gene["name"],
-                        "claim_verification": status_of(entry["paper_id"], cid), **{k: claim[k] for k in CLAIM_MARKS},
-                        "sources": [e["source"] for e in curated_edges],
-                        "licence_layers": row_layers,
-                        "recomputed_evidence": ev_rows,
+    for entry in entries:
+        for claim in entry["claims"]:
+            if claim.get("claim_type") == "open_question":
+                continue
+            cid = claim["claim_id"]
+            ctx = entry["contexts"].get(claim["context_id"])
+            if ctx is None:
+                continue
+            if _diseases_recorded(ctx, reg, ds_cache) or _object_names_other_disease(claim):
+                continue
+            subj = claim["subject"]
+            if subj["type"] != "perturbation" or not subj.get("target"):
+                continue
+            gene = _gene_term(reg, subj["target"])
+            if gene is None:
+                continue
+            matches = {h: m for h, m in gene_matches(reg, gene["id"]).items() if h in associated}
+            if not matches:
+                continue
+            curated_matches = {
+                h: (
+                    m,
+                    [
+                        e for e in associated[h]["edges"]
+                        if e["source"] in CURATED_GENETIC_SOURCES and (e.get("score") or 0) > 0
+                    ],
+                )
+                for h, m in matches.items()
+            }
+            for human, (_, curated_edges) in curated_matches.items():
+                if not curated_edges:
+                    excluded_gene_only_claims.append({
+                        "claim_id": cid,
+                        "paper_id": entry["paper_id"],
+                        "gene_id": human,
+                        "symbol": associated[human]["symbol"],
+                        "sources": [e["source"] for e in associated[human]["edges"]],
+                        "reason": "no curated genetic source in view",
                     })
+            curated_matches = {h: pair for h, pair in curated_matches.items() if pair[1]}
+            if not curated_matches:
+                continue
+            ev_rows = eval_claim_evidence(cid) if vectors_root is not None else []
+            gene_only_claim_ids.add(cid)
+            for human, (match, curated_edges) in curated_matches.items():
+                row_layers_set: set[str] = set()
+                for e in curated_edges:
+                    row_layer = strictest([CLAIM_LAYER, e["licence_layer"]])
+                    if row_layer not in view_layers:
+                        raise RuntimeError(f"link layer {row_layer} is outside view {layer} ({view_layers})")
+                    row_layers_set.add(row_layer)
+                row_layers = sorted(row_layers_set, key=LAYERS.index)
+                item: dict[str, Any] = {
+                    "claim_id": cid,
+                    "paper_id": entry["paper_id"],
+                    "link_type": "subject_perturbation",
+                    "disease_link": GENE_ONLY_GRADE,
+                    "disease_match": GENE_ONLY_GRADE,
+                    "status": LINK_STATUS,
+                    "grade": match["grade"],
+                    "claim_gene_id": gene["id"],
+                    "claim_gene_name": gene["name"],
+                    "human_gene_id": human,
+                    "human_gene_symbol": associated[human]["symbol"],
+                    "claim_verification": status_of(entry["paper_id"], cid),
+                    **{k: claim[k] for k in CLAIM_MARKS},
+                    "predicate": claim["predicate"],
+                    "direction": claim["direction"],
+                    "significance": claim.get("significance"),
+                    "sources": [e["source"] for e in curated_edges],
+                    "licence_layers": row_layers,
+                }
+                if vectors_root is not None:
+                    item["recomputed_evidence"] = ev_rows
+                gene_only_by_gene[human].append(item)
+                gene_only_links.append(item)
 
     by_gene: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for lk in links:
@@ -1203,14 +1240,16 @@ def disease_view(
         gene_row = {**{k: v for k, v in g.items() if k not in ("rank_score", "rank_basis")},
                     "order_score": best["score"] if best else None, "order_source": best["source"] if best else None,
                     "linked_claims": list(claims_under.values())}
+        gene_only = gene_only_by_gene.get(g["gene_id"], [])
         if vectors_root is not None:
             for item in gene_row["linked_claims"]:
                 ev = eval_claim_evidence(item["claim_id"])
                 item["recomputed_evidence"] = ev
                 n_recomputed_links += len(ev)
-            gene_only = gene_only_by_gene.get(g["gene_id"], [])
             gene_row["gene_only_linked_claims"] = gene_only
             n_recomputed_links += sum(len(item["recomputed_evidence"]) for item in gene_only)
+        elif gene_only:
+            gene_row["gene_only_linked_claims"] = gene_only
         genes.append(gene_row)
     genes.sort(key=lambda g: (g["order_score"] is None, -(g["order_score"] or 0.0), g["gene_id"]))
 
@@ -1281,10 +1320,14 @@ def disease_view(
         "n_claims_linked_resolved_label": len(linked) - n_claims_linked_exact,
         "n_claims_observed": len(observed_ids),
         "n_claims_disease_context": len(disease_context_links),
+        "n_gene_only_claims": len(gene_only_claim_ids),
+        "n_excluded_gene_only_claims": len(excluded_gene_only_claims),
         "parts": parts, "n_drugs_on_associated_genes": sum(
             any(t["target_associated_in_view"] for t in d["targets"]) for d in drugs),
         "drugs_linked_without_target": drugs_without_target, "links": links,
         "disease_context_links": disease_context_links,
+        "gene_only_links": gene_only_links,
+        "excluded_gene_only_claims": excluded_gene_only_claims,
         "claims_not_linked": not_linked, "unresolved": unresolved, "entry_problems": entry_problems,
         "claims_without_disease": [c for c in without_disease if c["claim_id"] not in gene_only_claim_ids],
         "open_questions": open_questions,
@@ -1294,9 +1337,6 @@ def disease_view(
     if vectors_root is not None:
         out["recomputed_vectors_loaded"] = True
         out["n_recomputed_links"] = n_recomputed_links
-        out["n_gene_only_claims"] = len(gene_only_claim_ids)
-        out["excluded_gene_only_claims"] = excluded_gene_only_claims
-        out["n_excluded_gene_only_claims"] = len(excluded_gene_only_claims)
     return out
 
 
@@ -1393,7 +1433,7 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
             f" Disease-context claims ({DISEASE_CONTEXT_GRADE}, via context.disease_state without a direct "
             f"disease-gene link): {result['n_claims_disease_context']}."
         )
-    if result.get("recomputed_vectors_loaded"):
+    if result.get("recomputed_vectors_loaded") or result.get("n_gene_only_claims") or result.get("n_excluded_gene_only_claims"):
         excl_n = result.get("n_excluded_gene_only_claims", 0)
         excl_bit = f" Excluded by curated-genetic rule: {excl_n}." if excl_n else ""
         claims_summary += (

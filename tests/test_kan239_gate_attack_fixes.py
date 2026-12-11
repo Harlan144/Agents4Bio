@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -40,13 +39,7 @@ from test_kan187_paper_gate import (  # noqa: E402
 PAPER_GATE_YML = REPO_ROOT / ".github" / "workflows" / "paper_gate.yml"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _workflow() -> dict[str, Any]:
     return yaml.safe_load(PAPER_GATE_YML.read_text(encoding="utf-8"))

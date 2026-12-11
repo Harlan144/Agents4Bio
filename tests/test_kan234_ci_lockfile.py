@@ -368,34 +368,43 @@ def test_pages_server_wheelhouse_is_isolated_verified_and_hash_pinned() -> None:
     )
     assert wh_upload["with"]["path"].rstrip("/") == "_site_work/wheels"
 
-    build_steps = build_job["steps"]
+    pack_job = pages["jobs"]["pack-site-bundle"]
+    assert pack_job["permissions"] == {"contents": "read"}
+    assert pack_job["needs"] == "build"
+    pack_steps = pack_job["steps"]
     dl_idx = next(
-        i for i, s in enumerate(build_steps)
+        i for i, s in enumerate(pack_steps)
         if str(s.get("uses", "")).startswith("actions/download-artifact@")
         and (s.get("with") or {}).get("name") == "server-wheelhouse"
     )
-    assert build_steps[dl_idx]["with"]["path"].rstrip("/") == "_site_work/wheels"
-    pack_idx = next(i for i, s in enumerate(build_steps) if "pack_site_bundle.py" in (s.get("run") or ""))
+    assert pack_steps[dl_idx]["with"]["path"].rstrip("/") == "_site_work/wheels"
+    pack_idx = next(i for i, s in enumerate(pack_steps) if "pack_site_bundle.py" in (s.get("run") or ""))
     assert dl_idx < pack_idx
 
     verify_wh_idx = next(
-        i for i, s in enumerate(build_steps)
+        i for i, s in enumerate(pack_steps)
         if "verify_ci_lockfile.py" in (s.get("run") or "") and "--verify-wheels-dir _site_work/wheels" in (s.get("run") or "")
     )
     assert dl_idx < verify_wh_idx < pack_idx
-    assert "--lockfile requirements/server-lock.txt" in build_steps[verify_wh_idx]["run"]
-    assert "--extras server" in build_steps[verify_wh_idx]["run"]
+    assert "--lockfile requirements/server-lock.txt" in pack_steps[verify_wh_idx]["run"]
+    assert "--extras server" in pack_steps[verify_wh_idx]["run"]
 
-    # Ensure no step in build writes or touches _site_work/wheels outside download, verify, and pack
-    for i, s in enumerate(build_steps):
+    # Ensure build never touches _site_work/wheels and pack-site-bundle only accesses it via download, verify, and pack
+    for i, s in enumerate(pack_steps):
         if i in (dl_idx, verify_wh_idx, pack_idx):
             continue
         assert "_site_work/wheels" not in (s.get("run") or ""), f"unexpected step {i} referencing _site_work/wheels"
         assert "_site_work/wheels" not in json.dumps(s.get("with") or {})
 
-    build_runs = "\n".join(s.get("run", "") for s in build_steps)
+    build_runs = "\n".join(s.get("run", "") for s in build_job["steps"])
+    assert "_site_work/wheels" not in build_runs
     assert "pip wheel" not in build_runs
     assert "pip download" not in build_runs
+    assert "pack_site_bundle.py" not in build_runs
+    pack_runs = "\n".join(s.get("run", "") for s in pack_steps)
+    assert "pip install" not in pack_runs
+    assert "pip wheel" not in pack_runs
+    assert "pip download" not in pack_runs
 
 
 def _make_dummy_wheel(dest: Path, name: str, version: str) -> tuple[Path, str]:

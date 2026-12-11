@@ -9,6 +9,7 @@ import re
 import tempfile
 from typing import Any
 
+from a4b._common import read_regular_file
 from a4b.claims_hash import ClaimsHashError, claims_content_sha256
 from a4b.registry import find_repo_root
 from a4b.schema_v02 import qualified_id
@@ -38,17 +39,6 @@ def verification_label(status: str) -> str:
     if status not in VERIFICATION_LABELS:
         raise ValueError(f"unknown claim verification status {status!r}")
     return VERIFICATION_LABELS[status]
-
-
-def _read_regular_bytes(path: Path, max_bytes: int, label: str) -> bytes:
-    if path.is_symlink():
-        raise ValueError(f"{label} must not be a symbolic link: {path}")
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} missing: {path}")
-    raw = path.read_bytes()
-    if len(raw) > max_bytes:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes: {path}")
-    return raw
 
 
 def _claims_content_digest(claims_raw: bytes) -> str | None:
@@ -123,10 +113,10 @@ def write_claim_verifications(
         raise ValueError(f"verifications_dir must not be a symbolic link: {vdir}")
     vdir.mkdir(parents=True, exist_ok=True)
 
-    claims_raw = _read_regular_bytes(edir / "claims.yaml", 5_000_000, "claims.yaml")
+    claims_raw = read_regular_file(edir / "claims.yaml", max_bytes=5_000_000)
     from a4b.schema_v02 import safe_yaml_load
 
-    paper_raw = _read_regular_bytes(edir / "paper.yaml", 1_000_000, "paper.yaml")
+    paper_raw = read_regular_file(edir / "paper.yaml", max_bytes=1_000_000)
     paper_doc = safe_yaml_load(paper_raw.decode("utf-8"))
     if not isinstance(paper_doc, dict) or not isinstance(paper_doc.get("paper_id"), str):
         raise ValueError(f"{edir / 'paper.yaml'}: missing paper_id")

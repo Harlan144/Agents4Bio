@@ -25,7 +25,7 @@ import urllib.request
 
 import yaml
 
-from a4b import paper_search
+from a4b import paper_search, playbooks
 from a4b._common import read_regular_file
 from a4b.paper_search import _RefuseRedirect
 
@@ -124,7 +124,7 @@ def _call(path: str, body: dict, key: str | None = None) -> dict:
     origin = urllib.parse.urlsplit(DESK_ORIGIN)
     if origin.scheme not in _ALLOWED_SCHEMES or not origin.netloc:
         raise DeskUnavailable()
-    headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Python-urllib/3"}
+    headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
     request = urllib.request.Request(f"{origin.scheme}://{origin.netloc}/v1/{path}",
@@ -780,6 +780,10 @@ def _paper_ineligible_reason(
     return None
 
 
+def _active_playbook_provenance(mode: str, args=None) -> dict:
+    return playbooks.safe_playbook_provenance(mode, repo_root=getattr(args, "repo_root", None))
+
+
 def _print_review(
     suggestion: dict,
     papers_root: str,
@@ -805,6 +809,8 @@ def _print_review(
     else:
         print(f"next step: a4b reproduce-data papers/{paper[:7]}/{paper} --contributor <your GitHub login> "
               "--contributor-id <your GitHub numeric id> --fetch")
+    prov = suggestion.get("playbook_provenance") or _active_playbook_provenance(suggestion["kind"])
+    print(f"Playbook: {prov['formatted']}")
     return 0
 
 
@@ -819,6 +825,8 @@ def _print_curate(suggestion: dict, title: str | None) -> int:
     print(f"lease: {suggestion['lease_id']} until {_when(suggestion['expires_at'])}, hard cap {_when(suggestion['max_until'])}")
     print(f"keep it: a4b beat {suggestion['lease_id']} at your own steps, at least every {suggestion['beat_every'] // 60} minutes")
     print(f"drop it: a4b release {suggestion['lease_id']} [--reason done|blocked|declined]")
+    prov = suggestion.get("playbook_provenance") or _active_playbook_provenance("curate")
+    print(f"Playbook: {prov['formatted']}")
     return 0
 
 
@@ -884,6 +892,7 @@ def _fallback_lease(
     backlog_count: int,
     threshold: int,
     reason: str,
+    playbook_prov: dict | None = None,
 ) -> dict:
     code = fallback() if fallback else 0
     out = {
@@ -904,6 +913,7 @@ def _fallback_lease(
         "backlog_count": backlog_count,
         "threshold": threshold,
         "reason": reason,
+        "playbook_provenance": playbook_prov or _active_playbook_provenance("curate"),
     }
     if code != 0:
         out["error"] = f"fallback find-papers failed with exit code {code}"
@@ -1017,7 +1027,7 @@ def next_lease(
                 print(f"{state_broken_msg}, using find-papers", file=sys.stderr)
                 return _fallback_lease(
                     fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
-                    reason="state_error",
+                    reason="state_error", playbook_prov=_active_playbook_provenance("curate", args),
                 )
             print(f"{state_broken_msg}; requesting desk lease without auto-balance state", file=sys.stderr)
 
@@ -1042,17 +1052,19 @@ def next_lease(
                     "threshold": threshold,
                     "reason": "auto_balanced_review",
                     "local_only": True,
+                    "playbook_provenance": _active_playbook_provenance("review", args),
                 }
             print(f"{NOT_CONFIGURED}, using find-papers", file=notice_stream)
             out = _fallback_lease(
                 fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
-                reason="desk_not_configured",
+                reason="desk_not_configured", playbook_prov=_active_playbook_provenance("curate", args),
             )
             if out["exit_code"] != 0:
                 _rollback_claimed_seq(claimed_seq)
             return out
 
         key = _read_key() or _enrol(args.login)
+        explicit_prov = _active_playbook_provenance(wanted, args) if explicit_task else None
         if explicit_task:
             body = {"kind": wanted}
         elif paper_arg:
@@ -1083,68 +1095,77 @@ def next_lease(
                 fallback_reason = "review_ineligible_fallback"
                 got_review, suggestion = _request_desk_lease({"set": args.set, "kind": "paper"}, key, sets)
 
-        if got_review:
-            is_auto = not explicit_task
-            matched_by_id = {c["paper_id"]: bool(c["topic_matched"]) for c in candidates}
-            explicit_reason = "explicit_rerun" if wanted == "rerun" else "explicit_review"
-            return {
-                "exit_code": 0,
-                "mode": "rerun" if suggestion["kind"] == "rerun" else "review",
-                "kind": suggestion["kind"],
-                "paper": suggestion["paper"],
-                "title": _local_title(suggestion["paper"], args.papers_root),
-                "lease_id": suggestion["lease_id"],
-                "expires_at": suggestion["expires_at"],
-                "max_until": suggestion["max_until"],
-                "beat_every": suggestion["beat_every"],
-                "set": None if explicit_task else args.set,
-                "sponsored": False,
-                "auto_balanced": bool(suggestion.get("auto_balanced", is_auto)),
-                "topic_matched": matched_by_id.get(suggestion["paper"], False),
-                "backlog_count": backlog_count,
-                "threshold": threshold,
-                "reason": explicit_reason if explicit_task else "auto_balanced_review",
-            }
+        try:
+            if got_review:
+                is_auto = not explicit_task
+                matched_by_id = {c["paper_id"]: bool(c["topic_matched"]) for c in candidates}
+                explicit_reason = "explicit_rerun" if wanted == "rerun" else "explicit_review"
+                mode_name = "rerun" if suggestion["kind"] == "rerun" else "review"
+                prov = explicit_prov if explicit_prov is not None else _active_playbook_provenance(mode_name, args)
+                return {
+                    "exit_code": 0,
+                    "mode": mode_name,
+                    "kind": suggestion["kind"],
+                    "paper": suggestion["paper"],
+                    "title": _local_title(suggestion["paper"], args.papers_root),
+                    "lease_id": suggestion["lease_id"],
+                    "expires_at": suggestion["expires_at"],
+                    "max_until": suggestion["max_until"],
+                    "beat_every": suggestion["beat_every"],
+                    "set": None if explicit_task else args.set,
+                    "sponsored": False,
+                    "auto_balanced": bool(suggestion.get("auto_balanced", is_auto)),
+                    "topic_matched": matched_by_id.get(suggestion["paper"], False),
+                    "backlog_count": backlog_count,
+                    "threshold": threshold,
+                    "reason": explicit_reason if explicit_task else "auto_balanced_review",
+                    "playbook_provenance": prov,
+                }
 
-        problem, title = _local_check(suggestion["paper"], args.papers_root)
-        if problem:
-            _give_back(suggestion["lease_id"], key)
-            _rollback_claimed_seq(claimed_seq)
-            print(f"desk suggested {suggestion['paper']} but {problem}, using find-papers", file=notice_stream)
-            return _fallback_lease(
-                fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
-                reason="local_check_blocked",
-            )
+            problem, title = _local_check(suggestion["paper"], args.papers_root)
+            if problem:
+                _give_back(suggestion["lease_id"], key)
+                _rollback_claimed_seq(claimed_seq)
+                print(f"desk suggested {suggestion['paper']} but {problem}, using find-papers", file=notice_stream)
+                return _fallback_lease(
+                    fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
+                    reason="local_check_blocked", playbook_prov=_active_playbook_provenance("curate", args),
+                )
 
-        reason = fallback_reason or (
-            "explicit_paper" if paper_arg is not None else (
-                "opt_out" if no_auto_review else (
-                    "state_error" if state_broken_msg else (
-                        "below_threshold" if backlog_count < threshold else (
-                            "no_eligible_review" if not candidates else "cadence_curate"
+            reason = fallback_reason or (
+                "explicit_paper" if paper_arg is not None else (
+                    "opt_out" if no_auto_review else (
+                        "state_error" if state_broken_msg else (
+                            "below_threshold" if backlog_count < threshold else (
+                                "no_eligible_review" if not candidates else "cadence_curate"
+                            )
                         )
                     )
                 )
             )
-        )
-        return {
-            "exit_code": 0,
-            "mode": "curate",
-            "kind": "paper",
-            "paper": suggestion["paper"],
-            "title": title,
-            "lease_id": suggestion["lease_id"],
-            "expires_at": suggestion["expires_at"],
-            "max_until": suggestion["max_until"],
-            "beat_every": suggestion["beat_every"],
-            "set": suggestion["set"],
-            "sponsored": suggestion["sponsored"],
-            "auto_balanced": False,
-            "topic_matched": False,
-            "backlog_count": backlog_count,
-            "threshold": threshold,
-            "reason": reason,
-        }
+            return {
+                "exit_code": 0,
+                "mode": "curate",
+                "kind": "paper",
+                "paper": suggestion["paper"],
+                "title": title,
+                "lease_id": suggestion["lease_id"],
+                "expires_at": suggestion["expires_at"],
+                "max_until": suggestion["max_until"],
+                "beat_every": suggestion["beat_every"],
+                "set": suggestion["set"],
+                "sponsored": suggestion["sponsored"],
+                "auto_balanced": False,
+                "topic_matched": False,
+                "backlog_count": backlog_count,
+                "threshold": threshold,
+                "reason": reason,
+                "playbook_provenance": _active_playbook_provenance("curate", args),
+            }
+        except Exception:
+            _give_back(suggestion["lease_id"], key)
+            _rollback_claimed_seq(claimed_seq)
+            raise
     except DeskUnavailable as e:
         _rollback_claimed_seq(claimed_seq)
         if explicit_task:
@@ -1157,6 +1178,7 @@ def next_lease(
                     "error": msg,
                     "auto_balanced": False,
                     "reason": "queue_empty" if e.reason == QUEUE_EMPTY else "desk_unavailable",
+                    "playbook_provenance": _active_playbook_provenance(wanted, args),
                 }
             print(msg)
             return {"exit_code": 1}
@@ -1164,6 +1186,7 @@ def next_lease(
         return _fallback_lease(
             fallback, requested_set=args.set, backlog_count=0, threshold=threshold,
             reason="state_error" if "state" in e.reason else "desk_unavailable",
+            playbook_prov=_active_playbook_provenance("curate", args),
         )
 
 

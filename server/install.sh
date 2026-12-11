@@ -5,7 +5,7 @@ set -euo pipefail
 
 unset A4B_REPO A4B_TAG A4B_COMMIT A4B_DEPLOY_ROOT A4B_SERVER_DIR A4B_PYTHON \
   A4B_DEPLOY_SCRIPT_SHA256 A4B_SERVER_SERVICE_SHA256 A4B_DEPLOY_SERVICE_SHA256 \
-  A4B_DEPLOY_TIMER_SHA256 || true
+  A4B_DEPLOY_TIMER_SHA256 A4B_SERVER_LOCK_SHA256 || true
 unset A4B_PORT || true
 
 USER_HOME=~
@@ -19,6 +19,7 @@ A4B_DEPLOY_SCRIPT_SHA256=""
 A4B_SERVER_SERVICE_SHA256=""
 A4B_DEPLOY_SERVICE_SHA256=""
 A4B_DEPLOY_TIMER_SHA256=""
+A4B_SERVER_LOCK_SHA256=""
 A4B_PORT=8090
 SMOKE_PORT=8091
 SOURCE_DIR=""
@@ -55,6 +56,7 @@ Options:
   --server-service-sha256 SHA   Expected SHA-256 of server/systemd/a4b-server.service (required for remote install)
   --deploy-service-sha256 SHA   Expected SHA-256 of server/systemd/a4b-deploy.service (required for remote install)
   --deploy-timer-sha256 SHA     Expected SHA-256 of server/systemd/a4b-deploy.timer (required for remote install)
+  --server-lock-sha256 SHA      Expected SHA-256 of requirements/server-lock.txt (required for remote install)
   --skip-systemd                Do not invoke systemctl --user
   --skip-initial-deploy         Enable timer/service without running deploy_site.py immediately
   -h, --help                    Show this help
@@ -82,6 +84,7 @@ while [[ $# -gt 0 ]]; do
     --server-service-sha256) require_arg "$@"; A4B_SERVER_SERVICE_SHA256="$2"; shift 2 ;;
     --deploy-service-sha256) require_arg "$@"; A4B_DEPLOY_SERVICE_SHA256="$2"; shift 2 ;;
     --deploy-timer-sha256) require_arg "$@"; A4B_DEPLOY_TIMER_SHA256="$2"; shift 2 ;;
+    --server-lock-sha256) require_arg "$@"; A4B_SERVER_LOCK_SHA256="$2"; shift 2 ;;
     --skip-systemd) SKIP_SYSTEMD=1; shift ;;
     --skip-initial-deploy) SKIP_INITIAL_DEPLOY=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -136,7 +139,8 @@ if [[ -z "$SOURCE_DIR" ]]; then
     "deploy_site.py:${A4B_DEPLOY_SCRIPT_SHA256}" \
     "a4b-server.service:${A4B_SERVER_SERVICE_SHA256}" \
     "a4b-deploy.service:${A4B_DEPLOY_SERVICE_SHA256}" \
-    "a4b-deploy.timer:${A4B_DEPLOY_TIMER_SHA256}"; do
+    "a4b-deploy.timer:${A4B_DEPLOY_TIMER_SHA256}" \
+    "server-lock.txt:${A4B_SERVER_LOCK_SHA256}"; do
     label="${sha_pair%%:*}"
     sha_val="${sha_pair#*:}"
     if [[ ! "$sha_val" =~ ^[0-9a-f]{64}$ ]]; then
@@ -149,7 +153,8 @@ else
     "$A4B_DEPLOY_SCRIPT_SHA256" \
     "$A4B_SERVER_SERVICE_SHA256" \
     "$A4B_DEPLOY_SERVICE_SHA256" \
-    "$A4B_DEPLOY_TIMER_SHA256"; do
+    "$A4B_DEPLOY_TIMER_SHA256" \
+    "$A4B_SERVER_LOCK_SHA256"; do
     if [[ -n "$sha_val" && ! "$sha_val" =~ ^[0-9a-f]{64}$ ]]; then
       echo "Invalid expected SHA-256: $sha_val" >&2
       exit 1
@@ -309,6 +314,9 @@ mkdir -p -- "$A4B_DEPLOY_ROOT" "${A4B_DEPLOY_ROOT}/releases" \
 fetch_pinned_file "server/deploy_site.py" "${A4B_SERVER_DIR}/server/deploy_site.py" "$A4B_DEPLOY_SCRIPT_SHA256"
 chmod 0755 "${A4B_SERVER_DIR}/server/deploy_site.py"
 
+fetch_pinned_file "requirements/server-lock.txt" "${A4B_SERVER_DIR}/server-lock.txt" "$A4B_SERVER_LOCK_SHA256"
+chmod 0644 "${A4B_SERVER_DIR}/server-lock.txt"
+
 fetch_pinned_file "server/systemd/a4b-deploy.service" "${A4B_SERVER_DIR}/server/systemd/a4b-deploy.service" "$A4B_DEPLOY_SERVICE_SHA256"
 fetch_pinned_file "server/systemd/a4b-deploy.timer" "${A4B_SERVER_DIR}/server/systemd/a4b-deploy.timer" "$A4B_DEPLOY_TIMER_SHA256"
 fetch_pinned_file "server/systemd/a4b-server.service" "${A4B_SERVER_DIR}/server/systemd/a4b-server.service" "$A4B_SERVER_SERVICE_SHA256"
@@ -327,6 +335,7 @@ A4B_REPO=${A4B_REPO}
 A4B_TAG=${A4B_TAG}
 A4B_DEPLOY_ROOT=${A4B_DEPLOY_ROOT}
 A4B_DEPLOY_SCRIPT=${A4B_SERVER_DIR}/server/deploy_site.py
+A4B_PINNED_LOCK=${A4B_SERVER_DIR}/server-lock.txt
 A4B_PYTHON=${A4B_PYTHON}
 A4B_HOST=127.0.0.1
 A4B_PORT=${A4B_PORT}
@@ -347,7 +356,8 @@ if [[ "$SKIP_SYSTEMD" -eq 0 ]]; then
       --root "$A4B_DEPLOY_ROOT" \
       --python "$A4B_PYTHON" \
       --serve-port "$A4B_PORT" \
-      --smoke-port "$SMOKE_PORT"
+      --smoke-port "$SMOKE_PORT" \
+      --pinned-lock "${A4B_SERVER_DIR}/server-lock.txt"
   fi
   systemctl --user enable --now a4b-deploy.timer
 fi

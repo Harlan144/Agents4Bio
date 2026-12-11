@@ -5,14 +5,12 @@ from __future__ import annotations
 import http.client
 import json
 from pathlib import Path
-import socket
 import sys
 from typing import Any
 import urllib.error
 import urllib.request
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
@@ -37,13 +35,7 @@ SYNTHETIC_FEATURE_MAP = {f"GENE{i}": f"MGI:{i:07d}" for i in range(1, 20)}
 PMCID = "PMC9876543"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _table_spec(
     *,
@@ -91,31 +83,15 @@ def _table_spec(
     }
 
 
+from conftest import build_data_doc, write_data_entry
+
+
 def _make_data_doc(tables: list[dict[str, Any]], *, paper_id: str = PMCID) -> dict[str, Any]:
-    return {
-        "data_schema_version": DATA_SCHEMA_VERSION,
-        "paper_id": paper_id,
-        "a4b_version": "0.1.0",
-        "registry_version": "2026-12-01",
-        "environment": {"python": "3.13.1", "pandas": "2.2.3", "openpyxl": "3.1.5", "numpy": "2.1.3"},
-        "provenance": {
-            "contributor": "bob-data",
-            "contributor_id": 2002,
-            "agent": "test-agent",
-            "model": "test-model",
-            "submitted_at": "2026-12-05T14:20:00Z",
-        },
-        "skipped_method_performance_claims": 0,
-        "tables": tables,
-    }
+    return build_data_doc(tables, paper_id=paper_id)
 
 
 def _write_paper_dir(tmp_path: Path, tables: list[dict[str, Any]], *, paper_id: str = PMCID) -> Path:
-    pdir = tmp_path / paper_id
-    pdir.mkdir(parents=True, exist_ok=True)
-    doc = _make_data_doc(tables, paper_id=paper_id)
-    (pdir / "data.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    return pdir
+    return write_data_entry(tmp_path / paper_id, tables, paper_id=paper_id).parent
 
 
 def _epmc_xml(

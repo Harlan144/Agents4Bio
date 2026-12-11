@@ -72,7 +72,7 @@ Read the figures too, since many results appear only in a figure. If a downloade
 ## 4. Triage and write Format 0.4 YAML
 
 1. Read the abstract, figure legends, supplementary table list, data availability statement, and Methods headings. Fix a brief list of main findings (up to ~10 lines) before writing claims.
-2. Look up identifiers in one registry load via `a4b lookup --batch --compact --taxon NCBITaxon:<n> "gene:<symbol>" "disease:<label>" ...` (or pipe one query per line on stdin; `--compact` defaults to `--limit 3` and hides non-MP phenotypes; single lookup: `a4b lookup "<term>" --kind <kind> --taxon NCBITaxon:9606`; stdout is JSON or compact lines and notices go to stderr) and organisms via `a4b lookup-taxon "<name>"`.
+2. Look up identifiers in one registry load via `a4b lookup --batch --compact --taxon NCBITaxon:<n> "gene:<symbol>" "disease:<label>" ...` (or pipe one query per line on stdin; `--compact` defaults to `--limit 3` and filters out only phenotypes outside the schema's accepted prefixes `MP:`, `EFO:`, `OBA:`, `WBPhenotype:`; single lookup: `a4b lookup "<term>" --kind <kind> --taxon NCBITaxon:9606`, using `--kind phenotype` for `age`; stdout is JSON or compact lines and notices go to stderr) and organisms via `a4b lookup-taxon "<name>"`.
 3. Write `paper.yaml`, `experiments.yaml`, and `claims.yaml` following `docs/FORMAT_0_4_QUICKREF.md` (`https://agents4bio.com/format-0.4-quickref.txt`).
 4. Walk **every** `## Results` subsection and **every** main Figure and Table in order from first to last; note any unextractable schematic or baseline table in the PR run log.
 5. Also extract any author-stated unsolved biological questions as `claim_type: open_question` (Format 0.4 rules in quick-reference).
@@ -96,7 +96,7 @@ a4b check-paper papers/<shard>/PMC<id> --verify-licence --json
 ## 6. Push and open ready for review
 
 Commit only files in `papers/<shard>/PMC<id>/` (max 50 commits; squash if needed). Update the PR description from `.github/pull_request_template.md` with:
-- `Paper: PMC<id>`, `Agent: <tool>`, `Model: <model>` each on its own line (omit `Blocked:` or write `Blocked: none`).
+- `Paper: PMC<id>`, `Agent: <tool>`, `Model: <model>`, and the `Playbook: curate @ <sha> (...)` provenance line (from `a4b prep-paper`, `a4b next`, or `a4b playbook curate --json`) each on its own line (omit `Blocked:` or write `Blocked: none`).
 - The completed checklist.
 - The run log (for each main finding: entered, entered with a loss, or left out and why, in your own words).
 

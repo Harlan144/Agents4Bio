@@ -299,12 +299,6 @@ def merged_pr_author(commit: str) -> PrAuthor | None:
     return PrAuthor(uid, login.lower() if isinstance(login, str) else None, association)
 
 
-def merged_pr_author_id(commit: str) -> int | None:
-    """The numeric id of `merged_pr_author`, or None."""
-    author = merged_pr_author(commit)
-    return author.id if author else None
-
-
 def _sampled(key: str, position: int) -> bool:
     if position == 0:
         return True
@@ -842,7 +836,7 @@ class Desk:
         request = urllib.request.Request(
             self.url, data=json.dumps(body, ensure_ascii=False).encode(), method="POST",
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.secret}",
-                     "User-Agent": "Python-urllib/3"})
+                     "User-Agent": "Mozilla/5.0"})
         try:
             with urllib.request.build_opener(_RefuseRedirect).open(request, timeout=DESK_TIMEOUT) as response:
                 raw = response.read(DESK_MAX_RESPONSE + 1)

@@ -3,7 +3,8 @@
 Stdlib-only script intended to run with ``python -I`` in GitHub Actions or locally.
 Checks live endpoints, verifies the ``a4b-built-at`` meta timestamp freshness, optionally
 compares against a locally built ``_site_dist/index.html``, writes a JSON report,
-and on failure can open or update a single ``site-health`` GitHub issue.
+opens or updates a single ``site-health`` GitHub issue on failure, and closes open
+workflow-managed ``site-health`` issues when a later check passes.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import os
 from pathlib import Path
 import re
 import sys
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -29,6 +30,9 @@ DEFAULT_TIMEOUT = 15.0
 API_BASE = "https://api.github.com"
 HEALTH_ISSUE_LABEL = "site-health"
 HEALTH_ISSUE_TITLE = "[site-health] agents4bio.com daily check failed"
+HEALTH_ISSUE_MARKER = "<!-- a4b-site-health -->"
+GITHUB_ACTIONS_BOT_ID = 41898282
+GITHUB_ACTIONS_BOT_LOGIN = "github-actions[bot]"
 MAX_ISSUE_PAGES = 20
 
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -362,15 +366,28 @@ def _github_headers(token: str) -> dict[str, str]:
     }
 
 
-def find_open_health_issue(
+def _github_call(
+    requester: GitHubRequester,
+    method: str,
+    url: str,
+    headers: dict[str, str],
+    payload: dict[str, Any] | None,
+    timeout: float,
+) -> tuple[int, Any, str | None]:
+    status, data, link_header = requester(method, url, headers, payload, timeout)
+    if not (200 <= status < 300):
+        raise GitHubApiError(f"GitHub API HTTP {status} for {method} {url}: {data!r}")
+    return status, data, link_header
+
+
+def _iter_open_labeled_issues(
     repo: str,
     *,
     token: str,
     label: str = HEALTH_ISSUE_LABEL,
     timeout: float = DEFAULT_TIMEOUT,
     request_fn: GitHubRequester | None = None,
-) -> dict[str, Any] | None:
-    """Return the existing open issue with ``label`` (ignoring pull requests), or ``None``."""
+) -> Iterator[dict[str, Any]]:
     if not REPO_RE.fullmatch(repo):
         raise ValueError(f"invalid --repo {repo!r}; expected OWNER/REPO")
     if not token.strip():
@@ -387,7 +404,7 @@ def find_open_health_issue(
     while next_url is not None:
         if page > MAX_ISSUE_PAGES:
             raise GitHubApiError(f"exceeded {MAX_ISSUE_PAGES} pages listing open issues for {repo}")
-        _, data, link_header = requester("GET", next_url, headers, None, timeout)
+        _, data, link_header = _github_call(requester, "GET", next_url, headers, None, timeout)
         if not isinstance(data, list):
             raise GitHubApiError(f"expected JSON list from {next_url}, got {type(data).__name__}")
         for item in data:
@@ -396,7 +413,7 @@ def find_open_health_issue(
             if "pull_request" in item:
                 continue
             if item.get("state") == "open":
-                return item
+                yield item
 
         if link_header is not None:
             next_url = _extract_next_url(link_header)
@@ -408,7 +425,76 @@ def find_open_health_issue(
             next_url = None
         page += 1
 
-    return None
+
+def find_open_health_issue(
+    repo: str,
+    *,
+    token: str,
+    label: str = HEALTH_ISSUE_LABEL,
+    timeout: float = DEFAULT_TIMEOUT,
+    request_fn: GitHubRequester | None = None,
+) -> dict[str, Any] | None:
+    """Return the existing open issue with ``label`` (ignoring pull requests), or ``None``."""
+    return next(
+        _iter_open_labeled_issues(
+            repo,
+            token=token,
+            label=label,
+            timeout=timeout,
+            request_fn=request_fn,
+        ),
+        None,
+    )
+
+
+def _is_workflow_bot_user(user: Any) -> bool:
+    if not isinstance(user, dict):
+        return False
+    if user.get("login") != GITHUB_ACTIONS_BOT_LOGIN:
+        return False
+    uid = user.get("id")
+    if uid is not None and (isinstance(uid, bool) or uid != GITHUB_ACTIONS_BOT_ID):
+        return False
+    utype = user.get("type")
+    if utype is not None and utype != "Bot":
+        return False
+    return True
+
+
+def _is_managed_health_issue(
+    item: dict[str, Any],
+    *,
+    repo: str,
+    label: str = HEALTH_ISSUE_LABEL,
+    title: str = HEALTH_ISSUE_TITLE,
+) -> bool:
+    if not isinstance(item, dict) or "pull_request" in item or item.get("state") != "open":
+        return False
+    number = item.get("number")
+    if isinstance(number, bool) or not isinstance(number, int) or number <= 0:
+        return False
+
+    raw_labels = item.get("labels")
+    if not isinstance(raw_labels, list):
+        return False
+    label_names = {
+        lbl.get("name") if isinstance(lbl, dict) else lbl
+        for lbl in raw_labels
+    }
+    if label not in label_names:
+        return False
+
+    if item.get("title") != title:
+        return False
+    if not _is_workflow_bot_user(item.get("user")):
+        return False
+
+    body = item.get("body")
+    if not isinstance(body, str):
+        return False
+    owner = repo.split("/", 1)[0]
+    legacy_prefix = f"@{owner} Daily site health check failed for `{repo}`."
+    return HEALTH_ISSUE_MARKER in body or body.startswith(legacy_prefix)
 
 
 def format_health_issue_body(
@@ -428,6 +514,8 @@ def format_health_issue_body(
 
     if report is None:
         lines.append("- **Failure:** Site build or health check step failed before producing a health JSON report.")
+        lines.append("")
+        lines.append(HEALTH_ISSUE_MARKER)
         return "\n".join(lines) + "\n"
 
     lines.append(f"- **Site URL:** {report.get('site_url', DEFAULT_SITE_URL)}")
@@ -457,6 +545,39 @@ def format_health_issue_body(
             extra = f" — {info['error']}" if info.get("error") else ""
             lines.append(f"- `{url}`: status=`{status}` ok=`{ok}`{extra}")
 
+    lines.append("")
+    lines.append(HEALTH_ISSUE_MARKER)
+    return "\n".join(lines) + "\n"
+
+
+def format_health_recovery_comment(
+    report: dict[str, Any] | None,
+    *,
+    repo: str,
+    sha: str | None = None,
+    run_url: str | None = None,
+    checked_at: str | None = None,
+) -> str:
+    """Format a brief recovery comment when the daily site health check passes."""
+    resolved_at = (
+        checked_at
+        or (report.get("checked_at") if isinstance(report, dict) else None)
+        or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    lines = [f"Daily site health check passed for `{repo}`; closing this issue.", ""]
+    lines.append(f"- **Checked at:** `{resolved_at}`")
+    if sha:
+        lines.append(f"- **Main commit:** `{sha}`")
+    if run_url:
+        lines.append(f"- **Workflow run:** {run_url}")
+    if isinstance(report, dict):
+        if report.get("site_url"):
+            lines.append(f"- **Site URL:** {report['site_url']}")
+        if report.get("live_built_at"):
+            lines.append(
+                f"- **Live build timestamp (`a4b-built-at`):** `{report['live_built_at']}` "
+                f"(age: `{report.get('age_hours')}h`, max: `{report.get('max_age_hours')}h`)"
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -492,7 +613,7 @@ def open_or_update_health_issue(
     if existing is not None:
         issue_number = int(existing["number"])
         url = f"{API_BASE}/repos/{repo}/issues/{issue_number}/comments"
-        _, comment, _ = requester("POST", url, headers, {"body": body}, timeout)
+        _, comment, _ = _github_call(requester, "POST", url, headers, {"body": body}, timeout)
         html_url = (
             comment.get("html_url") if isinstance(comment, dict) else None
         ) or existing.get("html_url")
@@ -503,7 +624,8 @@ def open_or_update_health_issue(
         }
 
     url = f"{API_BASE}/repos/{repo}/issues"
-    _, created, _ = requester(
+    _, created, _ = _github_call(
+        requester,
         "POST",
         url,
         headers,
@@ -516,6 +638,85 @@ def open_or_update_health_issue(
         "action": "created",
         "issue_number": int(created["number"]),
         "html_url": created.get("html_url"),
+    }
+
+
+def close_open_health_issues(
+    repo: str,
+    *,
+    token: str,
+    report: dict[str, Any] | None = None,
+    sha: str | None = None,
+    run_url: str | None = None,
+    checked_at: str | None = None,
+    label: str = HEALTH_ISSUE_LABEL,
+    title: str = HEALTH_ISSUE_TITLE,
+    timeout: float = DEFAULT_TIMEOUT,
+    request_fn: GitHubRequester | None = None,
+) -> dict[str, Any]:
+    """Comment on and close all open workflow-managed ``site-health`` issues."""
+    if not REPO_RE.fullmatch(repo):
+        raise ValueError(f"invalid --repo {repo!r}; expected OWNER/REPO")
+    if not token.strip():
+        raise ValueError("GITHUB_TOKEN must be non-empty")
+
+    requester = request_fn or _default_github_request
+    headers = _github_headers(token)
+    matching = [
+        item
+        for item in _iter_open_labeled_issues(
+            repo,
+            token=token,
+            label=label,
+            timeout=timeout,
+            request_fn=requester,
+        )
+        if _is_managed_health_issue(item, repo=repo, label=label, title=title)
+    ]
+    if not matching:
+        return {"action": "noop", "closed_issues": []}
+
+    comment_body = format_health_recovery_comment(
+        report,
+        repo=repo,
+        sha=sha,
+        run_url=run_url,
+        checked_at=checked_at,
+    )
+    closed_issues: list[dict[str, Any]] = []
+    for issue in matching:
+        issue_number = int(issue["number"])
+        comment_ep = f"{API_BASE}/repos/{repo}/issues/{issue_number}/comments"
+        _, comment, _ = _github_call(
+            requester,
+            "POST",
+            comment_ep,
+            headers,
+            {"body": comment_body},
+            timeout,
+        )
+        issue_ep = f"{API_BASE}/repos/{repo}/issues/{issue_number}"
+        _, closed, _ = _github_call(
+            requester,
+            "PATCH",
+            issue_ep,
+            headers,
+            {"state": "closed", "state_reason": "completed"},
+            timeout,
+        )
+        if not isinstance(closed, dict) or closed.get("state") != "closed":
+            raise GitHubApiError(f"unexpected issue close response from {issue_ep}: {closed!r}")
+        closed_issues.append(
+            {
+                "issue_number": issue_number,
+                "html_url": closed.get("html_url") or issue.get("html_url"),
+                "comment_url": comment.get("html_url") if isinstance(comment, dict) else None,
+            }
+        )
+
+    return {
+        "action": "closed",
+        "closed_issues": closed_issues,
     }
 
 
@@ -559,20 +760,26 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional path to write the JSON health report.",
     )
-    parser.add_argument(
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
         "--report-failure",
         action="store_true",
         help="Open or comment on an open site-health GitHub issue using GITHUB_TOKEN.",
     )
+    mode_group.add_argument(
+        "--close-on-recovery",
+        action="store_true",
+        help="Comment on and close open workflow-managed site-health GitHub issues using GITHUB_TOKEN.",
+    )
     parser.add_argument(
         "--repo",
         default=os.environ.get("GITHUB_REPOSITORY", ""),
-        help="GitHub OWNER/REPO for --report-failure (defaults to GITHUB_REPOSITORY).",
+        help="GitHub OWNER/REPO for --report-failure / --close-on-recovery (defaults to GITHUB_REPOSITORY).",
     )
     parser.add_argument(
         "--report-json",
         default=None,
-        help="Optional JSON report path from a prior check run for --report-failure.",
+        help="Optional JSON report path from a prior check run for --report-failure / --close-on-recovery.",
     )
     parser.add_argument(
         "--sha",
@@ -586,22 +793,43 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    if args.report_failure:
+    if args.report_failure or args.close_on_recovery:
+        flag_name = "--report-failure" if args.report_failure else "--close-on-recovery"
         if not args.repo:
-            raise SystemExit("error: --report-failure requires --repo OWNER/REPO or GITHUB_REPOSITORY")
+            raise SystemExit(f"error: {flag_name} requires --repo OWNER/REPO or GITHUB_REPOSITORY")
         token = os.environ.get("GITHUB_TOKEN", "")
         if not token.strip():
-            raise SystemExit("error: --report-failure requires GITHUB_TOKEN")
+            raise SystemExit(f"error: {flag_name} requires GITHUB_TOKEN")
         report_path = Path(args.report_json) if args.report_json else None
-        report_doc = _load_optional_report(report_path)
-        result = open_or_update_health_issue(
-            args.repo,
-            token=token,
-            report=report_doc,
-            sha=args.sha or None,
-            run_url=args.run_url or None,
-            timeout=args.timeout,
-        )
+        if args.report_failure:
+            report_doc = _load_optional_report(report_path)
+            result = open_or_update_health_issue(
+                args.repo,
+                token=token,
+                report=report_doc,
+                sha=args.sha or None,
+                run_url=args.run_url or None,
+                timeout=args.timeout,
+            )
+        else:
+            report_doc = None
+            if report_path is not None:
+                if not report_path.is_file():
+                    raise SystemExit(f"error: --close-on-recovery report not found: {report_path}")
+                report_doc = _load_optional_report(report_path)
+                if not isinstance(report_doc, dict) or report_doc.get("status") != "ok":
+                    status_val = report_doc.get("status") if isinstance(report_doc, dict) else None
+                    raise SystemExit(
+                        f"error: refusing --close-on-recovery because report status is {status_val!r}, expected 'ok'"
+                    )
+            result = close_open_health_issues(
+                args.repo,
+                token=token,
+                report=report_doc,
+                sha=args.sha or None,
+                run_url=args.run_url or None,
+                timeout=args.timeout,
+            )
         print(json.dumps(result))
         return 0
 

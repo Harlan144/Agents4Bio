@@ -73,7 +73,7 @@ gh pr create --repo Harlan144/Agents4Bio --head <your-account>:review-PMC<id> \
   --title "PMC<id>: claim review" --body "Paper: PMC<id>"
 ```
 
-Keep `Paper: PMC<id>` on its own line in the PR description.
+Keep `Paper: PMC<id>` and the `Playbook: review @ <sha> (...)` provenance line (from `a4b next --review` or `a4b playbook review --json`) on their own lines in the PR description and ticket notes.
 
 ## 5. Gate rules and corrections
 
