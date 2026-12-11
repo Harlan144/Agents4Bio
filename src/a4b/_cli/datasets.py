@@ -48,6 +48,7 @@ def _add_check_dataset(sub: argparse._SubParsersAction) -> argparse.ArgumentPars
     p_cd.add_argument("--static-only", action="store_true", help="Run only static schema, AST, and SHA256 checks (default)")
     p_cd.add_argument("--i-wrote-this-adapter", action="store_true", help="Execute your own local parse.py outside a container")
     p_cd.add_argument("--inside-container", action="store_true", help="Set by isolated Apptainer/Docker worker")
+    p_cd.add_argument("--out-dir", default=None, help="Optional directory to write unmapped_features.csv when unresolved features exist")
     return p_cd
 
 
@@ -55,7 +56,11 @@ def _run_check_dataset(args: argparse.Namespace) -> int:
     checker = import_datasets_module("a4b.checker", "a4b check-dataset")
     exec_ok = (args.i_wrote_this_adapter or args.inside_container) and not args.static_only
     res, _ = checker.check_dataset_dir(
-        args.dataset_dir, input_dir=args.input_dir, execute_untrusted=exec_ok, static_only=args.static_only
+        args.dataset_dir,
+        input_dir=args.input_dir,
+        execute_untrusted=exec_ok,
+        static_only=args.static_only,
+        out_dir=args.out_dir,
     )
     print(json.dumps(res.__dict__, indent=2))
     return 0 if res.passed else 1

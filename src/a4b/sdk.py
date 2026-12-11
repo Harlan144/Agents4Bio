@@ -17,6 +17,7 @@ __all__ = ["read_tsv", "read_csv", "read_excel", "coerce_numeric", "map_features
 
 _CELL_RANGE = _re.compile(r"([A-Z]{1,3})([1-9][0-9]*):([A-Z]{1,3})([1-9][0-9]*)")
 _NUMBER_TEXT = _re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_ENSEMBL_GENE_VERSION_RE = _re.compile(r"^(ENS[A-Z]*G[0-9]{6,})\.[0-9]+$", _re.IGNORECASE)
 
 
 def _safe_resolve(base_dir: str | _pathlib.Path, filename: str) -> _pathlib.Path:
@@ -146,14 +147,29 @@ def coerce_numeric(values: _pd.Series) -> tuple[_pd.Series, _pd.DataFrame]:
     return result, _pd.DataFrame(failed, columns=["row", "column", "text"])
 
 
+def _clean_raw_feature_id(val: object) -> str:
+    if val is None or val is _pd.NA or val is _pd.NaT:
+        return ""
+    if isinstance(val, (float, _np.floating)) and _np.isnan(val):
+        return ""
+    return str(val).strip()
+
+
 def map_features(
     raw_ids: _Iterable[str],
     taxon: str,
     repo_root: _pathlib.Path | None = None,
+    *,
+    keep_unmapped: bool = True,
 ) -> tuple[dict[str, str], float]:
-    """Deterministically map gene/protein/metabolite symbols or IDs to canonical Registry IDs."""
+    """Deterministically map gene/protein/metabolite symbols or IDs to canonical Registry IDs.
+
+    Unmapped non-empty features stay in ``mapping`` as ``UNRESOLVED:<source_id>`` when
+    ``keep_unmapped=True`` (the default) so measured features are never dropped silently.
+    The returned mapping rate counts only features that resolved to a registry ID.
+    """
     reg = _Registry.load(repo_root)
-    raw_list = [str(x).strip() for x in raw_ids]
+    raw_list = [_clean_raw_feature_id(x) for x in raw_ids]
     mapping: dict[str, str] = {}
 
     index: dict[str, str] = {}
@@ -165,12 +181,27 @@ def map_features(
         for syn in term.get("synonyms", []):
             index[syn.lower()] = tid
 
+    n_mapped = 0
     for rid in raw_list:
+        if not rid:
+            continue
+        if rid.startswith("UNRESOLVED:"):
+            suffix = rid[len("UNRESOLVED:"):].strip()
+            if suffix and keep_unmapped:
+                mapping[rid] = f"UNRESOLVED:{suffix}"
+            continue
         hit = index.get(rid.lower())
+        if not hit:
+            m_ens = _ENSEMBL_GENE_VERSION_RE.fullmatch(rid)
+            if m_ens:
+                hit = index.get(m_ens.group(1).lower())
         if hit:
             mapping[rid] = hit
+            n_mapped += 1
+        elif keep_unmapped:
+            mapping[rid] = f"UNRESOLVED:{rid}"
 
-    rate = (len(mapping) / len(raw_list)) if raw_list else 0.0
+    rate = (n_mapped / len(raw_list)) if raw_list else 0.0
     return mapping, rate
 
 

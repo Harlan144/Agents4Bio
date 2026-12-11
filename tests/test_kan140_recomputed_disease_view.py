@@ -1156,9 +1156,8 @@ def test_gse229552_static_only_check_and_manifest_fields():
     dropped_tsv = REPO_ROOT / "docs" / "trial_tuberous_sclerosis" / "gse229552_dropped_features.tsv"
     assert dropped_tsv.is_file()
     dropped_df = pd.read_csv(dropped_tsv, sep="\t")
-    assert len(dropped_df) == 495
+    assert len(dropped_df) == 184
     assert dropped_df["reason"].value_counts().to_dict() == {
-        "unmapped_symbol": 311,
         "shared_feature_id": 158,
         "gene_cell_not_text": 26,
     }

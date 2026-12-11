@@ -626,6 +626,8 @@ def classify_recomputed_link(
         not_testable_reason = f"feature_id {feature_id!r} is unmapped"
     elif m1_row is None:
         not_testable_reason = f"feature {feature_id!r} missing from contrast {contrast_id!r}"
+    elif m1_row.get("mapped") is not None and not pd.isna(m1_row.get("mapped")) and not bool(m1_row.get("mapped")):
+        not_testable_reason = f"feature_id {feature_id!r} is unmapped"
     elif direction not in {"increase", "decrease"}:
         not_testable_reason = f"claim direction {direction!r} is not directional"
     elif m1_row.get("measured") is False:

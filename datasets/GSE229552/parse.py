@@ -2,10 +2,10 @@
 
 Feature mapping summary against registry_version 2026.12.ensembl-verified-v0.2:
 - Total data rows in WTWT_vs_FLFL.genes.deseq.counts (A2:G24973): 24,972
-- Mapped uniquely and kept: 24,477 (98.02%)
-- Dropped: 495 (1.98%): 26 gene_cell_not_text (Excel date conversions), 311 unmapped_symbol,
-  158 shared_feature_id (79 pairs resolving to the same registry feature ID).
-- Full named list of all 495 dropped rows with reasons and 6-sample mean counts:
+- Kept: 24,788 (99.26%): 24,477 uniquely mapped (98.02%) and 311 retained as UNRESOLVED:<symbol> (1.25%).
+- Dropped: 184 (0.74%): 26 gene_cell_not_text (Excel date conversions), 158 shared_feature_id
+  (79 pairs resolving to the same registry feature ID).
+- Full named list of all 184 dropped rows with reasons and 6-sample mean counts:
   docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv
 """
 
@@ -28,11 +28,13 @@ COLUMNS = {
     "G": ("3TSC2FLFLNSCtrimmed", "GSM7165398", "Tsc2_mut_mut"),
 }
 
-# Rows dropped against registry_version 2026.12.ensembl-verified-v0.2: 495 of 24,972 data rows
-# (1.98%; 24,477 kept = 98.02%). Full named list with reasons in
-# docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv. A different count means the
-# workbook or the registry changed, and the documented exclusions no longer hold.
-EXPECTED_DROPS = {"gene_cell_not_text": 26, "unmapped_symbol": 311, "shared_feature_id": 158}
+# Rows dropped against registry_version 2026.12.ensembl-verified-v0.2: 184 of 24,972 data rows
+# (0.74%; 24,788 kept = 99.26%, comprising 24,477 mapped + 311 UNRESOLVED:<symbol>). Full named
+# list of dropped rows with reasons in docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv.
+# A different count means the workbook or the registry changed, and the documented exclusions no
+# longer hold.
+EXPECTED_DROPS = {"gene_cell_not_text": 26, "unmapped_symbol": 0, "shared_feature_id": 158}
+EXPECTED_UNRESOLVED = 311
 
 # Y-linked sex markers (Ddx3y, Eif2s3y, Kdm5d, Uty) used to infer sample sex from expression.
 # Thresholds were chosen after inspecting values; Xist is not consulted here (one wild-type
@@ -91,18 +93,22 @@ def load_dataset(input_dir):
 
     mapping, _ = sdk.map_features(symbols, taxon=TAXON)
     feature_ids = symbols.map(mapping)
-    mapped = feature_ids.dropna()
+    if feature_ids.isna().any():
+        raise ValueError(f"{int(feature_ids.isna().sum())} text gene cells have empty feature IDs")
     # Rows whose symbols resolve to the same registry gene; which row is that gene cannot be told here.
-    shared = mapped.duplicated(keep=False)
-    kept = mapped[~shared]
+    shared = feature_ids.duplicated(keep=False)
+    kept = feature_ids[~shared]
+    n_unresolved = int(kept.str.startswith("UNRESOLVED:").sum())
 
     drops = {
         "gene_cell_not_text": int((~is_text).sum()),
-        "unmapped_symbol": int(feature_ids.isna().sum()),
+        "unmapped_symbol": 0,
         "shared_feature_id": int(shared.sum()),
     }
     if drops != EXPECTED_DROPS:
         raise ValueError(f"Dropped rows {drops} differ from the documented {EXPECTED_DROPS}")
+    if n_unresolved != EXPECTED_UNRESOLVED:
+        raise ValueError(f"Unresolved rows {n_unresolved} differ from the documented {EXPECTED_UNRESOLVED}")
 
     matrix_df = pd.DataFrame(values).loc[kept.index]
     matrix_df.index = list(kept)

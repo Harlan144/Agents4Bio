@@ -105,10 +105,24 @@ def _count_by_verification_status(rows: list[dict[str, Any]]) -> dict[str, int]:
     return counts
 
 
+def _is_mapped_obs(obs_df: pd.DataFrame) -> pd.Series:
+    """Boolean mask selecting mapped observations (excluding UNRESOLVED: and mapped=False rows)."""
+    fids = obs_df["feature_id"].astype(str)
+    mask = ~fids.str.startswith("UNRESOLVED:")
+    if "mapped" in obs_df.columns:
+        mapped_col = obs_df["mapped"]
+        mask = mask & (mapped_col.isna() | mapped_col.astype(bool))
+    return mask
+
+
 def _link_model_comparison(obs_df: pd.DataFrame, contrast_id: str, feature_id: str) -> str:
     if obs_df.empty:
         return "n/a"
-    sub = obs_df[(obs_df["contrast_id"] == contrast_id) & (obs_df["feature_id"] == feature_id)]
+    sub = obs_df[
+        (obs_df["contrast_id"] == contrast_id)
+        & (obs_df["feature_id"] == feature_id)
+        & _is_mapped_obs(obs_df)
+    ]
     if sub.empty:
         return "n/a"
     by_model = sub.set_index("model_id")
@@ -843,10 +857,11 @@ def compile_map(
         priors_map = dict(reg.specificity_priors)
         if prior_overrides:
             priors_map.update(prior_overrides)
+        mapped_mask = _is_mapped_obs(obs_df)
         m1_rows = obs_df["model_id"] == "m1_replicate_adjusted"
         uncertain = obs_df["model_status"] == LARGE_SHIFT_STATUS
         n_uncertain_excluded = int((m1_rows & uncertain).sum())
-        m1_only = obs_df[m1_rows & ~uncertain]
+        m1_only = obs_df[m1_rows & ~uncertain & mapped_mask]
         n_total_contrasts = m1_only["contrast_id"].nunique()
         if n_total_contrasts >= 5:
             emp = m1_only.groupby("feature_id")["q_value"].apply(lambda s: float((s < 0.05).mean())).to_dict()
@@ -863,7 +878,7 @@ def compile_map(
     claims_by_key = {(c["paper_id"], c["claim_id"]): c for c in claims}
     m0_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     if not obs_df.empty and "model_id" in obs_df.columns:
-        m0_rows = obs_df[obs_df["model_id"] == "m0_author"]
+        m0_rows = obs_df[(obs_df["model_id"] == "m0_author") & _is_mapped_obs(obs_df)]
         for _, mrow in m0_rows.iterrows():
             m0_by_key.setdefault((str(mrow["contrast_id"]), str(mrow["feature_id"])), mrow.to_dict())
 
@@ -1112,7 +1127,11 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             else _verification_bucket(lk_vstatus)
         )
         if not obs_df.empty:
-            sub = obs_df[(obs_df["contrast_id"] == lk["contrast_id"]) & (obs_df["feature_id"] == lk["feature_id"])].set_index("model_id")
+            sub = obs_df[
+                (obs_df["contrast_id"] == lk["contrast_id"])
+                & (obs_df["feature_id"] == lk["feature_id"])
+                & _is_mapped_obs(obs_df)
+            ].set_index("model_id")
         else:
             sub = pd.DataFrame()
         m0 = sub.loc["m0_author"] if (not sub.empty and "m0_author" in sub.index) else None
@@ -1203,6 +1222,7 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         return "\n".join(lines)
     m1_obs = obs_df[
         (obs_df["model_id"] == "m1_replicate_adjusted")
+        & _is_mapped_obs(obs_df)
         & (~obs_df["feature_id"].isin(claimed_ids))
         & (obs_df["q_value"] < 0.05)
     ].copy()

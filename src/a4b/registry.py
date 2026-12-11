@@ -20,7 +20,7 @@ taxon_note(id) gives the reason an organism ID does not resolve, or the message 
 from __future__ import annotations
 
 import collections
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 import copy
 import functools
 import gzip
@@ -1383,6 +1383,62 @@ class Registry:
             if r["predicate"] != "ortholog_of" or frozenset((r["subject"], r["object"])) not in compara_pairs
         ]
         return seed + compara
+
+    def cross_taxon_hits(self, raw_ids: Iterable[str], expected_taxon: str) -> dict[str, list[Any]]:
+        """Check unresolved raw feature IDs against all taxa in the registry.
+
+        Returns ``id_hits`` (exact canonical ID matches in another taxon) and
+        ``other_taxon_names`` (name/synonym matches that exist only in other taxa).
+        """
+        raw_list = [str(x).strip() for x in raw_ids if str(x).strip()]
+        if not raw_list:
+            return {"id_hits": [], "other_taxon_names": []}
+
+        unique_keys = sorted({r.lower() for r in raw_list})
+        unique_set = set(unique_keys)
+        id_hits_by_key: dict[str, tuple[str, str]] = {}
+        same_taxon_keys: set[str] = set()
+        other_taxa_by_key: dict[str, set[str]] = {}
+
+        def _record(key_lower: str, tid: str, term_taxon: str) -> None:
+            if tid.lower() == key_lower and term_taxon != expected_taxon:
+                id_hits_by_key.setdefault(key_lower, (tid, term_taxon))
+            if term_taxon == expected_taxon:
+                same_taxon_keys.add(key_lower)
+            else:
+                other_taxa_by_key.setdefault(key_lower, set()).add(term_taxon)
+
+        for term in self._seed.values():
+            term_taxon = term.get("taxon")
+            if not term_taxon:
+                continue
+            tid = term["id"]
+            for cand in (tid, term["name"], *term.get("synonyms", ())):
+                key_lower = str(cand).lower()
+                if key_lower in unique_set:
+                    _record(key_lower, tid, term_taxon)
+
+        chunk_size = 400
+        for i in range(0, len(unique_keys), chunk_size):
+            chunk = unique_keys[i : i + chunk_size]
+            marks = ",".join("?" * len(chunk))
+            for key_lower, tid, term_taxon in self._db.execute(
+                f"SELECT k.key, t.id, t.taxon FROM keys k JOIN terms t ON t.seq = k.seq "
+                f"WHERE k.key IN ({marks}) AND k.rank <= ? AND t.taxon IS NOT NULL",
+                (*chunk, EXACT_SYNONYM),
+            ):
+                _record(key_lower, tid, term_taxon)
+
+        id_hits: list[tuple[str, str, str]] = []
+        other_taxon_names: list[tuple[str, list[str]]] = []
+        for raw in raw_list:
+            key_lower = raw.lower()
+            if key_lower in id_hits_by_key:
+                tid, term_taxon = id_hits_by_key[key_lower]
+                id_hits.append((raw, tid, term_taxon))
+            elif key_lower in other_taxa_by_key and key_lower not in same_taxon_keys:
+                other_taxon_names.append((raw, sorted(other_taxa_by_key[key_lower])))
+        return {"id_hits": id_hits, "other_taxon_names": other_taxon_names}
 
     def _seed_relations_of(self, term_id: str) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []

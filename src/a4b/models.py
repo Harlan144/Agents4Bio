@@ -21,13 +21,16 @@ import yaml
 
 from a4b.checker import (
     SEX_KNOWN,
+    UNMAPPED_FEATURES_FILE,
     _parse_numeric_covariate,
     check_dataset_tables,
     hash_tables,
     load_dataset_docs,
     load_dataset_tables,
     parse_dataset_to_tables,
+    remove_unmapped_features_csv,
     resolve_contrast_covariates,
+    write_unmapped_features_csv,
 )
 from a4b.registry import Registry, find_repo_root
 from a4b.sdk import pseudobulk
@@ -386,6 +389,7 @@ def _run_panel_model(
     covariates: list[str],
     metric_name: str,
     repo_root: Path,
+    unmapped_fids: frozenset[str] | set[str] = frozenset(),
     *,
     covariates_included: list[str] | None = None,
     dropped_covariates: dict[str, str] | None = None,
@@ -456,12 +460,13 @@ def _run_panel_model(
                 beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
                 z_cal = _pvalue_to_calibrated_z(beta, pval)
 
+        fid_str = str(fid)
         rows.append(
             {
                 "contrast_id": contrast_id,
                 "model_id": model_id,
                 "model_status": err_reason or "estimable",
-                "feature_id": str(fid),
+                "feature_id": fid_str,
                 "feature_type": "molecular_or_trait",
                 "effect": np.float32(beta),
                 "effect_metric": metric_name,
@@ -477,6 +482,7 @@ def _run_panel_model(
                 "fraction_detected_ref": np.float32(det_r),
                 "hurdle_p_value": np.float32(hurdle_p),
                 "measured": measured,
+                "mapped": not fid_str.startswith("UNRESOLVED:") and fid_str not in unmapped_fids,
                 "covariates_included": json.dumps(covariates if covariates_included is None else covariates_included),
                 "covariates_dropped": json.dumps(dropped_covariates or {}, sort_keys=True),
                 **norm_info,
@@ -581,6 +587,7 @@ def _score_signatures_replicate_level(
                     "fraction_detected_ref": np.float32(1.0),
                     "hurdle_p_value": np.float32(np.nan) if is_low_n else np.float32(1.0),
                     "measured": True,
+                    "mapped": True,
                     "covariates_included": json.dumps(sig_covs),
                 }
             )
@@ -632,9 +639,12 @@ def run_models_from_tables(
     if not check_res.passed or loaded is None:
         raise ValueError(f"Dataset failed checker hard gates: {check_res.hard_errors}")
 
+    if Path(out_dir).is_symlink():
+        raise ValueError(f"Refusing output directory that is a symlink: {out_dir}")
     out_path = Path(out_dir).resolve()
     out_path.mkdir(parents=True, exist_ok=True)
     samples_df, matrix_df = loaded
+    unmapped_fids = frozenset(check_res.info.get("unmapped_features", ()))
     scale = manifest["declared_scale"]
     metric_name = "log2FC" if scale in {"raw_counts", "normalized_counts", "tpm", "cpm", "log2_intensity"} else "SMD_or_diff"
 
@@ -662,9 +672,9 @@ def run_models_from_tables(
         if author_unit == "sample":
             sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
             sample_expr_df = _normalize_for_contrast(matrix_df[sample_ids], scale, norm)
-            m0_df = _run_panel_model(sample_expr_df, matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root)
+            m0_df = _run_panel_model(sample_expr_df, matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
         else:
-            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root)
+            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
 
         sample_dropped = sample_covs_by_cid.get(cid, {}).get("dropped", {})
         merged_drops = {**sample_dropped, **(cdoc.get("dropped_covariates") or {})}
@@ -686,6 +696,7 @@ def run_models_from_tables(
             covs,
             metric_name,
             root,
+            unmapped_fids,
             dropped_covariates=dropped_covs,
         )
 
@@ -705,6 +716,7 @@ def run_models_from_tables(
                 [*covs, "_comp_marker"],
                 metric_name,
                 root,
+                unmapped_fids,
                 covariates_included=[*covs, comp_col],
                 dropped_covariates=dropped_covs,
             )
@@ -721,6 +733,7 @@ def run_models_from_tables(
                 [*covs, comp_col],
                 metric_name,
                 root,
+                unmapped_fids,
                 dropped_covariates=dropped_covs,
             )
         else:
@@ -736,14 +749,21 @@ def run_models_from_tables(
         pq.write_table(pa.Table.from_pandas(combined, preserve_index=False), pq_file, compression="zstd")
         emitted_files.append(pq_file.name)
 
-    receipt = {
+    info = dict(check_res.info)
+    receipt: dict[str, Any] = {
         "dataset_id": manifest["dataset_id"],
         "registry_version": manifest["registry_version"],
         "soft_flags": [*check_res.soft_flags, *model_flags],
-        "info": check_res.info,
+        "info": info,
         "contrast_covariates": contrast_covariates,
         "vector_files": emitted_files,
         "tables_sha256": trusted_sha256,
     }
+    if info.get("n_unmapped_features", 0) > 0:
+        write_unmapped_features_csv(out_path, manifest["dataset_id"], info["unmapped_features"])
+        info["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
+        receipt["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
+    else:
+        remove_unmapped_features_csv(out_path)
     (out_path / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt

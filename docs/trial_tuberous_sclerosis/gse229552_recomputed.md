@@ -5,7 +5,7 @@ This note records the end-to-end recomputation of `GSE229552` (cultured neonatal
 Rendered views and audit files from this run are saved alongside this note:
 - `docs/trial_tuberous_sclerosis/disease_view_open_core_recomputed.txt`
 - `docs/trial_tuberous_sclerosis/disease_view_combined_recomputed.txt`
-- `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv` (feature-mapping exclusion record naming all 495 dropped workbook rows with reasons)
+- `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv` (feature-mapping exclusion record naming all 184 dropped workbook rows with reasons)
 
 ## Evaluation rule and timing disclosure
 
@@ -40,14 +40,15 @@ Rendered views and audit files from this run are saved alongside this note:
 ## Feature mapping and dropped rows
 
 Against `registry_version: 2026.12.ensembl-verified-v0.2`, the deposited sheet `WTWT_vs_FLFL.genes.deseq.counts` (`A2:G24973`) contains **`24,972`** data rows:
-- **Mapped uniquely and kept:** **`24,477`** (`98.02%`), of which `18,151` are non-constant and `6,326` are constant across the 6 cultures.
-- **Dropped:** **`495`** (`1.98%`), all named with Excel row number, raw cell text, reason, detail, and 6-sample mean in `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv`:
+- **Mapped uniquely to registry IDs:** **`24,477`** (`98.02%`), of which `18,151` are non-constant and `6,326` are constant across the 6 cultures.
+- **Kept as `UNRESOLVED:<symbol>` (`mapped=False`):** **`311`** (`1.25%`) unmapped text symbols (`78` retired/other symbols, `76` `Gm` model genes, `55` RIKEN clone names, `49` GenBank accessions, `27` `LOC`/`OTT` accessions, `19` old `Olfr` names, `5` pseudogenes, `2` rRNAs; `178` nonzero, `133` all-zero), written to `unmapped_features.csv` alongside the model receipt so **`24,788`** features (`99.26%`) enter model vectors.
+- **Dropped:** **`184`** (`0.74%`), all named with Excel row number, raw cell text, reason, detail, and 6-sample mean in `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv`:
   - `gene_cell_not_text`: `26` rows (Excel date conversions in place of gene symbols such as `Sept`/`March`; `25` nonzero, `1` all-zero).
-  - `unmapped_symbol`: `311` rows absent from the registry (`78` retired/other symbols, `76` `Gm` model genes, `55` RIKEN clone names, `49` GenBank accessions, `27` `LOC`/`OTT` accessions, `19` old `Olfr` names, `5` pseudogenes, `2` rRNAs; `178` nonzero, `133` all-zero).
   - `shared_feature_id`: `158` rows (`79` pairs whose symbols resolve to the same registry feature ID; `115` nonzero, `43` all-zero).
-  - Across all `495` dropped rows, `177` have zero values in all six samples and `318` are nonzero.
 
-**Where feature exclusions live vs `manifest.yaml: exclusions`:** `manifest.yaml: exclusions` is schema-typed for sample-level (`sample_id`) exclusions only (zero of the six GEO samples were excluded, so `exclusions: []`). Because `datasets/GSE229552/parse.py` is AST-barred from writing files during execution, the run checks the exact dropped-feature counts (`495` of `24,972`, `1.98%`; mapped share `24,477 / 24,972 = 98.02%`) and fails loudly if any count drifts, while `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv` serves as the named per-row feature-mapping exclusion record.
+**Note on rank and BH denominators after `keep_unmapped=True`:** The recomputed table below records the initial `24,477`-feature baseline run (prior to retaining unmapped features). With `keep_unmapped=True`, all `24,788` kept features enter per-contrast Benjamini-Hochberg FDR and `disease-view` extreme-rank `n_estimable` denominators (`molecular_or_trait` rows in `m1_replicate_adjusted`, including retained `UNRESOLVED:` features), while `UNRESOLVED:` rows remain `not testable` as claim links and are excluded from `compile-map` priors and unmentioned-hit tables.
+
+**Where feature exclusions live vs `manifest.yaml: exclusions`:** `manifest.yaml: exclusions` is schema-typed for sample-level (`sample_id`) exclusions only (zero of the six GEO samples were excluded, so `exclusions: []`). Because `datasets/GSE229552/parse.py` is AST-barred from writing files during execution, the run checks the exact dropped and unresolved feature counts (`184` dropped and `311` unresolved of `24,972`, `24,788` kept = `99.26%`; mapped share `24,477 / 24,972 = 98.02%`) and fails loudly if any count drifts, while `docs/trial_tuberous_sclerosis/gse229552_dropped_features.tsv` serves as the named per-row dropped-feature exclusion record and `unmapped_features.csv` records all `311` retained unresolved features.
 
 ## How the three linked claims connect to MONDO:0001734
 

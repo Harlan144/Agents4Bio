@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import ast
+import csv
 from dataclasses import dataclass, field
 import hashlib
 import importlib.util
+import io
 import json
 import math
 import os
 from pathlib import Path
 import re
 import stat
+import tempfile
 from typing import Any
 import numpy as np
 import pandas as pd
@@ -975,6 +978,7 @@ def check_dataset_dir(
     repo_root: Path | None = None,
     execute_untrusted: bool = False,
     static_only: bool = False,
+    out_dir: str | Path | None = None,
 ) -> tuple[CheckResult, tuple[pd.DataFrame, pd.DataFrame] | None]:
     """Run Layer-0 Schema + AST lint + Layer-3 SHA256 checks, and (only when `execute_untrusted=True`
     inside a container or explicit author opt-in) execute `parse.py` for Layers 4-6 checks.
@@ -1060,6 +1064,13 @@ def check_dataset_dir(
     res, tables = check_dataset_tables(manifest, contrast_docs, samples_df, matrix_df, reg)
     res.not_run[:0] = not_run
     res.soft_flags[:0] = flags
+    if out_dir is not None:
+        out_path = _check_regular_target_dir(out_dir)
+        if res.passed and res.info.get("n_unmapped_features", 0) > 0:
+            write_unmapped_features_csv(out_path, manifest["dataset_id"], res.info["unmapped_features"])
+            res.info["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
+        else:
+            remove_unmapped_features_csv(out_path)
     return res, tables
 
 
@@ -1100,6 +1111,9 @@ def check_dataset_tables(
 
     if samples_df["sample_id"].duplicated().any():
         errors.append("Duplicate sample_id values in samples_df")
+    if matrix_df.empty:
+        errors.append("matrix_df has no features (0 rows)")
+        return CheckResult(False, errors, flags, not_run=not_run), None
     if matrix_df.index.duplicated().any():
         errors.append("Duplicate feature_id index entries in matrix_df")
 
@@ -1176,13 +1190,90 @@ def check_dataset_tables(
             f"declared_scale is '{scale}'; values are checked only for raw_counts and normalized_counts",
         )
 
+    taxon = manifest["taxon"]
+    mapped_features: list[str] = []
+    unmapped_pairs: list[tuple[str, str]] = []
     no_taxon: list[str] = []
-    for fid in matrix_df.index:
-        term = reg.get(str(fid))
-        if term is None or not term.get("taxon"):
-            no_taxon.append(str(fid))
-        elif term["taxon"] != manifest["taxon"]:
-            errors.append(f"Species mismatch: feature '{fid}' belongs to {term['taxon']}, manifest taxon is {manifest['taxon']}")
+    for raw_fid in matrix_df.index:
+        if not isinstance(raw_fid, str) or not raw_fid.strip():
+            errors.append(f"Empty or non-string feature identifier {raw_fid!r} in matrix_df")
+            continue
+        if _CONTROL_CHARS_RE.search(raw_fid):
+            errors.append(f"Feature identifier {raw_fid!r} contains forbidden control or newline characters")
+            continue
+        fid = raw_fid.strip()
+        if fid.startswith("UNRESOLVED:"):
+            source_id = fid[len("UNRESOLVED:"):].strip()
+            if not source_id:
+                errors.append("Empty 'UNRESOLVED:' feature identifier in matrix_df (must preserve source identifier)")
+                continue
+            unmapped_pairs.append((fid, source_id))
+            no_taxon.append(fid)
+            continue
+        term = reg.get(fid)
+        if term is None:
+            unmapped_pairs.append((fid, fid))
+            no_taxon.append(fid)
+        else:
+            mapped_features.append(fid)
+            if not term.get("taxon"):
+                no_taxon.append(fid)
+            elif term["taxon"] != taxon:
+                errors.append(f"Species mismatch: feature '{fid}' belongs to {term['taxon']}, manifest taxon is {taxon}")
+
+    unmapped_features = [fid for fid, _ in unmapped_pairs]
+    if unmapped_pairs:
+        source_ids = [src for _, src in unmapped_pairs]
+        cross = reg.cross_taxon_hits(source_ids, taxon)
+        id_hits = cross["id_hits"]
+        other_names = cross["other_taxon_names"]
+        if id_hits:
+            other_taxa = ", ".join(sorted({tx for _, _, tx in id_hits})[:5])
+            examples = ", ".join(f"{src} ({tx})" for src, _, tx in id_hits[:5])
+            errors.append(
+                f"Species mismatch: {len(id_hits)} unresolved feature(s) match registry IDs from other species "
+                f"({other_taxa}; e.g. {examples}), manifest taxon is {taxon}"
+            )
+        elif other_names and (
+            len(mapped_features) == 0
+            or (len(other_names) >= 3 and len(other_names) >= 0.20 * len(matrix_df))
+            or (len(other_names) >= 2 and len(other_names) > len(mapped_features))
+        ):
+            other_taxa = ", ".join(sorted({tx for _, taxa in other_names for tx in taxa})[:5])
+            examples = ", ".join(f"{src} ({'/'.join(taxa[:2])})" for src, taxa in other_names[:5])
+            errors.append(
+                f"Species mismatch: {len(other_names)} of {len(matrix_df)} features ({len(unmapped_pairs)} unmapped) "
+                f"match symbols in other species ({other_taxa}; e.g. {examples}) and not {taxon}"
+            )
+        else:
+            own_ensembl_prefix = ENSEMBL_GENE_PREFIX_BY_TAXON.get(taxon)
+            other_ensembl = [
+                src
+                for src in source_ids
+                if (m := OTHER_ENSEMBL_GENE_RE.fullmatch(src))
+                and (own_ensembl_prefix is None or m.group(1).upper() != own_ensembl_prefix)
+            ]
+            if other_ensembl and (len(mapped_features) == 0 or len(other_ensembl) >= 0.50 * len(matrix_df)):
+                errors.append(
+                    f"Species mismatch / unmapped Ensembl gene IDs: {len(other_ensembl)} of {len(matrix_df)} features "
+                    f"do not match {taxon} (e.g. {', '.join(other_ensembl[:5])})"
+                )
+
+        wrong_id_hits = [src for src in source_ids if WRONG_FEATURE_ID_RE.fullmatch(src)]
+        if wrong_id_hits and len(wrong_id_hits) >= 0.50 * len(matrix_df):
+            errors.append(
+                f"Wrong feature ID type: {len(wrong_id_hits)} of {len(matrix_df)} features use unsupported/non-gene IDs "
+                f"(e.g. {', '.join(wrong_id_hits[:5])}); map features to canonical registry gene IDs or gene symbols"
+            )
+
+        preview = ", ".join(unmapped_features[:50]) + (
+            f" (+{len(unmapped_features) - 50} more)" if len(unmapped_features) > 50 else ""
+        )
+        flags.append(
+            f"unmapped_features: {len(unmapped_features)} of {len(matrix_df)} features have no registry ID "
+            f"(kept as unresolved): {preview}"
+        )
+
     if no_taxon:
         _not_run(
             not_run, flags, "species_check",
@@ -1191,7 +1282,6 @@ def check_dataset_tables(
         )
 
     # Layer 5: HARNESS-MANDATORY Biological Positive Controls (cannot be bypassed by omitting from manifest!)
-    taxon = manifest["taxon"]
     sex_defaults = reg.sex_marker_defaults.get(taxon)
     if "sex" not in samples_df.columns:
         _not_run(not_run, flags, "sex_marker_check", "samples_df has no 'sex' column")
@@ -1407,7 +1497,7 @@ def check_dataset_tables(
             elif n_no_sex:
                 flags.append(f"design_note[{cid}]: sex_incomplete ({no_sex}; the sex comparison needs a known sex in both arms)")
 
-    info = {
+    info: dict[str, Any] = {
         "mode": "executed",
         "n_samples": len(samples_df),
         "n_replicate_units": int(samples_df["replicate_unit_id"].nunique()),
@@ -1415,6 +1505,15 @@ def check_dataset_tables(
         "n_contrasts": len(contrast_docs),
         "sample_contrast_covariates": contrast_covariates,
     }
+    if unmapped_features:
+        info.update(
+            {
+                "n_mapped_features": len(mapped_features),
+                "n_unmapped_features": len(unmapped_features),
+                "feature_mapping_rate": round(len(mapped_features) / len(matrix_df), 4) if len(matrix_df) else 0.0,
+                "unmapped_features": unmapped_features,
+            }
+        )
     return CheckResult(len(errors) == 0, errors, flags, info, not_run), (samples_df, matrix_df)
 
 
@@ -1423,6 +1522,135 @@ SAMPLES_TABLE_NAME = "samples.parquet"
 MATRIX_TABLE_NAME = "matrix.parquet"
 MATRIX_INDEX_COLUMN = "feature_id"
 TABLES_RECORD_VERSION = 1
+UNMAPPED_FEATURES_FILE = "unmapped_features.csv"
+UNMAPPED_FEATURES_COLUMNS = ("dataset_id", "feature_id", "source_id", "status", "reason")
+MAX_UNMAPPED_FEATURES_ROWS = 1_000_000
+MAX_UNMAPPED_FEATURES_BYTES = 100 * 1024 * 1024
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+_CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
+WRONG_FEATURE_ID_RE = re.compile(
+    r"^(?:"
+    r"ENS[A-Z]*[TPE][0-9]{6,}(?:\.[0-9]+)?|"
+    r"FB(?:tr|pp)[0-9]+|"
+    r"(?:NM|NR|XM|XR|NP|XP|WP|YP)_[0-9]+(?:\.[0-9]+)?|"
+    r"[0-9]+_(?:[sx]?_?at)|ILMN_[0-9]+|A_[0-9]+_P[0-9]+|"
+    r"[0-9]+"
+    r")$",
+    re.IGNORECASE,
+)
+OTHER_ENSEMBL_GENE_RE = re.compile(r"^(ENS[A-Z]*G)[0-9]{6,}(?:\.[0-9]+)?$", re.IGNORECASE)
+ENSEMBL_GENE_PREFIX_BY_TAXON = {
+    "NCBITaxon:7955": "ENSDARG",
+    "NCBITaxon:8364": "ENSXETG",
+    "NCBITaxon:9031": "ENSGALG",
+    "NCBITaxon:9544": "ENSMMUG",
+    "NCBITaxon:9606": "ENSG",
+    "NCBITaxon:9615": "ENSCAFG",
+    "NCBITaxon:9823": "ENSSSCG",
+    "NCBITaxon:9913": "ENSBTAG",
+    "NCBITaxon:10090": "ENSMUSG",
+    "NCBITaxon:10116": "ENSRNOG",
+}
+
+
+def _sanitize_csv_cell(value: str) -> str:
+    """Strip control/newline characters and neutralize spreadsheet formula prefixes."""
+    raw = str(value)
+    has_formula_prefix = bool(raw) and (raw[0] in _CSV_FORMULA_PREFIXES or raw.lstrip()[:1] in _CSV_FORMULA_PREFIXES)
+    cleaned = _CONTROL_CHARS_RE.sub(" ", raw)
+    if not has_formula_prefix and cleaned:
+        has_formula_prefix = cleaned[0] in _CSV_FORMULA_PREFIXES or cleaned.lstrip()[:1] in _CSV_FORMULA_PREFIXES
+    return f"'{cleaned}" if has_formula_prefix else cleaned
+
+
+def _check_regular_target_dir(out_dir: str | Path) -> Path:
+    out_path = Path(out_dir)
+    if out_path.is_symlink():
+        raise ValueError(f"Refusing output directory that is a symlink: {out_path}")
+    if out_path.exists() and not out_path.is_dir():
+        raise ValueError(f"Output path is not a directory: {out_path}")
+    return out_path
+
+
+def _check_regular_or_missing_file(target: Path, label: str) -> os.stat_result | None:
+    try:
+        st = target.lstat()
+    except FileNotFoundError:
+        return None
+    if stat.S_ISLNK(st.st_mode):
+        raise ValueError(f"Refusing {label} that is a symlink: {target}")
+    if not stat.S_ISREG(st.st_mode):
+        raise ValueError(f"Refusing {label} that is not a regular file: {target}")
+    return st
+
+
+def remove_unmapped_features_csv(out_dir: str | Path) -> None:
+    """Remove a stale regular unmapped_features.csv if present, refusing symlinks or non-regular files."""
+    out_path = _check_regular_target_dir(out_dir)
+    if not out_path.exists():
+        return
+    target = out_path / UNMAPPED_FEATURES_FILE
+    if _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE) is not None:
+        target.unlink()
+
+
+def write_unmapped_features_csv(
+    out_dir: str | Path,
+    dataset_id: str,
+    unmapped_features: list[str],
+    *,
+    max_rows: int = MAX_UNMAPPED_FEATURES_ROWS,
+    max_bytes: int = MAX_UNMAPPED_FEATURES_BYTES,
+) -> Path:
+    """Write the per-dataset unmapped_features.csv artifact listing every feature kept as unresolved."""
+    if len(unmapped_features) > max_rows:
+        raise ValueError(f"unmapped_features has {len(unmapped_features)} rows, exceeding cap of {max_rows}")
+    out_path = _check_regular_target_dir(out_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    target = out_path / UNMAPPED_FEATURES_FILE
+    _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE)
+
+    safe_dataset_id = _sanitize_csv_cell(dataset_id)
+    fd, tmp_name = tempfile.mkstemp(dir=out_path, prefix=f".{UNMAPPED_FEATURES_FILE}.")
+    total_bytes = 0
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            line_buf = io.StringIO()
+            writer = csv.DictWriter(line_buf, fieldnames=list(UNMAPPED_FEATURES_COLUMNS), lineterminator="\n")
+
+            def _flush_buf() -> None:
+                nonlocal total_bytes
+                chunk = line_buf.getvalue()
+                line_buf.seek(0)
+                line_buf.truncate(0)
+                total_bytes += len(chunk.encode("utf-8"))
+                if total_bytes > max_bytes:
+                    raise ValueError(f"{UNMAPPED_FEATURES_FILE} exceeds byte cap of {max_bytes}")
+                fh.write(chunk)
+
+            writer.writeheader()
+            _flush_buf()
+            for fid in unmapped_features:
+                fid_str = str(fid)
+                raw_source = fid_str[len("UNRESOLVED:"):].strip() if fid_str.startswith("UNRESOLVED:") else fid_str
+                writer.writerow(
+                    {
+                        "dataset_id": safe_dataset_id,
+                        "feature_id": _sanitize_csv_cell(fid_str),
+                        "source_id": _sanitize_csv_cell(raw_source),
+                        "status": "kept_unresolved",
+                        "reason": "unmapped_feature",
+                    }
+                )
+                _flush_buf()
+        os.chmod(tmp_name, 0o644)
+        _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE)
+        os.replace(tmp_name, target)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+    return target
 
 
 def _sha256_file(path: Path) -> str:
@@ -1466,6 +1694,8 @@ def parse_dataset_to_tables(
     if MATRIX_INDEX_COLUMN in matrix_df.columns:
         raise ValueError(f"matrix_df must not have a sample column named '{MATRIX_INDEX_COLUMN}'")
 
+    if Path(tables_dir).is_symlink():
+        raise ValueError(f"Refusing tables directory that is a symlink: {tables_dir}")
     out = Path(tables_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     pq.write_table(pa.Table.from_pandas(samples_df, preserve_index=False), out / SAMPLES_TABLE_NAME, compression="zstd")
@@ -1473,7 +1703,14 @@ def parse_dataset_to_tables(
     pq.write_table(pa.Table.from_pandas(matrix_out, preserve_index=False), out / MATRIX_TABLE_NAME, compression="zstd")
 
     manifest = yaml.safe_load((ddir / "manifest.yaml").read_text(encoding="utf-8"))
-    record = {
+    reg = Registry.load(root)
+    unmapped_features = [
+        fid for raw_fid in matrix_df.index
+        if isinstance(raw_fid, str)
+        and (fid := raw_fid.strip())
+        and (fid.startswith("UNRESOLVED:") or reg.get(fid) is None)
+    ]
+    record: dict[str, Any] = {
         "record_version": TABLES_RECORD_VERSION,
         "dataset_id": manifest["dataset_id"],
         "manifest_sha256": _sha256_file(ddir / "manifest.yaml"),
@@ -1490,6 +1727,12 @@ def parse_dataset_to_tables(
             },
         },
     }
+    if unmapped_features:
+        write_unmapped_features_csv(out, manifest["dataset_id"], unmapped_features)
+        record["n_unmapped_features"] = len(unmapped_features)
+        record["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
+    else:
+        remove_unmapped_features_csv(out)
     (out / TABLES_RECORD_NAME).write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
 
