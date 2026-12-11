@@ -171,6 +171,7 @@ def test_legacy_project_user_agent_strings_removed() -> None:
         "a4b-trusted-verifications",
     )
     target_files = (
+        "src/a4b/_release.py",
         "src/a4b/desk_feed.py",
         "src/a4b/desk_client.py",
         "src/a4b/data_tables.py",

@@ -15,7 +15,6 @@ import json
 import math
 import os
 from pathlib import Path
-import platform
 import re
 import stat
 import tempfile
@@ -54,7 +53,6 @@ MAX_DATA_YAML_BYTES = 256 * 1024  # 256 KB
 MAX_CLAIMS_YAML_BYTES = 2 * 1024 * 1024  # 2 MB
 MAX_REPRODUCTION_YAML_BYTES = 4 * 1024  # 4 KB
 MAX_REPRODUCTION_FILES = 3
-MAX_TABLES_PER_PAPER = 10
 MAX_CLAIM_EVIDENCE_ROWS = 100
 MAX_TOP_UNCLAIMED_ROWS = 50
 MAX_TOTAL_SLICE_ROWS_PER_PAPER = 500
@@ -2440,21 +2438,3 @@ def recompute_data_dir(
     if problems:
         return _end("fail", *problems[:20])
     return _end("ok")
-
-
-def runtime_environment_info() -> dict[str, str | None]:
-    """Capture Python and optional dataset package versions without importing missing packages."""
-    import importlib.metadata
-
-    def _ver(pkg: str) -> str | None:
-        try:
-            return importlib.metadata.version(pkg)
-        except importlib.metadata.PackageNotFoundError:
-            return None
-
-    return {
-        "python": platform.python_version(),
-        "pandas": _ver("pandas"),
-        "openpyxl": _ver("openpyxl"),
-        "numpy": _ver("numpy"),
-    }

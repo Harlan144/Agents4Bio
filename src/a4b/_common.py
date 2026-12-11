@@ -12,6 +12,7 @@ import re
 import stat
 import tempfile
 from types import ModuleType
+from typing import Any
 
 # LAYERS is the display order (view files, CLI choices). STRICTNESS orders layers from least to most restrictive:
 # a known-restricted input makes a row restricted, and unreviewed is never open_core or share_alike.
@@ -93,6 +94,20 @@ _OT_DEFAULT_CHANNELS = {
     "europepmc": "text_mining",
 }
 
+FORBIDDEN_NON_OPEN_CORE_SOURCES = frozenset(
+    {
+        "genomics_england",
+        "cancer_gene_census",
+        "gene2phenotype",
+        "europepmc",
+        "clinical_precedence",
+        "tabula_sapiens",
+        "pride",
+        "ttd",
+        "chembl",
+    }
+)
+
 DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels"})
 INSTALL_DATASETS_HINT = 'pip install -e ".[datasets]"'
 
@@ -173,6 +188,53 @@ def write_bytes_new(path: Path, data: bytes) -> None:
         os.link(tmp, path)
     finally:
         os.unlink(tmp)
+
+
+def normalise_ot_drug_provider(provider: Any) -> str:
+    """Canonical drug clinicalReport provider normalization (lowercase only, no whitespace stripping)."""
+    return provider.lower() if isinstance(provider, str) else ""
+
+
+def load_open_core_source_table(
+    path: str | Path | None = None,
+) -> tuple[dict[str, dict[str, str]], set[str], set[str]]:
+    """Load `open_targets_sources.tsv` and return `(table, allowed_open_core, forbidden_lower)`."""
+    tsv_path = Path(path) if path is not None else Path(str(resources.files("a4b").joinpath("open_targets_sources.tsv")))
+    raw_text = read_regular_file(tsv_path, max_bytes=1024 * 1024).decode("utf-8")
+    reader = csv.DictReader(io.StringIO(raw_text), delimiter="\t")
+    if not reader.fieldnames or not {"source_id", "licence_layer", "licence_as_read", "url"}.issubset(reader.fieldnames):
+        raise ValueError("open_targets_sources.tsv missing required columns")
+    table: dict[str, dict[str, str]] = {}
+    allowed: set[str] = set()
+    forbidden_lower: set[str] = set(FORBIDDEN_NON_OPEN_CORE_SOURCES)
+    for row in reader:
+        sid = str(row.get("source_id") or "")
+        layer = str(row.get("licence_layer") or "")
+        url = str(row.get("url") or "")
+        if layer not in LAYERS:
+            raise ValueError(f"{tsv_path}: {sid!r} has unknown licence_layer {layer!r}")
+        if not url.startswith("https://"):
+            raise ValueError(f"{tsv_path}: {sid!r} has no https:// source URL")
+        if not sid or sid in table:
+            raise ValueError(f"{tsv_path}: invalid or duplicate source_id {sid!r}")
+        table[sid] = {k: str(v or "") for k, v in row.items()}
+        if layer == "open_core":
+            allowed.add(sid)
+        else:
+            forbidden_lower.add(sid.lower())
+    if not allowed or "open_targets" not in allowed:
+        raise ValueError("open_targets_sources.tsv has invalid open_core source set")
+    return table, allowed, forbidden_lower
+
+
+def is_open_core_source(source_id: Any, allowed: set[str], forbidden_lower: set[str]) -> bool:
+    """Return True iff `source_id` is in the open_core allow-list and not in the forbidden set."""
+    return (
+        isinstance(source_id, str)
+        and bool(source_id)
+        and source_id.lower() not in forbidden_lower
+        and source_id in allowed
+    )
 
 
 def is_forbidden_backbone_filename(path_or_name: str | Path) -> bool:

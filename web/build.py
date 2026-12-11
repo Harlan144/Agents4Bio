@@ -4027,6 +4027,25 @@ def _load_paper_pages_module(repo_root: Path) -> Any:
     return mod
 
 
+def _load_disease_pages_module(repo_root: Path) -> Any:
+    """Load `web/disease_pages.py` cleanly by file path without mutating `sys.path`."""
+    mod_path = repo_root / "web" / "disease_pages.py"
+    if mod_path.is_symlink() or not mod_path.is_file():
+        raise FileNotFoundError(f"required disease pages builder missing: {mod_path}")
+    mod_key = hashlib.sha256(str(mod_path.resolve()).encode("utf-8")).hexdigest()[:12]
+    mod_name = f"_a4b_web_disease_pages_{mod_key}"
+    cached = sys.modules.get(mod_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(mod_name, mod_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load {mod_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _render_claims_map_network_stage(
     cm: dict[str, Any],
     nodes_by_id: dict[str, dict[str, Any]],
@@ -7356,10 +7375,11 @@ def _render_desk_body(
             topic_leads,
             render_contributor_link=lambda h: _contributor_link_html(h, contributor_slugs, prefix="../"),
         )
+        d_folder = str(d_info["id"]).replace(":", "_", 1)
         disease_cards.append(
             f"""<article class="directory-card">
               <div class="portal-card-head">
-                <h3>{e(d_info['name'])}</h3>
+                <h3><a href="../disease/index.html?id={e(d_folder)}">{e(d_info['name'])}</a></h3>
                 <span class="code-id muted">{e(d_info['id'])}</span>
               </div>
               <div class="directory-meta">
@@ -7655,6 +7675,12 @@ def build_first_slice(
     extra_static_files.update(shards_files)
     viewer_paper_ids = paper_pages.shard_paper_ids(shards_files)
     has_pmc9556320_shard = "PMC9556320" in viewer_paper_ids
+    disease_pages = _load_disease_pages_module(root)
+    disease_shards = disease_pages.build_disease_view_shards(export, repo_root=root)
+    for d_rel in disease_shards:
+        if not disease_pages.SHARD_KEY_RE.fullmatch(d_rel):
+            raise ValueError(f"invalid disease shard output key {d_rel!r}")
+    extra_static_files.update(disease_shards)
     if export["claims_map"] is not None:
         map_mod = _load_map_network_module(root)
         graph_payload = map_mod.build_map_network_payload(export["claims_map"])
@@ -7801,6 +7827,21 @@ def build_first_slice(
             og_image_rel=og_image_rel,
             github_repo=github_repo,
             extra_scripts=("paper_viewer.js",),
+        ),
+        "disease/index.html": _render_shell(
+            "Disease view",
+            "desk",
+            1,
+            disease_pages.render_disease_viewer_hero(site_url=site_url),
+            disease_pages.render_disease_viewer_body(site_url=site_url),
+            stamp,
+            with_hero_graph=False,
+            enable_alpha_service=enable_alpha_service,
+            brand_icon_svg=brand_icon_svg,
+            site_url=site_url,
+            page_rel_path="disease/",
+            github_repo=github_repo,
+            extra_scripts=("disease_viewer.js",),
         ),
         "map/index.html": _render_shell(
             "Claims map",

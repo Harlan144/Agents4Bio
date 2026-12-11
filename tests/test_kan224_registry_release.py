@@ -21,7 +21,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from a4b import cli, registry_release  # noqa: E402
+from a4b import _release, cli, registry_release  # noqa: E402
 from a4b.registry import INDEX_ENV, INDEX_FORMAT, Registry, compute_v1_index_plan, verify_index_file  # noqa: E402
 from a4b.registry_release import (  # noqa: E402
     DEFAULT_GITHUB_REPO,
@@ -331,6 +331,7 @@ def test_registry_release_and_consumer_workflows_are_wired_safely() -> None:
     assert isinstance(on_cfg, dict)
     assert set(on_cfg.keys()) == {"push", "workflow_dispatch"}
     assert "registry/species/*.gz" in on_cfg["push"]["paths"]
+    assert "src/a4b/_release.py" in on_cfg["push"]["paths"]
     assert rel_wf["permissions"] == {}
     assert rel_wf["jobs"]["build"]["permissions"] == {"contents": "read"}
     assert rel_wf["jobs"]["publish"]["permissions"] == {"contents": "write"}
@@ -394,6 +395,10 @@ def test_release_security_fallbacks_and_edge_cases(
         redir.redirect_request(req, None, 302, "Found", {}, "https://evil.example.com/z")  # type: ignore[arg-type]
     with pytest.raises(RegistryReleaseError, match="untrusted release URL"):
         redir.redirect_request(req, None, 302, "Found", {}, "http://github.com/Harlan144/Agents4Bio/x")  # type: ignore[arg-type]
+    custom_redir = registry_release._ReleaseRedirectHandler(frozenset({"mirror.example.com"}))
+    assert custom_redir.redirect_request(req, None, 302, "Found", {}, "https://mirror.example.com/x") is not None  # type: ignore[arg-type]
+    with pytest.raises(RegistryReleaseError, match="untrusted release URL"):
+        custom_redir.redirect_request(req, None, 302, "Found", {}, "https://evil.example.com/z")  # type: ignore[arg-type]
 
     # Setup genuine bundle on synthetic repo
     src_repo, _ = _make_synth_repo(tmp_path / "src_repo")
@@ -510,3 +515,54 @@ def test_release_security_fallbacks_and_edge_cases(
     f5_res = download_registry_index(repo_root=f4_repo, fallback_build=True)
     assert f5_res["status"] == "rebuilt"
     assert "registry_code_sha256" in f5_res["reason"]
+
+
+def test_registry_download_allows_slow_multi_chunk_stream_beyond_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv(INDEX_ENV, raising=False)
+    src_repo, _ = _make_synth_repo(tmp_path / "src_repo")
+    built = build_registry_release_bundle(tmp_path / "bundle", repo_root=src_repo)
+    meta_bytes = Path(built["meta_path"]).read_bytes()
+    sha_bytes = Path(built["sha256_path"]).read_bytes()
+    gz_bytes = Path(built["archive_path"]).read_bytes()
+    assert len(gz_bytes) >= 3
+
+    split1 = len(gz_bytes) // 3
+    split2 = (2 * len(gz_bytes)) // 3
+    chunks = [gz_bytes[:split1], gz_bytes[split1:split2], gz_bytes[split2:]]
+
+    class _ChunkedStream:
+        def __init__(self, parts: list[bytes]) -> None:
+            self._parts = list(parts)
+
+        def read(self, _n: int = -1) -> bytes:
+            return self._parts.pop(0) if self._parts else b""
+
+        def __enter__(self) -> "_ChunkedStream":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    clock = [0.0]
+
+    def advancing_monotonic() -> float:
+        clock[0] += 50.0
+        return clock[0]
+
+    def fake_urlopen(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()) -> object:
+        name = url.rsplit("/", 1)[-1]
+        if name == REGISTRY_META_ASSET_NAME:
+            return _FakeResponse(meta_bytes)
+        if name == REGISTRY_SHA_ASSET_NAME:
+            return _FakeResponse(sha_bytes)
+        return _ChunkedStream(chunks)
+
+    dl_repo, _ = _make_synth_repo(tmp_path / "dl_repo")
+    monkeypatch.setattr(registry_release, "_urlopen_release", fake_urlopen)
+    monkeypatch.setattr(_release.time, "monotonic", advancing_monotonic)
+
+    res = download_registry_index(repo_root=dl_repo, fallback_build=False, timeout=10)
+    assert res["status"] == "downloaded"
+    assert Path(res["index_path"]).is_file()

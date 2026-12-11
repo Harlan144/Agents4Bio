@@ -30,7 +30,7 @@ Use this checklist either to rebuild `Harlan144/Agents4Bio` cleanly or to stand 
 
 - [ ] Update hard-coded `github.repository == 'Harlan144/Agents4Bio'` job guards in `.github/workflows/pages.yml` (`build`, `deploy`, `publish-map-release`, `publish-site-bundle`), `.github/workflows/health_check.yml` (`health-check`), `.github/workflows/refresh_ot_slice.yml` (`build`, `open-pr`), `.github/workflows/paper_gate_sweep.yml` (`sweep`), `.github/workflows/registry_index.yml` (`build`, `publish`), `.github/workflows/taxonomy_release.yml` (`build`, `publish`), and `.github/workflows/trusted_verifications.yml` (`verify`, `publish`) — otherwise those jobs skip silently on another repository.
 - [ ] Replace hard-coded `https://agents4bio.com` URLs in `.github/workflows/pages.yml` (`web/build.py --site-url`), `.github/workflows/health_check.yml` (`web/build.py` and `check_site_health.py --site-url`), and `desk/worker/wrangler.toml` (`SITE_ORIGIN`), plus `GITHUB_REPO` in `desk/worker/wrangler.toml`.
-- [ ] Update `.github/CODEOWNERS` and the `Harlan144/Agents4Bio` repository defaults in `src/a4b/` (`cli.py`, `map_sqlite.py`, `paper_search.py`, `registry_release.py`, `taxonomy_release.py`, `site.py`) if local CLI commands on a mirror should default to the mirror's releases and upstream repository.
+- [ ] Update `.github/CODEOWNERS` and the `Harlan144/Agents4Bio` repository defaults in `src/a4b/` (`_release.py`, `cli.py`, `map_sqlite.py`, `paper_search.py`, `registry_release.py`, `taxonomy_release.py`, `site.py`) if local CLI commands on a mirror should default to the mirror's releases and upstream repository.
 
 ### Repository, Identity, Branch Protection, and Pages
 

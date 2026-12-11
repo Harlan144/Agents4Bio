@@ -299,12 +299,6 @@ def merged_pr_author(commit: str) -> PrAuthor | None:
     return PrAuthor(uid, login.lower() if isinstance(login, str) else None, association)
 
 
-def merged_pr_author_id(commit: str) -> int | None:
-    """The numeric id of `merged_pr_author`, or None."""
-    author = merged_pr_author(commit)
-    return author.id if author else None
-
-
 def _sampled(key: str, position: int) -> bool:
     if position == 0:
         return True

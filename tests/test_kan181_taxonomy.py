@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
 sys.path.insert(0, str(SRC_DIR))
 
-from a4b import cli, taxonomy_release  # noqa: E402
+from a4b import _release, cli, taxonomy_release  # noqa: E402
 from a4b.registry import INDEX_ENV, TAXONOMY_DIR_ENV, Registry  # noqa: E402
 from a4b.taxonomy_release import (  # noqa: E402
     DEFAULT_GITHUB_REPO,
@@ -826,4 +826,42 @@ def test_taxonomy_release_imports_without_dataset_deps() -> None:
     )
     assert proc.returncode == 0, proc.stderr + proc.stdout
     assert proc.stdout.strip() == "OK"
+
+
+def test_taxonomy_download_enforces_total_stream_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo, tax_dir, _ = _make_synth_repo(tmp_path / "repo")
+    bundle = build_taxonomy_release_bundle(tax_dir / TAXONOMY_ASSET_NAME, tmp_path / "bundle", repo_root=repo)
+    sha_bytes = Path(bundle["sha256_path"]).read_bytes()
+    gz_bytes = Path(bundle["archive_path"]).read_bytes()
+    mid = len(gz_bytes) // 2
+    chunks = [gz_bytes[:mid], gz_bytes[mid:]]
+
+    class _ChunkedStream:
+        def __init__(self, parts: list[bytes]) -> None:
+            self._parts = list(parts)
+
+        def read(self, _n: int = -1) -> bytes:
+            return self._parts.pop(0) if self._parts else b""
+
+        def __enter__(self) -> "_ChunkedStream":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    ticks = iter([100.0, 105.0, 125.0])
+
+    def fake_urlopen(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()) -> object:
+        if url.endswith(".sha256"):
+            return _FakeResponse(sha_bytes, require_bounded_read=True)
+        return _ChunkedStream(chunks)
+
+    cache_dir = tmp_path / "cache"
+    monkeypatch.setattr(taxonomy_release, "_urlopen_release", fake_urlopen)
+    monkeypatch.setattr(_release.time, "monotonic", lambda: next(ticks))
+
+    with pytest.raises(TaxonomyReleaseError, match="download timed out after 10s"):
+        download_taxonomy(cache_dir, repo_root=repo, timeout=10)
 

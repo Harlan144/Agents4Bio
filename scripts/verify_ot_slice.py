@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Verify a stored Open Targets slice directory against its manifest.json SHA-256 checksums.
 
-Stdlib-only so it can run under `python -I` in CI and GitHub Pages builds before installing
-project dependencies. Refuses symlinks, missing files, unexpected files, and checksum mismatches.
+Uses only stdlib modules plus `a4b._common.read_regular_file` from the repository's `src/`
+tree so it can run under `python -I` from a checkout without extra package dependencies.
+Refuses symlinks, non-regular files, missing files, unexpected files, and checksum mismatches.
 """
 
 from __future__ import annotations
@@ -15,10 +16,15 @@ import os
 from pathlib import Path
 import re
 import shutil
-import stat
 import sys
 import tempfile
 from typing import Any
+
+_SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from a4b._common import read_regular_file  # noqa: E402
 
 SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.json$")
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -134,25 +140,14 @@ def _open_core_source_sets() -> tuple[set[str], set[str]]:
 
 def _read_regular_file(path: Path, *, max_bytes: int | None = None) -> bytes:
     """Read a regular file without following symlinks, enforcing an optional byte limit."""
-    if path.is_symlink():
-        raise ValueError(f"{path} is a symlink; refused")
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        return read_regular_file(path, max_bytes=max_bytes)
+    except ValueError as exc:
+        if max_bytes is not None and str(exc).endswith(f"exceeds maximum size of {max_bytes} bytes"):
+            raise ValueError(f"{path} exceeding limit of {max_bytes} bytes") from exc
+        raise
     except OSError as exc:
         raise ValueError(f"cannot open {path}: {exc}") from exc
-    try:
-        st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode):
-            raise ValueError(f"{path} is not a regular file; refused")
-        if max_bytes is not None and st.st_size > max_bytes:
-            raise ValueError(f"{path} is {st.st_size} bytes, exceeding limit of {max_bytes} bytes")
-        with os.fdopen(fd, "rb", closefd=False) as fh:
-            data = fh.read(max_bytes + 1) if max_bytes is not None else fh.read()
-        if max_bytes is not None and len(data) > max_bytes:
-            raise ValueError(f"{path} exceeds limit of {max_bytes} bytes")
-        return data
-    finally:
-        os.close(fd)
 
 
 def _validate_manifest(manifest: Any, slice_dir: Path, disease_id: str | None) -> dict[str, Any]:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import gzip
-import hashlib
 import http.client
 import json
 import os
@@ -13,15 +12,27 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from typing import Any
 import urllib.error
 import urllib.parse
-import urllib.request
 import yaml
 import zlib
 
+from a4b._release import (
+    ALLOWED_RELEASE_HOSTS,
+    AllowlistedRedirectHandler as _AllowlistedRedirectHandler,
+    DEFAULT_GITHUB_REPO,
+    atomic_temp_path,
+    atomic_write_text,
+    download_stream,
+    parse_sha256_file,
+    read_bounded,
+    release_urls,
+    urlopen_allowlisted,
+    validate_https_url as _validate_https_url,
+    validate_repo_and_tag,
+)
 from a4b._sqlite import sqlite3
 from a4b.registry import (
     _check_path_trust,
@@ -40,12 +51,6 @@ TAXONOMY_SQLITE_NAME = "taxonomy_v1.sqlite"
 TAXONOMY_INDEX_FORMAT = "1"
 TAXONOMY_DIR_ENV = "A4B_TAXONOMY_DIR"
 
-DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
-ALLOWED_RELEASE_HOSTS = frozenset({
-    "github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-})
 ALLOWED_NCBI_HOSTS = frozenset({"eutils.ncbi.nlm.nih.gov"})
 NCBI_ESEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 NCBI_ESUMMARY_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
@@ -55,20 +60,11 @@ MAX_TAXONOMY_GZ_BYTES = 128 * 1024 * 1024
 MAX_TAXONOMY_DECOMPRESSED_BYTES = 1024 * 1024 * 1024
 MAX_TAXONOMY_LINE_BYTES = 1024 * 1024
 MAX_ONLINE_BYTES = 2 * 1024 * 1024
-_CHUNK_BYTES = 1 << 20
-
-_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_TAG_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+_USER_AGENT = "Python-urllib/3"
 
 
 def _validate_repo_and_tag(github_repo: str, release_tag: str) -> None:
-    if not _REPO_RE.fullmatch(github_repo) or any(
-        seg in (".", "..") or ".." in seg for seg in github_repo.split("/")
-    ):
-        raise TaxonomyReleaseError(f"invalid GitHub repository {github_repo!r}")
-    if not _TAG_RE.fullmatch(release_tag) or release_tag in (".", "..") or ".." in release_tag:
-        raise TaxonomyReleaseError(f"invalid release tag {release_tag!r}")
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+    validate_repo_and_tag(github_repo, release_tag, error_cls=TaxonomyReleaseError)
 _TAXON_ID_RE = re.compile(r"^NCBITaxon:[0-9]+$")
 _SHORT_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _DIGITS_RE = re.compile(r"^[1-9][0-9]*$")
@@ -130,61 +126,26 @@ def _validate_not_in_git_repo(target_dir: Path) -> None:
         )
 
 
-def _validate_https_url(
-    url: str,
-    *,
-    allowed_hosts: frozenset[str],
-    error_cls: type[RuntimeError],
-    label: str,
-) -> str:
-    parsed = urllib.parse.urlparse(url)
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or not host or host not in allowed_hosts:
-        raise error_cls(f"refusing untrusted {label} URL {url!r}")
-    return url
-
-
-class _AllowlistedRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Permit redirects only to HTTPS URLs on explicitly allowlisted hosts."""
-
-    def __init__(
-        self,
-        allowed_hosts: frozenset[str],
-        error_cls: type[RuntimeError],
-        label: str,
-    ) -> None:
-        self._allowed_hosts = allowed_hosts
-        self._error_cls = error_cls
-        self._label = label
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        resolved = urllib.parse.urljoin(req.full_url, newurl)
-        _validate_https_url(
-            resolved,
-            allowed_hosts=self._allowed_hosts,
-            error_cls=self._error_cls,
-            label=self._label,
-        )
-        return super().redirect_request(req, fp, code, msg, headers, resolved)
-
-
 def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()):
-    allowed = ALLOWED_RELEASE_HOSTS | extra_hosts
-    _validate_https_url(url, allowed_hosts=allowed, error_cls=TaxonomyReleaseError, label="release")
-    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
-    opener = urllib.request.build_opener(
-        _AllowlistedRedirectHandler(allowed, TaxonomyReleaseError, "release")
+    return urlopen_allowlisted(
+        url,
+        allowed_hosts=ALLOWED_RELEASE_HOSTS | extra_hosts,
+        error_cls=TaxonomyReleaseError,
+        timeout=timeout,
+        label="release",
+        user_agent=_USER_AGENT,
     )
-    return opener.open(req, timeout=timeout)
 
 
 def _urlopen_ncbi(url: str, *, timeout: int):
-    _validate_https_url(url, allowed_hosts=ALLOWED_NCBI_HOSTS, error_cls=TaxonomyOnlineError, label="NCBI")
-    req = urllib.request.Request(url, headers={"User-Agent": "Python-urllib/3"})
-    opener = urllib.request.build_opener(
-        _AllowlistedRedirectHandler(ALLOWED_NCBI_HOSTS, TaxonomyOnlineError, "NCBI")
+    return urlopen_allowlisted(
+        url,
+        allowed_hosts=ALLOWED_NCBI_HOSTS,
+        error_cls=TaxonomyOnlineError,
+        timeout=timeout,
+        label="NCBI",
+        user_agent=_USER_AGENT,
     )
-    return opener.open(req, timeout=timeout)
 
 
 def _read_bounded(
@@ -194,11 +155,14 @@ def _read_bounded(
     timeout: int,
     extra_hosts: frozenset[str] = frozenset(),
 ) -> bytes:
-    with _urlopen_release(url, timeout=timeout, extra_hosts=extra_hosts) as resp:
-        data = resp.read(max_bytes + 1)
-    if len(data) > max_bytes:
-        raise TaxonomyReleaseError(f"response from {url} exceeded {max_bytes} bytes")
-    return data
+    return read_bounded(
+        _urlopen_release,
+        url,
+        max_bytes=max_bytes,
+        timeout=timeout,
+        error_cls=TaxonomyReleaseError,
+        extra_hosts=extra_hosts,
+    )
 
 
 def _read_ncbi_json(url: str, *, timeout: int) -> dict[str, Any]:
@@ -221,14 +185,12 @@ def _read_ncbi_json(url: str, *, timeout: int) -> dict[str, Any]:
 
 
 def _parse_sha256_file(raw: bytes) -> str:
-    try:
-        line = raw.decode("utf-8").strip().splitlines()[0]
-    except (UnicodeDecodeError, IndexError) as exc:
-        raise TaxonomyReleaseError(f"malformed {TAXONOMY_SHA_ASSET_NAME}: {exc}") from exc
-    parts = line.split()
-    if len(parts) < 2 or not _SHA256_RE.fullmatch(parts[0]) or parts[1].lstrip("*") != TAXONOMY_ASSET_NAME:
-        raise TaxonomyReleaseError(f"unexpected contents in {TAXONOMY_SHA_ASSET_NAME}: {line!r}")
-    return parts[0]
+    return parse_sha256_file(
+        raw,
+        expected_filename=TAXONOMY_ASSET_NAME,
+        sha_filename=TAXONOMY_SHA_ASSET_NAME,
+        error_cls=TaxonomyReleaseError,
+    )
 
 
 def _release_urls(
@@ -236,23 +198,15 @@ def _release_urls(
     release_tag: str,
     base_url: str | None,
 ) -> tuple[dict[str, str], frozenset[str]]:
-    if base_url is not None:
-        parsed = urllib.parse.urlparse(base_url)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or not host:
-            raise TaxonomyReleaseError(f"base_url must be https:// with a host, got {base_url!r}")
-        base = base_url.rstrip("/")
-        extra = frozenset({host})
-    else:
-        _validate_repo_and_tag(github_repo, release_tag)
-        base = f"https://github.com/{github_repo}/releases/download/{release_tag}"
-        extra = frozenset()
-    return (
-        {
-            "sha": f"{base}/{TAXONOMY_SHA_ASSET_NAME}",
-            "archive": f"{base}/{TAXONOMY_ASSET_NAME}",
+    return release_urls(
+        github_repo,
+        release_tag,
+        base_url,
+        assets={
+            "sha": TAXONOMY_SHA_ASSET_NAME,
+            "archive": TAXONOMY_ASSET_NAME,
         },
-        extra,
+        error_cls=TaxonomyReleaseError,
     )
 
 
@@ -317,37 +271,18 @@ def _download_stream(
     timeout: int,
     extra_hosts: frozenset[str] = frozenset(),
 ) -> int:
-    hasher = hashlib.sha256()
-    total = 0
-    deadline = time.monotonic() + timeout if timeout > 0 else None
-    with _urlopen_release(url, timeout=timeout, extra_hosts=extra_hosts) as resp, open(dest_path, "wb") as out:
-        while chunk := resp.read(_CHUNK_BYTES):
-            if deadline is not None and time.monotonic() > deadline:
-                raise TaxonomyReleaseError(f"download timed out after {timeout}s")
-            total += len(chunk)
-            if total > max_bytes:
-                raise TaxonomyReleaseError(f"downloaded archive exceeded {max_bytes} bytes")
-            hasher.update(chunk)
-            out.write(chunk)
-    actual_sha = hasher.hexdigest()
-    if actual_sha != expected_sha256:
-        raise TaxonomyReleaseError(
-            f"taxonomy archive SHA-256 mismatch: expected {expected_sha256}, got {actual_sha}"
-        )
-    return total
-
-
-def _atomic_write_text(dest: Path, content: str) -> None:
-    fd, tmp_str = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.")
-    os.close(fd)
-    tmp = Path(tmp_str)
-    try:
-        tmp.write_text(content, encoding="utf-8")
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, dest)
-    finally:
-        if tmp.exists():
-            tmp.unlink()
+    return download_stream(
+        _urlopen_release,
+        url,
+        dest_path,
+        max_bytes=max_bytes,
+        expected_sha256=expected_sha256,
+        timeout=timeout,
+        error_cls=TaxonomyReleaseError,
+        extra_hosts=extra_hosts,
+        mismatch_label="taxonomy archive",
+        total_timeout=timeout,
+    )
 
 
 def download_taxonomy(
@@ -394,7 +329,7 @@ def download_taxonomy(
     if not force and dest_gz.is_file() and _sha256(dest_gz) == pinned_sha:
         if not target_dir.exists():
             target_dir.mkdir(parents=True, exist_ok=True)
-        _atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
+        atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
         return {
             "status": "cached",
             "taxonomy_dir": str(target_dir),
@@ -411,29 +346,22 @@ def download_taxonomy(
     _check_trust(target_dir, follow_symlinks=True)
     _cleanup_stale_temps(target_dir, (".taxonomy_dl.", f".{TAXONOMY_SHA_ASSET_NAME}."))
 
-    fd_gz, tmp_gz_str = tempfile.mkstemp(dir=target_dir, prefix=".taxonomy_dl.")
-    os.close(fd_gz)
-    tmp_gz = Path(tmp_gz_str)
     try:
-        total_bytes = _download_stream(
-            urls["archive"],
-            tmp_gz,
-            max_bytes=MAX_TAXONOMY_GZ_BYTES,
-            expected_sha256=pinned_sha,
-            timeout=timeout,
-            extra_hosts=extra_hosts,
-        )
-        _verify_taxonomy_gz_stream(tmp_gz, full_json_check=True)
-        os.chmod(tmp_gz, 0o644)
-        os.replace(tmp_gz, dest_gz)
-        _atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
+        with atomic_temp_path(dest_gz, prefix=".taxonomy_dl.") as tmp_gz:
+            total_bytes = _download_stream(
+                urls["archive"],
+                tmp_gz,
+                max_bytes=MAX_TAXONOMY_GZ_BYTES,
+                expected_sha256=pinned_sha,
+                timeout=timeout,
+                extra_hosts=extra_hosts,
+            )
+            _verify_taxonomy_gz_stream(tmp_gz, full_json_check=True)
+        atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
     except TaxonomyReleaseError:
         raise
     except (OSError, http.client.HTTPException, urllib.error.URLError) as exc:
         raise TaxonomyReleaseError(f"failed to download {TAXONOMY_ASSET_NAME}: {exc}") from exc
-    finally:
-        if tmp_gz.exists():
-            tmp_gz.unlink()
 
     return {
         "status": "downloaded",
@@ -545,19 +473,11 @@ def build_taxonomy_release_bundle(
 
     dest_gz = out / TAXONOMY_ASSET_NAME
     if src.resolve() != dest_gz.resolve():
-        fd_tmp, tmp_str = tempfile.mkstemp(dir=out, prefix=".taxonomy_pkg.")
-        os.close(fd_tmp)
-        tmp = Path(tmp_str)
-        try:
+        with atomic_temp_path(dest_gz, prefix=".taxonomy_pkg.") as tmp:
             shutil.copyfile(src, tmp)
-            os.chmod(tmp, 0o644)
-            os.replace(tmp, dest_gz)
-        finally:
-            if tmp.exists():
-                tmp.unlink()
 
     dest_sha = out / TAXONOMY_SHA_ASSET_NAME
-    _atomic_write_text(dest_sha, f"{sha_hex}  {TAXONOMY_ASSET_NAME}\n")
+    atomic_write_text(dest_sha, f"{sha_hex}  {TAXONOMY_ASSET_NAME}\n")
 
     stamp = built_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     commit = _resolve_build_commit(root, build_commit)
@@ -576,7 +496,7 @@ def build_taxonomy_release_bundle(
         "build_commit": commit,
     }
     dest_meta = out / TAXONOMY_META_ASSET_NAME
-    _atomic_write_text(dest_meta, json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    atomic_write_text(dest_meta, json.dumps(meta, indent=2, sort_keys=True) + "\n")
 
     return {
         **meta,
@@ -611,29 +531,25 @@ def _verify_taxonomy_sqlite(db_path: Path, expected_digest: str) -> bool:
 
 def _build_taxonomy_sqlite(gz_path: Path, db_path: Path, expected_digest: str) -> None:
     _cleanup_stale_temps(db_path.parent, (".taxonomy_db.",))
-    fd, tmp_str = tempfile.mkstemp(dir=db_path.parent, prefix=".taxonomy_db.")
-    os.close(fd)
-    tmp = Path(tmp_str)
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(tmp)
-        conn.executescript(
-            """
-            PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
-            CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
-            CREATE TABLE taxa(id TEXT PRIMARY KEY, record TEXT);
-            CREATE TABLE taxon_keys(key TEXT, id TEXT, rank INTEGER, tier INTEGER);
-            """
-        )
-        _load_taxa(conn, gz_path, set(), listed=False)
-        conn.execute("CREATE INDEX taxon_keys_key ON taxon_keys(key)")
-        conn.execute("CREATE INDEX taxon_keys_tier ON taxon_keys(tier)")
-        conn.execute("INSERT INTO meta VALUES ('taxonomy_sha256_format', ?)", (expected_digest,))
-        conn.commit()
-        conn.close()
-        conn = None
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, db_path)
+        with atomic_temp_path(db_path, prefix=".taxonomy_db.") as tmp:
+            conn = sqlite3.connect(tmp)
+            conn.executescript(
+                """
+                PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
+                CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
+                CREATE TABLE taxa(id TEXT PRIMARY KEY, record TEXT);
+                CREATE TABLE taxon_keys(key TEXT, id TEXT, rank INTEGER, tier INTEGER);
+                """
+            )
+            _load_taxa(conn, gz_path, set(), listed=False)
+            conn.execute("CREATE INDEX taxon_keys_key ON taxon_keys(key)")
+            conn.execute("CREATE INDEX taxon_keys_tier ON taxon_keys(tier)")
+            conn.execute("INSERT INTO meta VALUES ('taxonomy_sha256_format', ?)", (expected_digest,))
+            conn.commit()
+            conn.close()
+            conn = None
     except TaxonomyReleaseError:
         raise
     except (
@@ -653,8 +569,6 @@ def _build_taxonomy_sqlite(gz_path: Path, db_path: Path, expected_digest: str) -
     finally:
         if conn is not None:
             conn.close()
-        if tmp.exists():
-            tmp.unlink()
 
 
 def open_cached_taxonomy_db(

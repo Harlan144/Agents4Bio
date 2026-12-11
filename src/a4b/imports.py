@@ -40,6 +40,8 @@ from a4b._common import (  # noqa: F401
     VARIANT_ONLY_SOURCES,
     is_forbidden_backbone_filename,
     load_backbone_sources,
+    load_open_core_source_table,
+    normalise_ot_drug_provider,
     prepare_out_dir,
     read_regular_file,
     require_open_core_source,
@@ -455,16 +457,7 @@ def deduplicate_assertions(
 
 
 def load_licence_table(path: str | Path = LICENCE_TABLE) -> dict[str, dict[str, str]]:
-    rows = list(csv.DictReader(io.StringIO(read_regular_file(path).decode("utf-8")), delimiter="\t"))
-    table: dict[str, dict[str, str]] = {}
-    for r in rows:
-        if r["licence_layer"] not in LAYERS:
-            raise ValueError(f"{path}: {r['source_id']} has unknown licence_layer {r['licence_layer']!r}")
-        if not r["url"].startswith("https://"):
-            raise ValueError(f"{path}: {r['source_id']} has no source URL")
-        if r["source_id"] in table:
-            raise ValueError(f"{path}: {r['source_id']} is listed twice")
-        table[r["source_id"]] = r
+    table, _allowed, _forbidden = load_open_core_source_table(path)
     return table
 
 
@@ -594,7 +587,7 @@ def build_open_targets_tables(
         dcommon = dict(subject_id=drug["id"], subject_type="drug", subject_name=drug["name"])
         by_provider: dict[str, list[dict]] = collections.defaultdict(list)
         for rep in cand["clinicalReports"]:
-            by_provider[rep["provider"].lower()].append(rep)
+            by_provider[normalise_ot_drug_provider(rep.get("provider"))].append(rep)
         if not by_provider:
             no_report.append(drug["id"])
         for provider, reps in sorted(by_provider.items()):
