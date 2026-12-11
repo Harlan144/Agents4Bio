@@ -388,29 +388,6 @@ def label_word_runs(text: str, n: int, paper: bool = False) -> set[tuple[str, ..
     return runs
 
 
-def covers_consecutive_words(paper_text: str, runs: set[tuple[str, ...]], min_run: int, target: int) -> bool:
-    """Whether `runs` of length `min_run` cover `target` or more consecutive tokens in one non-heading paper block."""
-    if not runs:
-        return False
-    for block in _blocks(paper_text):
-        if block.startswith("#"):
-            continue
-        words = _tokens(block)
-        if len(words) < target:
-            continue
-        covered = [False] * len(words)
-        for i in range(len(words) - min_run + 1):
-            if tuple(words[i:i + min_run]) in runs:
-                for j in range(i, i + min_run):
-                    covered[j] = True
-        streak = 0
-        for hit in covered:
-            streak = streak + 1 if hit else 0
-            if streak >= target:
-                return True
-    return False
-
-
 def _block_sentences(block: str) -> list[tuple[str, list[str]]]:
     norm = normalize_text(block)
     if not norm:

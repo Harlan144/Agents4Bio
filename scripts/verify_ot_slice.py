@@ -141,11 +141,11 @@ def _open_core_source_sets() -> tuple[set[str], set[str]]:
 def _read_regular_file(path: Path, *, max_bytes: int | None = None) -> bytes:
     """Read a regular file without following symlinks, enforcing an optional byte limit."""
     try:
-        return read_regular_file(path, max_bytes=max_bytes)
-    except ValueError as exc:
-        if max_bytes is not None and str(exc).endswith(f"exceeds maximum size of {max_bytes} bytes"):
-            raise ValueError(f"{path} exceeding limit of {max_bytes} bytes") from exc
-        raise
+        return read_regular_file(
+            path,
+            max_bytes=max_bytes,
+            size_error=lambda _sz: ValueError(f"{path} exceeding limit of {max_bytes} bytes"),
+        )
     except OSError as exc:
         raise ValueError(f"cannot open {path}: {exc}") from exc
 

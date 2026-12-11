@@ -14,6 +14,7 @@ doi when ``paper_id`` is one). A ``--text`` file states none, so the result says
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ from typing import Any, NoReturn
 
 import yaml
 
+from a4b._common import read_regular_file
 from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.completeness import check_completeness
 from a4b.grounding import (
@@ -153,19 +155,23 @@ def _read_entry_file(name: str, path: Path) -> tuple[Any, str | None]:
     limit, disallowed control/BiDi/format characters, and aliases before any object is built."""
     label = f"{name}.yaml"
     try:
-        mode = os.lstat(path).st_mode
+        raw = read_regular_file(
+            path,
+            max_bytes=MAX_ENTRY_FILE_BYTES,
+            symlink_error=lambda: ValueError(f"{label}: is a symbolic link, not a regular file"),
+            non_regular_error=lambda st: ValueError(
+                f"{label}: is a folder, not a file" if stat.S_ISDIR(st.st_mode) else f"{label}: is not a regular file"
+            ),
+            size_error=lambda _sz: ValueError(f"{label}: is larger than {MAX_ENTRY_FILE_BYTES} bytes"),
+        )
     except FileNotFoundError:
         return None, f"{label}: missing"
-    if stat.S_ISLNK(mode):
-        return None, f"{label}: is a symbolic link, not a regular file"
-    if stat.S_ISDIR(mode):
-        return None, f"{label}: is a folder, not a file"
-    if not stat.S_ISREG(mode):
-        return None, f"{label}: is not a regular file"
-    with open(path, "rb") as handle:
-        raw = handle.read(MAX_ENTRY_FILE_BYTES + 1)
-    if len(raw) > MAX_ENTRY_FILE_BYTES:
-        return None, f"{label}: is larger than {MAX_ENTRY_FILE_BYTES} bytes"
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            return None, f"{label}: is a symbolic link, not a regular file"
+        return None, f"{label}: cannot open ({exc.strerror or exc})"
+    except ValueError as exc:
+        return None, str(exc)
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:

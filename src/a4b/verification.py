@@ -202,16 +202,16 @@ def read_machine_verifications(
     if verifications_dir.is_symlink():
         raise ValueError(f"verifications_dir must not be a symbolic link: {verifications_dir}")
     path = verifications_dir / f"{paper_id}.claims.json"
-    if path.is_symlink():
-        raise ValueError(f"verification artifact must not be a symbolic link: {path}")
-    if not path.exists():
+    try:
+        raw = read_regular_file(
+            path,
+            max_bytes=MAX_VERIFICATION_JSON_BYTES,
+            symlink_error=lambda: ValueError(f"verification artifact must not be a symbolic link: {path}"),
+            non_regular_error=lambda _st: ValueError(f"verification artifact is not a regular file: {path}"),
+            size_error=lambda _sz: ValueError(f"verification artifact exceeds {MAX_VERIFICATION_JSON_BYTES} bytes: {path}"),
+        )
+    except FileNotFoundError:
         return set()
-    if not path.is_file():
-        raise ValueError(f"verification artifact is not a regular file: {path}")
-
-    raw = path.read_bytes()
-    if len(raw) > MAX_VERIFICATION_JSON_BYTES:
-        raise ValueError(f"verification artifact exceeds {MAX_VERIFICATION_JSON_BYTES} bytes: {path}")
     doc = json.loads(raw.decode("utf-8"))
     if not isinstance(doc, dict):
         raise ValueError(f"{path}: verification artifact must be a JSON object")
@@ -419,15 +419,20 @@ def _entry_access_status(
             return acc if isinstance(acc, str) else ""
     if pdir is not None:
         ppath = pdir / "paper.yaml"
-        if ppath.is_symlink():
-            raise ValueError(f"paper.yaml must not be a symbolic link: {ppath}")
-        if ppath.is_file():
-            from a4b.schema_v02 import safe_yaml_load
-
-            pdoc = safe_yaml_load(ppath.read_text(encoding="utf-8"))
-            if isinstance(pdoc, dict) and isinstance(pdoc.get("access_status"), str):
-                return pdoc["access_status"]
+        try:
+            paper_raw = read_regular_file(
+                ppath,
+                max_bytes=1_000_000,
+                symlink_error=lambda: ValueError(f"paper.yaml must not be a symbolic link: {ppath}"),
+            )
+        except FileNotFoundError:
             return ""
+        from a4b.schema_v02 import safe_yaml_load
+
+        pdoc = safe_yaml_load(paper_raw.decode("utf-8"))
+        if isinstance(pdoc, dict) and isinstance(pdoc.get("access_status"), str):
+            return pdoc["access_status"]
+        return ""
     return ""
 
 
@@ -469,7 +474,7 @@ def resolve_papers_verification_statuses(
             if pdir is not None:
                 cpath = pdir / "claims.yaml"
                 if cpath.is_file() and not cpath.is_symlink():
-                    claims_raw = cpath.read_bytes()
+                    claims_raw = read_regular_file(cpath, max_bytes=5_000_000)
             access_status = _entry_access_status(
                 pdir, entry, paper_id=paper_id, access_statuses=access_statuses
             )
@@ -497,7 +502,7 @@ def resolve_papers_verification_statuses(
         pdir = cpath.parent
         if only_dirs is not None and pdir.resolve() not in only_dirs:
             continue
-        claims_raw = cpath.read_bytes()
+        claims_raw = read_regular_file(cpath, max_bytes=5_000_000)
         cdoc = safe_yaml_load(claims_raw.decode("utf-8"))
         if not isinstance(cdoc, dict):
             continue

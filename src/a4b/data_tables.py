@@ -16,7 +16,6 @@ import math
 import os
 from pathlib import Path
 import re
-import stat
 import tempfile
 import time
 import unicodedata
@@ -163,26 +162,17 @@ def _safe_load_no_aliases(text: str) -> Any:
 
 def _read_regular_file_bounded(path: Path, max_bytes: int, label: str) -> bytes:
     """Stat-before-read a regular non-symlink file, refusing files exceeding `max_bytes` before loading."""
-    if path.is_symlink():
-        raise ValueError(f"{label} is a symlink; refused")
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
-    try:
-        st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode):
-            raise ValueError(f"{label} is not a regular file; refused")
-        if st.st_size > max_bytes:
-            raise HostileInputError(
-                f"{label} is {st.st_size} bytes, exceeding hard cap of {max_bytes} bytes"
-            )
-        with os.fdopen(fd, "rb", closefd=False) as f:
-            data = f.read(max_bytes + 1)
-        if len(data) > max_bytes:
-            raise HostileInputError(
-                f"{label} exceeds hard cap of {max_bytes} bytes"
-            )
-        return data
-    finally:
-        os.close(fd)
+    return read_regular_file(
+        path,
+        max_bytes=max_bytes,
+        label=label,
+        os_module=os,
+        size_error=lambda size: HostileInputError(
+            f"{label} is {size} bytes, exceeding hard cap of {max_bytes} bytes"
+            if size is not None
+            else f"{label} exceeds hard cap of {max_bytes} bytes"
+        ),
+    )
 
 
 def _sha256_bytes(data: bytes) -> str:

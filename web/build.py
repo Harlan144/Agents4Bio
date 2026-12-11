@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import copy
 from datetime import datetime, timezone
 import hashlib
 import html
@@ -503,191 +502,6 @@ CANDIDATE_THEMES: dict[str, dict[str, str]] = {
         "label": "Smoky Electric (Striking and Simple 5-Colour Palette)",
         "tokens": STRIKING_SIMPLE_TOKENS,
     }
-}
-
-# Exact $defs/claimsMap schema from origin/kan-156-map-reads-v02:src/a4b/site_export.schema.json
-CLAIMS_MAP_SCHEMA: dict[str, Any] = {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["schema_version", "independence_rules", "authors", "counts", "nodes", "links", "left_out"],
-    "properties": {
-        "schema_version": {"const": "0.1"},
-        "independence_rules": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": ["different_datasets", "different_paper_ids"],
-            "properties": {
-                "different_datasets": {"type": "string"},
-                "different_paper_ids": {"type": "string"},
-            },
-        },
-        "authors": {"type": "string"},
-        "counts": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": [
-                "claims",
-                "nodes",
-                "links",
-                "edge",
-                "claim",
-                "links_by_independence_rule",
-                "left_out",
-            ],
-            "properties": {
-                "claims": {"type": "integer", "minimum": 0},
-                "nodes": {"type": "integer", "minimum": 0},
-                "links": {"type": "integer", "minimum": 0},
-                "edge": {"type": "integer", "minimum": 0},
-                "claim": {"type": "integer", "minimum": 0},
-                "left_out": {"type": "integer", "minimum": 0},
-                "links_by_independence_rule": {
-                    "type": "object",
-                    "additionalProperties": False,
-                    "required": ["different_datasets", "different_paper_ids"],
-                    "properties": {
-                        "different_datasets": {"type": "integer", "minimum": 0},
-                        "different_paper_ids": {"type": "integer", "minimum": 0},
-                    },
-                },
-            },
-        },
-        "nodes": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["id", "kind", "kind_label", "key", "label", "has_registry_id", "n_claims", "n_papers"],
-                "properties": {
-                    "id": {"type": "string"},
-                    "kind": {
-                        "enum": [
-                            "gene",
-                            "disease",
-                            "cell_type",
-                            "tissue",
-                            "measured_outcome",
-                            "gene_set",
-                            "drug_or_perturbation",
-                            "other",
-                        ]
-                    },
-                    "kind_label": {"type": "string"},
-                    "key": {"type": "string"},
-                    "label": {"type": "string"},
-                    "has_registry_id": {"type": "boolean"},
-                    "n_claims": {"type": "integer", "minimum": 0},
-                    "n_papers": {"type": "integer", "minimum": 0},
-                },
-            },
-        },
-        "links": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": [
-                    "key",
-                    "source",
-                    "target",
-                    "directed",
-                    "predicate_family",
-                    "predicate_family_label",
-                    "context",
-                    "n_claims",
-                    "n_papers",
-                    "papers",
-                    "directions",
-                    "directions_agree",
-                    "independence_rule",
-                    "status",
-                ],
-                "properties": {
-                    "key": {"type": "string"},
-                    "source": {"type": "string"},
-                    "target": {"type": "string"},
-                    "directed": {"type": "boolean"},
-                    "predicate_family": {"type": "string"},
-                    "predicate_family_label": {"type": "string"},
-                    "context": {"type": "object"},
-                    "n_claims": {"type": "integer", "minimum": 0},
-                    "n_papers": {"type": "integer", "minimum": 0},
-                    "papers": {
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                            "type": "object",
-                            "additionalProperties": False,
-                            "required": ["paper_id", "year", "dataset_ids", "claims"],
-                            "properties": {
-                                "paper_id": {"type": "string"},
-                                "year": {"type": ["integer", "null"]},
-                                "dataset_ids": {"type": ["array", "null"], "items": {"type": "string"}},
-                                "claims": {
-                                    "type": "array",
-                                    "minItems": 1,
-                                    "items": {
-                                        "type": "object",
-                                        "additionalProperties": False,
-                                        "required": [
-                                            "claim_id",
-                                            "predicate",
-                                            "predicate_label",
-                                            "direction",
-                                            "direction_label",
-                                            "significance",
-                                            "significance_label",
-                                        ],
-                                        "properties": {
-                                            "claim_id": {"type": "string"},
-                                            "predicate": {"type": "string"},
-                                            "predicate_label": {"type": "string"},
-                                            "direction": {"type": "string"},
-                                            "direction_label": {"type": "string"},
-                                            "significance": {"type": ["string", "null"]},
-                                            "significance_label": {"type": "string"},
-                                            "verification_status": {
-                                                "enum": [
-                                                    "unverified",
-                                                    "machine_verified",
-                                                    "reader_verified",
-                                                    "disputed",
-                                                ]
-                                            },
-                                            "verification_status_label": {"type": "string"},
-                                            "claim_type": {"type": "string"},
-                                            "claim_type_label": {"type": "string"},
-                                        },
-                                    },
-                                },
-                            },
-                        },
-                    },
-                    "directions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-                    "directions_agree": {"type": "boolean"},
-                    "independence_rule": {"enum": ["different_datasets", "different_paper_ids"]},
-                    "status": {"enum": ["edge", "claim"]},
-                    "open_question_count": {"type": "integer", "minimum": 0},
-                    "open_question_papers": {"type": "integer", "minimum": 0},
-                    "later_papers_with_claims": {"type": "integer", "minimum": 0},
-                },
-            },
-        },
-        "left_out": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["paper_id", "claim_id", "reason"],
-                "properties": {
-                    "paper_id": {"type": "string"},
-                    "claim_id": {"type": "string"},
-                    "reason": {"type": "string"},
-                },
-            },
-        },
-    },
 }
 
 # Clearly non-PMC sample placeholders (never PMC-style IDs in sample rows)
@@ -1187,38 +1001,13 @@ def _load_source_licence_table(repo_root: Path) -> dict[str, dict[str, str]]:
 
 def _export_validator(repo_root: Path) -> Any:
     schema_path = repo_root / "src" / "a4b" / "site_export.schema.json"
-    schema = copy.deepcopy(json.loads(schema_path.read_text(encoding="utf-8")))
-    # Support KAN-156 observed-in-disease fields before and after KAN-156 merges to main
-    lc_items = schema.get("$defs", {}).get("gene", {}).get("properties", {}).get("linked_claims", {}).get("items", {})
-    if isinstance(lc_items, dict) and "direction" not in lc_items.get("properties", {}):
-        lc_items["properties"]["direction"] = {"type": "string"}
-        lc_items["properties"]["direction_label"] = {"type": "string"}
-        lc_items["properties"]["significance"] = {"type": ["string", "null"]}
-        lc_items["properties"]["significance_label"] = {"type": "string"}
-        lc_items["if"] = {"properties": {"link_type": {"const": "observed_in_disease"}}}
-        lc_items["then"] = {"required": ["direction", "direction_label", "significance", "significance_label"]}
-        lc_items["else"] = {
-            "properties": {
-                "direction": False,
-                "direction_label": False,
-                "significance": False,
-                "significance_label": False,
-            }
-        }
-    edge_allof = schema.get("$defs", {}).get("map", {}).get("properties", {}).get("edges", {}).get("items", {}).get("allOf", [])
-    if len(edge_allof) >= 2 and isinstance(edge_allof[1], dict):
-        edge_allof[1].setdefault("properties", {}).setdefault("observed", {"const": True})
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
 
 
-def _claims_map_validator() -> Any:
-    Draft202012Validator.check_schema(CLAIMS_MAP_SCHEMA)
-    return Draft202012Validator(CLAIMS_MAP_SCHEMA)
-
-
-def _validate_claims_map_doc(cm_doc: Any, label: str = "claims_map.json") -> dict[str, Any]:
-    validator = _claims_map_validator()
+def _validate_claims_map_doc(cm_doc: Any, repo_root: Path, label: str = "claims_map.json") -> dict[str, Any]:
+    validator = _sub_schema_validator(repo_root, "claimsMap")
     errs = sorted(validator.iter_errors(cm_doc), key=lambda err: list(err.absolute_path))
     if errs:
         first = errs[0]
@@ -1801,13 +1590,14 @@ def load_checked_export(
         if cm_path.parent != export_dir.resolve() or (export_dir / cm_fname).is_symlink():
             raise ValueError(f"index.json claims_map {cm_fname!r} must stay inside export_dir without symlinks")
         expected_files.add(cm_fname)
-        claims_map_doc = _validate_claims_map_doc(_load_json_strict(cm_path), cm_fname)
+        claims_map_doc = _validate_claims_map_doc(_load_json_strict(cm_path), repo_root, cm_fname)
 
     if claims_map_override is not None:
         if claims_map_override.is_symlink():
             raise ValueError("claims_map_override must not be a symlink")
         claims_map_doc = _validate_claims_map_doc(
             _load_json_strict(claims_map_override),
+            repo_root,
             claims_map_override.name,
         )
 

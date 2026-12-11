@@ -23,6 +23,12 @@ import tarfile
 import tempfile
 from typing import Any
 
+_SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+from a4b._common import check_regular_file, read_regular_file  # noqa: E402
+
 BUNDLE_ARCHIVE_NAME = "site-bundle.tar.gz"
 BUNDLE_MANIFEST_NAME = "site-bundle.json"
 BUNDLE_META_MEMBER = "meta/bundle_meta.json"
@@ -56,7 +62,7 @@ def _parse_wheel_filename(filename: str) -> tuple[str, str]:
 
 def _parse_requirements_lock(lock_path: Path) -> dict[str, tuple[str, set[str]]]:
     try:
-        raw_text = lock_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        raw_text = read_regular_file(lock_path, max_bytes=16 * 1024 * 1024).decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError as exc:
         raise ValueError(f"requirements lockfile must be valid UTF-8: {lock_path.name}") from exc
     for idx, ch in enumerate(raw_text):
@@ -144,19 +150,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def _check_regular_file(path: Path, label: str) -> os.stat_result:
-    if path.is_symlink():
-        raise ValueError(f"refusing symlink for {label}: {path}")
-    try:
-        st = os.lstat(path)
-    except OSError as exc:
-        raise FileNotFoundError(f"missing {label}: {path}") from exc
-    if stat.S_ISLNK(st.st_mode):
-        raise ValueError(f"refusing symlink for {label}: {path}")
-    if not stat.S_ISREG(st.st_mode):
-        raise ValueError(f"refusing non-regular file for {label}: {path}")
-    if st.st_nlink != 1:
-        raise ValueError(f"refusing hardlinked file for {label}: {path}")
-    return st
+    return check_regular_file(path, label=label, check_nlink=True)
 
 
 def _collect_tree_files(
@@ -274,7 +268,7 @@ def _verify_map_sqlite(db_path: Path, build_commit: str) -> str:
 
 
 def _parse_sha256_file(sha_path: Path, expected_filename: str) -> str:
-    raw = sha_path.read_text(encoding="utf-8").strip()
+    raw = read_regular_file(sha_path, max_bytes=64 * 1024).decode("utf-8").strip()
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
     if len(lines) != 1:
         raise ValueError(f"unexpected line count in {sha_path.name}")

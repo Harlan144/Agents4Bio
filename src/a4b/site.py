@@ -34,7 +34,7 @@ from typing import Any
 
 import yaml
 
-from a4b._common import INDEPENDENCE
+from a4b._common import INDEPENDENCE, read_regular_file
 from a4b.contributors import NO_CONTRIBUTOR_LABEL, _entry_contributor_key, _normalise_contributor_name
 from a4b.compiler import dataset_ids_seen, normal_claim_rows
 from a4b.disease_view import (
@@ -162,12 +162,6 @@ ACTIONS = {"INHIBITOR": "inhibitor", "ANTAGONIST": "antagonist", "AGONIST": "ago
            "ANTISENSE INHIBITOR": "antisense inhibitor", "RNAI INHIBITOR": "RNA interference inhibitor",
            "DISRUPTING AGENT": "disrupting agent", "HYDROLYTIC ENZYME": "hydrolytic enzyme",
            "MODULATOR ": "modulator", "OTHER": "other action"}
-MODEL_SYSTEMS = {
-    "human_in_vivo": "human, in vivo", "human_primary_ex_vivo": "human primary cells, ex vivo",
-    "human_organoid_or_stem": "human organoid or stem cells", "human_cell_line": "human cell line",
-    "animal_in_vivo": "animal, in vivo", "animal_primary_ex_vivo": "animal primary cells, ex vivo",
-    "animal_cell_line": "animal cell line", "cell_free": "cell-free system", "in_silico": "computational model",
-}
 NOT_LINKED_REASONS = (
     (r"subject type is .* not a perturbation", "The claim's subject is not a perturbation."),
     (r"perturbation subject has no target", "The claim names no perturbed gene."),
@@ -3107,14 +3101,11 @@ def _entry_cache_key(env_digest: str, rel_dir: str, entry_dir: Path) -> str | No
 def _read_entry_cache(cache_path: Path, cache_file: Path, expected_key: str) -> str | None:
     """Return cached entry format kind ('v02' or 'v01') only for an intact validation receipt; never returns content."""
     shard_dir = cache_file.parent
-    if cache_path.is_symlink() or shard_dir.is_symlink() or cache_file.is_symlink() or not cache_file.is_file():
+    if cache_path.is_symlink() or shard_dir.is_symlink():
         return None
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
-        fd = os.open(cache_file, flags)
-        with os.fdopen(fd, "r", encoding="utf-8") as fh:
-            payload = json.load(fh)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        payload = json.loads(read_regular_file(cache_file, max_bytes=64 * 1024).decode("utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     if not isinstance(payload, dict):
         return None
@@ -3161,16 +3152,6 @@ def _paper_id_from_doc(doc: Any, fallback: str) -> str:
     if isinstance(doc, dict) and isinstance(doc.get("paper_id"), str) and doc["paper_id"].strip():
         return doc["paper_id"].strip()
     return fallback
-
-
-def _best_effort_paper_id(entry_dir: Path) -> str:
-    try:
-        path = entry_dir / "paper.yaml"
-        if not path.is_symlink() and path.is_file():
-            return _paper_id_from_doc(safe_yaml_load(path.read_text(encoding="utf-8")), entry_dir.name)
-    except (OSError, UnicodeDecodeError, yaml.YAMLError):
-        pass
-    return entry_dir.name
 
 
 def _load_site_entries(

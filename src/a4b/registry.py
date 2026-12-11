@@ -36,8 +36,6 @@ import tempfile
 from typing import Any
 import yaml
 
-V1_SNAPSHOT = "registry_v1_terms.jsonl.gz"
-V1_ORTHOLOGS = "registry_v1_orthologs.tsv.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
 MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
 MONDO_EXACT_SYNONYMS_SHA256 = "936d43ef43930c15afc55c60b14fbdd1c01983fc528bc41902ceb0f681211302"

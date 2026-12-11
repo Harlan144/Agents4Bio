@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import csv
+import errno
 import importlib
 from importlib import resources
 import io
@@ -146,25 +148,98 @@ def strictest(layers) -> str:
     return max(layers, key=STRICTNESS.index)
 
 
-def read_regular_file(path: str | Path, *, max_bytes: int | None = None) -> bytes:
-    """Read a file, refusing a symlink, FIFO/device, or anything above max_bytes."""
-    path = Path(path)
-    if path.is_symlink():
-        raise ValueError(f"{path} is a symlink; refused")
-    flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
-    fd = os.open(path, flags)
+def check_regular_file(
+    path: str | Path,
+    *,
+    label: str | None = None,
+    check_nlink: bool = False,
+) -> os.stat_result:
+    """Lstat a path, refusing missing files, symlinks, non-regular files, and optional hardlinks."""
+    p = Path(path)
+    disp = label or str(p)
+    if p.is_symlink():
+        raise ValueError(f"refusing symlink for {disp}: {p}" if label else f"{p} is a symlink; refused")
     try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ValueError(f"{path} is not a regular file; refused")
-        with os.fdopen(fd, "rb", closefd=False) as f:
-            if max_bytes is None:
-                return f.read()
-            data = f.read(max_bytes + 1)
-            if len(data) > max_bytes:
-                raise ValueError(f"{path} exceeds maximum size of {max_bytes} bytes")
-            return data
-    finally:
-        os.close(fd)
+        st = os.lstat(p)
+    except OSError as exc:
+        raise FileNotFoundError(f"missing {disp}: {p}") from exc
+    if stat.S_ISLNK(st.st_mode):
+        raise ValueError(f"refusing symlink for {disp}: {p}" if label else f"{p} is a symlink; refused")
+    if not stat.S_ISREG(st.st_mode):
+        raise ValueError(
+            f"refusing non-regular file for {disp}: {p}" if label else f"{p} is not a regular file; refused"
+        )
+    if check_nlink and st.st_nlink != 1:
+        raise ValueError(
+            f"refusing hardlinked file for {disp}: {p}"
+            if label
+            else f"{p} is hardlinked (nlink={st.st_nlink}); refused"
+        )
+    return st
+
+
+def read_regular_file(
+    path: str | Path,
+    *,
+    max_bytes: int | None = None,
+    label: str | None = None,
+    lstat_check: Callable[[os.stat_result], None] | None = None,
+    symlink_error: Callable[[], Exception] | None = None,
+    non_regular_error: Callable[[os.stat_result], Exception] | None = None,
+    size_error: Callable[[int | None], Exception] | None = None,
+    os_module: Any | None = None,
+) -> bytes:
+    """Read a file, refusing a symlink, FIFO/device, or anything above max_bytes."""
+    p = Path(path)
+    disp = label or str(p)
+    if lstat_check is not None:
+        lstat_check(os.lstat(p))
+    elif p.is_symlink():
+        raise symlink_error() if symlink_error is not None else ValueError(f"{disp} is a symlink; refused")
+    os_mod = os if os_module is None else os_module
+    flags = os_mod.O_RDONLY | os_mod.O_NOFOLLOW | getattr(os_mod, "O_NONBLOCK", 0)
+
+    def _open_checked(_path: Any = p, _flags: int = 0) -> int:
+        try:
+            fd = os_mod.open(p, flags)
+        except OSError as exc:
+            if symlink_error is not None and exc.errno == errno.ELOOP:
+                raise symlink_error() from exc
+            raise
+        try:
+            st = os_mod.fstat(fd)
+            if not stat.S_ISREG(st.st_mode):
+                if non_regular_error is not None:
+                    raise non_regular_error(st)
+                raise ValueError(f"{disp} is not a regular file; refused")
+            if max_bytes is not None and st.st_size > max_bytes:
+                if size_error is not None:
+                    raise size_error(st.st_size)
+                raise ValueError(f"{disp} is {st.st_size} bytes, exceeds maximum size of {max_bytes} bytes")
+            return fd
+        except BaseException:
+            os_mod.close(fd)
+            raise
+
+    if os_module is None:
+        fh_ctx = open(p, "rb", opener=_open_checked)
+    else:
+        fd = _open_checked()
+        try:
+            fh_ctx = os_module.fdopen(fd, "rb")
+        except BaseException:
+            os_module.close(fd)
+            raise
+
+    with fh_ctx as f:
+        if max_bytes is None:
+            return f.read()
+        data = f.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            if size_error is not None:
+                raise size_error(None)
+            raise ValueError(f"{disp} exceeds maximum size of {max_bytes} bytes")
+        return data
 
 
 def prepare_out_dir(out_dir: str | Path, names: list[str]) -> Path:

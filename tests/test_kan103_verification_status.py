@@ -1284,7 +1284,7 @@ def test_verification_status_propagates_to_exports_sqlite_compiler_and_paper_sha
     cm_doc = json.loads((exp_dir / "claims_map.json").read_text(encoding="utf-8"))
     cm_schema = {"$defs": schema["$defs"], "$ref": "#/$defs/claimsMap"}
     assert list(jsonschema.Draft202012Validator(cm_schema).iter_errors(cm_doc)) == []
-    assert list(jsonschema.Draft202012Validator(web_build.CLAIMS_MAP_SCHEMA).iter_errors(cm_doc)) == []
+    assert list(web_build._sub_schema_validator(REPO_ROOT, "claimsMap").iter_errors(cm_doc)) == []
 
     by_claim_cmap = {
         c["claim_id"]: c

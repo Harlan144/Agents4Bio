@@ -81,7 +81,6 @@ from _paper_gate.common import (  # noqa: E402
     GateError,
     GitHubAPI,
     GitHubHTTPError,
-    LOGIN_LOWER_RE,
     LOGIN_RE,
     MAX_CITATIONS,
     MAX_CLAIMS,
