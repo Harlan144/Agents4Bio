@@ -1,0 +1,82 @@
+"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `make-verify`, `compare-blind`)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from a4b import check_paper, paper_check_v02
+from a4b._cli._common import CommandSpec
+from a4b.verify import generate_verification_pack
+
+
+def run_check_paper_early(argv: list[str]) -> int:
+    return check_paper.main(argv)
+
+
+def _add_check_paper(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    return sub.add_parser(
+        "check-paper",
+        help=f"Check a paper entry in format {check_paper.NEWEST}: format, identifiers, quotes against the paper, marks",
+    )
+
+
+def _run_check_paper(args: argparse.Namespace) -> int:
+    return 1
+
+
+def _add_sentence_locator(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_sl = sub.add_parser(
+        "sentence-locator",
+        help="Print the sentence_sha256 and short_anchor of one sentence of a paper, read from standard input",
+    )
+    p_sl.add_argument("pmcid")
+    p_sl.add_argument("--text", type=Path, default=None, help="the paper's text, as a file; used instead of a fetch")
+    return p_sl
+
+
+def _run_sentence_locator(args: argparse.Namespace) -> int:
+    return paper_check_v02.print_sentence_locator(args.pmcid, args.text)
+
+
+def _add_make_verify(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_mv = sub.add_parser("make-verify", help="Generate asymmetric decoy-seeded verification bundle from a staging directory")
+    p_mv.add_argument("staging_paper_dir")
+    p_mv.add_argument("--allow-public-demo", action="store_true")
+    return p_mv
+
+
+def _run_make_verify(args: argparse.Namespace) -> int:
+    bundle, _ = generate_verification_pack(args.staging_paper_dir, allow_public_demo=args.allow_public_demo)
+    print(json.dumps(bundle, indent=2))
+    return 0
+
+
+def _add_compare_blind(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_cb = sub.add_parser("compare-blind", help="Compare primary claims.yaml against a blind second-pass claims.yaml")
+    p_cb.add_argument("primary_claims_path", help="Path to primary claims.yaml")
+    p_cb.add_argument("blind_claims_path", help="Path to blind second-pass claims.yaml")
+    p_cb.add_argument("--json", action="store_true", help="Print JSON output")
+    return p_cb
+
+
+def _run_compare_blind(args: argparse.Namespace) -> int:
+    from a4b.blind_pass import BlindPassError, compare_claims_files, render_comparison
+
+    try:
+        result = compare_claims_files(Path(args.primary_claims_path), Path(args.blind_claims_path))
+    except BlindPassError as exc:
+        print(f"compare-blind failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, default=str, allow_nan=False) if args.json else render_comparison(result))
+    return 0
+
+
+COMMANDS: dict[str, CommandSpec] = {
+    "check-paper": (_add_check_paper, _run_check_paper),
+    "sentence-locator": (_add_sentence_locator, _run_sentence_locator),
+    "make-verify": (_add_make_verify, _run_make_verify),
+    "compare-blind": (_add_compare_blind, _run_compare_blind),
+}

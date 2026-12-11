@@ -1,5 +1,5 @@
 # Daily health check on main: build the static site from main, verify live agents4bio.com
-# endpoints and build stamp freshness, and open or update a site-health issue on failure.
+# endpoints and build stamp freshness, open/update a site-health issue on failure, and close it on recovery.
 name: Daily site health check
 
 on:
@@ -77,6 +77,20 @@ jobs:
         run: |
           python -I scripts/check_site_health.py \
             --report-failure \
+            --repo "$GH_REPO" \
+            --report-json _site_work/health.json \
+            --sha "$GITHUB_SHA_VAL" \
+            --run-url "$RUN_URL"
+      - name: Close open site-health issue on recovery
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_SHA_VAL: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python -I scripts/check_site_health.py \
+            --close-on-recovery \
             --repo "$GH_REPO" \
             --report-json _site_work/health.json \
             --sha "$GITHUB_SHA_VAL" \

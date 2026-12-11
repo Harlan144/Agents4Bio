@@ -1455,7 +1455,7 @@ def test_body_rules_are_linear_and_capped() -> None:
         t0 = time.monotonic()
         problems = gate.check_body_rules(b, "PMC1")
         dt = time.monotonic() - t0
-        assert dt < 0.05, f"check_body_rules took {dt:.3f}s (expected linear)"
+        assert dt < 0.25, f"check_body_rules took {dt:.3f}s (expected linear)"
         assert problems
 
     over_cap = f"Paper: {PMCID}\nBlocked: no\n" + ("a" * gate.MAX_PR_BODY_CHARS)

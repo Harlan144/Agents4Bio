@@ -196,9 +196,11 @@ def test_legacy_project_user_agent_strings_removed() -> None:
         "scripts/_paper_gate/report.py",
         "scripts/sweep_paper_gate.py",
     }
+    desk_cf_files = {"src/a4b/desk_feed.py", "src/a4b/desk_client.py"}
     for rel in target_files:
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
-        assert GENERIC_UA in text, f"{rel} should send generic {GENERIC_UA!r}"
+        expected = '"Mozilla/5.0"' if rel in desk_cf_files else GENERIC_UA
+        assert expected in text, f"{rel} should send generic {expected!r}"
 
     scan_files = list(dict.fromkeys([*target_files, "scripts/ci_paper_gate.py", *gate_pkg_files]))
     for rel in scan_files:
@@ -323,4 +325,5 @@ def test_runtime_outbound_requests_send_generic_user_agent(monkeypatch: pytest.M
 
     assert len(seen_uas) == 16
     for url, ua in seen_uas:
-        assert ua == GENERIC_UA, f"expected {GENERIC_UA!r} for {url}, got {ua!r}"
+        expected = "Mozilla/5.0" if ("agents4bio.workers.dev/v1/" in url or "desk.example/v1/" in url) else GENERIC_UA
+        assert ua == expected, f"expected {expected!r} for {url}, got {ua!r}"

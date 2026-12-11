@@ -769,7 +769,9 @@ def compile_map(
         pd.DataFrame(list(reg.terms.values())).drop(columns=["synonyms"], errors="ignore").to_sql("entities", conn, index=False)
         pd.DataFrame(reg.relations).to_sql("entity_relations", conn, index=False)
         pd.DataFrame(papers, columns=PAPER_COLUMNS).to_sql("papers", conn, index=False)
-        pd.DataFrame(claims, columns=CLAIM_COLUMNS).to_sql("claims", conn, index=False)
+        pd.DataFrame(claims, columns=CLAIM_COLUMNS).to_sql(
+            "claims", conn, index=False, dtype={"magnitude": "NUMERIC"}
+        )
         pd.DataFrame(normal_claims, columns=NORMAL_CLAIM_COLUMNS).to_sql("claims_normalised", conn, index=False)
         pd.DataFrame(method_claims, columns=METHOD_CLAIM_COLUMNS).to_sql("method_performance_claims", conn, index=False)
         pd.DataFrame(method_metrics, columns=METHOD_METRIC_COLUMNS).to_sql("method_performance_metrics", conn, index=False)

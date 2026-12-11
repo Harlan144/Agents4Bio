@@ -28,7 +28,7 @@ The following components are in scope for security reports:
    - In particular: `pull_request_target` trust boundaries, ensuring untrusted pull-request code is never checked out or executed in privileged jobs, approval/merge authorization (`a4b-approve`), symlink/path-guard enforcement, and workflow token permissions.
 
 2. **`a4b` CLI, Validators & Local Parsers (`src/a4b/`)**
-   - `src/a4b/cli.py`, `src/a4b/check_paper.py`, `src/a4b/paper_check_v02.py`, `src/a4b/checker.py`, `src/a4b/data_tables.py`, `src/a4b/paper_text.py`, `src/a4b/paper_search.py`, `src/a4b/registry.py`, `src/a4b/map_sqlite.py`, `src/a4b/sdk.py`, and `src/a4b/ast_guard.py`
+   - `src/a4b/cli.py`, `src/a4b/_cli/`, `src/a4b/check_paper.py`, `src/a4b/paper_check_v02.py`, `src/a4b/checker.py`, `src/a4b/data_tables.py`, `src/a4b/paper_text.py`, `src/a4b/paper_search.py`, `src/a4b/registry.py`, `src/a4b/map_sqlite.py`, `src/a4b/sdk.py`, and `src/a4b/ast_guard.py`
    - In particular: remote URL and redirect validation, symlink refusal, archive/zip path-traversal and decompression-cap enforcement, bounded alias-free YAML parsing, XML parsing, and local SQLite registry/map reading and building.
 
 3. **Desk Worker & `a4b` Desk Client**

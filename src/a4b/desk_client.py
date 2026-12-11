@@ -124,7 +124,7 @@ def _call(path: str, body: dict, key: str | None = None) -> dict:
     origin = urllib.parse.urlsplit(DESK_ORIGIN)
     if origin.scheme not in _ALLOWED_SCHEMES or not origin.netloc:
         raise DeskUnavailable()
-    headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Python-urllib/3"}
+    headers = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
     request = urllib.request.Request(f"{origin.scheme}://{origin.netloc}/v1/{path}",

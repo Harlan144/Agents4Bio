@@ -405,3 +405,50 @@ def test_compile_map_float32_boundaries_proxy_modality_and_low_n(tmp_path: Path)
     compile_map(empty_vdir, db_empty, repo_root=repo)
     empty_view = render_question_view(db_empty)
     assert "PMC0000001.c01" in empty_view and "Reproduction: [not_computable]" in empty_view
+
+
+def test_compile_map_preserves_numeric_magnitude_when_other_papers_have_text_magnitude(tmp_path: Path) -> None:
+    """SQLite claims.magnitude must keep numeric values as floats even when another paper has string magnitude."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for name in ("registry", "schema"):
+        (repo / name).symlink_to(REPO_ROOT / name, target_is_directory=True)
+
+    p1 = repo / "papers" / "PMC_SYN" / "PMC0000001"
+    shutil.copytree(DEMO_ROOT / "papers" / "PMC_DEMO" / "PMC0000001", p1)
+
+    p2 = repo / "papers" / "PMC_SYN" / "PMC0000002"
+    shutil.copytree(DEMO_ROOT / "papers" / "PMC_DEMO" / "PMC0000001", p2)
+    p2_yaml = yaml.safe_load((p2 / "paper.yaml").read_text(encoding="utf-8"))
+    p2_yaml["paper_id"] = "PMC0000002"
+    p2_yaml["pmcid"] = "PMC0000002"
+    p2_yaml["doi"] = "10.0000/test-pmc0000002"
+    p2_yaml["title"] = "Text magnitude companion paper"
+    (p2 / "paper.yaml").write_text(yaml.safe_dump(p2_yaml, sort_keys=False), encoding="utf-8")
+    (p2 / "experiments.yaml").write_text(
+        (p2 / "experiments.yaml").read_text(encoding="utf-8").replace("PMC0000001", "PMC0000002"),
+        encoding="utf-8",
+    )
+    p2_claims = yaml.safe_load(
+        (p2 / "claims.yaml").read_text(encoding="utf-8").replace("PMC0000001", "PMC0000002")
+    )
+    p2_claims["claims"][0]["magnitude"] = "about half of control"
+    (p2 / "claims.yaml").write_text(yaml.safe_dump(p2_claims, sort_keys=False), encoding="utf-8")
+    p2_links_path = p2 / "links.yaml"
+    if p2_links_path.exists():
+        p2_links_path.write_text(
+            p2_links_path.read_text(encoding="utf-8").replace("PMC0000001", "PMC0000002"),
+            encoding="utf-8",
+        )
+
+    empty_vdir = tmp_path / "vectors"
+    empty_vdir.mkdir()
+    db = tmp_path / "mixed_mag.sqlite"
+    compile_map(empty_vdir, db, repo_root=repo)
+    conn = sqlite3.connect(db)
+    try:
+        rows = dict(conn.execute("SELECT claim_id, magnitude FROM claims").fetchall())
+    finally:
+        conn.close()
+    assert rows["PMC0000001.c01"] == -1.35 and isinstance(rows["PMC0000001.c01"], float)
+    assert rows["PMC0000002.c01"] == "about half of control"
