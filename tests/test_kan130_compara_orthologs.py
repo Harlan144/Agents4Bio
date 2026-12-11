@@ -77,9 +77,11 @@ def _mini_registry(tmp_path: Path, *, seed_relations: list[dict], compara_rows: 
     ])
     orth_text = "\n".join([orth_header, *compara_rows]) + "\n"
     orth_block = _gz_bytes(reg_dir / "orthologs.tsv.gz", orth_text)
+    parents_block = _gz_bytes(reg_dir / "parents.tsv.gz", "child_id\tparent_id\trelation\n")
     manifest = {
         "snapshot": terms_block,
         "species_taxa": taxa_block,
+        "parents": {**parents_block, "relations": 0},
         "orthologs": {
             **orth_block,
             "taxon": MOUSE,

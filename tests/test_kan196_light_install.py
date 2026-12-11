@@ -71,6 +71,7 @@ def _make_mini_repo(root: Path, *, with_taxonomy_file: bool = False) -> tuple[Pa
         "is_high_confidence\tgoc_score\twga_coverage\n"
     )
     orth_sha = _write_gz(reg_dir / "registry_v1_orthologs.tsv.gz", orth_header)
+    parents_sha = _write_gz(reg_dir / "registry_v1_parents.tsv.gz", "child_id\tparent_id\trelation\n")
     manifest: dict = {
         "snapshot": {"file": "registry_v1_terms.jsonl.gz", "sha256": terms_sha},
         "orthologs": {
@@ -81,6 +82,7 @@ def _make_mini_repo(root: Path, *, with_taxonomy_file: bool = False) -> tuple[Pa
             "release": "116",
             "relations": 0,
         },
+        "parents": {"file": "registry_v1_parents.tsv.gz", "sha256": parents_sha, "relations": 0},
         "species_taxa": {"file": "registry_v1_species_taxa.jsonl.gz", "sha256": taxa_sha},
     }
     ext_tax_dir: Path | None = None

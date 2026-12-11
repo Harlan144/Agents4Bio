@@ -57,6 +57,7 @@ def reg(tmp_path_factory: pytest.TempPathFactory) -> Registry:
         "terms.jsonl.gz": "".join(json.dumps(t) + "\n" for t in V1_TERMS),
         "taxa.jsonl.gz": json.dumps(taxon) + "\n",
         "orthologs.tsv.gz": header + "\n",
+        "parents.tsv.gz": "child_id\tparent_id\trelation\n",
     }
     block = {}
     for name, text in texts.items():
@@ -66,6 +67,7 @@ def reg(tmp_path_factory: pytest.TempPathFactory) -> Registry:
     manifest = {
         "snapshot": block["terms.jsonl.gz"],
         "species_taxa": block["taxa.jsonl.gz"],
+        "parents": {**block["parents.tsv.gz"], "relations": 0},
         "orthologs": {
             **block["orthologs.tsv.gz"],
             "taxon": FAKE_TAXON,

@@ -64,6 +64,10 @@ ORTHOLOG_SOURCE = "Ensembl Compara"
 ORTHOLOG_RELEASE = "Ensembl 116"
 TAXONOMY_FILE = "registry_v1_taxonomy.jsonl.gz"
 SPECIES_TAXA_FILE = "registry_v1_species_taxa.jsonl.gz"
+PARENTS_FILE = "registry_v1_parents.tsv.gz"
+PARENTS_COLUMNS = ["child_id", "parent_id", "relation"]
+PARENT_RELATIONS = frozenset({"is_a", "part_of"})
+PART_OF_TOKENS = frozenset({"part_of", "BFO:0000050"})
 PINS_FILE = REPO / "registry" / "registry_v1_sources.yaml"
 
 ONTOLOGY_SOURCES = [
@@ -512,16 +516,34 @@ def _ancestors(parents: dict[str, list[str]], tid: str, memo: dict[str, set[str]
 EFO_ID_RE = re.compile(r"^efo:EFO_(\d+)$")  # efo.obo writes its own IDs as efo:EFO_0022944
 
 
+def _parse_obo_target(raw: str) -> str | None:
+    parts = raw.split()
+    if not parts:
+        return None
+    return EFO_ID_RE.sub(r"EFO:\1", parts[0])
+
+
 def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], dict, dict]:
     spec = ONTOLOGIES[key]
+    keep_part_of = spec["type"] == "anatomy"
     stanzas = parse_obo(path)
     header = next(stanzas)
     stats = collections.Counter()
     kept: dict[str, dict] = {}
     parents: dict[str, list[str]] = {}
+    rel_edges: dict[str, list[tuple[str, str]]] = {}
     for st in stanzas:
         tid = EFO_ID_RE.sub(r"EFO:\1", st["id"][0])
-        parents[tid] = [EFO_ID_RE.sub(r"EFO:\1", v.split()[0]) for v in st.get("is_a", [])]
+        is_a_targets = [t for v in st.get("is_a", []) if (t := _parse_obo_target(v))]
+        parents[tid] = is_a_targets
+        edges: list[tuple[str, str]] = [(t, "is_a") for t in is_a_targets]
+        if keep_part_of:
+            for rel_line in st.get("relationship", []):
+                parts = rel_line.split()
+                if len(parts) >= 2 and parts[0] in PART_OF_TOKENS:
+                    target = EFO_ID_RE.sub(r"EFO:\1", parts[1])
+                    edges.append((target, "part_of"))
+        rel_edges[tid] = edges
         if not tid.startswith(spec["prefix"] + ":"):
             stats["terms_with_other_prefix"] += 1
             continue
@@ -557,12 +579,24 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
             if tid != anc and anc not in _ancestors(parents, tid, memo):
                 del kept[tid]
                 stats[f"not_under_{anc}"] += 1
+    parent_edges_set: set[tuple[str, str, str]] = set()
+    for tid in kept:
+        for target, rel in rel_edges.get(tid, ()):
+            if target != tid:
+                parent_edges_set.add((tid, target, rel))
+    parent_edges = sorted(parent_edges_set)
+    for _, _, rel in parent_edges:
+        stats[f"parents_{rel}"] += 1
     version = (header.get("data-version") or ["?"])[0]
     lic = [v for k, vals in header.items() if k == "property_value" for v in vals if "license" in v.lower()]
     for t in kept.values():
         t["source"] = f"{key} {version}"
     stats["terms"] = len(kept)
-    return sorted(kept.values(), key=lambda t: t["id"]), dict(stats), {"data_version": version, "header_licence": lic}
+    return (
+        sorted(kept.values(), key=lambda t: t["id"]),
+        dict(stats),
+        {"data_version": version, "header_licence": lic, "parents": parent_edges},
+    )
 
 
 def seed_check(
@@ -739,6 +773,63 @@ def gene_order(genes: dict[str, dict]) -> list[dict]:
     return sorted(genes.values(), key=lambda t: (t["taxon"], t.pop("ncbi_linked", False), t["id"]))
 
 
+def _write_parents_file(
+    out_dir: Path,
+    raw_edges: list[tuple[str, str, str]],
+    kept_ids: set[str],
+) -> dict:
+    """Filter parent edges to imported ontology terms and write deterministic registry_v1_parents.tsv.gz."""
+    rows = sorted({
+        (child_id, parent_id, rel)
+        for child_id, parent_id, rel in raw_edges
+        if child_id in kept_ids and parent_id in kept_ids and child_id != parent_id and rel in PARENT_RELATIONS
+    })
+    path = out_dir / PARENTS_FILE
+    lines = ["\t".join(PARENTS_COLUMNS) + "\n", *(f"{c}\t{p}\t{r}\n" for c, p, r in rows)]
+    _write_gz_lines(path, lines)
+    return {
+        "file": path.name,
+        "sha256": sha256(path),
+        "bytes": path.stat().st_size,
+        "relations": len(rows),
+        "by_relation": dict(sorted(collections.Counter(r for _, _, r in rows).items())),
+    }
+
+
+def build_parents(
+    sources_dir: Path,
+    out_dir: Path,
+    pins: dict[str, str] | None = None,
+    manifest_path: Path | None = None,
+) -> dict:
+    """Parse all pinned ontology files, verify sha256s, write registry_v1_parents.tsv.gz, and optionally update manifest."""
+    log_path = sources_dir / "downloads.json"
+    log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.is_file() else {}
+    by_key = {src["key"]: src for src in ONTOLOGY_SOURCES}
+    excl = Exclusions()
+    kept_ids: set[str] = set()
+    raw_parents: list[tuple[str, str, str]] = []
+    for key in ONTOLOGIES:
+        src = by_key[key]
+        p = _path(sources_dir, src)
+        if not p.exists():
+            raise FileNotFoundError(f"{p} missing; run the download step first")
+        verify_source(src, p, sha256(p), log, pins or {})
+        terms, _st, hdr = parse_ontology(p, key, excl)
+        kept_ids.update(t["id"] for t in terms)
+        raw_parents.extend(hdr.get("parents", ()))
+    block = _write_parents_file(out_dir, raw_parents, kept_ids)
+    if manifest_path is not None:
+        if manifest_path.is_symlink():
+            raise RuntimeError(f"{manifest_path} is a symlink; refusing to modify it")
+        manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict):
+            raise RuntimeError(f"{manifest_path} did not parse as a YAML mapping")
+        manifest["parents"] = block
+        manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return block
+
+
 def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | None = None) -> None:
     log = json.loads((sources_dir / "downloads.json").read_text())
     excl = Exclusions()
@@ -784,6 +875,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
                                    f"Taxonomy, the species list says {sp['scientific_name']!r}")
 
     onto_terms: list[dict] = []
+    raw_parents: list[tuple[str, str, str]] = []
     for key in ONTOLOGIES:
         terms, st, hdr = parse_ontology(_path(sources_dir, by_key[key]), key, excl)
         meta[key]["release"] = hdr["data_version"]
@@ -792,6 +884,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
             "EXACT and RELATED synonyms only, IUPAC systematic names dropped"
         meta[key]["counts"] = st
         onto_terms.extend(terms)
+        raw_parents.extend(hdr.get("parents", ()))
 
     ordered_genes = gene_order(genes)
     core_taxa = {sp["taxon"] for sp in cfg["species"] if sp["core"]}
@@ -806,6 +899,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
 
     snap = out_dir / "registry_v1_terms.jsonl.gz"
     _write_gz_lines(snap, _term_lines(all_terms))
+    parents_block = _write_parents_file(out_dir, raw_parents, {t["id"] for t in onto_terms})
 
     ortholog_rows = parse_compara(sources_dir, cfg, genes, excl, meta)
     species_files: dict[str, dict] = {}
@@ -859,6 +953,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
     manifest["snapshot"] = {"file": snap.name, "sha256": sha256(snap), "bytes": snap.stat().st_size,
                             "terms": len(all_terms), "terms_by_type": dict(sorted(type_counts.items())),
                             "genes_by_taxon": dict(collections.Counter(g["taxon"] for g in core_genes))}
+    manifest["parents"] = parents_block
     manifest["orthologs"] = orthologs_block
     if species_files:
         manifest["species_files"] = species_files
@@ -872,7 +967,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["download", "build", "taxonomy"])
+    ap.add_argument("step", choices=["download", "build", "taxonomy", "parents"])
     ap.add_argument("--sources-dir", required=True, type=Path)
     ap.add_argument("--species", type=Path, default=SPECIES_FILE, help="species list (default registry/species.yaml)")
     ap.add_argument("--out-dir", type=Path, default=None,
@@ -881,6 +976,8 @@ def main() -> None:
     ap.add_argument("--pins", type=Path, default=PINS_FILE,
                     help="manifest whose recorded sha256 each source file must match (default registry/"
                          "registry_v1_sources.yaml)")
+    ap.add_argument("--update-manifest", action="store_true",
+                    help="parents: update the parents block in --pins manifest")
     args = ap.parse_args()
     cfg = load_species(args.species.resolve())
     pins = load_pins(args.pins.resolve())
@@ -890,6 +987,11 @@ def main() -> None:
         if args.out_dir is None:
             ap.error("taxonomy needs --out-dir, a folder outside the repository")
         build_taxonomy(args.sources_dir.resolve(), cfg, args.out_dir.resolve(), pins, args.pins.resolve())
+    elif args.step == "parents":
+        out_dir = (args.out_dir or REPO / "registry").resolve()
+        manifest_path = args.pins.resolve() if args.update_manifest else None
+        block = build_parents(args.sources_dir.resolve(), out_dir, pins, manifest_path=manifest_path)
+        print(json.dumps(block, indent=2))
     else:
         build(args.sources_dir.resolve(), cfg, (args.out_dir or REPO / "registry").resolve(), pins)
 

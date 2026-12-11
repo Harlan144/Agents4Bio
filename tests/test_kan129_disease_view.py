@@ -177,10 +177,10 @@ def test_same_gene_under_a_different_disease_does_not_link(reg, views, tmp_path)
     assert v["disease_values_seen"] == {OTHER_DISEASE: 1}
 
 
-def test_a_more_specific_disease_does_not_link_because_the_registry_has_no_parents(reg, views, tmp_path):
+def test_an_unrelated_subtype_disease_does_not_link_and_disease_matching_reports_parent_match(reg, views, tmp_path):
     v = disease_view(DISEASE, _entry(tmp_path, [_claim()], {"disease_state": SUBTYPE}), views, "combined", reg)
     _assert_nothing_derived(v)
-    assert "no term parents" in v["disease_matching"]
+    assert "parent_match" in v["disease_matching"]
 
 
 def test_gene_with_no_human_ortholog_does_not_link(reg, views, tmp_path):

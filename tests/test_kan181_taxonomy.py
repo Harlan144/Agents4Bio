@@ -137,6 +137,7 @@ def _make_synth_repo(root: Path, *, with_taxonomy_dir: Path | None = None) -> tu
         "is_high_confidence\tgoc_score\twga_coverage\n"
     )
     orth_sha = _write_gz(reg_dir / "registry_v1_orthologs.tsv.gz", orth_header)
+    parents_sha = _write_gz(reg_dir / "registry_v1_parents.tsv.gz", "child_id\tparent_id\trelation\n")
     tax_jsonl = "\n".join(json.dumps(r) for r in all_records.values()) + "\n"
     tax_dir = with_taxonomy_dir or (root.parent / "ext_taxonomy")
     tax_sha = _write_gz(tax_dir / TAXONOMY_ASSET_NAME, tax_jsonl)
@@ -150,6 +151,7 @@ def _make_synth_repo(root: Path, *, with_taxonomy_dir: Path | None = None) -> tu
             "release": "116",
             "relations": 0,
         },
+        "parents": {"file": "registry_v1_parents.tsv.gz", "sha256": parents_sha, "relations": 0},
         "species_taxa": {"file": "registry_v1_species_taxa.jsonl.gz", "sha256": taxa_sha},
         "taxonomy": {"file": TAXONOMY_ASSET_NAME, "sha256": tax_sha},
     }

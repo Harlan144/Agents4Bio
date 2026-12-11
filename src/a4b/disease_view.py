@@ -9,12 +9,13 @@ every claim `unverified`, since no claim status field exists yet.
 Only claims with a subject link (a perturbation that models D through a disease gene) yield "D affects <tissue or cell
 type>" rows and regulation rows. Claims that record D but do not link are listed with the reason.
 
-Disease matching uses exact MONDO IDs and unambiguous exact MONDO names, curated seed synonyms, or MONDO EXACT
-synonyms (never MONDO RELATED/BROAD/NARROW synonyms and never uncurated bare short all-caps abbreviations): registry v1
-stores no term parents, so a context that records a more specific disease under D does not match. Links resolved only
-from a free-text ``disease_state`` label carry ``disease_match: "resolved_label"`` rather than ``"exact_id"`` and are
-counted separately from exact-ID direct links in site export counts. Non-disease states (such as ``healthy``,
-``control``, ``baseline``, ``wild-type``, ``normal``, ``uninfected``, ``non-diseased``) never link to any disease.
+Disease matching uses exact MONDO IDs, unambiguous exact MONDO names, curated seed synonyms, MONDO EXACT
+synonyms (never MONDO RELATED/BROAD/NARROW synonyms and never uncurated bare short all-caps abbreviations), or
+descendant MONDO terms whose ``is_a`` ancestors in the registry include D. Links resolved only from a free-text
+``disease_state`` label carry ``disease_match: "resolved_label"``, and links matched through a descendant disease
+carry ``disease_match: "parent_match"`` rather than ``"exact_id"``; both are counted separately from exact-ID
+direct links in site export counts. Non-disease states (such as ``healthy``, ``control``, ``baseline``, ``wild-type``,
+``normal``, ``uninfected``, ``non-diseased``) never link to any disease.
 
 A version 0.2 entry is read through ``a4b.normaliser``, in the normal form of each claim. Its context records D when
 its ``disease_state`` is D or its model's ``models_disease`` holds D. A disease recorded only on the model yields a
@@ -77,6 +78,12 @@ LINK_STATUS = "proposed"
 HUMAN = "NCBITaxon:9606"
 DISEASE_MATCH = "exact_id"
 DISEASE_MATCH_ALIAS = "resolved_label"
+DISEASE_MATCH_PARENT = "parent_match"
+_DISEASE_MATCH_PRECEDENCE = {
+    DISEASE_MATCH: 0,
+    DISEASE_MATCH_ALIAS: 1,
+    DISEASE_MATCH_PARENT: 2,
+}
 DISEASE_CONTEXT_LINK_TYPE = "disease_context"
 DISEASE_CONTEXT_GRADE = "disease_state_context"
 NO_EFFECT = "studied, no effect found"
@@ -84,8 +91,8 @@ GENE_ORDER_BASIS = ("highest score from a single data source in this view (the O
                     "is not used for the order)")
 AGGREGATE_SOURCE = "open_targets"
 CLAIM_MARKS = ("claim_type", "asserted_strength", "author_certainty")
-DISEASE_MATCHING = ("exact MONDO ID or unambiguous exact MONDO/seed disease synonym only: registry v1 stores no term "
-                    "parents, so a context recording a more specific disease does not match")
+DISEASE_MATCHING = ("exact MONDO ID, unambiguous exact MONDO/seed disease synonym (resolved_label), or a descendant "
+                    "MONDO disease whose is_a ancestors include the disease (parent_match)")
 TISSUE_TARGETING = ("not recorded: no structured field says whether the perturbation was confined to this tissue or "
                     "cell type by the experimenter")
 ENTRY_FILES = (("paper.yaml", "paper.schema.json"), ("experiments.yaml", "experiments.schema.json"),
@@ -330,6 +337,90 @@ def _diseases_recorded(
 
 def _records(values: list[Any], disease: str) -> bool:
     return any(isinstance(v, str) and normalise_curie(v) == disease for v in values)
+
+
+def _disease_ancestor_ids(
+    reg: Registry | None,
+    disease_id: str,
+    cache: dict[str, frozenset[str]],
+) -> frozenset[str]:
+    if reg is None:
+        return frozenset()
+    cached = cache.get(disease_id)
+    if cached is not None:
+        return cached
+    anc = frozenset(row["id"] for row in reg.ancestors_of(disease_id, relations=("is_a",)))
+    cache[disease_id] = anc
+    return anc
+
+
+def _match_disease_id(
+    candidate_id: str | None,
+    target_disease: str,
+    reg: Registry | None,
+    ancestor_cache: dict[str, frozenset[str]],
+    *,
+    via_alias: bool = False,
+) -> str | None:
+    if candidate_id is None:
+        return None
+    if candidate_id == target_disease:
+        return DISEASE_MATCH_ALIAS if via_alias else DISEASE_MATCH
+    if target_disease in _disease_ancestor_ids(reg, candidate_id, ancestor_cache):
+        return DISEASE_MATCH_PARENT
+    return None
+
+
+def _match_context_diseases(
+    ctx: dict[str, Any],
+    target_disease: str,
+    reg: Registry | None,
+    ds_cache: dict[str, tuple[str | None, str | None, str | None]],
+    ancestor_cache: dict[str, frozenset[str]],
+) -> dict[str, Any]:
+    state = ctx.get("disease_state")
+    ds_id, ds_raw_kind, ds_raw_label = _resolve_context_disease_state(state, reg, ds_cache)
+    ds_match_kind = _match_disease_id(
+        ds_id,
+        target_disease,
+        reg,
+        ancestor_cache,
+        via_alias=(ds_raw_kind == DISEASE_MATCH_ALIAS),
+    )
+    md_list = list(ctx.get("models_disease", ()))
+    md_direct = _records(md_list, target_disease)
+    md_parent_id: str | None = None
+    if not md_direct and reg is not None:
+        for val in md_list:
+            if isinstance(val, str) and not is_non_disease_state_label(val):
+                norm_val = normalise_curie(val)
+                if (
+                    norm_val != target_disease
+                    and reg.exists(norm_val, {"disease"})
+                    and target_disease in _disease_ancestor_ids(reg, norm_val, ancestor_cache)
+                ):
+                    md_parent_id = norm_val
+                    break
+    md_match_kind = DISEASE_MATCH if md_direct else (DISEASE_MATCH_PARENT if md_parent_id else None)
+    recorded = _diseases_recorded(ctx, reg, ds_cache)
+    rec_direct = _records(recorded, target_disease)
+    candidates = [k for k in (ds_match_kind, md_match_kind) if k is not None]
+    claim_match = min(candidates, key=lambda k: _DISEASE_MATCH_PRECEDENCE[k]) if candidates else None
+    matched_child_id = None
+    if claim_match == DISEASE_MATCH_PARENT:
+        matched_child_id = ds_id if ds_match_kind == DISEASE_MATCH_PARENT else md_parent_id
+    return {
+        "state": state,
+        "recorded": recorded,
+        "ds_id": ds_id,
+        "ds_match_kind": ds_match_kind,
+        "ds_raw_label": ds_raw_label,
+        "ds_matches": ds_match_kind is not None,
+        "md_matches": md_match_kind is not None,
+        "rec_direct": rec_direct,
+        "claim_match": claim_match,
+        "matched_child_id": matched_child_id,
+    }
 
 
 def _no_effect(claim: dict[str, Any]) -> bool:
@@ -885,6 +976,7 @@ def disease_view(
     open_questions: list[dict[str, Any]] = []
     seen_open_question_ids: set[str] = set()
     ds_cache: dict[str, tuple[str | None, str | None, str | None]] = {}
+    ancestor_cache: dict[str, frozenset[str]] = {}
     for entry in entries:
         for claim in entry["claims"]:
             n_claims += 1
@@ -896,14 +988,17 @@ def disease_view(
             if ctx is None:
                 problem(entry, claim, "context_id", claim["context_id"], "not defined in experiments.yaml; claim not used")
                 continue
-            state = ctx.get("disease_state")
-            ds_id, ds_match_kind, ds_raw_label = _resolve_context_disease_state(state, reg, ds_cache)
-            ds_matches = ds_id == disease and ds_match_kind is not None
-            md_matches = _records(list(ctx.get("models_disease", ())), disease)
-            recorded = _diseases_recorded(ctx, reg, ds_cache)
+            ctx_match = _match_context_diseases(ctx, disease, reg, ds_cache, ancestor_cache)
+            state = ctx_match["state"]
+            ds_id = ctx_match["ds_id"]
+            ds_match_kind = ctx_match["ds_match_kind"]
+            ds_raw_label = ctx_match["ds_raw_label"]
+            ds_matches = ctx_match["ds_matches"]
+            md_matches = ctx_match["md_matches"]
+            recorded = ctx_match["recorded"]
             if claim.get("claim_type") == "open_question":
                 subj_obj_ids = {claim["subject"].get("id"), claim["object"].get("id"), claim["subject"].get("target"), claim["object"].get("target")}
-                if (ds_matches or md_matches or _records(recorded, disease) or disease in subj_obj_ids) and cid not in seen_open_question_ids:
+                if (ds_matches or md_matches or ctx_match["rec_direct"] or disease in subj_obj_ids) and cid not in seen_open_question_ids:
                     seen_open_question_ids.add(cid)
                     open_questions.append({
                         "claim_id": cid,
@@ -923,11 +1018,12 @@ def disease_view(
                 disease_values[value] += 1
             if not recorded:
                 without_disease.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": NO_DISEASE})
-            if not (ds_matches or md_matches or _records(recorded, disease)):
+            claim_disease_match = ctx_match["claim_match"]
+            if claim_disease_match is None:
                 continue
             under_disease.append((entry, claim, ctx))
-            claim_disease_match = DISEASE_MATCH if (md_matches or ds_match_kind == DISEASE_MATCH) else DISEASE_MATCH_ALIAS
             links_before = len(links)
+            ds_ctx_label = ds_raw_label or (ds_id if ds_match_kind == DISEASE_MATCH_PARENT else None)
 
             subj = claim["subject"]
             if ("key" in claim and claim["predicate"] in observed_predicates
@@ -936,7 +1032,7 @@ def disease_view(
                 if reason:
                     not_linked.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": reason})
                     if ds_matches:
-                        add_disease_context_link(entry, claim, ds_match_kind, ds_raw_label)
+                        add_disease_context_link(entry, claim, ds_match_kind, ds_ctx_label)
                 continue
             for end in (claim["object"], subj) if claim.get("either_order") else (claim["object"],):
                 if end["type"] == "perturbation":
@@ -968,7 +1064,7 @@ def disease_view(
             if reason:
                 not_linked.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": reason})
             if ds_matches and len(links) == links_before:
-                add_disease_context_link(entry, claim, ds_match_kind, ds_raw_label)
+                add_disease_context_link(entry, claim, ds_match_kind, ds_ctx_label)
 
     subject_links: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for lk in links:
@@ -1003,10 +1099,8 @@ def disease_view(
 
     def _aggregate_disease_match(lks: list[dict[str, Any]]) -> str:
         row_matches = {lk["disease_match"] for lk in lks}
-        if row_matches == {DISEASE_MATCH}:
-            return DISEASE_MATCH
-        if row_matches == {DISEASE_MATCH_ALIAS}:
-            return DISEASE_MATCH_ALIAS
+        if len(row_matches) == 1:
+            return next(iter(row_matches))
         return "mixed"
 
     affects: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
@@ -1016,7 +1110,14 @@ def disease_view(
         groups: dict[tuple[bool, str], list[tuple[dict, dict, dict]]] = collections.defaultdict(list)
         for entry, claim, ctx in linked:
             ds_resolved_id, ds_resolved_kind, _ = _resolve_context_disease_state(ctx.get("disease_state"), reg, ds_cache)
-            if not (ds_resolved_id == disease and ds_resolved_kind is not None) and ctx["model_delivery"] not in MODEL_WIDE_DELIVERY:
+            ds_ctx_matched = _match_disease_id(
+                ds_resolved_id,
+                disease,
+                reg,
+                ancestor_cache,
+                via_alias=(ds_resolved_kind == DISEASE_MATCH_ALIAS),
+            ) is not None
+            if not ds_ctx_matched and ctx["model_delivery"] not in MODEL_WIDE_DELIVERY:
                 unresolved[kind].append({
                     "claim_id": claim["claim_id"], "paper_id": entry["paper_id"], "value": None,
                     "model_delivery": ctx["model_delivery"],
@@ -1233,8 +1334,8 @@ def disease_view(
                 "claim_verification": lk["claim_verification"], **{k: lk[k] for k in CLAIM_MARKS},
                 "direction": lk["direction"], "significance": lk["significance"],
                 "sources": [], "licence_layers": []})
-            if lk["disease_match"] == DISEASE_MATCH:
-                item["disease_match"] = DISEASE_MATCH
+            if _DISEASE_MATCH_PRECEDENCE.get(lk["disease_match"], 99) < _DISEASE_MATCH_PRECEDENCE.get(item["disease_match"], 99):
+                item["disease_match"] = lk["disease_match"]
             item["sources"].append(lk["assertion"]["source"])
             item["licence_layers"] = sorted(set(item["licence_layers"]) | {lk["licence_layer"]}, key=LAYERS.index)
         single = [e for e in g["edges"] if e["source"] != AGGREGATE_SOURCE and e["score"] is not None]
@@ -1312,6 +1413,12 @@ def disease_view(
         1 for _, c, _ in linked
         if any(lk["disease_match"] == DISEASE_MATCH for lk in subject_links[c["claim_id"]])
     )
+    n_claims_linked_resolved_label = sum(
+        1 for _, c, _ in linked
+        if not any(lk["disease_match"] == DISEASE_MATCH for lk in subject_links[c["claim_id"]])
+        and any(lk["disease_match"] == DISEASE_MATCH_ALIAS for lk in subject_links[c["claim_id"]])
+    )
+    n_claims_linked_parent_match = len(linked) - n_claims_linked_exact - n_claims_linked_resolved_label
     out = {
         "disease_id": disease, "disease_name": reg.get(disease)["name"], "view": layer, "layers": view_layers,
         "licence_label": q["licence_label"], "disease_matching": DISEASE_MATCHING,
@@ -1319,7 +1426,8 @@ def disease_view(
         "n_papers": len(entries), "n_claims": n_claims, "disease_values_seen": dict(disease_values),
         "n_claims_recording_disease": n_under, "n_claims_linked": len(linked),
         "n_claims_linked_exact": n_claims_linked_exact,
-        "n_claims_linked_resolved_label": len(linked) - n_claims_linked_exact,
+        "n_claims_linked_resolved_label": n_claims_linked_resolved_label,
+        "n_claims_linked_parent_match": n_claims_linked_parent_match,
         "n_claims_observed": len(observed_ids),
         "n_claims_disease_context": len(disease_context_links),
         "n_gene_only_claims": len(gene_only_claim_ids),
@@ -1430,6 +1538,10 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
         f"{result['n_claims_observed']} as an observation on a gene associated with it ({OBSERVED}: measured in "
         f"patients, samples or models with the disease, not an experiment on the gene)."
     )
+    if result.get("n_claims_linked_parent_match"):
+        claims_summary += (
+            f" Parent-disease matches ({DISEASE_MATCH_PARENT}): {result['n_claims_linked_parent_match']}."
+        )
     if result.get("n_claims_disease_context"):
         claims_summary += (
             f" Disease-context claims ({DISEASE_CONTEXT_GRADE}, via context.disease_state without a direct "
@@ -1472,9 +1584,14 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
         header(n, title, key)
         for label, rows in (("", p[key]["rows"]), (f"{NO_EFFECT}: ", p[key]["studied_no_effect"])):
             for r in rows:
+                match_bit = (
+                    f", disease match {r['disease_match']}"
+                    if r.get("disease_match") and r["disease_match"] != DISEASE_MATCH
+                    else ""
+                )
                 lines.append(f"  - {label}{r['term_name']} ({r['term_id']}): {r['n_claims']} claims in {r['n_papers']} "
                              f"papers {r['claim_ids']}, {r['verification']}, gene match {', '.join(r['gene_grades'])}, "
-                             f"layer {r['licence_layer']}")
+                             f"layer {r['licence_layer']}{match_bit}")
                 lines.append(f"      delivery: {'; '.join(delivery(d) for d in r['delivery'])}")
                 lines.append(f"      tissue targeting: {r['tissue_targeting']}")
         if result["unresolved"][kind]:
@@ -1500,7 +1617,12 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
             claim_counts = f" [claims: {len(g['linked_claims'])} exact, {len(gene_only_list)} {GENE_ONLY_GRADE}]"
         lines.append(f"  - {g['symbol'] or 'no symbol given'} ({g['gene_id']}, {score}): {srcs}{claim_counts}")
         for c in g["linked_claims"]:
-            lines.append(f"      claim {c['claim_id']} [{c['link_type']}, {c['status']}, {c['grade']}, "
+            match_bit = (
+                f", {c['disease_match']}"
+                if c.get("disease_match") and c["disease_match"] != DISEASE_MATCH
+                else ""
+            )
+            lines.append(f"      claim {c['claim_id']} [{c['link_type']}, {c['status']}, {c['grade']}{match_bit}, "
                          f"{c['claim_verification']}, via {c['claim_gene_id']}, layer {'/'.join(c['licence_layers'])}; "
                          f"{c['claim_type']}, {c['asserted_strength']}, {c['author_certainty']}"
                          + (f"; direction {c['direction']}, significance {c['significance'] or 'not recorded'}"
@@ -1519,8 +1641,13 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
 
     header(4, "GENES REGULATING (what the disease gene's perturbation does, from claims)", "genes_regulating")
     for r in p["genes_regulating"]["rows"]:
+        match_bit = (
+            f", {r['disease_match']}"
+            if r.get("disease_match") and r["disease_match"] != DISEASE_MATCH
+            else ""
+        )
         lines.append(f"  - {r['perturbation_kind'] or 'perturbation (kind not given)'} of {r['perturbed_gene_name']} "
-                     f"({r['perturbed_gene_id']}; disease gene {', '.join(r['disease_genes'])}, {', '.join(r['gene_grades'])}) "
+                     f"({r['perturbed_gene_id']}; disease gene {', '.join(r['disease_genes'])}, {', '.join(r['gene_grades'])}{match_bit}) "
                      f"{r['predicate']} {r['object_name'] or r['object_id'] or 'no object id given'} "
                      f"({r['object_type']}), direction {r['direction']}"
                      + (f", qualifiers {r['qualifiers']}" if r["qualifiers"] else "")

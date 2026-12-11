@@ -60,6 +60,7 @@ def _make_synth_repo(root: Path) -> tuple[Path, Path]:
         "is_high_confidence\tgoc_score\twga_coverage\n"
     )
     orth_sha = _write_gz(reg_dir / "registry_v1_orthologs.tsv.gz", orth_header)
+    parents_sha = _write_gz(reg_dir / "registry_v1_parents.tsv.gz", "child_id\tparent_id\trelation\n")
     manifest = {
         "snapshot": {"file": "registry_v1_terms.jsonl.gz", "sha256": terms_sha},
         "orthologs": {
@@ -70,6 +71,7 @@ def _make_synth_repo(root: Path) -> tuple[Path, Path]:
             "release": "116",
             "relations": 0,
         },
+        "parents": {"file": "registry_v1_parents.tsv.gz", "sha256": parents_sha, "relations": 0},
         "species_taxa": {"file": "registry_v1_species_taxa.jsonl.gz", "sha256": taxa_sha},
     }
     (reg_dir / "registry_v1_sources.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")

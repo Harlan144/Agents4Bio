@@ -55,6 +55,7 @@ from a4b.disease_view import (
     DISEASE_CONTEXT_LINK_TYPE,
     DISEASE_MATCH,
     DISEASE_MATCH_ALIAS,
+    DISEASE_MATCH_PARENT,
     GENE_ONLY_GRADE,
     GENE_ORDER_BASIS,
     NO_GENE_OBSERVED,
@@ -115,10 +116,50 @@ LINK_TYPES = {"subject_perturbation": "the claim perturbs this gene",
 DISEASE_CONTEXT_GRADES = {DISEASE_CONTEXT_GRADE: "disease context (context.disease_state)"}
 GENE_ONLY_GRADES = {GENE_ONLY_GRADE: "gene-only link (no disease on record; curated genetic source)"}
 DISEASE_MATCH_LABELS = {DISEASE_MATCH: "exact MONDO ID", DISEASE_MATCH_ALIAS: "resolved canonical disease alias",
+                        DISEASE_MATCH_PARENT: "matched via parent disease term",
                         GENE_ONLY_GRADE: "no disease on record (gene-only curated genetic link)"}
 TISSUE_DISEASE_MATCH_LABELS = {DISEASE_MATCH: DISEASE_MATCH_LABELS[DISEASE_MATCH],
                              DISEASE_MATCH_ALIAS: DISEASE_MATCH_LABELS[DISEASE_MATCH_ALIAS],
-                             "mixed": "exact MONDO ID and resolved canonical disease alias"}
+                             DISEASE_MATCH_PARENT: DISEASE_MATCH_LABELS[DISEASE_MATCH_PARENT],
+                             "mixed": "mixed disease match"}
+_DISEASE_MATCH_ORDER = (DISEASE_MATCH, DISEASE_MATCH_ALIAS, DISEASE_MATCH_PARENT)
+_DISEASE_MATCH_SHORT_LABELS = {
+    DISEASE_MATCH: "exact ID",
+    DISEASE_MATCH_ALIAS: "resolved alias",
+    DISEASE_MATCH_PARENT: "via parent disease",
+}
+
+
+def _format_disease_match_text(matches: set[str], labels: dict[str, str]) -> str:
+    ordered = [labels[k] for k in _DISEASE_MATCH_ORDER if k in matches]
+    if not ordered:
+        raise ValueError(f"Unknown disease match kinds: {sorted(matches)}")
+    if len(ordered) == 1:
+        return ordered[0]
+    if len(ordered) == 2:
+        return f"{ordered[0]} and {ordered[1]}"
+    return f"{', '.join(ordered[:-1])} and {ordered[-1]}"
+
+
+def _disease_match_badge(match_kind: str | None, match_label: str | None = None) -> tuple[str, str] | None:
+    if match_kind in (None, DISEASE_MATCH):
+        return None
+    if match_kind in (DISEASE_MATCH_ALIAS, DISEASE_MATCH_PARENT):
+        return DISEASE_MATCH_LABELS[match_kind], _DISEASE_MATCH_SHORT_LABELS[match_kind]
+    if match_kind == "mixed":
+        constituents = (
+            {k for k in _DISEASE_MATCH_ORDER if DISEASE_MATCH_LABELS[k] in match_label}
+            if isinstance(match_label, str)
+            else set()
+        )
+        if len(constituents) >= 2:
+            return (
+                _format_disease_match_text(constituents, DISEASE_MATCH_LABELS),
+                _format_disease_match_text(constituents, _DISEASE_MATCH_SHORT_LABELS),
+            )
+        label = match_label if isinstance(match_label, str) and match_label else TISSUE_DISEASE_MATCH_LABELS["mixed"]
+        return label, "mixed match"
+    return None
 PREDICATES = {
     "increases": "increases", "decreases": "decreases", "required_for": "is required for",
     "sufficient_for": "is sufficient for", "no_effect_on": "has no effect on",
@@ -633,14 +674,22 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
             genes.append(by_id[gid])
         by_id[gid]["rows"] += extra["edges"]
 
-    def _match_kind(matches: set[str]) -> str:
-        if matches == {DISEASE_MATCH}:
-            return DISEASE_MATCH
-        if matches == {DISEASE_MATCH_ALIAS}:
-            return DISEASE_MATCH_ALIAS
-        return "mixed"
-
-    def _match_extra(match_kind: str | None) -> dict[str, str]:
+    def _match_extra(match_kind: str | set[str] | None) -> dict[str, str]:
+        if isinstance(match_kind, set):
+            if not match_kind or match_kind == {DISEASE_MATCH}:
+                return {}
+            if len(match_kind) == 1:
+                kind = next(iter(match_kind))
+                if kind == DISEASE_MATCH:
+                    return {}
+                return {
+                    "disease_match": kind,
+                    "disease_match_label": plain(TISSUE_DISEASE_MATCH_LABELS, kind, "disease match"),
+                }
+            return {
+                "disease_match": "mixed",
+                "disease_match_label": _format_disease_match_text(match_kind, DISEASE_MATCH_LABELS),
+            }
         if match_kind in (None, DISEASE_MATCH):
             return {}
         return {
@@ -664,7 +713,15 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         if match_kind == DISEASE_MATCH:
             claim_genes_exact.setdefault(cid, set()).add(gid)
         claim_layer[cid] = OPEN if claim_layer.get(cid) == OPEN else lk["licence_layer"]
-    claims = [{**x.claim(cid, claim_layer[cid], True), **_match_extra(_match_kind(claim_matches[cid]))}
+
+    def _row_matches(r: dict[str, Any]) -> set[str]:
+        matches = {m for cid in r.get("claim_ids", ()) for m in claim_matches.get(cid, ())}
+        if matches:
+            return matches
+        dm = r.get("disease_match")
+        return {dm} if dm else {DISEASE_MATCH}
+
+    claims = [{**x.claim(cid, claim_layer[cid], True), **_match_extra(claim_matches[cid])}
               for cid in sorted(claim_genes)]
     claims += [x.claim(c["claim_id"], OPEN, False, not_linked_reason(c["reason"])) for c in view["claims_not_linked"]
                if c["claim_id"] not in claim_genes]
@@ -844,12 +901,12 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
                         **({"observed": True} if is_obs else {}),
                     )
     for ekey, rec in claim_edge_index.items():
-        rec.update(_match_extra(_match_kind(claim_edge_matches[ekey])))
+        rec.update(_match_extra(claim_edge_matches[ekey]))
     regulation = []
     for r in view["parts"]["genes_regulating"]["rows"] + sa["regulation"]:
         name, has_id = (r["object_name"], True) if r["object_name"] else _term(reg, r["object_id"])
         rk = node(f"r:{r['object_id']}", "readout", name, {"readout_id": _scalar(r["object_id"])}, has_id=has_id)
-        reg_match_extra = _match_extra(r.get("disease_match"))
+        reg_match_extra = _match_extra(_row_matches(r))
         regulation.append({
             "readout": {"id": _scalar(r["object_id"]), "name": name, "has_registry_id": has_id, "type": r["object_type"]},
             "perturbed_gene": {"id": r["perturbed_gene_id"], "name": r["perturbed_gene_name"]},
@@ -872,7 +929,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         for r in part["rows"] + part["studied_no_effect"] + sa[kind]:
             tk = node(f"t:{r['term_id']}", kind, r["term_name"], {"term_id": r["term_id"]})
             no = r["relation"] != "affects"
-            tissue_match_extra = _match_extra(r.get("disease_match"))
+            tissue_match_extra = _match_extra(_row_matches(r))
             groups["studied_no_effect" if no else "affected"].append(
                 {"term_id": r["term_id"], "name": r["term_name"], "claim_ids": list(r["claim_ids"]),
                  **tissue_match_extra,
@@ -924,7 +981,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
                                   "status": c["status"], "status_label": "proposed link",
                                   **({"disease_match": c["disease_match"],
                                       "disease_match_label": plain(DISEASE_MATCH_LABELS, c["disease_match"], "disease match")}
-                                     if c.get("disease_match") == DISEASE_MATCH_ALIAS else {}),
+                                     if c.get("disease_match") in (DISEASE_MATCH_ALIAS, DISEASE_MATCH_PARENT) else {}),
                                   **(_as_recorded(c) if c["link_type"] == OBSERVED else {})}
                                  for c in g["linked_claims"]],
                "node": ids.get(f"g:{g['gene_id']}")}
@@ -975,7 +1032,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
                   "tissues_and_cell_types": sum(
                       1 for kind in ("tissue", "cell_type")
                       for r in tissues[kind]["affected"]
-                      if r.get("disease_match") != DISEASE_MATCH_ALIAS
+                      if DISEASE_MATCH in _row_matches(r)
                   )},
         "share_alike_additions": {"genes": len(genes) - n_open, "drugs": sum(not d["in_open_sources"] for d in drug_list)},
         "coverage": {"genes_with_claims": sum(1 for g in genes if g["in_open_sources"] and g["gene_id"] in with_claims_exact),
@@ -1606,10 +1663,9 @@ def _claim_item(c: dict[str, Any], papers: dict[str, dict[str, Any]], anchor: st
     marks += [f"“{t}”{NO_ID_SUFFIX}" for t in c["terms_without_id"]]
     marks += ["the paper has been retracted"] if c["paper_retracted"] else []
     marks += ["linked through a share-alike source"] if c["layer"] == SHARE_ALIKE else []
-    if c.get("disease_match") == DISEASE_MATCH_ALIAS:
-        marks.append("resolved alias")
-    elif c.get("disease_match") == "mixed":
-        marks.append("exact ID and resolved alias")
+    badge = _disease_match_badge(c.get("disease_match"), c.get("disease_match_label"))
+    if badge is not None:
+        marks.append(badge[1])
     item = {"text": c["sentence"], "status": c["status_label"], "marks": marks,
             "where": f"Where in the paper: {c['where']}.", "paper": p["title"] + (f" ({p['year']})" if p["year"] else ""),
             "href": p["url"], "anchor": anchor, "ref": f"Claim {c['claim_id']}"}
@@ -1958,19 +2014,19 @@ def render_disease_page(data: dict[str, Any]) -> str:
     def claim_links(ids: list[str], sep: str = "<br>") -> str:
         return sep.join(_link(items[c]["anchor"], items[c]["text"]) for c in ids if c in items)
 
-    def alias_mark(match_kind: str | None) -> str:
-        if match_kind == DISEASE_MATCH_ALIAS:
-            return ' <span class="mark" title="resolved canonical disease alias">resolved alias</span>'
-        if match_kind == "mixed":
-            return ' <span class="mark" title="exact MONDO ID and resolved canonical disease alias">exact ID and resolved alias</span>'
-        return ""
+    def alias_mark(match_kind: str | None, match_label: str | None = None) -> str:
+        badge = _disease_match_badge(match_kind, match_label)
+        if badge is None:
+            return ""
+        title, short = badge
+        return f' <span class="mark" title="{e(title)}">{e(short)}</span>'
 
     grows = []
     for g in data["genes"]:
         lines = [_src_item(r, _score(r)) for r in g["sources"]]
         filt = " ".join([g["symbol"], g["gene_id"]] + [x["text"] for x in lines]).lower()
         cids = list(dict.fromkeys(c["claim_id"] for c in g["linked_claims"]))
-        claim_match = {c["claim_id"]: c.get("disease_match") for c in g["linked_claims"]}
+        claim_match = {c["claim_id"]: (c.get("disease_match"), c.get("disease_match_label")) for c in g["linked_claims"]}
         order = g.get("order")
         order_text = f"{order['score']:.3f} ({order['source_name']})" if order else "no single-source score"
         grows.append(
@@ -1980,7 +2036,7 @@ def render_disease_page(data: dict[str, Any]) -> str:
             f'{e(order_text)}</td>'
             f'<td>{"<br>".join(_line_html(x) for x in lines)}</td>'
             f'<td data-v="{len(cids)}"><span class="mono">{len(cids)}</span>'
-            + (f"<ul>{''.join('<li>' + claim_links([c]) + alias_mark(claim_match.get(c)) + '</li>' for c in cids)}</ul>" if cids else "") + "</td></tr>")
+            + (f"<ul>{''.join('<li>' + claim_links([c]) + alias_mark(*claim_match.get(c, (None, None))) + '</li>' for c in cids)}</ul>" if cids else "") + "</td></tr>")
     genes_html = (f'<section><h2 id="genes">Genes associated with the disease ({st["genes_associated"]})</h2>'
                   f"<p>Genes the public databases associate with {e(name)}, via Open Targets, in the order of the "
                   f"{e(data['gene_order']['basis'])}.</p>"
@@ -1991,7 +2047,7 @@ def render_disease_page(data: dict[str, Any]) -> str:
 
     if data["regulation"]:
         rrows = [f"<tr><td>{e(r['readout']['name'])} {_focus_link(r['node'])}</td>"
-                 f"<td>{claim_links(r['claim_ids'])}{alias_mark(r.get('disease_match'))}</td>"
+                 f"<td>{claim_links(r['claim_ids'])}{alias_mark(r.get('disease_match'), r.get('disease_match_label'))}</td>"
                  f"<td>{e(', '.join(r['disease_genes']))}</td><td>"
                  + e("studied, no effect found" if r["studied_no_effect"] else r["direction_label"])
                  + (' <span class="mark sa">Share-alike</span>' if r["layer"] == SHARE_ALIKE else "")
@@ -2013,14 +2069,14 @@ def render_disease_page(data: dict[str, Any]) -> str:
         body = f"<h3>{e(label.capitalize())}s affected</h3>"
         if tv["affected"]:
             body += "<ul>" + "".join(f"<li>{e(r['name'])} <span class=\"mono note\">{e(r['term_id'])}</span>: "
-                                     f"{claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'))}</li>"
+                                     f"{claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'), r.get('disease_match_label'))}</li>"
                                      for r in tv["affected"]) + "</ul>"
         else:
             body += f'<p class="empty">{e(tv["empty_reason"])}</p>'
         body += f'<h3>Modelled in</h3><p class="empty">{e(tv["modelled_in_note"])}</p>'
         if tv["studied_no_effect"]:
             body += (f"<h3>{e(label.capitalize())}s studied, no effect found</h3><ul>" + "".join(
-                f"<li>{e(r['name'])}: {claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'))}</li>"
+                f"<li>{e(r['name'])}: {claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'), r.get('disease_match_label'))}</li>"
                 for r in tv["studied_no_effect"])
                 + "</ul>")
         tparts.append(body)

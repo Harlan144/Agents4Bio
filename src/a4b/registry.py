@@ -47,7 +47,9 @@ INDEX_ENV = "A4B_REGISTRY_INDEX"
 TAXONOMY_DIR_ENV = "A4B_TAXONOMY_DIR"
 _SQLITE_SUFFIXES = {".sqlite", ".sqlite3", ".db"}
 TAXON_PREFIX = "NCBITaxon:"
-INDEX_FORMAT = "6"
+INDEX_FORMAT = "7"
+PARENT_RELATIONS = frozenset({"is_a", "part_of"})
+DEFAULT_ANCESTOR_MAX_DEPTH = 64
 TAXON_ID_RE = re.compile(r"NCBITaxon:[0-9]+")
 EXACT_TAXON_POOL = 1000
 TAXON_LINE_MAX_BYTES = 1024 * 1024
@@ -336,6 +338,31 @@ def _load_orthologs(conn: sqlite3.Connection, registry_dir: Path, blocks: list[d
     )
 
 
+def _load_parents(conn: sqlite3.Connection, registry_dir: Path, block: dict) -> None:
+    conn.execute("CREATE TABLE term_parents(child_id TEXT, parent_id TEXT, relation TEXT)")
+    path = registry_dir / block["file"]
+    if path.is_symlink():
+        raise RuntimeError(f"{path} is a symlink; refusing to read it")
+    _require_plain_file(path)
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        header = f.readline().rstrip("\n").split("\t")
+        if header != ["child_id", "parent_id", "relation"]:
+            raise RuntimeError(f"{path.name} has an unexpected header {header}")
+        rows: list[tuple[str, str, str]] = []
+        for lineno, line in enumerate(f, start=2):
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) != 3 or not cols[0] or not cols[1] or cols[2] not in PARENT_RELATIONS:
+                raise RuntimeError(f"{path.name}:{lineno} has malformed parent edge {cols!r}")
+            rows.append((cols[0], cols[1], cols[2]))
+    if "relations" in block and len(rows) != block["relations"]:
+        raise RuntimeError(f"{path.name} has {len(rows)} relations, the manifest says {block['relations']}")
+    conn.executemany("INSERT INTO term_parents VALUES (?,?,?)", rows)
+    conn.executescript(
+        "CREATE INDEX term_parents_child ON term_parents(child_id);"
+        "CREATE INDEX term_parents_parent ON term_parents(parent_id);"
+    )
+
+
 def _load_taxa(conn: sqlite3.Connection, path: Path, skip: set[str], listed: bool) -> dict[str, bool]:
     """Insert the taxon records of a file, except the IDs in skip; for the listed species' file returns
     ID -> is an alias, in file order (empty otherwise).
@@ -476,6 +503,7 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
             raise RuntimeError(f"genes of {sorted(unlisted)} have no record in the species taxa file")
         gene_taxa = [tid for tid in order if tid in gene_taxa]
         _load_orthologs(conn, registry_dir, files["orthologs"])
+        _load_parents(conn, registry_dir, files["parents"])
         conn.execute("INSERT INTO meta VALUES ('gene_taxa', ?)", (json.dumps(gene_taxa),))
         conn.execute("INSERT INTO meta VALUES ('taxonomy_loaded', ?)", ("1" if files["taxonomy"] else "0",))
         conn.execute("INSERT INTO meta VALUES ('snapshot_sha256_format', ?)", (digest,))
@@ -494,6 +522,7 @@ def _v1_files(manifest: dict[str, Any]) -> dict[str, Any]:
     return {
         "terms": [manifest["snapshot"]["file"], *(e["terms"]["file"] for e in species if e.get("terms"))],
         "orthologs": [manifest["orthologs"], *(e["orthologs"] for e in species if e.get("orthologs"))],
+        "parents": manifest["parents"],
         "taxonomy": manifest["taxonomy"]["file"] if manifest.get("taxonomy") else None,
         "species_taxa": manifest["species_taxa"]["file"],
     }
@@ -560,7 +589,9 @@ def _check_index_trust(index: Path) -> None:
         _check_path_trust(index, follow_symlinks=False)
 
 
-REQUIRED_INDEX_TABLES = frozenset({"meta", "terms", "keys", "taxa", "taxon_keys", "orthologs", "ortholog_files"})
+REQUIRED_INDEX_TABLES = frozenset(
+    {"meta", "terms", "keys", "taxa", "taxon_keys", "orthologs", "ortholog_files", "term_parents"}
+)
 
 
 def pinned_taxonomy_sha256(repo_root: Path | None = None) -> str:
@@ -591,10 +622,17 @@ def compute_v1_index_plan(
     if "species_taxa" not in manifest:
         raise RuntimeError(f"{manifest_path.name} has no species_taxa block; it was built from a species list with no "
                            "taxonomy source. Add the taxonomy source to the species list and rebuild")
+    if "parents" not in manifest:
+        raise RuntimeError(f"{manifest_path.name} has no parents block; rebuild the registry to generate "
+                           "ontology parent edges")
     files = _v1_files(manifest)
     expected = {manifest["snapshot"]["file"]: manifest["snapshot"]["sha256"],
                 manifest["orthologs"]["file"]: manifest["orthologs"]["sha256"],
                 manifest["species_taxa"]["file"]: manifest["species_taxa"]["sha256"]}
+    pblock = manifest["parents"]
+    if not isinstance(pblock, dict) or not pblock.get("file") or not pblock.get("sha256"):
+        raise RuntimeError(f"{manifest_path.name} has an invalid parents block")
+    expected[pblock["file"]] = pblock["sha256"]
     for e in manifest.get("species_files", {}).values():
         for block in (e.get("terms"), e.get("orthologs")):
             if block:
@@ -789,6 +827,7 @@ class Registry:
         self._gene_table_taxa_cache: tuple[str, ...] | None = None
         self._gene_table_taxa_set_cache: frozenset[str] | None = None
         self._taxonomy_loaded_cache: bool | None = None
+        self._has_term_parents_table_cache: bool | None = None
         self.v1_snapshot_sha256 = v1_sha256
         self._label_conflicts = {
             tid for tid, t in self._seed.items()
@@ -806,6 +845,7 @@ class Registry:
         self._gene_table_taxa_cache = None
         self._gene_table_taxa_set_cache = None
         self._taxonomy_loaded_cache = None
+        self._has_term_parents_table_cache = None
         self._mondo_exact_synonyms_cache = None
         self._db.close()
         if self._taxonomy_db is not None:
@@ -1383,6 +1423,106 @@ class Registry:
             if r["predicate"] != "ortholog_of" or frozenset((r["subject"], r["object"])) not in compara_pairs
         ]
         return seed + compara
+
+    def _has_term_parents_table(self) -> bool:
+        if self._has_term_parents_table_cache is None:
+            row = self._db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='term_parents'"
+            ).fetchone()
+            self._has_term_parents_table_cache = row is not None
+        return self._has_term_parents_table_cache
+
+    @staticmethod
+    def _normalise_parent_relations(relations: Iterable[str] | str | None) -> tuple[str, ...]:
+        if relations is None:
+            return tuple(sorted(PARENT_RELATIONS))
+        rel_set = {relations} if isinstance(relations, str) else set(relations)
+        if not rel_set or not rel_set.issubset(PARENT_RELATIONS):
+            raise ValueError(
+                f"relations must be a non-empty subset of {sorted(PARENT_RELATIONS)}, got {relations!r}"
+            )
+        return tuple(sorted(rel_set))
+
+    def parents_of(
+        self,
+        term_id: str,
+        relations: Iterable[str] | str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Direct ontology parent edges for ``term_id`` (excluding self), sorted by ``(id, relation)``.
+
+        ``relations`` filters to a non-empty subset of ``{'is_a', 'part_of'}`` (default: both).
+        """
+        rel_tuple = self._normalise_parent_relations(relations)
+        if not isinstance(term_id, str) or not term_id:
+            return []
+        rel_set = set(rel_tuple)
+        pairs: set[tuple[str, str]] = set()
+        if self._has_term_parents_table():
+            marks = ",".join("?" * len(rel_tuple))
+            for pid, rel in self._db.execute(
+                f"SELECT parent_id, relation FROM term_parents WHERE child_id = ? AND relation IN ({marks})",
+                (term_id, *rel_tuple),
+            ):
+                if pid and pid != term_id:
+                    pairs.add((pid, rel))
+        for rel in self.relations:
+            pred = rel.get("predicate")
+            obj = rel.get("object")
+            if pred in rel_set and rel.get("subject") == term_id and isinstance(obj, str) and obj and obj != term_id:
+                pairs.add((obj, pred))
+        out: list[dict[str, Any]] = []
+        for pid, rel_name in sorted(pairs):
+            term = self.get(pid)
+            out.append({"id": pid, "relation": rel_name, "name": term["name"] if term else None})
+        return out
+
+    def ancestors_of(
+        self,
+        term_id: str,
+        relations: Iterable[str] | str | None = None,
+        max_depth: int | None = DEFAULT_ANCESTOR_MAX_DEPTH,
+    ) -> list[dict[str, Any]]:
+        """Cycle-safe BFS ancestors of ``term_id`` (excluding self), ordered child -> ... -> root by ``depth``.
+
+        Each entry has ``id``, ``depth`` (1 for direct parents), ``relations`` (sorted relations reached at that
+        minimum distance), and ``name``. ``max_depth`` caps traversal depth (``None`` for unbounded cycle-safe BFS).
+        """
+        rel_tuple = self._normalise_parent_relations(relations)
+        if max_depth is not None:
+            if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0:
+                raise ValueError(f"max_depth must be a non-negative integer or None, got {max_depth!r}")
+            if max_depth == 0:
+                return []
+        if not isinstance(term_id, str) or not term_id:
+            return []
+        visited: set[str] = {term_id}
+        frontier: list[str] = [term_id]
+        out: list[dict[str, Any]] = []
+        depth = 0
+        while frontier and (max_depth is None or depth < max_depth):
+            depth += 1
+            next_rels: dict[str, set[str]] = {}
+            for cur in frontier:
+                for edge in self.parents_of(cur, relations=rel_tuple):
+                    pid = edge["id"]
+                    if pid in visited:
+                        continue
+                    next_rels.setdefault(pid, set()).add(edge["relation"])
+            if not next_rels:
+                break
+            next_frontier: list[str] = []
+            for pid in sorted(next_rels):
+                visited.add(pid)
+                next_frontier.append(pid)
+                term = self.get(pid)
+                out.append({
+                    "id": pid,
+                    "depth": depth,
+                    "relations": sorted(next_rels[pid]),
+                    "name": term["name"] if term else None,
+                })
+            frontier = next_frontier
+        return out
 
     def cross_taxon_hits(self, raw_ids: Iterable[str], expected_taxon: str) -> dict[str, list[Any]]:
         """Check unresolved raw feature IDs against all taxa in the registry.

@@ -68,13 +68,15 @@ def reg(tmp_path_factory) -> Registry:
                         "is_high_confidence", "goc_score", "wga_coverage"])
     texts = {"terms.jsonl.gz": "".join(json.dumps(t) + "\n" for t in V1_TERMS),
              "taxa.jsonl.gz": json.dumps(taxon) + "\n",
-             "orthologs.tsv.gz": header + "\n"}
+             "orthologs.tsv.gz": header + "\n",
+             "parents.tsv.gz": "child_id\tparent_id\trelation\n"}
     block = {}
     for name, text in texts.items():
         with gzip.open(data / name, "wt", encoding="utf-8") as f:
             f.write(text)
         block[name] = {"file": name, "sha256": hashlib.sha256((data / name).read_bytes()).hexdigest()}
     manifest = {"snapshot": block["terms.jsonl.gz"], "species_taxa": block["taxa.jsonl.gz"],
+                "parents": {**block["parents.tsv.gz"], "relations": 0},
                 "orthologs": {**block["orthologs.tsv.gz"], "taxon": FAKE_TAXON, "source": "FAKE_source",
                               "release": "FAKE_release", "relations": 0}}
     (data / "registry_v1_sources.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
