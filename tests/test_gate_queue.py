@@ -104,10 +104,10 @@ def test_queue_job_permissions_and_shape() -> None:
         "group": "paper-gate-queue-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}",
         "cancel-in-progress": False,
     }
-    assert [s.get("uses", "").split("@")[0] for s in q["steps"] if "uses" in s] == ["actions/checkout"]
-    checkout = next(s for s in q["steps"] if "uses" in s)
+    assert [s.get("uses", "").split("@")[0] for s in q["steps"] if "uses" in s] == ["actions/checkout", "actions/upload-artifact"]
+    checkout = next(s for s in q["steps"] if str(s.get("uses", "")).startswith("actions/checkout@"))
     assert checkout["with"] == {"ref": "main", "persist-credentials": False}
-    step = next(s for s in q["steps"] if "run" in s)
+    step = next(s for s in q["steps"] if "ci_paper_gate.py queue" in (s.get("run") or ""))
     assert step["run"] == 'python3 -I scripts/ci_paper_gate.py queue --repo "$GH_REPO" --pr "$PR_NUMBER" --refused "$REFUSED" --comments "$COMMENTS"'
     assert set(step["env"]) == {"GITHUB_TOKEN", "GH_REPO", "PR_NUMBER", "REFUSED", "COMMENTS"}
     assert step["env"]["COMMENTS"] == "${{ github.event.pull_request.comments || 0 }}"
