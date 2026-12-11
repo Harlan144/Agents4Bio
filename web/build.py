@@ -66,8 +66,27 @@ def _load_node_ids() -> Any:
     return node_ids_mod
 
 
+def _load_contributors() -> Any:
+    mod = sys.modules.get("a4b.contributors")
+    if mod is not None:
+        return mod
+    path = Path(__file__).resolve().parents[1] / "src" / "a4b" / "contributors.py"
+    if path.is_file():
+        spec = importlib.util.spec_from_file_location("a4b.contributors", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Could not load contributors helpers from {path}")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["a4b.contributors"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+    import a4b.contributors as contributors_mod
+
+    return contributors_mod
+
+
 _gamification = _load_gamification()
 _is_valid_api_node_id = _load_node_ids().is_valid_node_id
+_contributors_mod = _load_contributors()
 
 
 SITE_NAME = "Agents for Biology"
@@ -79,7 +98,7 @@ GITHUB_SPONSORS_ENABLED = True
 GITHUB_SPONSORS_URL = "https://github.com/sponsors/Harlan144"
 DEFAULT_GITHUB_REPO = ""
 DEFAULT_PUBLIC_GITHUB_REPO = "Harlan144/Agents4Bio"
-LEADERBOARD_EXCLUDED_CONTRIBUTORS: frozenset[str] = frozenset({"harlan144"})
+LEADERBOARD_EXCLUDED_CONTRIBUTORS: frozenset[str] = _contributors_mod.LEADERBOARD_EXCLUDED_CONTRIBUTORS
 
 
 def _leaderboard_rows(points_doc: dict[str, Any] | None) -> tuple[list[dict[str, Any]], int]:
@@ -1207,6 +1226,71 @@ def _validate_paper_reviews_doc(doc: Any, repo_root: Path, label: str = "reviews
     return doc
 
 
+def _validate_quests_doc(doc: Any, repo_root: Path, label: str = "quests.json") -> dict[str, Any]:
+    validator = _sub_schema_validator(repo_root, "questsSummary")
+    errs = sorted(validator.iter_errors(doc), key=lambda err: list(err.absolute_path))
+    if errs:
+        first_err = errs[0]
+        loc = ".".join(str(p) for p in first_err.absolute_path) or "<root>"
+        raise ValueError(f"{label} failed questsSummary schema at {loc}: {first_err.message}")
+    quests_list = doc["quests"]
+    counts = doc["counts"]
+    if int(counts["total"]) != len(quests_list):
+        raise ValueError(f"{label} counts.total ({counts['total']}) disagrees with quests length ({len(quests_list)})")
+    for status_name in ("active", "completed", "archived"):
+        actual = sum(1 for q in quests_list if q["status"] == status_name)
+        if int(counts[status_name]) != actual:
+            raise ValueError(f"{label} counts.{status_name} ({counts[status_name]}) disagrees with quests ({actual})")
+    excl_cf = frozenset(h.casefold() for h in LEADERBOARD_EXCLUDED_CONTRIBUTORS)
+    seen_slugs: set[str] = set()
+    for idx, q in enumerate(quests_list):
+        slug = q["slug"]
+        if slug.casefold() in seen_slugs:
+            raise ValueError(f"{label} contains duplicate quest slug {slug!r}")
+        seen_slugs.add(slug.casefold())
+        if len(q["pmcids"]) != len(q["targets"]) or [t["pmcid"] for t in q["targets"]] != q["pmcids"]:
+            raise ValueError(f"{label} quests[{idx}] targets do not match pmcids")
+        completed = int(q["completed"])
+        total = int(q["total"])
+        entered_count = int(q["entered_count"])
+        pct = float(q["pct"])
+        status = q["status"]
+        if total > len(q["targets"]):
+            raise ValueError(f"{label} quests[{idx}] total ({total}) exceeds target count ({len(q['targets'])})")
+        if completed > total:
+            raise ValueError(f"{label} quests[{idx}] completed ({completed}) exceeds total ({total})")
+        if entered_count > len(q["targets"]):
+            raise ValueError(f"{label} quests[{idx}] entered_count ({entered_count}) exceeds targets ({len(q['targets'])})")
+        expected_pct = round(100.0 * completed / total, 1) if total > 0 else 0.0
+        if abs(pct - expected_pct) > 0.05:
+            raise ValueError(f"{label} quests[{idx}] pct ({pct}) disagrees with {completed}/{total} ({expected_pct})")
+        if status == "completed" and (completed != total or abs(pct - 100.0) > 0.05):
+            raise ValueError(f"{label} quests[{idx}] completed quest must have completed == total and pct == 100")
+        if status == "active" and q.get("completed_at") is not None:
+            raise ValueError(f"{label} quests[{idx}] active quest must not have completed_at")
+        if status == "completed" and "completed_at" in q:
+            cat = q["completed_at"]
+            if not isinstance(cat, str) or not cat.strip():
+                raise ValueError(f"{label} quests[{idx}] completed quest has empty completed_at")
+        seen_wall_cf: set[str] = set()
+        for w_row in q["completed_by"]:
+            w_cf = w_row["contributor"].casefold()
+            if w_cf in excl_cf:
+                raise ValueError(f"{label} quests[{idx}] completed_by contains excluded maintainer {w_row['contributor']!r}")
+            if w_cf in seen_wall_cf:
+                raise ValueError(f"{label} quests[{idx}] completed_by contains duplicate {w_row['contributor']!r}")
+            seen_wall_cf.add(w_cf)
+        for t in q["targets"]:
+            pid = str(t["pmcid"])
+            if pid in DEMO_PAPER_IDS or pid.startswith("PMC_DEMO"):
+                raise ValueError(f"{label} quests[{idx}] contains demo paper {pid!r}, which must never reach the site")
+            if t["entry_rel"] is not None and _safe_entry_rel(t["entry_rel"]) is None:
+                raise ValueError(f"{label} quests[{idx}] contains unsafe entry_rel {t['entry_rel']!r}")
+            if _safe_https_url(t["url"]) is None:
+                raise ValueError(f"{label} quests[{idx}] contains unsafe target url {t['url']!r}")
+    return doc
+
+
 def _validate_points_doc(pts_doc: Any, repo_root: Path, label: str = "points.json") -> dict[str, Any]:
     validator = _points_validator(repo_root)
     points_errs = sorted(validator.iter_errors(pts_doc), key=lambda err: list(err.absolute_path))
@@ -1635,6 +1719,17 @@ def load_checked_export(
         rev_doc = _validate_paper_reviews_doc(_load_json_strict(rev_path), repo_root, rev_fname)
         paper_reviews = {p["paper_id"]: p for p in rev_doc["papers"]}
 
+    quests_doc: dict[str, Any] | None = None
+    if "quests" in index_doc and index_doc["quests"] is not None:
+        q_fname = index_doc["quests"]
+        if not isinstance(q_fname, str) or not PLAIN_JSON_FILE_RE.fullmatch(q_fname) or q_fname == "index.json":
+            raise ValueError(f"index.json quests {q_fname!r} is not a safe plain .json filename")
+        q_path = (export_dir / q_fname).resolve()
+        if q_path.parent != export_dir.resolve() or (export_dir / q_fname).is_symlink():
+            raise ValueError(f"index.json quests {q_fname!r} must stay inside export_dir without symlinks")
+        expected_files.add(q_fname)
+        quests_doc = _validate_quests_doc(_load_json_strict(q_path), repo_root, q_fname)
+
     actual_json_files = {p.name for p in export_dir.glob("*.json")}
     unlisted = sorted(actual_json_files - expected_files)
     if unlisted:
@@ -1787,6 +1882,7 @@ def load_checked_export(
         "points": points_doc,
         "contributors": contributors_doc,
         "paper_reviews": paper_reviews,
+        "quests": quests_doc,
         "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
         "disease_context_claims": disease_context_claims,
@@ -4958,6 +5054,7 @@ def _render_shell(
             home_href = "home.html"
             papers_href = "home.html#explore"
             map_href = "claims_map.html"
+            quests_href = "home.html#quests"
             wt_href = "#walkthrough"
             points_href = "home.html#contributors"
             points_rules_href = "home.html#contributors"
@@ -4969,6 +5066,7 @@ def _render_shell(
             home_href = "home.html"
             papers_href = "home.html#explore"
             map_href = "#top"
+            quests_href = "home.html#quests"
             wt_href = "walkthrough.html"
             points_href = "home.html#contributors"
             points_rules_href = "home.html#contributors"
@@ -4980,6 +5078,7 @@ def _render_shell(
             home_href = "#top"
             papers_href = "#explore"
             map_href = "claims_map.html"
+            quests_href = "#quests"
             wt_href = "#walkthrough"
             points_href = "#contributors"
             points_rules_href = "#contributors"
@@ -5000,6 +5099,7 @@ def _render_shell(
         home_href = f"{prefix}index.html"
         papers_href = f"{prefix}papers/index.html"
         map_href = f"{prefix}map/index.html"
+        quests_href = f"{prefix}quests/index.html"
         wt_href = f"{prefix}walkthrough/index.html"
         points_href = f"{prefix}points/index.html"
         points_rules_href = f"{prefix}points/index.html#rules"
@@ -5044,10 +5144,11 @@ def _render_shell(
       <button type="button" class="nav-menu-toggle" data-nav-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span class="nav-menu-label">Menu</span></button>
       <nav class="nav-bar" id="primary-nav" aria-label="Primary">
         <details class="nav-drop" name="nav-menu">
-          <summary class="{_drop_cls(('map', 'papers', 'desk'))}">Map</summary>
+          <summary class="{_drop_cls(('map', 'papers', 'desk', 'quests'))}">Map</summary>
           <div class="nav-drop-menu">
             <a href="{e(map_href)}"{_cls("map")}><span class="nav-drop-title">Claims map</span><span class="nav-drop-sub">Interactive claim network &amp; links</span></a>
             <a href="{e(papers_href)}"{_cls("papers")}><span class="nav-drop-title">Papers</span><span class="nav-drop-sub">All entered open-access papers</span></a>
+            <a href="{e(quests_href)}"{_cls("quests")}><span class="nav-drop-title">Missions &amp; Quests</span><span class="nav-drop-sub">Finite paper goals &amp; Completed-by walls</span></a>
             <a href="{e(map_download_href)}" target="_blank" rel="noopener noreferrer"><span class="nav-drop-title">Download full map</span><span class="nav-drop-sub">One-file SQLite snapshot (CC BY 4.0)</span></a>
           </div>
         </details>
@@ -6364,6 +6465,416 @@ def _render_papers_body(
     """
 
 
+def _resolve_quests_doc(
+    export: dict[str, Any],
+    repo_root: Path,
+    *,
+    quests_path: str | Path | None = None,
+    papers_root: str | Path | None = None,
+) -> dict[str, Any]:
+    if quests_path is None and export.get("quests") is not None:
+        return export["quests"]
+    _ensure_src_on_path(repo_root)
+    from a4b.quests import QUESTS_FILE, load_quests, summarize_quests
+
+    quest_list = load_quests(quests_path or QUESTS_FILE)
+    papers_by_id: dict[str, dict[str, Any]] = {}
+    for p in export.get("papers") or ():
+        pid = p.get("paper_id")
+        if pid:
+            papers_by_id[pid] = {
+                "paper_id": pid,
+                "title": p.get("title"),
+                "url": p.get("url"),
+                "entry_rel": p.get("entry_rel"),
+                "contributor": p.get("contributor"),
+            }
+    if export.get("contributors") is not None:
+        for prof in export["contributors"].get("contributors") or ():
+            cname = prof.get("contributor")
+            for entry in prof.get("entries") or ():
+                pid = entry.get("paper_id")
+                if not pid:
+                    continue
+                if pid not in papers_by_id:
+                    papers_by_id[pid] = {
+                        "paper_id": pid,
+                        "title": entry.get("title"),
+                        "url": _safe_https_url(entry.get("url")),
+                        "entry_rel": _safe_entry_rel(entry.get("entry_rel")),
+                        "contributor": cname,
+                    }
+                elif papers_by_id[pid]["contributor"] is None and cname:
+                    papers_by_id[pid]["contributor"] = cname
+    doc = summarize_quests(
+        quest_list,
+        papers_by_id=papers_by_id,
+        reviews_by_paper=export.get("paper_reviews"),
+        excluded_contributors=LEADERBOARD_EXCLUDED_CONTRIBUTORS,
+        papers_root=papers_root,
+    )
+    return _validate_quests_doc(doc, repo_root, "quests (fallback)")
+
+
+def _render_home_active_quest_card(
+    quests_doc: dict[str, Any] | None,
+    *,
+    quests_href: str = "quests/index.html",
+) -> str:
+    quests_list = (quests_doc or {}).get("quests") or []
+    active = [q for q in quests_list if q.get("status") == "active"]
+    completed = [q for q in quests_list if q.get("status") == "completed"]
+    featured = active[0] if active else (completed[0] if completed else None)
+    if featured is None:
+        return (
+            '<div id="quests" class="milestone-card milestone-card-compact quest-home-card" data-home-quest-card>'
+            '<div class="milestone-head">'
+            '<span class="milestone-title">Missions &amp; Quests</span>'
+            f'<a href="{e(quests_href)}" style="font-size:var(--text-sm);">Browse quests &rarr;</a>'
+            '</div></div>'
+        )
+    done = int(featured["completed"])
+    total = int(featured["total"])
+    pct = float(featured["pct"])
+    is_done = featured["status"] == "completed"
+    at_goal = done >= total and total > 0
+    pill_cls = "status-pill status-passed" if is_done else "status-pill status-pending"
+    pill_lbl = "Completed" if is_done else ("Goal reached" if at_goal else "Active quest")
+    aria_txt = f"{featured['title']}: {done} of {total} papers completed"
+    if is_done:
+        cli_hint = (
+            f'<span class="muted">{len(featured.get("completed_by") or [])} '
+            f'{_plural(len(featured.get("completed_by") or []), "contributor")} on Completed-by wall</span>'
+        )
+    elif at_goal:
+        cli_hint = '<span class="muted">Goal reached &mdash; awaiting completion snapshot</span>'
+    else:
+        cli_hint = f'<span class="muted">CLI: <span class="code-id">a4b find-papers --quest {e(featured["slug"])}</span></span>'
+    return f"""
+    <div id="quests" class="milestone-card milestone-card-compact quest-home-card" data-home-quest-card data-quest-slug="{e(featured['slug'])}">
+      <div class="milestone-head">
+        <span class="milestone-title">Mission: {e(featured['title'])} <span class="{pill_cls}">{e(pill_lbl)}</span></span>
+        <span class="milestone-stat"><strong>{done:,} / {total:,}</strong> {_plural(total, 'paper')} ({pct:.0f}%)</span>
+      </div>
+      <div class="progress-bar-track" role="img" aria-label="{e(aria_txt)}">
+        <div class="progress-seg-done" style="width:{pct:.1f}%;"></div>
+      </div>
+      <div class="quest-home-meta">
+        <span>{e(featured['summary'])} {cli_hint}</span>
+        <a href="{e(quests_href)}">View all quests &rarr;</a>
+      </div>
+    </div>
+    """
+
+
+def _render_quests_hero(
+    quests_doc: dict[str, Any],
+    *,
+    github_repo: str = DEFAULT_GITHUB_REPO,
+) -> str:
+    clean_repo = _github_repo_slug(github_repo)
+    propose_html = ""
+    if clean_repo:
+        issue_url = f"https://github.com/{clean_repo}/issues/new?template=propose-quest.yml"
+        propose_html = (
+            f'<p style="margin-top:var(--s-2);margin-bottom:0;">'
+            f'<a class="btn-secondary-sm" href="{e(issue_url)}" target="_blank" rel="noopener noreferrer">'
+            f"Propose a quest on GitHub &rarr;</a></p>"
+        )
+    return f"""
+    <section class="hero-opening" style="padding-bottom:var(--s-3);">
+      <h1>Missions &amp; Quests</h1>
+      <p class="hero-sub">
+        Finite, completable curation missions with clear start and finish lines. Enter or review target papers to earn a spot on a quest's frozen Completed-by wall once its goal is reached.
+      </p>
+      {propose_html}
+    </section>
+    """
+
+
+def _render_quest_contributor_wall(
+    entries: list[dict[str, Any]],
+    *,
+    heading: str,
+    empty_label: str,
+    contributor_slugs: dict[str, str] | None,
+    wall_attr: str,
+    excluded_note: str = "",
+) -> str:
+    note_html = (
+        f'<p class="muted" style="margin-top:var(--s-1);margin-bottom:0;font-size:var(--text-sm);">{e(excluded_note)}</p>'
+        if excluded_note
+        else ""
+    )
+    if not entries:
+        return (
+            f'<div class="quest-completed-by" {wall_attr}>'
+            f'<h4>{e(heading)}</h4>'
+            f'<p class="muted" style="margin:0;font-size:var(--text-sm);">{e(empty_label)}</p>'
+            f"{note_html}"
+            f"</div>"
+        )
+    chips: list[str] = []
+    for row in entries:
+        handle = row["contributor"]
+        p_cnt = int(row["papers"])
+        r_cnt = int(row["reviews"])
+        parts: list[str] = []
+        if p_cnt > 0:
+            parts.append(f"{p_cnt:,} {_plural(p_cnt, 'paper')}")
+        if r_cnt > 0:
+            parts.append(f"{r_cnt:,} {_plural(r_cnt, 'review')}")
+        detail = ", ".join(parts)
+        link = _contributor_link_html(handle, contributor_slugs, prefix="../")
+        chips.append(
+            f'<li class="quest-wall-chip">{link}'
+            + (f'<span class="muted">({e(detail)})</span>' if detail else "")
+            + "</li>"
+        )
+    return (
+        f'<div class="quest-completed-by" {wall_attr}>'
+        f"<h4>{e(heading)}</h4>"
+        f'<ul class="quest-wall-list">{"".join(chips)}</ul>'
+        f"{note_html}"
+        f"</div>"
+    )
+
+
+def _render_quest_card(
+    quest: dict[str, Any],
+    *,
+    contributor_slugs: dict[str, str] | None = None,
+    viewer_paper_ids: set[str] | None = None,
+) -> str:
+    slug = quest["slug"]
+    status = quest["status"]
+    done = int(quest["completed"])
+    total = int(quest["total"])
+    pct = float(quest["pct"])
+    if status == "completed":
+        pill_cls, pill_txt = "status-pill status-passed", "Completed"
+    elif status == "archived":
+        pill_cls, pill_txt = "status-pill status-refused", "Archived"
+    elif done >= total and total > 0:
+        pill_cls, pill_txt = "status-pill status-pending", "Goal reached"
+    else:
+        pill_cls, pill_txt = "status-pill status-pending", "Active"
+
+    target_rows: list[str] = []
+    for tgt in quest["targets"]:
+        pmcid = tgt["pmcid"]
+        safe_ext = _safe_https_url(tgt.get("url")) or f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+        if viewer_paper_ids and pmcid in viewer_paper_ids:
+            paper_link = f'<a href="../paper/index.html?id={e(pmcid)}">{e(pmcid)}</a>'
+        else:
+            paper_link = f'<a href="{e(safe_ext)}" target="_blank" rel="noopener noreferrer">{e(pmcid)}</a>'
+
+        if tgt["status"] == "entered":
+            t_status = '<span class="status-pill status-passed">Entered</span>'
+            t_title = e(tgt.get("title") or "untitled paper")
+            contrib_html = _contributor_link_html(
+                tgt.get("contributor"),
+                contributor_slugs,
+                prefix="../",
+                missing_label="Not recorded",
+            )
+            revs = tgt.get("reviewers") or []
+            if revs:
+                rev_links = ", ".join(
+                    _contributor_link_html(r, contributor_slugs, prefix="../") for r in revs
+                )
+                contrib_cell = f'{contrib_html} <span class="muted">(reviewed by {rev_links})</span>'
+            else:
+                contrib_cell = contrib_html
+        else:
+            t_status = '<span class="status-pill status-pending">Open</span>'
+            t_title = '<span class="muted">Open target &mdash; ready to curate</span>'
+            contrib_cell = '<span class="muted">&mdash;</span>'
+
+        target_rows.append(
+            f"<tr>"
+            f'<td class="code-id"><strong>{paper_link}</strong></td>'
+            f"<td>{t_title}</td>"
+            f"<td>{t_status}</td>"
+            f"<td>{contrib_cell}</td>"
+            f"</tr>"
+        )
+
+    cli_html = ""
+    if status == "active" and done < total:
+        cli_html = (
+            '<div class="quest-cli-hint">'
+            '<span>Work this quest:</span>'
+            f'<span class="code-id">a4b find-papers --quest {e(slug)}</span>'
+            f'<span class="code-id">a4b next --quest {e(slug)}</span>'
+            "</div>"
+        )
+
+    excl_cf = frozenset(h.casefold() for h in LEADERBOARD_EXCLUDED_CONTRIBUTORS)
+    raw_wall = quest.get("completed_by") or []
+    wall_entries = [row for row in raw_wall if row["contributor"].casefold() not in excl_cf]
+    target_handles = {
+        t["contributor"].casefold()
+        for t in quest.get("targets") or []
+        if isinstance(t.get("contributor"), str) and t["contributor"].strip()
+    } | {
+        r.casefold()
+        for t in quest.get("targets") or []
+        for r in (t.get("reviewers") or [])
+        if isinstance(r, str) and r.strip()
+    }
+    has_excluded_maintainer = len(wall_entries) < len(raw_wall) or bool(target_handles & excl_cf)
+    excluded_note = "Project maintainer entries are omitted from this wall." if has_excluded_maintainer else ""
+
+    if status == "completed":
+        wall_html = _render_quest_contributor_wall(
+            wall_entries,
+            heading="Completed by",
+            empty_label=(
+                "No community contributor entries on this wall."
+                if has_excluded_maintainer
+                else "No contributor records matched these target papers."
+            ),
+            contributor_slugs=contributor_slugs,
+            wall_attr="data-completed-by",
+            excluded_note=excluded_note,
+        )
+    else:
+        wall_html = _render_quest_contributor_wall(
+            wall_entries,
+            heading="Contributors so far",
+            empty_label="No target papers entered yet.",
+            contributor_slugs=contributor_slugs,
+            wall_attr="data-quest-contributors",
+            excluded_note=excluded_note,
+        )
+
+    aria_txt = f"{quest['title']}: {done} of {total} target papers entered"
+    return f"""
+    <article class="quest-card" data-quest-slug="{e(slug)}" data-quest-status="{e(status)}">
+      <div class="quest-card-head">
+        <div class="quest-card-title">
+          <h3>{e(quest['title'])}</h3>
+          <span class="code-id">{e(slug)}</span>
+          <span class="{pill_cls}">{e(pill_txt)}</span>
+        </div>
+        <span class="milestone-stat"><strong>{done:,} / {total:,}</strong> {_plural(total, 'paper')} ({pct:.0f}%) &middot; Proposed by <span class="code-id">{e(quest['proposer'])}</span></span>
+      </div>
+      <p style="margin:var(--s-1) 0;">{e(quest['summary'])}</p>
+      <div class="progress-bar-track" role="img" aria-label="{e(aria_txt)}">
+        <div class="progress-seg-done" style="width:{pct:.1f}%;"></div>
+      </div>
+      {cli_html}
+      <div class="table-surface" style="margin-top:var(--s-2);">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>PMCID</th>
+              <th>Paper</th>
+              <th>Status</th>
+              <th>Contributor &amp; reviews</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(target_rows)}
+          </tbody>
+        </table>
+      </div>
+      {wall_html}
+    </article>
+    """
+
+
+def _render_quests_body(
+    quests_doc: dict[str, Any],
+    *,
+    contributor_slugs: dict[str, str] | None = None,
+    viewer_paper_ids: set[str] | None = None,
+    github_repo: str = DEFAULT_GITHUB_REPO,
+) -> str:
+    quests_list = quests_doc.get("quests") or []
+    active = [q for q in quests_list if q["status"] == "active"]
+    completed = [q for q in quests_list if q["status"] == "completed"]
+    archived = [q for q in quests_list if q["status"] == "archived"]
+    total_entered = sum(int(q["entered_count"]) for q in quests_list)
+    total_targets = sum(len(q["targets"]) for q in quests_list)
+
+    active_cards = (
+        "\n".join(
+            _render_quest_card(
+                q, contributor_slugs=contributor_slugs, viewer_paper_ids=viewer_paper_ids
+            )
+            for q in active
+        )
+        if active
+        else '<p class="muted">No active quests right now. Propose a new finite quest via GitHub issues.</p>'
+    )
+    completed_cards = (
+        "\n".join(
+            _render_quest_card(
+                q, contributor_slugs=contributor_slugs, viewer_paper_ids=viewer_paper_ids
+            )
+            for q in completed
+        )
+        if completed
+        else '<p class="muted">No completed quests yet.</p>'
+    )
+    archived_sec = ""
+    if archived:
+        archived_cards = "\n".join(
+            _render_quest_card(
+                q, contributor_slugs=contributor_slugs, viewer_paper_ids=viewer_paper_ids
+            )
+            for q in archived
+        )
+        archived_sec = f"""
+        <section id="archived-quests" class="page-section">
+          <div class="section-head">
+            <h2>Archived quests ({len(archived):,})</h2>
+          </div>
+          <div class="quest-list">{archived_cards}</div>
+        </section>
+        """
+
+    return f"""
+    <section class="hero-metrics-strip" aria-label="Quests summary">
+      <div class="metrics-row">
+        <div class="metric-item">
+          <div class="metric-value">{len(active):,}</div>
+          <div class="metric-label">Active {_plural(len(active), 'quest')}</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">{len(completed):,}</div>
+          <div class="metric-label">Completed {_plural(len(completed), 'quest')}</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">{total_entered:,} / {total_targets:,}</div>
+          <div class="metric-label">Target papers entered</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="active-quests" class="page-section" style="border-top:none;padding-top:var(--s-2);">
+      <div class="section-head">
+        <h2>Active missions ({len(active):,})</h2>
+      </div>
+      <div class="quest-list">
+        {active_cards}
+      </div>
+    </section>
+
+    <section id="completed-quests" class="page-section">
+      <div class="section-head">
+        <h2>Completed missions &amp; Completed-by walls ({len(completed):,})</h2>
+      </div>
+      <div class="quest-list">
+        {completed_cards}
+      </div>
+    </section>
+    {archived_sec}
+    """
+
+
 def _render_home_body(
     export: dict[str, Any],
     built_at: str,
@@ -6373,6 +6884,8 @@ def _render_home_body(
     map_href: str = "map/index.html",
     papers_href: str = "papers/index.html",
     points_href: str = "points/index.html",
+    quests_href: str = "quests/index.html",
+    quests_doc: dict[str, Any] | None = None,
     contributor_slugs: dict[str, str] | None = None,
     fig2_src: str = "assets/pmc9556320_fig2.png",
     figure_counts_by_cf: dict[str, int] | None = None,
@@ -6524,6 +7037,16 @@ def _render_home_body(
       <div class="portal-card-meta">{n_p:,} open-access {_plural(n_p, 'paper')} &middot; {n_c:,} {_plural(n_c, 'claim')}</div>
     </a>
     """
+    q_counts = (quests_doc or {}).get("counts") or {"active": 0, "completed": 0}
+    quests_card = f"""
+    <a class="portal-card" href="{e(quests_href)}">
+      <div class="portal-card-head">
+        <h3>Missions &amp; Quests</h3>
+        <span class="portal-card-cta">View quests &rarr;</span>
+      </div>
+      <div class="portal-card-meta">{int(q_counts.get('active', 0)):,} active &middot; {int(q_counts.get('completed', 0)):,} completed</div>
+    </a>
+    """
 
     return f"""
     <!-- 1b. Live Build Stats Strip -->
@@ -6541,6 +7064,7 @@ def _render_home_body(
         {fourth_metric}
       </div>
       {_render_staged_milestone_card(n_p, compact=True)}
+      {_render_home_active_quest_card(quests_doc, quests_href=quests_href)}
     </section>
 
     <!-- 2. Interactive Real-Paper Walkthrough -->
@@ -6565,6 +7089,7 @@ def _render_home_body(
           <div class="portal-cards">
             {claims_map_card}
             {papers_card}
+            {quests_card}
           </div>
         </section>
       </div>
@@ -7541,6 +8066,7 @@ def build_first_slice(
     in_progress_json: str | Path | None = None,
     map_release_meta: str | Path | None = None,
     papers_root: str | Path | None = None,
+    quests_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Validate `export_dir` + KAN-163 fixture and write the multi-page static site into `out_dir`."""
     if theme not in CANDIDATE_THEMES:
@@ -7559,6 +8085,7 @@ def build_first_slice(
             )
 
     export = load_checked_export(exp_path, root, claims_map_override=claims_map_override)
+    quests_doc = _resolve_quests_doc(export, root, quests_path=quests_path, papers_root=papers_root)
     in_progress = _load_in_progress_doc(Path(in_progress_json)) if in_progress_json is not None else None
     release_meta = _load_map_release_meta(Path(map_release_meta)) if map_release_meta is not None else None
     load_validated_walkthrough(root)
@@ -7784,6 +8311,8 @@ def build_first_slice(
                 export,
                 stamp,
                 sample_preview_rows=False,
+                quests_href="quests/index.html",
+                quests_doc=quests_doc,
                 contributor_slugs=contributor_slugs,
                 figure_counts_by_cf=figure_counts_by_cf,
                 led_domains_by_cf=led_domains_by_cf,
@@ -8018,6 +8547,26 @@ def build_first_slice(
             og_image_rel=og_image_rel,
             github_repo=github_repo,
         ),
+        "quests/index.html": _render_shell(
+            "Missions & Quests",
+            "quests",
+            1,
+            _render_quests_hero(quests_doc, github_repo=github_repo),
+            _render_quests_body(
+                quests_doc,
+                contributor_slugs=contributor_slugs,
+                viewer_paper_ids=viewer_paper_ids,
+                github_repo=github_repo,
+            ),
+            stamp,
+            with_hero_graph=False,
+            enable_alpha_service=enable_alpha_service,
+            brand_icon_svg=brand_icon_svg,
+            site_url=site_url,
+            page_rel_path="quests/",
+            og_image_rel=og_image_rel,
+            github_repo=github_repo,
+        ),
         "join.txt": join_txt_content,
         **playbook_txt_endpoints,
         "robots.txt": _render_robots_txt(site_url),
@@ -8163,6 +8712,7 @@ def build_single_file_specimens(
     _check_safe_out_dir(spec_dir, root, exp_path)
 
     export = load_checked_export(exp_path, root, claims_map_override=claims_map_override)
+    quests_doc = _resolve_quests_doc(export, root)
     release_meta = _load_map_release_meta(Path(map_release_meta)) if map_release_meta is not None else None
     load_validated_walkthrough(root)
 
@@ -8225,6 +8775,8 @@ def build_single_file_specimens(
             map_href="claims_map.html",
             papers_href="#explore",
             points_href="#contributors",
+            quests_href="#quests",
+            quests_doc=quests_doc,
             fig2_src=fig2_data_uri,
         ),
         stamp,

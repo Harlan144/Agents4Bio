@@ -70,6 +70,14 @@ from a4b.normaliser import (
     CURRENT_VERSIONS, _UNSET, check_unique_paper_ids, entry_version, read_entry, view_from_entry,
 )
 from a4b.paper_search import reuse_licence
+from a4b.quests import (
+    QUESTS_EXPORT_FILE,
+    QUESTS_FILE,
+    freeze_completed_quests,
+    is_entered_paper_doc,
+    load_quests,
+    summarize_quests,
+)
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import ENTRY_FILES as V02_ENTRY_FILES, REGISTRY_TYPE_BY_KIND, fixed_list, qualified_id, safe_yaml_load
 from a4b.verification import (
@@ -3105,6 +3113,112 @@ def paper_reviews(disagreement: dict[str, Any], papers_root: Path) -> dict[str, 
     return {"schema_version": SCHEMA_VERSION, "papers": papers}
 
 
+def _quest_summary_inputs(
+    entries: list[dict[str, Any]],
+    *,
+    papers_root: Path | None = None,
+    reviews_doc: dict[str, Any] | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    resolved_root = Path(papers_root).resolve() if papers_root is not None else None
+    papers_by_id: dict[str, dict[str, Any]] = {}
+    for entry in sorted(
+        entries,
+        key=lambda e: (e.get("paper_id") or e["paper"].get("paper_id") or "", e.get("dir") or ""),
+    ):
+        paper_doc = entry["paper"]
+        pid = entry.get("paper_id") or paper_doc.get("paper_id") or ""
+        if not pid:
+            raise ValueError(f"quests_summary: entry {entry.get('dir') or '<unknown>'} has empty paper_id")
+        if not is_entered_paper_doc(paper_doc):
+            continue
+        raw_title = paper_doc.get("title")
+        title = _clean_title(raw_title) if isinstance(raw_title, str) and raw_title.strip() else "untitled paper"
+        contrib = _entry_contributor_key(entry)
+        entry_rel = _entry_rel_path(entry.get("dir"), resolved_root)
+        papers_by_id[pid] = {
+            "paper_id": pid,
+            "title": title,
+            "url": _paper_url(paper_doc),
+            "entry_rel": entry_rel,
+            "contributor": contrib,
+        }
+    reviews_by_paper = {
+        p["paper_id"]: p
+        for p in (reviews_doc or {}).get("papers", [])
+        if isinstance(p, dict) and p.get("paper_id")
+    }
+    return papers_by_id, reviews_by_paper
+
+
+def quests_summary(
+    entries: list[dict[str, Any]],
+    *,
+    papers_root: Path | None = None,
+    reviews_doc: dict[str, Any] | None = None,
+    quests_path: str | Path | None = None,
+    completions_path: str | Path | None = None,
+    frozen_completions: dict[str, dict[str, Any]] | None = None,
+    reg: Registry | None = None,
+    repo_root: str | Path | None = None,
+) -> dict[str, Any]:
+    """quests.json: curated finite Missions / Quests with progress counts and Completed-by contributor walls."""
+    quest_list = load_quests(quests_path or QUESTS_FILE)
+    papers_by_id, reviews_by_paper = _quest_summary_inputs(
+        entries, papers_root=papers_root, reviews_doc=reviews_doc
+    )
+    return summarize_quests(
+        quest_list,
+        papers_by_id=papers_by_id,
+        reviews_by_paper=reviews_by_paper,
+        frozen_completions=frozen_completions,
+        completions_path=completions_path,
+        papers_root=papers_root,
+        reg=reg,
+        repo_root=repo_root,
+    )
+
+
+def freeze_quests(
+    papers_root: str | Path,
+    *,
+    reg: Registry | None = None,
+    cache_dir: str | Path | None = None,
+    quests_path: str | Path | None = None,
+    completions_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Scan validated entries and reviews and freeze any newly completed active quests into the ledger."""
+    papers_path = Path(papers_root)
+    if not papers_path.is_dir():
+        raise FileNotFoundError(f"papers root {papers_path} not found")
+    preloaded_papers = _refuse_demo(papers_path)
+    reg = reg or Registry.load()
+    loaded = _load_site_entries(papers_path, reg, preloaded_papers=preloaded_papers, cache_dir=cache_dir)
+    v02_entries = loaded["v02_entries"]
+    from a4b.reviews import review_disagreement
+
+    tallies = review_and_rerun_tallies(papers_path, v02_entries)
+    disagreement = review_disagreement(
+        papers_path,
+        stale_reviews=[],
+        only_dirs=tallies["keep"],
+        invalid_reviews=tallies["invalid_reviews"],
+        history_cache=tallies["history"],
+        first_filings=tallies.get("first_filings"),
+    )
+    reviews_doc = paper_reviews(disagreement, papers_path)
+    papers_by_id, reviews_by_paper = _quest_summary_inputs(
+        v02_entries, papers_root=papers_path, reviews_doc=reviews_doc
+    )
+    return freeze_completed_quests(
+        papers_by_id=papers_by_id,
+        reviews_by_paper=reviews_by_paper,
+        quests_path=quests_path,
+        completions_path=completions_path,
+        papers_root=papers_path,
+        reg=reg,
+    )
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -3495,7 +3609,9 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
                      repo_root: str | Path | None = None,
                      only_dirs: set[Path] | None = None,
                      cache_dir: str | Path | None = None,
-                     allow_untracked_reviews: set[Path] | None = None) -> dict[str, Any]:
+                     allow_untracked_reviews: set[Path] | None = None,
+                     quests_path: str | Path | None = None,
+                     completions_path: str | Path | None = None) -> dict[str, Any]:
     """Write one JSON file of site_data per disease, claims_map.json, points.json, contributors.json, reviews.json,
     exclusions.csv and index.json listing them, into out_dir. Nothing is written unless every disease passes the checks.
 
@@ -3550,6 +3666,29 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     profiles = contributor_profiles(v02_entries, papers_root=papers_path, stale_reviews=stale_reviews, scan=tallies,
                                     disagreement=disagreement)
     reviews_doc = paper_reviews(disagreement, papers_path)
+    quest_list = load_quests(quests_path or QUESTS_FILE)
+    q_papers_by_id, q_reviews_by_paper = _quest_summary_inputs(
+        v02_entries, papers_root=papers_path, reviews_doc=reviews_doc
+    )
+    freeze_res = freeze_completed_quests(
+        quest_list,
+        papers_by_id=q_papers_by_id,
+        reviews_by_paper=q_reviews_by_paper,
+        completions_path=completions_path,
+        papers_root=papers_path,
+        persist=False,
+        reg=reg,
+        repo_root=repo_root,
+    )
+    quests_doc = quests_summary(
+        v02_entries,
+        papers_root=papers_path,
+        reviews_doc=reviews_doc,
+        quests_path=quests_path,
+        frozen_completions=freeze_res["ledger"],
+        reg=reg,
+        repo_root=repo_root,
+    )
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -3565,6 +3704,8 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
                                              encoding="utf-8")
     (out_dir / REVIEWS_FILE).write_text(json.dumps(reviews_doc, ensure_ascii=False, indent=1, allow_nan=False),
                                         encoding="utf-8")
+    (out_dir / QUESTS_EXPORT_FILE).write_text(json.dumps(quests_doc, ensure_ascii=False, indent=1, allow_nan=False),
+                                              encoding="utf-8")
     _write_exclusions_csv(out_dir / EXCLUSIONS_CSV_FILE, excluded_entries)
     _warn_excluded_entries(excluded_entries)
     _warn_stale_reviews(stale_reviews)
@@ -3590,6 +3731,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
              "points": POINTS_FILE,
              "contributors": CONTRIBUTORS_FILE,
              "reviews": REVIEWS_FILE,
+             "quests": QUESTS_EXPORT_FILE,
              "exclusions_file": EXCLUSIONS_CSV_FILE,
              "counts": counts,
              "excluded_entries": excluded_entries}
@@ -3601,6 +3743,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         "contributors": {"file": CONTRIBUTORS_FILE, "count": len(profiles["contributors"])},
         "reviews": {"file": REVIEWS_FILE, "papers": len(reviews_doc["papers"]),
                     "claims_reviews_differ": sum(p["claims_reviews_differ"] for p in reviews_doc["papers"])},
+        "quests": {"file": QUESTS_EXPORT_FILE, **quests_doc["counts"]},
         "exclusions_file": EXCLUSIONS_CSV_FILE,
         "counts": counts,
         "excluded_entries": excluded_entries,

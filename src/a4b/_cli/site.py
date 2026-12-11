@@ -154,10 +154,47 @@ def _run_build_map_sqlite(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_freeze_quests(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_fq = sub.add_parser(
+        "freeze-quests",
+        help="Freeze newly completed active quests into the immutable completion ledger",
+    )
+    p_fq.add_argument("--papers-root", default="papers", help="folder holding paper entries (default: papers)")
+    p_fq.add_argument("--quests-file", default=None, help="optional path to quests.yaml")
+    p_fq.add_argument("--completions-file", default=None, help="optional path to quest_completions.yaml")
+    p_fq.add_argument("--cache-dir", default=None, help="Optional content-addressed directory for cached validated entries")
+    p_fq.add_argument("--json", action="store_true", help="print JSON summary")
+    return p_fq
+
+
+def _run_freeze_quests(args: argparse.Namespace) -> int:
+    from a4b.quests import QuestError
+
+    site = import_datasets_module("a4b.site", "a4b freeze-quests")
+    try:
+        summary = site.freeze_quests(
+            args.papers_root,
+            cache_dir=args.cache_dir,
+            quests_path=args.quests_file,
+            completions_path=args.completions_file,
+        )
+    except (QuestError, FileNotFoundError, ValueError) as exc:
+        print(f"freeze-quests failed: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    elif summary["frozen_now"]:
+        print(f"froze {len(summary['frozen_now'])} quest(s): {', '.join(summary['frozen_now'])}")
+    else:
+        print(f"no newly completed quests ({summary['total_frozen']} frozen in ledger)")
+    return 0
+
+
 COMMANDS: dict[str, CommandSpec] = {
     "build-site": (_add_build_site, _run_build_site),
     "diseases": (_add_diseases, _run_diseases),
     "sync-diseases": (_add_sync_diseases, _run_sync_diseases),
     "export-site-data": (_add_export_site_data, _run_export_site_data),
     "build-map-sqlite": (_add_build_map_sqlite, _run_build_map_sqlite),
+    "freeze-quests": (_add_freeze_quests, _run_freeze_quests),
 }

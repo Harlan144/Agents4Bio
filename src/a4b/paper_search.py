@@ -31,7 +31,7 @@ import urllib.request
 
 import yaml
 
-from a4b import catalogue
+from a4b import catalogue, quests
 from a4b._common import read_regular_file
 
 SETS_FILE = Path(str(resources.files("a4b").joinpath("priority_sets.yaml")))
@@ -1122,8 +1122,8 @@ def _reading_list_ineligibility_reason(record: dict, access: str, include_prepri
     return "", None
 
 
-def search_from_file(
-    path: str | Path,
+def _search_requested_ids(
+    requested_ids: list[tuple[str, str]],
     limit: int,
     papers_root: str | Path,
     access: str = "reuse",
@@ -1133,24 +1133,13 @@ def search_from_file(
     upstream: bool = False,
     stale_draft_hours: float = DEFAULT_STALE_DRAFT_HOURS,
     include_preprints: bool = False,
+    mode: str = "from_file",
+    source_file: str = "",
+    query_label: str = "",
+    duplicates_removed: int = 0,
+    unrecognized: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Resolve identifiers from ``path`` via Europe PMC and separate ready, entered, claimed, ineligible, and unfound papers."""
-    stale_draft_hours = _validate_stale_draft_hours(stale_draft_hours)
-    if order not in ORDERS:
-        raise SearchError(f"--order must be one of {list(ORDERS)}, not {order!r}")
-    if type(limit) is not int:
-        raise SearchError(f"--limit must be a whole number, not {limit!r}")
-    if limit < 1:
-        raise SearchError("--limit must be at least 1")
-    if limit > MAX_LIMIT:
-        raise SearchError(f"--limit must be at most {MAX_LIMIT}")
-    if access not in ACCESS_FILTERS:
-        raise SearchError(f"--access must be one of {list(ACCESS_FILTERS)}, not {access!r}")
-    if not isinstance(include_preprints, bool):
-        raise SearchError(f"--include-preprints must be a boolean, not {include_preprints!r}")
-
-    parsed = parse_reading_list(path)
-    requested_ids: list[tuple[str, str]] = parsed["ids"]
+    """Resolve a finite list of requested IDs via Europe PMC and separate ready, entered, claimed, ineligible, and unfound papers."""
     entered = entered_ids(papers_root)
     remote = _Upstream(stale_draft_hours=stale_draft_hours) if upstream else None
 
@@ -1265,15 +1254,15 @@ def search_from_file(
     )
 
     result: dict[str, Any] = {
-        "mode": "from_file",
-        "source_file": parsed["source_file"],
-        "query": f"reading list: {parsed['source_file']} ({len(requested_ids)} IDs)",
+        "mode": mode,
+        "source_file": source_file,
+        "query": query_label,
         "hit_count": len(requested_ids) - len(not_found),
         "requested": len(requested_ids),
         "limit": limit,
-        "duplicates_removed": parsed["duplicates_removed"],
+        "duplicates_removed": duplicates_removed,
         "same_paper_ids": same_paper_ids,
-        "unrecognized": parsed["unrecognized"],
+        "unrecognized": list(unrecognized or []),
         "skipped_entered": skipped_entered_local,
         "ineligible": ineligible,
         "not_found": not_found,
@@ -1294,6 +1283,132 @@ def search_from_file(
         result["published_preprints_skipped"] = len(published_preprints)
         result["published_preprints"] = published_preprints
     return result
+
+
+def _validate_batch_search_args(
+    limit: int,
+    access: str,
+    order: str,
+    stale_draft_hours: float,
+    include_preprints: bool,
+) -> float:
+    validated_hours = _validate_stale_draft_hours(stale_draft_hours)
+    if order not in ORDERS:
+        raise SearchError(f"--order must be one of {list(ORDERS)}, not {order!r}")
+    if type(limit) is not int:
+        raise SearchError(f"--limit must be a whole number, not {limit!r}")
+    if limit < 1:
+        raise SearchError("--limit must be at least 1")
+    if limit > MAX_LIMIT:
+        raise SearchError(f"--limit must be at most {MAX_LIMIT}")
+    if access not in ACCESS_FILTERS:
+        raise SearchError(f"--access must be one of {list(ACCESS_FILTERS)}, not {access!r}")
+    if not isinstance(include_preprints, bool):
+        raise SearchError(f"--include-preprints must be a boolean, not {include_preprints!r}")
+    return validated_hours
+
+
+def search_from_file(
+    path: str | Path,
+    limit: int,
+    papers_root: str | Path,
+    access: str = "reuse",
+    *,
+    order: str = "relevance",
+    seed: int | None = None,
+    upstream: bool = False,
+    stale_draft_hours: float = DEFAULT_STALE_DRAFT_HOURS,
+    include_preprints: bool = False,
+) -> dict[str, Any]:
+    """Resolve identifiers from ``path`` via Europe PMC and separate ready, entered, claimed, ineligible, and unfound papers."""
+    stale_draft_hours = _validate_batch_search_args(limit, access, order, stale_draft_hours, include_preprints)
+    parsed = parse_reading_list(path)
+    requested_ids: list[tuple[str, str]] = parsed["ids"]
+    return _search_requested_ids(
+        requested_ids,
+        limit,
+        papers_root,
+        access,
+        order=order,
+        seed=seed,
+        upstream=upstream,
+        stale_draft_hours=stale_draft_hours,
+        include_preprints=include_preprints,
+        mode="from_file",
+        source_file=parsed["source_file"],
+        query_label=f"reading list: {parsed['source_file']} ({len(requested_ids)} IDs)",
+        duplicates_removed=parsed["duplicates_removed"],
+        unrecognized=parsed["unrecognized"],
+    )
+
+
+def search_quest(
+    slug: str,
+    limit: int,
+    papers_root: str | Path,
+    access: str = "reuse",
+    *,
+    order: str = "shuffled",
+    seed: int | None = None,
+    upstream: bool = False,
+    stale_draft_hours: float = DEFAULT_STALE_DRAFT_HOURS,
+    include_preprints: bool = False,
+    quests_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Resolve finite target PMCIDs of curated quest ``slug`` via Europe PMC."""
+    stale_draft_hours = _validate_batch_search_args(limit, access, order, stale_draft_hours, include_preprints)
+    try:
+        quest = quests.get_quest(slug, path=quests_path or quests.QUESTS_FILE)
+    except quests.QuestError as exc:
+        raise SearchError(str(exc)) from exc
+    if quest["status"] == "archived":
+        raise SearchError(f"quest {slug!r} is archived")
+
+    requested_ids: list[tuple[str, str]] = [("pmcid", pmcid) for pmcid in quest["pmcids"]]
+    result = _search_requested_ids(
+        requested_ids,
+        limit,
+        papers_root,
+        access,
+        order=order,
+        seed=seed,
+        upstream=upstream,
+        stale_draft_hours=stale_draft_hours,
+        include_preprints=include_preprints,
+        mode="quest",
+        source_file=f"quest:{quest['slug']}",
+        query_label=f"quest: {quest['slug']} ({len(requested_ids)} target PMCIDs)",
+    )
+    entered_count = int(result["entered"])
+    goal = int(quest["goal_count"])
+    result["quest"] = {
+        "slug": quest["slug"],
+        "title": quest["title"],
+        "summary": quest["summary"],
+        "status": quest["status"],
+        "proposer": quest["proposer"],
+        "goal_count": goal,
+        "total_targets": len(quest["pmcids"]),
+        "entered": entered_count,
+        "remaining": max(0, goal - entered_count),
+    }
+    return result
+
+
+def render_quest(result: dict[str, Any]) -> str:
+    """Format the output of ``search_quest`` for terminal display."""
+    q = result["quest"]
+    lines = [
+        f"quest: {q['slug']} — {q['title']} ({q['entered']}/{q['goal_count']} entered; {q['remaining']} remaining)",
+    ]
+    body = render_from_file(result)
+    # Replace the generic 'reading list:' first line from render_from_file with the quest header
+    body_lines = body.splitlines()
+    if body_lines and body_lines[0].startswith("reading list:"):
+        lines.extend(body_lines[1:])
+    else:
+        lines.extend(body_lines)
+    return "\n".join(lines)
 
 
 def render_from_file(result: dict[str, Any]) -> str:

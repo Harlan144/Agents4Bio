@@ -404,6 +404,80 @@
           }}}
       }
     },
+    "questsSummary": {
+      "description": "quests.json, written by `a4b export-site-data` beside the disease files (site.quests_summary): curated finite Missions / Quests with progress counts, target paper statuses, and permanent Completed-by contributor walls.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "counts", "quests"],
+      "properties": {
+        "schema_version": {"const": "0.1"},
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "active", "completed", "archived"],
+          "properties": {
+            "total": {"$ref": "#/$defs/count"},
+            "active": {"$ref": "#/$defs/count"},
+            "completed": {"$ref": "#/$defs/count"},
+            "archived": {"$ref": "#/$defs/count"}
+          }
+        },
+        "quests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slug", "title", "summary", "proposer", "manifest_status", "status", "completed", "total",
+                         "entered_count", "pct", "pmcids", "targets", "completed_by"],
+            "properties": {
+              "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+              "title": {"type": "string", "minLength": 1},
+              "summary": {"type": "string", "minLength": 1},
+              "proposer": {"type": "string", "minLength": 1},
+              "manifest_status": {"enum": ["active", "completed", "archived"]},
+              "status": {"enum": ["active", "completed", "archived"]},
+              "completed": {"$ref": "#/$defs/count"},
+              "total": {"type": "integer", "minimum": 1},
+              "entered_count": {"$ref": "#/$defs/count"},
+              "pct": {"type": "number", "minimum": 0, "maximum": 100},
+              "completed_at": {"type": ["string", "null"]},
+              "pmcids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^PMC[0-9]{1,12}$"}},
+              "targets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["pmcid", "status", "title", "url", "entry_rel", "contributor", "reviewers"],
+                  "properties": {
+                    "pmcid": {"type": "string", "pattern": "^PMC[0-9]{1,12}$"},
+                    "status": {"enum": ["open", "entered"]},
+                    "title": {"type": ["string", "null"]},
+                    "url": {"$ref": "#/$defs/url"},
+                    "entry_rel": {"type": ["string", "null"], "pattern": "^papers/[A-Za-z0-9._/-]+$"},
+                    "contributor": {"type": ["string", "null"]},
+                    "reviewers": {"type": "array", "items": {"type": "string", "minLength": 1}}
+                  }
+                }
+              },
+              "completed_by": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["contributor", "papers", "reviews"],
+                  "properties": {
+                    "contributor": {"type": "string", "minLength": 1},
+                    "papers": {"$ref": "#/$defs/count"},
+                    "reviews": {"$ref": "#/$defs/count"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "excludedEntry": {
       "description": "One stored paper entry excluded from the site export after failing validation.",
       "type": "object",
@@ -452,6 +526,7 @@
         "points": {"type": ["string", "null"]},
         "contributors": {"type": ["string", "null"]},
         "reviews": {"type": ["string", "null"]},
+        "quests": {"type": ["string", "null"]},
         "exclusions_file": {"type": ["string", "null"]},
         "counts": {
           "type": "object",

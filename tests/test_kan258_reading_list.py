@@ -219,6 +219,7 @@ def test_search_from_file_separates_open_entered_claimed_ineligible_and_unfound(
     )
     assert len(seen_queries) == 1
     assert res["source_file"] == "reading.txt"
+    assert res["query"] == "reading list: reading.txt (7 IDs)"
     assert res["shown"] == 1
     assert res["papers"][0]["pmcid"] == "PMC0000103"
     assert res["entered"] == 1
@@ -460,3 +461,6 @@ def test_search_from_file_eligibility_batch_checks_and_lstat_guard(
     monkeypatch.setattr(paper_search, "_page", lambda q, c, s: {"hitCount": 2, "resultList": {"result": [_epmc_rec("PMC301")]}, "nextCursorMark": "*"})
     with pytest.raises(SearchError, match="returned 1 records for hitCount 2"):
         paper_search.search_from_file(small, 25, papers_root, upstream=False)
+
+    with pytest.raises(SearchError, match="at most"):
+        paper_search.search_from_file(small, paper_search.MAX_LIMIT + 1, papers_root, upstream=False)

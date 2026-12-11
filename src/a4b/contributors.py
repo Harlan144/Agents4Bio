@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 NO_CONTRIBUTOR_LABEL = "No contributor recorded"
+LEADERBOARD_EXCLUDED_CONTRIBUTORS: frozenset[str] = frozenset({"harlan144"})
 
 
 def _normalise_contributor_name(raw: Any, where: str, field: str = "provenance.contributor") -> str | None:
