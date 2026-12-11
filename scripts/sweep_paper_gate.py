@@ -11,8 +11,10 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -50,6 +52,15 @@ RETRY_STATUS_REASONS = {
     "not_checked": "previous run had not_checked",
 }
 NO_AUTHOR_KEY = "none"
+QUEUED_LABEL = "gate-queued"
+STATE_VERSION = 1
+MAX_STATE_BYTES = 10 * 1024 * 1024
+CACHEABLE_OUTCOMES = frozenset({"up_to_date", "waiting_403", "tooling"})
+OUTCOME_REASONS = {
+    "up_to_date": "up to date",
+    "waiting_403": "waiting on contributor (merge 403)",
+    "tooling": "tooling PR (no papers/ paths)",
+}
 
 ACTIVE_RUN_STATUSES = frozenset({"queued", "in_progress", "waiting", "requested", "pending"})
 UNCOUNTED_CONCLUSIONS = frozenset({"cancelled"})
@@ -614,6 +625,125 @@ def _active_gates_by_author(
     return counts
 
 
+def _pr_labels(pr: dict[str, Any]) -> list[str]:
+    raw = pr.get("labels")
+    if not isinstance(raw, list):
+        return []
+    names = {
+        str(lb.get("name"))
+        for lb in raw
+        if isinstance(lb, dict) and isinstance(lb.get("name"), str) and lb.get("name")
+    }
+    return sorted(names)
+
+
+def _empty_sweep_state() -> dict[str, Any]:
+    return {"version": STATE_VERSION, "prs": {}}
+
+
+def _normalize_sweep_state(raw: Any) -> dict[str, Any]:
+    """Validate and normalize a sweep state mapping; drop malformed PR entries safely."""
+    if not isinstance(raw, dict) or raw.get("version") != STATE_VERSION:
+        return _empty_sweep_state()
+    raw_prs = raw.get("prs")
+    if not isinstance(raw_prs, dict):
+        return _empty_sweep_state()
+    clean_prs: dict[str, dict[str, Any]] = {}
+    for key, entry in raw_prs.items():
+        if not isinstance(key, str) or not (key.isascii() and key.isdigit()):
+            continue
+        pr_num = int(key)
+        if pr_num <= 0 or not isinstance(entry, dict):
+            continue
+        sha = entry.get("head_sha")
+        body_hash = entry.get("body_hash")
+        outcome = entry.get("outcome")
+        labels = entry.get("labels")
+        if (
+            not isinstance(sha, str)
+            or not SHA_RE.fullmatch(sha)
+            or not isinstance(body_hash, str)
+            or not BODY_HASH_RE.fullmatch(body_hash)
+            or outcome not in CACHEABLE_OUTCOMES
+            or not isinstance(labels, list)
+            or any(not isinstance(lb, str) for lb in labels)
+        ):
+            continue
+        clean_prs[str(pr_num)] = {
+            "head_sha": sha,
+            "body_hash": body_hash,
+            "labels": sorted(set(labels)),
+            "outcome": outcome,
+        }
+    return {"version": STATE_VERSION, "prs": clean_prs}
+
+
+def load_sweep_state(path: Path) -> dict[str, Any]:
+    """Load persisted sweep state from JSON, returning an empty state on missing or corrupt files."""
+    try:
+        size = path.stat().st_size
+    except FileNotFoundError:
+        return _empty_sweep_state()
+    except OSError as exc:
+        print(f"::warning::could not stat sweep state {path}: {exc}", file=sys.stderr)
+        return _empty_sweep_state()
+    if size > MAX_STATE_BYTES:
+        print(f"::warning::sweep state {path} exceeds {MAX_STATE_BYTES} bytes; rebuilding", file=sys.stderr)
+        return _empty_sweep_state()
+    if size == 0:
+        return _empty_sweep_state()
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"::warning::could not parse sweep state {path}: {exc}; rebuilding", file=sys.stderr)
+        return _empty_sweep_state()
+    normalized = _normalize_sweep_state(raw)
+    if not isinstance(raw, dict) or raw.get("version") != STATE_VERSION or not isinstance(raw.get("prs"), dict):
+        print(f"::warning::unexpected sweep state format in {path}; rebuilding", file=sys.stderr)
+    return normalized
+
+
+def save_sweep_state(path: Path, state: dict[str, Any]) -> None:
+    """Atomically write normalized sweep state JSON to `path`."""
+    normalized = _normalize_sweep_state(state)
+    payload = json.dumps(normalized, sort_keys=True, separators=(",", ":")) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".sweep_state_", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(payload)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def _cached_skip_reason(
+    prs_state: dict[str, dict[str, Any]],
+    pr_number: int,
+    head_sha: str,
+    body_hash: str,
+    labels: list[str],
+) -> str | None:
+    """Return skip reason if cached state proves this PR is already settled, else None."""
+    if QUEUED_LABEL in labels:
+        return None
+    entry = prs_state.get(str(pr_number))
+    if not isinstance(entry, dict):
+        return None
+    outcome = entry.get("outcome")
+    if outcome not in CACHEABLE_OUTCOMES:
+        return None
+    if entry.get("head_sha") != head_sha or entry.get("labels") != labels:
+        return None
+    if outcome == "up_to_date" and entry.get("body_hash") != body_hash:
+        return None
+    return OUTCOME_REASONS[outcome]
+
+
 def run_sweep(
     api: Any,
     *,
@@ -625,6 +755,7 @@ def run_sweep(
     now: datetime | None = None,
     max_concurrent_per_author: int = MAX_CONCURRENT_GATES_PER_AUTHOR,
     prs: list[dict[str, Any]] | None = None,
+    state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Inspect open PRs and dispatch paper_gate.yml fairly (author last served first, then PR last served, 1 slot per author).
 
@@ -635,61 +766,113 @@ def run_sweep(
     if not isinstance(prs, list):
         raise SweepError("unexpected pull requests listing response")
 
+    working_state = _empty_sweep_state() if state is None else _normalize_sweep_state(state)
+    initial_snapshot = json.dumps(working_state, sort_keys=True, separators=(",", ":"))
+    prs_state: dict[str, dict[str, Any]] = working_state["prs"]
+
     dispatched: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
     candidates: list[dict[str, Any]] = []
     effective_max_dispatches: int | None = max_dispatches
     dispatch_capped = False
+    open_pr_numbers: set[int] = set()
+    cache_hits = 0
+    cache_misses = 0
 
     for pr in prs:
         if not isinstance(pr, dict):
             continue
         pr_number = pr.get("number")
+        valid_number = not isinstance(pr_number, bool) and isinstance(pr_number, int) and pr_number > 0
+        if valid_number:
+            open_pr_numbers.add(pr_number)
         if pr.get("state") != "open":
+            if valid_number:
+                prs_state.pop(str(pr_number), None)
             skipped.append({"pr_number": pr_number, "reason": "not open"})
             continue
         if pr.get("draft"):
+            if valid_number:
+                prs_state.pop(str(pr_number), None)
             skipped.append({"pr_number": pr_number, "reason": "draft"})
             continue
         base = pr.get("base")
         if isinstance(base, dict) and base.get("ref") not in (None, "main"):
+            if valid_number:
+                prs_state.pop(str(pr_number), None)
             skipped.append({"pr_number": pr_number, "reason": "base is not main"})
             continue
-        if isinstance(pr_number, bool) or not isinstance(pr_number, int) or pr_number <= 0:
+        if not valid_number:
             skipped.append({"pr_number": pr_number, "reason": "invalid PR number"})
             continue
         head_sha = (pr.get("head") or {}).get("sha")
         if not isinstance(head_sha, str) or not SHA_RE.fullmatch(head_sha):
+            prs_state.pop(str(pr_number), None)
             skipped.append({"pr_number": pr_number, "reason": "invalid head SHA"})
             continue
+
+        body_hash = compute_body_hash(pr.get("body"))
+        labels = _pr_labels(pr)
+        cached_reason = _cached_skip_reason(prs_state, pr_number, head_sha, body_hash, labels)
+        if cached_reason is not None:
+            cache_hits += 1
+            skipped.append({"pr_number": pr_number, "reason": cached_reason})
+            continue
+        cache_misses += 1
 
         try:
             comments = api.list_issue_comments(pr_number)
             needs_gate, reason = evaluate_pr(pr, comments)
             if not needs_gate:
+                outcome = "waiting_403" if reason == "waiting on contributor (merge 403)" else "up_to_date"
+                prs_state[str(pr_number)] = {
+                    "head_sha": head_sha,
+                    "body_hash": body_hash,
+                    "labels": labels,
+                    "outcome": outcome,
+                }
                 skipped.append({"pr_number": pr_number, "reason": reason})
                 continue
 
             files = api.list_pr_files(pr_number)
             if files and len(files) < 100 and not any(str(f.get("filename") or "").startswith("papers/") for f in files):
+                prs_state[str(pr_number)] = {
+                    "head_sha": head_sha,
+                    "body_hash": body_hash,
+                    "labels": labels,
+                    "outcome": "tooling",
+                }
                 skipped.append({"pr_number": pr_number, "reason": "tooling PR (no papers/ paths)"})
                 continue
         except SweepError as exc:
+            prs_state.pop(str(pr_number), None)
             print(f"::warning::PR #{pr_number}: {exc}", file=sys.stderr)
             errors.append({"pr_number": pr_number, "error": str(exc)})
             skipped.append({"pr_number": pr_number, "reason": f"error: {exc}"})
             continue
 
+        prs_state.pop(str(pr_number), None)
         candidates.append(
             {
                 "pr_number": pr_number,
                 "head_sha": head_sha,
-                "body_hash": compute_body_hash(pr.get("body")),
+                "body_hash": body_hash,
                 "reason": reason,
                 "author_key": _author_key(pr),
             }
         )
+
+    if len(prs) < MAX_PR_PAGES * 100:
+        for key in list(prs_state):
+            if int(key) not in open_pr_numbers:
+                del prs_state[key]
+
+    final_snapshot = json.dumps(working_state, sort_keys=True, separators=(",", ":"))
+    state_changed = (not dry_run) and (final_snapshot != initial_snapshot)
+    if state is not None and not dry_run:
+        state.clear()
+        state.update(working_state)
 
     if candidates:
         try:
@@ -704,6 +887,9 @@ def run_sweep(
                 "dispatch_capped": True,
                 "effective_max_dispatches": 0,
                 "active_run_cap_reached": True,
+                "cache_hits": cache_hits,
+                "cache_misses": cache_misses,
+                "state_changed": state_changed,
             }
         cutoff = current_time - timedelta(hours=window_hours)
         dispatch_runs = _ensure_runs_list(api.list_dispatch_workflow_runs(cutoff), "dispatch workflow runs")
@@ -802,6 +988,9 @@ def run_sweep(
         "errors": errors,
         "dispatch_capped": dispatch_capped,
         "effective_max_dispatches": effective_max_dispatches,
+        "cache_hits": cache_hits,
+        "cache_misses": cache_misses,
+        "state_changed": state_changed,
     }
 
 
@@ -813,9 +1002,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-reruns-per-sha", type=int, default=MAX_RERUNS_PER_SHA)
     parser.add_argument("--window-hours", type=int, default=CAP_WINDOW_HOURS)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--state-file", default=None)
+    parser.add_argument("--github-output", default=None)
     args = parser.parse_args(argv)
 
     token = os.environ.get("GITHUB_TOKEN")
+    state_path = Path(args.state_file) if args.state_file else None
+    state = load_sweep_state(state_path) if state_path is not None else None
     try:
         api = SweepGitHubAPI(args.repo, token=token)
         prs = api.list_open_prs()
@@ -837,10 +1030,18 @@ def main(argv: list[str] | None = None) -> int:
             window_hours=validate_positive_int(args.window_hours, "window_hours"),
             dry_run=args.dry_run,
             prs=prs,
+            state=state,
         )
     except SweepError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1
+
+    state_changed = bool(summary.get("state_changed")) and not args.dry_run
+    if state_path is not None and state is not None and state_changed:
+        save_sweep_state(state_path, state)
+    if args.github_output:
+        with open(args.github_output, "a", encoding="utf-8") as fh:
+            fh.write(f"state_changed={'true' if state_changed else 'false'}\n")
 
     print(json.dumps(summary, indent=2))
     return 1 if summary["errors"] else 0
