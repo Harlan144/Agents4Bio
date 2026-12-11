@@ -265,7 +265,7 @@ def test_paper_gate_workflow_security_invariants() -> None:
         "cancel-in-progress": False,
     }
     assert push["outputs"]["proceed"] == "${{ steps.pushbound.outputs.proceed }}"
-    assert [str(s.get("uses", "")).split("@")[0] for s in push["steps"] if "uses" in s] == ["actions/checkout"]
+    assert [str(s.get("uses", "")).split("@")[0] for s in push["steps"] if "uses" in s] == ["actions/checkout", "actions/upload-artifact"]
     push_run = next(s["run"] for s in push["steps"] if s.get("id") == "pushbound")
     assert push_run.startswith("python3 -I scripts/ci_paper_gate.py pushbound")
     assert '--actor "$ACTOR"' in push_run and "pip" not in json.dumps(push)

@@ -173,6 +173,9 @@ def run_pushbound(
     author_id: int | None = None,
 ) -> bool:
     """Stdlib-only bound on pull_request_target runs per triggering account. True means the gate may start."""
+    tracker = getattr(api, "tracker", None)
+    if tracker is not None:
+        tracker.set_papers_count(0)
     owner = owner_login or api.repo.split("/", 1)[0]
     login = validate_login(actor_login)
     if not login:
@@ -211,6 +214,11 @@ def run_preflight(
     event_payload: dict[str, Any] | None = None,
 ) -> bool:
     """Fast stdlib-only check on issue_comment before checking out or installing anything."""
+    if hasattr(api, "set_paper_context"):
+        api.set_paper_context(f"PR#{pr_number}")
+    tracker = getattr(api, "tracker", None)
+    if tracker is not None:
+        tracker.set_papers_count(1)
     owner = owner_login or api.repo.split("/", 1)[0]
     rate_checked = False
     if isinstance(event_payload, dict):

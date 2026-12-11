@@ -18,6 +18,12 @@ from typing import Any, Callable
 import urllib.error
 import urllib.request
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.append(_SCRIPTS_DIR)
+
+from _paper_gate.telemetry import RateLimitTracker, flush_tracker_outputs  # noqa: E402
+
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 NEXT_LINK_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 API_BASE = "https://api.github.com"
@@ -59,16 +65,22 @@ def _default_get_json(
     url: str,
     headers: dict[str, str],
     timeout: float,
+    *,
+    tracker: RateLimitTracker | None = None,
 ) -> tuple[Any, str | None]:
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = getattr(resp, "status", 200)
+            if tracker is not None:
+                tracker.record_http_call("GET", getattr(resp, "headers", None), status_code=status)
             if status != 200:
                 raise GitHubApiError(f"GitHub API returned HTTP {status} for {url}")
             link_header = resp.headers.get("Link") if resp.headers else None
             raw_bytes = resp.read()
     except urllib.error.HTTPError as exc:
+        if tracker is not None:
+            tracker.record_http_call("GET", getattr(exc, "headers", None), status_code=exc.code)
         raise GitHubApiError(f"GitHub API HTTP {exc.code} for {url}: {exc.reason}") from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise GitHubApiError(f"GitHub API request failed for {url}: {exc}") from exc
@@ -87,6 +99,7 @@ def fetch_open_pulls(
     per_page: int = 100,
     timeout: float = 15.0,
     fetcher: Callable[[str, dict[str, str], float], tuple[Any, str | None]] | None = None,
+    tracker: RateLimitTracker | None = None,
 ) -> list[dict[str, Any]]:
     if not REPO_RE.fullmatch(repo):
         raise ValueError(f"invalid --repo {repo!r}; expected OWNER/REPO")
@@ -94,7 +107,6 @@ def fetch_open_pulls(
         raise ValueError(f"--per-page must be in 1..100, got {per_page}")
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError(f"--timeout must be finite and > 0, got {timeout}")
-    get_json = fetcher or _default_get_json
 
     headers = {
         "Accept": "application/vnd.github+json",
@@ -111,7 +123,12 @@ def fetch_open_pulls(
     while next_url is not None:
         if page > MAX_PAGES:
             raise GitHubApiError(f"exceeded {MAX_PAGES} pages fetching open PRs for {repo}")
-        data, link_header = get_json(next_url, headers, timeout)
+        if fetcher is None:
+            data, link_header = _default_get_json(next_url, headers, timeout, tracker=tracker)
+        else:
+            data, link_header = fetcher(next_url, headers, timeout)
+            if tracker is not None:
+                tracker.record_http_call("GET", None, status_code=200)
         if not isinstance(data, list):
             raise GitHubApiError(f"expected JSON array from {next_url}, got {type(data).__name__}")
         for idx, item in enumerate(data):
@@ -166,6 +183,7 @@ def build_in_progress_summary(
     now: datetime | None = None,
     allow_api_error: bool = False,
     fetcher: Callable[[str, dict[str, str], float], tuple[Any, str | None]] | None = None,
+    tracker: RateLimitTracker | None = None,
 ) -> dict[str, Any]:
     if not REPO_RE.fullmatch(repo):
         raise ValueError(f"invalid --repo {repo!r}; expected OWNER/REPO")
@@ -182,6 +200,7 @@ def build_in_progress_summary(
             per_page=per_page,
             timeout=timeout,
             fetcher=fetcher,
+            tracker=tracker,
         )
         in_progress_drafts, open_prs = count_in_progress_pulls(
             pulls,
@@ -248,20 +267,31 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="On GitHub API/network errors, write status=unavailable JSON and exit 0.",
     )
+    parser.add_argument(
+        "--metrics-out",
+        default=os.environ.get("A4B_METRICS_OUT"),
+        help="Optional output path for rate-limit telemetry JSON.",
+    )
     args = parser.parse_args(argv)
 
     if not args.repo:
         raise SystemExit("error: pass --repo OWNER/REPO or set GITHUB_REPOSITORY")
 
     token = os.environ.get("GITHUB_TOKEN") or None
-    summary = build_in_progress_summary(
-        args.repo,
-        stale_draft_hours=args.stale_draft_hours,
-        token=token,
-        per_page=args.per_page,
-        timeout=args.timeout,
-        allow_api_error=bool(args.allow_api_error),
-    )
+    tracker = RateLimitTracker(job_name="build")
+    try:
+        summary = build_in_progress_summary(
+            args.repo,
+            stale_draft_hours=args.stale_draft_hours,
+            token=token,
+            per_page=args.per_page,
+            timeout=args.timeout,
+            allow_api_error=bool(args.allow_api_error),
+            tracker=tracker,
+        )
+    finally:
+        if args.metrics_out or os.environ.get("GITHUB_STEP_SUMMARY"):
+            flush_tracker_outputs(tracker, metrics_out=args.metrics_out)
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -50,6 +50,7 @@ from _paper_gate import common as _common  # noqa: E402
 from _paper_gate import merge as _merge  # noqa: E402
 from _paper_gate import preflight as _preflight  # noqa: E402
 from _paper_gate import report as _report  # noqa: E402
+from _paper_gate import telemetry as _telemetry  # noqa: E402
 from _paper_gate import validation as _validation  # noqa: E402
 
 from _paper_gate.common import (  # noqa: E402
@@ -150,6 +151,7 @@ from _paper_gate.common import (  # noqa: E402
     validate_sha,
     write_github_output,
 )
+from _paper_gate.telemetry import RateLimitTracker, flush_tracker_outputs  # noqa: E402
 from _paper_gate.validation import (  # noqa: E402
     FORBIDDEN_EXTRA_CODEPOINTS,
     FORBIDDEN_UNICODE_CATEGORIES,
@@ -304,6 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pre.add_argument("--pr", required=True)
     p_pre.add_argument("--comment-id", required=True)
     p_pre.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
+    p_pre.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     p_pb = sub.add_parser("pushbound")
     p_pb.add_argument("--repo", required=True)
@@ -311,12 +314,14 @@ def main(argv: list[str] | None = None) -> int:
     p_pb.add_argument("--author-id", required=True)
     p_pb.add_argument("--queued", required=True, choices=("true", "false"))
     p_pb.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
+    p_pb.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     p_q = sub.add_parser("queue")
     p_q.add_argument("--repo", required=True)
     p_q.add_argument("--pr", required=True)
     p_q.add_argument("--refused", required=True, choices=("true", "false"))
     p_q.add_argument("--comments", required=True)
+    p_q.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     p_chk = sub.add_parser("check")
     p_chk.add_argument("--repo", required=True)
@@ -326,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
     p_chk.add_argument("--comment-id", default=None)
     p_chk.add_argument("--repo-root", type=Path, default=Path("."))
     p_chk.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
+    p_chk.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     p_mrg = sub.add_parser("merge")
     p_mrg.add_argument("--repo", required=True)
@@ -337,6 +343,7 @@ def main(argv: list[str] | None = None) -> int:
     p_mrg.add_argument("--refresh-main", action="store_true")
     p_mrg.add_argument("--checked-claims", default="")
     p_mrg.add_argument("--github-output", default=os.environ.get("GITHUB_OUTPUT"))
+    p_mrg.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     p_rep = sub.add_parser("report")
     p_rep.add_argument("--repo", required=True)
@@ -349,77 +356,86 @@ def main(argv: list[str] | None = None) -> int:
     p_rep.add_argument("--merge-status", default="")
     p_rep.add_argument("--merge-detail", default="")
     p_rep.add_argument("--pages-dispatched", default="")
+    p_rep.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
 
     args = parser.parse_args(argv)
     token = os.environ.get("GITHUB_TOKEN")
     api = GitHubAPI(args.repo, token=token)
+    tracker = getattr(api, "tracker", None)
+    job_label = "gate" if args.cmd == "check" else args.cmd
+    if tracker is not None:
+        tracker.job_name = job_label
 
-    if args.cmd == "pushbound":
-        author_id = validate_positive_int(args.author_id, "author_id")
-        ok = run_pushbound(api, args.actor, author_id=author_id)
-        write_github_output(
-            args.github_output,
-            {"proceed": "true" if ok else "false", "skip_queue": "true" if not ok and args.queued == "true" else "false"},
-        )
-        return 0
-
-    pr_num = validate_positive_int(args.pr, "pr")
-
-    if args.cmd == "queue":
-        run_queue_job(api, pr_num, args.refused == "true", validate_nonneg_int(args.comments, "comments"))
-        return 0
-
-    if args.cmd == "preflight":
-        cid = validate_positive_int(args.comment_id, "comment_id")
-        event_payload: dict[str, Any] | None = None
-        event_path = os.environ.get("GITHUB_EVENT_PATH")
-        if event_path and Path(event_path).is_file():
-            try:
-                loaded = json.loads(Path(event_path).read_text(encoding="utf-8"))
-                if isinstance(loaded, dict):
-                    event_payload = loaded
-            except (OSError, ValueError):
-                event_payload = None
-        ok = run_preflight(api, pr_num, cid, event_payload=event_payload)
-        write_github_output(args.github_output, {"proceed": "true" if ok else "false"})
-        return 0
-
-    if args.cmd == "check":
-        exp_sha = validate_sha(args.expected_sha) if args.expected_sha else None
-        cid = validate_positive_int(args.comment_id, "comment_id") if args.comment_id else None
-        out = run_check(api, args.repo_root.resolve(), pr_num, args.event, expected_sha=exp_sha, comment_id=cid)
-        if out is None:
+    try:
+        if args.cmd == "pushbound":
+            author_id = validate_positive_int(args.author_id, "author_id")
+            ok = run_pushbound(api, args.actor, author_id=author_id)
+            write_github_output(
+                args.github_output,
+                {"proceed": "true" if ok else "false", "skip_queue": "true" if not ok and args.queued == "true" else "false"},
+            )
             return 0
-        write_github_output(args.github_output, out)
-        return 1 if out["verdict"] == "fail" else 0
 
-    if args.cmd == "merge":
-        cid = validate_positive_int(args.comment_id, "comment_id") if args.comment_id else None
-        set_checked_claims(args.checked_claims)
-        out = run_merge(
-            api, args.repo_root.resolve(), pr_num, args.checked_sha, args.event,
-            comment_id=cid, refresh_main=args.refresh_main,
-            github_output=args.github_output,
-        )
-        write_github_output(args.github_output, out)
-        return 0 if out.get("merged") == "true" else 1
+        pr_num = validate_positive_int(args.pr, "pr")
 
-    if args.cmd == "report":
-        run_report(
-            api,
-            pr_num,
-            args.verdict,
-            args.checked_sha,
-            args.pmcid,
-            args.summary_b64,
-            merge_result=args.merge_result,
-            merge_status=args.merge_status,
-            merge_detail=args.merge_detail,
-            pages_dispatched=args.pages_dispatched,
-        )
-        return 0
+        if args.cmd == "queue":
+            run_queue_job(api, pr_num, args.refused == "true", validate_nonneg_int(args.comments, "comments"))
+            return 0
 
-    return 2
+        if args.cmd == "preflight":
+            cid = validate_positive_int(args.comment_id, "comment_id")
+            event_payload: dict[str, Any] | None = None
+            event_path = os.environ.get("GITHUB_EVENT_PATH")
+            if event_path and Path(event_path).is_file():
+                try:
+                    loaded = json.loads(Path(event_path).read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        event_payload = loaded
+                except (OSError, ValueError):
+                    event_payload = None
+            ok = run_preflight(api, pr_num, cid, event_payload=event_payload)
+            write_github_output(args.github_output, {"proceed": "true" if ok else "false"})
+            return 0
+
+        if args.cmd == "check":
+            exp_sha = validate_sha(args.expected_sha) if args.expected_sha else None
+            cid = validate_positive_int(args.comment_id, "comment_id") if args.comment_id else None
+            out = run_check(api, args.repo_root.resolve(), pr_num, args.event, expected_sha=exp_sha, comment_id=cid)
+            if out is None:
+                return 0
+            write_github_output(args.github_output, out)
+            return 1 if out["verdict"] == "fail" else 0
+
+        if args.cmd == "merge":
+            cid = validate_positive_int(args.comment_id, "comment_id") if args.comment_id else None
+            set_checked_claims(args.checked_claims)
+            out = run_merge(
+                api, args.repo_root.resolve(), pr_num, args.checked_sha, args.event,
+                comment_id=cid, refresh_main=args.refresh_main,
+                github_output=args.github_output,
+            )
+            write_github_output(args.github_output, out)
+            return 0 if out.get("merged") == "true" else 1
+
+        if args.cmd == "report":
+            run_report(
+                api,
+                pr_num,
+                args.verdict,
+                args.checked_sha,
+                args.pmcid,
+                args.summary_b64,
+                merge_result=args.merge_result,
+                merge_status=args.merge_status,
+                merge_detail=args.merge_detail,
+                pages_dispatched=args.pages_dispatched,
+            )
+            return 0
+
+        return 2
+    finally:
+        if tracker is not None and (args.metrics_out or os.environ.get("GITHUB_STEP_SUMMARY")):
+            flush_tracker_outputs(tracker, metrics_out=args.metrics_out)
 
 
 _self_mod = sys.modules.get(__name__)

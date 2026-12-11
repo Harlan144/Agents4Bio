@@ -21,6 +21,12 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.append(_SCRIPTS_DIR)
+
+from _paper_gate.telemetry import RateLimitTracker, flush_tracker_outputs  # noqa: E402
+
 DEFAULT_REPO = "Harlan144/Agents4Bio"
 DEFAULT_MAX_DISPATCHES_ACTIVE = 1
 DEFAULT_MAX_DISPATCHES_IDLE = 2
@@ -261,10 +267,23 @@ def _validate_runs_payload(data: Any, label: str) -> list[dict[str, Any]]:
 
 
 class SweepGitHubAPI:
-    def __init__(self, repo: str, token: str | None = None, base_url: str = "https://api.github.com") -> None:
+    def __init__(
+        self,
+        repo: str,
+        token: str | None = None,
+        base_url: str = "https://api.github.com",
+        tracker: RateLimitTracker | None = None,
+    ) -> None:
         self.repo = validate_repo(repo)
         self.token = token
         self.base_url = base_url.rstrip("/")
+        self.tracker = tracker if tracker is not None else RateLimitTracker(job_name="sweep")
+        self._paper_id: str | None = None
+
+    def set_paper_context(self, paper_id: str | None) -> None:
+        self._paper_id = paper_id
+        if paper_id:
+            self.tracker.record_paper(paper_id)
 
     def _request_with_headers(
         self,
@@ -287,11 +306,23 @@ class SweepGitHubAPI:
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=API_TIMEOUT_S) as resp:
+                self.tracker.record_http_call(
+                    method,
+                    resp.headers,
+                    status_code=resp.status,
+                    paper_id=self._paper_id,
+                )
                 raw = resp.read()
                 parsed = json.loads(raw.decode("utf-8")) if raw else None
                 resp_headers = {k.lower(): v for k, v in resp.headers.items()}
                 return resp.status, parsed, resp_headers
         except urllib.error.HTTPError as exc:
+            self.tracker.record_http_call(
+                method,
+                exc.headers,
+                status_code=exc.code,
+                paper_id=self._paper_id,
+            )
             err_body = exc.read().decode("utf-8", errors="replace")
             if exc.code in (403, 429) and "rate limit" in err_body.lower():
                 raise SweepError(f"GitHub API rate limit exceeded on {method} {path}: {exc.code}") from exc
@@ -766,6 +797,10 @@ def run_sweep(
     if not isinstance(prs, list):
         raise SweepError("unexpected pull requests listing response")
 
+    tracker = getattr(api, "tracker", None)
+    if tracker is not None:
+        tracker.set_papers_count(count_open_non_draft(prs))
+
     working_state = _empty_sweep_state() if state is None else _normalize_sweep_state(state)
     initial_snapshot = json.dumps(working_state, sort_keys=True, separators=(",", ":"))
     prs_state: dict[str, dict[str, Any]] = working_state["prs"]
@@ -822,6 +857,8 @@ def run_sweep(
         cache_misses += 1
 
         try:
+            if hasattr(api, "set_paper_context"):
+                api.set_paper_context(f"PR#{pr_number}")
             comments = api.list_issue_comments(pr_number)
             needs_gate, reason = evaluate_pr(pr, comments)
             if not needs_gate:
@@ -851,6 +888,9 @@ def run_sweep(
             errors.append({"pr_number": pr_number, "error": str(exc)})
             skipped.append({"pr_number": pr_number, "reason": f"error: {exc}"})
             continue
+        finally:
+            if hasattr(api, "set_paper_context"):
+                api.set_paper_context(None)
 
         prs_state.pop(str(pr_number), None)
         candidates.append(
@@ -914,6 +954,8 @@ def run_sweep(
 
         def _dispatch(cand: dict[str, Any]) -> bool:
             try:
+                if hasattr(api, "set_paper_context"):
+                    api.set_paper_context(f"PR#{cand['pr_number']}")
                 if not dry_run:
                     api.dispatch_paper_gate(
                         cand["pr_number"], cand["head_sha"], cand["body_hash"], author_key=cand["author_key"]
@@ -923,6 +965,9 @@ def run_sweep(
                 errors.append({"pr_number": cand["pr_number"], "error": str(exc)})
                 skipped.append({"pr_number": cand["pr_number"], "reason": f"error: {exc}"})
                 return False
+            finally:
+                if hasattr(api, "set_paper_context"):
+                    api.set_paper_context(None)
             author = cand["author_key"]
             dispatched_by_author[author] = dispatched_by_author.get(author, 0) + 1
             dispatched.append(
@@ -1002,11 +1047,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-reruns-per-sha", type=int, default=MAX_RERUNS_PER_SHA)
     parser.add_argument("--window-hours", type=int, default=CAP_WINDOW_HOURS)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--metrics-out", default=os.environ.get("A4B_METRICS_OUT"))
     parser.add_argument("--state-file", default=None)
     parser.add_argument("--github-output", default=None)
     args = parser.parse_args(argv)
 
     token = os.environ.get("GITHUB_TOKEN")
+    api: Any = None
     state_path = Path(args.state_file) if args.state_file else None
     state = load_sweep_state(state_path) if state_path is not None else None
     try:
@@ -1035,6 +1082,10 @@ def main(argv: list[str] | None = None) -> int:
     except SweepError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1
+    finally:
+        tracker = getattr(api, "tracker", None) if api is not None else None
+        if tracker is not None and (args.metrics_out or os.environ.get("GITHUB_STEP_SUMMARY")):
+            flush_tracker_outputs(tracker, metrics_out=args.metrics_out)
 
     state_changed = bool(summary.get("state_changed")) and not args.dry_run
     if state_path is not None and state is not None and state_changed:
