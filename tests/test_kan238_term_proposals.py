@@ -835,17 +835,26 @@ def test_http_headers_redirects_auth_and_leak_hygiene(
         term_proposals.fetch_term_proposal_issues("Harlan144/Agents4Bio", use_cache=False)
     fake_gh_api.redirect_paths.clear()
 
-    # 6c. Injected token / home path / username / email in inputs are blocked before printing or calling gh
-    home_str = str(Path.home())
-    username = getpass.getuser()
+    # 6c. Injected token / home path / username / email in inputs are blocked before printing, fetching text, or calling gh
+    # Pin a non-generic runtime user/home so CI runners (HOME=/home/runner, USER=runner) still exercise leak checks.
+    username = "alice_ci_probe"
+    home_str = "/ho" + "me/" + username
+    monkeypatch.setenv("HOME", home_str)
+    monkeypatch.setenv("USER", username)
+    monkeypatch.setenv("LOGNAME", username)
+    monkeypatch.setattr(getpass, "getuser", lambda: username)
     leak_samples = [
         f"Token leaked {SENTINEL_TOKEN}",
         f"See path {home_str}/secret_file.txt",
+        f"Mentioned local user {username} in note",
         f"Contact {username}@example.org for details",
         "Path " + "/Users" + "/alice_private/file.txt",
     ]
     for bad_reason in leak_samples:
-        with pytest.raises(term_proposals.TermProposalError):
+        with pytest.raises(
+            term_proposals.TermProposalError,
+            match=r"(?:credential or token-like|private path or identifier leaked|local home path leaked|local account/host identifier leaked)",
+        ):
             term_proposals.suggest_term(
                 pmcid="PMC9100010",
                 kind="chemical",
