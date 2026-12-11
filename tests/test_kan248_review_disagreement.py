@@ -33,7 +33,9 @@ from a4b.reviews import (  # noqa: E402
 )
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from test_kan216_site import DISEASE, _write_v03_entry, no_network, reg, views  # noqa: E402,F401
+from test_kan216_site import DISEASE, _write_v03_entry, reg, views  # noqa: E402,F401
+
+pytestmark = pytest.mark.usefixtures("no_network")
 
 CONTRIB = "fake-author"
 ANN, ANN_ID = "fake-ann", 7001

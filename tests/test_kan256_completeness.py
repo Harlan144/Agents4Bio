@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import shutil
-import socket
 import sys
 from typing import Any
 
@@ -31,16 +30,7 @@ PMCID = "PMC0000256"
 GROUNDED_QUOTE = "FAKE_GENE_1 RNA was higher in fixture disease A donors than in fixture healthy donors."
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise AssertionError("tests must not touch the network")
-
-    monkeypatch.setattr(paper_text, "_http_get", refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.delenv(paper_text.CACHE_ENV, raising=False)
-
+pytestmark = pytest.mark.usefixtures("no_paper_text_network")
 
 def _build_entry(
     tmp_path: Path,
@@ -1151,6 +1141,7 @@ def test_gate_new_with_data_suggest_and_real_staged_check_paper_with_completenes
     monkeypatch.setattr(site_mod, "claims_map", lambda *a, **kw: {})
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     pr = {
         "number": 88, "state": "open", "draft": False, "base": {"ref": "main"}, "head": {"sha": head_sha},

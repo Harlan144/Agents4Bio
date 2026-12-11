@@ -538,17 +538,17 @@ COPIES: dict[str, tuple[str, Callable[[dict[str, Any]], Any]]] = {
         lambda d: d["experiments"]["experiments"][0].update(
             datasets=[{"use": "reused", "described_as": RUN, "source_kind": "consortium", "locatable": False}])),
     "qualifiers value": (
-        "claims.yaml: $.claims[0].qualifiers.note", lambda d: _claim(d, "K152.c01").update(qualifiers={"note": RUN})),
+        "claims.yaml: $.claims[0].qualifiers.<key 1>", lambda d: _claim(d, "K152.c01").update(qualifiers={"note": RUN})),
     "qualifiers key": (
-        f"claims.yaml: $.claims[0].qualifiers.{RUN}", lambda d: _claim(d, "K152.c01").update(qualifiers={RUN: 1})),
+        "claims.yaml: $.claims[0].qualifiers.<key 1>", lambda d: _claim(d, "K152.c01").update(qualifiers={RUN: 1})),
     "reported_stats key": (
-        f"claims.yaml: $.claims[0].reported_stats.{RUN}",
+        "claims.yaml: $.claims[0].reported_stats.<key 1>",
         lambda d: _claim(d, "K152.c01").update(reported_stats={RUN: 1})),
     "qualifiers word list": (
-        "claims.yaml: $.claims[0].qualifiers.words",
+        "claims.yaml: $.claims[0].qualifiers.<key 1>",
         lambda d: _claim(d, "K152.c01").update(qualifiers={"words": RUN.split()})),
     "qualifiers chunk objects": (
-        "claims.yaml: $.claims[0].qualifiers.chunks",
+        "claims.yaml: $.claims[0].qualifiers.<key 1>",
         lambda d: _claim(d, "K152.c01").update(
             qualifiers={"chunks": [{"a": " ".join(RUN.split()[:4])}, {"b": " ".join(RUN.split()[4:])}]})),
     "quoted run": ("claims.yaml: $.claims[0].notes", lambda d: _claim(d, "K152.c01").update(notes=f'"{RUN}"')),

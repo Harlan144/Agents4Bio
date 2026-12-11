@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import sqlite3
 import sys
 
@@ -29,7 +28,7 @@ from a4b.imports import LAYERS, build_open_targets_tables, load_licence_table
 from a4b.registry import Registry
 import a4b.site as site
 from a4b.site import build_site, claim_sentence, json_for_script, layout, quote_permitted
-from ot_synth_fixture import SYNTH_DISEASE, SYNTH_DISEASE_RAW, patch_registry_load, stage_synth_kan129_papers, with_synth_ot_registry
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_DISEASE_RAW, stage_synth_kan129_papers
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 PAPERS = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
@@ -43,18 +42,11 @@ INTERNAL = ("open_core", "share_alike", "UNRESOLVED", "ortholog_one2one", "subje
             "disease_match", "backbone", "None", "nan", "drug_target", "drug_disease")
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise RuntimeError("tests must not touch the network")
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_network", "patch_synth_registry")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
 def tables(tmp_path_factory) -> Path:
@@ -555,6 +547,7 @@ def test_a_hostile_value_in_any_entry_field_is_escaped_or_refused(reg, views_sa,
     assert len(shown_paths) >= 10 and refused
 
 
+@pytest.mark.slow
 def test_a_hostile_value_in_any_view_column_is_escaped_or_refused(reg, views_sa, tmp_path):
     conn = sqlite3.connect(views_sa / "edges_open_core.sqlite")
     columns = [r[1] for r in conn.execute("PRAGMA table_info(edges)") if r[2] == "TEXT"]
@@ -658,6 +651,34 @@ def test_layout_is_deterministic_and_keeps_nodes_apart():
     pts = list(a.values())
     assert min(((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5
                for i, p in enumerate(pts) for q in pts[i + 1:]) >= site.DMIN
+
+
+def test_layout_spread_repeating_fraction_and_check_apart_tolerance():
+    ys = site._spread([1038.0, 1039.0, 1039.0], site.ROW_GAP)
+    assert len(ys) == 3
+    gap = ys[1] - ys[0]
+    assert site.DMIN - 1e-6 < gap < site.DMIN
+
+    col_x = 4 * site.COLUMN_GAP
+    pos = {f"n{i}": (col_x, y, None) for i, y in enumerate(ys)}
+    site._check_apart(pos, ["n0", "n1", "n2"])
+
+    # Exercise the list-cell branch in _check_apart for both repeating-fraction pass and true overlap failure.
+    list_pos = {
+        "n0": (0.0, ys[0], None),
+        "n0_peer": (23.9, 1026.6666666666666, None),
+        "n1": (0.0, ys[1], None),
+    }
+    site._check_apart(list_pos, ["n0", "n0_peer", "n1"])
+
+    with pytest.raises(ValueError, match=rf"closer than {site.DMIN}"):
+        site._check_apart({"a": (0.0, 1000.0, None), "b": (0.0, 1023.99, None)}, ["a", "b"])
+
+    with pytest.raises(ValueError, match=rf"closer than {site.DMIN}"):
+        site._check_apart(
+            {"a": (0.0, 1000.0, None), "peer": (23.9, 995.0, None), "b": (0.0, 1023.99, None)},
+            ["a", "peer", "b"],
+        )
 
 
 def test_map_data_parses_and_every_edge_names_existing_nodes(reg, views_sa, tmp_path):

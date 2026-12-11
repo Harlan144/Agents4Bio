@@ -20,6 +20,7 @@ import html
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -1575,6 +1576,11 @@ def _strip_real_paper_quotes(disease_doc: dict[str, Any]) -> dict[str, Any]:
             {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
             for c in disease_doc.get("open_questions", [])
         ]
+    if "gene_only_claims" in disease_doc:
+        cleaned["gene_only_claims"] = [
+            {k: v for k, v in c.items() if k not in ("quote", "quote_withheld")}
+            for c in disease_doc.get("gene_only_claims", [])
+        ]
     return cleaned
 
 
@@ -1593,6 +1599,60 @@ def _extract_disease_open_questions(diseases: list[dict[str, Any]]) -> list[dict
                     "paper_id": oq["paper_id"],
                     "sentence": oq["sentence"],
                     "where": oq.get("where") or "not recorded",
+                }
+            )
+    return rows
+
+
+def _extract_disease_context_claims(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collect graded context.disease_state links from exported disease files."""
+    rows: list[dict[str, Any]] = []
+    for d_doc in diseases:
+        dname = d_doc["disease"]["name"]
+        did = d_doc["disease"]["id"]
+        claims_by_id = {c["claim_id"]: c for c in d_doc.get("claims", [])}
+        for dc in d_doc.get("disease_context_claims", []):
+            claim = claims_by_id.get(dc["claim_id"], {})
+            rows.append(
+                {
+                    "disease_id": did,
+                    "disease_name": dname,
+                    "claim_id": dc["claim_id"],
+                    "paper_id": dc["paper_id"],
+                    "sentence": claim.get("sentence") or dc["claim_id"],
+                    "grade": dc["grade"],
+                    "grade_label": dc["grade_label"],
+                    "disease_match": dc["disease_match"],
+                    "disease_match_label": dc["disease_match_label"],
+                    "matched_label": dc.get("matched_label"),
+                    "link_type_label": dc["link_type_label"],
+                }
+            )
+    return rows
+
+
+def _extract_gene_only_claims(diseases: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collect weaker gene-only links (no disease on record) from exported disease files."""
+    rows: list[dict[str, Any]] = []
+    for d_doc in diseases:
+        dname = d_doc["disease"]["name"]
+        did = d_doc["disease"]["id"]
+        for go in d_doc.get("gene_only_claims", []):
+            rows.append(
+                {
+                    "disease_id": did,
+                    "disease_name": dname,
+                    "claim_id": go["claim_id"],
+                    "paper_id": go["paper_id"],
+                    "human_gene_id": go["human_gene_id"],
+                    "human_gene_symbol": go["human_gene_symbol"],
+                    "sentence": go["sentence"],
+                    "disease_link": go["disease_link"],
+                    "disease_link_label": go["disease_link_label"],
+                    "grade_label": go["grade_label"],
+                    "claim_status_label": go.get("claim_status_label") or "",
+                    "paper_retracted": bool(go.get("paper_retracted")),
+                    "source_names": [s["source_name"] for s in go.get("sources", [])],
                 }
             )
     return rows
@@ -1626,6 +1686,14 @@ def _extract_observed_disease_edges(diseases: list[dict[str, Any]]) -> list[dict
                         "claim_ids": cids,
                         "sentences": claim_sentences,
                         "plain_label": OBSERVED_IN_DISEASE_LABEL,
+                        **(
+                            {
+                                "disease_match": ed["disease_match"],
+                                "disease_match_label": ed.get("disease_match_label"),
+                            }
+                            if ed.get("disease_match")
+                            else {}
+                        ),
                     }
                 )
     return rows
@@ -1914,6 +1982,8 @@ def load_checked_export(
 
     total_claims_in_exported_papers = sum(p["claims_in_paper"] for p in papers_list)
     observed_edges = _extract_observed_disease_edges(diseases)
+    disease_context_claims = _extract_disease_context_claims(diseases)
+    gene_only_claims = _extract_gene_only_claims(diseases)
     disease_open_questions = _extract_disease_open_questions(diseases)
 
     return {
@@ -1929,6 +1999,8 @@ def load_checked_export(
         "paper_reviews": paper_reviews,
         "excluded_entries": excluded_entries,
         "observed_disease_edges": observed_edges,
+        "disease_context_claims": disease_context_claims,
+        "gene_only_claims": gene_only_claims,
         "disease_open_questions": disease_open_questions,
         "counts": {
             "diseases_exported": len(diseases),
@@ -2603,12 +2675,17 @@ def _render_observed_disease_section(observed_edges: list[dict[str, Any]]) -> st
                 cids_txt += f" (+{len(claim_ids) - MAP_OBSERVED_CLAIMS_PER_ROW:,} more in export JSON)"
         else:
             cids_txt = "linked claim"
+        match_note = (
+            f' <span class="muted">({e(row["disease_match_label"])})</span>'
+            if row.get("disease_match_label")
+            else ""
+        )
         rows_html.append(
             f"""<tr>
               <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
               <td>{e(row['source_label'])} &rarr; <strong>{e(row['target_label'])}</strong></td>
               <td class="code-id">{e(cids_txt)}</td>
-              <td><span class="obs-tag">Observed in disease</span>: {e(row['plain_label'])}</td>
+              <td><span class="obs-tag">Observed in disease</span>: {e(row['plain_label'])}{match_note}</td>
             </tr>"""
         )
 
@@ -2634,6 +2711,121 @@ def _render_observed_disease_section(observed_edges: list[dict[str, Any]]) -> st
               <th>Paper to gene link</th>
               <th>Claims</th>
               <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+      {overflow_note}
+    </section>
+    """
+
+
+def _render_disease_context_section(context_claims: list[dict[str, Any]]) -> str:
+    """Render graded context.disease_state claims separately from direct disease-gene links."""
+    if not context_claims:
+        return ""
+    shown = context_claims[:MAP_OBSERVED_EDGE_CAP]
+    rows_html = []
+    for row in shown:
+        match_txt = (
+            f"{row['disease_match_label']} ({row['matched_label']})"
+            if row.get("matched_label")
+            else row["disease_match_label"]
+        )
+        rows_html.append(
+            f"""<tr>
+              <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
+              <td class="code-id">{e(row['claim_id'])}</td>
+              <td>{e(row['sentence'])}</td>
+              <td><span class="obs-tag">{e(row['grade_label'])}</span> <span class="muted">({e(match_txt)})</span></td>
+            </tr>"""
+        )
+    overflow_note = ""
+    if len(context_claims) > MAP_OBSERVED_EDGE_CAP:
+        overflow_note = (
+            f'<p class="muted" style="font-size:var(--text-sm);margin-top:var(--s-2);">'
+            f"Showing {len(shown):,} of {len(context_claims):,} disease-context claims "
+            f"(full list in the exported disease JSON files).</p>"
+        )
+    return f"""
+    <section id="disease-context-claims" class="page-section">
+      <div class="section-head">
+        <h2>Disease-context claims ({len(context_claims):,})</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Linked via sample disease context (context.disease_state), kept separate from direct disease-gene perturbation counts</span>
+      </div>
+      <div class="table-surface">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Disease view</th>
+              <th>Claim ID</th>
+              <th>Claim</th>
+              <th>Link grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+      {overflow_note}
+    </section>
+    """
+
+
+def _render_gene_only_section(gene_only_claims: list[dict[str, Any]]) -> str:
+    """Render weaker gene-only claims (no disease on record) separately from direct disease links."""
+    if not gene_only_claims:
+        return ""
+    n_go_claims = len({row["claim_id"] for row in gene_only_claims})
+    shown = gene_only_claims[:MAP_OBSERVED_EDGE_CAP]
+    rows_html = []
+    for row in shown:
+        srcs = ", ".join(row.get("source_names") or [])
+        gene_txt = f"{row['human_gene_symbol']} ({row['human_gene_id']})"
+        grade_detail = f"{row['grade_label']}; {srcs}" if srcs else row["grade_label"]
+        status_tag = (
+            f' <span class="obs-tag">{e(row["claim_status_label"])}</span>'
+            if row.get("claim_status_label")
+            else ""
+        )
+        retracted_tag = (
+            ' <span class="obs-tag">the paper has been retracted</span>'
+            if row.get("paper_retracted")
+            else ""
+        )
+        rows_html.append(
+            f"""<tr>
+              <td><strong>{e(row['disease_name'])}</strong> <span class="code-id muted">{e(row['disease_id'])}</span></td>
+              <td class="code-id">{e(row['claim_id'])}</td>
+              <td>{e(row['sentence'])}</td>
+              <td><span class="obs-tag">{e(row['disease_link_label'])}</span>{status_tag}{retracted_tag} <span class="muted">{e(gene_txt)} &mdash; {e(grade_detail)}</span></td>
+            </tr>"""
+        )
+    overflow_note = ""
+    if len(gene_only_claims) > MAP_OBSERVED_EDGE_CAP:
+        overflow_note = (
+            f'<p class="muted" style="font-size:var(--text-sm);margin-top:var(--s-2);">'
+            f"Showing {len(shown):,} of {len(gene_only_claims):,} gene-only claims "
+            f"(full list in the exported disease JSON files).</p>"
+        )
+    return f"""
+    <section id="gene-only-claims" class="page-section">
+      <div class="section-head">
+        <h2>Gene-only claims (no disease on record) ({n_go_claims:,})</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Perturbed disease genes with curated genetic evidence and no disease recorded on context, kept separate from direct disease-linked counts</span>
+      </div>
+      <div class="table-surface">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Disease view</th>
+              <th>Claim ID</th>
+              <th>Claim</th>
+              <th>Link grade</th>
             </tr>
           </thead>
           <tbody>
@@ -3835,6 +4027,25 @@ def _load_paper_pages_module(repo_root: Path) -> Any:
     return mod
 
 
+def _load_disease_pages_module(repo_root: Path) -> Any:
+    """Load `web/disease_pages.py` cleanly by file path without mutating `sys.path`."""
+    mod_path = repo_root / "web" / "disease_pages.py"
+    if mod_path.is_symlink() or not mod_path.is_file():
+        raise FileNotFoundError(f"required disease pages builder missing: {mod_path}")
+    mod_key = hashlib.sha256(str(mod_path.resolve()).encode("utf-8")).hexdigest()[:12]
+    mod_name = f"_a4b_web_disease_pages_{mod_key}"
+    cached = sys.modules.get(mod_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(mod_name, mod_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load {mod_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _render_claims_map_network_stage(
     cm: dict[str, Any],
     nodes_by_id: dict[str, dict[str, Any]],
@@ -3842,6 +4053,10 @@ def _render_claims_map_network_stage(
     links: list[dict[str, Any]] | None = None,
     graph_src: str | None = None,
     graph_meta: dict[str, Any] | None = None,
+    graph_gene_src: str | None = None,
+    graph_bundles_src: str | None = None,
+    graph_orthologs_src: str | None = None,
+    map_layers_src: str | None = None,
     site_url: str = DEFAULT_SITE_URL,
 ) -> str:
     """Render interactive Canvas network stage (with side inspector) when `graph_src` is given, else focal SVG."""
@@ -3886,15 +4101,37 @@ def _render_claims_map_network_stage(
     )
 
     static_fallback_html = _render_claims_map_focal_svg(cm, nodes_by_id, links=links)
+    layered_attrs = ""
+    layer_controls_html = ""
+    if graph_gene_src and graph_bundles_src and map_layers_src:
+        orth_attr = f' data-graph-orthologs-src="{e(graph_orthologs_src)}"' if graph_orthologs_src else ""
+        layered_attrs = (
+            f' data-graph-gene-src="{e(graph_gene_src)}"'
+            f' data-graph-bundles-src="{e(graph_bundles_src)}"'
+            f"{orth_attr}"
+            f' data-map-layers-src="{e(map_layers_src)}"'
+            f' data-map-default-layer="gene"'
+        )
+        layer_controls_html = """
+          <div class="map-layer-chips" role="group" aria-label="Claims map layer">
+            <button type="button" class="seg-tab" data-map-layer="strict" aria-pressed="false">Strict links (L0)</button>
+            <button type="button" class="seg-tab" data-map-layer="gene" aria-pressed="true">Gene-unified (L1)</button>
+            <button type="button" class="seg-tab" data-map-layer="bundle" aria-pressed="false">Cross-context bundles (L2)</button>
+          </div>
+          <label class="map-ortholog-toggle">
+            <input type="checkbox" data-map-orthologs />
+            <span>Bridge 1:1 orthologs</span>
+          </label>"""
 
     return f"""
-    <div class="claims-graph-stage map-network-stage" data-map-network data-graph-src="{e(graph_src)}" data-site-url="{e(_public_site_url(site_url))}">
+    <div class="claims-graph-stage map-network-stage" data-map-network data-graph-src="{e(graph_src)}"{layered_attrs} data-site-url="{e(_public_site_url(site_url))}">
       <div class="map-network-header">
         <div>
           <h3>Interactive claims network</h3>
           <div class="muted map-network-status" data-map-status>{e(status_init)}</div>
         </div>
         <div class="map-network-toolbar">
+          {layer_controls_html}
           <div class="map-network-search-wrap">
             <input type="search" class="search-field map-network-search" data-map-search placeholder="Search gene, disease, drug, CURIE, or PMCID..." aria-label="Search network nodes or papers" autocomplete="off" />
             <div class="map-search-results" data-map-search-results hidden></div>
@@ -3953,11 +4190,17 @@ def _render_claims_map_body(
     site_url: str = DEFAULT_SITE_URL,
     graph_src: str | None = None,
     graph_meta: dict[str, Any] | None = None,
+    graph_gene_src: str | None = None,
+    graph_bundles_src: str | None = None,
+    graph_orthologs_src: str | None = None,
+    map_layers_src: str | None = None,
     links_src: str | None = None,
     links_meta: dict[str, Any] | None = None,
 ) -> str:
     cm = export["claims_map"]
     observed_disease_html = _render_observed_disease_section(export["observed_disease_edges"])
+    disease_context_html = _render_disease_context_section(export.get("disease_context_claims", []))
+    gene_only_html = _render_gene_only_section(export.get("gene_only_claims", []))
     disease_open_questions_html = _render_disease_open_questions_section(export.get("disease_open_questions", []))
     excluded_notice_html = _render_excluded_entries_notice(export.get("excluded_entries") or [])
     download_card_html = _render_map_download_card(
@@ -3981,6 +4224,8 @@ def _render_claims_map_body(
         </section>
         {_render_what_you_can_ask_section()}
         {observed_disease_html}
+        {disease_context_html}
+        {gene_only_html}
         {disease_open_questions_html}
         """
 
@@ -4026,6 +4271,10 @@ def _render_claims_map_body(
         links=preview_links,
         graph_src=graph_src,
         graph_meta=graph_meta,
+        graph_gene_src=graph_gene_src,
+        graph_bundles_src=graph_bundles_src,
+        graph_orthologs_src=graph_orthologs_src,
+        map_layers_src=map_layers_src,
         site_url=site_url,
     )
 
@@ -4253,6 +4502,8 @@ def _render_claims_map_body(
     </section>
     {_render_what_you_can_ask_section()}
     {observed_disease_html}
+    {disease_context_html}
+    {gene_only_html}
     {disease_open_questions_html}
     """
 
@@ -6578,7 +6829,7 @@ def _render_join_body(site_url: str = DEFAULT_SITE_URL, *, join_md: str | None =
         <h2>Full procedure</h2>
       </div>
       <p class="muted">
-        Read <a href="../join.txt"><span class="code-id">join.txt</span></a> (or fallback on GitHub: <a href="https://raw.githubusercontent.com/Harlan144/Agents4Bio/main/docs/JOIN.md" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/JOIN.md</span></a>) for the raw text copy of the complete step-by-step procedure, check outcomes, and submission rules.
+        Read <a href="../join.txt"><span class="code-id">join.txt</span></a> (or fallback on GitHub: <a href="https://raw.githubusercontent.com/Harlan144/Agents4Bio/main/docs/JOIN.md" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/JOIN.md</span></a>) for the raw text entry router, which directs your agent to the mode-specific playbooks (<a href="../curate.txt"><span class="code-id">curate.txt</span></a>, <a href="../format-0.4-quickref.txt"><span class="code-id">format-0.4-quickref.txt</span></a>, <a href="../review.txt"><span class="code-id">review.txt</span></a>, <a href="../rerun.txt"><span class="code-id">rerun.txt</span></a>), check outcomes, and submission rules.
       </p>
       <article class="join-procedure-doc" aria-label="Full contributor procedure">
         {procedure_html}
@@ -7103,24 +7354,37 @@ def _render_desk_body(
         n_genes = int(stats["genes_associated"])
         n_covered = int(cov["genes_with_claims"])
         n_claims = int(stats["claims_from_papers"])
+        n_ctx_claims = len(d_doc.get("disease_context_claims") or [])
+        n_gene_only_claims = int(stats.get("gene_only_claims") or len(d_doc.get("gene_only_claims") or []))
         n_sources = sum(1 for s in d_doc["sources"] if "open_core" in s["layers"])
         pct = (100.0 * n_covered / n_genes) if n_genes > 0 else 0.0
         bar_done = max(1.2, pct) if n_covered > 0 else 0.0
+        ctx_meta = (
+            f" &middot; {n_ctx_claims:,} {_plural(n_ctx_claims, 'disease-context claim')}"
+            if n_ctx_claims > 0
+            else ""
+        )
+        go_meta = (
+            f" &middot; {n_gene_only_claims:,} {_plural(n_gene_only_claims, 'gene-only claim')}"
+            if n_gene_only_claims > 0
+            else ""
+        )
         curators_strip = _gamification.render_disease_lead_curators_strip(
             d_info["id"],
             d_info["name"],
             topic_leads,
             render_contributor_link=lambda h: _contributor_link_html(h, contributor_slugs, prefix="../"),
         )
+        d_folder = str(d_info["id"]).replace(":", "_", 1)
         disease_cards.append(
             f"""<article class="directory-card">
               <div class="portal-card-head">
-                <h3>{e(d_info['name'])}</h3>
+                <h3><a href="../disease/index.html?id={e(d_folder)}">{e(d_info['name'])}</a></h3>
                 <span class="code-id muted">{e(d_info['id'])}</span>
               </div>
               <div class="directory-meta">
                 {n_covered:,} of {n_genes:,} open-core genes covered ({pct:.1f}%) &middot;
-                {n_claims:,} {_plural(n_claims, 'claim')} linked &middot;
+                {n_claims:,} {_plural(n_claims, 'claim')} linked{ctx_meta}{go_meta} &middot;
                 {n_sources:,} Open Targets open-core {_plural(n_sources, 'source')}
               </div>
               <div class="progress-bar-track portal-progress-track" role="img" aria-label="Gene coverage for {e(d_info['name'])}: {n_covered:,} of {n_genes:,} genes">
@@ -7202,12 +7466,31 @@ def _render_desk_body(
     """
 
 
+PLAYBOOK_TEXT_ENDPOINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("curate.txt", ("docs", "playbooks", "curate.md")),
+    ("review.txt", ("docs", "playbooks", "review.md")),
+    ("rerun.txt", ("docs", "playbooks", "rerun.md")),
+    ("format-0.4-quickref.txt", ("docs", "FORMAT_0_4_QUICKREF.md")),
+)
+
+
 def _read_join_txt_from_docs(repo_root: Path) -> str:
     """Serve `docs/JOIN.md` verbatim at `<site>/join.txt`."""
     join_md = repo_root / "docs" / "JOIN.md"
     if not join_md.is_file():
         raise FileNotFoundError(f"required docs/JOIN.md not found at {join_md}")
     return join_md.read_text(encoding="utf-8")
+
+
+def _read_playbook_text_endpoints(repo_root: Path) -> dict[str, str]:
+    """Read mode-split playbooks and Format 0.4 quick-reference verbatim for site-root `.txt` publishing."""
+    endpoints: dict[str, str] = {}
+    for site_name, rel_parts in PLAYBOOK_TEXT_ENDPOINTS:
+        src = repo_root.joinpath(*rel_parts)
+        if not src.is_file():
+            raise FileNotFoundError(f"required playbook text source not found at {src}")
+        endpoints[site_name] = src.read_text(encoding="utf-8")
+    return endpoints
 
 
 def _check_safe_out_dir(out_dir: Path, repo_root: Path, export_dir: Path | None) -> None:
@@ -7267,6 +7550,7 @@ def build_first_slice(
     release_meta = _load_map_release_meta(Path(map_release_meta)) if map_release_meta is not None else None
     load_validated_walkthrough(root)
     join_txt_content = _read_join_txt_from_docs(root)
+    playbook_txt_endpoints = _read_playbook_text_endpoints(root)
 
     assets_src = root / "web" / "assets"
     og_image_rel = _og_image_rel_for_assets(assets_src)
@@ -7349,6 +7633,10 @@ def build_first_slice(
     }
 
     map_graph_src: str | None = None
+    map_graph_gene_src: str | None = None
+    map_graph_bundles_src: str | None = None
+    map_graph_orthologs_src: str | None = None
+    map_layers_src: str | None = None
     map_links_src: str | None = None
     map_graph_meta: dict[str, Any] | None = None
     map_links_meta: dict[str, Any] | None = None
@@ -7387,6 +7675,12 @@ def build_first_slice(
     extra_static_files.update(shards_files)
     viewer_paper_ids = paper_pages.shard_paper_ids(shards_files)
     has_pmc9556320_shard = "PMC9556320" in viewer_paper_ids
+    disease_pages = _load_disease_pages_module(root)
+    disease_shards = disease_pages.build_disease_view_shards(export, repo_root=root)
+    for d_rel in disease_shards:
+        if not disease_pages.SHARD_KEY_RE.fullmatch(d_rel):
+            raise ValueError(f"invalid disease shard output key {d_rel!r}")
+    extra_static_files.update(disease_shards)
     if export["claims_map"] is not None:
         map_mod = _load_map_network_module(root)
         graph_payload = map_mod.build_map_network_payload(export["claims_map"])
@@ -7400,6 +7694,50 @@ def build_first_slice(
             separators=(",", ":"),
             allow_nan=False,
         )
+        layered_reg = None
+        from a4b.registry import INDEX_ENV, Registry, V1_INDEX, V1_MANIFEST
+        env_idx = os.environ.get(INDEX_ENV, "").strip()
+        default_idx = root / "registry" / V1_INDEX
+        if (
+            (root / "registry" / "seed_terms.yaml").is_file()
+            and (root / "registry" / V1_MANIFEST).is_file()
+            and ((env_idx and Path(env_idx).is_file()) or default_idx.is_file())
+        ):
+            layered_reg = Registry.load(root)
+        layered = map_mod.build_layered_map_network_payloads(
+            export["claims_map"],
+            reg=layered_reg,
+            repo_root=root,
+        )
+        extra_static_files["map/graph_gene.json"] = json.dumps(
+            layered["graphs"]["gene"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/graph_bundles.json"] = json.dumps(
+            layered["graphs"]["bundle"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/graph_bundles_orthologs.json"] = json.dumps(
+            layered["graphs"]["bundle_ortholog"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        extra_static_files["map/map_layers.json"] = json.dumps(
+            layered["layers_payload"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+        map_graph_gene_src = "graph_gene.json"
+        map_graph_bundles_src = "graph_bundles.json"
+        map_graph_orthologs_src = "graph_bundles_orthologs.json"
+        map_layers_src = "map_layers.json"
+        map_graph_meta = layered["graphs"]["gene"]["meta"]
         links_payload = map_mod.build_map_links_payload(
             export["claims_map"],
             format_context=_format_context_summary,
@@ -7490,6 +7828,21 @@ def build_first_slice(
             github_repo=github_repo,
             extra_scripts=("paper_viewer.js",),
         ),
+        "disease/index.html": _render_shell(
+            "Disease view",
+            "desk",
+            1,
+            disease_pages.render_disease_viewer_hero(site_url=site_url),
+            disease_pages.render_disease_viewer_body(site_url=site_url),
+            stamp,
+            with_hero_graph=False,
+            enable_alpha_service=enable_alpha_service,
+            brand_icon_svg=brand_icon_svg,
+            site_url=site_url,
+            page_rel_path="disease/",
+            github_repo=github_repo,
+            extra_scripts=("disease_viewer.js",),
+        ),
         "map/index.html": _render_shell(
             "Claims map",
             "map",
@@ -7504,6 +7857,10 @@ def build_first_slice(
                 site_url=site_url,
                 graph_src=map_graph_src,
                 graph_meta=map_graph_meta,
+                graph_gene_src=map_graph_gene_src,
+                graph_bundles_src=map_graph_bundles_src,
+                graph_orthologs_src=map_graph_orthologs_src,
+                map_layers_src=map_layers_src,
                 links_src=map_links_src,
                 links_meta=map_links_meta,
             ),
@@ -7649,6 +8006,7 @@ def build_first_slice(
             github_repo=github_repo,
         ),
         "join.txt": join_txt_content,
+        **playbook_txt_endpoints,
         "robots.txt": _render_robots_txt(site_url),
         SITE_BUILD_MARKER: "a4b-web-build\n",
     }

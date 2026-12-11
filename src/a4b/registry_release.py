@@ -9,16 +9,28 @@ import http.client
 import json
 import os
 from pathlib import Path
-import re
 import sys
 import tempfile
 from typing import Any
 import urllib.error
-import urllib.parse
-import urllib.request
 import zlib
 
 from a4b import registry as _registry_mod
+from a4b._release import (
+    ALLOWED_RELEASE_HOSTS,
+    AllowlistedRedirectHandler,
+    CHUNK_BYTES as _CHUNK_BYTES,
+    DEFAULT_GITHUB_REPO,
+    SHA256_RE as _SHA256_RE,
+    atomic_temp_path,
+    atomic_write_text,
+    download_stream,
+    parse_sha256_file,
+    read_bounded,
+    release_urls,
+    urlopen_allowlisted,
+    validate_https_url,
+)
 from a4b.registry import (
     INDEX_ENV,
     INDEX_FORMAT,
@@ -33,20 +45,11 @@ REGISTRY_RELEASE_TAG = "registry-index-latest"
 REGISTRY_ASSET_NAME = "registry_v1.sqlite.gz"
 REGISTRY_SHA_ASSET_NAME = "registry_v1.sqlite.gz.sha256"
 REGISTRY_META_ASSET_NAME = "registry_index_meta.json"
-DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
-ALLOWED_RELEASE_HOSTS = frozenset({
-    "github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-})
 MAX_META_BYTES = 1 * 1024 * 1024
 MAX_SHA_BYTES = 4096
 MAX_COMPRESSED_BYTES = 512 * 1024 * 1024
 MAX_DECOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024
-_CHUNK_BYTES = 1 << 20
-_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_TAG_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
-_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_USER_AGENT = "Python-urllib/3"
 
 
 class RegistryReleaseError(RuntimeError):
@@ -58,39 +61,42 @@ def _registry_code_sha256() -> str:
 
 
 def _validate_https_release_url(url: str, *, allow_custom_hosts: frozenset[str] = frozenset()) -> str:
-    parsed = urllib.parse.urlparse(url)
-    host = (parsed.hostname or "").lower()
-    allowed = ALLOWED_RELEASE_HOSTS | allow_custom_hosts
-    if parsed.scheme != "https" or not host or host not in allowed:
-        raise RegistryReleaseError(f"refusing untrusted release URL {url!r}")
-    return url
+    return validate_https_url(
+        url,
+        allowed_hosts=ALLOWED_RELEASE_HOSTS | allow_custom_hosts,
+        error_cls=RegistryReleaseError,
+        label="release",
+    )
 
 
-class _ReleaseRedirectHandler(urllib.request.HTTPRedirectHandler):
+class _ReleaseRedirectHandler(AllowlistedRedirectHandler):
     """Allow GitHub release redirects only to HTTPS URLs on trusted GitHub release hosts."""
 
     def __init__(self, extra_hosts: frozenset[str] = frozenset()) -> None:
-        self._extra_hosts = extra_hosts
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        resolved = urllib.parse.urljoin(req.full_url, newurl)
-        _validate_https_release_url(resolved, allow_custom_hosts=self._extra_hosts)
-        return super().redirect_request(req, fp, code, msg, headers, resolved)
+        super().__init__(ALLOWED_RELEASE_HOSTS | extra_hosts, RegistryReleaseError, "release")
 
 
 def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = frozenset()):
-    _validate_https_release_url(url, allow_custom_hosts=extra_hosts)
-    req = urllib.request.Request(url, headers={"User-Agent": "a4b-registry-fetch"})
-    opener = urllib.request.build_opener(_ReleaseRedirectHandler(extra_hosts))
-    return opener.open(req, timeout=timeout)
+    return urlopen_allowlisted(
+        url,
+        allowed_hosts=ALLOWED_RELEASE_HOSTS | extra_hosts,
+        error_cls=RegistryReleaseError,
+        timeout=timeout,
+        label="release",
+        user_agent=_USER_AGENT,
+        redirect_handler=_ReleaseRedirectHandler(extra_hosts),
+    )
 
 
 def _read_bounded(url: str, *, max_bytes: int, timeout: int, extra_hosts: frozenset[str] = frozenset()) -> bytes:
-    with _urlopen_release(url, timeout=timeout, extra_hosts=extra_hosts) as resp:
-        data = resp.read(max_bytes + 1)
-    if len(data) > max_bytes:
-        raise RegistryReleaseError(f"response from {url} exceeded {max_bytes} bytes")
-    return data
+    return read_bounded(
+        _urlopen_release,
+        url,
+        max_bytes=max_bytes,
+        timeout=timeout,
+        error_cls=RegistryReleaseError,
+        extra_hosts=extra_hosts,
+    )
 
 
 def _download_stream(
@@ -102,19 +108,17 @@ def _download_stream(
     timeout: int,
     extra_hosts: frozenset[str] = frozenset(),
 ) -> int:
-    hasher = hashlib.sha256()
-    total = 0
-    with _urlopen_release(url, timeout=timeout, extra_hosts=extra_hosts) as resp, open(dest_path, "wb") as out:
-        while chunk := resp.read(_CHUNK_BYTES):
-            total += len(chunk)
-            if total > max_bytes:
-                raise RegistryReleaseError(f"downloaded archive exceeded {max_bytes} bytes")
-            hasher.update(chunk)
-            out.write(chunk)
-    actual_sha = hasher.hexdigest()
-    if actual_sha != expected_sha256:
-        raise RegistryReleaseError(f"compressed archive SHA-256 mismatch: expected {expected_sha256}, got {actual_sha}")
-    return total
+    return download_stream(
+        _urlopen_release,
+        url,
+        dest_path,
+        max_bytes=max_bytes,
+        expected_sha256=expected_sha256,
+        timeout=timeout,
+        error_cls=RegistryReleaseError,
+        extra_hosts=extra_hosts,
+        mismatch_label="compressed archive",
+    )
 
 
 def _release_urls(
@@ -122,26 +126,17 @@ def _release_urls(
     release_tag: str,
     base_url: str | None,
 ) -> tuple[dict[str, str], frozenset[str]]:
-    if base_url is not None:
-        parsed = urllib.parse.urlparse(base_url)
-        host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or not host:
-            raise RegistryReleaseError(f"base_url must be https:// with a host, got {base_url!r}")
-        base = base_url.rstrip("/")
-        extra = frozenset({host})
-    else:
-        if not _REPO_RE.fullmatch(github_repo):
-            raise RegistryReleaseError(f"invalid GitHub repository {github_repo!r}")
-        if not _TAG_RE.fullmatch(release_tag):
-            raise RegistryReleaseError(f"invalid release tag {release_tag!r}")
-        base = f"https://github.com/{github_repo}/releases/download/{release_tag}"
-        extra = frozenset()
-    urls = {
-        "meta": f"{base}/{REGISTRY_META_ASSET_NAME}",
-        "sha": f"{base}/{REGISTRY_SHA_ASSET_NAME}",
-        "archive": f"{base}/{REGISTRY_ASSET_NAME}",
-    }
-    return urls, extra
+    return release_urls(
+        github_repo,
+        release_tag,
+        base_url,
+        assets={
+            "meta": REGISTRY_META_ASSET_NAME,
+            "sha": REGISTRY_SHA_ASSET_NAME,
+            "archive": REGISTRY_ASSET_NAME,
+        },
+        error_cls=RegistryReleaseError,
+    )
 
 
 def build_registry_release_bundle(
@@ -175,10 +170,7 @@ def build_registry_release_bundle(
         raise RegistryReleaseError(f"built registry index {index_path} failed verification")
 
     archive_path = out / REGISTRY_ASSET_NAME
-    fd_tmp, tmp_gz_str = tempfile.mkstemp(dir=out, prefix=".registry_gz.")
-    os.close(fd_tmp)
-    tmp_gz = Path(tmp_gz_str)
-    try:
+    with atomic_temp_path(archive_path, prefix=".registry_gz.") as tmp_gz:
         sqlite_hash = hashlib.sha256()
         sqlite_size = 0
         with open(index_path, "rb") as src_f, open(tmp_gz, "wb") as gz_raw:
@@ -195,14 +187,9 @@ def build_registry_release_bundle(
                 gz_hash.update(block)
         sqlite_sha256 = sqlite_hash.hexdigest()
         gz_sha256 = gz_hash.hexdigest()
-        os.chmod(tmp_gz, 0o644)
-        os.replace(tmp_gz, archive_path)
-    finally:
-        if tmp_gz.exists():
-            tmp_gz.unlink()
 
     sha_path = out / REGISTRY_SHA_ASSET_NAME
-    sha_path.write_text(f"{gz_sha256}  {REGISTRY_ASSET_NAME}\n", encoding="utf-8")
+    atomic_write_text(sha_path, f"{gz_sha256}  {REGISTRY_ASSET_NAME}\n")
 
     stamp = built_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = {
@@ -219,7 +206,7 @@ def build_registry_release_bundle(
         "build_commit": build_commit or "",
     }
     meta_path = out / REGISTRY_META_ASSET_NAME
-    meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    atomic_write_text(meta_path, json.dumps(meta, indent=2, sort_keys=True) + "\n")
     return {
         **meta,
         "archive_path": str(archive_path),
@@ -229,14 +216,12 @@ def build_registry_release_bundle(
 
 
 def _parse_sha256_file(raw: bytes) -> str:
-    try:
-        line = raw.decode("utf-8").strip().splitlines()[0]
-    except (UnicodeDecodeError, IndexError) as exc:
-        raise RegistryReleaseError(f"malformed {REGISTRY_SHA_ASSET_NAME}: {exc}") from exc
-    parts = line.split()
-    if len(parts) < 2 or not _SHA256_RE.fullmatch(parts[0]) or parts[1].lstrip("*") != REGISTRY_ASSET_NAME:
-        raise RegistryReleaseError(f"unexpected contents in {REGISTRY_SHA_ASSET_NAME}: {line!r}")
-    return parts[0]
+    return parse_sha256_file(
+        raw,
+        expected_filename=REGISTRY_ASSET_NAME,
+        sha_filename=REGISTRY_SHA_ASSET_NAME,
+        error_cls=RegistryReleaseError,
+    )
 
 
 def _validate_remote_meta(meta_raw: bytes, sha_raw: bytes) -> dict[str, Any]:
@@ -334,51 +319,45 @@ def download_registry_index(
 
     fd_gz, tmp_gz_str = tempfile.mkstemp(dir=index_path.parent, prefix=".registry_dl_gz.")
     os.close(fd_gz)
-    fd_db, tmp_db_str = tempfile.mkstemp(dir=index_path.parent, prefix=".registry_dl_db.")
-    os.close(fd_db)
     tmp_gz = Path(tmp_gz_str)
-    tmp_db = Path(tmp_db_str)
     try:
-        gz_bytes = _download_stream(
-            urls["archive"],
-            tmp_gz,
-            max_bytes=MAX_COMPRESSED_BYTES,
-            expected_sha256=meta["gz_sha256"],
-            timeout=timeout,
-            extra_hosts=extra_hosts,
-        )
-        if gz_bytes != meta["gz_size_bytes"]:
-            raise RegistryReleaseError(
-                f"compressed size mismatch: expected {meta['gz_size_bytes']}, got {gz_bytes}"
+        with atomic_temp_path(index_path, prefix=".registry_dl_db.") as tmp_db:
+            gz_bytes = _download_stream(
+                urls["archive"],
+                tmp_gz,
+                max_bytes=MAX_COMPRESSED_BYTES,
+                expected_sha256=meta["gz_sha256"],
+                timeout=timeout,
+                extra_hosts=extra_hosts,
             )
-        db_hash = hashlib.sha256()
-        db_bytes = 0
-        max_decomp = min(MAX_DECOMPRESSED_BYTES, meta["sqlite_size_bytes"])
-        with gzip.open(tmp_gz, "rb") as gz_in, open(tmp_db, "wb") as db_out:
-            while chunk := gz_in.read(min(_CHUNK_BYTES, max_decomp - db_bytes + 1)):
-                db_bytes += len(chunk)
-                if db_bytes > max_decomp:
-                    raise RegistryReleaseError(
-                        f"decompressed SQLite index exceeded limit ({max_decomp} bytes)"
-                    )
-                db_hash.update(chunk)
-                db_out.write(chunk)
-        actual_sqlite_sha = db_hash.hexdigest()
-        if db_bytes != meta["sqlite_size_bytes"]:
-            raise RegistryReleaseError(
-                f"decompressed size mismatch: expected {meta['sqlite_size_bytes']}, got {db_bytes}"
-            )
-        if actual_sqlite_sha != meta["sqlite_sha256"]:
-            raise RegistryReleaseError(
-                f"decompressed SQLite SHA-256 mismatch: expected {meta['sqlite_sha256']}, got {actual_sqlite_sha}"
-            )
-        if not verify_index_file(tmp_db, plan["digest"]):
-            raise RegistryReleaseError("downloaded SQLite index failed integrity or digest verification")
-        os.chmod(tmp_db, 0o644)
-        os.replace(tmp_db, index_path)
+            if gz_bytes != meta["gz_size_bytes"]:
+                raise RegistryReleaseError(
+                    f"compressed size mismatch: expected {meta['gz_size_bytes']}, got {gz_bytes}"
+                )
+            db_hash = hashlib.sha256()
+            db_bytes = 0
+            max_decomp = min(MAX_DECOMPRESSED_BYTES, meta["sqlite_size_bytes"])
+            with gzip.open(tmp_gz, "rb") as gz_in, open(tmp_db, "wb") as db_out:
+                while chunk := gz_in.read(min(_CHUNK_BYTES, max_decomp - db_bytes + 1)):
+                    db_bytes += len(chunk)
+                    if db_bytes > max_decomp:
+                        raise RegistryReleaseError(
+                            f"decompressed SQLite index exceeded limit ({max_decomp} bytes)"
+                        )
+                    db_hash.update(chunk)
+                    db_out.write(chunk)
+            actual_sqlite_sha = db_hash.hexdigest()
+            if db_bytes != meta["sqlite_size_bytes"]:
+                raise RegistryReleaseError(
+                    f"decompressed size mismatch: expected {meta['sqlite_size_bytes']}, got {db_bytes}"
+                )
+            if actual_sqlite_sha != meta["sqlite_sha256"]:
+                raise RegistryReleaseError(
+                    f"decompressed SQLite SHA-256 mismatch: expected {meta['sqlite_sha256']}, got {actual_sqlite_sha}"
+                )
+            if not verify_index_file(tmp_db, plan["digest"]):
+                raise RegistryReleaseError("downloaded SQLite index failed integrity or digest verification")
     except (OSError, EOFError, zlib.error, gzip.BadGzipFile, http.client.HTTPException, urllib.error.URLError, RegistryReleaseError) as exc:
-        if tmp_db.exists():
-            tmp_db.unlink()
         if fallback_build:
             return _fallback(str(exc))
         if isinstance(exc, RegistryReleaseError):
@@ -387,8 +366,6 @@ def download_registry_index(
     finally:
         if tmp_gz.exists():
             tmp_gz.unlink()
-        if tmp_db.exists():
-            tmp_db.unlink()
 
     return {
         "status": "downloaded",

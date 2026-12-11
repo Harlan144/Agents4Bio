@@ -189,6 +189,7 @@ def test_built_site_is_indexable_with_valid_robots_canonical_and_sitemap(
         "https://agents4bio.com/",
         "https://agents4bio.com/papers/",
         "https://agents4bio.com/paper/",
+        "https://agents4bio.com/disease/",
         "https://agents4bio.com/map/",
         "https://agents4bio.com/live/",
         "https://agents4bio.com/walkthrough/",

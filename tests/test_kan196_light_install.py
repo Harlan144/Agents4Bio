@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import gzip
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -41,15 +39,7 @@ BLOCKER_PREAMBLE = (
 )
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _write_gz(path: Path, text: str) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        f.write(text)
-    return _sha256(path)
+from conftest import write_gz as _write_gz
 
 
 def _make_mini_repo(root: Path, *, with_taxonomy_file: bool = False) -> tuple[Path, Path | None]:
@@ -337,18 +327,22 @@ def test_ci_tests_job_checks_out_full_history() -> None:
 def test_workflows_install_required_extras() -> None:
     ci = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
     tests_runs = "\n".join(s.get("run", "") for s in ci["jobs"]["tests"]["steps"])
-    assert 'pip install -e ".[dev]"' in tests_runs
+    assert "pip install --only-binary=:all: --require-hashes -r requirements/ci-dev-lock.txt" in tests_runs
+    assert "pip install --no-deps --no-build-isolation -e ." in tests_runs
     assert "-n auto" in tests_runs
     stage1_runs = "\n".join(s.get("run", "") for s in ci["jobs"]["stage1"]["steps"])
-    assert 'pip install -e ".[datasets]"' in stage1_runs
-    assert "pip install -e ." in stage1_runs
+    assert "pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt" in stage1_runs
+    assert "pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt" in stage1_runs
+    assert "pip install --no-deps --no-build-isolation -e ." in stage1_runs
     stage2_runs = "\n".join(s.get("run", "") for s in ci["jobs"]["stage2"]["steps"])
-    assert 'pip install -e "trusted[datasets]"' in stage2_runs
-    assert "pip install -e trusted" in stage2_runs
+    assert "pip install --only-binary=:all: --require-hashes -r trusted/requirements/ci-datasets-lock.txt" in stage2_runs
+    assert "pip install --only-binary=:all: --require-hashes -r trusted/requirements/ci-core-lock.txt" in stage2_runs
+    assert "pip install --no-deps --no-build-isolation -e trusted" in stage2_runs
 
     pages = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8"))
     pages_runs = "\n".join(s.get("run", "") for s in pages["jobs"]["build"]["steps"])
-    assert 'pip install -e ".[datasets]"' in pages_runs
+    assert "pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt" in pages_runs
+    assert "pip install --no-deps --no-build-isolation -e ." in pages_runs
 
 
 def test_import_datasets_module_does_not_swallow_unrelated_module_not_found() -> None:

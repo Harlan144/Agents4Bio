@@ -309,9 +309,16 @@ def _format_claim_sentence(claim: dict[str, Any]) -> str:
     obj_label = _format_entity_label(claim.get("object"))
     direction = _clean_text(claim.get("direction"))
     if direction == "absent":
-        if _is_perturbation(subj):
-            return re.sub(r"\s+", " ", f"With {subj_label}, the paper records {obj_label} as absent").strip()
         pred_label = _ABSENT_PREDICATE_LABELS.get(raw_pred)
+        if _is_perturbation(subj):
+            if raw_pred == "expressed_in":
+                return re.sub(r"\s+", " ", f"With {subj_label}, the paper records {obj_label} as absent").strip()
+            if pred_label is not None:
+                return re.sub(
+                    r"\s+", " ", f'With {subj_label}, the paper records the relation "{pred_label}" for {obj_label}'
+                ).strip()
+            fallback = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
+            return re.sub(r"\s+", " ", f"With {subj_label}, the paper records {fallback} {obj_label} (absent)").strip()
         if pred_label is None:
             pred_label = _PREDICATE_LABELS.get(raw_pred, raw_pred.replace("_", " "))
             return re.sub(r"\s+", " ", f"{subj_label} {pred_label} {obj_label} (absent)").strip()

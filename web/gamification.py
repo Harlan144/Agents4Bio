@@ -1276,7 +1276,7 @@ def compute_cross_paper_insights(
                 return True
             if ("null" in s1 and bool(s2 & {"increase", "decrease"})) or ("null" in s2 and bool(s1 & {"increase", "decrease"})):
                 return True
-            if ("present" in s1 and "absent" in s2) or ("absent" in s1 and "present" in s2):
+            if ("absent" in s1 and bool(s2 - {"absent"})) or ("absent" in s2 and bool(s1 - {"absent"})):
                 return True
             return False
 
@@ -1295,7 +1295,7 @@ def compute_cross_paper_insights(
             elif not paper_dirs:
                 s_all = set(directions) & _SUBSTANTIVE_DIRS
                 if (("increase" in s_all and "decrease" in s_all) or ("null" in s_all and bool(s_all & {"increase", "decrease"}))
-                        or {"present", "absent"} <= s_all):
+                        or ("absent" in s_all and len(s_all) >= 2)):
                     has_cross_paper_opposition = True
 
         if n_papers >= 2 and has_cross_paper_opposition:

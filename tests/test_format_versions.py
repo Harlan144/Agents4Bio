@@ -15,7 +15,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import socket
 import sys
 from typing import Any, Callable
 
@@ -98,21 +97,11 @@ def walk_papers(
 STORED, NOT_ENTRIES = walk_papers()
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise AssertionError("a test reached for the network")
-
-    monkeypatch.setattr(paper_text, "_http_get", refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.delenv(paper_text.CACHE_ENV, raising=False)
-
+pytestmark = pytest.mark.usefixtures("no_paper_text_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return Registry.load(REPO_ROOT)
-
+def reg(session_reg: Registry) -> Registry:
+    return session_reg
 
 def frozen_entry(version: str) -> Path:
     [paper_yaml] = (FIX / version / "papers").rglob("paper.yaml")
@@ -157,6 +146,7 @@ def test_v01_check_paper_gives_the_result_it_gives_today(capsys: pytest.CaptureF
     assert (code, json.loads(out)) == (0, expected)
 
 
+@pytest.mark.slow
 @guarded
 def test_v01_is_read_by_the_disease_view_and_the_compile(reg: Registry, tmp_path: Path) -> None:
     [entry] = load_entries(V01 / "papers", reg)

@@ -6,122 +6,45 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import sys
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(papers_root: Path, paper_id: str, contributor: str, n_claims: int = 1) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": None,
-        "title": f"FAKE study for {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": contributor, "agent": "fake-agent", "model": "fake-model"},
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-            "disease_state": {"kind": "disease", "id": DISEASE, "label": "lymphangioleiomyomatosis"},
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [
-        {
-            "claim_id": f"c{i + 1:02d}",
-            "subject": {"kind": "rna", "label": f"FAKE_GENE_{i + 1}"},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "id": DISEASE, "label": "lymphangioleiomyomatosis"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_CONTROL"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": "text",
-            "locator": {"section": "Results"},
-        }
-        for i in range(n_claims)
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
+    return write_paper_entry(
+        papers_root, paper_id, n_claims=n_claims, contributor=contributor, disease_label="lymphangioleiomyomatosis",
     )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
 
 
 @pytest.fixture(scope="module")
-def built_streamlined_site(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path]:
+def built_streamlined_site(
+    tmp_path_factory: pytest.TempPathFactory, views_dir: Path, synth_reg: Registry,
+) -> tuple[Path, Path, Path]:
     base = tmp_path_factory.mktemp("kan226_home")
-    tables_dir = base / "tables"
-    views_dir = base / "views"
     papers_root = base / "papers"
     exp_dir = base / "export"
     site_dir = base / "dist"
     spec_dir = base / "specimens"
-
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
 
     # Create 7 contributors with distinct scores to verify Top-5 truncation on Home vs full list on Points
     contributors = [
@@ -133,12 +56,11 @@ def built_streamlined_site(tmp_path_factory: pytest.TempPathFactory) -> tuple[Pa
         ("fake_contrib_06", 2),
         ("fake_contrib_07", 1),
     ]
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     for idx, (handle, n_claims) in enumerate(contributors, start=1):
         entry = _write_v02_entry(papers_root, f"PMC000097{idx}", contributor=handle, n_claims=n_claims)
-        assert validate_entry(entry, reg=reg) == []
+        assert validate_entry(entry, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,
@@ -246,6 +168,7 @@ def test_home_top5_contributors_and_explore_portal_cards(
     assert "Not available yet" not in explore_sec
 
 
+@pytest.mark.slow
 def test_home_points_none_fallback_renders_cleanly(
     tmp_path: Path, built_streamlined_site: tuple[Path, Path, Path]
 ) -> None:

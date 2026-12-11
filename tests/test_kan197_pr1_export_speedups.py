@@ -7,7 +7,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 import time
@@ -22,107 +21,29 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from a4b._sqlite import sqlite3  # noqa: E402
 from a4b.compiler import dataset_ids_seen  # noqa: E402
 from a4b import normaliser, paper_check_v02, schema_v02, site  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry, find_repo_root  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan197_pr1_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views")
-    return out / "views"
+def views(views_dir_uncombined: Path) -> Path:
+    return views_dir_uncombined
+
+from conftest import write_paper_entry
 
 
 def _write_v02_entry(papers_root: Path, paper_id: str, contributor: str = "fake_alice") -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.2", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": None,
-        "title": f"FAKE study for {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {"contributor": contributor, "agent": "fake-agent", "model": "fake-model"},
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-            "disease_state": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [
-        {
-            "claim_id": "c01",
-            "subject": {"kind": "rna", "label": "FAKE_GENE_1"},
-            "predicate": "differs_between",
-            "object": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_CONTROL"}},
-            "context_id": "ctx1",
-            "significance": "not_reported",
-            "claim_type": "qualitative_result",
-            "asserted_strength": "associational",
-            "author_certainty": "demonstrated",
-            "backed_by": ["exp1"],
-            "rests_on": "text",
-            "locator": {"section": "Results"},
-        }
-    ]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
-    )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
+    return write_paper_entry(papers_root, paper_id, contributor=contributor, disease_label="tuberous sclerosis")
 
 
 def test_csafeloader_identical_on_stored_papers_examples_and_hostile_yaml(tmp_path: Path) -> None:
@@ -445,11 +366,14 @@ def test_claims_map_short_circuit_and_schema_defs_cache(reg: Registry) -> None:
     assert find_repo_root() == REPO_ROOT
 
 
+@pytest.mark.slow
 def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: Path, reg: Registry) -> None:
     # Contributors add papers through the gate, so the expected counts come from the folder, not fixed numbers.
     stored = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))
     claim_lists = [yaml.safe_load((p.parent / "claims.yaml").read_text(encoding="utf-8"))["claims"] for p in stored]
     n_claims = sum(len(cs) for cs in claim_lists)
+    n_open_questions = sum(1 for cs in claim_lists for c in cs if site._is_open_question_item(c))
+    n_scored_papers = sum(1 for cs in claim_lists if len(cs) == 0 or any(not site._is_open_question_item(c) for c in cs))
     n_bio_claims = sum(1 for cs in claim_lists for c in cs if not schema_v02.is_method_performance_claim(c))
     assert len(stored) >= 17
 
@@ -458,14 +382,65 @@ def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: P
     summary = site.export_site_data([DISEASE], REPO_ROOT / "papers", views, out_dir, reg=reg)
     elapsed = time.perf_counter() - t0
 
+    points_doc = json.loads((out_dir / site.POINTS_FILE).read_text(encoding="utf-8"))
     assert summary["excluded_entries"] == []
     assert summary["counts"] == {"excluded_entries": 0, "legacy_entries_excluded": 0}
-    assert summary["points"]["papers"] == len(stored)
-    assert summary["points"]["claims"] == n_claims
+    assert summary["points"]["papers"] == n_scored_papers
+    assert summary["points"]["claims"] == n_claims - n_open_questions
+    assert sum(row.get("open_questions", 0) for row in points_doc["rows"]) == n_open_questions
     assert summary["claims_map"]["claims"] == n_bio_claims
     assert 0 < summary["claims_map"]["nodes"]
     assert 0 < summary["claims_map"]["links"] <= n_bio_claims
     assert elapsed < max(30.0, 0.03 * n_claims)
+
+
+def test_export_site_data_counts_open_questions_separately_from_claims(tmp_path: Path, views: Path, reg: Registry) -> None:
+    papers_root = tmp_path / "papers_oq"
+    oq_claim = {
+        "claim_id": "c02",
+        "subject": {"kind": "gene", "id": SYNTH_GENE_A, "label": "FAKE_GENE_1"},
+        "predicate": "differs_between",
+        "object": {"kind": "disease", "id": DISEASE, "label": "tuberous sclerosis"},
+        "direction": "not_stated",
+        "context_id": "ctx1",
+        "claim_type": "open_question",
+        "asserted_strength": "associational",
+        "author_certainty": "speculated",
+        "backed_by": ["exp1"],
+        "rests_on": "text",
+        "locator": {"section": "Discussion", "quote": "Whether FAKE_GENE_1 alters tuberous sclerosis remains open."},
+    }
+
+    for paper_id, contributor, include_finding in (("PMC9900001", "fake_alice", True), ("PMC9900002", "fake_bob", False)):
+        dest = _write_v02_entry(papers_root, paper_id, contributor=contributor)
+        paper_doc = yaml.safe_load((dest / "paper.yaml").read_text(encoding="utf-8"))
+        paper_doc["schema_version"] = "0.4"
+        (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
+
+        exp_doc = yaml.safe_load((dest / "experiments.yaml").read_text(encoding="utf-8"))
+        exp_doc["schema_version"] = "0.4"
+        (dest / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
+
+        claims_doc = yaml.safe_load((dest / "claims.yaml").read_text(encoding="utf-8"))
+        claims_doc["schema_version"] = "0.4"
+        claims_doc["claims"] = ([*claims_doc["claims"], oq_claim] if include_finding else [{**oq_claim, "claim_id": "c01"}])
+        (dest / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
+
+    out_dir = tmp_path / "export_oq"
+    summary = site.export_site_data([DISEASE], papers_root, views, out_dir, reg=reg)
+    points_doc = json.loads((out_dir / site.POINTS_FILE).read_text(encoding="utf-8"))
+    by_user = {row["contributor"]: row for row in points_doc["rows"]}
+
+    assert summary["excluded_entries"] == []
+    assert summary["points"]["papers"] == 1
+    assert summary["points"]["claims"] == 1
+    assert sum(row.get("open_questions", 0) for row in points_doc["rows"]) == 2
+    assert by_user["fake_alice"]["claims"] == 1
+    assert by_user["fake_alice"]["open_questions"] == 1
+    assert by_user["fake_bob"]["papers"] == 0
+    assert by_user["fake_bob"]["claims"] == 0
+    assert by_user["fake_bob"]["open_questions"] == 1
+    assert summary["claims_map"]["claims"] == 3
 
 
 def test_export_site_data_excludes_method_performance_from_claims_map(tmp_path: Path, views: Path, reg: Registry) -> None:

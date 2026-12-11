@@ -689,6 +689,7 @@ def test_all_magic_signatures_binary_extensions_control_threshold_and_symlinks(t
     assert rel_link_data["hits"][0]["rule"] == "symlink-target:tilde-home"
 
 
+@pytest.mark.slow
 def test_blocked_names_strict_parsing_selftest_last_first_wraps_and_full_redaction(tmp_path: Path) -> None:
     clean_file = tmp_path / "clean.md"
     clean_file.write_text(
@@ -1273,6 +1274,7 @@ def test_ci_and_blocked_names_workflows(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.slow
 def test_clean_repo_passes_and_reports_allowlisted_skipped_and_not_run() -> None:
     res = _run_guard("--git", "--json")
     assert res.returncode == 0, f"Unexpected path leak hits:\n{res.stdout}\n{res.stderr}"

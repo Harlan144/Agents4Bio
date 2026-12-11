@@ -6,7 +6,6 @@ from datetime import datetime, timedelta, timezone
 import io
 import json
 from pathlib import Path
-import socket
 import sys
 import time
 from typing import Any
@@ -32,13 +31,7 @@ from test_kan187_paper_gate import (  # noqa: E402
 )
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def _deny(*_a: Any, **_kw: Any) -> Any:
-        raise AssertionError("network socket access forbidden during tests")
-
-    monkeypatch.setattr(socket, "create_connection", _deny)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _iso_ago(minutes: int) -> str:
     return (datetime.now(timezone.utc) - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")

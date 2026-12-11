@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import socket
 import sys
 
 import pytest
@@ -14,42 +13,32 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
 from a4b.data_tables import (  # noqa: E402
     DATA_SCHEMA_VERSION,
     canonical_json_sha256,
     ingest_table,
     reproduce_data_entry,
 )
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 import web.build as web_build  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan199_badge_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core", "share_alike"])
-    return out / "views"
+def views(views_dir: Path) -> Path:
+    return views_dir
+
+from conftest import write_paper_entry
 
 
 def _write_v03_paper(
@@ -59,84 +48,47 @@ def _write_v03_paper(
     contributor: str,
     rests_on: str,
 ) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    paper_doc = {
-        "schema_version": "0.3",
-        "paper_id": paper_id,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "title": f"FAKE study {paper_id}",
-        "year": 2025,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {
-            "contributor": contributor,
-            "agent": "codex",
-            "model": "gpt-5",
-        },
-    }
     exp_doc = {
-        "schema_version": "0.3",
-        "paper_id": paper_id,
-        "models": [],
-        "contexts": [
-            {
-                "context_id": "ctx1",
-                "taxon": HUMAN,
-                "anatomy": [],
-                "cell_type": [],
-                "model_system": "human_in_vivo",
-                "sex": "not_reported",
-                "age_or_stage": "not_reported",
-                "disease_state": None,
-            }
-        ],
-        "experiments": [
-            {
-                "experiment_id": "exp1",
-                "locator": "Results",
-                "assay": "EFO:0008896",
-                "design": "controlled_laboratory_experiment",
-                "context_id": "ctx1",
-                "reported_n": 6,
-                "reported_unit": "donor",
-                "data_availability": {"kind": "supplementary_table", "accession_or_file": "TableS1.tsv"},
-            }
-        ],
+        "experiment_id": "exp1",
+        "locator": "Results",
+        "assay": "EFO:0008896",
+        "design": "controlled_laboratory_experiment",
+        "context_id": "ctx1",
+        "reported_n": 6,
+        "reported_unit": "donor",
+        "data_availability": {"kind": "supplementary_table", "accession_or_file": "TableS1.tsv"},
     }
-    claims_doc = {
-        "schema_version": "0.3",
-        "paper_id": paper_id,
-        "claims": [
-            {
-                "claim_id": f"{paper_id}.c01",
-                "subject": {"kind": "gene", "id": "ENSG00000165699", "label": "TSC1"},
-                "predicate": "differs_between",
-                "object": {"kind": "disease", "id": SYNTH_DISEASE, "label": "tuberous sclerosis"},
-                "direction": "increase",
-                "comparison": {"type": "two_group", "comparator": {"label": "FAKE_HEALTHY_GROUP"}},
-                "context_id": "ctx1",
-                "significance": "significant",
-                "claim_type": "quantitative_result",
-                "asserted_strength": "associational",
-                "author_certainty": "demonstrated",
-                "backed_by": ["exp1"],
-                "rests_on": rests_on,
-                "locator": {
-                    "section": "Figure 1" if rests_on in ("figure", "both") else "Results",
-                },
-            }
-        ],
-        "citations": [],
+    ctx_doc = {
+        "context_id": "ctx1",
+        "taxon": HUMAN,
+        "anatomy": [],
+        "cell_type": [],
+        "model_system": "human_in_vivo",
+        "sex": "not_reported",
+        "age_or_stage": "not_reported",
+        "disease_state": None,
     }
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
-    (dest / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
-    return dest
+    return write_paper_entry(
+        papers_root, paper_id, schema_version="0.3", contributor=contributor, agent="codex", model="gpt-5",
+        title=f"FAKE study {paper_id}", year=2025, include_doi=False,
+        contexts_override=[ctx_doc], experiments_override=[exp_doc],
+        claims_override=[{
+            "claim_id": f"{paper_id}.c01",
+            "subject": {"kind": "gene", "id": "ENSG00000165699", "label": "TSC1"},
+            "predicate": "differs_between",
+            "object": {"kind": "disease", "id": SYNTH_DISEASE, "label": "tuberous sclerosis"},
+            "direction": "increase",
+            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_HEALTHY_GROUP"}},
+            "context_id": "ctx1",
+            "significance": "significant",
+            "claim_type": "quantitative_result",
+            "asserted_strength": "associational",
+            "author_certainty": "demonstrated",
+            "backed_by": ["exp1"],
+            "rests_on": rests_on,
+            "locator": {"section": "Figure 1" if rests_on in ("figure", "both") else "Results"},
+        }],
+    )
 
 
 def _attach_data_yaml(pdir: Path, paper_id: str, tsv_path: Path, *, contributor: str, contributor_id: int) -> None:

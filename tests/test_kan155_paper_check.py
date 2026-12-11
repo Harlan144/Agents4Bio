@@ -175,7 +175,9 @@ def test_fetch_is_cached_and_the_second_call_makes_no_request(tmp_path: Path, mo
     assert (first_source, second_source) == ("fetched", "cache")
     assert calls == [f"https://www.ebi.ac.uk/europepmc/webservices/rest/{PMCID}/fullTextXML"]
     assert paper_text.cache_path(PMCID, cache).read_text(encoding="utf-8") == first
-    assert sorted(p.name for p in cache.iterdir()) == [f"{PMCID}.ids.json", f"{PMCID}.source", f"{PMCID}.txt"]
+    assert sorted(p.name for p in cache.iterdir()) == [
+        f"{PMCID}.ids.json", f"{PMCID}.sentences.tsv", f"{PMCID}.source", f"{PMCID}.txt",
+    ]
 
 
 class _Resp:
@@ -670,6 +672,7 @@ def _run(*args: str, env: dict[str, str] | None = None, timeout: float | None = 
     )
 
 
+@pytest.mark.slow
 def test_exit_codes_as_the_shell_sees_them(tmp_path: Path, text_file: Path) -> None:
     entry = make_entry(tmp_path)
     assert _run(str(entry), "--text", str(text_file)).returncode == 0
@@ -1013,7 +1016,9 @@ def test_the_temporary_file_cannot_be_a_planted_link(tmp_path: Path, monkeypatch
     cached = paper_text.cache_path(PMCID, cache)
     cached_ids = paper_text.ids_path(PMCID, cache)
     assert cached.read_text(encoding="utf-8") == text and not cached.is_symlink() and not cached_ids.is_symlink()
-    assert sorted(p.name for p in cache.iterdir()) == sorted([f"{PMCID}.tmp", f"{PMCID}.txt.tmp", f"{PMCID}.txt", f"{PMCID}.ids.json", f"{PMCID}.source"])
+    assert sorted(p.name for p in cache.iterdir()) == sorted(
+        [f"{PMCID}.tmp", f"{PMCID}.txt.tmp", f"{PMCID}.txt", f"{PMCID}.ids.json", f"{PMCID}.sentences.tsv", f"{PMCID}.source"]
+    )
 
 
 def test_the_temporary_file_is_removed_when_the_fetch_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

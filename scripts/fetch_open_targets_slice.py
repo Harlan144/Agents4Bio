@@ -25,8 +25,23 @@ import time
 import urllib.error
 import urllib.request
 
+try:
+    from a4b._common import (
+        USER_AGENT,
+        classify_credible_set_study,
+        compute_credible_set_pvalue,
+        norm_biosample_curie,
+    )
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    from a4b._common import (
+        USER_AGENT,
+        classify_credible_set_study,
+        compute_credible_set_pvalue,
+        norm_biosample_curie,
+    )
+
 API_URL = "https://api.platform.opentargets.org/api/v4/graphql"
-USER_AGENT = "Python-urllib/3"
 ENABLE_INDIRECT = True
 TRANSIENT_HTTP_CODES = frozenset({429, 502, 503, 504})
 
@@ -56,6 +71,56 @@ Q_EXPRESSION = """query($gene: String!, $index: Int!, $size: Int!) { target(ense
     datasourceId datatypeId unit median
     tissueBiosample { biosampleId biosampleName } celltypeBiosample { biosampleId biosampleName }
     tissueBiosampleFromSource celltypeBiosampleFromSource } } } }"""
+Q_CREDIBLE_SETS = """query($gene: String!, $index: Int!, $size: Int!) { target(ensemblId: $gene) { id approvedSymbol
+  credibleSets(page: {index: $index, size: $size}) { count rows {
+    studyLocusId studyId studyType
+    variant { id chromosome position referenceAllele alternateAllele rsIds }
+    beta pValueMantissa pValueExponent finemappingMethod confidence
+    study { id projectId studyType condition pubmedId
+      biosample { biosampleId biosampleName } } } } } }"""
+
+def _filter_open_core_credible_sets_detailed(
+    rows: list[dict],
+) -> tuple[list[dict], dict[str, int], dict[str, list[str]]]:
+    """Filter OT Target.credibleSets rows to allow-listed open_core studies and collect dropped examples."""
+    kept: list[dict] = []
+    dropped_counts: dict[str, int] = {}
+    dropped_examples: dict[str, list[str]] = {}
+    for row in rows:
+        allowed, reason, meta = classify_credible_set_study(row)
+        if not allowed:
+            dropped_counts[reason] = dropped_counts.get(reason, 0) + 1
+            examples = dropped_examples.setdefault(reason, [])
+            if len(examples) < 10:
+                examples.append(
+                    f"{meta['study_id'] or meta['project_id']}:{row.get('studyLocusId') or ''}"
+                )
+            continue
+        study = row.get("study") or {}
+        biosample_raw = row.get("biosample") or study.get("biosample") or {}
+        biosample = {
+            "biosampleId": norm_biosample_curie(biosample_raw.get("biosampleId")),
+            "biosampleName": biosample_raw.get("biosampleName"),
+        }
+        kept_row = {
+            **row,
+            "studyId": meta["study_id"],
+            "projectId": meta["project_id"],
+            "pValue": compute_credible_set_pvalue(row),
+            "biosample": biosample,
+            "original_source": meta["original_source"],
+            "evidence_channel": meta["evidence_channel"],
+            "licence": meta["licence"],
+            "licence_layer": meta["licence_layer"],
+        }
+        kept.append(kept_row)
+    return kept, dropped_counts, dropped_examples
+
+
+def filter_open_core_credible_sets(rows: list[dict]) -> tuple[list[dict], dict[str, int]]:
+    """Filter OT Target.credibleSets rows to allow-listed open_core studies and normalize key fields."""
+    kept, dropped_counts, _examples = _filter_open_core_credible_sets_detailed(rows)
+    return kept, dropped_counts
 
 
 class Client:
@@ -142,7 +207,63 @@ def _fetch_associations(client: Client, disease_id: str, max_rows: int, record) 
     return rows, "partitioned by BFilter Ensembl ID prefix when count > max_rows"
 
 
-def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int, max_rows: int, pause_s: float) -> Path:
+def _fetch_target_credible_sets_detailed(
+    client: Client, gene: str, max_rows: int
+) -> tuple[dict, dict[str, int], dict[str, list[str]]]:
+    page_idx = 0
+    all_rows: list[dict] = []
+    first_target: dict | None = None
+    expected_total: int | None = None
+    while True:
+        variables = {"gene": gene, "index": page_idx, "size": max_rows}
+        doc = client.post(Q_CREDIBLE_SETS, variables)
+        target = doc["data"]["target"]
+        if target is None:
+            raise RuntimeError(f"Open Targets has no target {gene}")
+        cs = target["credibleSets"]
+        if first_target is None:
+            first_target = target
+            expected_total = cs["count"]
+        batch = cs["rows"]
+        all_rows.extend(batch)
+        if len(all_rows) >= expected_total or not batch:
+            break
+        page_idx += 1
+    _check_count(all_rows, expected_total or 0, f"credibleSets {gene}")
+    kept, dropped, dropped_examples = _filter_open_core_credible_sets_detailed(all_rows)
+    filtered_doc = {
+        "data": {
+            "target": {
+                "id": first_target["id"],
+                "approvedSymbol": first_target["approvedSymbol"],
+                "credibleSets": {
+                    "count": len(kept),
+                    "rawCount": expected_total,
+                    "rows": kept,
+                },
+            }
+        }
+    }
+    return filtered_doc, dropped, dropped_examples
+
+
+def _fetch_target_credible_sets(
+    client: Client, gene: str, max_rows: int
+) -> tuple[dict, dict[str, int]]:
+    filtered_doc, dropped, _examples = _fetch_target_credible_sets_detailed(client, gene, max_rows)
+    return filtered_doc, dropped
+
+
+def fetch(
+    disease_id: str,
+    out_root: Path,
+    top_n: int,
+    evidence_per_source: int,
+    max_rows: int,
+    pause_s: float,
+    *,
+    include_credible_sets: bool = False,
+) -> Path:
     if not re.fullmatch(r"[A-Za-z]+_\d+", disease_id):
         raise ValueError(f"Disease ID must look like MONDO_0001734, got {disease_id!r}")
     client = Client(pause_s)
@@ -174,6 +295,8 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
 
     ranked = sorted(assoc_rows, key=lambda r: (-r["score"], r["target"]["id"]))[:top_n]
     top_genes = [r["target"]["id"] for r in ranked]
+    cs_exclusions: dict[str, int] = {}
+    cs_exclusion_examples: dict[str, list[str]] = {}
     for r in ranked:
         gene = r["target"]["id"]
         if not re.fullmatch(r"ENSG\d{11}", gene):
@@ -193,8 +316,27 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
         be = doc["data"]["target"]["baselineExpression"]
         _check_count(be["rows"], be["count"], f"baselineExpression {gene} (raise --max-rows)")
         record("expression", f"expression_{gene}.json", Q_EXPRESSION, variables, doc)
+
+        cs_note = ""
+        if include_credible_sets:
+            cs_doc, cs_dropped, cs_examples = _fetch_target_credible_sets_detailed(client, gene, max_rows)
+            for reason, n in cs_dropped.items():
+                cs_exclusions[reason] = cs_exclusions.get(reason, 0) + n
+                merged_ex = cs_exclusion_examples.setdefault(reason, [])
+                for ex in cs_examples.get(reason, []):
+                    if len(merged_ex) < 10 and ex not in merged_ex:
+                        merged_ex.append(ex)
+            record(
+                "credible_sets",
+                f"credible_sets_{gene}.json",
+                Q_CREDIBLE_SETS,
+                {"gene": gene, "index": 0, "size": max_rows},
+                cs_doc,
+            )
+            cs_note = f", {cs_doc['data']['target']['credibleSets']['count']} open_core credibleSets"
+
         print(f"{r['target']['approvedSymbol']}: evidence for {len(r['datasourceScores'])} sources, "
-              f"{be['count']} expression rows", file=sys.stderr)
+              f"{be['count']} expression rows{cs_note}", file=sys.stderr)
 
     final_dir.parent.mkdir(parents=True, exist_ok=True)
     tmp_dir = final_dir.parent / f".raw.partial.{os.getpid()}"
@@ -223,6 +365,10 @@ def fetch(disease_id: str, out_root: Path, top_n: int, evidence_per_source: int,
             "requests": requests,
             "sha256": sha,
         }
+        if include_credible_sets:
+            manifest["include_credible_sets"] = True
+            manifest["credible_sets_exclusions"] = cs_exclusions
+            manifest["credible_sets_exclusion_examples"] = cs_exclusion_examples
         (tmp_dir / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
         os.rename(tmp_dir, final_dir)
     finally:
@@ -238,9 +384,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--evidence-per-source", type=int, default=25, help="evidence records kept per gene and source")
     ap.add_argument("--max-rows", type=int, default=3000, help="rows per list (the API allows at most 3000); fails if a list is longer")
     ap.add_argument("--pause", type=float, default=1.0, help="seconds between requests")
+    ap.add_argument("--include-credible-sets", action="store_true",
+                    help="opt-in: fetch Target.credibleSets filtered to open_core studies (excludes FinnGen)")
     ap.add_argument("--out-root", type=Path, required=True, help="folder for raw responses, outside the repository")
     args = ap.parse_args(argv)
-    out = fetch(args.disease_id, args.out_root, args.top_n, args.evidence_per_source, args.max_rows, args.pause)
+    out = fetch(
+        args.disease_id,
+        args.out_root,
+        args.top_n,
+        args.evidence_per_source,
+        args.max_rows,
+        args.pause,
+        include_credible_sets=args.include_credible_sets,
+    )
     print(out)
     return 0
 

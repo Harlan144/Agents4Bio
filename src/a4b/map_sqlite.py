@@ -20,6 +20,7 @@ import sys
 import tempfile
 from typing import Any
 
+from a4b.map_postprocess import postprocess_claims_map
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import qualified_id, safe_yaml_load
 from a4b.verification import (
@@ -36,7 +37,7 @@ MAP_SQLITE_SHA256_FILENAME = "a4b_map.sqlite.sha256"
 MAP_RELEASE_META_FILENAME = "map_release_meta.json"
 DEFAULT_RELEASE_TAG = "map-latest"
 DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
-MAP_SQLITE_SCHEMA_VERSION = "0.2"
+MAP_SQLITE_SCHEMA_VERSION = "0.3"
 DATA_LICENSE_NOTE = "CC BY 4.0 (see LICENSE-DATA.md)"
 
 _SHORT_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
@@ -728,6 +729,53 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             rank INTEGER
         );
 
+        CREATE TABLE node_clusters (
+            cluster_id TEXT PRIMARY KEY,
+            layer TEXT NOT NULL,
+            canonical_label TEXT NOT NULL,
+            registry_id TEXT,
+            member_count INTEGER NOT NULL,
+            paper_count INTEGER NOT NULL
+        );
+
+        CREATE TABLE node_cluster_members (
+            cluster_id TEXT NOT NULL,
+            node_id TEXT NOT NULL,
+            member_role TEXT NOT NULL,
+            PRIMARY KEY (cluster_id, node_id)
+        );
+
+        CREATE TABLE link_bundles (
+            bundle_id TEXT PRIMARY KEY,
+            layer TEXT NOT NULL,
+            source_cluster_id TEXT NOT NULL,
+            target_cluster_id TEXT NOT NULL,
+            predicate_family TEXT NOT NULL,
+            directed INTEGER NOT NULL,
+            paper_count INTEGER NOT NULL,
+            claim_count INTEGER NOT NULL,
+            strict_link_count INTEGER NOT NULL,
+            context_agreement TEXT NOT NULL,
+            modality_discordant INTEGER NOT NULL,
+            context_diff_json TEXT NOT NULL
+        );
+
+        CREATE TABLE link_bundle_members (
+            bundle_id TEXT NOT NULL,
+            link_key TEXT NOT NULL,
+            PRIMARY KEY (bundle_id, link_key)
+        );
+
+        CREATE TABLE unresolved_term_candidates (
+            kind TEXT NOT NULL,
+            canonical_label TEXT NOT NULL,
+            sample_label TEXT NOT NULL,
+            paper_count INTEGER NOT NULL,
+            occurrence_count INTEGER NOT NULL,
+            suggested_action TEXT NOT NULL,
+            PRIMARY KEY (kind, canonical_label)
+        );
+
         CREATE INDEX idx_claims_subject ON claims(subject_id);
         CREATE INDEX idx_claims_object ON claims(object_id);
         CREATE INDEX idx_claims_paper ON claims(paper_id);
@@ -746,6 +794,12 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_nodes_kind ON nodes(kind);
         CREATE INDEX idx_ot_disease_entity ON open_targets_derived(disease_id, entity_id);
         CREATE INDEX idx_mp_claims_paper ON method_performance_claims(paper_id);
+        CREATE INDEX idx_node_clusters_layer ON node_clusters(layer, registry_id);
+        CREATE INDEX idx_node_cluster_members_node ON node_cluster_members(node_id, cluster_id);
+        CREATE INDEX idx_link_bundles_layer_src ON link_bundles(layer, source_cluster_id);
+        CREATE INDEX idx_link_bundles_layer_tgt ON link_bundles(layer, target_cluster_id);
+        CREATE INDEX idx_link_bundle_members_key ON link_bundle_members(link_key);
+        CREATE INDEX idx_unresolved_rank ON unresolved_term_candidates(paper_count DESC, occurrence_count DESC);
         """
     )
 
@@ -1206,6 +1260,88 @@ def build_map_sqlite_release(
         _assert_no_private_strings(row, f"open_targets_derived[{idx}]", forbidden_tokens, leak_matcher=leak_matcher)
         ot_rows.append(row)
 
+    # 6. Layered post-processing tables (quote-free: node_clusters, link_bundles, unresolved_term_candidates)
+    postproc = postprocess_claims_map(
+        cm_doc,
+        reg=loaded_reg,
+        repo_root=root,
+        v02_entries=v02_entries,
+        papers_root=papers_root_path,
+        allowed_paper_ids=target_pids,
+        excluded_folders=excluded_folders,
+    )
+    node_cluster_rows: list[tuple[Any, ...]] = []
+    node_cluster_member_rows: list[tuple[str, str, str]] = []
+    for layer_name in ("L1", "L2", "L2_ortholog"):
+        layer_data = postproc["layers"][layer_name]
+        for nc in layer_data["node_clusters"]:
+            row = (
+                str(nc["cluster_id"]),
+                str(nc["layer"]),
+                str(nc["canonical_label"]),
+                str(nc["registry_id"]) if nc.get("registry_id") is not None else None,
+                int(nc["member_count"]),
+                int(nc["paper_count"]),
+            )
+            _assert_no_private_strings(row, f"node_clusters[{nc['cluster_id']}]", forbidden_tokens, leak_matcher=leak_matcher)
+            node_cluster_rows.append(row)
+        for m_row in layer_data["node_cluster_members"]:
+            _assert_no_private_strings(m_row, f"node_cluster_members[{m_row[0]}]", forbidden_tokens, leak_matcher=leak_matcher)
+            node_cluster_member_rows.append((str(m_row[0]), str(m_row[1]), str(m_row[2])))
+
+    for nc in postproc["concept_groups"]["node_clusters"]:
+        row = (
+            str(nc["cluster_id"]),
+            str(nc["layer"]),
+            str(nc["canonical_label"]),
+            None,
+            int(nc["member_count"]),
+            int(nc["paper_count"]),
+        )
+        _assert_no_private_strings(row, f"node_clusters[{nc['cluster_id']}]", forbidden_tokens, leak_matcher=leak_matcher)
+        node_cluster_rows.append(row)
+    for m_row in postproc["concept_groups"]["node_cluster_members"]:
+        _assert_no_private_strings(m_row, f"node_cluster_members[{m_row[0]}]", forbidden_tokens, leak_matcher=leak_matcher)
+        node_cluster_member_rows.append((str(m_row[0]), str(m_row[1]), str(m_row[2])))
+
+    link_bundle_rows: list[tuple[Any, ...]] = []
+    link_bundle_member_rows: list[tuple[str, str]] = []
+    for layer_name in ("L1", "L2", "L2_ortholog", "L3"):
+        layer_data = postproc["layers"][layer_name]
+        for lb in layer_data["link_bundles"]:
+            row = (
+                str(lb["bundle_id"]),
+                str(lb["layer"]),
+                str(lb["source_cluster_id"]),
+                str(lb["target_cluster_id"]),
+                str(lb["predicate_family"]),
+                int(lb["directed"]),
+                int(lb["paper_count"]),
+                int(lb["claim_count"]),
+                int(lb["strict_link_count"]),
+                str(lb["context_agreement"]),
+                int(lb["modality_discordant"]),
+                str(lb["context_diff_json"]),
+            )
+            _assert_no_private_strings(row, f"link_bundles[{lb['bundle_id']}]", forbidden_tokens, leak_matcher=leak_matcher)
+            link_bundle_rows.append(row)
+        for bm_row in layer_data["link_bundle_members"]:
+            _assert_no_private_strings(bm_row, f"link_bundle_members[{bm_row[0]}]", forbidden_tokens, leak_matcher=leak_matcher)
+            link_bundle_member_rows.append((str(bm_row[0]), str(bm_row[1])))
+
+    unresolved_rows: list[tuple[Any, ...]] = []
+    for uc in postproc["unresolved_candidates"]:
+        row = (
+            str(uc["kind"]),
+            str(uc["canonical_label"]),
+            str(uc["sample_label"]),
+            int(uc["paper_count"]),
+            int(uc["occurrence_count"]),
+            str(uc["suggested_action"]),
+        )
+        _assert_no_private_strings(row, f"unresolved_term_candidates[{uc['kind']}:{uc['canonical_label']}]", forbidden_tokens, leak_matcher=leak_matcher)
+        unresolved_rows.append(row)
+
     counts = cm_doc["counts"]
     if len(claim_rows) != int(counts["claims"]):
         raise ValueError(f"claim count mismatch: built {len(claim_rows)} vs claims_map {counts['claims']}")
@@ -1251,6 +1387,11 @@ def build_map_sqlite_release(
             conn.executemany("INSERT INTO claim_diseases VALUES (?,?)", claim_disease_rows)
             conn.executemany("INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", mp_rows)
             conn.executemany("INSERT INTO open_targets_derived VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ot_rows)
+            conn.executemany("INSERT INTO node_clusters VALUES (?,?,?,?,?,?)", node_cluster_rows)
+            conn.executemany("INSERT INTO node_cluster_members VALUES (?,?,?)", node_cluster_member_rows)
+            conn.executemany("INSERT INTO link_bundles VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", link_bundle_rows)
+            conn.executemany("INSERT INTO link_bundle_members VALUES (?,?)", link_bundle_member_rows)
+            conn.executemany("INSERT INTO unresolved_term_candidates VALUES (?,?,?,?,?,?)", unresolved_rows)
             conn.commit()
             conn.execute("VACUUM")
         finally:

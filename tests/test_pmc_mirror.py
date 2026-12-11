@@ -529,6 +529,7 @@ def _gate_stage(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, licence: str) -
     monkeypatch.setattr(site_mod, "claims_map", lambda *a, **kw: {})
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
     (repo / "imports" / "open_targets_open_core" / "MONDO_0001734").mkdir(parents=True)
     (repo / "imports" / "open_targets_open_core" / "diseases.txt").write_text("MONDO_0001734\n", encoding="utf-8")
     cls = gate.FileClassification(kind="new", pmcid=kan199.PMCID, shard=kan199.SHARD, folder=kan199.FOLDER,

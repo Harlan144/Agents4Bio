@@ -153,5 +153,12 @@ def test_workflows_do_not_hard_wire_the_disease() -> None:
 
 
 def test_site_code_has_no_hard_wired_disease() -> None:
-    for rel in ("scripts/ci_paper_gate.py", "web/build.py", "src/a4b/cli.py", "src/a4b/diseases.py"):
-        assert not LITERAL.search((REPO_ROOT / rel).read_text(encoding="utf-8")), rel
+    targets = [
+        REPO_ROOT / rel
+        for rel in ("scripts/ci_paper_gate.py", "web/build.py", "src/a4b/cli.py", "src/a4b/diseases.py")
+    ]
+    gate_modules = sorted((REPO_ROOT / "scripts" / "_paper_gate").rglob("*.py"))
+    assert gate_modules
+    targets.extend(gate_modules)
+    for path in targets:
+        assert not LITERAL.search(path.read_text(encoding="utf-8")), path.relative_to(REPO_ROOT)

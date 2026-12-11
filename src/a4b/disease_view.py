@@ -9,8 +9,12 @@ every claim `unverified`, since no claim status field exists yet.
 Only claims with a subject link (a perturbation that models D through a disease gene) yield "D affects <tissue or cell
 type>" rows and regulation rows. Claims that record D but do not link are listed with the reason.
 
-Disease matching is by exact ID only: registry v1 stores no term parents, so a context that records a more specific
-disease under D does not match.
+Disease matching uses exact MONDO IDs and unambiguous exact MONDO names, curated seed synonyms, or MONDO EXACT
+synonyms (never MONDO RELATED/BROAD/NARROW synonyms and never uncurated bare short all-caps abbreviations): registry v1
+stores no term parents, so a context that records a more specific disease under D does not match. Links resolved only
+from a free-text ``disease_state`` label carry ``disease_match: "resolved_label"`` rather than ``"exact_id"`` and are
+counted separately from exact-ID direct links in site export counts. Non-disease states (such as ``healthy``,
+``control``, ``baseline``, ``wild-type``, ``normal``, ``uninfected``, ``non-diseased``) never link to any disease.
 
 A version 0.2 entry is read through ``a4b.normaliser``, in the normal form of each claim. Its context records D when
 its ``disease_state`` is D or its model's ``models_disease`` holds D. A disease recorded only on the model yields a
@@ -27,12 +31,16 @@ to the assertions on that gene or its human orthologs. It carries its direction 
 never yields a tissue, cell type or regulation row, which come from perturbations only. Claims whose context records
 no disease are listed with the reason.
 
+Claims whose context records no disease at all (``disease_state`` absent or a non-disease state such as ``healthy``, and
+``models_disease`` empty, and whose object does not name another disease) and whose perturbed gene (or its human
+ortholog) matches an associated disease gene with at least one curated genetic source with a positive score
+(``score > 0``) in the layer being viewed (``CURATED_GENETIC_SOURCES``; animal-phenotype, text-mining, and zero-score
+rows do not qualify) are shown separately under the weaker grade ``gene_only_weaker`` (never mixed into ``links``,
+``n_claims_linked``, ``n_claims_linked_resolved_label``, or derived tissue, cell-type, or regulation rows, never
+linking a different disease or non-perturbation subject, and checked by the same licence-layer guard).
+
 When ``vectors_dir`` is passed, recomputed contrast vectors and their required ``receipt.json`` are loaded to attach
-verdicts under associated genes. Claims in ``links.yaml`` whose context has ``disease_state: null`` and whose perturbed
-gene matches an associated disease gene with at least one curated genetic source in the layer being viewed
-(``CURATED_GENETIC_SOURCES``; animal-phenotype and text-mining scores alone do not qualify) are shown separately under
-the weaker grade ``gene_only_weaker`` (never mixed into exact disease links or derived rows, never showing a different
-disease, and checked by the same licence-layer guard).
+verdicts under associated genes for both direct and ``gene_only_weaker`` claims.
 
 Normalization uncertainty vs caution flags: only ``model_status == "estimable_normalization_uncertain"`` or
 ``normalization_flag in {"large_one_way_shift", "no_defensible_method"}`` triggers ``normalisation flagged uncertain``
@@ -54,7 +62,7 @@ from typing import Any
 from a4b.compiler import disease_query  # must precede pyarrow
 from a4b.imports import LAYERS, STRICTNESS, normalise_curie, strictest
 from a4b.normaliser import CURRENT_VERSIONS, MODEL_WIDE_DELIVERY, check_unique_paper_ids, entry_version, report, view_entry
-from a4b.registry import Registry, find_repo_root
+from a4b.registry import Registry, find_repo_root, is_non_disease_state_label
 from a4b.schema_v02 import GENE_KINDS, MIGRATION_MARKER, fixed_list, qualified_id
 from a4b.schema_validator import load_and_validate
 from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verification_statuses
@@ -68,13 +76,16 @@ CLAIM_VERIFICATION = "unverified"
 LINK_STATUS = "proposed"
 HUMAN = "NCBITaxon:9606"
 DISEASE_MATCH = "exact_id"
+DISEASE_MATCH_ALIAS = "resolved_label"
+DISEASE_CONTEXT_LINK_TYPE = "disease_context"
+DISEASE_CONTEXT_GRADE = "disease_state_context"
 NO_EFFECT = "studied, no effect found"
 GENE_ORDER_BASIS = ("highest score from a single data source in this view (the Open Targets overall score, an aggregate, "
                     "is not used for the order)")
 AGGREGATE_SOURCE = "open_targets"
 CLAIM_MARKS = ("claim_type", "asserted_strength", "author_certainty")
-DISEASE_MATCHING = ("exact disease ID only: registry v1 stores no term parents, so a context recording a more specific "
-                    "disease does not match")
+DISEASE_MATCHING = ("exact MONDO ID or unambiguous exact MONDO/seed disease synonym only: registry v1 stores no term "
+                    "parents, so a context recording a more specific disease does not match")
 TISSUE_TARGETING = ("not recorded: no structured field says whether the perturbation was confined to this tissue or "
                     "cell type by the experimenter")
 ENTRY_FILES = (("paper.yaml", "paper.schema.json"), ("experiments.yaml", "experiments.schema.json"),
@@ -254,10 +265,67 @@ def _int_or_none(val: Any) -> int | None:
     return int(val)
 
 
-def _diseases_recorded(ctx: dict[str, Any]) -> list[Any]:
-    """The diseases a context records, each once. A disease state of healthy is not a disease."""
-    return list(dict.fromkeys(v for v in (ctx.get("disease_state"), *ctx.get("models_disease", ()))
-                              if v and v not in NOT_A_DISEASE))
+def _resolve_context_disease_state(
+    state: Any,
+    reg: Registry | None,
+    cache: dict[str, tuple[str | None, str | None, str | None]] | None = None,
+) -> tuple[str | None, str | None, str | None]:
+    """Resolve context.disease_state to (mondo_id, match_kind, raw_label) or (None, None, None).
+
+    Negative-control labels (healthy, normal, control, baseline, wild-type, none, uninfected, non-diseased, etc.)
+    always return (None, None, None). Unresolved free-text labels match only via unambiguous exact MONDO name,
+    curated seed synonym, or MONDO EXACT synonym resolution (never RELATED synonyms or bare short abbreviations).
+    """
+    if not isinstance(state, str) or is_non_disease_state_label(state):
+        return None, None, None
+    if cache is not None and state in cache:
+        return cache[state]
+    result = _resolve_context_disease_state_uncached(state, reg)
+    if cache is not None:
+        cache[state] = result
+    return result
+
+
+def _resolve_context_disease_state_uncached(
+    state: str, reg: Registry | None
+) -> tuple[str | None, str | None, str | None]:
+    text = state.strip()
+    if text.startswith("UNRESOLVED:"):
+        raw_label = text[len("UNRESOLVED:"):].strip()
+        if is_non_disease_state_label(raw_label) or reg is None:
+            return None, None, None
+        term = reg.resolve_disease_label(raw_label)
+        if term is not None:
+            return term["id"], DISEASE_MATCH_ALIAS, raw_label
+        return None, None, None
+    norm = normalise_curie(text)
+    if reg is not None and reg.exists(norm, {"disease"}):
+        return norm, DISEASE_MATCH, None
+    if reg is not None:
+        term = reg.resolve_disease_label(text)
+        if term is not None:
+            return term["id"], DISEASE_MATCH_ALIAS, text
+    return None, None, None
+
+
+def _diseases_recorded(
+    ctx: dict[str, Any],
+    reg: Registry | None = None,
+    cache: dict[str, tuple[str | None, str | None, str | None]] | None = None,
+) -> list[Any]:
+    """The diseases a context records, each once. Healthy, control, baseline and non-diseased states are excluded."""
+    out: list[Any] = []
+    state = ctx.get("disease_state")
+    if isinstance(state, str):
+        if not is_non_disease_state_label(state):
+            resolved_id, match_kind, _ = _resolve_context_disease_state(state, reg, cache)
+            out.append(resolved_id if (resolved_id and match_kind == DISEASE_MATCH_ALIAS) else state)
+    elif state and state not in NOT_A_DISEASE:
+        out.append(state)
+    for v in ctx.get("models_disease", ()):
+        if v and v not in NOT_A_DISEASE and not (isinstance(v, str) and is_non_disease_state_label(v)):
+            out.append(v)
+    return list(dict.fromkeys(out))
 
 
 def _records(values: list[Any], disease: str) -> bool:
@@ -265,9 +333,8 @@ def _records(values: list[Any], disease: str) -> bool:
 
 
 def _no_effect(claim: dict[str, Any]) -> bool:
-    """A claim that reports the gene's perturbation was studied and changed nothing, or that the thing was looked for
-    and found absent."""
-    return claim["predicate"] == "no_effect_on" or claim["direction"] in ("null", "absent")
+    """A claim that reports the gene's perturbation was studied and changed nothing."""
+    return claim["predicate"] == "no_effect_on" or claim["direction"] == "null"
 
 
 def _qualifier_key(value: Any) -> tuple:
@@ -727,6 +794,7 @@ def disease_view(
         return next(iter(seen)) if len(seen) == 1 else "mixed"
 
     links: list[dict[str, Any]] = []
+    disease_context_links: list[dict[str, Any]] = []
     disease_values: collections.Counter = collections.Counter()
     under_disease: list[tuple[dict, dict, dict]] = []
     not_linked: list[dict[str, Any]] = []
@@ -743,7 +811,15 @@ def disease_view(
         entry_problems.append({"claim_id": claim["claim_id"], "paper_id": entry["paper_id"], "field": field,
                                "found": repr(found), "problem": text})
 
-    def make_links(link_type: str, entry: dict, claim: dict, gene: dict, matches: dict) -> list[dict[str, Any]]:
+    def make_links(
+        link_type: str,
+        entry: dict,
+        claim: dict,
+        gene: dict,
+        matches: dict,
+        *,
+        disease_match: str = DISEASE_MATCH,
+    ) -> list[dict[str, Any]]:
         out = []
         for human, match in matches.items():
             for e in associated[human]["edges"]:
@@ -754,7 +830,7 @@ def disease_view(
                     "link_type": link_type, "status": LINK_STATUS, "claim_id": claim["claim_id"],
                     "paper_id": entry["paper_id"], "claim_gene_id": gene["id"], "claim_gene_name": gene["name"],
                     "human_gene_id": human, "human_gene_symbol": associated[human]["symbol"], **match,
-                    "disease_id": disease, "disease_match": DISEASE_MATCH,
+                    "disease_id": disease, "disease_match": disease_match,
                     "assertion": {k: e[k] for k in ("source", "relationship_source", "relationship_type", "score",
                                                     "release", "source_tier", "licence_layer")},
                     "claim_layer": CLAIM_LAYER, "licence_layer": row_layer,
@@ -765,7 +841,7 @@ def disease_view(
                 })
         return out
 
-    def observe(entry: dict, claim: dict) -> str | None:
+    def observe(entry: dict, claim: dict, *, disease_match: str = DISEASE_MATCH) -> str | None:
         """Link an observation through its genes; the reason when it meets no edge."""
         genes = {g["id"]: g for g in (_gene_term(reg, end.get("id")) for end in (claim["subject"], claim["object"])
                                       if end["type"] in GENE_KINDS) if g is not None}
@@ -774,7 +850,7 @@ def disease_view(
         found = []
         for gene in genes.values():
             matches = {h: m for h, m in gene_matches(reg, gene["id"]).items() if h in associated}
-            found += make_links(OBSERVED, entry, claim, gene, matches)
+            found += make_links(OBSERVED, entry, claim, gene, matches, disease_match=disease_match)
         if not found:
             names = ", ".join(f"{g['name']} ({g['id']})" for g in genes.values())
             return (f"an observation on {names}: neither these genes nor their human orthologs are associated with "
@@ -783,8 +859,30 @@ def disease_view(
         observed_ids.add(claim["claim_id"])
         return None
 
+    def add_disease_context_link(
+        entry: dict, claim: dict, match_kind: str, raw_label: str | None
+    ) -> None:
+        disease_context_links.append({
+            "link_type": DISEASE_CONTEXT_LINK_TYPE,
+            "grade": DISEASE_CONTEXT_GRADE,
+            "status": LINK_STATUS,
+            "claim_id": claim["claim_id"],
+            "paper_id": entry["paper_id"],
+            "disease_id": disease,
+            "disease_match": match_kind,
+            "matched_label": raw_label,
+            "claim_layer": CLAIM_LAYER,
+            "licence_layer": CLAIM_LAYER,
+            "claim_verification": status_of(entry["paper_id"], claim["claim_id"]),
+            **{k: claim[k] for k in CLAIM_MARKS},
+            "predicate": claim["predicate"],
+            "direction": claim["direction"],
+            "significance": claim.get("significance"),
+        })
+
     open_questions: list[dict[str, Any]] = []
     seen_open_question_ids: set[str] = set()
+    ds_cache: dict[str, tuple[str | None, str | None, str | None]] = {}
     for entry in entries:
         for claim in entry["claims"]:
             n_claims += 1
@@ -796,11 +894,14 @@ def disease_view(
             if ctx is None:
                 problem(entry, claim, "context_id", claim["context_id"], "not defined in experiments.yaml; claim not used")
                 continue
-            recorded = _diseases_recorded(ctx)
             state = ctx.get("disease_state")
+            ds_id, ds_match_kind, ds_raw_label = _resolve_context_disease_state(state, reg, ds_cache)
+            ds_matches = ds_id == disease and ds_match_kind is not None
+            md_matches = _records(list(ctx.get("models_disease", ())), disease)
+            recorded = _diseases_recorded(ctx, reg, ds_cache)
             if claim.get("claim_type") == "open_question":
                 subj_obj_ids = {claim["subject"].get("id"), claim["object"].get("id"), claim["subject"].get("target"), claim["object"].get("target")}
-                if (_records(recorded, disease) or disease in subj_obj_ids) and cid not in seen_open_question_ids:
+                if (ds_matches or md_matches or _records(recorded, disease) or disease in subj_obj_ids) and cid not in seen_open_question_ids:
                     seen_open_question_ids.add(cid)
                     open_questions.append({
                         "claim_id": cid,
@@ -820,16 +921,20 @@ def disease_view(
                 disease_values[value] += 1
             if not recorded:
                 without_disease.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": NO_DISEASE})
-            if not _records(recorded, disease):
+            if not (ds_matches or md_matches or _records(recorded, disease)):
                 continue
             under_disease.append((entry, claim, ctx))
+            claim_disease_match = DISEASE_MATCH if (md_matches or ds_match_kind == DISEASE_MATCH) else DISEASE_MATCH_ALIAS
+            links_before = len(links)
 
             subj = claim["subject"]
             if ("key" in claim and claim["predicate"] in observed_predicates
                     and "perturbation" not in (subj["type"], claim["object"]["type"])):
-                reason = observe(entry, claim)
+                reason = observe(entry, claim, disease_match=claim_disease_match)
                 if reason:
                     not_linked.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": reason})
+                    if ds_matches:
+                        add_disease_context_link(entry, claim, ds_match_kind, ds_raw_label)
                 continue
             for end in (claim["object"], subj) if claim.get("either_order") else (claim["object"],):
                 if end["type"] == "perturbation":
@@ -837,7 +942,7 @@ def disease_view(
                 obj_gene = _gene_term(reg, end.get("id"))
                 if obj_gene is not None:
                     matches = {h: m for h, m in gene_matches(reg, obj_gene["id"]).items() if h in associated}
-                    links += make_links("object_gene_associated", entry, claim, obj_gene, matches)
+                    links += make_links("object_gene_associated", entry, claim, obj_gene, matches, disease_match=claim_disease_match)
 
             reason = None
             if subj["type"] != "perturbation":
@@ -857,9 +962,11 @@ def disease_view(
                     reason = (f"none of {', '.join(candidates)} (the gene {gene['name']} and its human orthologs) is "
                               f"associated with {disease} in view {layer!r}")
                 else:
-                    links += make_links("subject_perturbation", entry, claim, gene, matches)
+                    links += make_links("subject_perturbation", entry, claim, gene, matches, disease_match=claim_disease_match)
             if reason:
                 not_linked.append({"claim_id": cid, "paper_id": entry["paper_id"], "reason": reason})
+            if ds_matches and len(links) == links_before:
+                add_disease_context_link(entry, claim, ds_match_kind, ds_raw_label)
 
     subject_links: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for lk in links:
@@ -892,13 +999,22 @@ def disease_view(
         return {"claim_id": claim["claim_id"], "perturbation_kind": kind if isinstance(kind, str) else None,
                 "model_system": ctx["model_system"], "experiments": exps}
 
+    def _aggregate_disease_match(lks: list[dict[str, Any]]) -> str:
+        row_matches = {lk["disease_match"] for lk in lks}
+        if row_matches == {DISEASE_MATCH}:
+            return DISEASE_MATCH
+        if row_matches == {DISEASE_MATCH_ALIAS}:
+            return DISEASE_MATCH_ALIAS
+        return "mixed"
+
     affects: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
     no_effect: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
     unresolved: dict[str, list[dict[str, Any]]] = {"tissue": [], "cell_type": []}
     for kind, field, reg_type in (("tissue", "anatomy", "anatomy"), ("cell_type", "cell_type", "cell_type")):
         groups: dict[tuple[bool, str], list[tuple[dict, dict, dict]]] = collections.defaultdict(list)
         for entry, claim, ctx in linked:
-            if not _records([ctx.get("disease_state")], disease) and ctx["model_delivery"] not in MODEL_WIDE_DELIVERY:
+            ds_resolved_id, ds_resolved_kind, _ = _resolve_context_disease_state(ctx.get("disease_state"), reg, ds_cache)
+            if not (ds_resolved_id == disease and ds_resolved_kind is not None) and ctx["model_delivery"] not in MODEL_WIDE_DELIVERY:
                 unresolved[kind].append({
                     "claim_id": claim["claim_id"], "paper_id": entry["paper_id"], "value": None,
                     "model_delivery": ctx["model_delivery"],
@@ -915,12 +1031,13 @@ def disease_view(
                                              "reason": "none recorded" if not value else f"not a registry {reg_type} ID"})
         for (studied_only, term_id), rows in sorted(groups.items()):
             lks = [lk for _, c, _ in rows for lk in subject_links[c["claim_id"]]]
+            row_disease_match = _aggregate_disease_match(lks)
             (no_effect if studied_only else affects)[kind].append({
                 "disease_id": disease, "relation": NO_EFFECT if studied_only else "affects", "kind": kind,
                 "term_id": term_id,
                 "term_name": reg.get(term_id)["name"], "claim_ids": [c["claim_id"] for _, c, _ in rows],
                 "n_claims": len(rows), "n_papers": len({e["paper_id"] for e, _, _ in rows}),
-                "verification": row_verification([(e, c) for e, c, _ in rows]), "disease_match": DISEASE_MATCH,
+                "verification": row_verification([(e, c) for e, c, _ in rows]), "disease_match": row_disease_match,
                 "gene_grades": sorted({lk["grade"] for lk in lks}),
                 "licence_layer": _loosest(lk["licence_layer"] for lk in lks),
                 "delivery": [delivery(e, c, x) for e, c, x in rows], "tissue_targeting": TISSUE_TARGETING,
@@ -949,7 +1066,8 @@ def disease_view(
             "object_name": obj_term["name"] if obj_term else None, "direction": first["direction"],
             "qualifiers": rows[0][1].get("qualifiers") or {}, "studied_no_effect": _no_effect(rows[0][1]),
             "claim_ids": [c["claim_id"] for _, c in rows], "n_papers": len({e["paper_id"] for e, _ in rows}),
-            "verification": row_verification(rows), "gene_grades": sorted({lk["grade"] for lk in lks}),
+            "verification": row_verification(rows), "disease_match": _aggregate_disease_match(lks),
+            "gene_grades": sorted({lk["grade"] for lk in lks}),
             "licence_layer": _loosest(lk["licence_layer"] for lk in lks),
         })
 
@@ -1005,65 +1123,98 @@ def disease_view(
             )
         return out_ev
 
+    def _object_names_other_disease(claim: dict[str, Any]) -> bool:
+        obj = claim.get("object") or {}
+        obj_id = obj.get("id")
+        if obj.get("type") == "disease":
+            resolved_id, _, _ = _resolve_context_disease_state(obj_id, reg, ds_cache)
+            return resolved_id != disease
+        if isinstance(obj_id, str) and not is_non_disease_state_label(obj_id):
+            norm = normalise_curie(obj_id)
+            if reg.exists(norm, {"disease"}) and norm != disease:
+                return True
+        return False
+
     gene_only_by_gene: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    gene_only_links: list[dict[str, Any]] = []
     gene_only_claim_ids: set[str] = set()
     excluded_gene_only_claims: list[dict[str, Any]] = []
-    if vectors_root is not None:
-        for entry in entries:
-            for claim in entry["claims"]:
-                cid = claim["claim_id"]
-                if cid not in paper_links_by_claim:
-                    continue
-                ctx = entry["contexts"].get(claim["context_id"])
-                if ctx is None:
-                    continue
-                if any(isinstance(v, str) for v in _diseases_recorded(ctx)):
-                    continue
-                subj = claim["subject"]
-                if subj["type"] != "perturbation" or not subj.get("target"):
-                    continue
-                gene = _gene_term(reg, subj["target"])
-                if gene is None:
-                    continue
-                matches = {h: m for h, m in gene_matches(reg, gene["id"]).items() if h in associated}
-                if not matches:
-                    continue
-                curated_matches = {
-                    h: (m, [e for e in associated[h]["edges"] if e["source"] in CURATED_GENETIC_SOURCES])
-                    for h, m in matches.items()
-                }
-                for human, (_, curated_edges) in curated_matches.items():
-                    if not curated_edges:
-                        excluded_gene_only_claims.append({
-                            "claim_id": cid,
-                            "paper_id": entry["paper_id"],
-                            "gene_id": human,
-                            "symbol": associated[human]["symbol"],
-                            "sources": [e["source"] for e in associated[human]["edges"]],
-                            "reason": "no curated genetic source in view",
-                        })
-                curated_matches = {h: pair for h, pair in curated_matches.items() if pair[1]}
-                if not curated_matches:
-                    continue
-                ev_rows = eval_claim_evidence(cid)
-                gene_only_claim_ids.add(cid)
-                for human, (match, curated_edges) in curated_matches.items():
-                    row_layers_set: set[str] = set()
-                    for e in curated_edges:
-                        row_layer = strictest([CLAIM_LAYER, e["licence_layer"]])
-                        if row_layer not in view_layers:
-                            raise RuntimeError(f"link layer {row_layer} is outside view {layer} ({view_layers})")
-                        row_layers_set.add(row_layer)
-                    row_layers = sorted(row_layers_set, key=LAYERS.index)
-                    gene_only_by_gene[human].append({
-                        "claim_id": cid, "paper_id": entry["paper_id"], "link_type": "subject_perturbation",
-                        "disease_link": GENE_ONLY_GRADE, "status": LINK_STATUS,
-                        "grade": match["grade"], "claim_gene_id": gene["id"], "claim_gene_name": gene["name"],
-                        "claim_verification": status_of(entry["paper_id"], cid), **{k: claim[k] for k in CLAIM_MARKS},
-                        "sources": [e["source"] for e in curated_edges],
-                        "licence_layers": row_layers,
-                        "recomputed_evidence": ev_rows,
+    for entry in entries:
+        for claim in entry["claims"]:
+            if claim.get("claim_type") == "open_question":
+                continue
+            cid = claim["claim_id"]
+            ctx = entry["contexts"].get(claim["context_id"])
+            if ctx is None:
+                continue
+            if _diseases_recorded(ctx, reg, ds_cache) or _object_names_other_disease(claim):
+                continue
+            subj = claim["subject"]
+            if subj["type"] != "perturbation" or not subj.get("target"):
+                continue
+            gene = _gene_term(reg, subj["target"])
+            if gene is None:
+                continue
+            matches = {h: m for h, m in gene_matches(reg, gene["id"]).items() if h in associated}
+            if not matches:
+                continue
+            curated_matches = {
+                h: (
+                    m,
+                    [
+                        e for e in associated[h]["edges"]
+                        if e["source"] in CURATED_GENETIC_SOURCES and (e.get("score") or 0) > 0
+                    ],
+                )
+                for h, m in matches.items()
+            }
+            for human, (_, curated_edges) in curated_matches.items():
+                if not curated_edges:
+                    excluded_gene_only_claims.append({
+                        "claim_id": cid,
+                        "paper_id": entry["paper_id"],
+                        "gene_id": human,
+                        "symbol": associated[human]["symbol"],
+                        "sources": [e["source"] for e in associated[human]["edges"]],
+                        "reason": "no curated genetic source in view",
                     })
+            curated_matches = {h: pair for h, pair in curated_matches.items() if pair[1]}
+            if not curated_matches:
+                continue
+            ev_rows = eval_claim_evidence(cid) if vectors_root is not None else []
+            gene_only_claim_ids.add(cid)
+            for human, (match, curated_edges) in curated_matches.items():
+                row_layers_set: set[str] = set()
+                for e in curated_edges:
+                    row_layer = strictest([CLAIM_LAYER, e["licence_layer"]])
+                    if row_layer not in view_layers:
+                        raise RuntimeError(f"link layer {row_layer} is outside view {layer} ({view_layers})")
+                    row_layers_set.add(row_layer)
+                row_layers = sorted(row_layers_set, key=LAYERS.index)
+                item: dict[str, Any] = {
+                    "claim_id": cid,
+                    "paper_id": entry["paper_id"],
+                    "link_type": "subject_perturbation",
+                    "disease_link": GENE_ONLY_GRADE,
+                    "disease_match": GENE_ONLY_GRADE,
+                    "status": LINK_STATUS,
+                    "grade": match["grade"],
+                    "claim_gene_id": gene["id"],
+                    "claim_gene_name": gene["name"],
+                    "human_gene_id": human,
+                    "human_gene_symbol": associated[human]["symbol"],
+                    "claim_verification": status_of(entry["paper_id"], cid),
+                    **{k: claim[k] for k in CLAIM_MARKS},
+                    "predicate": claim["predicate"],
+                    "direction": claim["direction"],
+                    "significance": claim.get("significance"),
+                    "sources": [e["source"] for e in curated_edges],
+                    "licence_layers": row_layers,
+                }
+                if vectors_root is not None:
+                    item["recomputed_evidence"] = ev_rows
+                gene_only_by_gene[human].append(item)
+                gene_only_links.append(item)
 
     by_gene: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for lk in links:
@@ -1076,9 +1227,12 @@ def disease_view(
             item = claims_under.setdefault((lk["claim_id"], lk["link_type"]), {
                 "claim_id": lk["claim_id"], "paper_id": lk["paper_id"], "link_type": lk["link_type"],
                 "status": LINK_STATUS, "grade": lk["grade"], "claim_gene_id": lk["claim_gene_id"],
+                "disease_match": lk["disease_match"],
                 "claim_verification": lk["claim_verification"], **{k: lk[k] for k in CLAIM_MARKS},
                 "direction": lk["direction"], "significance": lk["significance"],
                 "sources": [], "licence_layers": []})
+            if lk["disease_match"] == DISEASE_MATCH:
+                item["disease_match"] = DISEASE_MATCH
             item["sources"].append(lk["assertion"]["source"])
             item["licence_layers"] = sorted(set(item["licence_layers"]) | {lk["licence_layer"]}, key=LAYERS.index)
         single = [e for e in g["edges"] if e["source"] != AGGREGATE_SOURCE and e["score"] is not None]
@@ -1086,14 +1240,16 @@ def disease_view(
         gene_row = {**{k: v for k, v in g.items() if k not in ("rank_score", "rank_basis")},
                     "order_score": best["score"] if best else None, "order_source": best["source"] if best else None,
                     "linked_claims": list(claims_under.values())}
+        gene_only = gene_only_by_gene.get(g["gene_id"], [])
         if vectors_root is not None:
             for item in gene_row["linked_claims"]:
                 ev = eval_claim_evidence(item["claim_id"])
                 item["recomputed_evidence"] = ev
                 n_recomputed_links += len(ev)
-            gene_only = gene_only_by_gene.get(g["gene_id"], [])
             gene_row["gene_only_linked_claims"] = gene_only
             n_recomputed_links += sum(len(item["recomputed_evidence"]) for item in gene_only)
+        elif gene_only:
+            gene_row["gene_only_linked_claims"] = gene_only
         genes.append(gene_row)
     genes.sort(key=lambda g: (g["order_score"] is None, -(g["order_score"] or 0.0), g["gene_id"]))
 
@@ -1150,16 +1306,28 @@ def disease_view(
     }
     link_verifs = {lk["claim_verification"] for lk in links}
     top_verif = next(iter(link_verifs)) if len(link_verifs) == 1 else ("mixed" if link_verifs else CLAIM_VERIFICATION)
+    n_claims_linked_exact = sum(
+        1 for _, c, _ in linked
+        if any(lk["disease_match"] == DISEASE_MATCH for lk in subject_links[c["claim_id"]])
+    )
     out = {
         "disease_id": disease, "disease_name": reg.get(disease)["name"], "view": layer, "layers": view_layers,
         "licence_label": q["licence_label"], "disease_matching": DISEASE_MATCHING,
         "claim_layer": CLAIM_LAYER, "claim_verification": top_verif, "link_status": LINK_STATUS,
         "n_papers": len(entries), "n_claims": n_claims, "disease_values_seen": dict(disease_values),
         "n_claims_recording_disease": n_under, "n_claims_linked": len(linked),
+        "n_claims_linked_exact": n_claims_linked_exact,
+        "n_claims_linked_resolved_label": len(linked) - n_claims_linked_exact,
         "n_claims_observed": len(observed_ids),
+        "n_claims_disease_context": len(disease_context_links),
+        "n_gene_only_claims": len(gene_only_claim_ids),
+        "n_excluded_gene_only_claims": len(excluded_gene_only_claims),
         "parts": parts, "n_drugs_on_associated_genes": sum(
             any(t["target_associated_in_view"] for t in d["targets"]) for d in drugs),
         "drugs_linked_without_target": drugs_without_target, "links": links,
+        "disease_context_links": disease_context_links,
+        "gene_only_links": gene_only_links,
+        "excluded_gene_only_claims": excluded_gene_only_claims,
         "claims_not_linked": not_linked, "unresolved": unresolved, "entry_problems": entry_problems,
         "claims_without_disease": [c for c in without_disease if c["claim_id"] not in gene_only_claim_ids],
         "open_questions": open_questions,
@@ -1169,9 +1337,6 @@ def disease_view(
     if vectors_root is not None:
         out["recomputed_vectors_loaded"] = True
         out["n_recomputed_links"] = n_recomputed_links
-        out["n_gene_only_claims"] = len(gene_only_claim_ids)
-        out["excluded_gene_only_claims"] = excluded_gene_only_claims
-        out["n_excluded_gene_only_claims"] = len(excluded_gene_only_claims)
     return out
 
 
@@ -1263,7 +1428,12 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
         f"{result['n_claims_observed']} as an observation on a gene associated with it ({OBSERVED}: measured in "
         f"patients, samples or models with the disease, not an experiment on the gene)."
     )
-    if result.get("recomputed_vectors_loaded"):
+    if result.get("n_claims_disease_context"):
+        claims_summary += (
+            f" Disease-context claims ({DISEASE_CONTEXT_GRADE}, via context.disease_state without a direct "
+            f"disease-gene link): {result['n_claims_disease_context']}."
+        )
+    if result.get("recomputed_vectors_loaded") or result.get("n_gene_only_claims") or result.get("n_excluded_gene_only_claims"):
         excl_n = result.get("n_excluded_gene_only_claims", 0)
         excl_bit = f" Excluded by curated-genetic rule: {excl_n}." if excl_n else ""
         claims_summary += (

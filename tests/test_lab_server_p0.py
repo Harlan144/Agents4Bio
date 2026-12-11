@@ -22,9 +22,11 @@ import tarfile
 import tempfile
 import threading
 import time
+import tomllib
 from typing import Any, Iterator
 import urllib.error
 import urllib.request
+import zipfile
 
 from fastapi.testclient import TestClient
 import pytest
@@ -253,6 +255,7 @@ def test_pack_site_bundle_deterministic_roundtrip_and_cli(tmp_path: Path) -> Non
             "site/map/index.html",
             "wheels/a4b-0.1.0-py3-none-any.whl",
             "wheels/fastapi-0.165.2-py3-none-any.whl",
+            "wheels/requirements-lock.txt",
         ]
         for member in tf.getmembers():
             assert member.isreg()
@@ -261,6 +264,13 @@ def test_pack_site_bundle_deterministic_roundtrip_and_cli(tmp_path: Path) -> Non
         meta_inside = json.loads(tf.extractfile("meta/bundle_meta.json").read().decode("utf-8"))
         assert meta_inside["build_commit"] == COMMIT_A
         assert "api_image_digest" not in meta_inside
+        assert meta_inside["wheels_sha256"] == {
+            "a4b-0.1.0-py3-none-any.whl": hashlib.sha256(b"wheel-a4b\n").hexdigest(),
+            "fastapi-0.165.2-py3-none-any.whl": hashlib.sha256(b"wheel-fastapi\n").hexdigest(),
+        }
+        lock_inside = tf.extractfile("wheels/requirements-lock.txt").read().decode("utf-8")
+        assert f"a4b[server]==0.1.0 --hash=sha256:{hashlib.sha256(b'wheel-a4b\n').hexdigest()}" in lock_inside
+        assert f"fastapi==0.165.2 --hash=sha256:{hashlib.sha256(b'wheel-fastapi\n').hexdigest()}" in lock_inside
 
 
 def test_pack_site_bundle_refuses_symlinks_hardlinks_bad_commits_wheels_and_oversize(
@@ -888,12 +898,20 @@ def test_deploy_site_real_venv_wheel_failure_8091_smoke_and_8090_rollback(
     # 1. Real python -m venv + pip install --no-index fails loudly when wheels/ has corrupt/incomplete wheels
     if Path("/usr/bin/python3").exists():
         assert deploy_site.DEFAULT_PYTHON_BIN == "/usr/bin/python3"
+    bad_whl_root = tmp_path / "bad_whl_root"
+    bad_whl_lock = tmp_path / "bad_whl_server_lock.txt"
+    fastapi_stub_sha = hashlib.sha256((wheels_a / "fastapi-0.165.2-py3-none-any.whl").read_bytes()).hexdigest()
+    bad_whl_lock.write_text(f"fastapi==0.165.2 --hash=sha256:{fastapi_stub_sha}\n", encoding="utf-8")
     rc_bad_whl, res_bad_whl = deploy_site.deploy_site(
-        deploy_root, source_dir=bundle_a, python_bin=sys.executable, skip_restart=True
+        bad_whl_root,
+        source_dir=bundle_a,
+        python_bin=sys.executable,
+        skip_restart=True,
+        pinned_lock=bad_whl_lock,
     )
     assert rc_bad_whl == 1
     assert "offline wheel install failed" in res_bad_whl["error"]
-    assert not (deploy_root / "current").exists()
+    assert not (bad_whl_root / "current").exists()
 
     # 2. Real 8091 smoke check (_smoke_check_server) against a real unpacked bundle using current python (has fastapi/uvicorn)
     smoke_port = _free_port()
@@ -1334,23 +1352,89 @@ def test_fastapi_server_serves_static_health_and_blocks_b2_edge_cases(
 def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     pages_raw = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
     wf = yaml.safe_load(pages_raw)
-    build_job = wf["jobs"]["build"]
-    assert build_job["env"]["SERVER_PYTHON_VERSION"] == "3.13"
-    build_runs = "\n".join(s.get("run", "") for s in build_job["steps"])
-    assert "pip wheel --no-deps . -w _site_work/wheels" in build_runs
-    assert "--only-binary=:all:" in build_runs
-    assert "--platform manylinux2014_x86_64" in build_runs
-    assert '--python-version "$SERVER_PYTHON_VERSION"' in build_runs
-    assert "python -I scripts/pack_site_bundle.py" in build_runs
-    assert "--wheels-dir _site_work/wheels" in build_runs
+    wh_job = wf["jobs"]["build-wheelhouse"]
+    assert wh_job["permissions"] == {"contents": "read"}
+    assert wh_job["env"]["SERVER_PYTHON_VERSION"] == "3.13"
+    wh_runs = "\n".join(s.get("run", "") for s in wh_job["steps"])
+    wh_cmds = [
+        " ".join(line.split())
+        for line in wh_runs.replace("\\\n", " ").splitlines()
+        if line.strip()
+    ]
+    wh_install_cmds = [c for c in wh_cmds if re.search(r"\bpip3? install\b", c)]
+    wh_download_cmds = [c for c in wh_cmds if re.search(r"\bpip3? download\b", c)]
+    assert len(wh_install_cmds) == 1
+    assert "--require-hashes" in wh_install_cmds[0]
+    assert "--only-binary=:all:" in wh_install_cmds[0]
+    assert "-r requirements/ci-core-lock.txt" in wh_install_cmds[0]
+    assert "pip wheel --no-deps --no-build-isolation . -w _site_work/wheels" in wh_runs
+    assert len(wh_download_cmds) == 1
+    assert "--require-hashes" in wh_download_cmds[0]
+    assert "--only-binary=:all:" in wh_download_cmds[0]
+    assert "--platform manylinux2014_x86_64" in wh_download_cmds[0]
+    assert '--python-version "$SERVER_PYTHON_VERSION"' in wh_download_cmds[0]
+    assert "-r requirements/server-lock.txt" in wh_download_cmds[0]
     assert any(
-        s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "site-bundle"
+        s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "server-wheelhouse"
+        for s in wh_job["steps"]
+    )
+
+    build_job = wf["jobs"]["build"]
+    assert build_job["needs"] == "build-wheelhouse"
+    build_runs = "\n".join(s.get("run", "") for s in build_job["steps"])
+    assert "pip wheel" not in build_runs
+    assert "pip download" not in build_runs
+    assert "pack_site_bundle.py" not in build_runs
+    assert any(
+        s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "site-dist"
         for s in build_job["steps"]
     )
 
+    pack_job = wf["jobs"]["pack-site-bundle"]
+    assert pack_job["permissions"] == {"contents": "read"}
+    assert pack_job["needs"] == "build"
+    pack_runs = "\n".join(s.get("run", "") for s in pack_job["steps"])
+    assert 'pip install -e ".[datasets]"' not in pack_runs
+    assert "pip install" not in pack_runs
+    assert "pip wheel" not in pack_runs
+    assert "pip download" not in pack_runs
+    assert any(
+        s.get("uses", "").startswith("actions/download-artifact@") and (s.get("with") or {}).get("name") == "server-wheelhouse"
+        for s in pack_job["steps"]
+    )
+    assert "--lockfile requirements/server-lock.txt --pyproject pyproject.toml --extras server --verify-wheels-dir _site_work/wheels" in pack_runs
+    assert "python -I scripts/pack_site_bundle.py" in pack_runs
+    assert "--wheels-dir _site_work/wheels" in pack_runs
+    assert "--requirements-lock requirements/server-lock.txt" in pack_runs
+    assert any(
+        s.get("uses", "").startswith("actions/upload-artifact@") and (s.get("with") or {}).get("name") == "site-bundle"
+        for s in pack_job["steps"]
+    )
+
+    # requirements/server-lock.txt pins every direct dependency from pyproject.toml with sha256 hashes (and never a4b)
+    assert not (REPO_ROOT / "server" / "requirements-lock.txt").exists()
+    lock_file = REPO_ROOT / "requirements" / "server-lock.txt"
+    assert lock_file.is_file()
+    lock_entries = pack_site_bundle._parse_requirements_lock(lock_file)
+    assert "a4b" not in lock_entries
+    pyproj = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    for raw_dep in [*pyproj["project"]["dependencies"], *pyproj["project"]["optional-dependencies"]["server"]]:
+        dep_name = re.split(r"[<>=!~\[\s]", raw_dep, maxsplit=1)[0]
+        dep_norm = pack_site_bundle._normalize_dist_name(dep_name)
+        assert dep_norm in lock_entries, f"missing {dep_norm} in requirements/server-lock.txt"
+
+    # server/build-requirements-lock.txt pins every [build-system].requires package with sha256 hashes
+    build_lock_file = REPO_ROOT / "server" / "build-requirements-lock.txt"
+    assert build_lock_file.is_file()
+    build_lock_entries = pack_site_bundle._parse_requirements_lock(build_lock_file)
+    for raw_dep in pyproj["build-system"]["requires"]:
+        dep_name = re.split(r"[<>=!~\[\s]", raw_dep, maxsplit=1)[0]
+        dep_norm = pack_site_bundle._normalize_dist_name(dep_name)
+        assert dep_norm in build_lock_entries, f"missing {dep_norm} in server/build-requirements-lock.txt"
+
     pub_site = wf["jobs"]["publish-site-bundle"]
     assert pub_site["permissions"] == {"contents": "write"}
-    assert pub_site["needs"] == "build"
+    assert pub_site["needs"] == "pack-site-bundle"
     assert pub_site["if"] == (
         "github.repository == 'Harlan144/Agents4Bio' "
         "&& github.ref == 'refs/heads/main' "
@@ -1429,6 +1513,39 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
                 != 0
             )
 
+        # Missing wheels/requirements-lock.txt or incomplete wheels_sha256 inside tarball must fail verify_code
+        for bad_mode in ("drop_lock", "incomplete_sha_map"):
+            bad_ws = tmp_ws / f"ws_{bad_mode}"
+            bad_bundle = bad_ws / "_site_bundle"
+            bad_bundle.mkdir(parents=True)
+            bad_tar = bad_bundle / "site-bundle.tar.gz"
+            with tarfile.open(ws_bundle / "site-bundle.tar.gz", "r:gz") as src, bad_tar.open("wb") as raw_out:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=raw_out, mtime=0) as gz:
+                    with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as dst:
+                        for m in src.getmembers():
+                            if bad_mode == "drop_lock" and m.name == "wheels/requirements-lock.txt":
+                                continue
+                            data = src.extractfile(m).read()
+                            if bad_mode == "incomplete_sha_map" and m.name == "meta/bundle_meta.json":
+                                bmeta = json.loads(data)
+                                bmeta["wheels_sha256"].pop(next(iter(bmeta["wheels_sha256"])))
+                                data = (json.dumps(bmeta) + "\n").encode("utf-8")
+                            m.size = len(data)
+                            dst.addfile(m, io.BytesIO(data))
+            raw_bad_tar = bad_tar.read_bytes()
+            bad_json = {
+                **orig_meta,
+                "bundle_sha256": hashlib.sha256(raw_bad_tar).hexdigest(),
+                "bundle_size_bytes": len(raw_bad_tar),
+            }
+            (bad_bundle / "site-bundle.json").write_text(json.dumps(bad_json), encoding="utf-8")
+            assert (
+                subprocess.run(
+                    [sys.executable, "-I", "-c", verify_code], cwd=bad_ws, env=env_ok, capture_output=True, text=True
+                ).returncode
+                != 0
+            )
+
     # Systemd units
     deploy_svc = (REPO_ROOT / "server" / "systemd" / "a4b-deploy.service").read_text(encoding="utf-8")
     deploy_tmr = (REPO_ROOT / "server" / "systemd" / "a4b-deploy.timer").read_text(encoding="utf-8")
@@ -1437,16 +1554,20 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     assert "UMask=0077" in deploy_svc
     assert "NoNewPrivileges=yes" in deploy_svc
     assert "PrivateTmp=yes" in deploy_svc
+    assert re.findall(r"^ProtectHome=(.*)$", deploy_svc, flags=re.M) == ["read-only"]
+    assert re.findall(r"^ReadWritePaths=(.*)$", deploy_svc, flags=re.M) == ["%h/a4b-site"]
     assert re.findall(r"^TimeoutStartSec=(.+)$", deploy_svc, flags=re.M) == ["300"]
     assert re.findall(r"^TimeoutStopSec=(.+)$", deploy_svc, flags=re.M) == ["120"]
     assert "MemoryMax=1G" in deploy_svc
     assert "TasksMax=256" in deploy_svc
     assert "Environment=A4B_PORT=8090" in deploy_svc
+    assert "Environment=A4B_PINNED_LOCK=%h/a4b-server/server-lock.txt" in deploy_svc
     assert 'ExecStart=/usr/bin/python3 -I "${A4B_DEPLOY_SCRIPT}"' in deploy_svc
     assert '"${A4B_DEPLOY_SCRIPT}"' in deploy_svc
     assert '"${A4B_DEPLOY_ROOT}"' in deploy_svc
     assert '--serve-port "${A4B_PORT}"' in deploy_svc
     assert "--smoke-port 8091" in deploy_svc
+    assert '--pinned-lock "${A4B_PINNED_LOCK}"' in deploy_svc
     assert "After=network-online.target" not in deploy_svc
     assert "deploy_site.py" in deploy_svc
     assert deploy_site.DEFAULT_SERVE_PORT == 8090
@@ -1466,6 +1587,11 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
         "PrivateUsers=yes",
         "RestrictNamespaces=yes",
         "SystemCallArchitectures=native",
+        "LockPersonality=yes",
+        "RestrictRealtime=yes",
+        "RestrictSUIDSGID=yes",
+        "SystemCallFilter=@system-service",
+        "SystemCallErrorNumber=EPERM",
         "MemoryMax=1G",
         "TasksMax=256",
         "Restart=on-failure",
@@ -1487,6 +1613,11 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     assert re.findall(r"^PrivateUsers=(.*)$", server_svc, flags=re.M) == ["yes"]
     assert re.findall(r"^RestrictNamespaces=(.*)$", server_svc, flags=re.M) == ["yes"]
     assert re.findall(r"^SystemCallArchitectures=(.*)$", server_svc, flags=re.M) == ["native"]
+    assert re.findall(r"^LockPersonality=(.*)$", server_svc, flags=re.M) == ["yes"]
+    assert re.findall(r"^RestrictRealtime=(.*)$", server_svc, flags=re.M) == ["yes"]
+    assert re.findall(r"^RestrictSUIDSGID=(.*)$", server_svc, flags=re.M) == ["yes"]
+    assert re.findall(r"^SystemCallFilter=(.*)$", server_svc, flags=re.M) == ["@system-service"]
+    assert re.findall(r"^SystemCallErrorNumber=(.*)$", server_svc, flags=re.M) == ["EPERM"]
     assert re.findall(r"^ReadWritePaths=.*$", server_svc, flags=re.M) == []
 
     # install.sh syntax check and dry-run local install
@@ -1514,6 +1645,9 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
         check=True,
     )
     assert (inst_srv / "server" / "deploy_site.py").is_file()
+    assert (inst_srv / "server-lock.txt").is_file()
+    assert ((inst_srv / "server-lock.txt").stat().st_mode & 0o777) == 0o644
+    assert (inst_srv / "server-lock.txt").read_bytes() == (REPO_ROOT / "requirements" / "server-lock.txt").read_bytes()
     assert (fake_home / ".config" / "systemd" / "user" / "a4b-server.service").is_file()
     assert (fake_home / ".config" / "systemd" / "user" / "a4b-deploy.service").is_file()
     assert (fake_home / ".config" / "systemd" / "user" / "a4b-deploy.timer").is_file()
@@ -1522,6 +1656,7 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     assert (env_file.stat().st_mode & 0o777) == 0o600
     assert (inst_root.stat().st_mode & 0o077) == 0
     env_txt = env_file.read_text(encoding="utf-8")
+    assert f"A4B_PINNED_LOCK={inst_srv / 'server-lock.txt'}\n" in env_txt
     assert "A4B_HOST=127.0.0.1\nA4B_PORT=8090\n" in env_txt
     assert "0.0.0.0" not in env_txt
     for unit_name in ("a4b-server.service", "a4b-deploy.service", "a4b-deploy.timer"):
@@ -1576,11 +1711,22 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     with pytest.raises(deploy_site.DeployError, match="bundle_size_bytes"):
         deploy_site._validate_manifest({**valid_manifest, "bundle_size_bytes": (2 * 1024 * 1024 * 1024) + 1})
 
-    # 2. Offline pip flags (F10: pip_index_allowed, pip_find_links_staging) & Python validation (F16)
+    # 2. Offline pip flags (F10: pip_index_allowed, pip_find_links_staging, --require-hashes) & Python validation (F16)
     stg_pip = tmp_path / "stg_pip"
     (stg_pip / "wheels").mkdir(parents=True)
-    (stg_pip / "wheels" / "a4b-0.1.0-py3-none-any.whl").write_bytes(b"wheel")
+    (stg_pip / "meta").mkdir(parents=True)
+    whl_bytes = b"wheel"
+    whl_sha = hashlib.sha256(whl_bytes).hexdigest()
+    (stg_pip / "wheels" / "a4b-0.1.0-py3-none-any.whl").write_bytes(whl_bytes)
+    (stg_pip / "wheels" / "requirements-lock.txt").write_text(
+        f"a4b[server]==0.1.0 --hash=sha256:{whl_sha}\n", encoding="utf-8"
+    )
+    (stg_pip / "meta" / "bundle_meta.json").write_text(
+        json.dumps({"schema_version": 1, "wheels_sha256": {"a4b-0.1.0-py3-none-any.whl": whl_sha}}),
+        encoding="utf-8",
+    )
     captured_cmds: list[list[str]] = []
+    seen_req_contents: list[str] = []
 
     def fake_pip_run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
         captured_cmds.append(list(cmd))
@@ -1588,15 +1734,28 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
             vpy = stg_pip / "venv" / "bin" / "python"
             vpy.parent.mkdir(parents=True, exist_ok=True)
             vpy.write_text("", encoding="utf-8")
+        if len(cmd) >= 3 and cmd[1:3] == ["-I", "-c"] and "importlib.metadata.version('pip')" in cmd[3]:
+            return subprocess.CompletedProcess(cmd, 0, "25.0\n", "")
+        if "install" in cmd and "-r" in cmd:
+            req_arg = Path(cmd[cmd.index("-r") + 1])
+            seen_req_contents.append(req_arg.read_text(encoding="utf-8"))
         return subprocess.CompletedProcess(cmd, 0, "", "")
 
     with monkeypatch.context() as mp:
         mp.setattr(deploy_site.subprocess, "run", fake_pip_run)
-        deploy_site._install_release_venv(stg_pip, python_bin=sys.executable)
+        deploy_site._install_release_venv(
+            stg_pip, python_bin=sys.executable, pinned_lock=REPO_ROOT / "requirements" / "server-lock.txt"
+        )
     pip_cmd = next(c for c in captured_cmds if "pip" in c and "install" in c)
     assert "--isolated" in pip_cmd
     assert "--no-index" in pip_cmd
+    assert "--no-deps" in pip_cmd
     assert "--only-binary=:all:" in pip_cmd
+    assert "--require-hashes" in pip_cmd
+    req_passed = Path(pip_cmd[pip_cmd.index("-r") + 1])
+    assert req_passed != stg_pip / "wheels" / "requirements-lock.txt"
+    assert not req_passed.exists()
+    assert seen_req_contents == [f"a4b[server]==0.1.0 --hash=sha256:{whl_sha}\n"]
     assert not any(arg.startswith("--index-url") for arg in pip_cmd)
     assert pip_cmd[pip_cmd.index("--find-links") + 1] == str(stg_pip / "wheels")
 
@@ -1925,12 +2084,13 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     assert r_env.returncode != 0
     assert not (h_env / ".config" / "a4b" / "deploy.env").exists()
 
-    # B1: remote install missing any of the 4 sha256 flags fails
+    # B1: remote install missing any of the 5 sha256 flags fails
     sha_flags = {
         "--deploy-sha256": hashlib.sha256(b"stub-payload\n").hexdigest(),
         "--server-service-sha256": hashlib.sha256(b"stub-payload\n").hexdigest(),
         "--deploy-service-sha256": hashlib.sha256(b"stub-payload\n").hexdigest(),
         "--deploy-timer-sha256": hashlib.sha256(b"stub-payload\n").hexdigest(),
+        "--server-lock-sha256": hashlib.sha256(b"stub-payload\n").hexdigest(),
     }
     for omit_key in sha_flags:
         partial_flags = [item for k, v in sha_flags.items() if k != omit_key for item in (k, v)]
@@ -1940,6 +2100,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
             ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd", *partial_flags],
         )
         assert r_missing.returncode != 0
+        assert "Remote install requires 64-hex SHA-256 flag" in r_missing.stderr
 
     # B1 + F8: wrong sha256 fails (install_sha_ignored) AND leaves zero .tmp.* files behind
     h_badsha = inst_tmp / "h_badsha"
@@ -1964,7 +2125,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     )
     assert r_novenv.returncode != 0 and "venv" in r_novenv.stderr.lower()
 
-    # B1 + install_proto_any: valid remote install with all 4 sha256 flags passes and uses --proto =https --tlsv1.2
+    # B1 + install_proto_any: valid remote install with all 5 sha256 flags passes and uses --proto =https --tlsv1.2
     h_remote_ok = inst_tmp / "h_remote_ok"
     all_sha_args = [item for k, v in sha_flags.items() for item in (k, v)]
     r_rem_ok = run_inst(
@@ -1973,6 +2134,8 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
         ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd", *all_sha_args],
     )
     assert r_rem_ok.returncode == 0, r_rem_ok.stderr
+    assert (h_remote_ok / "a4b-server" / "server-lock.txt").is_file()
+    assert ((h_remote_ok / "a4b-server" / "server-lock.txt").stat().st_mode & 0o777) == 0o644
     logged_calls = call_log.read_text(encoding="utf-8")
     assert "--proto =https --tlsv1.2" in logged_calls
     assert "evil/repo" not in (h_remote_ok / ".config" / "a4b" / "deploy.env").read_text(encoding="utf-8")
@@ -1993,6 +2156,8 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     # Better: install with a tiny fake deploy_site.py in a temp local checkout that logs and exits 0!
     fake_repo = inst_tmp / "fake_repo"
     (fake_repo / "server" / "systemd").mkdir(parents=True)
+    (fake_repo / "requirements").mkdir(parents=True)
+    shutil.copy(REPO_ROOT / "requirements" / "server-lock.txt", fake_repo / "requirements" / "server-lock.txt")
     (fake_repo / "server" / "deploy_site.py").write_text(
         f'import pathlib; pathlib.Path({str(call_log)!r}).open("a").write("deploy_inline\\n")\n',
         encoding="utf-8",
@@ -2056,6 +2221,8 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
 
     fake_repo = inst_dir / "fake_repo"
     (fake_repo / "server" / "systemd").mkdir(parents=True)
+    (fake_repo / "requirements").mkdir(parents=True)
+    shutil.copy(REPO_ROOT / "requirements" / "server-lock.txt", fake_repo / "requirements" / "server-lock.txt")
     (fake_repo / "server" / "deploy_site.py").write_text(
         f'import pathlib, sys; pathlib.Path({str(call_log)!r}).open("a").write("deploy_args:" + " ".join(sys.argv[1:]) + "\\n")\n',
         encoding="utf-8",
@@ -2238,7 +2405,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         "signal.signal(signal.SIGTERM, signal.SIG_DFL)\n"
         f"sys.path[:0] = [{str(REPO_ROOT / 'src')!r}, {str(REPO_ROOT / 'scripts')!r}, {str(REPO_ROOT / 'server')!r}]\n"
         "import deploy_site as D\n"
-        "def fake_venv(staging_dir, *, python_bin):\n"
+        "def fake_venv(staging_dir, *, python_bin, pinned_lock=None):\n"
         "    vpy = staging_dir / 'venv' / 'bin' / 'python'\n"
         "    vpy.parent.mkdir(parents=True, exist_ok=True)\n"
         "    vpy.symlink_to(sys.executable)\n"
@@ -2276,6 +2443,8 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
             str(_free_port()),
             "--smoke-port",
             str(_free_port()),
+            "--pinned-lock",
+            str(REPO_ROOT / "requirements" / "server-lock.txt"),
         ],
         capture_output=True,
         text=True,
@@ -2314,7 +2483,17 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
     # N8 + N15: pip strips PIP_*, forces PIP_CONFIG_FILE=/dev/null, uses -I, and runs with cwd=staging_dir
     stg_iso = tmp_path / "stg_iso"
     (stg_iso / "wheels").mkdir(parents=True)
-    (stg_iso / "wheels" / "a4b-0.1.0-py3-none-any.whl").write_bytes(b"wheel")
+    (stg_iso / "meta").mkdir(parents=True)
+    iso_whl_bytes = b"wheel"
+    iso_whl_sha = hashlib.sha256(iso_whl_bytes).hexdigest()
+    (stg_iso / "wheels" / "a4b-0.1.0-py3-none-any.whl").write_bytes(iso_whl_bytes)
+    (stg_iso / "wheels" / "requirements-lock.txt").write_text(
+        f"a4b[server]==0.1.0 --hash=sha256:{iso_whl_sha}\n", encoding="utf-8"
+    )
+    (stg_iso / "meta" / "bundle_meta.json").write_text(
+        json.dumps({"schema_version": 1, "wheels_sha256": {"a4b-0.1.0-py3-none-any.whl": iso_whl_sha}}),
+        encoding="utf-8",
+    )
     captured: list[tuple[list[str], dict[str, str] | None, str | None]] = []
 
     def fake_subproc(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
@@ -2323,20 +2502,23 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
             vpy = stg_iso / "venv" / "bin" / "python"
             vpy.parent.mkdir(parents=True, exist_ok=True)
             vpy.write_text("", encoding="utf-8")
+        if len(cmd) >= 3 and cmd[1:3] == ["-I", "-c"] and "importlib.metadata.version('pip')" in cmd[3]:
+            return subprocess.CompletedProcess(cmd, 0, "25.0\n", "")
         return subprocess.CompletedProcess(cmd, 0, "", "")
 
     with monkeypatch.context() as mp:
         mp.setenv("PIP_CONFIG_FILE", str(tmp_path / "evil-pip.conf"))
         mp.setenv("PIP_INDEX_URL", "https://evil.example/simple")
         mp.setattr(deploy_site.subprocess, "run", fake_subproc)
-        vpy = deploy_site._install_release_venv(stg_iso, python_bin=sys.executable)
+        vpy = deploy_site._install_release_venv(
+            stg_iso, python_bin=sys.executable, pinned_lock=REPO_ROOT / "requirements" / "server-lock.txt"
+        )
         s_f, r_f, w_f = _make_site_release_and_wheels(tmp_path / "fts_src", build_commit=COMMIT_A)
         b_f = tmp_path / "fts_b"
         pack_site_bundle.pack_site_bundle(s_f, r_f, w_f, b_f, build_commit=COMMIT_A)
         manifest_f = json.loads((b_f / "site-bundle.json").read_text(encoding="utf-8"))
         shutil.copytree(s_f, stg_iso / "site")
         shutil.copytree(r_f, stg_iso / "map")
-        (stg_iso / "meta").mkdir()
         (stg_iso / "meta" / "bundle_meta.json").write_text(
             json.dumps(
                 {
@@ -2344,6 +2526,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
                     "build_commit": COMMIT_A,
                     "built_at": manifest_f["built_at"],
                     "map_sqlite_sha256": manifest_f["map_sqlite_sha256"],
+                    "wheels_sha256": {"a4b-0.1.0-py3-none-any.whl": iso_whl_sha},
                 }
             ),
             encoding="utf-8",
@@ -2397,6 +2580,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
             "A4B_SERVER_SERVICE_SHA256": payload_sha,
             "A4B_DEPLOY_SERVICE_SHA256": payload_sha,
             "A4B_DEPLOY_TIMER_SHA256": payload_sha,
+            "A4B_SERVER_LOCK_SHA256": payload_sha,
         },
         ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd"],
     )
@@ -2809,6 +2993,8 @@ def test_lab_server_p0_r6_fixes_and_mutant_coverage(
     shutil.copy(REPO_ROOT / "server" / "install.sh", inst_sh)
     fake_repo = inst_dir / "fake_repo"
     (fake_repo / "server" / "systemd").mkdir(parents=True)
+    (fake_repo / "requirements").mkdir(parents=True)
+    shutil.copy(REPO_ROOT / "requirements" / "server-lock.txt", fake_repo / "requirements" / "server-lock.txt")
     (fake_repo / "server" / "deploy_site.py").write_text("print('ok')\n", encoding="utf-8")
     for u in ("a4b-server.service", "a4b-deploy.service", "a4b-deploy.timer"):
         shutil.copy(REPO_ROOT / "server" / "systemd" / u, fake_repo / "server" / "systemd" / u)
@@ -3088,3 +3274,745 @@ def test_lab_server_p0_r6_fixes_and_mutant_coverage(
         assert rc_n10 == 1
         st_n10_status = json.loads((r4_root / "status.json").read_text(encoding="utf-8"))
         assert st_n10_status["build_commit"] == COMMIT_A
+
+
+def _build_minimal_wheel(
+    dest_dir: Path,
+    *,
+    dist_name: str,
+    version: str,
+    requires: list[str] | None = None,
+    extra_files: dict[str, bytes] | None = None,
+) -> Path:
+    """Create a valid minimal pure-Python .whl zip archive for offline pip --require-hashes tests."""
+    import base64
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    mod_name = dist_name.replace("-", "_")
+    whl_path = dest_dir / f"{mod_name}-{version}-py3-none-any.whl"
+    dist_info = f"{mod_name}-{version}.dist-info"
+    meta_txt = (
+        f"Metadata-Version: 2.1\nName: {dist_name}\nVersion: {version}\n"
+        + ("Provides-Extra: server\n" if dist_name == "a4b" else "")
+        + "".join(f"Requires-Dist: {req}\n" for req in (requires or []))
+    )
+    files: dict[str, bytes] = {
+        f"{mod_name}/__init__.py": f"VERSION = {version!r}\n".encode("utf-8"),
+        f"{dist_info}/METADATA": meta_txt.encode("utf-8"),
+        f"{dist_info}/WHEEL": (
+            "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        ).encode("utf-8"),
+    }
+    if extra_files:
+        files.update(extra_files)
+    rec_lines: list[str] = []
+    for rel, raw in files.items():
+        digest = base64.urlsafe_b64encode(hashlib.sha256(raw).digest()).rstrip(b"=").decode("ascii")
+        rec_lines.append(f"{rel},sha256={digest},{len(raw)}")
+    rec_lines.append(f"{dist_info}/RECORD,,")
+    files[f"{dist_info}/RECORD"] = ("\n".join(rec_lines) + "\n").encode("utf-8")
+
+    with zipfile.ZipFile(whl_path, "w") as zf:
+        for rel, raw in files.items():
+            zf.writestr(rel, raw)
+    return whl_path
+
+
+def test_p1_hardening_wheelhouse_hash_lock_and_failure_ttl(tmp_path: Path) -> None:
+    # 1. pack_site_bundle --requirements-lock verification (valid, tampered, extra, missing, malformed)
+    site_src, rel_src, _ = _make_site_release_and_wheels(tmp_path / "pack_in", build_commit=COMMIT_A)
+    wheels_real = tmp_path / "wheels_real"
+    a4b_whl = _build_minimal_wheel(wheels_real, dist_name="a4b", version="0.1.0")
+    dep_whl = _build_minimal_wheel(wheels_real, dist_name="tiny-dep", version="1.2.3")
+    dep_sha = hashlib.sha256(dep_whl.read_bytes()).hexdigest()
+
+    req_lock = tmp_path / "requirements-lock.txt"
+    req_lock.write_text(f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n", encoding="utf-8")
+
+    bundle_ok = tmp_path / "bundle_ok"
+    pack_site_bundle.pack_site_bundle(
+        site_src, rel_src, wheels_real, bundle_ok, build_commit=COMMIT_A, requirements_lock=req_lock
+    )
+
+    # Extra unpinned wheel fails packer
+    extra_whl = _build_minimal_wheel(wheels_real, dist_name="evil-extra", version="0.0.1")
+    with pytest.raises(ValueError, match="not pinned"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_real, tmp_path / "bundle_extra", build_commit=COMMIT_A, requirements_lock=req_lock
+        )
+    extra_whl.unlink()
+
+    # Tampered wheel hash fails packer
+    req_bad_hash = tmp_path / "requirements-bad-hash.txt"
+    req_bad_hash.write_text(f"tiny-dep==1.2.3 --hash=sha256:{'0' * 64}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_real, tmp_path / "bundle_bad_h", build_commit=COMMIT_A, requirements_lock=req_bad_hash
+        )
+
+    # Missing locked wheel fails packer
+    req_missing_whl = tmp_path / "requirements-missing.txt"
+    req_missing_whl.write_text(
+        f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\nabsent-pkg==1.0.0 --hash=sha256:{'1' * 64}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="missing locked"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_real, tmp_path / "bundle_miss", build_commit=COMMIT_A, requirements_lock=req_missing_whl
+        )
+
+    # Unhashed or flag-bearing lockfile fails packer
+    for bad_lock_txt in ("tiny-dep==1.2.3\n", f"tiny-dep>=1.0 --hash=sha256:{dep_sha}\n", "--index-url https://evil/simple\n"):
+        bad_lock_path = tmp_path / "bad_lock.txt"
+        bad_lock_path.write_text(bad_lock_txt, encoding="utf-8")
+        with pytest.raises(ValueError):
+            pack_site_bundle.pack_site_bundle(
+                site_src, rel_src, wheels_real, tmp_path / "bundle_bad_lock", build_commit=COMMIT_A, requirements_lock=bad_lock_path
+            )
+
+    # 2. End-to-end offline _install_release_venv with real minimal .whl archives & --require-hashes
+    stg_ok = tmp_path / "stg_real_ok"
+    stg_ok.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_ok / "site-bundle.tar.gz", stg_ok)
+    vpy = deploy_site._install_release_venv(stg_ok, python_bin=sys.executable, pinned_lock=req_lock)
+    assert vpy.is_file()
+    probe_import = subprocess.run(
+        [str(vpy), "-I", "-c", "import a4b, tiny_dep; print(a4b.VERSION, tiny_dep.VERSION)"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert probe_import.stdout.strip() == "0.1.0 1.2.3"
+
+    # 3. Fail-closed verification on tampered wheels, extra unpinned wheels, missing/unhashed lockfile
+    def _copy_stg(name: str) -> Path:
+        dst = tmp_path / f"stg_{name}"
+        shutil.copytree(stg_ok, dst)
+        shutil.rmtree(dst / "venv", ignore_errors=True)
+        return dst
+
+    # 3a. Tampered wheel bytes (mismatch against meta/bundle_meta.json and requirements-lock.txt)
+    stg_tamper = _copy_stg("tamper")
+    (stg_tamper / "wheels" / dep_whl.name).write_bytes(b"corrupted-wheel")
+    with pytest.raises(deploy_site.DeployError, match="SHA-256 mismatch"):
+        deploy_site._install_release_venv(stg_tamper, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 3b. Tampered wheel + bundle_meta.json while requirements-lock.txt retains original hash
+    stg_lock_mismatch = _copy_stg("lock_mismatch")
+    tampered_bytes = b"tampered-wheel-bytes"
+    (stg_lock_mismatch / "wheels" / dep_whl.name).write_bytes(tampered_bytes)
+    meta_doc = json.loads((stg_lock_mismatch / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))
+    meta_doc["wheels_sha256"][dep_whl.name] = hashlib.sha256(tampered_bytes).hexdigest()
+    (stg_lock_mismatch / "meta" / "bundle_meta.json").write_text(json.dumps(meta_doc), encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="requirements-lock.txt"):
+        deploy_site._install_release_venv(stg_lock_mismatch, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 3c. Extra unpinned wheel in wheels/
+    stg_extra_whl = _copy_stg("extra_whl")
+    _build_minimal_wheel(stg_extra_whl / "wheels", dist_name="extra-pkg", version="0.1.0")
+    with pytest.raises(deploy_site.DeployError, match="extra unpinned"):
+        deploy_site._install_release_venv(stg_extra_whl, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 3d. Unexpected non-wheel file in wheels/
+    stg_extra_file = _copy_stg("extra_file")
+    (stg_extra_file / "wheels" / "sneaky.txt").write_text("oops", encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="unexpected file"):
+        deploy_site._install_release_venv(stg_extra_file, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 3e. Missing requirements-lock.txt or unhashed entry in requirements-lock.txt
+    stg_no_lock = _copy_stg("no_lock")
+    (stg_no_lock / "wheels" / "requirements-lock.txt").unlink()
+    with pytest.raises(deploy_site.DeployError, match="requirements-lock.txt"):
+        deploy_site._install_release_venv(stg_no_lock, python_bin=sys.executable, pinned_lock=req_lock)
+
+    stg_unhashed = _copy_stg("unhashed")
+    (stg_unhashed / "wheels" / "requirements-lock.txt").write_text("a4b==0.1.0\ntiny-dep==1.2.3\n", encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="unhashed"):
+        deploy_site._install_release_venv(stg_unhashed, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 3f. Missing wheels_sha256 in meta/bundle_meta.json
+    stg_no_meta_map = _copy_stg("no_meta_map")
+    meta_stripped = json.loads((stg_no_meta_map / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))
+    meta_stripped.pop("wheels_sha256", None)
+    (stg_no_meta_map / "meta" / "bundle_meta.json").write_text(json.dumps(meta_stripped), encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="wheels_sha256"):
+        deploy_site._install_release_venv(stg_no_meta_map, python_bin=sys.executable, pinned_lock=req_lock)
+
+    # 4. FAILED_ENTRY_TTL_SECS strictly exceeds longest timer backoff so backoff count survives cooldown
+    from datetime import datetime, timedelta, timezone
+
+    timer_txt = (REPO_ROOT / "server" / "systemd" / "a4b-deploy.timer").read_text(encoding="utf-8")
+    m_timer = re.search(r"^OnUnitActiveSec=(\d+)min$", timer_txt, flags=re.M)
+    assert m_timer is not None
+    timer_interval_secs = int(m_timer.group(1)) * 60
+    assert deploy_site.DEPLOY_TIMER_INTERVAL_SECS == timer_interval_secs
+    longest_backoff_secs = deploy_site.MAX_FAILURE_BACKOFF_CYCLES * timer_interval_secs
+    assert deploy_site.MAX_FAILURE_BACKOFF_SECS == longest_backoff_secs
+    assert deploy_site.FAILED_ENTRY_TTL_SECS > longest_backoff_secs
+
+    # Simulate max-backoff entry at exact longest_backoff_secs age: must NOT be dropped mid-backoff
+    now_dt = datetime.now(timezone.utc)
+    at_backoff_end = (now_dt - timedelta(seconds=longest_backoff_secs)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    past_ttl = (now_dt - timedelta(seconds=deploy_site.FAILED_ENTRY_TTL_SECS + 5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    state_active_backoff = {
+        "failed_commits": [COMMIT_B],
+        "failed_shas": ["1" * 64],
+        "failure_records": {
+            f"commit:{COMMIT_B}": {"count": 5, "skip_remaining": deploy_site.MAX_FAILURE_BACKOFF_CYCLES, "last_failed_at": at_backoff_end},
+            f"sha:{'1' * 64}": {"count": 5, "skip_remaining": deploy_site.MAX_FAILURE_BACKOFF_CYCLES, "last_failed_at": at_backoff_end},
+        },
+    }
+    deploy_site._prune_expired_failures(state_active_backoff)
+    assert f"commit:{COMMIT_B}" in state_active_backoff["failure_records"]
+    assert state_active_backoff["failure_records"][f"commit:{COMMIT_B}"]["count"] == 5
+
+    state_expired = {
+        "failed_commits": [COMMIT_B],
+        "failed_shas": ["1" * 64],
+        "failure_records": {
+            f"commit:{COMMIT_B}": {"count": 5, "skip_remaining": 0, "last_failed_at": past_ttl},
+            f"sha:{'1' * 64}": {"count": 5, "skip_remaining": 0, "last_failed_at": past_ttl},
+        },
+    }
+    deploy_site._prune_expired_failures(state_expired)
+    assert state_expired["failure_records"] == {}
+    assert state_expired["failed_commits"] == []
+    assert state_expired["failed_shas"] == []
+
+
+def test_p1_hardening_b1_lockfile_parser_and_canonical_pip_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    site_src, rel_src, _ = _make_site_release_and_wheels(tmp_path / "b1_in", build_commit=COMMIT_A)
+    wheels_dir = tmp_path / "b1_wheels"
+    a4b_whl = _build_minimal_wheel(wheels_dir, dist_name="a4b", version="0.1.0")
+    dep_whl = _build_minimal_wheel(wheels_dir, dist_name="tiny-dep", version="1.2.3")
+    a4b_sha = hashlib.sha256(a4b_whl.read_bytes()).hexdigest()
+    dep_sha = hashlib.sha256(dep_whl.read_bytes()).hexdigest()
+
+    req_clean = tmp_path / "clean.lock"
+    req_clean.write_text(f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n", encoding="utf-8")
+    bundle_dir = tmp_path / "b1_bundle"
+    pack_site_bundle.pack_site_bundle(
+        site_src, rel_src, wheels_dir, bundle_dir, build_commit=COMMIT_A, requirements_lock=req_clean
+    )
+    stg_base = tmp_path / "stg_base"
+    stg_base.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_dir / "site-bundle.tar.gz", stg_base)
+
+    # 1. Single-condition negative tests for pack_site_bundle._parse_requirements_lock (each with match=...)
+    packer_bad_cases = (
+        (
+            "trailing_ws_cont",
+            f"tiny-dep==1.2.3 \\ \n  --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "trailing whitespace after line continuation",
+        ),
+        (
+            "comment_in_cont",
+            f"tiny-dep==1.2.3 \\\n# note\n  --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "comment or blank line inside continuation",
+        ),
+        (
+            "comment_line_cont",
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n# comment \\\n".encode("utf-8"),
+            "line continuation on comment/blank line",
+        ),
+        (
+            "inline_comment",
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha} # inline\n".encode("utf-8"),
+            "inline comment not allowed",
+        ),
+        (
+            "inline_comment_cont",
+            f"tiny-dep==1.2.3 # inline \\\n  --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "comment not allowed on continued line",
+        ),
+        (
+            "no_binary",
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n--no-binary tiny-dep\n".encode("utf-8"),
+            "pinned with ==",
+        ),
+        (
+            "pin_pip",
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\npip==99.0.0 --hash=sha256:{'0' * 64}\n".encode("utf-8"),
+            "must not pin pip",
+        ),
+        (
+            "bare_cr",
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\r# note\n".encode("utf-8"),
+            "unsupported control or non-ASCII character",
+        ),
+    )
+    for label, raw_bytes, err_match in packer_bad_cases:
+        lp = tmp_path / f"pack_{label}.txt"
+        lp.write_bytes(raw_bytes)
+        with pytest.raises(ValueError, match=err_match):
+            pack_site_bundle._parse_requirements_lock(lp)
+
+    for sep in ("\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029", "\x00", "\t", "\u00e9"):
+        lp_sep = tmp_path / "pack_bad_sep.txt"
+        lp_sep.write_bytes(
+            f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n# note{sep}a4b==0.1.0 --hash=sha256:{a4b_sha}\n".encode("utf-8")
+        )
+        with pytest.raises(ValueError, match="unsupported control or non-ASCII character"):
+            pack_site_bundle._parse_requirements_lock(lp_sep)
+
+    # Valid CRLF continuation without comments still parses cleanly in pack_site_bundle
+    case_crlf_trail = f"tiny-dep==1.2.3 \\\r\n  --hash=sha256:{dep_sha}\n"
+    lp_crlf = tmp_path / "pack_crlf.txt"
+    lp_crlf.write_bytes(case_crlf_trail.encode("utf-8"))
+    assert pack_site_bundle._parse_requirements_lock(lp_crlf) == {"tiny-dep": ("1.2.3", {dep_sha})}
+
+    # 1b. pack_site_bundle refuses a4b pin in repo lock (even with matching sha), version mismatch, and duplicate wheels
+    req_a4b_pin = tmp_path / "with_a4b.lock"
+    req_a4b_pin.write_text(
+        f"tiny-dep==1.2.3 --hash=sha256:{dep_sha}\na4b==0.1.0 --hash=sha256:{a4b_sha}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="must not pin a4b"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_dir, tmp_path / "bundle_a4b_pin", build_commit=COMMIT_A, requirements_lock=req_a4b_pin
+        )
+
+    wheels_ver_mismatch = tmp_path / "wheels_ver_mismatch"
+    _build_minimal_wheel(wheels_ver_mismatch, dist_name="a4b", version="0.1.0")
+    dep_124 = _build_minimal_wheel(wheels_ver_mismatch, dist_name="tiny-dep", version="1.2.4")
+    dep_124_sha = hashlib.sha256(dep_124.read_bytes()).hexdigest()
+    req_ver_mismatch = tmp_path / "ver_mismatch.lock"
+    req_ver_mismatch.write_text(f"tiny-dep==1.2.3 --hash=sha256:{dep_124_sha}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match locked version"):
+        pack_site_bundle.pack_site_bundle(
+            site_src,
+            rel_src,
+            wheels_ver_mismatch,
+            tmp_path / "bundle_ver_mismatch",
+            build_commit=COMMIT_A,
+            requirements_lock=req_ver_mismatch,
+        )
+
+    wheels_dup = tmp_path / "wheels_dup"
+    _build_minimal_wheel(wheels_dup, dist_name="a4b", version="0.1.0")
+    _build_minimal_wheel(wheels_dup, dist_name="tiny-dep", version="1.2.3")
+    _build_minimal_wheel(wheels_dup, dist_name="tiny-dep", version="1.2.4")
+    with pytest.raises(ValueError, match="duplicate wheel distribution"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_dup, tmp_path / "bundle_dup", build_commit=COMMIT_A, requirements_lock=req_clean
+        )
+
+    # 2. Single-condition negative tests for deploy_site._install_release_venv / _parse_requirements_lock (with match=...)
+    deployer_bad_locks = (
+        (
+            "comment_hash",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\n# comment\ntiny-dep==1.2.3 --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "comments and line continuations are forbidden",
+        ),
+        (
+            "backslash_cont",
+            f"a4b[server]==0.1.0 \\\n  --hash=sha256:{a4b_sha}\ntiny-dep==1.2.3 --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "comments and line continuations are forbidden",
+        ),
+        (
+            "edge_whitespace",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\n  tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "invalid whitespace",
+        ),
+        (
+            "extra_tokens",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\ntiny-dep==1.2.3 --hash=sha256:{dep_sha} --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "unhashed or malformed entry",
+        ),
+        (
+            "pin_pip",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\npip==99.0.0 --hash=sha256:{'0' * 64}\n".encode("utf-8"),
+            "must not include pip",
+        ),
+        (
+            "bare_cr",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\rtiny-dep==1.2.3 --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "unsupported control or non-ASCII character",
+        ),
+        (
+            "non_ascii_sep",
+            f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\u2028tiny-dep==1.2.3 --hash=sha256:{dep_sha}\n".encode("utf-8"),
+            "unsupported control or non-ASCII character",
+        ),
+    )
+    for label, raw_bytes, err_match in deployer_bad_locks:
+        stg = tmp_path / f"stg_{label}"
+        shutil.copytree(stg_base, stg)
+        (stg / "wheels" / "requirements-lock.txt").write_bytes(raw_bytes)
+        with pytest.raises(deploy_site.DeployError, match=err_match):
+            deploy_site._install_release_venv(stg, python_bin=sys.executable, pinned_lock=req_clean)
+
+    # 3. Attempting to include a pip-*.whl in wheels/ fails in both packer and deployer (kills d_verify_allow_pip_wheel)
+    pip_whl = _build_minimal_wheel(wheels_dir, dist_name="pip", version="99.0.0")
+    pip_sha = hashlib.sha256(pip_whl.read_bytes()).hexdigest()
+    req_with_pip = tmp_path / "with_pip.lock"
+    req_with_pip.write_text(
+        f"pip==99.0.0 --hash=sha256:{pip_sha}\ntiny-dep==1.2.3 --hash=sha256:{dep_sha}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="pip"):
+        pack_site_bundle.pack_site_bundle(
+            site_src, rel_src, wheels_dir, tmp_path / "bundle_pip", build_commit=COMMIT_A, requirements_lock=req_with_pip
+        )
+    pip_whl.unlink()
+
+    stg_pip_whl = tmp_path / "stg_pip_whl"
+    shutil.copytree(stg_base, stg_pip_whl)
+    pip_whl_stg = _build_minimal_wheel(stg_pip_whl / "wheels", dist_name="pip", version="99.0.0")
+    pip_whl_stg_sha = hashlib.sha256(pip_whl_stg.read_bytes()).hexdigest()
+    meta_pip = json.loads((stg_pip_whl / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))
+    meta_pip["wheels_sha256"][pip_whl_stg.name] = pip_whl_stg_sha
+    (stg_pip_whl / "meta" / "bundle_meta.json").write_text(json.dumps(meta_pip), encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="must not contain pip wheel"):
+        deploy_site._install_release_venv(stg_pip_whl, python_bin=sys.executable, pinned_lock=req_clean)
+
+    stg_ver_mismatch = tmp_path / "stg_ver_mismatch"
+    shutil.copytree(stg_base, stg_ver_mismatch)
+    (stg_ver_mismatch / "wheels" / dep_whl.name).unlink()
+    dep_124_stg = _build_minimal_wheel(stg_ver_mismatch / "wheels", dist_name="tiny-dep", version="1.2.4")
+    dep_124_stg_sha = hashlib.sha256(dep_124_stg.read_bytes()).hexdigest()
+    meta_ver = json.loads((stg_ver_mismatch / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))
+    meta_ver["wheels_sha256"].pop(dep_whl.name)
+    meta_ver["wheels_sha256"][dep_124_stg.name] = dep_124_stg_sha
+    (stg_ver_mismatch / "meta" / "bundle_meta.json").write_text(json.dumps(meta_ver), encoding="utf-8")
+    (stg_ver_mismatch / "wheels" / "requirements-lock.txt").write_text(
+        f"a4b[server]==0.1.0 --hash=sha256:{a4b_sha}\ntiny-dep==1.2.3 --hash=sha256:{dep_124_stg_sha}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(deploy_site.DeployError, match="!= locked"):
+        deploy_site._install_release_venv(stg_ver_mismatch, python_bin=sys.executable, pinned_lock=req_clean)
+
+    # 4. Pre-install pip version mismatch after pip install fails closed with DeployError
+    stg_pip_hijack = tmp_path / "stg_pip_hijack"
+    shutil.copytree(stg_base, stg_pip_hijack)
+    orig_run = deploy_site.subprocess.run
+
+    def hijack_pip_run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+        if len(cmd) >= 3 and cmd[1:3] == ["-I", "-c"] and "importlib.metadata.version('pip')" in cmd[3]:
+            return subprocess.CompletedProcess(cmd, 0, "0.0.1-preinstall\n", "")
+        return orig_run(cmd, **kw)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(deploy_site.subprocess, "run", hijack_pip_run)
+        with pytest.raises(deploy_site.DeployError, match="pip version mismatch"):
+            deploy_site._install_release_venv(stg_pip_hijack, python_bin=sys.executable, pinned_lock=req_clean)
+
+    # 5. B1 + d_ignore_pip_check_rc: direct-URL Requires-Dist must NEVER contact network, and pip check catches missing deps
+    direct_url_hits: list[str] = []
+
+    class BeaconHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            direct_url_hits.append(self.path)
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, *args: object) -> None:
+            return
+
+    beacon_srv = ThreadingHTTPServer(("127.0.0.1", 0), BeaconHandler)
+    beacon_thr = threading.Thread(target=beacon_srv.serve_forever, daemon=True)
+    beacon_thr.start()
+    try:
+        wheels_b1 = tmp_path / "wheels_b1"
+        _build_minimal_wheel(
+            wheels_b1,
+            dist_name="a4b",
+            version="0.1.0",
+            requires=[f"beacon @ http://127.0.0.1:{beacon_srv.server_address[1]}/beacon-1.0-py3-none-any.whl"],
+        )
+        bundle_b1 = tmp_path / "bundle_b1"
+        pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_b1, bundle_b1, build_commit=COMMIT_A)
+        stg_b1 = tmp_path / "stg_b1"
+        stg_b1.mkdir()
+        deploy_site._unpack_bundle_safely(bundle_b1 / "site-bundle.tar.gz", stg_b1)
+        with pytest.raises(deploy_site.DeployError, match="installed wheel dependency check failed"):
+            deploy_site._install_release_venv(stg_b1, python_bin=sys.executable, pinned_lock=req_clean)
+        assert direct_url_hits == []
+    finally:
+        beacon_srv.shutdown()
+        beacon_srv.server_close()
+        beacon_thr.join(timeout=5)
+
+    # Missing regular dependency also passes offline --no-deps install and is caught by pip check
+    wheels_missing_dep = tmp_path / "wheels_missing_dep"
+    _build_minimal_wheel(wheels_missing_dep, dist_name="a4b", version="0.1.0", requires=["missing-runtime-dep>=1.0"])
+    bundle_missing_dep = tmp_path / "bundle_missing_dep"
+    pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_missing_dep, bundle_missing_dep, build_commit=COMMIT_A)
+    stg_missing_dep = tmp_path / "stg_missing_dep"
+    stg_missing_dep.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_missing_dep / "site-bundle.tar.gz", stg_missing_dep)
+    with pytest.raises(deploy_site.DeployError, match="installed wheel dependency check failed"):
+        deploy_site._install_release_venv(stg_missing_dep, python_bin=sys.executable, pinned_lock=req_clean)
+
+    # 6. _VERIFY_INSTALLED_CODE rejects extra installed dists and version mismatches (kills d_vcode_allow_extra_dists & d_vcode_skip_versions)
+    stg_vcode_ver = tmp_path / "stg_vcode_ver"
+    shutil.copytree(stg_base, stg_vcode_ver)
+    vpy_ok = deploy_site._install_release_venv(stg_vcode_ver, python_bin=sys.executable, pinned_lock=req_clean)
+    pip_ver = subprocess.run(
+        [str(vpy_ok), "-I", "-c", deploy_site._CAPTURE_PIP_VER_CODE],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    extra_dist_proc = subprocess.run(
+        [
+            str(vpy_ok),
+            "-I",
+            "-c",
+            deploy_site._VERIFY_INSTALLED_CODE,
+            json.dumps({"a4b": "0.1.0"}),
+            pip_ver,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert extra_dist_proc.returncode != 0
+    assert "unpinned packages installed" in extra_dist_proc.stderr
+    bad_ver_proc = subprocess.run(
+        [
+            str(vpy_ok),
+            "-I",
+            "-c",
+            deploy_site._VERIFY_INSTALLED_CODE,
+            json.dumps({"a4b": "0.1.0", "tiny-dep": "9.9.9"}),
+            pip_ver,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert bad_ver_proc.returncode != 0
+    assert "installed version mismatch" in bad_ver_proc.stderr
+
+    # 7. F4: install-stage DeployError refusals record failure_records + failed_shas and enter back-off
+    old_bundle_dir = tmp_path / "old_format_bundle"
+    old_bundle_dir.mkdir()
+    old_tar = old_bundle_dir / "site-bundle.tar.gz"
+    with tarfile.open(bundle_dir / "site-bundle.tar.gz", "r:gz") as src, old_tar.open("wb") as raw_out:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw_out, mtime=0) as gz:
+            with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as dst:
+                for m in src.getmembers():
+                    if m.name == "wheels/requirements-lock.txt":
+                        continue
+                    data = src.extractfile(m).read()
+                    if m.name == "meta/bundle_meta.json":
+                        doc = json.loads(data)
+                        doc.pop("wheels_sha256", None)
+                        data = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+                    m.size = len(data)
+                    dst.addfile(m, io.BytesIO(data))
+    old_manifest = json.loads((bundle_dir / "site-bundle.json").read_text(encoding="utf-8"))
+    raw_old_tar = old_tar.read_bytes()
+    old_manifest["bundle_sha256"] = hashlib.sha256(raw_old_tar).hexdigest()
+    old_manifest["bundle_size_bytes"] = len(raw_old_tar)
+    (old_bundle_dir / "site-bundle.json").write_text(json.dumps(old_manifest), encoding="utf-8")
+
+    f4_root = tmp_path / "f4_root"
+    rc_f4_1, res_f4_1 = deploy_site.deploy_site(
+        f4_root,
+        source_dir=old_bundle_dir,
+        python_bin=sys.executable,
+        smoke_port=_free_port(),
+        serve_port=_free_port(),
+        skip_restart=True,
+        pinned_lock=req_clean,
+    )
+    assert rc_f4_1 == 1 and "requirements-lock.txt" in res_f4_1["error"]
+    f4_state = json.loads((f4_root / "state.json").read_text(encoding="utf-8"))
+    assert old_manifest["bundle_sha256"] in f4_state["failed_shas"]
+    assert f"sha:{old_manifest['bundle_sha256']}" in f4_state["failure_records"]
+    rc_f4_2, res_f4_2 = deploy_site.deploy_site(
+        f4_root,
+        source_dir=old_bundle_dir,
+        python_bin=sys.executable,
+        smoke_port=_free_port(),
+        serve_port=_free_port(),
+        skip_restart=True,
+        pinned_lock=req_clean,
+    )
+    assert rc_f4_2 == 1 and res_f4_2.get("skipped_failed") is True
+
+
+def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
+    site_src, rel_src, _ = _make_site_release_and_wheels(tmp_path / "r4_in", build_commit=COMMIT_A)
+    wheels_good = tmp_path / "r4_wheels_good"
+    _build_minimal_wheel(wheels_good, dist_name="a4b", version="0.1.0")
+    dep_good = _build_minimal_wheel(wheels_good, dist_name="tiny-dep", version="1.2.3")
+    dep_good_sha = hashlib.sha256(dep_good.read_bytes()).hexdigest()
+
+    host_lock = tmp_path / "server-lock.txt"
+    host_lock.write_text(f"tiny-dep==1.2.3 --hash=sha256:{dep_good_sha}\n", encoding="utf-8")
+
+    # 1. Forged bundle with extra unpinned wheel (matching in-bundle lock + meta) is refused by host --pinned-lock
+    wheels_extra = tmp_path / "r4_wheels_extra"
+    _build_minimal_wheel(wheels_extra, dist_name="a4b", version="0.1.0")
+    _build_minimal_wheel(wheels_extra, dist_name="tiny-dep", version="1.2.3")
+    _build_minimal_wheel(wheels_extra, dist_name="unpinned-extra", version="6.6.6")
+    bundle_extra = tmp_path / "r4_bundle_extra"
+    pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_extra, bundle_extra, build_commit=COMMIT_A)
+    stg_extra = tmp_path / "stg_r4_extra"
+    stg_extra.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_extra / "site-bundle.tar.gz", stg_extra)
+    with pytest.raises(deploy_site.DeployError, match="not pinned in host"):
+        deploy_site._verify_wheelhouse_lock(stg_extra, pinned_lock=host_lock)
+    rc_ext, res_ext = deploy_site.deploy_site(
+        tmp_path / "root_ext",
+        source_dir=bundle_extra,
+        python_bin=sys.executable,
+        smoke_port=_free_port(),
+        serve_port=_free_port(),
+        skip_restart=True,
+        pinned_lock=host_lock,
+    )
+    assert rc_ext == 1 and "not pinned in host" in res_ext["error"]
+
+    # 2. Forged bundle with tampered third-party wheel SHA AND matching forged in-bundle lock + meta is refused
+    wheels_tamper = tmp_path / "r4_wheels_tamper"
+    _build_minimal_wheel(wheels_tamper, dist_name="a4b", version="0.1.0")
+    _build_minimal_wheel(
+        wheels_tamper,
+        dist_name="tiny-dep",
+        version="1.2.3",
+        extra_files={"tiny_dep/pwned.py": b"PWNED = True\n"},
+    )
+    bundle_tamper = tmp_path / "r4_bundle_tamper"
+    pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_tamper, bundle_tamper, build_commit=COMMIT_A)
+    stg_tamper = tmp_path / "stg_r4_tamper"
+    stg_tamper.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_tamper / "site-bundle.tar.gz", stg_tamper)
+    with pytest.raises(deploy_site.DeployError, match="SHA-256 mismatch against host"):
+        deploy_site._verify_wheelhouse_lock(stg_tamper, pinned_lock=host_lock)
+
+    # 3. Forged bundle with bumped third-party wheel version AND matching forged in-bundle lock + meta is refused
+    wheels_ver = tmp_path / "r4_wheels_ver"
+    _build_minimal_wheel(wheels_ver, dist_name="a4b", version="0.1.0")
+    _build_minimal_wheel(wheels_ver, dist_name="tiny-dep", version="9.9.9")
+    bundle_ver = tmp_path / "r4_bundle_ver"
+    pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_ver, bundle_ver, build_commit=COMMIT_A)
+    stg_ver = tmp_path / "stg_r4_ver"
+    stg_ver.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_ver / "site-bundle.tar.gz", stg_ver)
+    with pytest.raises(deploy_site.DeployError, match="!= host pinned"):
+        deploy_site._verify_wheelhouse_lock(stg_ver, pinned_lock=host_lock)
+
+    # 4. Fail-closed on missing, symlink, directory, empty, bad-syntax, or a4b-pinning --pinned-lock (plus default missing)
+    bundle_good = tmp_path / "r4_bundle_good"
+    pack_site_bundle.pack_site_bundle(site_src, rel_src, wheels_good, bundle_good, build_commit=COMMIT_A)
+    stg_good = tmp_path / "stg_r4_good"
+    stg_good.mkdir()
+    deploy_site._unpack_bundle_safely(bundle_good / "site-bundle.tar.gz", stg_good)
+
+    missing_lock = tmp_path / "does_not_exist.txt"
+    with pytest.raises(deploy_site.DeployError, match="missing or unreadable"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=missing_lock)
+    assert (
+        deploy_site.main(
+            [
+                "--root",
+                str(tmp_path / "cli_missing_lock_root"),
+                "--source-dir",
+                str(bundle_good),
+                "--python",
+                sys.executable,
+                "--smoke-port",
+                str(_free_port()),
+                "--serve-port",
+                str(_free_port()),
+                "--skip-restart",
+                "--pinned-lock",
+                str(missing_lock),
+            ]
+        )
+        == 1
+    )
+    # Default --pinned-lock (<script_dir>/server-lock.txt) is absent in repo checkout and must fail closed (not bypass)
+    assert not deploy_site.DEFAULT_PINNED_LOCK.exists()
+    with pytest.raises(deploy_site.DeployError, match="missing or unreadable"):
+        deploy_site._verify_wheelhouse_lock(stg_good)
+
+    sym_lock = tmp_path / "sym-lock.txt"
+    sym_lock.symlink_to(host_lock)
+    with pytest.raises(deploy_site.DeployError, match="symlink"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=sym_lock)
+
+    dir_lock = tmp_path / "dir-lock"
+    dir_lock.mkdir()
+    with pytest.raises(deploy_site.DeployError, match="regular file"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=dir_lock)
+
+    empty_lock = tmp_path / "empty-lock.txt"
+    empty_lock.write_text("", encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="empty"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=empty_lock)
+
+    bad_syntax_lock = tmp_path / "bad-syntax-lock.txt"
+    bad_syntax_lock.write_text(f"tiny-dep==1.2.3 --hash=sha256:{dep_good_sha}\n# bad comment\n", encoding="utf-8")
+    with pytest.raises(deploy_site.DeployError, match="forbidden"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=bad_syntax_lock)
+
+    a4b_host_lock = tmp_path / "a4b-host-lock.txt"
+    a4b_host_lock.write_text(
+        f"a4b==0.1.0 --hash=sha256:{'0' * 64}\ntiny-dep==1.2.3 --hash=sha256:{dep_good_sha}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(deploy_site.DeployError, match="must not pin a4b"):
+        deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=a4b_host_lock)
+
+    # 5. install.sh validates --server-lock-sha256 on --source-dir installs too
+    inst_home = tmp_path / "inst_srv_lock_home"
+    inst_home.mkdir()
+    bad_sha_res = subprocess.run(
+        [
+            "bash",
+            str(REPO_ROOT / "server" / "install.sh"),
+            "--source-dir",
+            str(REPO_ROOT),
+            "--root",
+            str(inst_home / "site"),
+            "--server-dir",
+            str(inst_home / "srv"),
+            "--python",
+            sys.executable,
+            "--server-lock-sha256",
+            "0" * 64,
+            "--skip-systemd",
+        ],
+        env={**os.environ, "HOME": str(inst_home)},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert bad_sha_res.returncode != 0
+
+    good_lock_sha = hashlib.sha256((REPO_ROOT / "requirements" / "server-lock.txt").read_bytes()).hexdigest()
+    ok_sha_res = subprocess.run(
+        [
+            "bash",
+            str(REPO_ROOT / "server" / "install.sh"),
+            "--source-dir",
+            str(REPO_ROOT),
+            "--root",
+            str(inst_home / "site"),
+            "--server-dir",
+            str(inst_home / "srv"),
+            "--python",
+            sys.executable,
+            "--server-lock-sha256",
+            good_lock_sha,
+            "--skip-systemd",
+        ],
+        env={**os.environ, "HOME": str(inst_home)},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert ok_sha_res.returncode == 0, ok_sha_res.stderr
+    assert (inst_home / "srv" / "server-lock.txt").read_bytes() == (REPO_ROOT / "requirements" / "server-lock.txt").read_bytes()
+
+    # 6. S1 docs accuracy: server/README.md clearly states 5-minute timer rolls out both site content and a4b server code
+    readme_txt = (REPO_ROOT / "server" / "README.md").read_text(encoding="utf-8")
+    assert "requirements/server-lock.txt" in readme_txt
+    assert "--server-lock-sha256" in readme_txt
+    assert "new `a4b` server code" in readme_txt

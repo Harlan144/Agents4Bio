@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import json
 from pathlib import Path
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -51,34 +50,9 @@ def data_auto_merge_on(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gate, "REPRODUCTION_AUTO_MERGE", True)
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
-
-def _git(cwd: Path, *args: str) -> str:
-    proc = subprocess.run(
-        ["git", "-C", str(cwd), *args],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return proc.stdout.strip()
-
-
-def _init_repo_with_main(root: Path) -> Path:
-    root.mkdir(parents=True, exist_ok=True)
-    _git(root, "init", "-q", "-b", "main")
-    _git(root, "config", "user.name", "Test Bot")
-    _git(root, "config", "user.email", "user@example.org")
-    (root / "README.md").write_text("# test\n", encoding="utf-8")
-    (root / "papers").mkdir(exist_ok=True)
-    _git(root, "add", "README.md")
-    _git(root, "commit", "-qm", "initial")
-    return root
+from conftest import init_git_repo as _init_repo_with_main, run_git as _git
 
 
 def _sample_core_blobs(
@@ -344,6 +318,9 @@ class FakeGitHubAPI(gate.GitHubAPI):
 
     def dispatch_pages(self, ref: str = "main") -> None:
         self.dispatched_refs.append(ref)
+
+    def dispatch_trusted_verifications(self, ref: str = "main", inputs: dict[str, Any] | None = None) -> None:
+        pass
 
     def list_recent_workflow_runs(
         self,
@@ -970,6 +947,7 @@ def test_stage_and_check_entry_ordering_leak_counts_and_not_checked(
 
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     # 1. new_with_data -> check-paper (before data.yaml written) -> check-data --verify-sources -> path leaks (4 files)
     cls_nwd = gate.FileClassification(
@@ -1280,6 +1258,7 @@ def test_soft_limits_and_stage_env_allowlist_for_check_data_and_leak_scan(
 
     monkeypatch.setattr(compiler_mod, "materialize_open_core_views", lambda *a, **kw: None)
     monkeypatch.setattr(site_mod, "export_site_data", lambda *a, **kw: None)
+    monkeypatch.setattr(gate, "_run_site_build_dry_run", lambda *a, **kw: None)
 
     cls_valid = gate.FileClassification(
         kind="data_add", pmcid=PMCID, shard=SHARD, folder=FOLDER, files_by_name={"data.yaml": {"filename": f"{FOLDER}/data.yaml"}}

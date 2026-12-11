@@ -1007,8 +1007,12 @@ def test_a_healthy_sample_records_no_disease_and_its_links_are_read_and_compiled
     assert read_view_entry(entry, reg)["experiments"]["e1"]["variable"]["method"] == "in_culture"
 
     v = disease_view(DISEASE, root, views, "open_core", reg)
-    assert v["claims_without_disease"] == [{"claim_id": f"{G}.c01", "paper_id": G, "reason": NO_DISEASE}]
+    assert v["n_claims_linked"] == 1
+    assert v["n_gene_only_claims"] == 1
+    assert v["claims_without_disease"] == []
     assert v["disease_values_seen"] == {"healthy": 1, DISEASE: 1}
+    assert {c["claim_id"] for g in v["parts"]["genes_associated"]["rows"]
+            for c in g.get("gene_only_linked_claims", [])} == {f"{G}.c01"}
     v = disease_view(DISEASE, root, views, "open_core", reg, vectors_dir=_vectors(tmp_path / "vectors"))
     assert v["n_gene_only_claims"] == 1
     assert {c["claim_id"] for g in v["parts"]["genes_associated"]["rows"]

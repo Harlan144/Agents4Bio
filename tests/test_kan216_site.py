@@ -10,7 +10,6 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -23,7 +22,6 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
 from a4b import site  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
 from a4b.data_tables import (  # noqa: E402
     AGREEMENT_MIN_CHECKS,
     DATA_SCHEMA_VERSION,
@@ -31,7 +29,6 @@ from a4b.data_tables import (  # noqa: E402
     check_data_entry,
     ingest_table,
 )
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b import reviews as reviews_mod  # noqa: E402
 from a4b.reviews import (  # noqa: E402
@@ -45,7 +42,7 @@ from a4b.reviews import (  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
@@ -53,26 +50,15 @@ HUMAN = "NCBITaxon:9606"
 DATA_FEATURES = {f"FAKEGENE{i}": f"MGI:{i:07d}" for i in range(1, 10)}
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("kan216_site_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core", "share_alike"])
-    return out / "views"
-
+def views(views_dir: Path) -> Path:
+    return views_dir
 
 def _make_claim(paper_id: str, idx: int) -> dict[str, Any]:
     return {
@@ -93,66 +79,15 @@ def _make_claim(paper_id: str, idx: int) -> dict[str, Any]:
     }
 
 
-def _write_v03_entry(
-    papers_root: Path,
-    paper_id: str,
-    n_claims: int,
-    *,
-    contributor: str,
-    reg: Registry,
-) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.4", "paper_id": paper_id}
-    paper_doc = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "title": f"FAKE study for {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal",
-        "access_status": "open_access_reuse",
-        "license": "CC-BY-4.0",
-        "retracted": False,
-        "provenance": {
-            "contributor": contributor,
-            "agent": "fake-agent",
-            "model": "fake-model-1",
-        },
-    }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_TISSUE"}],
-            "cell_type": [],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = [_make_claim(paper_id, i + 1) for i in range(n_claims)]
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
-    )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
+from conftest import write_paper_entry
+
+
+def _write_v03_entry(papers_root: Path, paper_id: str, n_claims: int, *, contributor: str, reg: Registry) -> Path:
+    dest = write_paper_entry(
+        papers_root, paper_id, schema_version="0.4", n_claims=n_claims,
+        contributor=contributor, model="fake-model-1", include_doi=False,
+        include_context_disease=False, disease_id=None, disease_label="FAKE_DISEASE_A",
+        comparator_label="FAKE_HEALTHY_GROUP", claim_id_prefix=f"{paper_id}.",
     )
     assert validate_entry(dest, reg=reg) == []
     return dest
@@ -251,26 +186,15 @@ def _make_data_table(tmp_path: Path, table_id: str) -> dict[str, Any]:
     return ingest_table(spec, tsv, feature_map=DATA_FEATURES)
 
 
+from conftest import write_data_entry
+
+
 def _write_data_yaml(paper_dir: Path, tables: list[dict[str, Any]], login: str, uid: int) -> Path:
-    doc = {
-        "data_schema_version": DATA_SCHEMA_VERSION,
-        "paper_id": paper_dir.name,
-        "a4b_version": "0.1.0",
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "environment": {"python": "3.13.5", "pandas": None, "openpyxl": None, "numpy": None},
-        "provenance": {
-            "contributor": login,
-            "contributor_id": uid,
-            "agent": "fake-agent",
-            "model": "fake-model-1",
-            "submitted_at": "2026-12-06T00:00:00Z",
-        },
-        "skipped_method_performance_claims": 0,
-        "tables": tables,
-    }
-    out = paper_dir / "data.yaml"
-    out.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    return out
+    return write_data_entry(
+        paper_dir, tables, contributor=login, contributor_id=uid, agent="fake-agent", model="fake-model-1",
+        submitted_at="2026-12-06T00:00:00Z", registry_version="2026.12.ensembl-verified-v0.2",
+        environment={"python": "3.13.5", "pandas": None, "openpyxl": None, "numpy": None},
+    )
 
 
 def _receipt_row(tbl: dict[str, Any], kind: str) -> dict[str, Any]:
@@ -533,7 +457,7 @@ def test_stale_reviews_not_counted_and_reported(
     p_fresh = _write_v03_entry(papers_root, "PMC0000401", 10, contributor="fake-stale-author", reg=reg)
     p_stale = _write_v03_entry(papers_root, "PMC0000402", 10, contributor="fake-stale-author", reg=reg)
 
-    _write_review(p_fresh, "fake-stale-rev", 7001)
+    fresh_path = _write_review(p_fresh, "fake-stale-rev", 7001)
     stale_path = _write_review(p_stale, "fake-stale-rev", 7001)
 
     # Edit claims.yaml after the review so its claims_sha256 becomes stale (entry remains valid)
@@ -547,7 +471,10 @@ def test_stale_reviews_not_counted_and_reported(
     summary = export_site_data([DISEASE], papers_root, views, exp_dir, reg=reg)
     err = capsys.readouterr().err
 
-    assert {Path(x["path"]) for x in summary["stale_reviews"] if x["reason"] != reviews_mod.FIRST_FILING_NOT_IN_GIT} == {stale_path}
+    assert {(Path(x["path"]), x["reason"]) for x in summary["stale_reviews"]} == {
+        (fresh_path, reviews_mod.FIRST_FILING_NOT_IN_GIT),
+        (stale_path, reviews_mod.NOT_IN_HISTORY),
+    }
     reasons = [x["reason"] for x in summary["stale_reviews"]]
     assert any(r == reviews_mod.NOT_IN_HISTORY for r in reasons)
     assert "Skipped 1 stale review from claim agreement counts." in err
@@ -1288,8 +1215,9 @@ def test_export_writes_the_reviews_it_left_out_with_their_reasons(tmp_path: Path
     summary = export_site_data([DISEASE], papers_root, views, tmp_path / "export", reg=reg)
     rows = (tmp_path / "export" / summary["review_exclusions_file"]).read_text(encoding="utf-8").splitlines()
     assert rows[0] == "review,outcome,reason"
+    assert len(rows) == 3
     assert sum("fake-rev2.yaml,invalid_left_out," in r for r in rows) == 1
-    assert not any("fake-rev.yaml" in r and ",scored_on_current_file," not in r for r in rows)
+    assert sum("fake-rev.yaml,scored_on_current_file," in r for r in rows) == 1
 
 
 def test_points_and_profiles_without_a_scan_name_invalid_reviews_on_stderr(
@@ -1303,3 +1231,24 @@ def test_points_and_profiles_without_a_scan_name_invalid_reviews_on_stderr(
     assert "invalid review" in capsys.readouterr().err
     site.contributor_profiles(_site_entries(papers_root, reg), papers_root=papers_root)
     assert "invalid review" in capsys.readouterr().err
+
+
+def test_warn_unscored_reviews_distinguishes_first_filing_reasons_from_missing_claims_history(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    for reason, expected in (
+        (reviews_mod.FIRST_FILING_NOT_IN_GIT, "scored 1 review on the file as it is now: the folder is in no git repository"),
+        (reviews_mod.FIRST_FILING_UNTRACKED, "scored 1 review on the file as it is now: the review file is not tracked by git"),
+        (reviews_mod.FIRST_FILING_UNREADABLE, "gave 0 points to 1 review: first filing of the review cannot be read from git"),
+        (reviews_mod.FIRST_FILING_OTHER_ACCOUNT, "gave 0 points to 1 review: first filing of the review was filed by another account"),
+        (reviews_mod.FIRST_FILING_MERGE_COMMIT, "gave 0 points to 1 review: first filing of the review reached main in a merge commit"),
+    ):
+        capsys.readouterr()
+        site._warn_unscored_reviews([{"path": "p/reviews/r.yaml", "reason": reason}])
+        err = capsys.readouterr().err
+        assert expected in err
+        assert "not found in git history" not in err
+
+    capsys.readouterr()
+    site._warn_unscored_reviews([{"path": "p/reviews/r.yaml", "reason": reviews_mod.NOT_IN_HISTORY}])
+    assert "gave 0 points to 1 stale review: the reviewed claims version was not found in git history." in capsys.readouterr().err

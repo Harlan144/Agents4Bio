@@ -35,9 +35,8 @@ def _pinned() -> list[dict[str, str]]:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return Registry.load(REPO_ROOT)
-
+def reg(session_reg: Registry) -> Registry:
+    return session_reg
 
 def _by_target(rels: list[dict], predicate: str = "ortholog_of") -> dict[str, dict]:
     return {r["target"]: r for r in rels if r["predicate"] == predicate and "relation_type" in r}

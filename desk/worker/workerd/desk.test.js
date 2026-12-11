@@ -222,6 +222,7 @@ describe("pull request proof on beat", () => {
     const beat = await desk.call("/v1/beat", { lease_id: lease, pr: 12 }, { key: a });
     expect(beat.json.pr_confirmed).toBe(true);
     expect(desk.githubCalls[0].url).toBe("https://api.github.com/repos/owner/repo/pulls/12");
+    expect(desk.githubCalls[0].init.headers["user-agent"]).toBe("Mozilla/5.0");
     expect((await desk.rows("SELECT pr FROM leases"))[0].pr).toBe(12);
   });
 
@@ -357,6 +358,7 @@ describe("identity", () => {
     const call = desk.githubCalls[0];
     expect(call.url).toContain("https://api.github.com/users/alice/gists?since=");
     expect(call.init.headers.authorization).toBe("Bearer test-token");
+    expect(call.init.headers["user-agent"]).toBe("Mozilla/5.0");
     expect(call.init.redirect).toBe("manual");
     expect(await desk.rows("SELECT gh_id, login FROM accounts")).toEqual([{ gh_id: 42, login: "Alice" }]);
     expect(await desk.rows("SELECT key_hash FROM keys")).toHaveLength(1);
@@ -608,8 +610,8 @@ describe("production wiring", () => {
 
   it("the built-in fetch is called bare when no fake is injected, through handle and through the cron entry", async () => {
     const seen = [];
-    await withGlobalFetch(async (url) => {
-      seen.push(String(url));
+    await withGlobalFetch(async (url, init) => {
+      seen.push({ url: String(url), ua: init?.headers?.["user-agent"] });
       return new Response(JSON.stringify(String(url).includes("/gists") ? [] : { id: 1 }), { status: 200 });
     }, async () => {
       const c = (await desk.call("/v1/challenge", { login: "alice" })).json;
@@ -619,12 +621,14 @@ describe("production wiring", () => {
         body: JSON.stringify({ login: "alice", challenge_id: c.challenge_id, issued_at: c.issued_at }),
       }), { ...bare.env, GITHUB_READ_TOKEN: "t" }, { now: () => c.issued_at });
       expect(response.status).toBe(404);
-      expect(seen[0]).toContain("https://api.github.com/users/alice/gists");
+      expect(seen[0].url).toContain("https://api.github.com/users/alice/gists");
+      expect(seen[0].ua).toBe("Mozilla/5.0");
 
       const ctx = createExecutionContext();
       await worker.scheduled(createScheduledController(), { ...desk.env, GITHUB_READ_TOKEN: "t" }, ctx);
       await waitOnExecutionContext(ctx);
-      expect(seen.at(-1)).toBe("https://api.github.com/rate_limit");
+      expect(seen.at(-1).url).toBe("https://api.github.com/rate_limit");
+      expect(seen.at(-1).ua).toBe("Mozilla/5.0");
       expect((await desk.rows("SELECT v FROM meta WHERE k = 'read_token_ok'"))[0].v).toBe(1);
     });
   });

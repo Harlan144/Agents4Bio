@@ -44,7 +44,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
-UA = "a4b-registry-builder/0.1"
+UA = "Python-urllib/3"
 MAX_BYTES = 1_000_000_000
 SPECIES_FILE = REPO / "registry" / "species.yaml"
 CC_BY_4 = "CC BY 4.0"
@@ -565,15 +565,27 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
     return sorted(kept.values(), key=lambda t: t["id"]), dict(stats), {"data_version": version, "header_licence": lic}
 
 
-def seed_check(terms_by_id: dict[str, dict], loaded_prefixes: set[str]) -> list[tuple[str, ...]]:
+def seed_check(
+    terms_by_id: dict[str, dict],
+    loaded_scopes: set[str] | set[tuple[str, str]],
+) -> list[tuple[str, ...]]:
     seed = yaml.safe_load((REPO / "registry" / "seed_terms.yaml").read_text(encoding="utf-8"))
     rows = []
+    # Support both bare prefix sets and (prefix, type) scope pairs (e.g. EFO only loads assay terms).
+    prefix_only = {s for s in loaded_scopes if isinstance(s, str)}
+    typed_scopes = {s for s in loaded_scopes if isinstance(s, tuple)}
+    loaded_prefixes = prefix_only | {p for p, _ in typed_scopes}
     for t in seed["terms"]:
         tid = t["id"]
         src = terms_by_id.get(tid)
         prefix = "ENS" if tid.startswith("ENS") else tid.split(":")[0]
         if src is None:
-            status = "absent_from_sources" if prefix in loaded_prefixes else "prefix_not_loaded"
+            if prefix in prefix_only or (prefix, t["type"]) in typed_scopes:
+                status = "absent_from_sources"
+            elif prefix in loaded_prefixes:
+                status = "subset_not_loaded"
+            else:
+                status = "prefix_not_loaded"
             rows.append((tid, t["name"], "", status))
             continue
         same = t["name"].lower() == src["name"].lower()
@@ -836,7 +848,7 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
             gz.write(("\t".join(row) + "\n").encode("utf-8"))
 
     terms_by_id = {t["id"]: t for t in all_terms}
-    loaded = {spec["prefix"] for spec in ONTOLOGIES.values()} | {"ENS"}
+    loaded = {(spec["prefix"], spec["type"]) for spec in ONTOLOGIES.values()} | {("ENS", "gene")}
     rows = seed_check(terms_by_id, loaded)
     with open(out_dir / "registry_v1_seed_check.tsv", "w", encoding="utf-8") as f:
         f.write("id\tseed_name\tsource_name\tstatus\n")

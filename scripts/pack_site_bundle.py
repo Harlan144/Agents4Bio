@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Pack the static site, open-core map SQLite, and offline wheelhouse into a deterministic bundle."""
+"""Pack static site, open-core map SQLite, and offline wheelhouse (a4b + locked server deps).
+
+Per design ruling 3, the 5-minute server deploy timer installs both site/map content and the
+built a4b wheelhouse from each verified main-branch bundle.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ from typing import Any
 BUNDLE_ARCHIVE_NAME = "site-bundle.tar.gz"
 BUNDLE_MANIFEST_NAME = "site-bundle.json"
 BUNDLE_META_MEMBER = "meta/bundle_meta.json"
+WHEELS_LOCK_MEMBER = "wheels/requirements-lock.txt"
 SCHEMA_VERSION = 1
 MAX_BUNDLE_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB GitHub release asset cap
 MAX_ARCHIVE_MEMBERS = 100_000
@@ -31,6 +36,89 @@ _CHUNK_BYTES = 1 << 20
 _COMMIT_40_RE = re.compile(r"^[0-9a-f]{40}$")
 _COMMIT_PREFIX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_WHEEL_PART_RE = re.compile(r"^[A-Za-z0-9_.+!]+$")
+_REQ_PIN_RE = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[A-Za-z0-9_.,-]+\])?==([A-Za-z0-9_.+!]+)$")
+_HASH_OPT_RE = re.compile(r"^--hash=sha256:([0-9a-f]{64})$")
+
+
+def _normalize_dist_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _parse_wheel_filename(filename: str) -> tuple[str, str]:
+    if not filename.endswith(".whl") or "/" in filename or "\\" in filename:
+        raise ValueError(f"invalid wheel filename: {filename!r}")
+    parts = filename[:-4].split("-")
+    if len(parts) not in (5, 6) or any(not p or not _WHEEL_PART_RE.fullmatch(p) for p in parts):
+        raise ValueError(f"invalid PEP 427 wheel filename: {filename!r}")
+    return _normalize_dist_name(parts[0]), parts[1]
+
+
+def _parse_requirements_lock(lock_path: Path) -> dict[str, tuple[str, set[str]]]:
+    try:
+        raw_text = lock_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"requirements lockfile must be valid UTF-8: {lock_path.name}") from exc
+    for idx, ch in enumerate(raw_text):
+        if ch != "\n" and not (0x20 <= ord(ch) <= 0x7E):
+            raise ValueError(
+                f"unsupported control or non-ASCII character {ch!r} at offset {idx} in {lock_path.name}"
+            )
+    raw_lines = raw_text.split("\n")
+    logical_lines: list[str] = []
+    buf = ""
+    for raw_ln in raw_lines:
+        if raw_ln.rstrip(" \t").endswith("\\") and not raw_ln.endswith("\\"):
+            raise ValueError(f"trailing whitespace after line continuation in {lock_path.name}: {raw_ln!r}")
+        if buf:
+            if not raw_ln.strip() or raw_ln.lstrip().startswith("#") or "#" in raw_ln:
+                raise ValueError(f"comment or blank line inside continuation in {lock_path.name}: {raw_ln!r}")
+        else:
+            stripped = raw_ln.strip()
+            if not stripped or stripped.startswith("#"):
+                if raw_ln.endswith("\\"):
+                    raise ValueError(f"line continuation on comment/blank line in {lock_path.name}: {raw_ln!r}")
+                continue
+        if raw_ln.endswith("\\"):
+            if "#" in raw_ln:
+                raise ValueError(f"comment not allowed on continued line in {lock_path.name}: {raw_ln!r}")
+            buf = f"{buf} {raw_ln[:-1].strip()}".strip()
+        else:
+            combined = f"{buf} {raw_ln.strip()}".strip()
+            buf = ""
+            if combined:
+                logical_lines.append(combined)
+    if buf:
+        raise ValueError(f"dangling line continuation in {lock_path.name}")
+    if not logical_lines:
+        raise ValueError(f"requirements lockfile is empty: {lock_path}")
+
+    entries: dict[str, tuple[str, set[str]]] = {}
+    for line in logical_lines:
+        if "#" in line:
+            raise ValueError(f"inline comment not allowed in {lock_path.name}: {line!r}")
+        tokens = line.split()
+        if len(tokens) < 2:
+            raise ValueError(f"lockfile line missing --hash=sha256:... pin: {line!r}")
+        pin_match = _REQ_PIN_RE.fullmatch(tokens[0])
+        if pin_match is None:
+            raise ValueError(f"lockfile entry must be pinned with ==: {tokens[0]!r}")
+        dist_norm = _normalize_dist_name(pin_match.group(1))
+        if dist_norm == "pip":
+            raise ValueError(f"lockfile must not pin pip itself: {line!r}")
+        version = pin_match.group(2)
+        hashes: set[str] = set()
+        for tok in tokens[1:]:
+            hm = _HASH_OPT_RE.fullmatch(tok)
+            if hm is None:
+                raise ValueError(f"unsupported option in lockfile for {dist_norm}: {tok!r}")
+            hashes.add(hm.group(1))
+        if not hashes:
+            raise ValueError(f"lockfile entry missing sha256 hash: {dist_norm}")
+        if dist_norm in entries:
+            raise ValueError(f"duplicate package in lockfile: {dist_norm}")
+        entries[dist_norm] = (version, hashes)
+    return entries
 
 
 def _validate_iso8601_utc(value: str, label: str) -> str:
@@ -132,7 +220,15 @@ def _collect_wheels_files(wheels_dir: Path, *, existing_count: int = 0) -> list[
     non_wheels = [arc for arc, _, _ in files if not arc.endswith(".whl")]
     if non_wheels:
         raise ValueError(f"wheels_dir must contain only .whl files, found {non_wheels[0]!r}")
-    if not any(Path(arc).name.startswith("a4b-") for arc, _, _ in files):
+    seen_dists: set[str] = set()
+    for arc, _, _ in files:
+        if "/" in arc[len("wheels/"):]:
+            raise ValueError(f"wheels_dir must not contain subdirectories: {arc!r}")
+        dist_norm, _ = _parse_wheel_filename(Path(arc).name)
+        if dist_norm in seen_dists:
+            raise ValueError(f"duplicate wheel distribution in wheels_dir: {dist_norm}")
+        seen_dists.add(dist_norm)
+    if "a4b" not in seen_dists:
         raise ValueError(f"wheels_dir missing a4b-*.whl package: {wheels_dir}")
     return files
 
@@ -233,6 +329,7 @@ def pack_site_bundle(
     *,
     build_commit: str,
     built_at: str | None = None,
+    requirements_lock: str | Path | None = None,
 ) -> dict[str, Any]:
     """Build `<out_dir>/site-bundle.tar.gz` and `<out_dir>/site-bundle.json`."""
     commit = build_commit.strip()
@@ -260,18 +357,64 @@ def pack_site_bundle(
             raise ValueError(f"out_dir and {label} must be separate directories")
 
     site_files = _collect_site_files(site_path)
-    wheels_files = _collect_wheels_files(wheels_path, existing_count=4 + len(site_files))
+    wheels_files = _collect_wheels_files(wheels_path, existing_count=5 + len(site_files))
 
-    total_members = 4 + len(site_files) + len(wheels_files)
+    total_members = 5 + len(site_files) + len(wheels_files)
     if total_members > MAX_ARCHIVE_MEMBERS:
         raise ValueError(f"archive member count {total_members} exceeds {MAX_ARCHIVE_MEMBERS}")
-    for member_name in ("map/LICENSE-DATA.md", "map/a4b_map.sqlite", "map/a4b_map.sqlite.sha256", BUNDLE_META_MEMBER):
+    for member_name in (
+        "map/LICENSE-DATA.md",
+        "map/a4b_map.sqlite",
+        "map/a4b_map.sqlite.sha256",
+        BUNDLE_META_MEMBER,
+        WHEELS_LOCK_MEMBER,
+    ):
         if len(member_name) > MAX_PAX_HEADER_CHARS:
             raise ValueError(f"archive member name exceeds {MAX_PAX_HEADER_CHARS} chars")
     for arcname, _, _ in [*site_files, *wheels_files]:
         if len(arcname.encode("utf-8")) > 100 or not arcname.isascii():
             if len("path") + len(arcname) > MAX_PAX_HEADER_CHARS:
                 raise ValueError(f"archive member {arcname!r} pax_headers exceed {MAX_PAX_HEADER_CHARS} chars")
+
+    lock_entries: dict[str, tuple[str, set[str]]] | None = None
+    if requirements_lock is not None:
+        lock_path = Path(requirements_lock)
+        _check_regular_file(lock_path, "requirements_lock")
+        lock_entries = _parse_requirements_lock(lock_path)
+        if "a4b" in lock_entries:
+            raise ValueError(f"{lock_path.name} must not pin a4b")
+
+    wheels_sha256: dict[str, str] = {}
+    lock_lines: list[tuple[str, str]] = []
+    seen_non_a4b_dists: set[str] = set()
+    for arcname, src_path, _ in wheels_files:
+        whl_name = Path(arcname).name
+        dist_norm, whl_ver = _parse_wheel_filename(whl_name)
+        whl_sha = _sha256_file(src_path)
+        wheels_sha256[whl_name] = whl_sha
+        if lock_entries is not None and dist_norm != "a4b":
+            if dist_norm not in lock_entries:
+                raise ValueError(f"wheel {whl_name!r} is not pinned in requirements lockfile")
+            pinned_ver, pinned_hashes = lock_entries[dist_norm]
+            if whl_ver != pinned_ver:
+                raise ValueError(
+                    f"wheel {whl_name!r} version {whl_ver!r} does not match locked version {pinned_ver!r}"
+                )
+            if whl_sha not in pinned_hashes:
+                raise ValueError(
+                    f"wheel {whl_name!r} SHA-256 {whl_sha} does not match requirements lockfile"
+                )
+            seen_non_a4b_dists.add(dist_norm)
+        spec = f"{dist_norm}[server]=={whl_ver}" if dist_norm == "a4b" else f"{dist_norm}=={whl_ver}"
+        lock_lines.append((dist_norm, f"{spec} --hash=sha256:{whl_sha}"))
+
+    if lock_entries is not None:
+        missing_locked = sorted(set(lock_entries.keys()) - seen_non_a4b_dists)
+        if missing_locked:
+            raise ValueError(f"wheels_dir missing locked package(s): {', '.join(missing_locked)}")
+
+    lock_lines.sort(key=lambda item: item[0])
+    wheels_lock_bytes = ("\n".join(line for _, line in lock_lines) + "\n").encode("utf-8")
 
     db_path = rel_path / "a4b_map.sqlite"
     sha_path = rel_path / "a4b_map.sqlite.sha256"
@@ -294,12 +437,14 @@ def pack_site_bundle(
         "build_commit": commit,
         "built_at": resolved_built_at,
         "map_sqlite_sha256": actual_map_sha,
+        "wheels_sha256": wheels_sha256,
     }
     bundle_meta_bytes = (json.dumps(bundle_meta, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     total_unpacked = (
         sum(sz for _, _, sz in site_files)
         + sum(sz for _, _, sz in wheels_files)
+        + len(wheels_lock_bytes)
         + db_stat.st_size
         + sha_stat.st_size
         + lic_stat.st_size
@@ -333,6 +478,7 @@ def pack_site_bundle(
                         _add_regular_file(tf, arcname, src_path, sz)
                     for arcname, src_path, sz in wheels_files:
                         _add_regular_file(tf, arcname, src_path, sz)
+                    _add_regular_bytes(tf, WHEELS_LOCK_MEMBER, wheels_lock_bytes)
 
         bundle_size_bytes = tmp_tar.stat().st_size
         if bundle_size_bytes <= 0 or bundle_size_bytes > MAX_BUNDLE_BYTES:
@@ -370,6 +516,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--site-dir", required=True, help="Directory holding built static site")
     parser.add_argument("--release-dir", required=True, help="Directory holding a4b_map.sqlite release files")
     parser.add_argument("--wheels-dir", required=True, help="Directory holding offline wheelhouse (.whl files)")
+    parser.add_argument(
+        "--requirements-lock",
+        default=None,
+        help="Optional hashed requirements lockfile verifying every non-a4b wheel in --wheels-dir",
+    )
     parser.add_argument("--out-dir", required=True, help="Output directory for site-bundle.tar.gz and site-bundle.json")
     parser.add_argument("--build-commit", required=True, help="40-character lowercase hex git commit SHA")
     parser.add_argument("--built-at", default=None, help="Optional ISO-8601 UTC timestamp")
@@ -383,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
             args.out_dir,
             build_commit=args.build_commit,
             built_at=args.built_at,
+            requirements_lock=args.requirements_lock,
         )
     except Exception as exc:
         print(f"pack_site_bundle failed: {exc}", file=sys.stderr)

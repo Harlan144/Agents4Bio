@@ -404,6 +404,8 @@ def _first_filing_for_tally(
     path: Path,
     doc: dict[str, Any],
     skipped: list[dict[str, str]] | None = None,
+    *,
+    allow_untracked_reviews: set[Path] | None = None,
 ) -> dict[str, Any] | None:
     """Return the first filing of `path` using `review_tally`'s rules, or None when disqualified."""
     if filings.docs is None:
@@ -411,6 +413,8 @@ def _first_filing_for_tally(
             skipped.append({"path": str(path), "reason": FIRST_FILING_NOT_IN_GIT})
         return doc
     if path not in filings.docs:
+        if skipped is not None and (allow_untracked_reviews is None or path.resolve() not in allow_untracked_reviews):
+            skipped.append({"path": str(path), "reason": FIRST_FILING_UNTRACKED})
         return doc
     filed = filings.docs[path]
     if path in filings.merged:
@@ -1118,63 +1122,152 @@ FIRST_FILING_OTHER_ACCOUNT = (
 FIRST_FILING_NOT_IN_GIT = (
     "the folder is in no git repository, so the review has no first filing to read and is scored on the file as it is now"
 )
+FIRST_FILING_UNTRACKED = (
+    "the review file is not tracked by git, so the review has no first filing to read and is scored on the file as it is now"
+)
 FIRST_FILING_MERGE_COMMIT = "first filing of the review reached main in a merge commit, so the review earns nothing"
 
-_NAME_STATUS_RE = re.compile(r"(A|M|D|R100)\t([A-Za-z0-9_./-]+)(?:\t([A-Za-z0-9_./-]+))?")
+_RAW_CHANGE_RE = re.compile(r":[0-7]{6} [0-7]{6} ([0-9a-f]{40,64}) ([0-9a-f]{40,64}) (A|M|D|T|R\d+)")
 
 
-def review_file_changes(where: Path) -> list[tuple[str, str, str, str, bool]] | None:
+def review_file_changes(where: Path) -> list[tuple[str, str, str, str, bool, str, str]] | None:
     """Every change to a review file on main's first-parent line, newest first, as (commit, status, path, old path,
-    merge), from one `git log --first-parent -m -M100% --name-status --format='@%H %P'` over every reviews/*.yaml of the
-    repository that holds `where`.
+    merge, old oid, new oid), from one `git log --first-parent -m -M --no-abbrev --raw -z --format='@%H %P'` over every
+    reviews/*.yaml of the repository that holds `where`.
 
     A merge commit is compared with its first parent only, so the commit that brought a file to main is its add however
-    many versions its branch held; `merge` is True for a commit with two or more parents. An exact move (100% similarity)
-    has status R100 and the path it came from; A, M and D have an empty old path. Paths are from the top of the
-    repository. scripts/ci_paper_gate.py counts amendments with the same walk and the same rule (`trace_review_files`),
-    and a test holds the two equal. None when `where` is in no repository.
+    many versions its branch held; `merge` is True for a commit with two or more parents. A rename has status `R<pct>` and
+    the path it came from; A, M, D and T have an empty old path. Paths are from the top of the repository.
+    scripts/ci_paper_gate.py counts amendments with the same walk and the same rule (`trace_review_files`), and a test
+    holds the two equal. None when `where` is in no repository; raises HistoryUnavailable on unparsable git output.
     """
-    out = _git_stdout(where, "log", "--first-parent", "-m", "-M100%", "--name-status", "--format=@%H %P", "--",
-                      ":(top,glob)**/reviews/*.yaml")
+    out = _git_stdout(
+        where, "log", "--first-parent", "-m", "-M", "--no-abbrev", "--raw", "-z", "--format=@%H %P", "--",
+        ":(top,glob)**/reviews/*.yaml",
+    )
     if out is None:
         return None
-    changes: list[tuple[str, str, str, str, bool]] = []
+    parts = out.decode("utf-8", "replace").split("\0")
+    if parts and parts[-1] == "":
+        parts.pop()
+    changes: list[tuple[str, str, str, str, bool, str, str]] = []
     commit, merge = "", False
-    for line in out.decode("ascii", "replace").splitlines():
-        if line.startswith("@"):
-            commit, _, parents = line[1:].partition(" ")
+    i = 0
+    while i < len(parts):
+        tok = parts[i]
+        if tok.startswith("@"):
+            header = tok[1:].rstrip()
+            if not re.fullmatch(r"[0-9a-f]{40,64}(?: [0-9a-f]{40,64})*", header):
+                raise HistoryUnavailable(f"unexpected git log commit header for {where}: {tok[:120]!r}")
+            commit, _, parents = header.partition(" ")
             merge = len(parents.split()) > 1
+            i += 1
             continue
-        match = _NAME_STATUS_RE.fullmatch(line)
-        if match and re.fullmatch(r"[0-9a-f]{40,64}", commit):
-            status, first, second = match.groups()
-            changes.append((commit, status, second, first, merge) if second else (commit, status, first, "", merge))
+        meta = tok[1:] if tok.startswith("\n") else tok
+        match = _RAW_CHANGE_RE.fullmatch(meta)
+        if not match or not commit:
+            raise HistoryUnavailable(f"unexpected git log entry for {where}: {tok[:120]!r}")
+        old_oid, new_oid, status = match.groups()
+        if status.startswith("R"):
+            if i + 2 >= len(parts):
+                raise HistoryUnavailable(f"truncated git log rename entry for {where}: {tok[:120]!r}")
+            old_path, new_path = parts[i + 1], parts[i + 2]
+            changes.append((commit, status, new_path, old_path, merge, old_oid, new_oid))
+            i += 3
+        else:
+            if i + 1 >= len(parts):
+                raise HistoryUnavailable(f"truncated git log path entry for {where}: {tok[:120]!r}")
+            path = parts[i + 1]
+            changes.append((commit, status, path, "", merge, old_oid, new_oid))
+            i += 2
     return changes
 
 
+def _same_review_filename(old_path: str, new_path: str) -> bool:
+    return old_path.rsplit("/", 1)[-1] == new_path.rsplit("/", 1)[-1]
+
+
+def _index_deleted_review_oids(changes: list[tuple[Any, ...]]) -> dict[str, list[tuple[int, str]]]:
+    deletes_by_oid: dict[str, list[tuple[int, str]]] = {}
+    for idx, change in enumerate(changes):
+        if len(change) < 7:
+            continue
+        status, path, old, old_oid = change[1], change[2], change[3], change[5]
+        if status == "D" and old_oid:
+            deletes_by_oid.setdefault(old_oid, []).append((idx, path))
+        elif status.startswith("R") and status != "R100" and old_oid and not _same_review_filename(old, path):
+            deletes_by_oid.setdefault(old_oid, []).append((idx, old))
+    return deletes_by_oid
+
+
+def _pop_deleted_source(
+    deletes_by_oid: dict[str, list[tuple[int, str]]],
+    consumed: set[int],
+    oid: str,
+    path: str,
+    idx: int,
+) -> str | None:
+    if not oid:
+        return None
+    candidates = [
+        (d_idx, d_path)
+        for d_idx, d_path in deletes_by_oid.get(oid, ())
+        if d_idx not in consumed and d_path != path
+    ]
+    if not candidates:
+        return None
+    d_idx, d_path = min(candidates, key=lambda item: (abs(item[0] - idx), item[0]))
+    consumed.add(d_idx)
+    return d_path
+
+
 def trace_review_files(
-    changes: list[tuple[str, str, str, str, bool]], paths: set[str]
+    changes: list[tuple[Any, ...]], paths: set[str]
 ) -> dict[str, tuple[list[tuple[str, str]], int]]:
     """For each review file now at a path in `paths`, its add commits [(commit, its path in that commit), ...] newest
     first and the number of commits that modified it, read from `review_file_changes`.
 
-    The walk goes from the newest change back: an exact move switches to the path the file came from, so its history
-    before the move counts; a deletion is passed over, so a file deleted and added again keeps its earlier adds and
-    modifications. The earliest add is the first filing.
+    The walk goes from the newest change back: exact renames (R100) and same-filename edited renames (R<100>, which also
+    count as a modification) switch to the old path; an add at a new path whose blob matches a deleted review blob at
+    another path continues from that deleted path; a deletion at the same path is passed over, so a file deleted and
+    added again at the same path keeps its earlier adds and modifications. The earliest add is the first filing.
     """
     adds: dict[str, list[tuple[str, str]]] = {p: [] for p in paths}
     modified = dict.fromkeys(paths, 0)
     at: dict[str, list[str]] = {p: [p] for p in paths}
-    for commit, status, path, old, _ in changes:
+    deletes_by_oid = _index_deleted_review_oids(changes)
+    consumed: set[int] = set()
+    for idx, change in enumerate(changes):
+        commit, status, path, old = change[0], change[1], change[2], change[3]
+        new_oid = change[6] if len(change) >= 7 else ""
         files = at.get(path)
         if not files:
             continue
         if status == "R100":
             del at[path]
             at.setdefault(old, []).extend(files)
+        elif status.startswith("R"):
+            if _same_review_filename(old, path):
+                del at[path]
+                at.setdefault(old, []).extend(files)
+                for name in files:
+                    modified[name] += 1
+            else:
+                prev = _pop_deleted_source(deletes_by_oid, consumed, new_oid, path, idx)
+                if prev is not None:
+                    del at[path]
+                    at.setdefault(prev, []).extend(files)
+                else:
+                    for name in files:
+                        adds[name].append((commit, path))
         elif status == "A":
-            for name in files:
-                adds[name].append((commit, path))
+            prev = _pop_deleted_source(deletes_by_oid, consumed, new_oid, path, idx)
+            if prev is not None:
+                del at[path]
+                at.setdefault(prev, []).extend(files)
+            else:
+                for name in files:
+                    adds[name].append((commit, path))
         elif status == "M":
             for name in files:
                 modified[name] += 1
@@ -1183,7 +1276,7 @@ def trace_review_files(
 
 class _FirstFilings:
     """The first filing of each review file a tally scores: the file as it was at its earliest add commit on main's
-    first-parent line, followed back across exact moves (`review_file_changes`, `trace_review_files`).
+    first-parent line, followed back across owner moves (`review_file_changes`, `trace_review_files`).
 
     A reviewer's points and planted-check counts are judged on this version, so a later correction of the review never
     changes what it earned. It is built once per tally, for every folder, from one `git rev-parse`, one `git ls-files`,
@@ -1212,6 +1305,11 @@ class _FirstFilings:
             return
         changes = review_file_changes(papers_root) or []
         merges = {change[0] for change in changes if change[4]}
+        add_oids = {
+            (change[0], change[2]): change[6]
+            for change in changes
+            if change[6] and (change[1] == "A" or change[1].startswith("R"))
+        }
         traced = trace_review_files(changes, set(rel.values()))
         specs: list[str] = []
         keys: list[Path] = []
@@ -1221,7 +1319,7 @@ class _FirstFilings:
                 self.merged.add(path)
             elif adds:
                 commit, first = adds[-1]
-                specs.append(f"{commit}:{first}")
+                specs.append(add_oids.get((commit, first)) or f"{commit}:{first}")
                 keys.append(path)
         if not specs:
             return
@@ -1250,6 +1348,7 @@ def review_tally(
     invalid_reviews: list[dict[str, str]] | None = None,
     history_cache: dict[Path, "_FolderHistory"] | None = None,
     first_filings_out: list["_FirstFilings"] | None = None,
+    allow_untracked_reviews: set[Path] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Per reviewer, keyed by casefolded login: `reviews` that earn points, `planted` checks given and `caught`.
 
@@ -1265,13 +1364,14 @@ def review_tally(
     `data_changed_reviews` with reason `DATA_CHANGED`. When data.yaml cannot be read at all (it is then excluded from the
     export), it is ignored for the review, which is counted and appended with reason `DATA_UNUSABLE`.
     A review is scored on its first filing, the file as it was at its earliest add commit on main's first-parent line,
-    followed back across exact moves (`_FirstFilings`), so correcting a review never changes what it earned; the review as
+    followed back across owner moves (`_FirstFilings`), so correcting a review never changes what it earned; the review as
     it is now is what the paper's agreement counts use. When that first filing cannot be read the review earns nothing, is
     not counted in `planted`/`caught`, and is appended to `stale_reviews` with reason `FIRST_FILING_UNREADABLE`; the same
     holds with reason `FIRST_FILING_OTHER_ACCOUNT` when the first filing's provenance.reviewer_id is not the file's, and
     with reason `FIRST_FILING_MERGE_COMMIT` when the commit that added it to main's line is a merge commit. A
-    review file git does not track is scored on the file itself, since nothing has been committed. So is a review in a
-    folder in no repository, which is also appended to `stale_reviews` with reason `FIRST_FILING_NOT_IN_GIT`.
+    review file git does not track is scored on the file itself and appended to `stale_reviews` with reason
+    `FIRST_FILING_UNTRACKED` (unless listed in `allow_untracked_reviews`, as for the gate's staged `review_add`). So is a
+    review in a folder in no repository, which is appended to `stale_reviews` with reason `FIRST_FILING_NOT_IN_GIT`.
     A reviewer with nothing to show gets no row.
     With `only_dirs`, reviews of other paper folders (resolved paths) are ignored.
     With `invalid_reviews` given, a review that fails validation is appended to it as {"path", "reason"} and left out
@@ -1350,7 +1450,9 @@ def review_tally(
                     filings = _FirstFilings(Path(papers_root), paths)
                     if first_filings_out is not None:
                         first_filings_out.append(filings)
-                filed = _first_filing_for_tally(filings, path, doc, skipped=skipped)
+                filed = _first_filing_for_tally(
+                    filings, path, doc, skipped=skipped, allow_untracked_reviews=allow_untracked_reviews
+                )
             if judged is None or filed is None:
                 earns = False
             else:

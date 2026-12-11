@@ -329,7 +329,8 @@ def _script_files() -> list[Path]:
 def test_no_workflow_passes_the_opt_in() -> None:
     workflows = _workflow_files()
     assert [p.name for p in workflows] and "ci.yml" in [p.name for p in workflows]
-    for path in [*workflows, *_script_files()]:
+    trusted_writer = REPO_ROOT / "src" / "a4b" / "trusted_verifications.py"
+    for path in [*workflows, *_script_files(), trusted_writer]:
         text = path.read_text(encoding="utf-8")
         assert opt_in_uses(text) == [], f"{path} passes {STORED_V01_FLAG}; no check of a pull request may"
         assert "stored-format" not in text and "stored_format" not in text
@@ -349,10 +350,19 @@ def test_the_workflow_checks_papers_with_check_paper_and_nothing_else() -> None:
     for line in text.splitlines():
         if "check-paper" in line:
             assert line.strip() in (stage1_line, stage2_line, stored_line)
+    writer_text = (REPO_ROOT / "src" / "a4b" / "trusted_verifications.py").read_text(encoding="utf-8")
+    assert writer_text.count("check_paper.main(") == 1
+    assert "--verifications-dir" in writer_text and "--verify-licence" in writer_text
+    assert STORED_V01_FLAG not in writer_text and "--no-fetch" not in writer_text
     for path in _workflow_files():
-        if path.name != "ci.yml":
-            other = path.read_text(encoding="utf-8")
+        other = path.read_text(encoding="utf-8")
+        if path.name == "ci.yml":
+            continue
+        if path.name == "trusted_verifications.yml":
+            assert "scripts/write_trusted_verifications.py" in other
             assert "check-paper" not in other and "check_paper" not in other
+            continue
+        assert "check-paper" not in other and "check_paper" not in other
 
 
 def test_join_guide_forbids_stored_format_flag() -> None:

@@ -6,7 +6,6 @@ import html
 from pathlib import Path
 import re
 import shlex
-import socket
 import subprocess
 import sys
 import tempfile
@@ -19,32 +18,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.gamification as web_gami  # noqa: E402
-from ot_synth_fixture import (  # noqa: E402
-    SYNTH_DISEASE,
-    SYNTH_GENE_A,
-    SYNTH_GENE_B,
-    with_synth_ot_registry,
-)
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, SYNTH_GENE_B  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _write_topic_entry(
     papers_root: Path,
@@ -124,10 +110,10 @@ def _write_topic_entry(
     return dest
 
 
-def test_topic_gene_and_disease_lead_curators_and_escaping(tmp_path: Path) -> None:
+def test_topic_gene_and_disease_lead_curators_and_escaping(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     papers_root = tmp_path / "papers"
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
 
@@ -146,13 +132,10 @@ def test_topic_gene_and_disease_lead_curators_and_escaping(tmp_path: Path) -> No
         _write_topic_entry(papers_root, "PMC0000958", "tie_fewer_claims", gene_id=SYNTH_GENE_B, gene_label="SYNTH_GENE_B", n_claims=1),
     ]
 
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     for e_dir in entries:
-        assert validate_entry(e_dir, reg=reg) == []
+        assert validate_entry(e_dir, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,

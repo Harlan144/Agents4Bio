@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 import time
 import urllib.error
@@ -24,6 +25,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Callable, NamedTuple, TypeVar
 
+from a4b.grounding import sentence_sha256, sentence_short_anchor, split_sentences
 from a4b.paper_search import CC_URL
 
 REST = "https://www.ebi.ac.uk/europepmc/webservices/rest"
@@ -36,6 +38,7 @@ TRIES = 3
 PAUSE_SECONDS = 5
 MAX_REPLY_BYTES = 50_000_000
 CACHE_ENV = "A4B_TEXT_CACHE"
+SENTENCES_TSV_HEADER = "sentence_index\tshort_anchor\tsentence_sha256\ttext"
 T = TypeVar("T")
 SKIP_INSIDE = {"ref-list", "tr", "front-stub", "object-id"}
 
@@ -156,12 +159,41 @@ def _inside_git_tree(folder: Path) -> Path | None:
     return None
 
 
+def _validate_outside_git_tree(target: str | Path, *, what: str, is_dir: bool) -> Path:
+    """Validate that ``target`` lies outside any git working tree (checking both logical and resolved paths).
+
+    Ancestor symlinks outside any git repository (such as ``/tmp -> /private/tmp`` and ``/var -> /private/var`` on
+    macOS) are permitted; a symlink at the file target itself is refused.
+    """
+    raw_str = str(target)
+    if not raw_str.strip():
+        raise PaperTextError(f"{what} must not be empty")
+    expanded = Path(os.path.expanduser(raw_str))
+    logical = Path(os.path.abspath(expanded))
+    resolved = logical.resolve()
+    tree = _inside_git_tree(logical) or _inside_git_tree(resolved)
+    if tree is not None:
+        raise PaperTextError(
+            f"{target}: {what} is inside a git working tree ({tree}); name a folder outside any repository"
+        )
+    if not is_dir:
+        if expanded.is_symlink() or logical.is_symlink():
+            raise PaperTextError(f"{target}: {what} is a symbolic link; refused")
+        if resolved.is_dir():
+            raise PaperTextError(f"{target}: {what} is a folder, not a file")
+    return resolved
+
+
 def cache_path(pmcid: str, cache_dir: str | Path) -> Path:
     return Path(cache_dir) / f"{pmcid}.txt"
 
 
 def ids_path(pmcid: str, cache_dir: str | Path) -> Path:
     return Path(cache_dir) / f"{pmcid}.ids.json"
+
+
+def sentences_path(pmcid: str, cache_dir: str | Path) -> Path:
+    return Path(cache_dir) / f"{pmcid}.sentences.tsv"
 
 
 def default_cache_dir() -> Path | None:
@@ -171,6 +203,51 @@ def default_cache_dir() -> Path | None:
 
 def source_path(pmcid: str, cache_dir: str | Path) -> Path:
     return Path(cache_dir) / f"{pmcid}.source"
+
+
+def _sanitize_tsv_cell(value: str) -> str:
+    return value.replace("\t", " ").replace("\r", " ").replace("\n", " ")
+
+
+def format_sentences_tsv(text: str) -> str:
+    """Format paper text into a 1-based numbered TSV matching check_closed_access_grounding and sentence_locator."""
+    lines = [SENTENCES_TSV_HEADER]
+    for idx, sent in enumerate(split_sentences(text), start=1):
+        sha = sentence_sha256(sent)
+        anchor = sentence_short_anchor(sent)
+        lines.append(f"{idx}\t{_sanitize_tsv_cell(anchor)}\t{sha}\t{_sanitize_tsv_cell(sent)}")
+    return "\n".join(lines) + "\n"
+
+
+def _write_sentences_tsv_content(content: str, out_path: Path | str) -> Path:
+    target = _validate_outside_git_tree(out_path, what="the sentences TSV path", is_dir=False)
+    tmp_name: str | None = None
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_symlink():
+            raise PaperTextError(f"{out_path}: the sentences TSV path is a symbolic link; refused")
+        if target.is_dir():
+            raise PaperTextError(f"{out_path}: the sentences TSV path is a folder, not a file")
+        fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        os.replace(tmp_name, target)
+    except PaperTextError:
+        raise
+    except OSError as exc:
+        raise PaperTextError(f"{out_path}: the sentences TSV cannot be written: {type(exc).__name__}: {exc}") from exc
+    finally:
+        if tmp_name is not None:
+            Path(tmp_name).unlink(missing_ok=True)
+    return target
+
+
+def write_sentences_tsv(text: str, out_path: Path | str) -> Path:
+    """Atomically write a numbered sentences TSV with precomputed short_anchor and sentence_sha256.
+
+    Refuses any path inside a git working tree or a target path that is a symbolic link.
+    """
+    return _write_sentences_tsv_content(format_sentences_tsv(text), out_path)
 
 
 def _tries(attempt: Callable[[], T], failure: str) -> T:
@@ -321,29 +398,57 @@ def fetch_open_access_record(pmcid: str, cache_dir: str | Path | None) -> Articl
         raise PaperTextError(f"{pmcid!r}: not a PMCID (PMC followed by ASCII digits)")
     if cache_dir is None:
         return _fetch_bundle(pmcid)
-    folder = Path(cache_dir).resolve()
-    tree = _inside_git_tree(folder)
-    if tree is not None:
-        raise PaperTextError(f"{cache_dir}: the text cache is inside a git working tree ({tree}); name a folder outside any repository")
-    cached, cached_ids, stamp = cache_path(pmcid, folder), ids_path(pmcid, folder), source_path(pmcid, folder)
+    folder = _validate_outside_git_tree(cache_dir, what="the text cache", is_dir=True)
+    cached = cache_path(pmcid, folder)
+    cached_ids = ids_path(pmcid, folder)
+    stamp = source_path(pmcid, folder)
+    cached_sentences = sentences_path(pmcid, folder)
     try:
         folder.mkdir(parents=True, exist_ok=True)
         hit = _cached_record(pmcid, folder)
-        fd, probe = tempfile.mkstemp(dir=folder, prefix=f"{pmcid}.", suffix=".tmp")
-        os.close(fd)
-        Path(probe).unlink()
+        if hit is None:
+            if cached_sentences.is_symlink():
+                raise PaperTextError(f"{cached_sentences}: the sentences TSV path is a symbolic link; refused")
+            if cached_sentences.is_dir():
+                raise IsADirectoryError(f"{cached_sentences} is a folder")
+            fd, probe = tempfile.mkstemp(dir=folder, prefix=f"{pmcid}.", suffix=".tmp")
+            os.close(fd)
+            Path(probe).unlink()
+    except PaperTextError:
+        raise
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise PaperTextError(f"{cache_dir}: the text cache cannot be used: {type(exc).__name__}: {exc}") from exc
     if hit is not None:
         versions = _tries(lambda: _mirror_versions(pmcid), f"{pmcid}: the PMC mirror failed")
-        if hit.source == EPMC_SOURCE and not versions:
+        if (hit.source == EPMC_SOURCE and not versions) or (
+            hit.source != EPMC_SOURCE and versions and hit.source == f"pmc-mirror:{pmcid}.{versions[-1]}"
+        ):
+            expected_tsv = format_sentences_tsv(hit.text)
+            needs_tsv = True
+            if cached_sentences.is_file() and not cached_sentences.is_symlink():
+                try:
+                    needs_tsv = cached_sentences.read_text(encoding="utf-8") != expected_tsv
+                except (OSError, UnicodeDecodeError):
+                    needs_tsv = True
+            if needs_tsv:
+                try:
+                    _write_sentences_tsv_content(expected_tsv, cached_sentences)
+                except PaperTextError as exc:
+                    if "inside a git working tree" in str(exc):
+                        raise
+                    print(f"warning: could not update {cached_sentences}: {exc}", file=sys.stderr)
             return hit
-        if hit.source != EPMC_SOURCE and versions and hit.source == f"pmc-mirror:{pmcid}.{versions[-1]}":
-            return hit
+    if cached_sentences.is_symlink():
+        raise PaperTextError(f"{cached_sentences}: the sentences TSV path is a symbolic link; refused")
+    if cached_sentences.is_dir():
+        raise PaperTextError(f"{cache_dir}: the text cache cannot be used: IsADirectoryError: {cached_sentences} is a folder")
     record = _fetch_bundle(pmcid)
+    sentences_content = format_sentences_tsv(record.text)
     pending: list[str] = []
     try:
-        for path, content in ((cached, record.text), (cached_ids, json.dumps(record.ids)), (stamp, record.source)):
+        if cached_sentences.is_symlink():
+            raise PaperTextError(f"{cached_sentences}: the sentences TSV path is a symbolic link; refused")
+        for content in (record.text, json.dumps(record.ids), sentences_content, record.source):
             handle_fd, handle_tmp = tempfile.mkstemp(dir=folder, prefix=f"{pmcid}.", suffix=".tmp")
             pending.append(handle_tmp)
             with os.fdopen(handle_fd, "w", encoding="utf-8") as handle:
@@ -351,7 +456,10 @@ def fetch_open_access_record(pmcid: str, cache_dir: str | Path | None) -> Articl
         stamp.unlink(missing_ok=True)
         os.replace(pending[1], cached_ids)
         os.replace(pending[0], cached)
-        os.replace(pending[2], stamp)
+        os.replace(pending[2], cached_sentences)
+        os.replace(pending[3], stamp)
+    except PaperTextError:
+        raise
     except OSError as exc:
         raise PaperTextError(f"{cache_dir}: the text cache cannot be used: {type(exc).__name__}: {exc}") from exc
     finally:

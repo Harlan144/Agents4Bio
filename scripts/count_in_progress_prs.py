@@ -98,7 +98,7 @@ def fetch_open_pulls(
 
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "Agents4Bio-InProgressCounter/1.0",
+        "User-Agent": "Python-urllib/3",
         "X-GitHub-Api-Version": "2022-11-28",
     }
     if token:

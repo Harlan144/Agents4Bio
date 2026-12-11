@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -40,6 +41,26 @@ from a4b.feeds import (
     validate_mondo_id,
     validate_pmcid,
 )
+from a4b.server.diseases import (
+    DEFAULT_OT_API_URL,
+    DEFAULT_OT_CACHE_MAX_BYTES,
+    DEFAULT_RATE_LIMIT_REQUESTS,
+    DEFAULT_RATE_LIMIT_WINDOW_SECONDS,
+    DEFAULT_REQUEST_TIMEOUT_SECONDS,
+    DEFAULT_TOTAL_FETCH_TIMEOUT_SECONDS,
+    DEFAULT_UPSTREAM_RATE_LIMIT_REQUESTS,
+    DEFAULT_UPSTREAM_RATE_LIMIT_WINDOW_SECONDS,
+    CacheCorruptionError,
+    DiseaseNotFoundError,
+    DiseaseViewService,
+    RateLimitExceededError,
+    UpstreamBusyError,
+    UpstreamFetchError,
+    UpstreamFetcher,
+    UpstreamTimeoutError,
+    extract_client_ip,
+    validate_mondo_id as validate_disease_id,
+)
 from a4b.server.fts import (
     API_VERSION,
     FTS_DB_FILENAME,
@@ -53,6 +74,7 @@ from a4b.server.fts import (
     open_ro_immutable,
     query_fts_search,
     query_node_links,
+    query_unresolved_candidates,
     run_with_progress_timeout,
     validate_fts_db,
     validate_map_sqlite_no_quotes,
@@ -411,8 +433,23 @@ def create_app(
     status_file: str | Path | None = None,
     fts_db: str | Path | None = None,
     enable_api: bool | None = None,
+    enable_disease_api: bool | None = None,
     query_timeout_seconds: float = QUERY_TIMEOUT_SECONDS,
     progress_steps: int = PROGRESS_HANDLER_STEPS,
+    ot_api_url: str | None = DEFAULT_OT_API_URL,
+    ot_local_dir: str | Path | None = None,
+    ot_release: str | None = None,
+    ot_cache_dir: str | Path | None = None,
+    ot_cache_max_bytes: int = DEFAULT_OT_CACHE_MAX_BYTES,
+    ot_rate_limit_requests: int = DEFAULT_RATE_LIMIT_REQUESTS,
+    ot_rate_limit_window_seconds: float = DEFAULT_RATE_LIMIT_WINDOW_SECONDS,
+    ot_upstream_rate_limit_requests: int = DEFAULT_UPSTREAM_RATE_LIMIT_REQUESTS,
+    ot_upstream_rate_limit_window_seconds: float = DEFAULT_UPSTREAM_RATE_LIMIT_WINDOW_SECONDS,
+    ot_request_timeout_seconds: float = DEFAULT_REQUEST_TIMEOUT_SECONDS,
+    ot_total_fetch_timeout_seconds: float = DEFAULT_TOTAL_FETCH_TIMEOUT_SECONDS,
+    ot_fetcher: UpstreamFetcher | None = None,
+    trust_proxy_headers: bool = False,
+    allow_insecure_local_ot_for_tests: bool = False,
 ) -> ASGIApp:
     """Validate `bundle_dir` and return the configured FastAPI/Starlette ASGI app."""
     site_dir, db_path = validate_bundle_dir(bundle_dir)
@@ -426,9 +463,51 @@ def create_app(
         expected_commit=build_commit,
     )
 
+    disease_api_active = (
+        False
+        if enable_api is False
+        else (enable_disease_api if enable_disease_api is not None else (fts_path is not None))
+    )
+
+    disease_service: DiseaseViewService | None = None
+    tmp_ot_cache_dir: tempfile.TemporaryDirectory[str] | None = None
+    if disease_api_active:
+        if ot_cache_dir is None:
+            tmp_ot_cache_dir = tempfile.TemporaryDirectory(prefix="a4b_ot_cache_")
+            resolved_cache_dir = Path(tmp_ot_cache_dir.name)
+        else:
+            resolved_cache_dir = Path(ot_cache_dir)
+        try:
+            disease_service = DiseaseViewService(
+                site_dir=site_dir,
+                db_path=db_path,
+                cache_dir=resolved_cache_dir,
+                cache_max_bytes=ot_cache_max_bytes,
+                ot_api_url=ot_api_url,
+                ot_local_dir=ot_local_dir,
+                ot_release=ot_release,
+                ot_fetcher=ot_fetcher,
+                request_timeout_seconds=ot_request_timeout_seconds,
+                total_fetch_timeout_seconds=ot_total_fetch_timeout_seconds,
+                query_timeout_seconds=query_timeout_seconds,
+                progress_steps=progress_steps,
+                rate_limit_requests=ot_rate_limit_requests,
+                rate_limit_window_seconds=ot_rate_limit_window_seconds,
+                upstream_rate_limit_requests=ot_upstream_rate_limit_requests,
+                upstream_rate_limit_window_seconds=ot_upstream_rate_limit_window_seconds,
+                trust_proxy_headers=trust_proxy_headers,
+                allow_insecure_local_for_tests=allow_insecure_local_ot_for_tests,
+            )
+        except Exception:
+            if tmp_ot_cache_dir is not None:
+                tmp_ot_cache_dir.cleanup()
+            raise
+
     fastapi_app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     if tmp_fts_dir is not None:
         weakref.finalize(fastapi_app, tmp_fts_dir.cleanup)
+    if tmp_ot_cache_dir is not None:
+        weakref.finalize(fastapi_app, tmp_ot_cache_dir.cleanup)
 
     @fastapi_app.exception_handler(RequestValidationError)
     async def _on_validation_error(request: Request, _exc: RequestValidationError) -> JSONResponse:
@@ -543,6 +622,7 @@ def create_app(
                     "built_at": map_info["built_at"],
                     "indexed_nodes": fts_info["node_count"],
                     "indexed_links": fts_info["link_count"],
+                    "disease_views": disease_service is not None,
                 },
             )
 
@@ -575,6 +655,8 @@ def create_app(
                     db_path,
                     node=qp.get("node", ""),
                     page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    view=qp.get("view", "strict"),
+                    orthologs=qp.get("orthologs", "0"),
                     timeout_seconds=query_timeout_seconds,
                     progress_steps=progress_steps,
                 )
@@ -587,6 +669,96 @@ def create_app(
                 return _api_json(500, {"error": "internal server error"})
             return _api_json(200, result)
 
+        @fastapi_app.api_route("/api/unresolved", methods=["GET", "HEAD"])
+        def api_unresolved(request: Request) -> JSONResponse:
+            qp = request.query_params
+            try:
+                result = query_unresolved_candidates(
+                    db_path,
+                    page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                assert_no_quote_fields(result)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _api_json(200, result)
+
+    if disease_service is not None:
+        @fastapi_app.api_route("/api/disease", methods=["GET", "HEAD"])
+        def api_disease(request: Request) -> Response:
+            qp = request.query_params
+            id_vals = qp.getlist("id")
+            if len(id_vals) != 1:
+                return _api_json(400, {"error": "invalid disease id; expected MONDO_0000000"})
+            client_ip = extract_client_ip(request, trust_proxy_headers=trust_proxy_headers)
+            try:
+                body = disease_service.get_disease_view_json(id_vals[0], client_ip=client_ip)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except RateLimitExceededError as exc:
+                return JSONResponse(
+                    status_code=429,
+                    content={"error": str(exc)},
+                    headers={**_API_HEADERS, "Retry-After": str(exc.retry_after)},
+                )
+            except UpstreamBusyError as exc:
+                return JSONResponse(
+                    status_code=503,
+                    content={"error": str(exc)},
+                    headers={**_API_HEADERS, "Retry-After": str(exc.retry_after)},
+                )
+            except DiseaseNotFoundError as exc:
+                return _api_json(404, {"error": str(exc)})
+            except UpstreamTimeoutError:
+                return _api_json(504, {"error": "upstream Open Targets request timed out"})
+            except (UpstreamFetchError, CacheCorruptionError):
+                return _api_json(502, {"error": "upstream Open Targets data unavailable"})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return Response(status_code=200, content=body, media_type="application/json", headers=_API_HEADERS)
+
+        @fastapi_app.api_route("/disease/", methods=["GET", "HEAD"])
+        @fastapi_app.api_route("/disease/index.html", methods=["GET", "HEAD"])
+        def disease_page(request: Request) -> Response:
+            qp = request.query_params
+            if "id" in qp:
+                id_vals = qp.getlist("id")
+                if len(id_vals) != 1:
+                    return _api_json(400, {"error": "invalid disease id; expected MONDO_0000000"})
+                raw_page_id = id_vals[0]
+                norm_page_id = (
+                    "MONDO_" + raw_page_id[6:]
+                    if isinstance(raw_page_id, str) and raw_page_id.startswith("MONDO:")
+                    else raw_page_id
+                )
+                try:
+                    validate_disease_id(norm_page_id)
+                except InvalidQueryError as exc:
+                    return _api_json(400, {"error": str(exc)})
+            page_path = site_dir / "disease" / "index.html"
+            if page_path.is_symlink() or not page_path.is_file():
+                return _api_json(404, {"error": "not found"})
+            resolved = page_path.resolve(strict=True)
+            if not resolved.is_relative_to(site_dir):
+                return _api_json(403, {"error": "forbidden path"})
+            body = resolved.read_bytes()
+            headers = {
+                "Content-Type": "text/html; charset=utf-8",
+                "Content-Length": str(len(body)),
+                "X-Content-Type-Options": "nosniff",
+            }
+            if request.method == "HEAD":
+                return Response(content=b"", status_code=200, headers=headers)
+            return Response(content=body, status_code=200, headers=headers)
+
+    if fts_path is not None or disease_service is not None:
         @fastapi_app.api_route("/api/{rest:path}", methods=["GET", "HEAD"])
         def api_not_found(rest: str) -> JSONResponse:
             return _api_json(404, {"error": "not found"})
@@ -659,6 +831,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fts-db", default=None, help="Optional path to prebuilt FTS5 SQLite index")
     parser.add_argument("--disable-api", action="store_true", help="Serve static site and /health only (no /api/*)")
     parser.add_argument(
+        "--ot-api-url",
+        default=None,
+        help="Open Targets GraphQL URL (or 'off' to disable upstream API; env A4B_OT_API_URL)",
+    )
+    parser.add_argument(
+        "--ot-local-dir",
+        default=None,
+        help="Optional local Open Targets release directory (env A4B_OT_LOCAL_DIR)",
+    )
+    parser.add_argument(
+        "--ot-release",
+        default=None,
+        help="Optional pinned Open Targets release version, e.g. 26.09 (env A4B_OT_RELEASE)",
+    )
+    parser.add_argument(
+        "--ot-cache-dir",
+        default=None,
+        help="Directory for cached on-demand disease views (env A4B_OT_CACHE_DIR)",
+    )
+    parser.add_argument(
+        "--ot-cache-max-bytes",
+        type=int,
+        default=None,
+        help="Maximum total bytes for cached on-demand disease views (env A4B_OT_CACHE_MAX_BYTES)",
+    )
+    parser.add_argument(
+        "--trust-proxy-headers",
+        action="store_true",
+        help="Trust X-Real-IP / X-Forwarded-For from loopback reverse proxy (env A4B_TRUST_PROXY_HEADERS=1)",
+    )
+    parser.add_argument(
         "--limit-concurrency",
         type=int,
         default=64,
@@ -683,11 +886,30 @@ def main(argv: list[str] | None = None) -> int:
         if not args.disable_api and args.fts_db is None and not default_fts.exists() and has_full_map_tables(db_path):
             enable_api = True
 
+        ot_api_url = args.ot_api_url if args.ot_api_url is not None else os.environ.get("A4B_OT_API_URL", DEFAULT_OT_API_URL)
+        ot_local_dir = args.ot_local_dir if args.ot_local_dir is not None else os.environ.get("A4B_OT_LOCAL_DIR")
+        ot_release = args.ot_release if args.ot_release is not None else os.environ.get("A4B_OT_RELEASE")
+        raw_cache_dir = args.ot_cache_dir if args.ot_cache_dir is not None else os.environ.get("A4B_OT_CACHE_DIR")
+        ot_cache_dir = Path(raw_cache_dir) if raw_cache_dir else (Path(tempfile.gettempdir()) / "a4b_ot_cache")
+        if args.ot_cache_max_bytes is not None:
+            ot_cache_max_bytes = args.ot_cache_max_bytes
+        elif os.environ.get("A4B_OT_CACHE_MAX_BYTES"):
+            ot_cache_max_bytes = int(os.environ["A4B_OT_CACHE_MAX_BYTES"])
+        else:
+            ot_cache_max_bytes = DEFAULT_OT_CACHE_MAX_BYTES
+        trust_proxy = bool(args.trust_proxy_headers or os.environ.get("A4B_TRUST_PROXY_HEADERS") == "1")
+
         app = create_app(
             args.bundle,
             status_file=args.status_file,
             fts_db=args.fts_db,
             enable_api=enable_api,
+            ot_api_url=ot_api_url,
+            ot_local_dir=ot_local_dir,
+            ot_release=ot_release,
+            ot_cache_dir=ot_cache_dir,
+            ot_cache_max_bytes=ot_cache_max_bytes,
+            trust_proxy_headers=trust_proxy,
         )
         uvicorn.run(
             app,

@@ -144,7 +144,7 @@ def test_the_desk_offers_no_slots_and_counts_the_paper_excluded_when_claims_cann
     root = tmp_path / "papers"
     folder = root / "PMC1" / "PMC1"
     (folder / "reviews").mkdir(parents=True)
-    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": "PMC1", "provenance": {"contributor": "alice", "contributor_id": 7}}))
+    (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": "PMC1", "access_status": "open_access_reuse", "provenance": {"contributor": "alice", "contributor_id": 7}}))
     raw = b"claims: [{claim_id: c1}]\nbig: *x\n"
     (folder / "claims.yaml").write_bytes(raw)
     (folder / "reviews" / "bob.yaml").write_text(yaml.safe_dump({"claims_sha256": hashlib.sha256(raw).hexdigest()}))
@@ -186,7 +186,7 @@ def test_review_tasks_hashes_nothing_for_a_paper_with_no_stale_review(tmp_path: 
     folders = {n: repo / "papers" / n / n for n in ("PMC1", "PMC2")}
     for name, folder in folders.items():
         (folder / "reviews").mkdir(parents=True)
-        (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": name, "provenance": {"contributor": "alice", "contributor_id": 7}}))
+        (folder / "paper.yaml").write_text(yaml.safe_dump({"paper_id": name, "access_status": "open_access_reuse", "provenance": {"contributor": "alice", "contributor_id": 7}}))
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, env=GIT_ENV, check=True)
     monkeypatch.chdir(repo)
     base = _claims_bytes()

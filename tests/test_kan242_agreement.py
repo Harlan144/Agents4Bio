@@ -69,28 +69,14 @@ def _table(tmp_path: Path, table_id: str) -> dict[str, Any]:
     return ingest_table(_spec(table_id), tsv, feature_map=FEATURES)
 
 
+from conftest import write_data_entry
+
+
 def _write_data(
     root: Path, tables: list[dict[str, Any]], owner: tuple[str, int] = OWNER, paper_id: str = PMCID
 ) -> Path:
     pdir = root / paper_id[:6] / paper_id
-    pdir.mkdir(parents=True)
-    doc = {
-        "data_schema_version": DATA_SCHEMA_VERSION,
-        "paper_id": paper_id,
-        "a4b_version": "0.1.0",
-        "registry_version": "2026-12-01",
-        "environment": {"python": "3.13.1", "pandas": "2.2.3", "openpyxl": "3.1.5", "numpy": "2.1.3"},
-        "provenance": {
-            "contributor": owner[0],
-            "contributor_id": owner[1],
-            "agent": "test-agent",
-            "model": "test-model",
-            "submitted_at": "2026-12-05T14:20:00Z",
-        },
-        "skipped_method_performance_claims": 0,
-        "tables": tables,
-    }
-    (pdir / "data.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    write_data_entry(pdir, tables, paper_id=paper_id, contributor=owner[0], contributor_id=owner[1])
     return pdir
 
 

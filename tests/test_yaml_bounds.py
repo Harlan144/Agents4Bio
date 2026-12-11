@@ -143,6 +143,7 @@ def test_the_review_tally_loader_reads_deep_input_as_a_clean_refusal(tmp_path: P
         reviews._load_yaml(tmp_path / "claims.yaml", reviews.MAX_CLAIMS_YAML_BYTES)
 
 
+@pytest.mark.slow
 def test_every_yaml_file_in_the_history_still_loads() -> None:
     out = subprocess.run(["git", "rev-list", "--objects", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout
     blobs = {}

@@ -18,13 +18,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-wheelhouse:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       # Matches the target server's Python version (Debian 13, Python 3.13.5).
       SERVER_PYTHON_VERSION: "3.13"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - name: Verify and install hash-pinned build environment
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt --pyproject pyproject.toml --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-core-lock.txt
+      - name: Build server wheelhouse
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/server-lock.txt --pyproject pyproject.toml --extras server
+          mkdir -p _site_work/wheels
+          pip wheel --no-deps --no-build-isolation . -w _site_work/wheels
+          pip download \
+            --require-hashes \
+            --only-binary=:all: \
+            --platform manylinux2014_x86_64 \
+            --python-version "$SERVER_PYTHON_VERSION" \
+            -r requirements/server-lock.txt \
+            -d _site_work/wheels
+      - name: Upload server wheelhouse artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: server-wheelhouse
+          path: _site_work/wheels/
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main'
+    needs: build-wheelhouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read
@@ -38,7 +76,11 @@ jobs:
           python-version: "3.13"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
         id: pages
-      - run: pip install -e ".[datasets]"
+      - name: Verify and install hash-pinned dependencies
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-datasets-lock.txt --pyproject pyproject.toml --extras datasets --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt
+          pip install --no-deps --no-build-isolation -e .
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: registry/build/registry_v1.sqlite
@@ -75,29 +117,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           python -I web/build.py --export-dir _site_work/export --site-url "https://agents4bio.com" --github-repo "$GH_REPO" --in-progress-json _site_work/in_progress.json --map-release-meta _site_work/release/map_release_meta.json --out-dir _site_dist
-      - name: Build server wheelhouse
-        run: |
-          mkdir -p _site_work/wheels
-          pip wheel --no-deps . -w _site_work/wheels
-          A4B_WHL=(_site_work/wheels/a4b-*.whl)
-          pip download "${A4B_WHL[0]}[server]" \
-            --only-binary=:all: \
-            --platform manylinux2014_x86_64 \
-            --python-version "$SERVER_PYTHON_VERSION" \
-            -d _site_work/wheels
-      - name: Pack site bundle
-        env:
-          BUILD_COMMIT: ${{ github.sha }}
-        run: |
-          python -I scripts/pack_site_bundle.py \
-            --site-dir _site_dist \
-            --release-dir _site_work/release \
-            --wheels-dir _site_work/wheels \
-            --out-dir _site_work/site_bundle \
-            --build-commit "$BUILD_COMMIT"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site_dist
+      - name: Upload static site artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site-dist
+          path: _site_dist
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload map SQLite release bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -107,15 +136,6 @@ jobs:
             _site_work/release/a4b_map.sqlite.sha256
             _site_work/release/LICENSE-DATA.md
             _site_work/release/map_release_meta.json
-          if-no-files-found: error
-          retention-days: 1
-      - name: Upload site bundle artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: site-bundle
-          path: |
-            _site_work/site_bundle/site-bundle.tar.gz
-            _site_work/site_bundle/site-bundle.json
           if-no-files-found: error
           retention-days: 1
 
@@ -223,9 +243,60 @@ jobs:
               --clobber
           fi
 
-  publish-site-bundle:
+  pack-site-bundle:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site-dist
+          path: _site_dist
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: map-sqlite-release
+          path: _site_work/release
+      - name: Download server wheelhouse artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: server-wheelhouse
+          path: _site_work/wheels
+      - name: Verify server wheelhouse against lockfile
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/server-lock.txt --pyproject pyproject.toml --extras server --verify-wheels-dir _site_work/wheels
+      - name: Pack site bundle
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          python -I scripts/pack_site_bundle.py \
+            --site-dir _site_dist \
+            --release-dir _site_work/release \
+            --wheels-dir _site_work/wheels \
+            --requirements-lock requirements/server-lock.txt \
+            --out-dir _site_work/site_bundle \
+            --build-commit "$BUILD_COMMIT"
+      - name: Upload site bundle artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site-bundle
+          path: |
+            _site_work/site_bundle/site-bundle.tar.gz
+            _site_work/site_bundle/site-bundle.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-site-bundle:
+    if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pack-site-bundle
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -271,10 +342,20 @@ jobs:
 
           with tarfile.open(tar_path, "r:gz") as tf:
               names = tf.getnames()
-              if not any(n.startswith("wheels/") and n.endswith(".whl") for n in names):
+              wheel_names = sorted(n for n in names if n.startswith("wheels/") and n.endswith(".whl"))
+              if not wheel_names:
                   raise SystemExit("Missing wheelhouse .whl files inside site-bundle.tar.gz")
-              if not any(n.startswith("wheels/a4b-") and n.endswith(".whl") for n in names):
+              if not any(n.startswith("wheels/a4b-") for n in wheel_names):
                   raise SystemExit("Missing a4b wheel inside site-bundle.tar.gz")
+              if "wheels/requirements-lock.txt" not in names:
+                  raise SystemExit("Missing wheels/requirements-lock.txt inside site-bundle.tar.gz")
+              meta_member = tf.extractfile("meta/bundle_meta.json")
+              if meta_member is None:
+                  raise SystemExit("Missing meta/bundle_meta.json inside site-bundle.tar.gz")
+              bundle_meta = json.loads(meta_member.read().decode("utf-8"))
+              wheels_sha = bundle_meta.get("wheels_sha256")
+              if not isinstance(wheels_sha, dict) or set(wheels_sha.keys()) != {os.path.basename(n) for n in wheel_names}:
+                  raise SystemExit("Incomplete wheels_sha256 map in meta/bundle_meta.json")
               sha_member = tf.extractfile("map/a4b_map.sqlite.sha256")
               db_member = tf.extractfile("map/a4b_map.sqlite")
               if sha_member is None or db_member is None:

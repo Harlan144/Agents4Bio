@@ -11,7 +11,6 @@ import datetime
 import json
 from pathlib import Path
 import shutil
-import socket
 import sys
 
 import pytest
@@ -23,7 +22,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from a4b.cli import main  # a4b loads sqlite3 before pyarrow
 from a4b.compiler import compile_edge_views
 from a4b.disease_view import TISSUE_TARGETING, disease_view, gene_matches, render_disease_view
-from a4b.imports import LAYERS, SCHEMAS, build_open_targets_tables, strictest
+from a4b.imports import SCHEMAS, build_open_targets_tables, strictest
 from a4b.registry import Registry
 from a4b.schema_validator import load_and_validate
 from ot_synth_fixture import (
@@ -40,9 +39,7 @@ from ot_synth_fixture import (
     SYNTH_MOUSE_OBJ,
     SYNTH_MOUSE_R,
     SYNTH_MOUSE_T,
-    patch_registry_load,
     stage_synth_kan129_papers,
-    with_synth_ot_registry,
 )
 
 import pyarrow as pa
@@ -66,18 +63,11 @@ ATF4_MOUSE = "ENSMUSG00000042406"
 KIDNEY, PROXIMAL_TUBULE_CELL = "UBERON:0002113", "CL:0002306"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise RuntimeError("tests must not touch the network")
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_network", "patch_synth_registry")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
 def synth_papers(tmp_path_factory) -> Path:
@@ -85,13 +75,8 @@ def synth_papers(tmp_path_factory) -> Path:
 
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory) -> Path:
-    """One view per layer plus a combined view of all four."""
-    out = tmp_path_factory.mktemp("kan129")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=list(LAYERS))
-    return out / "views"
-
+def views(views_dir_all: Path) -> Path:
+    return views_dir_all
 
 def _load(name: str) -> dict:
     return yaml.safe_load((PAPERS / PID / name).read_text(encoding="utf-8"))
@@ -371,6 +356,7 @@ MUTATED_FIELDS = (
 )
 
 
+@pytest.mark.slow
 def test_mutated_fields_raise_nothing_but_value_error(reg, views, tmp_path):
     """Every listed field set to each mutant value: the view refuses with ValueError or returns and renders."""
     failures, n_refused, n_returned = [], 0, 0

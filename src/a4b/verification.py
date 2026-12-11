@@ -9,6 +9,7 @@ import re
 import tempfile
 from typing import Any
 
+from a4b._common import read_regular_file
 from a4b.claims_hash import ClaimsHashError, claims_content_sha256
 from a4b.registry import find_repo_root
 from a4b.schema_v02 import qualified_id
@@ -27,6 +28,7 @@ VERIFICATION_LABELS: dict[str, str] = {
 }
 
 _SAFE_PAPER_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _OPEN_ACCESS = "open_access_reuse"
 _NO_REUSE_ACCESS = "free_to_read_no_reuse"
 _FETCHED_TEXT_SOURCES = frozenset({"fetched", "cache"})
@@ -37,17 +39,6 @@ def verification_label(status: str) -> str:
     if status not in VERIFICATION_LABELS:
         raise ValueError(f"unknown claim verification status {status!r}")
     return VERIFICATION_LABELS[status]
-
-
-def _read_regular_bytes(path: Path, max_bytes: int, label: str) -> bytes:
-    if path.is_symlink():
-        raise ValueError(f"{label} must not be a symbolic link: {path}")
-    if not path.is_file():
-        raise FileNotFoundError(f"{label} missing: {path}")
-    raw = path.read_bytes()
-    if len(raw) > max_bytes:
-        raise ValueError(f"{label} exceeds {max_bytes} bytes: {path}")
-    return raw
 
 
 def _claims_content_digest(claims_raw: bytes) -> str | None:
@@ -122,16 +113,26 @@ def write_claim_verifications(
         raise ValueError(f"verifications_dir must not be a symbolic link: {vdir}")
     vdir.mkdir(parents=True, exist_ok=True)
 
-    claims_raw = _read_regular_bytes(edir / "claims.yaml", 5_000_000, "claims.yaml")
+    claims_raw = read_regular_file(edir / "claims.yaml", max_bytes=5_000_000)
     from a4b.schema_v02 import safe_yaml_load
 
-    paper_raw = _read_regular_bytes(edir / "paper.yaml", 1_000_000, "paper.yaml")
+    paper_raw = read_regular_file(edir / "paper.yaml", max_bytes=1_000_000)
     paper_doc = safe_yaml_load(paper_raw.decode("utf-8"))
     if not isinstance(paper_doc, dict) or not isinstance(paper_doc.get("paper_id"), str):
         raise ValueError(f"{edir / 'paper.yaml'}: missing paper_id")
     paper_id = paper_doc["paper_id"]
     if not _SAFE_PAPER_ID_RE.fullmatch(paper_id):
         raise ValueError(f"unsafe paper_id for verification artifact: {paper_id!r}")
+    if edir.parent.parent.name == "papers" and paper_id != edir.name:
+        raise ValueError(f"{edir / 'paper.yaml'}: paper_id {paper_id!r} does not match folder {edir.name!r}")
+
+    content_sha = claims_content_sha256(claims_raw)
+    if not isinstance(content_sha, str) or not _HEX64_RE.fullmatch(content_sha):
+        raise ValueError(f"{edir / 'claims.yaml'}: missing claims_content_sha256")
+
+    claims_doc = safe_yaml_load(claims_raw.decode("utf-8"))
+    if not isinstance(claims_doc, dict) or not isinstance(claims_doc.get("claims"), list):
+        raise ValueError(f"{edir / 'claims.yaml'}: claims.yaml must hold a mapping with a claims list")
 
     claims_payload: dict[str, dict[str, Any]] = {}
     for cid in sorted(statuses):
@@ -143,10 +144,6 @@ def write_claim_verifications(
             "status": st,
             "grounded_quote": st == "machine_verified",
         }
-
-    content_sha = claims_content_sha256(claims_raw)
-    if not isinstance(content_sha, str) or not content_sha:
-        raise ValueError(f"{edir / 'claims.yaml'}: missing claims_content_sha256")
 
     payload: dict[str, Any] = {
         "schema_version": VERIFICATION_SCHEMA_VERSION,
@@ -197,6 +194,7 @@ def read_machine_verifications(
     verifications_dir: Path,
     *,
     claims_raw: bytes | None = None,
+    access_status: str | None = None,
 ) -> set[str]:
     """Return qualified claim IDs marked `machine_verified` in `<verifications_dir>/<paper_id>.claims.json`."""
     if not _SAFE_PAPER_ID_RE.fullmatch(paper_id):
@@ -223,13 +221,20 @@ def read_machine_verifications(
         raise ValueError(f"{path}: paper_id {doc.get('paper_id')!r} does not match {paper_id!r}")
 
     expected_hash = doc.get("claims_content_sha256")
-    if not isinstance(expected_hash, str) or not expected_hash:
+    if not isinstance(expected_hash, str) or not _HEX64_RE.fullmatch(expected_hash):
         raise ValueError(f"{path}: missing or invalid claims_content_sha256")
     if claims_raw is None:
         return set()
     current_hash = _claims_content_digest(claims_raw)
     if current_hash is None or current_hash != expected_hash:
         return set()
+
+    doc_access = doc.get("access_status")
+    if "access_status" in doc and doc_access not in (_OPEN_ACCESS, _NO_REUSE_ACCESS):
+        return set()
+    if access_status is not None:
+        if access_status not in (_OPEN_ACCESS, _NO_REUSE_ACCESS) or doc_access != access_status:
+            return set()
 
     claims_map = doc.get("claims")
     if not isinstance(claims_map, dict):
@@ -394,6 +399,38 @@ def _entry_claim_ids(entry: dict[str, Any]) -> tuple[str, list[str], Path | None
     return paper_id, qids, pdir
 
 
+def _entry_access_status(
+    pdir: Path | None,
+    entry: dict[str, Any] | None = None,
+    *,
+    paper_id: str = "",
+    access_statuses: dict[str, str] | None = None,
+) -> str:
+    if access_statuses is not None and paper_id in access_statuses:
+        acc = access_statuses[paper_id]
+        return acc if isinstance(acc, str) else ""
+    if isinstance(entry, dict):
+        if "access_status" in entry:
+            acc = entry.get("access_status")
+            return acc if isinstance(acc, str) else ""
+        paper = entry.get("paper")
+        if isinstance(paper, dict):
+            acc = paper.get("access_status")
+            return acc if isinstance(acc, str) else ""
+    if pdir is not None:
+        ppath = pdir / "paper.yaml"
+        if ppath.is_symlink():
+            raise ValueError(f"paper.yaml must not be a symbolic link: {ppath}")
+        if ppath.is_file():
+            from a4b.schema_v02 import safe_yaml_load
+
+            pdoc = safe_yaml_load(ppath.read_text(encoding="utf-8"))
+            if isinstance(pdoc, dict) and isinstance(pdoc.get("access_status"), str):
+                return pdoc["access_status"]
+            return ""
+    return ""
+
+
 def resolve_papers_verification_statuses(
     papers_root: str | Path | None,
     entries: list[dict[str, Any]] | None = None,
@@ -403,6 +440,7 @@ def resolve_papers_verification_statuses(
     only_dirs: set[Path] | None = None,
     history_cache: dict[Path, Any] | None = None,
     verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+    access_statuses: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Compute `{qualified_claim_id: verification_status}` from system artifacts and validated reviews."""
     statuses: dict[str, str] = {}
@@ -432,7 +470,14 @@ def resolve_papers_verification_statuses(
                 cpath = pdir / "claims.yaml"
                 if cpath.is_file() and not cpath.is_symlink():
                     claims_raw = cpath.read_bytes()
-            machine_set = read_machine_verifications(paper_id, vdir, claims_raw=claims_raw) if vdir is not None else set()
+            access_status = _entry_access_status(
+                pdir, entry, paper_id=paper_id, access_statuses=access_statuses
+            )
+            machine_set = (
+                read_machine_verifications(paper_id, vdir, claims_raw=claims_raw, access_status=access_status)
+                if vdir is not None
+                else set()
+            )
             paper_verdicts = verdicts_by_paper.get(paper_id, {})
             for qid in qids:
                 statuses[qid] = derive_claim_verification_status(
@@ -457,7 +502,14 @@ def resolve_papers_verification_statuses(
         if not isinstance(cdoc, dict):
             continue
         paper_id = str(cdoc.get("paper_id") or pdir.name)
-        machine_set = read_machine_verifications(paper_id, vdir, claims_raw=claims_raw) if vdir is not None else set()
+        access_status = _entry_access_status(pdir)
+        if access_status is None:
+            access_status = ""
+        machine_set = (
+            read_machine_verifications(paper_id, vdir, claims_raw=claims_raw, access_status=access_status)
+            if vdir is not None
+            else set()
+        )
         paper_verdicts = verdicts_by_paper.get(paper_id, {})
         for cl in cdoc.get("claims") or []:
             if not isinstance(cl, dict) or not isinstance(cl.get("claim_id"), str) or not cl["claim_id"]:

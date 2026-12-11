@@ -30,8 +30,10 @@ import yaml
 from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.completeness import check_completeness
 from a4b.grounding import (
-    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, check_closed_access_grounding, check_quote_grounding,
-    covered_passage_sources, normalize_text, sentence_locator, sentence_sha256, word_runs,
+    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, PaperLabelSkeletonIndex, check_closed_access_grounding,
+    check_quote_grounding, covered_passage_sources, label_word_runs, normalize_text, paper_label_skeleton_index,
+    paper_sentence_index, reproduces_paper_label_skeleton, reproduces_paper_sentence, sentence_locator,
+    sentence_sha256, word_runs,
 )
 from a4b.normaliser import VERSIONS
 from a4b.yaml_bounds import MAX_INT_TEXT, AliasUsed, BoundedSafeLoader, IntTooLong, YamlTooDeep
@@ -40,11 +42,12 @@ from a4b.paper_search import (
 )
 from a4b.paper_text import (
     ArticleRecord, PaperTextError, default_cache_dir, fetch_open_access_article, fetch_open_access_bundle,
-    fetch_open_access_record,
+    fetch_open_access_record, sentences_path,
 )
+from a4b.registry import is_non_disease_state_label, is_short_disease_abbreviation
 from a4b.schema_v02 import (
-    ENTRY_FILES, check_uniform_schema_version, entry_marks, upgrade_v02_to_v03, upgrade_v03_to_v04,
-    validate_entry_docs,
+    ENTRY_FILES, _default_registry, _schema_dir, check_uniform_schema_version, entry_marks,
+    upgrade_v02_to_v03, upgrade_v03_to_v04, validate_entry_docs,
 )
 from a4b.verification import (
     _SAFE_PAPER_ID_RE,
@@ -445,6 +448,17 @@ _ANCHOR_PATH = re.compile(
     r"claims\.yaml: \$\.(?:claims\[\d+\]\.locator|discrepancies\[\d+\]\.statements\[\d+\])\.short_anchor"
     r"|experiments\.yaml: \$\.models\[\d+\]\.models_disease\[\d+\]\.short_anchor"
 )
+_STRUCTURAL_LABEL_PATH = re.compile(
+    r"claims\.yaml: \$\.(?:"
+    r"(?:claims\[\d+\]|discrepancies\[\d+\]\.statements\[\d+\])\.locator\.(?:section|figure_or_table)"
+    r"|discrepancies\[\d+\]\.statements\[\d+\]\.(?:repository|accession|field)"
+    r")"
+    r"|experiments\.yaml: \$\.experiments\[\d+\]\.(?:"
+    r"locator"
+    r"|data_availability\.accession_or_file"
+    r"|datasets\[\d+\]\.repository"
+    r")"
+)
 
 
 def _joined_nested(items: list[Any]) -> Iterator[str]:
@@ -466,22 +480,42 @@ def _joined_nested(items: list[Any]) -> Iterator[str]:
             yield " ".join(parts)
 
 
-def _strings(value: Any, path: str) -> Iterator[tuple[str, str]]:
+_FREE_FORM_CITATIONS_ITEM_RE = re.compile(r"\.citations\[\d+\]$")
+
+
+def _strings_with_safe_paths(
+    value: Any, path: str, safe_path: str | None = None, free_form: bool = False
+) -> Iterator[tuple[str, str, str]]:
+    if safe_path is None:
+        safe_path = path
     if isinstance(value, dict):
-        for key, item in value.items():
+        is_free_parent = (
+            free_form
+            or path.endswith((".qualifiers", ".reported_stats"))
+            or bool(_FREE_FORM_CITATIONS_ITEM_RE.search(path))
+        )
+        for idx, (key, item) in enumerate(value.items(), start=1):
+            key_label = f"<key {idx}>" if is_free_parent else str(key)
+            next_raw = f"{path}.{key}"
+            next_safe = f"{safe_path}.{key_label}"
             if isinstance(key, str):
-                yield f"{path}.{key}", key
-            yield from _strings(item, f"{path}.{key}")
+                yield next_raw, next_safe, key
+            yield from _strings_with_safe_paths(item, next_raw, next_safe, is_free_parent)
     elif isinstance(value, list):
         if ".qualifiers" in path or ".reported_stats" in path:
             for joined in _joined_nested(value):
-                yield path, joined
+                yield path, safe_path, joined
         elif sum(isinstance(s, str) for s in value) > 1:
-            yield path, " ".join(s for s in value if isinstance(s, str))
+            yield path, safe_path, " ".join(s for s in value if isinstance(s, str))
         for index, item in enumerate(value):
-            yield from _strings(item, f"{path}[{index}]")
+            yield from _strings_with_safe_paths(item, f"{path}[{index}]", f"{safe_path}[{index}]", free_form)
     elif isinstance(value, str):
-        yield path, value
+        yield path, safe_path, value
+
+
+def _strings(value: Any, path: str) -> Iterator[tuple[str, str]]:
+    for raw_path, _, text in _strings_with_safe_paths(value, path):
+        yield raw_path, text
 
 
 def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
@@ -507,26 +541,50 @@ def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
     return out
 
 
+def _whole_sentence_problem(display_path: str, status: str) -> str:
+    return (
+        f"{display_path}: the paper is {status}, which does not permit reuse, so no field may reproduce a whole "
+        "sentence of its text; write this in your own words"
+    )
+
+
 def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
     """Every string anywhere in an entry whose paper does not permit reuse that holds more consecutive words of the
     paper's text than a short_anchor may. The paper's title is left out."""
     n = MAX_ANCHOR_WORDS + 1
     status = entry["paper"]["access_status"]
     paper_runs = word_runs(text, n, paper=True)
-    all_strings = [
-        (path, value)
+    raw_and_safe = [
+        (path, safe_path, value)
         for name, doc in entry.items()
-        for path, value in _strings(doc, f"{name}.yaml: $")
+        for path, safe_path, value in _strings_with_safe_paths(doc, f"{name}.yaml: $")
         if path != "paper.yaml: $.title"
     ]
+    all_strings = [(path, value) for path, _, value in raw_and_safe]
+    safe_paths = {path: safe_path for path, safe_path, _ in raw_and_safe if safe_path != path}
     problems: list[str] = []
     for path, value in all_strings:
         if word_runs(value, n) & paper_runs:
             guidance = "shorten short_anchor" if _ANCHOR_PATH.fullmatch(path) else "write this in your own words"
             problems.append(
-                f"{path}: the paper is {status}, which does not permit reuse, so no field holds {n} "
+                f"{safe_paths.get(path, path)}: the paper is {status}, which does not permit reuse, so no field holds {n} "
                 f"or more consecutive words of its text; {guidance}"
             )
+    if problems:
+        return list(dict.fromkeys(problems))
+    paper_label_runs: set[tuple[str, ...]] | None = None
+    paper_label_skels: PaperLabelSkeletonIndex | None = None
+    for path, value in all_strings:
+        if _STRUCTURAL_LABEL_PATH.fullmatch(path):
+            if paper_label_runs is None:
+                paper_label_runs = label_word_runs(text, n, paper=True)
+                paper_label_skels = paper_label_skeleton_index(text, n)
+            assert paper_label_skels is not None
+            if label_word_runs(value, n) & paper_label_runs or reproduces_paper_label_skeleton(value, paper_label_skels):
+                problems.append(
+                    f"{safe_paths.get(path, path)}: the paper is {status}, which does not permit reuse, so no field holds {n} "
+                    "or more consecutive words of its text; write this in your own words"
+                )
     if problems:
         return list(dict.fromkeys(problems))
     anchor_map = _anchor_entries(entry)
@@ -540,7 +598,18 @@ def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
                 anchors.append((path, sha, value))
         else:
             other_fields.append((path, value))
-    for paths in covered_passage_sources(text, anchors, other_fields, LOCATOR_ANCHOR_WORDS, n):
+    sentence_index = paper_sentence_index(text)
+    for path, value in other_fields:
+        if _STRUCTURAL_LABEL_PATH.fullmatch(path):
+            if reproduces_paper_sentence(value, sentence_index, structural_label=True):
+                problems.append(_whole_sentence_problem(safe_paths.get(path, path), status))
+            continue
+        if reproduces_paper_sentence(value, sentence_index):
+            problems.append(_whole_sentence_problem(safe_paths.get(path, path), status))
+    if problems:
+        return list(dict.fromkeys(problems))
+    safe_other = [(safe_paths.get(path, path), value) for path, value in other_fields]
+    for paths in covered_passage_sources(text, anchors, safe_other, LOCATOR_ANCHOR_WORDS, n):
         files = sorted({p.split(":", 1)[0] for p in paths})
         where = ", ".join(files) if files else "entry"
         has_anchor = any(_ANCHOR_PATH.fullmatch(p) for p in paths)
@@ -760,6 +829,49 @@ def _format_problems(
         return ["entry: nested too deeply"], checked_entry
 
 
+def _disease_state_marks(entry: dict[str, Any], reg: Any = None) -> list[dict[str, str]]:
+    """Non-blocking marks for bare free-text context.disease_state labels that match a MONDO term."""
+    candidates: list[tuple[str, str, str]] = []
+    for ctx in (entry.get("experiments") or {}).get("contexts") or []:
+        if not isinstance(ctx, dict):
+            continue
+        ctx_id = str(ctx.get("context_id") or "")
+        ds = ctx.get("disease_state")
+        if isinstance(ds, dict) and not ds.get("id"):
+            label = ds.get("label")
+            if isinstance(label, str) and not is_non_disease_state_label(label):
+                candidates.append((f"context:{ctx_id}", f"context {ctx_id!r}", label))
+    if not candidates:
+        return []
+    if reg is None:
+        reg = _default_registry(str(Path(_schema_dir(None)).parents[1]))
+    marks: list[dict[str, str]] = []
+    for target_id, where, label in candidates:
+        term = reg.resolve_disease_label(label)
+        if term is not None:
+            marks.append({
+                "claim_id": target_id,
+                "mark": "unlinked_disease_state",
+                "sentence": (
+                    f"{where} uses bare disease_state label {label!r} without an id; "
+                    f"it matches {term['id']} ({term['name']}) in the registry (add id: {term['id']})."
+                ),
+            })
+        elif is_short_disease_abbreviation(label):
+            cand = reg.resolve_disease_label(label, allow_short_abbrevs=True)
+            if cand is not None:
+                marks.append({
+                    "claim_id": target_id,
+                    "mark": "ambiguous_disease_abbreviation",
+                    "sentence": (
+                        f"{where} uses bare short abbreviation {label!r} as disease_state without an id; "
+                        f"short abbreviations are not auto-linked (matches MONDO exact synonym {cand['id']} "
+                        f"{cand['name']!r}; verify the intended disease and add an explicit MONDO id if appropriate)."
+                    ),
+                })
+    return marks
+
+
 def check_entry(
     entry_dir: Path,
     text_file: Path | None = None,
@@ -790,7 +902,11 @@ def check_entry(
         if verifications_dir is not None:
             paper_obj = entry.get("paper") if isinstance(entry, dict) else None
             pid = paper_obj.get("paper_id") if isinstance(paper_obj, dict) else None
-            if isinstance(pid, str) and _SAFE_PAPER_ID_RE.fullmatch(pid):
+            if (
+                isinstance(pid, str)
+                and _SAFE_PAPER_ID_RE.fullmatch(pid)
+                and not (entry_dir.parent.parent.name == "papers" and pid != entry_dir.name)
+            ):
                 remove_claim_verifications(pid, verifications_dir)
         return out
     problems, out["counts"] = _structure_problems(entry["claims"]["claims"], entry["paper"]["access_status"])
@@ -808,6 +924,11 @@ def check_entry(
     xml_cc_urls = record.cc_urls if record else []
     if record:
         out["paper_source"] = record.source
+        cache_dir = None if verify_licence else default_cache_dir()
+        if cache_dir is not None and entry["paper"].get("pmcid"):
+            tsv_path = sentences_path(entry["paper"]["pmcid"], cache_dir.expanduser().resolve())
+            if tsv_path.is_file() and not tsv_path.is_symlink():
+                out["sentences_tsv"] = str(tsv_path)
     if text is not None and ids is None:
         out["identity"] = "not checked: a --text file states no identifiers to compare"
     elif text is not None:
@@ -857,6 +978,7 @@ def check_entry(
             )
             out["completeness"] = {"status": "error"}
     out["marks"] = [{"claim_id": c, "mark": m, "sentence": s} for c, m, s in entry_marks(entry)]
+    out["marks"].extend(_disease_state_marks(entry))
     if out["completeness"].get("sparse_flag"):
         comp_reasons = out["completeness"].get("reasons") or [
             "entry appears sparse relative to the paper's main figures, tables, or result sentences"
@@ -887,8 +1009,12 @@ def check_entry(
                 paper_source=out["paper_source"],
                 identity=out["identity"],
             )
-        elif out["result"] != "passed":
-            remove_claim_verifications(entry["paper"]["paper_id"], verifications_dir)
+        elif (out["result"] == "refused" and out["text_source"] != "file") or (
+            entry["paper"]["access_status"] == CLOSED_ACCESS and text_file is None
+        ):
+            pid = entry["paper"]["paper_id"]
+            if not (entry_dir.parent.parent.name == "papers" and pid != entry_dir.name):
+                remove_claim_verifications(pid, verifications_dir)
     return out
 
 
@@ -938,6 +1064,8 @@ def _print_result(out: dict[str, Any], as_json: bool) -> None:
         _say(f"MARK    {m['claim_id']}: {m['mark']}: {m['sentence']}")
     if out["statements_read_from_figure"]:
         _say(f"NOTE    {out['statements_read_from_figure']} discrepancy statement(s) read from a figure, not matched against the paper's text")
+    if out.get("sentences_tsv"):
+        _say(f"NOTE    sentences TSV cached at {out['sentences_tsv']}")
     if out["result"] == "not checked":
         _say(f"RESULT: not checked: {out['reason']}")
     elif out["result"] == "refused":

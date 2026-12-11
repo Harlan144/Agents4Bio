@@ -37,7 +37,18 @@ import yaml
 from a4b._common import INDEPENDENCE
 from a4b.contributors import NO_CONTRIBUTOR_LABEL, _entry_contributor_key, _normalise_contributor_name
 from a4b.compiler import dataset_ids_seen, normal_claim_rows
-from a4b.disease_view import GENE_ORDER_BASIS, NO_GENE_OBSERVED, OBSERVED, disease_view, load_v01_entry
+from a4b.disease_view import (
+    DISEASE_CONTEXT_GRADE,
+    DISEASE_CONTEXT_LINK_TYPE,
+    DISEASE_MATCH,
+    DISEASE_MATCH_ALIAS,
+    GENE_ONLY_GRADE,
+    GENE_ORDER_BASIS,
+    NO_GENE_OBSERVED,
+    OBSERVED,
+    disease_view,
+    load_v01_entry,
+)
 
 _REAL_DISEASE_VIEW = disease_view
 from a4b.imports import load_licence_table, normalise_curie
@@ -86,7 +97,15 @@ ORTHOLOG_KINDS = {"one2one": "one-to-one ortholog", "one2many": "one-to-many ort
                   "type_not_given": "ortholog (type not given)"}
 LINK_TYPES = {"subject_perturbation": "the claim perturbs this gene",
               "object_gene_associated": "this gene is the outcome in the claim",
-              OBSERVED: "measured in patients, samples or models with this disease, not an experiment on this gene"}
+              OBSERVED: "measured in patients, samples or models with this disease, not an experiment on this gene",
+              DISEASE_CONTEXT_LINK_TYPE: "recorded in a sample with this disease context (context.disease_state), not a direct disease-gene perturbation"}
+DISEASE_CONTEXT_GRADES = {DISEASE_CONTEXT_GRADE: "disease context (context.disease_state)"}
+GENE_ONLY_GRADES = {GENE_ONLY_GRADE: "gene-only link (no disease on record; curated genetic source)"}
+DISEASE_MATCH_LABELS = {DISEASE_MATCH: "exact MONDO ID", DISEASE_MATCH_ALIAS: "resolved canonical disease alias",
+                        GENE_ONLY_GRADE: "no disease on record (gene-only curated genetic link)"}
+TISSUE_DISEASE_MATCH_LABELS = {DISEASE_MATCH: DISEASE_MATCH_LABELS[DISEASE_MATCH],
+                             DISEASE_MATCH_ALIAS: DISEASE_MATCH_LABELS[DISEASE_MATCH_ALIAS],
+                             "mixed": "exact MONDO ID and resolved canonical disease alias"}
 PREDICATES = {
     "increases": "increases", "decreases": "decreases", "required_for": "is required for",
     "sufficient_for": "is sufficient for", "no_effect_on": "has no effect on",
@@ -554,7 +573,7 @@ CLAIM_VERIFICATION_LABELS = VERIFICATION_LABELS
 
 def _sa_extras(combined: dict[str, Any] | None) -> dict[str, Any]:
     """The share-alike rows of the combined view, by part."""
-    out = {"gene_edges": {}, "drugs": {}, "links": [], "regulation": [], "tissue": [], "cell_type": []}
+    out = {"gene_edges": {}, "drugs": {}, "links": [], "gene_only_links": [], "regulation": [], "tissue": [], "cell_type": []}
     if combined is None:
         return out
     for g in combined["parts"]["genes_associated"]["rows"]:
@@ -568,6 +587,9 @@ def _sa_extras(combined: dict[str, Any] | None) -> dict[str, Any]:
             out["drugs"][d["drug_id"]] = {"drug_id": d["drug_id"], "name": d["name"], "targets": targets,
                                           "disease_links": links}
     out["links"] = [lk for lk in combined["links"] if lk["licence_layer"] == SHARE_ALIKE]
+    out["gene_only_links"] = [
+        lk for lk in combined.get("gene_only_links", []) if SHARE_ALIKE in (lk.get("licence_layers") or ())
+    ]
     out["regulation"] = [r for r in combined["parts"]["genes_regulating"]["rows"] if r["licence_layer"] == SHARE_ALIKE]
     for kind, key in (("tissue", "tissues_affected"), ("cell_type", "cell_types_affected")):
         part = combined["parts"][key]
@@ -604,13 +626,39 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
             genes.append(by_id[gid])
         by_id[gid]["rows"] += extra["edges"]
 
+    def _match_kind(matches: set[str]) -> str:
+        if matches == {DISEASE_MATCH}:
+            return DISEASE_MATCH
+        if matches == {DISEASE_MATCH_ALIAS}:
+            return DISEASE_MATCH_ALIAS
+        return "mixed"
+
+    def _match_extra(match_kind: str | None) -> dict[str, str]:
+        if match_kind in (None, DISEASE_MATCH):
+            return {}
+        return {
+            "disease_match": match_kind,
+            "disease_match_label": plain(TISSUE_DISEASE_MATCH_LABELS, match_kind, "disease match"),
+        }
+
     links = view["links"] + sa["links"]
     claim_layer: dict[str, str] = {}
     claim_genes: dict[str, set[str]] = {}
+    claim_genes_exact: dict[str, set[str]] = {}
+    claim_matches: dict[str, set[str]] = {}
+    claim_gene_matches: dict[tuple[str, str], set[str]] = {}
     for lk in links:
-        claim_genes.setdefault(lk["claim_id"], set()).add(lk["human_gene_id"])
-        claim_layer[lk["claim_id"]] = OPEN if claim_layer.get(lk["claim_id"]) == OPEN else lk["licence_layer"]
-    claims = [x.claim(cid, claim_layer[cid], True) for cid in sorted(claim_genes)]
+        cid = lk["claim_id"]
+        gid = lk["human_gene_id"]
+        match_kind = lk.get("disease_match", DISEASE_MATCH)
+        claim_genes.setdefault(cid, set()).add(gid)
+        claim_matches.setdefault(cid, set()).add(match_kind)
+        claim_gene_matches.setdefault((cid, gid), set()).add(match_kind)
+        if match_kind == DISEASE_MATCH:
+            claim_genes_exact.setdefault(cid, set()).add(gid)
+        claim_layer[cid] = OPEN if claim_layer.get(cid) == OPEN else lk["licence_layer"]
+    claims = [{**x.claim(cid, claim_layer[cid], True), **_match_extra(_match_kind(claim_matches[cid]))}
+              for cid in sorted(claim_genes)]
     claims += [x.claim(c["claim_id"], OPEN, False, not_linked_reason(c["reason"])) for c in view["claims_not_linked"]
                if c["claim_id"] not in claim_genes]
     open_questions = [
@@ -618,6 +666,105 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         for oq in sorted(view.get("open_questions", []), key=lambda item: item["claim_id"])
         if oq["claim_id"] in x.claims
     ]
+    disease_context_claims = [
+        {
+            "claim_id": lk["claim_id"],
+            "paper_id": lk["paper_id"],
+            "link_type": lk["link_type"],
+            "link_type_label": plain(LINK_TYPES, lk["link_type"], "link type"),
+            "grade": lk["grade"],
+            "grade_label": plain(DISEASE_CONTEXT_GRADES, lk["grade"], "disease context grade"),
+            "disease_match": lk["disease_match"],
+            "disease_match_label": plain(DISEASE_MATCH_LABELS, lk["disease_match"], "disease match"),
+            "matched_label": lk.get("matched_label"),
+            "status": lk["status"],
+            "status_label": "proposed link",
+            **x.layer(lk["licence_layer"]),
+        }
+        for lk in sorted(view.get("disease_context_links", []), key=lambda item: item["claim_id"])
+        if lk["claim_id"] in x.claims
+    ]
+
+    gene_only_raw = list(view.get("gene_only_links", [])) + sa["gene_only_links"]
+    seen_go: dict[tuple[str, str], dict[str, Any]] = {}
+    for lk in gene_only_raw:
+        cid = lk["claim_id"]
+        if cid not in x.claims:
+            continue
+        pid, c_obj = x.claims[cid]
+        p_info = papers[pid]
+        gid = lk["human_gene_id"]
+        gsym = lk.get("human_gene_symbol") or by_id.get(gid, {}).get("symbol") or gid
+        key_go = (cid, gid)
+        if key_go not in seen_go:
+            claim_status = x._claim_status(pid, cid)
+            claim_status_label = plain(CLAIM_VERIFICATION_LABELS, claim_status, "verification status")
+            sentence, _ = claim_sentence(reg, c_obj, verification_status=claim_status)
+            loc = c_obj["locator"]
+            where = ", ".join(
+                v for v in (loc.get("section"), loc.get("figure_or_table")) if isinstance(v, str) and v
+            )
+            src_items = [
+                x.source(s, sources.table[s]["licence_layer"])
+                for s in dict.fromkeys(lk["sources"])
+            ]
+            row_layer = OPEN if any(si["layer"] == OPEN for si in src_items) else SHARE_ALIKE
+            seen_go[key_go] = {
+                "claim_id": cid,
+                "paper_id": pid,
+                "human_gene_id": gid,
+                "human_gene_symbol": gsym,
+                "claim_gene_id": lk["claim_gene_id"],
+                "claim_gene_name": lk["claim_gene_name"],
+                "link_type": lk["link_type"],
+                "link_type_label": plain(LINK_TYPES, lk["link_type"], "link type"),
+                "disease_link": lk["disease_link"],
+                "disease_link_label": plain(GENE_ONLY_GRADES, lk["disease_link"], "gene-only grade"),
+                "disease_match": lk.get("disease_match", GENE_ONLY_GRADE),
+                "disease_match_label": plain(
+                    DISEASE_MATCH_LABELS, lk.get("disease_match", GENE_ONLY_GRADE), "disease match"
+                ),
+                "grade": lk["grade"],
+                "grade_label": grade_phrase(lk["grade"], gsym),
+                "status": lk["status"],
+                "status_label": "proposed link",
+                "claim_status": claim_status,
+                "claim_status_label": claim_status_label,
+                "sources": src_items,
+                "sentence": sentence,
+                "where": where or "not recorded",
+                "paper_retracted": bool(p_info["retracted"]),
+                **x.layer(row_layer),
+            }
+        else:
+            rec_go = seen_go[key_go]
+            existing_srcs = {si["source"] for si in rec_go["sources"]}
+            for s in lk["sources"]:
+                if s not in existing_srcs:
+                    rec_go["sources"].append(x.source(s, sources.table[s]["licence_layer"]))
+                    existing_srcs.add(s)
+    gene_only_claims = sorted(
+        seen_go.values(),
+        key=lambda item: (item["human_gene_symbol"].lower(), item["claim_id"]),
+    )
+    gene_only_by_gene_id: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for item in gene_only_claims:
+        gene_only_by_gene_id[item["human_gene_id"]].append({
+            "claim_id": item["claim_id"],
+            "link_type": item["link_type"],
+            "link_type_label": item["link_type_label"],
+            "disease_link": item["disease_link"],
+            "disease_link_label": item["disease_link_label"],
+            "disease_match": item["disease_match"],
+            "disease_match_label": item["disease_match_label"],
+            "grade": item["grade"],
+            "grade_label": item["grade_label"],
+            "status": item["status"],
+            "status_label": item["status_label"],
+            "sources": list(item["sources"]),
+            "layer": item["layer"],
+            "layer_label": item["layer_label"],
+        })
 
     drugs: dict[str, dict[str, Any]] = {}
     for d in view["parts"]["drugs"]["rows"] + view["drugs_linked_without_target"]:
@@ -647,6 +794,11 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
     disease = node("disease", "disease", view["disease_name"], {"disease_id": view["disease_id"]})
     target_ids = {t["gene_id"] for d in drug_list for t in d["targets"]}
     with_claims = {g["gene_id"] for g in genes if g["linked_claims"]} | {gid for s in claim_genes.values() for gid in s}
+    with_claims_exact = (
+        {g["gene_id"] for g in genes
+         if any(c.get("disease_match", DISEASE_MATCH) == DISEASE_MATCH for c in g["linked_claims"])}
+        | {gid for s in claim_genes_exact.values() for gid in s}
+    )
     must = [g for g in genes if g["in_open_sources"] and (g["gene_id"] in with_claims or g["gene_id"] in target_ids)]
     must += [g for g in genes if not g["in_open_sources"]]
     must_ids = {g["gene_id"] for g in must}
@@ -666,6 +818,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         node("more", "more", f"{n_rest} more genes", {"table": "genes"}, n=n_rest)
     observed = {lk["claim_id"] for lk in links if lk["link_type"] == OBSERVED}
     claim_edge_index: dict[tuple[str, str, bool], dict[str, Any]] = {}
+    claim_edge_matches: dict[tuple[str, str, bool], set[str]] = {}
     for cid in sorted(claim_genes):
         pid = x.claims[cid][0]
         pk = node(f"p:{pid}", "paper", papers[pid]["title"], {"paper_id": pid})
@@ -674,6 +827,7 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
             gk = f"g:{gid}"
             if gk in nodes:
                 ekey = (pk, gk, is_obs)
+                claim_edge_matches.setdefault(ekey, set()).update(claim_gene_matches[(cid, gid)])
                 existing = claim_edge_index.get(ekey)
                 if existing is not None:
                     existing["claim_ids"].append(cid)
@@ -682,10 +836,13 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
                         pk, gk, "claim", claim_layer[cid], claim_ids=[cid],
                         **({"observed": True} if is_obs else {}),
                     )
+    for ekey, rec in claim_edge_index.items():
+        rec.update(_match_extra(_match_kind(claim_edge_matches[ekey])))
     regulation = []
     for r in view["parts"]["genes_regulating"]["rows"] + sa["regulation"]:
         name, has_id = (r["object_name"], True) if r["object_name"] else _term(reg, r["object_id"])
         rk = node(f"r:{r['object_id']}", "readout", name, {"readout_id": _scalar(r["object_id"])}, has_id=has_id)
+        reg_match_extra = _match_extra(r.get("disease_match"))
         regulation.append({
             "readout": {"id": _scalar(r["object_id"]), "name": name, "has_registry_id": has_id, "type": r["object_type"]},
             "perturbed_gene": {"id": r["perturbed_gene_id"], "name": r["perturbed_gene_name"]},
@@ -695,12 +852,12 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
             "predicate": r["predicate"], "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
             "direction": r["direction"], "direction_label": plain(DIRECTIONS, r["direction"], "direction"),
             "studied_no_effect": r["studied_no_effect"], "qualifiers": x.qualifiers(r["qualifiers"]),
-            "claim_ids": list(r["claim_ids"]), **x.layer(r["licence_layer"]), "_node": rk})
+            "claim_ids": list(r["claim_ids"]), **reg_match_extra, **x.layer(r["licence_layer"]), "_node": rk})
         for sym in r["disease_genes"]:
             g = drawn_by_symbol.get(sym)
             if g is not None:
                 edge(f"g:{g['gene_id']}", rk, "claim", r["licence_layer"], claim_ids=list(r["claim_ids"]),
-                     direction=r["direction"])
+                     direction=r["direction"], **reg_match_extra)
     tissues = {}
     for kind, key, label in (("tissue", "tissues_affected", "tissue"), ("cell_type", "cell_types_affected", "cell type")):
         part = view["parts"][key]
@@ -708,11 +865,13 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         for r in part["rows"] + part["studied_no_effect"] + sa[kind]:
             tk = node(f"t:{r['term_id']}", kind, r["term_name"], {"term_id": r["term_id"]})
             no = r["relation"] != "affects"
+            tissue_match_extra = _match_extra(r.get("disease_match"))
             groups["studied_no_effect" if no else "affected"].append(
                 {"term_id": r["term_id"], "name": r["term_name"], "claim_ids": list(r["claim_ids"]),
+                 **tissue_match_extra,
                  **x.layer(r["licence_layer"]), "_node": tk})
             edge(disease, tk, "claim", r["licence_layer"], claim_ids=list(r["claim_ids"]),
-                 **({"direction": "null"} if no else {}))
+                 **({"direction": "null"} if no else {}), **tissue_match_extra)
         tissues[kind] = {**groups, "modelled_in": [], "modelled_in_note": MODELLED_IN_NOTE}
         if not groups["affected"]:
             tissues[kind]["empty_reason"] = _why_no_row(view, kind, label)
@@ -756,9 +915,15 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
                                   "link_type_label": plain(LINK_TYPES, c["link_type"], "link type"),
                                   "grade": c["grade"], "grade_label": grade_phrase(c["grade"], g["symbol"]),
                                   "status": c["status"], "status_label": "proposed link",
+                                  **({"disease_match": c["disease_match"],
+                                      "disease_match_label": plain(DISEASE_MATCH_LABELS, c["disease_match"], "disease match")}
+                                     if c.get("disease_match") == DISEASE_MATCH_ALIAS else {}),
                                   **(_as_recorded(c) if c["link_type"] == OBSERVED else {})}
                                  for c in g["linked_claims"]],
                "node": ids.get(f"g:{g['gene_id']}")}
+        gene_only_list = gene_only_by_gene_id.get(g["gene_id"], [])
+        if gene_only_list:
+            out["gene_only_linked_claims"] = gene_only_list
         if g["order_source"] is not None:
             out["order"] = {"score": g["order_score"], "source": g["order_source"],
                             "source_name": sources.name(g["order_source"])}
@@ -796,15 +961,23 @@ def site_data(view: dict[str, Any], combined: dict[str, Any] | None, papers: dic
         "disease": {"id": view["disease_id"], "name": view["disease_name"]},
         "build": {"layers": [OPEN] + ([SHARE_ALIKE] if combined is not None else []),
                   "share_alike": combined is not None},
-        "stats": {"genes_associated": n_open, "claims_from_papers": view["n_claims_linked"],
+        "stats": {"genes_associated": n_open,
+                  "claims_from_papers": view.get("n_claims_linked_exact", view["n_claims_linked"]),
+                  "gene_only_claims": len({item["claim_id"] for item in gene_only_claims}),
                   "papers_read": view["n_papers"], "drugs": sum(d["in_open_sources"] for d in drug_list),
-                  "tissues_and_cell_types": len(tissues["tissue"]["affected"]) + len(tissues["cell_type"]["affected"])},
+                  "tissues_and_cell_types": sum(
+                      1 for kind in ("tissue", "cell_type")
+                      for r in tissues[kind]["affected"]
+                      if r.get("disease_match") != DISEASE_MATCH_ALIAS
+                  )},
         "share_alike_additions": {"genes": len(genes) - n_open, "drugs": sum(not d["in_open_sources"] for d in drug_list)},
-        "coverage": {"genes_with_claims": sum(1 for g in genes if g["in_open_sources"] and g["gene_id"] in with_claims),
+        "coverage": {"genes_with_claims": sum(1 for g in genes if g["in_open_sources"] and g["gene_id"] in with_claims_exact),
                      "genes_associated": n_open},
         "gene_order": {"basis": GENE_ORDER_BASIS, "genes_without_score": sum(g["order_source"] is None for g in genes)},
         "genes": genes_out, "regulation": regulation,
         **({} if regulation else {"regulation_empty_reason": _why_no_row(view, "tissue", "effect")}), "tissues": tissues, "drugs": drugs_out, "claims": claims,
+        **({"disease_context_claims": disease_context_claims} if disease_context_claims else {}),
+        **({"gene_only_claims": gene_only_claims} if gene_only_claims else {}),
         **({"open_questions": open_questions} if open_questions else {}),
         "entry_problem_claims": sorted({p["claim_id"] for p in view["entry_problems"]}),
         "papers": [{"paper_id": pid, "title": p["title"], "year": p["year"],
@@ -918,6 +1091,7 @@ def _check_apart(pos: dict[str, tuple], keys: list[str]) -> None:
     if missing:
         raise ValueError(f"layout has no place for nodes {sorted(missing)}")
     dmin = DMIN
+    dmin_tol = dmin - 1e-6
     inv = 1.0 / dmin
     hypot = math.hypot
     floor = math.floor
@@ -937,11 +1111,11 @@ def _check_apart(pos: dict[str, tuple], keys: list[str]) -> None:
                     continue
                 if type(cell) is list:
                     for other, ox, oy in cell:
-                        if hypot(x - ox, y - oy) < dmin:
+                        if hypot(x - ox, y - oy) < dmin_tol:
                             raise ValueError(f"layout put {other} and {k} closer than {dmin}")
                 else:
                     other, ox, oy = cell
-                    if hypot(x - ox, y - oy) < dmin:
+                    if hypot(x - ox, y - oy) < dmin_tol:
                         raise ValueError(f"layout put {other} and {k} closer than {dmin}")
         ck = (gx, gy)
         prev = grid_get(ck)
@@ -1425,6 +1599,10 @@ def _claim_item(c: dict[str, Any], papers: dict[str, dict[str, Any]], anchor: st
     marks += [f"“{t}”{NO_ID_SUFFIX}" for t in c["terms_without_id"]]
     marks += ["the paper has been retracted"] if c["paper_retracted"] else []
     marks += ["linked through a share-alike source"] if c["layer"] == SHARE_ALIKE else []
+    if c.get("disease_match") == DISEASE_MATCH_ALIAS:
+        marks.append("resolved alias")
+    elif c.get("disease_match") == "mixed":
+        marks.append("exact ID and resolved alias")
     item = {"text": c["sentence"], "status": c["status_label"], "marks": marks,
             "where": f"Where in the paper: {c['where']}.", "paper": p["title"] + (f" ({p['year']})" if p["year"] else ""),
             "href": p["url"], "anchor": anchor, "ref": f"Claim {c['claim_id']}"}
@@ -1460,9 +1638,12 @@ def _panels(data: dict[str, Any]) -> tuple[dict[str, dict], dict[str, dict], dic
                      f"{b['label']}: studied, no effect found" if ed.get("direction") == "null" else
                      f"{a['label']} affects {b['label']}" if a["type"] == "disease" else
                      f"Claims about {b['label']} in this paper")
-            p = {"title": title, "lines": ["From claims in papers, not yet verified."]
-                 + ([LINK_TYPES[OBSERVED][0].upper() + LINK_TYPES[OBSERVED][1:] + "."] if ed.get("observed") else []),
-                 "sections": [claims_sec(ed["claim_ids"])]}
+            lines = ["From claims in papers, not yet verified."]
+            if ed.get("observed"):
+                lines.append(LINK_TYPES[OBSERVED][0].upper() + LINK_TYPES[OBSERVED][1:] + ".")
+            if ed.get("disease_match_label"):
+                lines.append(f"Disease match: {ed['disease_match_label']}.")
+            p = {"title": title, "lines": lines, "sections": [claims_sec(ed["claim_ids"])]}
         elif k == "drug_target":
             rows = [t for t in drugs[ed["drug_id"]]["targets"] if t["gene_id"] == ed["gene_id"] and t["layer"] == ed["layer"]]
             p = {"title": f"{a['label']} acts on {b['label']}", "lines": [],
@@ -1770,11 +1951,19 @@ def render_disease_page(data: dict[str, Any]) -> str:
     def claim_links(ids: list[str], sep: str = "<br>") -> str:
         return sep.join(_link(items[c]["anchor"], items[c]["text"]) for c in ids if c in items)
 
+    def alias_mark(match_kind: str | None) -> str:
+        if match_kind == DISEASE_MATCH_ALIAS:
+            return ' <span class="mark" title="resolved canonical disease alias">resolved alias</span>'
+        if match_kind == "mixed":
+            return ' <span class="mark" title="exact MONDO ID and resolved canonical disease alias">exact ID and resolved alias</span>'
+        return ""
+
     grows = []
     for g in data["genes"]:
         lines = [_src_item(r, _score(r)) for r in g["sources"]]
         filt = " ".join([g["symbol"], g["gene_id"]] + [x["text"] for x in lines]).lower()
         cids = list(dict.fromkeys(c["claim_id"] for c in g["linked_claims"]))
+        claim_match = {c["claim_id"]: c.get("disease_match") for c in g["linked_claims"]}
         order = g.get("order")
         order_text = f"{order['score']:.3f} ({order['source_name']})" if order else "no single-source score"
         grows.append(
@@ -1784,7 +1973,7 @@ def render_disease_page(data: dict[str, Any]) -> str:
             f'{e(order_text)}</td>'
             f'<td>{"<br>".join(_line_html(x) for x in lines)}</td>'
             f'<td data-v="{len(cids)}"><span class="mono">{len(cids)}</span>'
-            + (f"<ul>{''.join('<li>' + claim_links([c]) + '</li>' for c in cids)}</ul>" if cids else "") + "</td></tr>")
+            + (f"<ul>{''.join('<li>' + claim_links([c]) + alias_mark(claim_match.get(c)) + '</li>' for c in cids)}</ul>" if cids else "") + "</td></tr>")
     genes_html = (f'<section><h2 id="genes">Genes associated with the disease ({st["genes_associated"]})</h2>'
                   f"<p>Genes the public databases associate with {e(name)}, via Open Targets, in the order of the "
                   f"{e(data['gene_order']['basis'])}.</p>"
@@ -1794,7 +1983,8 @@ def render_disease_page(data: dict[str, Any]) -> str:
                             ("Claims from papers", "num")], grows, "genes") + "</section>")
 
     if data["regulation"]:
-        rrows = [f"<tr><td>{e(r['readout']['name'])} {_focus_link(r['node'])}</td><td>{claim_links(r['claim_ids'])}</td>"
+        rrows = [f"<tr><td>{e(r['readout']['name'])} {_focus_link(r['node'])}</td>"
+                 f"<td>{claim_links(r['claim_ids'])}{alias_mark(r.get('disease_match'))}</td>"
                  f"<td>{e(', '.join(r['disease_genes']))}</td><td>"
                  + e("studied, no effect found" if r["studied_no_effect"] else r["direction_label"])
                  + (' <span class="mark sa">Share-alike</span>' if r["layer"] == SHARE_ALIKE else "")
@@ -1816,13 +2006,15 @@ def render_disease_page(data: dict[str, Any]) -> str:
         body = f"<h3>{e(label.capitalize())}s affected</h3>"
         if tv["affected"]:
             body += "<ul>" + "".join(f"<li>{e(r['name'])} <span class=\"mono note\">{e(r['term_id'])}</span>: "
-                                     f"{claim_links(r['claim_ids'], ', ')}</li>" for r in tv["affected"]) + "</ul>"
+                                     f"{claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'))}</li>"
+                                     for r in tv["affected"]) + "</ul>"
         else:
             body += f'<p class="empty">{e(tv["empty_reason"])}</p>'
         body += f'<h3>Modelled in</h3><p class="empty">{e(tv["modelled_in_note"])}</p>'
         if tv["studied_no_effect"]:
             body += (f"<h3>{e(label.capitalize())}s studied, no effect found</h3><ul>" + "".join(
-                f"<li>{e(r['name'])}: {claim_links(r['claim_ids'], ', ')}</li>" for r in tv["studied_no_effect"])
+                f"<li>{e(r['name'])}: {claim_links(r['claim_ids'], ', ')}{alias_mark(r.get('disease_match'))}</li>"
+                for r in tv["studied_no_effect"])
                 + "</ul>")
         tparts.append(body)
     tissues_html = ('<section><h2 id="tissues">Tissues and cell types</h2><p>Where perturbing a disease gene had an '
@@ -1861,6 +2053,65 @@ def render_disease_page(data: dict[str, Any]) -> str:
                    + ("".join(blocks) or '<p class="empty">No claim from the papers read so far reaches this disease.</p>')
                    + ("<h3>Claims that record this disease but do not link to it</h3><ul>" + "".join(not_linked)
                       + "</ul>" if not_linked else "") + problems + "</section>")
+    disease_ctx_html = ""
+    if data.get("disease_context_claims"):
+        ctx_rows = []
+        for dc in data["disease_context_claims"]:
+            it_dc = items.get(dc["claim_id"])
+            if it_dc is None:
+                continue
+            match_detail = (
+                f"{dc['disease_match_label']} ({dc['matched_label']})"
+                if dc.get("matched_label")
+                else dc["disease_match_label"]
+            )
+            ctx_rows.append(
+                f'<li><span class="mark proposed">{e(dc["grade_label"])}</span> '
+                f'<span class="mark">{e(match_detail)}</span> '
+                f'{claim_links([dc["claim_id"]])} '
+                f'<span class="note">({e(it_dc["paper"])})</span></li>'
+            )
+        if ctx_rows:
+            disease_ctx_html = (
+                f'<section><h2 id="disease-context">Disease-context claims ({len(ctx_rows)})</h2>'
+                "<p>Claims recorded in samples with this disease context (context.disease_state), without a direct "
+                "Open Targets disease-gene perturbation or observation link. Kept separate from direct causal counts.</p>"
+                "<ul>" + "".join(ctx_rows) + "</ul></section>"
+            )
+
+    gene_only_html = ""
+    if data.get("gene_only_claims"):
+        papers_by_id = {p["paper_id"]: p for p in data["papers"]}
+        go_rows = []
+        for go in data["gene_only_claims"]:
+            p_info = papers_by_id.get(go["paper_id"], {})
+            p_title = p_info.get("title") or go["paper_id"]
+            if p_info.get("year"):
+                p_title = f"{p_title} ({p_info['year']})"
+            src_names = ", ".join(s["source_name"] for s in go["sources"])
+            c_status_lbl = go.get("claim_status_label") or plain(
+                CLAIM_VERIFICATION_LABELS, go.get("claim_status") or CLAIM_VERIFICATION_CODE, "verification status"
+            )
+            retracted_mark = ' <span class="mark">the paper has been retracted</span>' if go.get("paper_retracted") else ""
+            go_rows.append(
+                f'<li><span class="mark proposed">{e(go["disease_link_label"])}</span> '
+                f'<span class="mark">{e(c_status_lbl)}</span>'
+                f'{retracted_mark} '
+                f'<span class="mark">{e(go["grade_label"])}</span> '
+                f'<span class="mark">{e(src_names)}</span> '
+                f'{e(go["sentence"])} '
+                f'<span class="note">({_link(p_info.get("url"), p_title)}; {e(go["where"])}; '
+                f'<span class="mono">{e(go["claim_id"])}</span>)</span></li>'
+            )
+        n_go_claims = len({go["claim_id"] for go in data["gene_only_claims"]})
+        gene_only_html = (
+            f'<section><h2 id="gene-only">Gene-only claims (no disease on record) ({n_go_claims})</h2>'
+            "<p>Claims whose perturbed gene (or its human ortholog) is associated with this disease through a curated "
+            "genetic source, where the sample context records no disease. Kept separate from direct disease-linked "
+            "claim counts and tissue effects.</p>"
+            "<ul>" + "".join(go_rows) + "</ul></section>"
+        )
+
     open_q_html = ""
     if data.get("open_questions"):
         papers_by_id = {p["paper_id"]: p for p in data["papers"]}
@@ -1906,7 +2157,7 @@ def render_disease_page(data: dict[str, Any]) -> str:
                               ("Note", None)], srows) + "</section>")
 
     body = (top + "<main>" + hero + mapsec + genes_html + reg_html + tissues_html + drugs_html + claims_html
-            + open_q_html + papers_html + sources_html + f"<footer>{e(SITE_NAME)}. {e(PREVIEW_MARK)}.</footer></main>")
+            + disease_ctx_html + gene_only_html + open_q_html + papers_html + sources_html + f"<footer>{e(SITE_NAME)}. {e(PREVIEW_MARK)}.</footer></main>")
     return _page(f"{title} - {SITE_NAME}", body)
 
 
@@ -1981,7 +2232,9 @@ CLAIMS_MAP_FILE = "claims_map.json"
 NODE_KINDS = {"gene": "gene", "rna": "gene", "protein": "gene", "disease": "disease", "cell_type": "cell_type",
               "anatomy": "tissue", "measured_outcome": "measured_outcome", "gene_set": "gene_set",
               "chemical": "drug_or_perturbation"}
-ID_KINDS = (*REGISTRY_TYPE_BY_KIND, "gene_set")
+OPTIONAL_ID_KINDS = ("pathway_or_process", "measured_outcome")
+STRICT_ID_KINDS = tuple(k for k in (*REGISTRY_TYPE_BY_KIND, "gene_set") if k not in OPTIONAL_ID_KINDS)
+ID_KINDS = STRICT_ID_KINDS
 NODE_KIND_LABELS = {"gene": "gene", "disease": "disease", "cell_type": "cell type", "tissue": "tissue",
                     "measured_outcome": "measured outcome", "gene_set": "gene set",
                     "drug_or_perturbation": "drug or perturbation", "other": "other"}
@@ -2011,7 +2264,7 @@ def _thing(reg: Registry, participant: dict[str, Any]) -> tuple[str, str, str, b
     key = participant.get("id") or _fold(label)
     if participant.get("defined_as"):
         key = f"{key} defined as {_fold(participant['defined_as'])}"
-    per_paper = kind in ID_KINDS or kind == "other"
+    per_paper = kind in STRICT_ID_KINDS or kind == "other" or (kind in OPTIONAL_ID_KINDS and bool(participant.get("id")))
     if participant.get("measures"):
         _, measured_key, measured_label, _, measured_per_paper = _thing(reg, participant["measures"])
         key, label = f"{key} of {measured_key}", f"{label} of {measured_label}"
@@ -2025,9 +2278,9 @@ def _node(reg: Registry, participant: dict[str, Any], paper_id: str) -> dict[str
 
     - An ID the registry resolves is the key, and the node joins every paper that names it (has_registry_id).
     - A gene set with a source and an ID is keyed by both and joins papers, though the registry holds no gene sets.
-    - A kind with an identifier source (ID_KINDS) whose ID is missing or not in the registry, and the kind `other`,
-      are keyed by the ID as written or else the label, and scoped to their paper: <paper_id>:<kind>:<key>.
-    - A kind with no identifier source yet (a measured outcome, a pathway or process, a cellular component, ...) is
+    - A kind requiring an identifier source (STRICT_ID_KINDS) whose ID is missing or not in the registry, and the kind
+      `other`, are keyed by the ID as written or else the label, and scoped to their paper: <paper_id>:<kind>:<key>.
+    - A kind with optional or no identifier source yet (OPTIONAL_ID_KINDS, a cellular component, ...) without an ID is
       keyed by its label in lower case with single spaces, and joins papers.
     A measured outcome adds what it measures to its key, and a perturbation is its action and its target; either is
     scoped to its paper when the thing inside is."""
@@ -2040,13 +2293,16 @@ def _node(reg: Registry, participant: dict[str, Any], paper_id: str) -> dict[str
 
 def _end(participant: dict[str, Any], node_id: str) -> str:
     """One end of a claim as a link compares it: its node, and what else the claim_key compares there (a form, a
-    unit, a dose)."""
+    unit on a measured outcome, a dose)."""
     of_the_thing = ("kind", "label", "id", "measures", "source", "defined_as")
     if "action" in participant:
         rest = {k: v for k, v in participant.items() if k != "entity"}
-        rest["entity"] = {k: v for k, v in participant["entity"].items() if k not in of_the_thing}
+        ent = participant["entity"]
+        drop = (*of_the_thing, "unit") if ent.get("kind") == "phenotype" else of_the_thing
+        rest["entity"] = {k: v for k, v in ent.items() if k not in drop}
     else:
-        rest = {k: v for k, v in participant.items() if k not in of_the_thing}
+        drop = (*of_the_thing, "unit") if participant.get("kind") == "phenotype" else of_the_thing
+        rest = {k: v for k, v in participant.items() if k not in drop}
     return json.dumps({**rest, "node": node_id}, sort_keys=True)
 
 
@@ -2321,7 +2577,8 @@ def _rerun_counts_by_login(papers_root: Path, dirs: set[Path]) -> dict[str, tupl
 
 
 def review_and_rerun_tallies(
-    papers_root: Path, entries: list[dict[str, Any]], *, only_dirs: set[Path] | None = None
+    papers_root: Path, entries: list[dict[str, Any]], *, only_dirs: set[Path] | None = None,
+    allow_untracked_reviews: set[Path] | None = None,
 ) -> dict[str, Any]:
     """Scan reviews, rerun receipts and data checks once, for the paper folders in `entries` only.
 
@@ -2345,7 +2602,8 @@ def review_and_rerun_tallies(
     return {
         "reviews": review_tally(Path(papers_root), stale_reviews=unscored, only_dirs=keep,
                                 data_changed_reviews=data_changed, invalid_reviews=invalid, history_cache=history,
-                                first_filings_out=first_filings_out),
+                                first_filings_out=first_filings_out,
+                                allow_untracked_reviews=allow_untracked_reviews),
         "unscored_reviews": unscored,
         "data_changed_reviews": data_changed,
         "invalid_reviews": invalid,
@@ -2379,14 +2637,29 @@ def _data_agreement_by_login(papers_root: Path, dirs: set[Path]) -> dict[str, di
 
 
 def _warn_unscored_reviews(unscored: list[dict[str, str]]) -> None:
-    from a4b.reviews import FIRST_FILING_NOT_IN_GIT
+    from a4b.reviews import (
+        FIRST_FILING_MERGE_COMMIT,
+        FIRST_FILING_NOT_IN_GIT,
+        FIRST_FILING_OTHER_ACCOUNT,
+        FIRST_FILING_UNREADABLE,
+        FIRST_FILING_UNTRACKED,
+    )
 
-    scored = sum(x["reason"] == FIRST_FILING_NOT_IN_GIT for x in unscored)
-    if scored:
-        noun = "review" if scored == 1 else "reviews"
-        print(f"WARNING: scored {scored} {noun} on the file as it is now: the folder is in no git repository, so no first "
-              "filing could be read.", file=sys.stderr)
-    zero = len(unscored) - scored
+    by_reason = (
+        (FIRST_FILING_NOT_IN_GIT, "scored {n} {noun} on the file as it is now: the folder is in no git repository, so no first filing could be read."),
+        (FIRST_FILING_UNTRACKED, "scored {n} {noun} on the file as it is now: the review file is not tracked by git, so no first filing could be read."),
+        (FIRST_FILING_UNREADABLE, "gave 0 points to {n} {noun}: first filing of the review cannot be read from git."),
+        (FIRST_FILING_OTHER_ACCOUNT, "gave 0 points to {n} {noun}: first filing of the review was filed by another account."),
+        (FIRST_FILING_MERGE_COMMIT, "gave 0 points to {n} {noun}: first filing of the review reached main in a merge commit."),
+    )
+    handled = 0
+    for reason, template in by_reason:
+        n = sum(x["reason"] == reason for x in unscored)
+        if n:
+            handled += n
+            noun = "review" if n == 1 else "reviews"
+            print("WARNING: " + template.format(n=n, noun=noun), file=sys.stderr)
+    zero = len(unscored) - handled
     if not zero:
         return
     noun = "review" if zero == 1 else "reviews"
@@ -2409,7 +2682,7 @@ def _write_review_exclusions_csv(
     data_changed: list[dict[str, str]],
 ) -> None:
     """One row per review left out or counted with a check skipped: file, what happened and why."""
-    from a4b.reviews import FIRST_FILING_NOT_IN_GIT
+    from a4b.reviews import FIRST_FILING_NOT_IN_GIT, FIRST_FILING_UNTRACKED
 
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=["review", "outcome", "reason"], lineterminator="\n")
@@ -2421,7 +2694,11 @@ def _write_review_exclusions_csv(
                 rel = Path(item["path"]).resolve().relative_to(root).as_posix()
             except ValueError:
                 rel = item["path"]
-            named = "scored_on_current_file" if item["reason"] == FIRST_FILING_NOT_IN_GIT else outcome
+            named = (
+                "scored_on_current_file"
+                if item["reason"] in (FIRST_FILING_NOT_IN_GIT, FIRST_FILING_UNTRACKED)
+                else outcome
+            )
             writer.writerow({"review": rel, "outcome": named, "reason": item["reason"].replace(str(root) + "/", "")})
     path.write_text(buf.getvalue(), encoding="utf-8")
 
@@ -3062,6 +3339,13 @@ def _write_exclusions_csv(path: Path, excluded_entries: list[dict[str, str]]) ->
     path.write_text(buf.getvalue(), encoding="utf-8")
 
 
+def _paper_access_statuses(paper_docs: dict[str, dict[str, Any]]) -> dict[str, str]:
+    return {
+        pid: (doc.get("access_status") if isinstance(doc, dict) and isinstance(doc.get("access_status"), str) else "")
+        for pid, doc in paper_docs.items()
+    }
+
+
 def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str | Path,
                  include_share_alike: bool = False, reg: Registry | None = None,
                  _loaded: dict[str, Any] | None = None, _demo_checked: bool = False,
@@ -3082,7 +3366,12 @@ def disease_data(disease_ids: list[str], papers_root: str | Path, views_dir: str
     view_entries = loaded["view_entries"]
     statuses = (
         claim_statuses if claim_statuses is not None
-        else resolve_papers_verification_statuses(papers_root, view_entries, repo_root=repo_root)
+        else resolve_papers_verification_statuses(
+            papers_root,
+            view_entries,
+            repo_root=repo_root,
+            access_statuses=_paper_access_statuses(loaded["paper_docs"]),
+        )
     )
     papers = _paper_info(view_entries, papers_root=papers_root, paper_docs=loaded["paper_docs"])
     with tempfile.TemporaryDirectory(prefix="a4b_site_") as tmp:
@@ -3114,7 +3403,8 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
                      release_tag: str = "map-latest",
                      repo_root: str | Path | None = None,
                      only_dirs: set[Path] | None = None,
-                     cache_dir: str | Path | None = None) -> dict[str, Any]:
+                     cache_dir: str | Path | None = None,
+                     allow_untracked_reviews: set[Path] | None = None) -> dict[str, Any]:
     """Write one JSON file of site_data per disease, claims_map.json, points.json, contributors.json, reviews.json,
     exclusions.csv and index.json listing them, into out_dir. Nothing is written unless every disease passes the checks.
 
@@ -3137,7 +3427,9 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     from a4b.reviews import review_disagreement
 
     stale_reviews: list[dict[str, str]] = []
-    tallies = review_and_rerun_tallies(papers_path, v02_entries, only_dirs=only_dirs)
+    tallies = review_and_rerun_tallies(
+        papers_path, v02_entries, only_dirs=only_dirs, allow_untracked_reviews=allow_untracked_reviews,
+    )
     verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] = {}
     disagreement = review_disagreement(
         papers_path,
@@ -3155,6 +3447,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         only_dirs=tallies["keep"],
         history_cache=tallies["history"],
         verdicts_by_paper=verdicts_by_paper,
+        access_statuses=_paper_access_statuses(loaded["paper_docs"]),
     )
     pages = list(disease_data(
         disease_ids, papers_path, views_dir, include_share_alike, reg,

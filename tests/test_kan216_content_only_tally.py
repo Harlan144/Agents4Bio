@@ -129,6 +129,7 @@ def _desk_row(repo: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 # ------------------------------------------------------------------ an in-flight review across an own edit stays tallied
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", ["comment", "reorder"])
 def test_a_review_made_before_an_own_edit_is_still_tallied_after_more_than_the_history_window_of_edits(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str,

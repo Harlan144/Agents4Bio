@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -48,13 +47,7 @@ FORBIDDEN_NON_OPEN_CORE_SOURCES = {
 }
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def test_raw_slice_removed_and_open_core_views_pass_verifier_in_isolated_stdlib_mode() -> None:
     assert not OLD_RAW_SLICE.exists(), f"{OLD_RAW_SLICE} raw Open Targets files must be removed"

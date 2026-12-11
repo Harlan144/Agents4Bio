@@ -95,9 +95,16 @@ REGISTRY_TYPE_BY_KIND: dict[str, set[str]] = {
     "cell_type": {"cell_type"},
     "phenotype": {"phenotype"},
     "organism": {"taxon"},
+    "pathway_or_process": {"pathway_or_process", "biological_process"},
 }
 INTERVENTIONAL_DESIGNS = ("randomised_controlled_trial", "non_randomised_intervention", "controlled_laboratory_experiment")
 SIGNED_ASSOCIATION = ("positively_associated_with", "negatively_associated_with")
+ABSENT_TESTED_SIGNIFICANCE = frozenset({"significant", "not_significant", "nominal", "asserted_without_test"})
+ABSENT_COMPARATIVE_STAT_KEYS = frozenset({
+    "p_value", "adjusted_p_value", "p_value_adjusted", "fdr", "q_value",
+    "fold_change", "log2_fold_change", "log_fold_change", "effect_size",
+    "odds_ratio", "hazard_ratio", "risk_ratio", "r", "r_squared", "rho", "beta",
+})
 
 
 def _is_finite_number(checker: Any, instance: Any) -> bool:
@@ -914,9 +921,13 @@ def _claims_post_checks(claims_doc: dict[str, Any], repo_root: Path | None) -> l
 
 
 def _identity(node: Any) -> Any:
-    """A participant without its label where it has an id, so two spellings of one resolved thing compare equal."""
+    """A participant without its label where it has an id (and without unit on phenotype), so resolved variants compare equal."""
     if isinstance(node, dict):
-        return {k: _identity(v) for k, v in node.items() if not (k == "label" and "id" in node)}
+        return {
+            k: _identity(v)
+            for k, v in node.items()
+            if not (k == "label" and "id" in node) and not (k == "unit" and node.get("kind") == "phenotype")
+        }
     if isinstance(node, list):
         return [_identity(v) for v in node]
     return node
@@ -994,6 +1005,23 @@ def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tu
                         cid, "same_association_twice",
                         f"Claim {other['claim_id']} states the same association with subject and object in the opposite order.",
                     ))
+        if claim.get("direction") == "absent":
+            if applied:
+                marks.append((
+                    cid, "absent_with_perturbation",
+                    "A loss caused by something applied is written decreases, not absent; absent is kept for a "
+                    "descriptive relation looked for with nothing applied.",
+                ))
+            stats = claim.get("reported_stats")
+            has_comp_stats = isinstance(stats, dict) and any(k in ABSENT_COMPARATIVE_STAT_KEYS for k in stats)
+            if (isinstance(comparison, dict)
+                    or claim.get("significance") in ABSENT_TESTED_SIGNIFICANCE
+                    or has_comp_stats):
+                marks.append((
+                    cid, "absent_with_comparison_or_stats",
+                    "An absent claim states that nothing was found with nothing compared, so its significance is "
+                    "usually not_tested and it carries no comparison or effect statistics.",
+                ))
     return marks
 
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
-import socket
 import sys
 
 import pytest
@@ -13,42 +12,26 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
-from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HOSTILE = '<img src=x onerror=alert(1)>"\'</script><script>alert(2)</script>'
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+from conftest import build_kan129_site
 
 
 @pytest.fixture(scope="module")
-def built_polish_site(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    base = tmp_path_factory.mktemp("launch_polish_site")
-    tables_dir = base / "tables"
-    views_dir = base / "views"
-    papers_root = base / "papers"
-    exp_dir = base / "export"
-    site_dir = base / "dist"
-
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    stage_synth_kan129_papers(base, licence="CC-BY-4.0")
-
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
-    export_site_data([DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
-    web_build.build_first_slice(exp_dir, site_dir, repo_root=REPO_ROOT, site_url="https://agents4bio.com")
+def built_polish_site(tmp_path_factory: pytest.TempPathFactory, views_dir: Path, synth_reg: Registry) -> Path:
+    _, _, site_dir, _ = build_kan129_site(
+        tmp_path_factory, "launch_polish_site", views_dir, synth_reg,
+        site_url="https://agents4bio.com", with_specimens=False,
+    )
     return site_dir
 
 
@@ -120,7 +103,7 @@ def test_join_md_orientation_and_current_cli_accuracy() -> None:
         "a4b next --set starter",
         "a4b beat <lease_id>",
         "a4b release <lease_id>",
-        "a4b-desk-client",
+        "User-Agent: Python-urllib/3",
         "a4b next --review",
         "a4b next --rerun",
         "a4b-approve <40-hex sha>",
