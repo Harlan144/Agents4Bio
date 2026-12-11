@@ -597,6 +597,8 @@ def run_check(
     stage_runner: Any = None,
 ) -> dict[str, str] | None:
     """Run the full `gate` check. Returns validated output dict, or None if run should exit quietly."""
+    if hasattr(api, "set_paper_context"):
+        api.set_paper_context(f"PR#{pr_number}")
     pr = api.get_pr(pr_number)
     if pr.get("state") != "open" or pr.get("draft"):
         return None
@@ -650,6 +652,19 @@ def run_check(
     changed_files_count = int(pr.get("changed_files") or 0)
     files = api.list_pr_files(pr_number)
     cls = classify_pr_files(files, changed_files_count, repo_root)
+    tracker = getattr(api, "tracker", None)
+    if cls.pmcid:
+        if tracker is not None:
+            tracker.rekey_paper(f"PR#{pr_number}", cls.pmcid)
+            tracker.set_papers_count(1)
+        if hasattr(api, "set_paper_context"):
+            api.set_paper_context(cls.pmcid)
+    else:
+        if hasattr(api, "set_paper_context"):
+            api.set_paper_context(None)
+        if tracker is not None:
+            tracker.per_paper.pop(f"PR#{pr_number}", None)
+            tracker.set_papers_count(0)
     if cls.kind in ("tooling", "flag", "fail"):
         return result(cls.kind, cls.pmcid, cls.reasons, mode=cls.kind)
 

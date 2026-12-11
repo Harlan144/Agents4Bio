@@ -30,6 +30,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job sweep \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - name: Restore sweep state cache
         continue-on-error: true
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
@@ -52,3 +64,24 @@ jobs:
         with:
           path: .paper_gate_sweep_state.json
           key: a4b-paper-gate-sweep-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job sweep \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-sweep
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7

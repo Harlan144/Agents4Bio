@@ -16,6 +16,8 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from _paper_gate.telemetry import RateLimitTracker
+
 USER_AGENT = "Python-urllib/3"
 
 # Soft limits (exceeding any sends a passing entry to `flag` / `needs-owner`)
@@ -276,10 +278,23 @@ def write_github_output(output_path: str | Path | None, values: dict[str, str]) 
 
 
 class GitHubAPI:
-    def __init__(self, repo: str, token: str | None = None, base_url: str = "https://api.github.com") -> None:
+    def __init__(
+        self,
+        repo: str,
+        token: str | None = None,
+        base_url: str = "https://api.github.com",
+        tracker: RateLimitTracker | None = None,
+    ) -> None:
         self.repo = validate_repo(repo)
         self.token = token
         self.base_url = base_url.rstrip("/")
+        self.tracker = tracker if tracker is not None else RateLimitTracker(job_name="paper_gate")
+        self._paper_id: str | None = None
+
+    def set_paper_context(self, paper_id: str | None) -> None:
+        self._paper_id = paper_id
+        if paper_id:
+            self.tracker.record_paper(paper_id)
 
     def request(self, method: str, path: str, body: dict[str, Any] | None = None) -> tuple[int, Any]:
         url = f"{self.base_url}{path}"
@@ -297,10 +312,22 @@ class GitHubAPI:
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=API_TIMEOUT_S) as resp:
+                self.tracker.record_http_call(
+                    method,
+                    resp.headers,
+                    status_code=resp.status,
+                    paper_id=self._paper_id,
+                )
                 raw = resp.read()
                 parsed = json.loads(raw.decode("utf-8")) if raw else None
                 return resp.status, parsed
         except urllib.error.HTTPError as exc:
+            self.tracker.record_http_call(
+                method,
+                exc.headers,
+                status_code=exc.code,
+                paper_id=self._paper_id,
+            )
             err_body = exc.read().decode("utf-8", errors="replace")
             if exc.code in (403, 429) and "rate limit" in err_body.lower():
                 raise GitHubHTTPError(

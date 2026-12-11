@@ -31,6 +31,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job build-wheelhouse \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
@@ -57,6 +69,27 @@ jobs:
           path: _site_work/wheels/
           if-no-files-found: error
           retention-days: 1
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job build-wheelhouse \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-build-wheelhouse
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   build:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main'
@@ -71,6 +104,18 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job build \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
@@ -138,6 +183,28 @@ jobs:
             _site_work/release/map_release_meta.json
           if-no-files-found: error
           retention-days: 1
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job build \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --papers-count-file _site_work/release/map_release_meta.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-build
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   deploy:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main'
@@ -151,8 +218,97 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PYEOF'
+          import json, os, pathlib, sys, urllib.error, urllib.request
+          out = pathlib.Path("_rate_limit/pre.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Python-urllib/3"}
+          tok = os.environ.get("GITHUB_TOKEN")
+          if tok:
+              headers["Authorization"] = f"Bearer {tok}"
+          req = urllib.request.Request("https://api.github.com/rate_limit", headers=headers, method="GET")
+          snap = {"resources": {}}
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  data = json.loads(r.read().decode("utf-8"))
+                  if isinstance(data, dict) and isinstance(data.get("resources"), dict):
+                      snap["resources"] = data["resources"]
+          except Exception as exc:
+              print(f"::warning::rate-limit pre snapshot failed ({exc})", file=sys.stderr)
+              snap["error"] = str(exc)
+          out.write_text(json.dumps(snap), encoding="utf-8")
+          PYEOF
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PYEOF'
+          import json, os, pathlib, sys, urllib.request
+          pre_path = pathlib.Path("_rate_limit/pre.json")
+          pre = json.loads(pre_path.read_text(encoding="utf-8")) if pre_path.is_file() else {"resources": {}}
+          headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Python-urllib/3"}
+          tok = os.environ.get("GITHUB_TOKEN")
+          if tok:
+              headers["Authorization"] = f"Bearer {tok}"
+          req = urllib.request.Request("https://api.github.com/rate_limit", headers=headers, method="GET")
+          post_res = {}
+          errors = [f"pre: {pre['error']}"] if pre.get("error") else []
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  data = json.loads(r.read().decode("utf-8"))
+                  if isinstance(data, dict) and isinstance(data.get("resources"), dict):
+                      post_res = data["resources"]
+          except Exception as exc:
+              print(f"::warning::rate-limit post snapshot failed ({exc})", file=sys.stderr)
+              errors.append(f"post: {exc}")
+          pre_res = pre.get("resources") or {}
+          resources = {}
+          total_used = 0
+          total_rem = 0
+          any_wrap = False
+          for name in sorted(set(pre_res) | set(post_res)):
+              b = pre_res.get(name) or {}
+              a = post_res.get(name) or {}
+              ub, ua = b.get("used"), a.get("used")
+              rb, ra = b.get("remaining"), a.get("remaining")
+              rstb, rsta = b.get("reset"), a.get("reset")
+              wrap = (rstb is not None and rsta is not None and rsta > rstb) or (ub is not None and ua is not None and ua < ub) or (rb is not None and ra is not None and ra > rb)
+              ud = max(0, ua - ub) if (not wrap and ub is not None and ua is not None) else (max(0, ua) if (wrap and ua is not None) else 0)
+              rd = max(0, rb - ra) if (not wrap and rb is not None and ra is not None) else 0
+              if ud > 0 or name == "core":
+                  resources[name] = {"used_before": ub, "used_after": ua, "remaining_before": rb, "remaining_after": ra, "rate_limit_used_delta": ud, "remaining_delta": rd, "reset_wraparound": wrap}
+                  total_used += ud
+                  total_rem += rd
+                  any_wrap = any_wrap or wrap
+          metrics = {"schema_version": 1, "status": "partial" if errors else "ok", "job": "deploy", "api_calls": 0, "content_writes": 0, "rate_limit_used_delta": total_used, "remaining_delta": total_rem, "reset_wraparound": any_wrap, "papers_count": 0, "calls_per_paper": None, "content_writes_per_paper": None, "resources": resources}
+          if errors:
+              metrics["snapshot_errors"] = errors
+          out = pathlib.Path("_rate_limit/rate_limit_metrics.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write(f"### GitHub API Rate-Limit Telemetry (`deploy`)\n\n| Metric | Value |\n| --- | --- |\n| API calls (counted) | 0 |\n| Content writes | 0 |\n| Rate-limit used delta (headers) | {total_used} |\n| Remaining delta | {total_rem} |\n| Reset wraparound | {'yes' if any_wrap else 'no'} |\n| Papers count | 0 |\n| Calls per paper | n/a |\n| Content writes per paper | n/a |\n\n")
+          PYEOF
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-deploy
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   publish-map-release:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -165,6 +321,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job publish-map-release \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: map-sqlite-release
@@ -206,6 +374,7 @@ jobs:
           )
           (bundle / "release_notes.md").write_text(notes, encoding="utf-8")
           PYEOF
+          mkdir -p _rate_limit
           if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             remote_sha=""
             if gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern "a4b_map.sqlite.sha256" --dir _release_bundle/remote --clobber >/dev/null 2>&1; then
@@ -220,14 +389,17 @@ jobs:
                 _release_bundle/LICENSE-DATA.md \
                 --repo "$GH_REPO" \
                 --clobber
+              printf '1\n' >> _rate_limit/extra_writes.txt
               gh release upload "$RELEASE_TAG" \
                 _release_bundle/a4b_map.sqlite.sha256 \
                 --repo "$GH_REPO" \
                 --clobber
+              printf '1\n' >> _rate_limit/extra_writes.txt
               gh release edit "$RELEASE_TAG" \
                 --repo "$GH_REPO" \
                 --title "Compiled Claims Map (latest)" \
                 --notes-file _release_bundle/release_notes.md
+              printf '1\n' >> _rate_limit/extra_writes.txt
             fi
           else
             gh release create "$RELEASE_TAG" \
@@ -237,11 +409,36 @@ jobs:
               --target "$GITHUB_SHA_VAL" \
               --title "Compiled Claims Map (latest)" \
               --notes-file _release_bundle/release_notes.md
+            printf '1\n' >> _rate_limit/extra_writes.txt
             gh release upload "$RELEASE_TAG" \
               _release_bundle/a4b_map.sqlite.sha256 \
               --repo "$GH_REPO" \
               --clobber
+            printf '1\n' >> _rate_limit/extra_writes.txt
           fi
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job publish-map-release \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --papers-count-file _release_bundle/map_release_meta.json \
+            --extra-writes-file _rate_limit/extra_writes.txt \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-publish-map-release
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   pack-site-bundle:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -254,6 +451,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job pack-site-bundle \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
@@ -293,6 +502,28 @@ jobs:
             _site_work/site_bundle/site-bundle.json
           if-no-files-found: error
           retention-days: 1
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job pack-site-bundle \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --papers-count-file _site_work/release/map_release_meta.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-pack-site-bundle
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   publish-site-bundle:
     if: github.repository == 'Harlan144/Agents4Bio' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -302,6 +533,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job publish-site-bundle \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: site-bundle
@@ -379,6 +625,7 @@ jobs:
           )
           (bundle_dir / "release_notes.md").write_text(notes, encoding="utf-8")
           PYEOF
+          mkdir -p _rate_limit
           remote_match=false
           if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
             if gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern "site-bundle.json" --dir _site_bundle/remote --clobber >/dev/null 2>&1; then
@@ -406,14 +653,17 @@ jobs:
                 _site_bundle/site-bundle.tar.gz \
                 --repo "$GH_REPO" \
                 --clobber
+              printf '1\n' >> _rate_limit/extra_writes.txt
               gh release upload "$RELEASE_TAG" \
                 _site_bundle/site-bundle.json \
                 --repo "$GH_REPO" \
                 --clobber
+              printf '1\n' >> _rate_limit/extra_writes.txt
               gh release edit "$RELEASE_TAG" \
                 --repo "$GH_REPO" \
                 --title "Site Bundle (latest)" \
                 --notes-file _site_bundle/release_notes.md
+              printf '1\n' >> _rate_limit/extra_writes.txt
             fi
           else
             gh release create "$RELEASE_TAG" \
@@ -422,8 +672,32 @@ jobs:
               --target "$GITHUB_SHA_VAL" \
               --title "Site Bundle (latest)" \
               --notes-file _site_bundle/release_notes.md
+            printf '1\n' >> _rate_limit/extra_writes.txt
             gh release upload "$RELEASE_TAG" \
               _site_bundle/site-bundle.json \
               --repo "$GH_REPO" \
               --clobber
+            printf '1\n' >> _rate_limit/extra_writes.txt
           fi
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job publish-site-bundle \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --extra-writes-file _rate_limit/extra_writes.txt \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-publish-site-bundle
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7

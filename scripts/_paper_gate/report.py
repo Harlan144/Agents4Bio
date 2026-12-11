@@ -281,6 +281,11 @@ def run_queue_job(api: GitHubAPI, pr_number: int, refused: bool, comments_total:
     The label goes first. If that call fails, the job warns and returns without reading comments or starting the sweep,
     so a missing label costs one call per refused push and the sweep's own schedule picks the PR up. A comment call that
     fails after the label call succeeded warns and still starts the sweep; the label then skips later refusals."""
+    if hasattr(api, "set_paper_context"):
+        api.set_paper_context(f"PR#{pr_number}")
+    tracker = getattr(api, "tracker", None)
+    if tracker is not None:
+        tracker.set_papers_count(1)
     changed = True
     if refused:
         try:
@@ -319,6 +324,12 @@ def run_report(
         validate_pmcid(pmcid)
     if verdict == "tooling":
         return
+
+    if hasattr(api, "set_paper_context"):
+        api.set_paper_context(pmcid or f"PR#{pr_number}")
+    tracker = getattr(api, "tracker", None)
+    if tracker is not None:
+        tracker.set_papers_count(1 if pmcid else 0)
 
     pr = api.get_pr(pr_number)
     current_head = (pr.get("head") or {}).get("sha")

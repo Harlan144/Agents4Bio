@@ -1443,7 +1443,7 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     )
     pub_steps = pub_site["steps"]
     pub_site_run = "\n".join(s.get("run", "") for s in pub_steps)
-    pub_env = next(s["env"] for s in pub_steps if "run" in s)
+    pub_env = next(s["env"] for s in pub_steps if "RELEASE_TAG" in (s.get("env") or {}))
     assert pub_env["RELEASE_TAG"] == "site-latest"
     assert "map-latest" not in pub_site_run
     assert "${{" not in pub_site_run

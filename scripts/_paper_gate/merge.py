@@ -328,6 +328,8 @@ def run_merge(
     github_output: str | Path | None = None,
 ) -> dict[str, str]:
     """Stdlib + git only merge job: relies on a passing `run_check` on `checked_sha`; re-verifies on fresh main, merges, then rescans for cross-paper duplicates."""
+    if hasattr(api, "set_paper_context"):
+        api.set_paper_context(f"PR#{pr_number}")
     merge_started = time.monotonic()
     for merge_attempt in range(1, MERGE_BASE_MODIFIED_ATTEMPTS + 1):
         for _ in range(MERGE_VERIFY_ATTEMPTS):
@@ -344,6 +346,14 @@ def run_merge(
                 break
         else:
             raise GateError(f"merge refused: main kept moving during {MERGE_VERIFY_ATTEMPTS} verification attempts")
+
+        if cls.pmcid:
+            tracker = getattr(api, "tracker", None)
+            if tracker is not None:
+                tracker.rekey_paper(f"PR#{pr_number}", cls.pmcid)
+                tracker.set_papers_count(1)
+            if hasattr(api, "set_paper_context"):
+                api.set_paper_context(cls.pmcid)
 
         pre_merge_main_sha = _git(repo_root, "rev-parse", "HEAD").stdout.decode("ascii").strip()
         try:

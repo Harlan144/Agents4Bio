@@ -56,6 +56,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job preflight \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - id: preflight
         name: Stdlib preflight for approval comment
         env:
@@ -69,6 +81,27 @@ jobs:
             --pr "$PR_NUMBER" \
             --comment-id "$COMMENT_ID" \
             --github-output "$GITHUB_OUTPUT"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job preflight \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-preflight
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   pushbound:
     if: github.event_name == 'pull_request_target' && github.event.sender.type != 'Bot' && !github.event.pull_request.draft
@@ -89,6 +122,18 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job pushbound \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - id: pushbound
         name: Stdlib bound on runs per triggering account
         env:
@@ -104,6 +149,27 @@ jobs:
             --author-id "$AUTHOR_ID" \
             --queued "$QUEUED" \
             --github-output "$GITHUB_OUTPUT"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job pushbound \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-pushbound
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   gate:
     needs: [preflight, pushbound]
@@ -139,6 +205,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job gate \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
@@ -170,6 +248,27 @@ jobs:
             args+=(--comment-id "$COMMENT_ID")
           fi
           python -I scripts/ci_paper_gate.py check "${args[@]}"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job gate \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-gate
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   merge:
     needs: gate
@@ -193,6 +292,18 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job merge \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - id: merge
         name: Re-verify on fresh main, squash-merge, and dispatch Pages
         env:
@@ -212,6 +323,27 @@ jobs:
             args+=(--comment-id "$COMMENT_ID")
           fi
           python3 -I scripts/ci_paper_gate.py merge "${args[@]}"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job merge \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-merge
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   report:
     needs: [gate, merge]
@@ -225,6 +357,18 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job report \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - name: Update labels and sticky comment
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -250,6 +394,27 @@ jobs:
             --merge-status "$MERGE_STATUS" \
             --merge-detail="$MERGE_DETAIL" \
             --pages-dispatched "$PAGES_DISPATCHED"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job report \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-report
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7
 
   queue:
     needs: [pushbound, gate, merge, report]
@@ -272,6 +437,18 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Snapshot GitHub API rate limit (pre)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py snapshot \
+            --phase pre \
+            --job queue \
+            --out _rate_limit/pre.json \
+            --inproc-out _rate_limit/inproc.json \
+            --github-env "$GITHUB_ENV" \
+            --allow-snapshot-error
       - name: Post or edit the queued comment when a push was held back, then start the sweep
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -280,3 +457,24 @@ jobs:
           REFUSED: ${{ needs.pushbound.outputs.proceed == 'false' }}
           COMMENTS: ${{ github.event.pull_request.comments || 0 }}
         run: python3 -I scripts/ci_paper_gate.py queue --repo "$GH_REPO" --pr "$PR_NUMBER" --refused "$REFUSED" --comments "$COMMENTS"
+      - name: Finalize GitHub API rate-limit telemetry
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I scripts/_paper_gate/telemetry.py finalize \
+            --job queue \
+            --pre _rate_limit/pre.json \
+            --inproc _rate_limit/inproc.json \
+            --out _rate_limit/rate_limit_metrics.json \
+            --allow-snapshot-error
+      - name: Upload rate-limit metrics artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rate-limit-metrics-queue
+          path: _rate_limit/rate_limit_metrics.json
+          if-no-files-found: warn
+          retention-days: 7

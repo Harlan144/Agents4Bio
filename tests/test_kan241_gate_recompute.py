@@ -664,7 +664,7 @@ def test_gate_has_no_recompute_subcommand_or_job() -> None:
     assert not any("pip" in str(s.get("run", "")) for s in wf["jobs"]["merge"]["steps"])
     uses = [str(s.get("uses", "")) for j in wf["jobs"].values() for s in j["steps"]]
     assert all("/restore@" in u for u in uses if u.startswith("actions/cache"))
-    assert not any("artifact" in u for u in uses)
+    assert not any("download-artifact" in u for u in uses)
     for gone in ("run_recompute", "run_head_check", "DATA_RECOMPUTER", "_receipt_problems", "_recompute_pr_data", "_main_data_blob"):
         assert not hasattr(gate, gone)
     with pytest.raises(gate.GateError):
