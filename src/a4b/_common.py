@@ -157,7 +157,7 @@ FORBIDDEN_NON_OPEN_CORE_SOURCES = frozenset(
     }
 )
 
-DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels"})
+DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels", "pydeseq2"})
 INSTALL_DATASETS_HINT = 'pip install -e ".[datasets]"'
 
 INDEPENDENCE = {
