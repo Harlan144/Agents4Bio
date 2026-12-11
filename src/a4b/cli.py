@@ -30,6 +30,7 @@ from a4b._cli import playbook as _cli_playbook
 from a4b._cli import registry as _cli_registry
 from a4b._cli import review as _cli_review
 from a4b._cli import site as _cli_site
+from a4b._cli import term_proposals as _cli_term_proposals
 from a4b._cli._common import (
     FETCH_FIGURES_HELP,
     NOT_A_0_2_PHENOTYPE_ID,
@@ -89,6 +90,7 @@ _SUBMODULES: tuple[types.ModuleType, ...] = (
     _cli_review,
     _cli_registry,
     _cli_playbook,
+    _cli_term_proposals,
 )
 
 # Preserve historical `a4b --help` subcommand ordering; any newly added module commands append after.
@@ -136,6 +138,7 @@ _COMMAND_ORDER: tuple[str, ...] = (
     "fetch-taxonomy",
     "prep-paper",
     "playbook",
+    "suggest-term",
 )
 
 

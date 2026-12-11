@@ -38,6 +38,7 @@ EXPECTED_SUBMODULES: tuple[str, ...] = (
     "review",
     "registry",
     "playbook",
+    "term_proposals",
 )
 
 EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
@@ -61,6 +62,7 @@ EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
     "review": ("review-sample", "check-review", "review-template"),
     "registry": ("fetch-registry-index", "build-registry-release", "fetch-taxonomy"),
     "playbook": ("playbook",),
+    "term_proposals": ("suggest-term",),
 }
 
 # Pinned verbatim against origin/main (a83f8d78) before splitting src/a4b/cli.py.
@@ -108,6 +110,7 @@ PINNED_COMMAND_ORDER: tuple[str, ...] = (
     "fetch-taxonomy",
     "prep-paper",
     "playbook",
+    "suggest-term",
 )
 
 PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
@@ -154,6 +157,33 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
     "fetch-taxonomy": (0, ("--repo", "--tag", "--out-dir", "--force", "--json")),
     "prep-paper": (3, ("pmcid", "--out", "--papers-root", "--repo", "--skip-pr-check", "--write-paper-yaml", "--json")),
     "playbook": (0, ("--list", "--json")),
+    "suggest-term": (
+        0,
+        (
+            "--from-paper",
+            "--proposals",
+            "--pmcid",
+            "--kind",
+            "--label",
+            "--proposal-type",
+            "--candidate-id",
+            "--uri",
+            "--taxon",
+            "--reason",
+            "--quote",
+            "--sentence-sha256",
+            "--short-anchor",
+            "--access-status",
+            "--repo",
+            "--dry-run",
+            "--print-url",
+            "--comment-if-exists",
+            "--force-reopen",
+            "--offline-force",
+            "--no-cache",
+            "--json",
+        ),
+    ),
 }
 
 

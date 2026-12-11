@@ -37,7 +37,7 @@ jobs:
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: registry/build/registry_v1.sqlite
-          key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'src/a4b/registry.py') }}
+          key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'registry/curated_synonyms.yaml', 'src/a4b/registry.py') }}
       - name: Verify and install hash-pinned dev dependencies
         run: |
           python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-dev-lock.txt --pyproject pyproject.toml --extras dev --include-build-system
@@ -259,7 +259,7 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         with:
           path: registry/build/registry_v1.sqlite
-          key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'src/a4b/registry.py') }}
+          key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'registry/curated_synonyms.yaml', 'src/a4b/registry.py') }}
       - name: Install a4b core
         if: steps.scope.outputs.run == 'true'
         run: |

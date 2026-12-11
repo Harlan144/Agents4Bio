@@ -86,3 +86,13 @@ To report a factual error, misread figure, licence or data concern, or supersede
 - [`.github/ISSUE_TEMPLATE/paper-concern.yml`](.github/ISSUE_TEMPLATE/paper-concern.yml)
 
 For suspected security vulnerabilities, credential leaks, or prohibited data dumps, do **not** open a public issue—follow [SECURITY.md](SECURITY.md) to report privately.
+
+---
+
+## 5. Proposing Missing Catalogue Terms or Map Inclusions
+
+If `a4b lookup` does not resolve a biological entity, assay, or species gene table, suggest it without modifying `papers/` gates or opening duplicate issues:
+
+- **Preferred CLI route:** Run `a4b suggest-term --from-paper papers/<shard>/PMC<id>` (or single-term `a4b suggest-term --kind <kind> --label "<term>" --pmcid PMC<id> --reason "..."`). It checks `Registry`, generic comparator blocklists, paralog ambiguity, open/closed duplicate issues, path/token leaks, and `free_to_read_no_reuse` quote/9-word overlap rules before calling `gh` (use `--dry-run` or `--print-url` when offline). For `free_to_read_no_reuse` (or unverified) papers, the 9-word overlap check loads cached paper text from `A4B_TEXT_CACHE` (or the default text cache) or fetches open-access article text when available, and fails closed if neither is available. Verbatim `--quote` excerpts are never posted in public issues.
+- **Manual web form:** [`.github/ISSUE_TEMPLATE/term_proposal.yml`](.github/ISSUE_TEMPLATE/term_proposal.yml). Never paste sentences from `free_to_read_no_reuse` papers into any public issue.
+- **Maintainer triage:** Accepted synonym patches for existing `registry_v1` IDs are queued via `scripts/triage_term_proposals.py` and land in [`registry/curated_synonyms.yaml`](registry/curated_synonyms.yaml) through owner-reviewed tooling PRs.
