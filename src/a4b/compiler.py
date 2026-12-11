@@ -1,4 +1,9 @@
-"""Nightly/local compiler: builds SQLite database, empirical specificity priors, and Question Views."""
+"""Nightly/local compiler: builds SQLite database, empirical specificity priors, and Question Views.
+
+KAN-105 scope ruling (2026-12-10): verified-only headline filtering (`VERIFIED_STATUSES`) applies to
+`compile_map` headline rollups/summaries and `render_question_view`, while `/map/` (`a4b.site.claims_map`,
+`a4b_map.sqlite`, and site pages) continues showing all merged claims with verification badges.
+"""
 
 from __future__ import annotations
 
@@ -23,9 +28,16 @@ from a4b.models import LARGE_SHIFT_STATUS, LOW_N_STATUS
 from a4b.normaliser import CURRENT_VERSIONS, check_unique_paper_ids, entry_version, read_entry, report, term_of
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import qualified_id
-from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verification_statuses
+from a4b.verification import (
+    DEFAULT_VERIFICATION_STATUS,
+    VERIFICATION_LABELS,
+    VERIFICATION_STATUSES,
+    resolve_papers_verification_statuses,
+)
 
-PAPER_COLUMNS = ["paper_id", "title", "year", "access_status"]
+VERIFIED_STATUSES = frozenset({"machine_verified", "reader_verified"})
+
+PAPER_COLUMNS = ["paper_id", "title", "year", "access_status", "retracted"]
 CLAIM_COLUMNS = [
     "claim_id", "paper_id", "subject_json", "predicate", "object_id", "direction",
     "magnitude", "reported_stats_json", "context_id", "backed_by", "quote_or_anchor",
@@ -36,7 +48,7 @@ CONTRAST_COLUMNS = [
     "donor_pool_id", "shared_control_group_id",
 ]
 LINK_COLUMNS = [
-    "paper_id", "claim_id", "contrast_id", "link_status", "link_type",
+    "paper_id", "claim_id", "verification_status", "contrast_id", "link_status", "link_type",
     "variable_match", "context_match", "modality_match", "feature_id", "notes",
     "direction_agreement", "reproduction_status", "reproduction_detail",
 ]
@@ -58,6 +70,91 @@ METHOD_METRIC_COLUMNS = [
 HOUSE_MODEL_EVIDENCE_COLUMNS = [
     "claim_id", "paper_id", "setting", "relation", "note",
 ]
+
+
+def _claim_verification_status(
+    claim_statuses: dict[str, str],
+    paper_id: str,
+    claim_id: str,
+) -> str:
+    qid = qualified_id(paper_id, claim_id)
+    status = claim_statuses.get(qid, DEFAULT_VERIFICATION_STATUS)
+    if status not in VERIFICATION_STATUSES:
+        raise ValueError(f"unknown claim verification status {status!r} for {qid}")
+    return status
+
+
+def _verification_bucket(status: str) -> str:
+    if status in VERIFIED_STATUSES:
+        return "verified"
+    if status == "disputed":
+        return "disputed"
+    if status == "unverified":
+        return "unverified"
+    raise ValueError(f"unknown claim verification status {status!r}")
+
+
+def _count_by_verification_status(rows: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {status: 0 for status in VERIFICATION_STATUSES}
+    for row in rows:
+        raw = row.get("verification_status")
+        status = DEFAULT_VERIFICATION_STATUS if raw is None else str(raw)
+        if status not in counts:
+            raise ValueError(f"unknown claim verification status {status!r}")
+        counts[status] += 1
+    return counts
+
+
+def _link_model_comparison(obs_df: pd.DataFrame, contrast_id: str, feature_id: str) -> str:
+    if obs_df.empty:
+        return "n/a"
+    sub = obs_df[(obs_df["contrast_id"] == contrast_id) & (obs_df["feature_id"] == feature_id)]
+    if sub.empty:
+        return "n/a"
+    by_model = sub.set_index("model_id")
+    m0 = by_model.loc["m0_author"] if "m0_author" in by_model.index else None
+    m1 = by_model.loc["m1_replicate_adjusted"] if "m1_replicate_adjusted" in by_model.index else None
+    if m0 is None or m1 is None:
+        return "n/a"
+    return classify_model_comparison(
+        float(m0["effect"]), float(m0["std_error"]), float(m1["effect"]), float(m1["std_error"])
+    )
+
+
+def _format_claim_line(cl: dict[str, Any], ents_df: pd.DataFrame) -> str:
+    oname = ents_df.loc[cl["object_id"], "name"] if cl["object_id"] in ents_df.index else cl["object_id"]
+    vstat = cl["verification_status"]
+    return (
+        f"  - [{cl['claim_id']}] [{vstat}] {cl['predicate']} -> {oname} ({cl['direction']}) "
+        f"| Backed by: {cl['backed_by']}"
+    )
+
+
+def _link_row_verification_status(
+    lk: Any,
+    has_status_col: bool,
+    claim_status_by_key: dict[tuple[str, str], str],
+) -> str:
+    raw = lk.get("verification_status") if has_status_col else None
+    raw_present = raw is not None and not (isinstance(raw, float) and math.isnan(raw))
+    if raw_present:
+        if not isinstance(raw, str) or raw not in VERIFICATION_STATUSES:
+            raise ValueError(f"unknown link verification status {raw!r} for {lk['claim_id']}")
+    pid = str(lk["paper_id"])
+    cid = str(lk["claim_id"])
+    claim_st = claim_status_by_key.get(
+        (pid, cid),
+        claim_status_by_key.get((pid, qualified_id(pid, cid))),
+    )
+    if claim_st is not None:
+        if raw_present and raw != claim_st:
+            raise ValueError(
+                f"link verification_status {raw!r} disagrees with claim status {claim_st!r} for {pid}/{cid}"
+            )
+        return claim_st
+    if raw_present:
+        return raw
+    return DEFAULT_VERIFICATION_STATUS
 
 
 def method_performance_rows(
@@ -94,7 +191,7 @@ def method_performance_rows(
             "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
         }
         if claim_statuses is not None:
-            row["verification_status"] = claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS)
+            row["verification_status"] = _claim_verification_status(claim_statuses, entry["paper_id"], item["claim_id"])
         rows.append(row)
     return rows
 
@@ -238,7 +335,7 @@ def normal_claim_rows(
             "entry_dataset_ids": json.dumps(seen),
         }
         if claim_statuses is not None:
-            row["verification_status"] = claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS)
+            row["verification_status"] = _claim_verification_status(claim_statuses, entry["paper_id"], item["claim_id"])
         rows.append(row)
     return rows
 
@@ -628,12 +725,15 @@ def compile_map(
     for r in content_roots:
         papers_dir = r / "papers"
         if papers_dir.is_dir():
-            claim_statuses.update(resolve_papers_verification_statuses(papers_dir, repo_root=root))
+            claim_statuses.update(resolve_papers_verification_statuses(papers_dir, repo_root=r))
     for p_yaml in sorted(p for r in content_roots for p in (r / "papers").rglob("paper.yaml")):
         pdir = p_yaml.parent
         if entry_version(pdir) in CURRENT_VERSIONS:
             entry = read_entry(pdir, reg, root)
-            papers.append({k: entry["paper"][k] for k in PAPER_COLUMNS})
+            papers.append({
+                k: bool(entry["paper"].get("retracted", False)) if k == "retracted" else entry["paper"][k]
+                for k in PAPER_COLUMNS
+            })
             for item in entry["claims"]:
                 cl = item["stored"]
                 claims.append({
@@ -651,7 +751,7 @@ def compile_map(
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
-                    "verification_status": claim_statuses.get(item["claim_id"], DEFAULT_VERIFICATION_STATUS),
+                    "verification_status": _claim_verification_status(claim_statuses, entry["paper_id"], item["claim_id"]),
                 })
                 changes.append((entry["paper_id"], item["claim_id"], item["changes"]))
             method_claims += method_performance_rows(entry, claim_statuses)
@@ -667,11 +767,11 @@ def compile_map(
                 "title": pdoc["title"],
                 "year": pdoc["year"],
                 "access_status": pdoc["access_status"],
+                "retracted": bool(pdoc.get("retracted", False)),
             }
         )
         cdoc = yaml.safe_load((pdir / "claims.yaml").read_text(encoding="utf-8"))
         for cl in cdoc.get("claims", []):
-            qid = qualified_id(pdoc["paper_id"], cl["claim_id"])
             claims.append(
                 {
                     "claim_id": cl["claim_id"],
@@ -689,7 +789,7 @@ def compile_map(
                     "context_id": cl["context_id"],
                     "backed_by": ",".join(cl["backed_by"]),
                     "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
-                    "verification_status": claim_statuses.get(qid, DEFAULT_VERIFICATION_STATUS),
+                    "verification_status": _claim_verification_status(claim_statuses, pdoc["paper_id"], cl["claim_id"]),
                 }
             )
         lpath = pdir / "links.yaml"
@@ -711,6 +811,18 @@ def compile_map(
             }
         )
     check_unique_paper_ids([p["paper_id"] for p in papers], root / "papers")
+    claim_status_by_key: dict[tuple[str, str], str] = {}
+    for cl in claims:
+        claim_status_by_key[(cl["paper_id"], cl["claim_id"])] = cl["verification_status"]
+        claim_status_by_key[(cl["paper_id"], qualified_id(cl["paper_id"], cl["claim_id"]))] = cl["verification_status"]
+    for lk in links:
+        lk["verification_status"] = claim_status_by_key.get(
+            (lk["paper_id"], lk["claim_id"]),
+            claim_status_by_key.get(
+                (lk["paper_id"], qualified_id(lk["paper_id"], lk["claim_id"])),
+                _claim_verification_status(claim_statuses, lk["paper_id"], lk["claim_id"]),
+            ),
+        )
     seen = dataset_ids_seen(entries_v02)
     normal_claims = [
         r for entry in entries_v02 for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses)
@@ -747,6 +859,7 @@ def compile_map(
         obs_df["specificity_z"] = (obs_df["z_stat"].abs().to_numpy(dtype=float) * prior_penalty).astype(np.float32)
         obs_df["is_generic_responder"] = priors >= 0.30
 
+    retracted_papers = {p["paper_id"] for p in papers if p.get("retracted")}
     claims_by_key = {(c["paper_id"], c["claim_id"]): c for c in claims}
     m0_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     if not obs_df.empty and "model_id" in obs_df.columns:
@@ -755,6 +868,12 @@ def compile_map(
             m0_by_key.setdefault((str(mrow["contrast_id"]), str(mrow["feature_id"])), mrow.to_dict())
 
     repro_counts: dict[str, int] = {}
+    repro_counts_by_bucket: dict[str, dict[str, int]] = {
+        "verified": {},
+        "unverified": {},
+        "disputed": {},
+        "retracted": {},
+    }
     for lk in links:
         cl = claims_by_key.get((lk["paper_id"], lk["claim_id"]))
         m0 = m0_by_key.get((lk["contrast_id"], lk["feature_id"]))
@@ -762,7 +881,14 @@ def compile_map(
         lk["direction_agreement"] = repro["direction_agreement"]
         lk["reproduction_status"] = repro["reproduction_status"]
         lk["reproduction_detail"] = repro["detail"]
-        repro_counts[repro["reproduction_status"]] = repro_counts.get(repro["reproduction_status"], 0) + 1
+        rstatus = repro["reproduction_status"]
+        repro_counts[rstatus] = repro_counts.get(rstatus, 0) + 1
+        rbucket = (
+            "retracted"
+            if lk["paper_id"] in retracted_papers
+            else _verification_bucket(lk["verification_status"])
+        )
+        repro_counts_by_bucket[rbucket][rstatus] = repro_counts_by_bucket[rbucket].get(rstatus, 0) + 1
 
     conn = sqlite3.connect(db_path)
     try:
@@ -786,15 +912,67 @@ def compile_map(
     normalisation = report(changes)
     report_path = db_path.with_name(db_path.name + ".normalisation.json")
     report_path.write_text(json.dumps(normalisation, indent=2), encoding="utf-8")
+
+    non_retracted_claims = [c for c in claims if c["paper_id"] not in retracted_papers]
+    non_retracted_links = [lk for lk in links if lk["paper_id"] not in retracted_papers]
+    retracted_claims = [c for c in claims if c["paper_id"] in retracted_papers]
+    retracted_links = [lk for lk in links if lk["paper_id"] in retracted_papers]
+
+    claim_counts = _count_by_verification_status(claims)
+    link_counts = _count_by_verification_status(links)
+    headline_claim_counts = _count_by_verification_status(non_retracted_claims)
+    headline_link_counts = _count_by_verification_status(non_retracted_links)
+    method_claim_counts = _count_by_verification_status(method_claims)
+    n_verified_claims = sum(headline_claim_counts[s] for s in VERIFIED_STATUSES)
+    n_verified_links = sum(headline_link_counts[s] for s in VERIFIED_STATUSES)
+    n_verified_method_claims = sum(method_claim_counts[s] for s in VERIFIED_STATUSES)
+    verified_rubric_links = [
+        lk for lk in non_retracted_links
+        if lk["verification_status"] in VERIFIED_STATUSES and lk["link_status"] == "rubric_confirmed"
+    ]
+    verified_model_comparison_counts: dict[str, int] = {}
+    for lk in verified_rubric_links:
+        cmp_status = _link_model_comparison(obs_df, lk["contrast_id"], lk["feature_id"])
+        verified_model_comparison_counts[cmp_status] = verified_model_comparison_counts.get(cmp_status, 0) + 1
+
     return {
         "db_path": str(db_path),
         "n_papers": len(papers),
         "n_claims": len(claims),
+        "n_verified_claims": n_verified_claims,
+        "n_unverified_claims": claim_counts["unverified"],
+        "n_disputed_claims": claim_counts["disputed"],
+        "n_retracted_claims": len(retracted_claims),
+        "claims_by_verification_status": claim_counts,
+        "n_links": len(links),
+        "n_verified_links": n_verified_links,
+        "n_unverified_links": link_counts["unverified"],
+        "n_disputed_links": link_counts["disputed"],
+        "n_retracted_links": len(retracted_links),
+        "n_verified_rubric_confirmed_links": len(verified_rubric_links),
+        "links_by_verification_status": link_counts,
         "n_method_performance_claims": len(method_claims),
+        "n_verified_method_performance_claims": n_verified_method_claims,
+        "method_performance_claims_by_verification_status": method_claim_counts,
+        "verified_headline": {
+            "verified_statuses": sorted(VERIFIED_STATUSES),
+            "excludes_retracted": True,
+            "n_claims": n_verified_claims,
+            "n_papers": len({
+                c["paper_id"] for c in non_retracted_claims if c["verification_status"] in VERIFIED_STATUSES
+            }),
+            "n_links": n_verified_links,
+            "n_rubric_confirmed_links": len(verified_rubric_links),
+            "claims_by_verification_status": {s: headline_claim_counts[s] for s in ("machine_verified", "reader_verified")},
+            "links_by_verification_status": {s: headline_link_counts[s] for s in ("machine_verified", "reader_verified")},
+            "model_comparison_counts": verified_model_comparison_counts,
+            "link_reproduction_counts": dict(repro_counts_by_bucket["verified"]),
+        },
         "n_contrasts": len(contrasts),
         "n_observations": len(obs_df),
         "n_m1_rows_excluded_normalization_uncertain": n_uncertain_excluded,
         "link_reproduction_counts": repro_counts,
+        "link_reproduction_counts_by_verification_bucket": repro_counts_by_bucket,
         "normalisation_report": str(report_path),
         "normalisation": {k: normalisation[k] for k in ("n_claims_read", "n_claims_normalised", "normalised",
                                                         "not_normalised")},
@@ -802,9 +980,15 @@ def compile_map(
 
 
 def render_question_view(db_path: str | Path, target_feature_id: str | None = None) -> str:
-    """Render a human-readable Question & Sensitivity summary from the compiled SQLite DB."""
+    """Render a human-readable Question & Sensitivity summary from the compiled SQLite DB.
+
+    KAN-105 scope ruling (2026-12-10): headline sections and rollups count only non-retracted
+    claims in `VERIFIED_STATUSES` (`machine_verified`, `reader_verified`), while `/map/` keeps
+    showing all merged claims with verification badges.
+    """
     conn = sqlite3.connect(db_path)
     try:
+        papers_df = pd.read_sql_query("SELECT * FROM papers", conn)
         claims_df = pd.read_sql_query("SELECT * FROM claims", conn)
         links_df = pd.read_sql_query("SELECT * FROM links", conn)
         has_obs = bool(
@@ -818,14 +1002,89 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         if col in obs_df.columns:
             obs_df[col] = pd.to_numeric(obs_df[col], errors="coerce")
 
+    retracted_papers = (
+        {str(r["paper_id"]) for _, r in papers_df.iterrows() if bool(r["retracted"])}
+        if "retracted" in papers_df.columns
+        else set()
+    )
+
+    claim_rows: list[dict[str, Any]] = []
+    claim_status_by_key: dict[tuple[str, str], str] = {}
+    for _, cl in claims_df.iterrows():
+        raw_st = cl["verification_status"] if "verification_status" in claims_df.columns else DEFAULT_VERIFICATION_STATUS
+        st = DEFAULT_VERIFICATION_STATUS if pd.isna(raw_st) else str(raw_st)
+        if st not in VERIFICATION_STATUSES:
+            raise ValueError(f"unknown claim verification status {st!r} for {cl['claim_id']}")
+        pid = str(cl["paper_id"])
+        cid = str(cl["claim_id"])
+        claim_status_by_key[(pid, cid)] = st
+        claim_status_by_key[(pid, qualified_id(pid, cid))] = st
+        if not target_feature_id or cl["object_id"] == target_feature_id:
+            row = cl.to_dict()
+            row["verification_status"] = st
+            claim_rows.append(row)
+
+    has_link_status_col = "verification_status" in links_df.columns
+    link_rows_scoped: list[dict[str, Any]] = []
+    for _, lk in links_df.iterrows():
+        if target_feature_id and lk["feature_id"] != target_feature_id:
+            continue
+        row = lk.to_dict()
+        row["verification_status"] = _link_row_verification_status(
+            row, has_link_status_col, claim_status_by_key
+        )
+        link_rows_scoped.append(row)
+
+    non_retracted_claim_rows = [c for c in claim_rows if str(c["paper_id"]) not in retracted_papers]
+    non_retracted_link_rows = [r for r in link_rows_scoped if str(r["paper_id"]) not in retracted_papers]
+    retracted_claims = [c for c in claim_rows if str(c["paper_id"]) in retracted_papers]
+    retracted_links = [r for r in link_rows_scoped if str(r["paper_id"]) in retracted_papers]
+
+    claim_counts = _count_by_verification_status(non_retracted_claim_rows)
+    link_counts = _count_by_verification_status(non_retracted_link_rows)
+    n_verified_claims = sum(claim_counts[s] for s in VERIFIED_STATUSES)
+    n_verified_links = sum(link_counts[s] for s in VERIFIED_STATUSES)
+    n_verified_rubric_links = sum(
+        1 for row in non_retracted_link_rows
+        if row["verification_status"] in VERIFIED_STATUSES and row["link_status"] == "rubric_confirmed"
+    )
+    verified_cmp_counts: dict[str, int] = {}
+    for row in non_retracted_link_rows:
+        if row["verification_status"] in VERIFIED_STATUSES and row["link_status"] == "rubric_confirmed":
+            cmp_status = _link_model_comparison(obs_df, row["contrast_id"], row["feature_id"])
+            verified_cmp_counts[cmp_status] = verified_cmp_counts.get(cmp_status, 0) + 1
+
     lines: list[str] = ["=== AGENTS FOR BIOLOGY (Biology, Revisited): COMPILED EVIDENCE & SENSITIVITY VIEW ==="]
     if target_feature_id and target_feature_id in ents_df.index:
         lines.append(f"Focus Entity: {target_feature_id} ({ents_df.loc[target_feature_id, 'name']})")
+    lines.append(
+        f"Headline Verified Claims (machine_verified + reader_verified): {n_verified_claims} "
+        f"(machine_verified={claim_counts['machine_verified']}, reader_verified={claim_counts['reader_verified']})"
+    )
+    lines.append(
+        f"Non-Headline Claims: unverified={claim_counts['unverified']}, disputed={claim_counts['disputed']} "
+        f"(total_claims={len(claim_rows)})"
+    )
+    lines.append(
+        f"Link Counts by Claim Status: verified={n_verified_links} "
+        f"(machine_verified={link_counts['machine_verified']}, reader_verified={link_counts['reader_verified']}; "
+        f"rubric_confirmed_verified={n_verified_rubric_links}), "
+        f"unverified={link_counts['unverified']}, disputed={link_counts['disputed']} (total_links={len(link_rows_scoped)})"
+    )
+    if retracted_claims or retracted_links:
+        lines.append(
+            f"Retracted Paper Entries (excluded from verified headline): "
+            f"claims={len(retracted_claims)}, links={len(retracted_links)}"
+        )
 
-    lines.append("\n1. EXTRACTED CLAIMS:")
-    for _, cl in claims_df.iterrows():
-        if target_feature_id and cl["object_id"] != target_feature_id:
-            continue
+    verified_claims = [c for c in non_retracted_claim_rows if c["verification_status"] in VERIFIED_STATUSES]
+    unverified_claims = [c for c in non_retracted_claim_rows if c["verification_status"] == "unverified"]
+    disputed_claims = [c for c in non_retracted_claim_rows if c["verification_status"] == "disputed"]
+
+    lines.append(f"\n1. VERIFIED HEADLINE CLAIMS (machine_verified / reader_verified only; n={len(verified_claims)}):")
+    if not verified_claims:
+        lines.append("  (none)")
+    for cl in verified_claims:
         oname = ents_df.loc[cl["object_id"], "name"] if cl["object_id"] in ents_df.index else cl["object_id"]
         lines.append(f"  - [{cl['claim_id']}] {cl['predicate']} -> {oname} ({cl['direction']}) | Backed by: {cl['backed_by']}")
 
@@ -835,9 +1094,23 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
     }
 
     lines.append("\n2. MODEL SENSITIVITY & PER-LINK REPRODUCTION STATUS (Only RUBRIC_CONFIRMED count toward public claim rollups):")
+    saved_lines = lines
+    link_groups: dict[str, list[str]] = {"verified": [], "unverified": [], "disputed": [], "retracted": []}
+    verified_repro_counts: dict[str, int] = {}
+    pending_bucket: str | None = None
+    lines = []
     for _, lk in links_df.iterrows():
+        if pending_bucket is not None and lines:
+            link_groups[pending_bucket].extend(lines)
+            lines.clear()
         if target_feature_id and lk["feature_id"] != target_feature_id:
             continue
+        lk_vstatus = _link_row_verification_status(lk, has_link_status_col, claim_status_by_key)
+        pending_bucket = (
+            "retracted"
+            if str(lk["paper_id"]) in retracted_papers
+            else _verification_bucket(lk_vstatus)
+        )
         if not obs_df.empty:
             sub = obs_df[(obs_df["contrast_id"] == lk["contrast_id"]) & (obs_df["feature_id"] == lk["feature_id"])].set_index("model_id")
         else:
@@ -873,6 +1146,8 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         raw_repro = lk.get("reproduction_status")
         dir_agree = str(raw_dir) if (raw_dir is not None and pd.notna(raw_dir) and str(raw_dir)) else repro["direction_agreement"]
         repro_status = str(raw_repro) if (raw_repro is not None and pd.notna(raw_repro) and str(raw_repro)) else repro["reproduction_status"]
+        if pending_bucket == "verified":
+            verified_repro_counts[repro_status] = verified_repro_counts.get(repro_status, 0) + 1
         if repro["claimed_value"] is not None and repro["observed_value"] is not None:
             if repro["compared_quantity"] == "t_statistic":
                 repro_summary = f"claimed_t={repro['claimed_value']:.2f}, m0_t={repro['observed_value']:.2f}, direction={dir_agree}"
@@ -887,6 +1162,40 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             f"      m0={m0_str} | m1={m1_str} | m2={m2_str} -> Replicate comparison: [{status}]\n"
             f"      Claim vs m0: {repro_summary} -> Reproduction: [{repro_status}]"
         )
+    if pending_bucket is not None and lines:
+        link_groups[pending_bucket].extend(lines)
+    lines = saved_lines
+
+    rollup_bits = ", ".join(f"{k}={v}" for k, v in sorted(verified_cmp_counts.items())) or "none"
+    repro_bits = ", ".join(f"{k}={v}" for k, v in sorted(verified_repro_counts.items())) or "none"
+    lines.append(
+        f"  Verified headline link rollup (machine_verified/reader_verified + rubric_confirmed): "
+        f"n={n_verified_rubric_links} ({rollup_bits}); reproduction (verified links): {repro_bits}"
+    )
+    lines.extend(link_groups["verified"] or ["  (none)"])
+
+    for label, status_key, cl_subset, lk_lines in (
+        ("UNVERIFIED", "unverified", unverified_claims, link_groups["unverified"]),
+        ("DISPUTED", "disputed", disputed_claims, link_groups["disputed"]),
+    ):
+        lines.append(
+            f"\n{label} CLAIMS & LINKS ({VERIFICATION_LABELS[status_key]}; excluded from verified headline; "
+            f"claims={len(cl_subset)}, links={link_counts[status_key]}):"
+        )
+        lines.append("  Claims:")
+        lines.extend([_format_claim_line(cl, ents_df) for cl in cl_subset] or ["    (none)"])
+        lines.append("  Links:")
+        lines.extend(lk_lines or ["    (none)"])
+
+    if retracted_claims or retracted_links:
+        lines.append(
+            f"\nRETRACTED CLAIMS & LINKS (retracted paper; excluded from verified headline; "
+            f"claims={len(retracted_claims)}, links={len(retracted_links)}):"
+        )
+        lines.append("  Claims:")
+        lines.extend([_format_claim_line(cl, ents_df) for cl in retracted_claims] or ["    (none)"])
+        lines.append("  Links:")
+        lines.extend(link_groups["retracted"] or ["    (none)"])
 
     lines.append("\n3. MEASURED IN DATASET & ABSENT FROM EXTRACTED CLAIMS (FDR q < 0.05):")
     claimed_ids = set(claims_df["object_id"])
