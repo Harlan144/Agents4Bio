@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 import time
 from typing import Any
@@ -25,20 +24,25 @@ from a4b._release import (
     DEFAULT_GITHUB_REPO,
     atomic_temp_path,
     atomic_write_text,
+    check_safe_release_dir,
+    check_safe_target_file,
     download_stream,
+    ensure_safe_output_dir,
     parse_sha256_file,
     read_bounded,
     release_urls,
+    resolve_build_commit,
+    sha256_file,
     urlopen_allowlisted,
     validate_https_url as _validate_https_url,
     validate_repo_and_tag,
+    write_sha256_file,
 )
 from a4b._sqlite import sqlite3
 from a4b.registry import (
     _check_path_trust,
     _inside_git_tree,
     _load_taxa,
-    _sha256,
     find_repo_root,
     pinned_taxonomy_sha256,
 )
@@ -62,11 +66,7 @@ MAX_TAXONOMY_LINE_BYTES = 1024 * 1024
 MAX_ONLINE_BYTES = 2 * 1024 * 1024
 _USER_AGENT = "Python-urllib/3"
 
-
-def _validate_repo_and_tag(github_repo: str, release_tag: str) -> None:
-    validate_repo_and_tag(github_repo, release_tag, error_cls=TaxonomyReleaseError)
 _TAXON_ID_RE = re.compile(r"^NCBITaxon:[0-9]+$")
-_SHORT_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _DIGITS_RE = re.compile(r"^[1-9][0-9]*$")
 
 
@@ -148,33 +148,20 @@ def _urlopen_ncbi(url: str, *, timeout: int):
     )
 
 
-def _read_bounded(
-    url: str,
-    *,
-    max_bytes: int,
-    timeout: int,
-    extra_hosts: frozenset[str] = frozenset(),
-) -> bytes:
-    return read_bounded(
-        _urlopen_release,
-        url,
-        max_bytes=max_bytes,
-        timeout=timeout,
-        error_cls=TaxonomyReleaseError,
-        extra_hosts=extra_hosts,
-    )
-
-
 def _read_ncbi_json(url: str, *, timeout: int) -> dict[str, Any]:
     try:
-        with _urlopen_ncbi(url, timeout=timeout) as resp:
-            raw = resp.read(MAX_ONLINE_BYTES + 1)
+        raw = read_bounded(
+            _urlopen_ncbi,
+            url,
+            max_bytes=MAX_ONLINE_BYTES,
+            timeout=timeout,
+            error_cls=TaxonomyOnlineError,
+            overflow_message=f"NCBI E-utilities response exceeded {MAX_ONLINE_BYTES} bytes",
+        )
     except TaxonomyOnlineError:
         raise
     except (OSError, http.client.HTTPException, urllib.error.URLError) as exc:
         raise TaxonomyOnlineError(f"NCBI E-utilities request failed: {exc}") from exc
-    if len(raw) > MAX_ONLINE_BYTES:
-        raise TaxonomyOnlineError(f"NCBI E-utilities response exceeded {MAX_ONLINE_BYTES} bytes")
     try:
         doc = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
@@ -262,29 +249,6 @@ def _verify_taxonomy_gz_stream(gz_path: Path, *, full_json_check: bool = False) 
     return count, source_name
 
 
-def _download_stream(
-    url: str,
-    dest_path: Path,
-    *,
-    max_bytes: int,
-    expected_sha256: str,
-    timeout: int,
-    extra_hosts: frozenset[str] = frozenset(),
-) -> int:
-    return download_stream(
-        _urlopen_release,
-        url,
-        dest_path,
-        max_bytes=max_bytes,
-        expected_sha256=expected_sha256,
-        timeout=timeout,
-        error_cls=TaxonomyReleaseError,
-        extra_hosts=extra_hosts,
-        mismatch_label="taxonomy archive",
-        total_timeout=timeout,
-    )
-
-
 def download_taxonomy(
     out_dir: str | Path | None = None,
     *,
@@ -297,24 +261,29 @@ def download_taxonomy(
 ) -> dict[str, Any]:
     """Download and SHA-256-verify ``registry_v1_taxonomy.jsonl.gz`` into an external cache folder."""
     target_dir = Path(out_dir).expanduser() if out_dir is not None else default_taxonomy_cache_dir()
-    if target_dir.is_symlink():
-        raise TaxonomyReleaseError(f"{target_dir} is a symlink; refusing to write there")
-    if target_dir.exists() and not target_dir.is_dir():
-        raise TaxonomyReleaseError(f"{target_dir} is not a directory")
+    ensure_safe_output_dir(
+        target_dir,
+        targets=(TAXONOMY_ASSET_NAME, TAXONOMY_SHA_ASSET_NAME),
+        error_cls=TaxonomyReleaseError,
+        create=False,
+        reject_dir_targets=True,
+    )
     _validate_not_in_git_repo(target_dir)
 
     dest_gz = target_dir / TAXONOMY_ASSET_NAME
     dest_sha = target_dir / TAXONOMY_SHA_ASSET_NAME
-    for p in (dest_gz, dest_sha):
-        if p.is_symlink():
-            raise TaxonomyReleaseError(f"{p} is a symlink; refusing to overwrite it")
-        if p.is_dir():
-            raise TaxonomyReleaseError(f"{p} is a directory; expected a file")
 
     pinned_sha = _pinned_taxonomy_sha(repo_root)
     urls, extra_hosts = _release_urls(github_repo, release_tag, base_url)
     try:
-        sha_raw = _read_bounded(urls["sha"], max_bytes=MAX_SHA_BYTES, timeout=timeout, extra_hosts=extra_hosts)
+        sha_raw = read_bounded(
+            _urlopen_release,
+            urls["sha"],
+            max_bytes=MAX_SHA_BYTES,
+            timeout=timeout,
+            error_cls=TaxonomyReleaseError,
+            extra_hosts=extra_hosts,
+        )
         release_sha = _parse_sha256_file(sha_raw)
     except TaxonomyReleaseError:
         raise
@@ -326,10 +295,9 @@ def download_taxonomy(
             f"release {TAXONOMY_SHA_ASSET_NAME} sha256 {release_sha} does not match pinned {pinned_sha}"
         )
 
-    if not force and dest_gz.is_file() and _sha256(dest_gz) == pinned_sha:
-        if not target_dir.exists():
-            target_dir.mkdir(parents=True, exist_ok=True)
-        atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
+    if not force and dest_gz.is_file() and sha256_file(dest_gz) == pinned_sha:
+        ensure_safe_output_dir(target_dir, error_cls=TaxonomyReleaseError, create=True)
+        write_sha256_file(dest_sha, pinned_sha, TAXONOMY_ASSET_NAME)
         return {
             "status": "cached",
             "taxonomy_dir": str(target_dir),
@@ -340,24 +308,26 @@ def download_taxonomy(
             "release_tag": release_tag,
         }
 
-    if not target_dir.exists():
-        target_dir.mkdir(parents=True, exist_ok=True)
-        os.chmod(target_dir, 0o755)
+    ensure_safe_output_dir(target_dir, error_cls=TaxonomyReleaseError, create=True, mode=0o755)
     _check_trust(target_dir, follow_symlinks=True)
     _cleanup_stale_temps(target_dir, (".taxonomy_dl.", f".{TAXONOMY_SHA_ASSET_NAME}."))
 
     try:
         with atomic_temp_path(dest_gz, prefix=".taxonomy_dl.") as tmp_gz:
-            total_bytes = _download_stream(
+            total_bytes = download_stream(
+                _urlopen_release,
                 urls["archive"],
                 tmp_gz,
                 max_bytes=MAX_TAXONOMY_GZ_BYTES,
                 expected_sha256=pinned_sha,
                 timeout=timeout,
+                error_cls=TaxonomyReleaseError,
                 extra_hosts=extra_hosts,
+                mismatch_label="taxonomy archive",
+                total_timeout=timeout,
             )
             _verify_taxonomy_gz_stream(tmp_gz, full_json_check=True)
-        atomic_write_text(dest_sha, f"{pinned_sha}  {TAXONOMY_ASSET_NAME}\n")
+        write_sha256_file(dest_sha, pinned_sha, TAXONOMY_ASSET_NAME)
     except TaxonomyReleaseError:
         raise
     except (OSError, http.client.HTTPException, urllib.error.URLError) as exc:
@@ -372,56 +342,6 @@ def download_taxonomy(
         "bytes": total_bytes,
         "release_tag": release_tag,
     }
-
-
-def _check_safe_release_dir(out_dir: Path, repo_root: Path | None) -> None:
-    if out_dir.is_symlink():
-        raise TaxonomyReleaseError(f"refusing to write release bundle into symlink {out_dir}")
-    _validate_not_in_git_repo(out_dir)
-    resolved = out_dir.resolve()
-    if repo_root is None:
-        return
-    repo_resolved = repo_root.resolve()
-    forbidden = {
-        Path("/").resolve(),
-        repo_resolved,
-        *(
-            (repo_resolved / sub).resolve()
-            for sub in ("src", "web", "docs", "tests", "papers", "registry", "schema", "imports", "examples", "scripts", ".github")
-        ),
-    }
-    if resolved in forbidden:
-        raise TaxonomyReleaseError(f"refusing to write release bundle into protected directory {resolved}")
-    for protected in forbidden:
-        if protected != Path("/").resolve() and protected != repo_resolved and protected in resolved.parents:
-            raise TaxonomyReleaseError(f"refusing to write release bundle inside protected directory {protected}")
-
-
-def _resolve_build_commit(repo_root: Path | None, explicit: str | None) -> str:
-    if explicit is not None:
-        clean = explicit.strip()
-        if clean == "unknown":
-            return "unknown"
-        if _SHORT_SHA_RE.fullmatch(clean):
-            return clean[:7].lower()
-        raise TaxonomyReleaseError(f"invalid build_commit {explicit!r}; expected 7-40 hex chars or 'unknown'")
-    if repo_root is not None and (repo_root / ".git").exists():
-        proc = subprocess.run(
-            ["git", "rev-parse", "--short=7", "HEAD"],
-            cwd=repo_root,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-        if proc.returncode == 0:
-            sha = proc.stdout.strip()
-            if _SHORT_SHA_RE.fullmatch(sha):
-                return sha[:7].lower()
-    env_sha = (os.environ.get("GITHUB_SHA") or "").strip()
-    if _SHORT_SHA_RE.fullmatch(env_sha):
-        return env_sha[:7].lower()
-    return "unknown"
 
 
 def build_taxonomy_release_bundle(
@@ -439,7 +359,7 @@ def build_taxonomy_release_bundle(
     src = Path(source_gz)
     if src.is_symlink() or not src.is_file():
         raise TaxonomyReleaseError(f"taxonomy source missing or is a symlink: {src}")
-    _validate_repo_and_tag(github_repo, release_tag)
+    validate_repo_and_tag(github_repo, release_tag, error_cls=TaxonomyReleaseError)
 
     root: Path | None = None
     if repo_root is not None:
@@ -451,15 +371,21 @@ def build_taxonomy_release_bundle(
             root = None
 
     out = Path(out_dir)
-    _check_safe_release_dir(out, root)
-    out.mkdir(parents=True, exist_ok=True)
-    for asset in (TAXONOMY_ASSET_NAME, TAXONOMY_SHA_ASSET_NAME, TAXONOMY_META_ASSET_NAME):
-        target = out / asset
-        if target.is_symlink():
-            raise TaxonomyReleaseError(f"{target} is a symlink; refused")
+    check_safe_release_dir(
+        out,
+        root,
+        error_cls=TaxonomyReleaseError,
+        not_in_git_repo=_validate_not_in_git_repo,
+    )
+    ensure_safe_output_dir(
+        out,
+        targets=(TAXONOMY_ASSET_NAME, TAXONOMY_SHA_ASSET_NAME, TAXONOMY_META_ASSET_NAME),
+        error_cls=TaxonomyReleaseError,
+        create=True,
+    )
 
     count, source_name = _verify_taxonomy_gz_stream(src, full_json_check=True)
-    sha_hex = _sha256(src)
+    sha_hex = sha256_file(src)
     size_bytes = src.stat().st_size
 
     if check_manifest and root is not None:
@@ -477,10 +403,10 @@ def build_taxonomy_release_bundle(
             shutil.copyfile(src, tmp)
 
     dest_sha = out / TAXONOMY_SHA_ASSET_NAME
-    atomic_write_text(dest_sha, f"{sha_hex}  {TAXONOMY_ASSET_NAME}\n")
+    write_sha256_file(dest_sha, sha_hex, TAXONOMY_ASSET_NAME)
 
     stamp = built_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    commit = _resolve_build_commit(root, build_commit)
+    commit = resolve_build_commit(root, build_commit, error_cls=TaxonomyReleaseError)
     meta = {
         "schema_version": 1,
         "filename": TAXONOMY_ASSET_NAME,
@@ -598,15 +524,14 @@ def open_cached_taxonomy_db(
     _check_trust(gz_path, follow_symlinks=False)
 
     pinned_sha = _pinned_taxonomy_sha(repo_root)
-    gz_sha = _sha256(gz_path)
+    gz_sha = sha256_file(gz_path)
     if gz_sha != pinned_sha:
         raise TaxonomyReleaseError(
             f"cached {TAXONOMY_ASSET_NAME} SHA-256 {gz_sha} does not match pinned {pinned_sha}"
         )
 
     sha_path = d / TAXONOMY_SHA_ASSET_NAME
-    if sha_path.is_symlink():
-        raise TaxonomyReleaseError(f"{sha_path} is a symlink; refusing to read it")
+    check_safe_target_file(sha_path, error_cls=TaxonomyReleaseError)
     if sha_path.is_file():
         _check_trust(sha_path, follow_symlinks=False)
         sidecar_sha = _parse_sha256_file(sha_path.read_bytes())
@@ -616,10 +541,7 @@ def open_cached_taxonomy_db(
             )
 
     db_path = d / TAXONOMY_SQLITE_NAME
-    if db_path.is_symlink():
-        raise TaxonomyReleaseError(f"{db_path} is a symlink; refusing to read it")
-    if db_path.is_dir():
-        raise TaxonomyReleaseError(f"{db_path} is a directory; expected a SQLite file")
+    check_safe_target_file(db_path, error_cls=TaxonomyReleaseError, reject_dir=True)
     if db_path.exists():
         _check_trust(db_path, follow_symlinks=False)
 

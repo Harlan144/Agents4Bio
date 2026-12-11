@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import sys
-import tempfile
 from typing import Any
 import urllib.error
 import zlib
@@ -24,12 +23,17 @@ from a4b._release import (
     SHA256_RE as _SHA256_RE,
     atomic_temp_path,
     atomic_write_text,
+    check_safe_target_file,
     download_stream,
+    ensure_safe_output_dir,
     parse_sha256_file,
     read_bounded,
     release_urls,
+    sha256_and_size,
+    temp_file_path,
     urlopen_allowlisted,
     validate_https_url,
+    write_sha256_file,
 )
 from a4b.registry import (
     INDEX_ENV,
@@ -88,39 +92,6 @@ def _urlopen_release(url: str, *, timeout: int, extra_hosts: frozenset[str] = fr
     )
 
 
-def _read_bounded(url: str, *, max_bytes: int, timeout: int, extra_hosts: frozenset[str] = frozenset()) -> bytes:
-    return read_bounded(
-        _urlopen_release,
-        url,
-        max_bytes=max_bytes,
-        timeout=timeout,
-        error_cls=RegistryReleaseError,
-        extra_hosts=extra_hosts,
-    )
-
-
-def _download_stream(
-    url: str,
-    dest_path: Path,
-    *,
-    max_bytes: int,
-    expected_sha256: str,
-    timeout: int,
-    extra_hosts: frozenset[str] = frozenset(),
-) -> int:
-    return download_stream(
-        _urlopen_release,
-        url,
-        dest_path,
-        max_bytes=max_bytes,
-        expected_sha256=expected_sha256,
-        timeout=timeout,
-        error_cls=RegistryReleaseError,
-        extra_hosts=extra_hosts,
-        mismatch_label="compressed archive",
-    )
-
-
 def _release_urls(
     github_repo: str,
     release_tag: str,
@@ -151,14 +122,12 @@ def build_registry_release_bundle(
     root = find_repo_root(repo_root)
     reg_dir = Path(data_dir) if data_dir is not None else root / "registry"
     seed = root / "registry" / "seed_terms.yaml"
-    out = Path(out_dir)
-    if out.is_symlink():
-        raise RegistryReleaseError(f"{out} is a symlink; refused")
-    out.mkdir(parents=True, exist_ok=True)
-    for asset in (REGISTRY_ASSET_NAME, REGISTRY_SHA_ASSET_NAME, REGISTRY_META_ASSET_NAME):
-        target = out / asset
-        if target.is_symlink():
-            raise RegistryReleaseError(f"{target} is a symlink; refused")
+    out = ensure_safe_output_dir(
+        Path(out_dir),
+        targets=(REGISTRY_ASSET_NAME, REGISTRY_SHA_ASSET_NAME, REGISTRY_META_ASSET_NAME),
+        error_cls=RegistryReleaseError,
+        create=True,
+    )
 
     reg = Registry.load(repo_root=root, data_dir=reg_dir, taxonomy_dir=None)
     reg.close()
@@ -179,17 +148,11 @@ def build_registry_release_bundle(
                     sqlite_size += len(block)
                     sqlite_hash.update(block)
                     gz.write(block)
-        gz_hash = hashlib.sha256()
-        gz_size = 0
-        with open(tmp_gz, "rb") as gz_in:
-            while block := gz_in.read(_CHUNK_BYTES):
-                gz_size += len(block)
-                gz_hash.update(block)
+        gz_sha256, gz_size = sha256_and_size(tmp_gz)
         sqlite_sha256 = sqlite_hash.hexdigest()
-        gz_sha256 = gz_hash.hexdigest()
 
     sha_path = out / REGISTRY_SHA_ASSET_NAME
-    atomic_write_text(sha_path, f"{gz_sha256}  {REGISTRY_ASSET_NAME}\n")
+    write_sha256_file(sha_path, gz_sha256, REGISTRY_ASSET_NAME)
 
     stamp = built_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta = {
@@ -268,10 +231,7 @@ def download_registry_index(
     seed = root / "registry" / "seed_terms.yaml"
     plan = compute_v1_index_plan(reg_dir, seed, taxonomy_dir=None)
     index_path: Path = plan["index_path"]
-    if index_path.is_symlink():
-        raise RegistryReleaseError(f"{index_path} is a symlink; refusing to overwrite it")
-    if index_path.is_dir():
-        raise RegistryReleaseError(f"{index_path} is a directory; expected a SQLite index file")
+    check_safe_target_file(index_path, error_cls=RegistryReleaseError, reject_dir=True)
     if os.environ.get(INDEX_ENV, "").strip():
         _check_index_trust(index_path)
 
@@ -295,8 +255,22 @@ def download_registry_index(
         return {"status": "rebuilt", "reason": reason, "index_path": str(index_path), "digest": plan["digest"]}
 
     try:
-        meta_raw = _read_bounded(urls["meta"], max_bytes=MAX_META_BYTES, timeout=timeout, extra_hosts=extra_hosts)
-        sha_raw = _read_bounded(urls["sha"], max_bytes=MAX_SHA_BYTES, timeout=timeout, extra_hosts=extra_hosts)
+        meta_raw = read_bounded(
+            _urlopen_release,
+            urls["meta"],
+            max_bytes=MAX_META_BYTES,
+            timeout=timeout,
+            error_cls=RegistryReleaseError,
+            extra_hosts=extra_hosts,
+        )
+        sha_raw = read_bounded(
+            _urlopen_release,
+            urls["sha"],
+            max_bytes=MAX_SHA_BYTES,
+            timeout=timeout,
+            error_cls=RegistryReleaseError,
+            extra_hosts=extra_hosts,
+        )
         meta = _validate_remote_meta(meta_raw, sha_raw)
     except (OSError, http.client.HTTPException, urllib.error.URLError, RegistryReleaseError) as exc:
         return _fallback(str(exc))
@@ -317,18 +291,21 @@ def download_registry_index(
     if os.environ.get(INDEX_ENV, "").strip():
         _check_index_trust(index_path)
 
-    fd_gz, tmp_gz_str = tempfile.mkstemp(dir=index_path.parent, prefix=".registry_dl_gz.")
-    os.close(fd_gz)
-    tmp_gz = Path(tmp_gz_str)
     try:
-        with atomic_temp_path(index_path, prefix=".registry_dl_db.") as tmp_db:
-            gz_bytes = _download_stream(
+        with (
+            temp_file_path(index_path.parent, prefix=".registry_dl_gz.") as tmp_gz,
+            atomic_temp_path(index_path, prefix=".registry_dl_db.") as tmp_db,
+        ):
+            gz_bytes = download_stream(
+                _urlopen_release,
                 urls["archive"],
                 tmp_gz,
                 max_bytes=MAX_COMPRESSED_BYTES,
                 expected_sha256=meta["gz_sha256"],
                 timeout=timeout,
+                error_cls=RegistryReleaseError,
                 extra_hosts=extra_hosts,
+                mismatch_label="compressed archive",
             )
             if gz_bytes != meta["gz_size_bytes"]:
                 raise RegistryReleaseError(
@@ -363,9 +340,6 @@ def download_registry_index(
         if isinstance(exc, RegistryReleaseError):
             raise
         raise RegistryReleaseError(str(exc)) from exc
-    finally:
-        if tmp_gz.exists():
-            tmp_gz.unlink()
 
     return {
         "status": "downloaded",

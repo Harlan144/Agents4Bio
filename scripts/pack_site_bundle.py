@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 from datetime import datetime
 import gzip
-import hashlib
 import io
 import json
 import os
@@ -20,7 +19,6 @@ import sqlite3
 import stat
 import sys
 import tarfile
-import tempfile
 from typing import Any
 
 _SRC_DIR = str(Path(__file__).resolve().parents[1] / "src")
@@ -28,6 +26,12 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from a4b._common import check_regular_file, read_regular_file  # noqa: E402
+from a4b._release import (  # noqa: E402
+    atomic_temp_path,
+    ensure_safe_output_dir,
+    parse_sha256_file,
+    sha256_file,
+)
 
 BUNDLE_ARCHIVE_NAME = "site-bundle.tar.gz"
 BUNDLE_MANIFEST_NAME = "site-bundle.json"
@@ -37,11 +41,9 @@ SCHEMA_VERSION = 1
 MAX_BUNDLE_BYTES = 2 * 1024 * 1024 * 1024  # 2 GiB GitHub release asset cap
 MAX_ARCHIVE_MEMBERS = 100_000
 MAX_PAX_HEADER_CHARS = 16_384
-_CHUNK_BYTES = 1 << 20
 
 _COMMIT_40_RE = re.compile(r"^[0-9a-f]{40}$")
 _COMMIT_PREFIX_RE = re.compile(r"^[0-9a-f]{7,40}$")
-_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _WHEEL_PART_RE = re.compile(r"^[A-Za-z0-9_.+!]+$")
 _REQ_PIN_RE = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)(?:\[[A-Za-z0-9_.,-]+\])?==([A-Za-z0-9_.+!]+)$")
 _HASH_OPT_RE = re.compile(r"^--hash=sha256:([0-9a-f]{64})$")
@@ -139,14 +141,6 @@ def _validate_iso8601_utc(value: str, label: str) -> str:
     if dt.tzinfo is None:
         raise ValueError(f"{label} must include a timezone offset or 'Z': {value!r}")
     return clean
-
-
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        while chunk := fh.read(_CHUNK_BYTES):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _check_regular_file(path: Path, label: str) -> os.stat_result:
@@ -268,14 +262,14 @@ def _verify_map_sqlite(db_path: Path, build_commit: str) -> str:
 
 
 def _parse_sha256_file(sha_path: Path, expected_filename: str) -> str:
-    raw = read_regular_file(sha_path, max_bytes=64 * 1024).decode("utf-8").strip()
-    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
-    if len(lines) != 1:
-        raise ValueError(f"unexpected line count in {sha_path.name}")
-    parts = lines[0].split()
-    if len(parts) < 2 or not _SHA256_HEX_RE.fullmatch(parts[0]) or parts[1].lstrip("*") != expected_filename:
-        raise ValueError(f"malformed checksum file {sha_path.name}")
-    return parts[0]
+    raw = read_regular_file(sha_path, max_bytes=64 * 1024)
+    return parse_sha256_file(
+        raw,
+        expected_filename=expected_filename,
+        sha_filename=sha_path.name,
+        error_cls=ValueError,
+        require_single_line=True,
+    )
 
 
 def _check_pax_limits(ti: tarfile.TarInfo) -> None:
@@ -335,8 +329,7 @@ def pack_site_bundle(
     wheels_path = Path(wheels_dir)
     out_path = Path(out_dir)
 
-    if out_path.is_symlink():
-        raise ValueError(f"refusing symlink out_dir: {out_path}")
+    ensure_safe_output_dir(out_path, error_cls=ValueError, create=False)
     if rel_path.is_symlink():
         raise ValueError(f"refusing symlink release_dir: {rel_path}")
     if not rel_path.is_dir():
@@ -384,7 +377,7 @@ def pack_site_bundle(
     for arcname, src_path, _ in wheels_files:
         whl_name = Path(arcname).name
         dist_norm, whl_ver = _parse_wheel_filename(whl_name)
-        whl_sha = _sha256_file(src_path)
+        whl_sha = sha256_file(src_path)
         wheels_sha256[whl_name] = whl_sha
         if lock_entries is not None and dist_norm != "a4b":
             if dist_norm not in lock_entries:
@@ -419,7 +412,7 @@ def pack_site_bundle(
     lic_stat = _check_regular_file(lic_path, "LICENSE-DATA.md")
 
     expected_map_sha = _parse_sha256_file(sha_path, "a4b_map.sqlite")
-    actual_map_sha = _sha256_file(db_path)
+    actual_map_sha = sha256_file(db_path)
     if actual_map_sha != expected_map_sha:
         raise ValueError(f"a4b_map.sqlite SHA-256 mismatch: expected {expected_map_sha}, got {actual_map_sha}")
 
@@ -447,20 +440,19 @@ def pack_site_bundle(
     if total_unpacked > MAX_BUNDLE_BYTES:
         raise ValueError(f"unpacked bundle size {total_unpacked} exceeds {MAX_BUNDLE_BYTES} bytes")
 
-    out_path.mkdir(parents=True, exist_ok=True)
+    ensure_safe_output_dir(
+        out_path,
+        targets=(BUNDLE_ARCHIVE_NAME, BUNDLE_MANIFEST_NAME),
+        error_cls=ValueError,
+        create=True,
+    )
     archive_dest = out_path / BUNDLE_ARCHIVE_NAME
     manifest_dest = out_path / BUNDLE_MANIFEST_NAME
-    if archive_dest.is_symlink() or manifest_dest.is_symlink():
-        raise ValueError("refusing to overwrite symlink output file")
 
-    fd_tar, tmp_tar_str = tempfile.mkstemp(dir=out_path, prefix=".site-bundle.", suffix=".tar.gz")
-    os.close(fd_tar)
-    tmp_tar = Path(tmp_tar_str)
-    fd_json, tmp_json_str = tempfile.mkstemp(dir=out_path, prefix=".site-bundle.", suffix=".json")
-    os.close(fd_json)
-    tmp_json = Path(tmp_json_str)
-
-    try:
+    with (
+        atomic_temp_path(manifest_dest, prefix=".site-bundle.", suffix=".json") as tmp_json,
+        atomic_temp_path(archive_dest, prefix=".site-bundle.", suffix=".tar.gz") as tmp_tar,
+    ):
         with tmp_tar.open("wb") as raw_out:
             with gzip.GzipFile(filename="", mode="wb", fileobj=raw_out, compresslevel=6, mtime=0) as gz:
                 with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tf:
@@ -477,7 +469,7 @@ def pack_site_bundle(
         bundle_size_bytes = tmp_tar.stat().st_size
         if bundle_size_bytes <= 0 or bundle_size_bytes > MAX_BUNDLE_BYTES:
             raise ValueError(f"compressed bundle size {bundle_size_bytes} outside (0, {MAX_BUNDLE_BYTES}]")
-        bundle_sha256 = _sha256_file(tmp_tar)
+        bundle_sha256 = sha256_file(tmp_tar)
 
         manifest = {
             "schema_version": SCHEMA_VERSION,
@@ -488,15 +480,6 @@ def pack_site_bundle(
             "map_sqlite_sha256": actual_map_sha,
         }
         tmp_json.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-        os.chmod(tmp_tar, 0o644)
-        os.chmod(tmp_json, 0o644)
-        os.replace(tmp_tar, archive_dest)
-        os.replace(tmp_json, manifest_dest)
-    finally:
-        for leftover in (tmp_tar, tmp_json):
-            if leftover.exists():
-                leftover.unlink()
 
     return {
         **manifest,
