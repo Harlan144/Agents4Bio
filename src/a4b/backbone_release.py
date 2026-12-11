@@ -18,9 +18,12 @@ from a4b._common import (
     BACKBONE_LICENCE_TABLE,
     EVIDENCE_CHANNELS,
     FORBIDDEN_OPEN_CORE_CHANNELS,
+    GO_OPEN_CORE_CODES,
+    JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST,
     JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST,
     JENSEN_TISSUE_EXPERIMENTS_EXCLUDED,
     VARIANT_ONLY_SOURCES,
+    assert_no_symlink_components,
     classify_credible_set_study,
     compute_credible_set_pvalue,
     is_forbidden_backbone_filename,
@@ -28,6 +31,7 @@ from a4b._common import (
     prepare_out_dir,
     read_regular_file,
     require_open_core_source,
+    sanitize_csv_cell,
     write_bytes_new,
 )
 from a4b._sqlite import sqlite3  # must precede pyarrow
@@ -55,14 +59,12 @@ BACKBONE_RELEASE_FILES = (
     "LICENSE-DATA.md",
 )
 
-JENSEN_ROOT_TERMS = frozenset({"GO:0005575", "BTO:0000000"})
+JENSEN_ROOT_TERMS = frozenset({"GO:0005575", "GO:0003674", "GO:0008150", "BTO:0000000"})
 
 
 def check_jensen_source_file(path: str | Path) -> Path:
-    """Refuse symlinks and forbidden *_textmining_* / *_integrated_* / *_predictions_* Jensen files."""
-    p = Path(path)
-    if p.is_symlink():
-        raise ValueError(f"{p} is a symlink; refused")
+    """Refuse symlinks (including parent dirs) and forbidden *_textmining_* / *_integrated_* / *_predictions_* paths."""
+    p = assert_no_symlink_components(path)
     if is_forbidden_backbone_filename(p):
         raise ValueError(f"{p}: forbidden backbone filename (textmining/integrated/predictions refused)")
     return p
@@ -82,10 +84,20 @@ def should_keep_jensen_knowledge_row(
     score: float,
     *,
     min_score: float = 3.0,
+    source_db: str | None = None,
+    allowed_codes: frozenset[str] = JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST,
+    allowed_source_dbs: frozenset[str] | None = None,
 ) -> tuple[bool, str | None]:
-    """Filter Jensen knowledge TSV rows: reject IEA, root ontology terms, and low confidence."""
+    """Filter Jensen knowledge TSV rows using strict evidence-code and source_db allow-lists."""
+    code = evidence_code.strip().upper()
     if evidence_code.strip().upper() == "IEA":
         return False, "excluded electronic_iea (IEA) in Jensen knowledge"
+    if code == "IBA":
+        return False, "excluded phylogenetic_iba (IBA) in Jensen knowledge"
+    if code not in allowed_codes:
+        return False, f"excluded disallowed evidence code {code!r} in Jensen knowledge"
+    if allowed_source_dbs is not None and (not isinstance(source_db, str) or source_db.strip() not in allowed_source_dbs):
+        return False, f"excluded unreviewed source_db {source_db!r} in Jensen knowledge"
     if term_id.strip() in JENSEN_ROOT_TERMS:
         return False, f"uninformative root ontology term {term_id.strip()}"
     if not math.isfinite(score) or score < min_score:
@@ -98,26 +110,39 @@ def _id(prefix: str, *parts: Any) -> str:
     return prefix + hashlib.sha1(payload).hexdigest()[:20]
 
 
-def _ingest_goa_dir(
-    goa_dir: Path,
+def _ingest_direct_source_dir(
+    src_dir: Path,
+    expected_source_id: str,
+    table_specs: tuple[tuple[str, str], ...],
     sources_table: dict[str, dict[str, str]],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    if goa_dir.is_symlink() or not goa_dir.is_dir():
-        raise ValueError(f"{goa_dir} must be a real directory (symlinks refused)")
-    assertions_path = goa_dir / "assertions.parquet"
-    iba_path = goa_dir / "phylogenetic_iba.parquet"
-    excl_path = goa_dir / "exclusions.csv"
-    summary_path = goa_dir / "build_summary.json"
-    for req_path in (assertions_path, iba_path, excl_path, summary_path):
+    *,
+    artifact_label: str | None = None,
+) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    src_dir = assert_no_symlink_components(src_dir)
+    if not src_dir.is_dir():
+        raise ValueError(f"{src_dir} must be a real directory (symlinks refused)")
+    if is_forbidden_backbone_filename(src_dir):
+        raise ValueError(f"{src_dir}: forbidden backbone filename (textmining/integrated/predictions refused)")
+    label = artifact_label or expected_source_id
+    excl_path = src_dir / "exclusions.csv"
+    summary_path = src_dir / "build_summary.json"
+    req_names = [fname for fname, _ in table_specs] + ["exclusions.csv", "build_summary.json"]
+    for name in req_names:
+        req_path = src_dir / name
         if req_path.is_symlink() or not req_path.exists():
-            raise ValueError(f"{goa_dir}: missing required GOA artifact {req_path.name}")
+            raise ValueError(f"{src_dir}: missing required {label} artifact {name}")
 
-    assertions_tbl = read_backbone_table(
-        assertions_path, "backbone_assertions", require_open_core=True, sources_table=sources_table
-    )
-    iba_tbl = read_backbone_table(
-        iba_path, "phylogenetic_iba", require_open_core=True, sources_table=sources_table
-    )
+    tables_rows: dict[str, list[dict[str, Any]]] = {}
+    for fname, schema_key in table_specs:
+        tbl = read_backbone_table(src_dir / fname, schema_key, require_open_core=True, sources_table=sources_table)
+        rows = tbl.to_pylist()
+        for r in rows:
+            if r["original_source"] != expected_source_id:
+                raise ValueError(
+                    f"{src_dir / fname}: unexpected original_source {r['original_source']!r}, expected {expected_source_id!r}"
+                )
+        tables_rows[schema_key] = rows
+
     excl_text = read_regular_file(excl_path).decode("utf-8")
     exclusions: list[dict[str, Any]] = []
     for r in csv.DictReader(io.StringIO(excl_text)):
@@ -134,52 +159,70 @@ def _ingest_goa_dir(
 
     summary = json.loads(read_regular_file(summary_path).decode("utf-8"))
     if not isinstance(summary, dict) or not isinstance(summary.get("rows"), dict):
-        raise ValueError(f"{summary_path}: malformed GOA build_summary.json")
-    exp_assert = summary["rows"].get("backbone_assertions")
-    exp_iba = summary["rows"].get("phylogenetic_iba")
-    if assertions_tbl.num_rows != exp_assert or iba_tbl.num_rows != exp_iba:
+        raise ValueError(f"{summary_path}: malformed {label} build_summary.json")
+    if summary.get("source_id") != expected_source_id:
         raise ValueError(
-            f"{summary_path}: GOA row counts mismatch ({assertions_tbl.num_rows}/{iba_tbl.num_rows} "
-            f"vs {exp_assert}/{exp_iba})"
+            f"{summary_path}: source_id {summary.get('source_id')!r} != expected {expected_source_id!r}"
         )
+    for _, schema_key in table_specs:
+        exp_count = summary["rows"].get(schema_key)
+        got_count = len(tables_rows[schema_key])
+        if got_count != exp_count:
+            raise ValueError(f"{summary_path}: {label} {schema_key} row count mismatch ({got_count} vs {exp_count})")
+
     summary_excl = summary.get("exclusions")
     if not isinstance(summary_excl, list):
-        raise ValueError(f"{summary_path}: missing exclusions list in GOA build_summary.json")
+        raise ValueError(f"{summary_path}: missing exclusions list in {label} build_summary.json")
     csv_sig = [(e["table"], e["source"], e["reason"], e["count"]) for e in exclusions]
     sum_sig = [
         (str(e["table"]), str(e["source"]), str(e["reason"]), int(e["count"]))
         for e in summary_excl
     ]
     if csv_sig != sum_sig:
-        raise ValueError(f"{excl_path}: GOA exclusions.csv diverges from build_summary.json")
+        raise ValueError(f"{excl_path}: {label} exclusions.csv diverges from build_summary.json")
 
     input_sha = summary.get("input_sha256")
     input_bytes = summary.get("input_bytes")
     if not isinstance(input_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", input_sha):
-        raise ValueError(f"{summary_path}: missing or invalid GOA input_sha256")
+        raise ValueError(f"{summary_path}: missing or invalid {label} input_sha256")
     if not isinstance(input_bytes, int) or isinstance(input_bytes, bool) or input_bytes < 0:
-        raise ValueError(f"{summary_path}: missing or invalid GOA input_bytes")
+        raise ValueError(f"{summary_path}: missing or invalid {label} input_bytes")
 
     outputs_sha = summary.get("outputs_sha256")
     if not isinstance(outputs_sha, dict):
-        raise ValueError(f"{summary_path}: missing or invalid GOA outputs_sha256")
-    for fname in ("assertions.parquet", "phylogenetic_iba.parquet", "exclusions.csv"):
+        raise ValueError(f"{summary_path}: missing or invalid {label} outputs_sha256")
+    for fname in [f for f, _ in table_specs] + ["exclusions.csv"]:
         exp_out_sha = outputs_sha.get(fname)
         if not isinstance(exp_out_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", exp_out_sha):
             raise ValueError(f"{summary_path}: invalid outputs_sha256[{fname!r}]")
-        actual_out_sha = hashlib.sha256(read_regular_file(goa_dir / fname)).hexdigest()
+        actual_out_sha = hashlib.sha256(read_regular_file(src_dir / fname)).hexdigest()
         if actual_out_sha != exp_out_sha:
-            raise ValueError(f"{goa_dir / fname}: sha256 mismatch against {summary_path}")
+            raise ValueError(f"{src_dir / fname}: sha256 mismatch against {summary_path}")
 
-    input_meta = {"goa_human": {"input_sha256": input_sha, "input_bytes": input_bytes}}
-    return assertions_tbl.to_pylist(), iba_tbl.to_pylist(), exclusions, input_meta
+    input_meta = {expected_source_id: {"input_sha256": input_sha, "input_bytes": input_bytes}}
+    return tables_rows, exclusions, input_meta
+
+
+def _ingest_goa_dir(
+    goa_dir: Path,
+    sources_table: dict[str, dict[str, str]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    tables_rows, exclusions, input_meta = _ingest_direct_source_dir(
+        goa_dir,
+        "goa_human",
+        (("assertions.parquet", "backbone_assertions"), ("phylogenetic_iba.parquet", "phylogenetic_iba")),
+        sources_table,
+        artifact_label="GOA",
+    )
+    return tables_rows["backbone_assertions"], tables_rows["phylogenetic_iba"], exclusions, input_meta
 
 
 def _ingest_ot_tables_dir(
     tdir: Path,
     sources_table: dict[str, dict[str, str]],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    if tdir.is_symlink() or not tdir.is_dir():
+    tdir = assert_no_symlink_components(tdir)
+    if not tdir.is_dir():
         raise ValueError(f"{tdir} must be a real directory (symlinks refused)")
     a_tbl = read_table(tdir / "assertions.parquet", "assertions")
     l_tbl = read_table(tdir / "levels.parquet", "levels")
@@ -277,7 +320,8 @@ def _ingest_ot_credible_sets_dir(
     *,
     seen_ids: set[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    if raw_dir.is_symlink() or not raw_dir.is_dir():
+    raw_dir = assert_no_symlink_components(raw_dir)
+    if not raw_dir.is_dir():
         raise ValueError(f"{raw_dir} must be a real directory (symlinks refused)")
     manifest = json.loads(read_regular_file(raw_dir / "manifest.json").decode("utf-8"))
     release = manifest["release"]
@@ -551,7 +595,16 @@ def _write_backbone_sqlite(
             )
             conn.executemany(
                 "INSERT INTO exclusions VALUES (?, ?, ?, ?, ?)",
-                [(e["table"], e["source"], e["reason"], int(e["count"]), "; ".join(e["examples"])) for e in exclusions],
+                [
+                    (
+                        e["table"],
+                        e["source"],
+                        e["reason"],
+                        int(e["count"]),
+                        sanitize_csv_cell("; ".join(sanitize_csv_cell(str(x)) for x in e["examples"])),
+                    )
+                    for e in exclusions
+                ],
             )
             conn.commit()
 
@@ -579,6 +632,10 @@ def build_backbone_release(
     out_dir: str | Path,
     *,
     goa_dir: str | Path | None = None,
+    jensen_compartments_dir: str | Path | None = None,
+    jensen_tissues_dir: str | Path | None = None,
+    gwas_catalog_dir: str | Path | None = None,
+    gtex_eqtl_dirs: list[str | Path] | None = None,
     ot_tables_dirs: list[str | Path] | None = None,
     ot_raw_dirs: list[str | Path] | None = None,
     extra_assertions_files: list[str | Path] | None = None,
@@ -588,8 +645,22 @@ def build_backbone_release(
     licence_table: str | Path | None = None,
 ) -> dict[str, Any]:
     """Build the verified open_core `a4b_backbone.sqlite` + Zstd Parquet bundle + SHA-256 manifest."""
-    if not any([goa_dir, ot_tables_dirs, ot_raw_dirs, extra_assertions_files, extra_levels_files, extra_variant_files]):
-        raise ValueError("provide at least one input source (goa_dir, ot_tables_dirs, ot_raw_dirs, or extra tables)")
+    if not any([
+        goa_dir,
+        jensen_compartments_dir,
+        jensen_tissues_dir,
+        gwas_catalog_dir,
+        gtex_eqtl_dirs,
+        ot_tables_dirs,
+        ot_raw_dirs,
+        extra_assertions_files,
+        extra_levels_files,
+        extra_variant_files,
+    ]):
+        raise ValueError(
+            "provide at least one input source (goa_dir, jensen_*, gwas_catalog_dir, gtex_eqtl_dirs, "
+            "ot_tables_dirs, ot_raw_dirs, or extra tables)"
+        )
 
     sources_table = load_backbone_sources(licence_table) if licence_table is not None else load_backbone_sources()
     out = prepare_out_dir(out_dir, [*BACKBONE_RELEASE_FILES, "manifest.json"])
@@ -607,6 +678,65 @@ def build_backbone_release(
         iba_rows.extend(g_iba)
         exclusions.extend(g_excl)
         input_meta_by_source.update(g_inputs)
+
+    if jensen_compartments_dir is not None:
+        jc_tbls, jc_excl, jc_inputs = _ingest_direct_source_dir(
+            Path(jensen_compartments_dir),
+            "jensen_compartments",
+            (("assertions.parquet", "backbone_assertions"),),
+            sources_table,
+        )
+        assertions_rows.extend(jc_tbls["backbone_assertions"])
+        exclusions.extend(jc_excl)
+        input_meta_by_source.update(jc_inputs)
+
+    if jensen_tissues_dir is not None:
+        jt_tbls, jt_excl, jt_inputs = _ingest_direct_source_dir(
+            Path(jensen_tissues_dir),
+            "jensen_tissues",
+            (("assertions.parquet", "backbone_assertions"), ("levels.parquet", "backbone_levels")),
+            sources_table,
+        )
+        assertions_rows.extend(jt_tbls["backbone_assertions"])
+        levels_rows.extend(jt_tbls["backbone_levels"])
+        exclusions.extend(jt_excl)
+        input_meta_by_source.update(jt_inputs)
+
+    if gwas_catalog_dir is not None:
+        gw_tbls, gw_excl, gw_inputs = _ingest_direct_source_dir(
+            Path(gwas_catalog_dir),
+            "gwas_catalog",
+            (("variant_assertions.parquet", "variant_assertions"), ("assertions.parquet", "backbone_assertions")),
+            sources_table,
+        )
+        variant_rows.extend(gw_tbls["variant_assertions"])
+        assertions_rows.extend(gw_tbls["backbone_assertions"])
+        exclusions.extend(gw_excl)
+        input_meta_by_source.update(gw_inputs)
+
+    if gtex_eqtl_dirs:
+        gtex_inputs_list: list[dict[str, Any]] = []
+        for gd in gtex_eqtl_dirs:
+            gx_tbls, gx_excl, gx_inputs = _ingest_direct_source_dir(
+                Path(gd),
+                "gtex_v10_eqtl",
+                (("assertions.parquet", "backbone_assertions"), ("variant_assertions.parquet", "variant_assertions")),
+                sources_table,
+            )
+            assertions_rows.extend(gx_tbls["backbone_assertions"])
+            variant_rows.extend(gx_tbls["variant_assertions"])
+            exclusions.extend(gx_excl)
+            gtex_inputs_list.append(gx_inputs["gtex_v10_eqtl"])
+        if len(gtex_inputs_list) == 1:
+            input_meta_by_source["gtex_v10_eqtl"] = gtex_inputs_list[0]
+        else:
+            gh = hashlib.sha256()
+            for item in sorted(gtex_inputs_list, key=lambda x: (x["input_sha256"], x["input_bytes"])):
+                gh.update(f"{item['input_sha256']}:{item['input_bytes']}\n".encode("utf-8"))
+            input_meta_by_source["gtex_v10_eqtl"] = {
+                "input_sha256": gh.hexdigest(),
+                "input_bytes": sum(item["input_bytes"] for item in gtex_inputs_list),
+            }
 
     for td in ot_tables_dirs or []:
         o_assert, o_levels, o_excl = _ingest_ot_tables_dir(Path(td), sources_table)
@@ -722,7 +852,8 @@ def build_backbone_release(
     w = csv.writer(csv_buf)
     w.writerow(["table", "source", "reason", "count", "examples"])
     for e in exclusions:
-        w.writerow([e["table"], e["source"], e["reason"], int(e["count"]), "; ".join(e["examples"])])
+        examples_cell = sanitize_csv_cell("; ".join(sanitize_csv_cell(str(x)) for x in e["examples"]))
+        w.writerow([e["table"], e["source"], e["reason"], int(e["count"]), examples_cell])
     write_bytes_new(out / "exclusions.csv", csv_buf.getvalue().encode("utf-8"))
 
     license_md = _render_license_data_md(active_sources, sources_table, releases_by_source)

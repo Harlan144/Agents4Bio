@@ -46,6 +46,43 @@ FORBIDDEN_BACKBONE_FILENAME_RE = re.compile(
     re.IGNORECASE,
 )
 
+JENSEN_CHANNEL_FILES = frozenset({"knowledge", "experiments"})
+JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST = frozenset({"HPA", "HPA-RNA", "Human Protein Atlas"})
+JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST = frozenset({
+    "UniProtKB",
+    "UniProtKB-KW",
+    "UniProtKB-SubCell",
+    "UniProt",
+    "GO_Central",
+    "Reactome",
+    "ComplexPortal",
+    "HPA",
+    "BHF-UCL",
+    "ParkinsonsUK-UCL",
+    "ARUK-UCL",
+    "SynGO",
+    "MGI",
+    "RGD",
+    "FlyBase",
+    "WormBase",
+    "ZFIN",
+    "SGD",
+    "PomBase",
+    "Xenbase",
+    "dictyBase",
+    "HGNC",
+    "LIFEdb",
+    "NTNU_SB",
+    "ProtInc",
+    "IntAct",
+    "GOC",
+})
+JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST = frozenset({
+    "UniProtKB",
+    "UniProtKB-RC",
+    "UniProt",
+    "HPA",
+})
 JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST = frozenset({"HPA", "HPA-RNA", "RNA-seq"})
 JENSEN_TISSUE_EXPERIMENTS_EXCLUDED = frozenset({
     "GNF",
@@ -54,6 +91,13 @@ JENSEN_TISSUE_EXPERIMENTS_EXCLUDED = frozenset({
     "Cardiac proteome",
     "UniGene",
 })
+PLACEHOLDER_UPSTREAM_RELEASES = frozenset({
+    "jensen_compartments@v1",
+    "jensen_tissues@v1",
+    "gwas_catalog@v1",
+    "gtex_v10_eqtl@v10",
+})
+_CSV_FORMULA_PREFIX_CHARS = ("=", "+", "-", "@", "\t", "\r")
 
 USER_AGENT = "Python-urllib/3"
 
@@ -67,6 +111,7 @@ GO_HTP_EXPERIMENTAL = frozenset({"HTP", "HDA", "HMP", "HGI", "HEP"})
 GO_EXPERIMENTAL_CODES = GO_CLASSICAL_EXPERIMENTAL | GO_HTP_EXPERIMENTAL
 GO_CURATED_KNOWLEDGE_CODES = frozenset({"TAS", "IC"})
 GO_OPEN_CORE_CODES = GO_EXPERIMENTAL_CODES | GO_CURATED_KNOWLEDGE_CODES
+JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
 GO_PHYLOGENETIC_CODES = frozenset({"IBA"})
 GO_ELECTRONIC_CODES = frozenset({"IEA"})
 GO_CHANNEL_BY_CODE: dict[str, str] = {
@@ -146,6 +191,21 @@ def import_datasets_module(module_name: str, command: str) -> ModuleType:
 
 def strictest(layers) -> str:
     return max(layers, key=STRICTNESS.index)
+
+
+def assert_no_symlink_components(path: str | Path) -> Path:
+    """Refuse a symlink on `path` or any of its non-root parent directories."""
+    p = Path(path)
+    if p.is_symlink():
+        raise ValueError(f"{p} is a symlink; refused")
+    # Use lexical abspath so ancestor symlinks are preserved and inspected rather than dereferenced.
+    abs_p = Path(os.path.abspath(p))
+    cur: Path | None = abs_p
+    while cur is not None and cur != cur.parent:
+        if cur.is_symlink():
+            raise ValueError(f"{cur} (parent of {p}) is a symlink; refused")
+        cur = cur.parent
+    return p
 
 
 def check_regular_file(
@@ -242,6 +302,25 @@ def read_regular_file(
         return data
 
 
+def sanitize_csv_cell(value: str) -> str:
+    """Neutralize spreadsheet formula triggers at the start of a CSV cell."""
+    if value and value[0] in _CSV_FORMULA_PREFIX_CHARS:
+        return "'" + value
+    return value
+
+
+def require_upstream_release(upstream_release: str | None, *, source_id: str) -> str:
+    """Require an explicit non-empty, non-placeholder upstream_release string."""
+    if not isinstance(upstream_release, str) or not upstream_release.strip():
+        raise ValueError(f"{source_id}: explicit non-empty upstream_release is required")
+    cleaned = upstream_release.strip()
+    if cleaned in PLACEHOLDER_UPSTREAM_RELEASES:
+        raise ValueError(
+            f"{source_id}: placeholder upstream_release {cleaned!r} is refused; pass a real release/version stamp"
+        )
+    return cleaned
+
+
 def prepare_out_dir(out_dir: str | Path, names: list[str]) -> Path:
     """Create out_dir if needed; refuse a symlinked folder or any existing output file."""
     out = Path(out_dir)
@@ -313,9 +392,15 @@ def is_open_core_source(source_id: Any, allowed: set[str], forbidden_lower: set[
 
 
 def is_forbidden_backbone_filename(path_or_name: str | Path) -> bool:
-    """Return True if a filename matches *_textmining_*, *_integrated_*, or *_predictions_*."""
-    name = Path(path_or_name).name
-    return bool(FORBIDDEN_BACKBONE_FILENAME_RE.search(name))
+    """Return True if any non-root path component matches *_textmining_*, *_integrated_*, or *_predictions_*."""
+    p = Path(path_or_name)
+    anchor = p.anchor
+    for part in p.parts:
+        if not part or part == anchor:
+            continue
+        if FORBIDDEN_BACKBONE_FILENAME_RE.search(part):
+            return True
+    return False
 
 
 def load_backbone_sources(

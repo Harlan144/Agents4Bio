@@ -99,10 +99,69 @@ FORBIDDEN_KNOWN_SOURCES = frozenset({
     "chembl",
 })
 VARIANT_ONLY_SOURCES = frozenset({"ot_credible_sets_gwas", "ot_credible_sets_eqtl"})
+JENSEN_ROOT_TERMS = frozenset({"GO:0005575", "GO:0003674", "GO:0008150", "BTO:0000000"})
+JENSEN_CHANNEL_FILES = frozenset({"knowledge", "experiments"})
+JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST = frozenset({"HPA", "HPA-RNA", "Human Protein Atlas"})
+JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST = frozenset({
+    "UniProtKB",
+    "UniProtKB-KW",
+    "UniProtKB-SubCell",
+    "UniProt",
+    "GO_Central",
+    "Reactome",
+    "ComplexPortal",
+    "HPA",
+    "BHF-UCL",
+    "ParkinsonsUK-UCL",
+    "ARUK-UCL",
+    "SynGO",
+    "MGI",
+    "RGD",
+    "FlyBase",
+    "WormBase",
+    "ZFIN",
+    "SGD",
+    "PomBase",
+    "Xenbase",
+    "dictyBase",
+    "HGNC",
+    "LIFEdb",
+    "NTNU_SB",
+    "ProtInc",
+    "IntAct",
+    "GOC",
+})
+JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST = frozenset({"HPA", "HPA-RNA", "RNA-seq"})
+JENSEN_TISSUE_EXPERIMENTS_EXCLUDED = frozenset({
+    "GNF",
+    "HPM",
+    "Exon array",
+    "Cardiac proteome",
+    "UniGene",
+})
+MANDATORY_PROVENANCE_SOURCES = frozenset({
+    "goa_human",
+    "jensen_compartments",
+    "jensen_tissues",
+    "gwas_catalog",
+    "gtex_v10_eqtl",
+})
+ID_COLUMN_BY_TABLE = {
+    "assertions": "assertion_id",
+    "levels": "level_id",
+    "variant_assertions": "assertion_id",
+    "phylogenetic_iba": "assertion_id",
+}
+_DBGAP_INDIVIDUAL_RE = re.compile(
+    r"(?:dbgap|phs000424|(?<![A-Za-z0-9])GTEX-[A-Z0-9]{4,}(?:-[0-9]{4}-SM-[A-Z0-9]+)?(?![A-Za-z0-9]))",
+    re.IGNORECASE,
+)
+_GCST_RE = re.compile(r"^GCST[0-9]+$", re.IGNORECASE)
 GO_CLASSICAL_EXPERIMENTAL = frozenset({"EXP", "IDA", "IPI", "IMP", "IGI", "IEP"})
 GO_HTP_EXPERIMENTAL = frozenset({"HTP", "HDA", "HMP", "HGI", "HEP"})
 GO_CURATED_KNOWLEDGE_CODES = frozenset({"TAS", "IC"})
 GO_OPEN_CORE_CODES = GO_CLASSICAL_EXPERIMENTAL | GO_HTP_EXPERIMENTAL | GO_CURATED_KNOWLEDGE_CODES
+JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
 GO_PHYLOGENETIC_CODES = frozenset({"IBA"})
 GO_CHANNEL_BY_CODE = {
     **{c: "curated_experimental" for c in GO_CLASSICAL_EXPERIMENTAL},
@@ -223,9 +282,19 @@ def _parse_strict_nonneg_int(val: Any, label: str) -> int:
     raise ValueError(f"{label} must be a non-negative integer, got {val!r}")
 
 
-def _read_regular_file(path: Path, *, max_bytes: int | None = None) -> bytes:
+def _assert_no_symlink_components(path: Path) -> None:
     if path.is_symlink():
         raise ValueError(f"{path} is a symlink; refused")
+    abs_p = Path(os.path.abspath(path))
+    cur: Path | None = abs_p
+    while cur is not None and cur != cur.parent:
+        if cur.is_symlink():
+            raise ValueError(f"{cur} (parent of {path}) is a symlink; refused")
+        cur = cur.parent
+
+
+def _read_regular_file(path: Path, *, max_bytes: int | None = None) -> bytes:
+    _assert_no_symlink_components(path)
     flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(path, flags)
@@ -249,9 +318,13 @@ def _read_regular_file(path: Path, *, max_bytes: int | None = None) -> bytes:
 
 
 def _check_forbidden_filename(path_or_name: str | Path) -> None:
-    name = Path(path_or_name).name
-    if FORBIDDEN_FILENAME_RE.search(name):
-        raise ValueError(f"forbidden backbone filename {name!r}; refused")
+    p = Path(path_or_name)
+    anchor = p.anchor
+    for part in p.parts:
+        if not part or part == anchor:
+            continue
+        if FORBIDDEN_FILENAME_RE.search(part):
+            raise ValueError(f"forbidden backbone filename {part!r}; refused")
 
 
 _OT_DEFAULT_CHANNELS = {
@@ -444,6 +517,80 @@ def _validate_data_row(
         if num_col in r and r[num_col] is not None:
             if isinstance(r[num_col], bool) or not math.isfinite(float(r[num_col])):
                 raise ValueError(f"{tbl_name}[{idx}].{num_col} is non-finite: {r[num_col]!r}")
+    for term_col in ("object_id", "tissue_id", "cell_type_id", "biosample_id"):
+        tval = r.get(term_col)
+        if isinstance(tval, str) and tval.strip() in JENSEN_ROOT_TERMS:
+            raise ValueError(f"{tbl_name}[{idx}].{term_col} uses uninformative root term {tval!r}; refused")
+    if src == "jensen_compartments":
+        if det is None:
+            raise ValueError(f"{tbl_name}[{idx}] jensen_compartments missing source_detail object")
+        ch_file = det.get("channel_file")
+        if ch_file not in JENSEN_CHANNEL_FILES:
+            raise ValueError(
+                f"{tbl_name}[{idx}] jensen_compartments channel_file must be in {sorted(JENSEN_CHANNEL_FILES)}, got {ch_file!r}"
+            )
+        sdb = det.get("source_db")
+        if ch_file == "experiments":
+            if det.get("channel_file") == "experiments":
+                if sdb not in JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST or ev_type not in JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST:
+                    raise ValueError(
+                        f"{tbl_name}[{idx}] jensen_compartments experiments require HPA allowlist, got {sdb!r}/{ev_type!r}"
+                    )
+        else:
+            if not isinstance(sdb, str) or sdb not in JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST:
+                raise ValueError(
+                    f"{tbl_name}[{idx}] jensen_compartments knowledge source_db {sdb!r} is not allowlisted"
+                )
+            if not isinstance(ev_type, str) or ev_type not in JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST:
+                raise ValueError(
+                    f"{tbl_name}[{idx}] jensen_compartments knowledge evidence_type {ev_type!r} not allowlisted"
+                )
+            det_ev = det.get("evidence_code")
+            if det_ev != ev_type:
+                raise ValueError(
+                    f"{tbl_name}[{idx}] jensen_compartments knowledge source_detail.evidence_code "
+                    f"{det_ev!r} must match evidence_type {ev_type!r}"
+                )
+            det_codes = det.get("evidence_codes")
+            if det_codes is not None and (
+                not isinstance(det_codes, list)
+                or any(not isinstance(c, str) or c not in JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST for c in det_codes)
+            ):
+                raise ValueError(
+                    f"{tbl_name}[{idx}] jensen_compartments knowledge evidence_codes holds disallowed code in {det_codes!r}"
+                )
+    if src == "jensen_tissues":
+        if tbl_name == "levels":
+            dt = r.get("datatype_id")
+            if dt in JENSEN_TISSUE_EXPERIMENTS_EXCLUDED or dt not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST:
+                raise ValueError(f"{tbl_name}[{idx}] jensen_tissues level uses disallowed dataset {dt!r}; refused")
+        if isinstance(ev_type, str) and ev_type in JENSEN_TISSUE_EXPERIMENTS_EXCLUDED:
+            raise ValueError(f"{tbl_name}[{idx}] jensen_tissues uses excluded legacy dataset {ev_type!r}; refused")
+        if det is not None and det.get("channel_file") == "experiments":
+            sdb = det.get("source_db")
+            if (
+                ev_type not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST
+                or (sdb is not None and sdb not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST)
+            ):
+                raise ValueError(
+                    f"{tbl_name}[{idx}] jensen_tissues experiments require allowlisted source, got {sdb!r}/{ev_type!r}"
+                )
+    if src == "gtex_v10_eqtl":
+        for field, raw_val in r.items():
+            vals = raw_val if isinstance(raw_val, list) else [raw_val]
+            for fval in vals:
+                if isinstance(fval, str) and _DBGAP_INDIVIDUAL_RE.search(fval):
+                    raise ValueError(
+                        f"{tbl_name}[{idx}] gtex_v10_eqtl contains prohibited dbGaP/individual token in {field}"
+                    )
+    if tbl_name == "variant_assertions":
+        pv = r.get("p_value")
+        if pv is not None and (float(pv) < 0.0 or float(pv) > 1.0):
+            raise ValueError(f"{tbl_name}[{idx}].p_value out of [0, 1] range: {pv!r}")
+        if src == "gwas_catalog":
+            sid_val = r.get("study_id")
+            if not isinstance(sid_val, str) or not _GCST_RE.fullmatch(sid_val):
+                raise ValueError(f"{tbl_name}[{idx}] gwas_catalog row missing valid GCST study_id: {sid_val!r}")
     if tbl_name == "assertions" and src == "open_targets":
         if det is None:
             raise ValueError(f"assertions[{idx}] open_targets row missing source_detail object")
@@ -535,7 +682,13 @@ def _verify_sqlite_payload(
                     f"{db_path} table {tbl_name} count {len(rows)} != build_summary.json {summary['rows'].get(tbl_name)}"
                 )
             canon_rows: list[tuple[Any, ...]] = []
+            id_col = ID_COLUMN_BY_TABLE[tbl_name]
+            seen_ids: set[Any] = set()
             for idx, r in enumerate(rows):
+                rid = r.get(id_col)
+                if rid in seen_ids:
+                    raise ValueError(f"{db_path} table {tbl_name} contains duplicate {id_col} {rid!r}")
+                seen_ids.add(rid)
                 src, ch = _validate_data_row(tbl_name, idx, r, registry, forbidden_lower, direct_allowed)
                 observed_sources.add(src)
                 observed_channels.add(ch)
@@ -556,19 +709,25 @@ def _verify_sqlite_payload(
                     raise ValueError(
                         f"{db_path} source_attributions[{sid!r}].{field}={arow.get(field)!r} != registry {smeta[field]!r}"
                     )
-            if sid == "goa_human":
+            sum_inputs = summary.get("inputs")
+            has_prov = (
+                sid in MANDATORY_PROVENANCE_SOURCES
+                or arow.get("input_sha256") is not None
+                or arow.get("input_bytes") is not None
+                or (isinstance(sum_inputs, dict) and sid in sum_inputs)
+            )
+            if has_prov:
                 in_sha = arow.get("input_sha256")
                 in_bytes = arow.get("input_bytes")
                 if not isinstance(in_sha, str) or not SHA256_RE.fullmatch(in_sha):
-                    raise ValueError(f"{db_path} source_attributions[goa_human] missing valid input_sha256")
+                    raise ValueError(f"{db_path} source_attributions[{sid}] missing valid input_sha256")
                 if type(in_bytes) is not int or in_bytes < 0:
-                    raise ValueError(f"{db_path} source_attributions[goa_human] missing valid input_bytes")
-                sum_inputs = summary.get("inputs")
+                    raise ValueError(f"{db_path} source_attributions[{sid}] missing valid input_bytes")
                 if not isinstance(sum_inputs, dict):
                     raise ValueError(f"{db_path} build_summary.json inputs must be a JSON object")
-                sum_in = sum_inputs.get("goa_human")
+                sum_in = sum_inputs.get(sid)
                 if not isinstance(sum_in, dict) or sum_in.get("input_sha256") != in_sha or sum_in.get("input_bytes") != in_bytes:
-                    raise ValueError(f"{db_path} source_attributions[goa_human] input provenance mismatches build_summary.json")
+                    raise ValueError(f"{db_path} source_attributions[{sid}] input provenance mismatches build_summary.json")
 
         meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM backbone_meta")}
         if set(meta) != EXPECTED_META_KEYS:
@@ -659,7 +818,13 @@ def _verify_parquet_payloads(
             )
         pq_rows = pq_tbl.to_pylist()
         pq_canon: list[tuple[Any, ...]] = []
+        id_col = ID_COLUMN_BY_TABLE[tbl_name]
+        seen_pq_ids: set[Any] = set()
         for idx, r in enumerate(pq_rows):
+            rid = r.get(id_col)
+            if rid in seen_pq_ids:
+                raise ValueError(f"{root / pq_fname} contains duplicate {id_col} {rid!r}")
+            seen_pq_ids.add(rid)
             _validate_data_row(tbl_name, idx, r, registry, forbidden_lower, direct_allowed)
             pq_canon.append(_canonical_row_tuple(r, sql_cols))
         if collections.Counter(pq_canon) != collections.Counter(sql_canon):
@@ -677,8 +842,8 @@ def verify_backbone_import(
 ) -> dict[str, Any]:
     """Verify an a4b_backbone_v1 release directory fail-closed."""
     root = Path(release_dir)
-    if root.is_symlink():
-        raise ValueError(f"{root} is a symlink; refused")
+    _assert_no_symlink_components(root)
+    _check_forbidden_filename(root)
     if not root.exists():
         raise FileNotFoundError(f"{root} does not exist")
     if not root.is_dir():

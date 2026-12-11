@@ -14,6 +14,7 @@ import hashlib
 from importlib import resources
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -35,6 +36,12 @@ from a4b._common import (  # noqa: F401
     GO_HTP_EXPERIMENTAL,
     GO_OPEN_CORE_CODES,
     GO_PHYLOGENETIC_CODES,
+    JENSEN_CHANNEL_FILES,
+    JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST,
+    JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST,
+    JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST,
+    JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST,
+    JENSEN_TISSUE_EXPERIMENTS_EXCLUDED,
     LAYERS,
     STRICTNESS,
     VARIANT_ONLY_SOURCES,
@@ -139,6 +146,12 @@ BACKBONE_ID_COLUMN: dict[str, str] = {
     "variant_assertions": "assertion_id",
 }
 DEDUP_KEY_FIELDS = ("subject_id", "object_id", "relationship_source", "original_source")
+_JENSEN_ROOT_TERMS = frozenset({"GO:0005575", "GO:0003674", "GO:0008150", "BTO:0000000"})
+_JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST = JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST
+_DBGAP_OR_INDIVIDUAL_RE = re.compile(
+    r"(?:dbgap|phs000424|(?<![A-Za-z0-9])GTEX-[A-Z0-9]{4,}(?:-[0-9]{4}-SM-[A-Z0-9]+)?(?![A-Za-z0-9]))",
+    re.IGNORECASE,
+)
 
 
 def validate_table(table: pa.Table, name: str) -> None:
@@ -294,6 +307,82 @@ def validate_backbone_table(
                     raise ValueError(
                         f"{name} table[{idx}]: goa_human source_detail.evidence_codes holds disallowed code in {extra_codes!r}"
                     )
+            if src == "jensen_compartments":
+                if not isinstance(det, dict):
+                    raise ValueError(f"{name} table[{idx}]: jensen_compartments requires source_detail JSON object")
+                ch_file = det.get("channel_file")
+                if ch_file not in JENSEN_CHANNEL_FILES:
+                    raise ValueError(
+                        f"{name} table[{idx}]: jensen_compartments channel_file must be in "
+                        f"{sorted(JENSEN_CHANNEL_FILES)}, got {ch_file!r}"
+                    )
+                sdb = det.get("source_db")
+                if ch_file == "experiments":
+                    if det.get("channel_file") == "experiments":
+                        if sdb not in _JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST or ev_type not in _JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST:
+                            raise ValueError(
+                                f"{name} table[{idx}]: jensen_compartments experiments require HPA allowlist, got {sdb!r}/{ev_type!r}"
+                            )
+                else:
+                    if not isinstance(sdb, str) or sdb not in JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST:
+                        raise ValueError(
+                            f"{name} table[{idx}]: jensen_compartments knowledge source_db {sdb!r} is not allowlisted"
+                        )
+                    if not isinstance(ev_type, str) or ev_type not in JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST:
+                        raise ValueError(
+                            f"{name} table[{idx}]: jensen_compartments knowledge evidence_type {ev_type!r} not allowlisted"
+                        )
+                    det_ev = det.get("evidence_code")
+                    if det_ev != ev_type:
+                        raise ValueError(
+                            f"{name} table[{idx}]: jensen_compartments knowledge source_detail.evidence_code "
+                            f"{det_ev!r} must match evidence_type {ev_type!r}"
+                        )
+                    det_codes = det.get("evidence_codes")
+                    if det_codes is not None and (
+                        not isinstance(det_codes, list)
+                        or any(not isinstance(c, str) or c not in JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST for c in det_codes)
+                    ):
+                        raise ValueError(
+                            f"{name} table[{idx}]: jensen_compartments knowledge evidence_codes holds disallowed code in {det_codes!r}"
+                        )
+            if src == "jensen_tissues":
+                if name == "backbone_levels":
+                    dt = r.get("datatype_id")
+                    if dt in JENSEN_TISSUE_EXPERIMENTS_EXCLUDED or dt not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST:
+                        raise ValueError(f"{name} table[{idx}]: jensen_tissues level uses disallowed dataset {dt!r}; refused")
+                if isinstance(ev_type, str) and ev_type in JENSEN_TISSUE_EXPERIMENTS_EXCLUDED:
+                    raise ValueError(f"{name} table[{idx}]: jensen_tissues uses excluded legacy dataset {ev_type!r}; refused")
+                if isinstance(det, dict) and det.get("channel_file") == "experiments":
+                    sdb = det.get("source_db")
+                    if (
+                        ev_type not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST
+                        or (sdb is not None and sdb not in JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST)
+                    ):
+                        raise ValueError(
+                            f"{name} table[{idx}]: jensen_tissues experiments require allowlisted source, got {sdb!r}/{ev_type!r}"
+                        )
+            for term_col in ("object_id", "tissue_id", "cell_type_id", "biosample_id"):
+                tval = r.get(term_col)
+                if isinstance(tval, str) and tval.strip() in _JENSEN_ROOT_TERMS:
+                    raise ValueError(f"{name} table[{idx}]: {term_col} uses uninformative root term {tval!r}; refused")
+            if src == "gtex_v10_eqtl":
+                for field, raw_val in r.items():
+                    vals = raw_val if isinstance(raw_val, list) else [raw_val]
+                    for fval in vals:
+                        if isinstance(fval, str) and _DBGAP_OR_INDIVIDUAL_RE.search(fval):
+                            raise ValueError(
+                                f"{name} table[{idx}]: gtex_v10_eqtl contains prohibited dbGaP/individual token in {field}"
+                            )
+            if name == "variant_assertions":
+                pv = r.get("p_value")
+                if pv is not None:
+                    if isinstance(pv, bool) or not math.isfinite(float(pv)) or float(pv) < 0.0 or float(pv) > 1.0:
+                        raise ValueError(f"{name} table[{idx}]: p_value invalid or out of [0, 1] range: {pv!r}")
+                if src == "gwas_catalog":
+                    sid_val = r.get("study_id")
+                    if not isinstance(sid_val, str) or not re.fullmatch(r"GCST[0-9]+", sid_val, re.IGNORECASE):
+                        raise ValueError(f"{name} table[{idx}]: gwas_catalog row missing valid GCST study_id: {sid_val!r}")
             if name == "backbone_assertions" and src == "open_targets":
                 if not isinstance(det, dict):
                     raise ValueError(f"{name} table[{idx}]: open_targets row missing JSON object source_detail")
@@ -309,6 +398,11 @@ def validate_backbone_table(
                         raise ValueError(f"{name} table[{idx}]: combines_datasources cannot include {ds!r}")
                     require_open_core_source(ds, resolved_sources)
 
+    for num_col in ("score", "value", "beta", "p_value"):
+        if num_col in have:
+            for idx_n, val in enumerate(table.column(num_col).to_pylist()):
+                if val is not None and (isinstance(val, bool) or not math.isfinite(float(val))):
+                    raise ValueError(f"{name} table[{idx_n}]: {num_col} is non-finite: {val!r}")
     id_col = BACKBONE_ID_COLUMN[name]
     ids = table.column(id_col).to_pylist()
     if len(ids) != len(set(ids)):
@@ -426,23 +520,31 @@ def deduplicate_assertions(
     if not direct_sources:
         return deduped, exclusions
 
-    direct_pairs = {
-        (r["subject_id"], r["object_id"], bool(r.get("negated", False)))
+    direct_by_source = {
+        (r["original_source"], r["subject_id"], r["object_id"], bool(r.get("negated", False)))
         for r in deduped
-        if r["original_source"] in direct_sources
+        if r["original_source"] in direct_sources and r.get("aggregator") in (None, "", "direct")
     }
     kept: list[dict[str, Any]] = []
     suppressed_by_source: dict[str, list[str]] = collections.defaultdict(list)
     suppressed_counts: collections.Counter[str] = collections.Counter()
     for r in deduped:
         src = r["original_source"]
-        if src in agg_set and src not in direct_sources:
-            pair = (r["subject_id"], r["object_id"], bool(r.get("negated", False)))
-            if pair in direct_pairs:
-                suppressed_counts[src] += 1
-                if len(suppressed_by_source[src]) < 10:
-                    suppressed_by_source[src].append(f"{r['subject_id']}->{r['object_id']}")
-                continue
+        neg = bool(r.get("negated", False))
+        suppress = False
+        if src == "jensen_compartments" and "goa_human" in direct_sources:
+            suppress = ("goa_human", r["subject_id"], r["object_id"], neg) in direct_by_source
+        elif (
+            r.get("aggregator") not in (None, "", "direct")
+            and src != "open_targets"
+            and src in direct_sources
+        ):
+            suppress = (src, r["subject_id"], r["object_id"], neg) in direct_by_source
+        if suppress:
+            suppressed_counts[src] += 1
+            if len(suppressed_by_source[src]) < 10:
+                suppressed_by_source[src].append(f"{r['subject_id']}->{r['object_id']}")
+            continue
         kept.append(r)
 
     for src in sorted(suppressed_counts):
