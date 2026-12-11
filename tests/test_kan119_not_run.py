@@ -83,8 +83,7 @@ def test_clean_demo_lists_only_the_clone_check_as_not_run(demo: dict) -> None:
     assert res.soft_flags == res.not_run
 
 
-@pytest.mark.parametrize("drop_covariate", [True, False])
-def test_removing_sex_column_is_reported_not_run(tmp_path: Path, drop_covariate: bool) -> None:
+def test_removing_sex_column_is_reported_not_run(tmp_path: Path) -> None:
     cdir = _copy_demo(tmp_path)
     sheet = cdir / "fixtures" / "sample_sheet.tsv"
     sdf = pd.read_csv(sheet, sep="\t").drop(columns=["sex"])
@@ -93,16 +92,18 @@ def test_removing_sex_column_is_reported_not_run(tmp_path: Path, drop_covariate:
     man["sources"][0]["sha256"] = hashlib.sha256(sheet.read_bytes()).hexdigest()
     man["sources"][0]["bytes"] = sheet.stat().st_size
     _write_manifest(cdir, man)
-    if drop_covariate:
-        cpath = cdir / "contrasts" / "rapa_vs_veh_liver.yaml"
-        cdoc = yaml.safe_load(cpath.read_text())
-        cdoc["covariates"] = ["batch"]
-        cpath.write_text(yaml.safe_dump(cdoc, sort_keys=False))
 
     res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=True)
     entry = "not_run: sex_marker_check: samples_df has no 'sex' column"
     assert entry in res.not_run and entry in res.soft_flags
-    assert res.passed is drop_covariate
+    assert res.passed, res.hard_errors
+    assert res.info["sample_contrast_covariates"][CONTRAST] == {
+        "included": ["batch"],
+        "dropped": {
+            "sex": "not_measured: no column in sample table",
+            "depth": "not_measured: no column in sample table",
+        },
+    }
 
 
 def test_single_sex_cohort_is_reported_not_run(demo: dict) -> None:

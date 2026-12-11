@@ -60,6 +60,342 @@ class CheckResult:
 
 SEX_VALUES = ("female", "male", "ambiguous", "unknown")
 SEX_KNOWN = ("female", "male", "ambiguous")
+HOUSE_COVARIATES = ("batch", "sex", "depth")
+ALLOWED_DROP_REASONS = ("collinear_with_group", "not_measured", "constant", "incomplete")
+DROP_REASON_RE = re.compile(
+    r"^(collinear_with_group|not_measured|constant|incomplete)(?::\s*(\S.*))?$"
+)
+
+
+def _parse_numeric_covariate(
+    series: pd.Series,
+    col_name: str,
+    sample_ids: pd.Series | None = None,
+) -> pd.Series:
+    """Parse a continuous covariate column into floats, keeping empty/NA cells as NaN and failing loudly on text or bool."""
+    out = np.full(len(series), np.nan, dtype=float)
+    for pos, val in enumerate(series.tolist()):
+        if isinstance(val, (bool, np.bool_)):
+            sid = f" for sample '{sample_ids.iloc[pos]}'" if sample_ids is not None else ""
+            raise ValueError(f"samples_df column '{col_name}' must be numeric, got boolean {val!r}{sid}")
+        if val is None or val is pd.NA or val is pd.NaT:
+            continue
+        if isinstance(val, (float, np.floating)) and np.isnan(val):
+            continue
+        if isinstance(val, str):
+            stripped = val.strip()
+            if stripped == "":
+                continue
+            try:
+                num = float(stripped)
+            except ValueError as exc:
+                sid = f" for sample '{sample_ids.iloc[pos]}'" if sample_ids is not None else ""
+                raise ValueError(f"samples_df column '{col_name}' has non-numeric value {val!r}{sid}") from exc
+        else:
+            try:
+                num = float(val)
+            except (TypeError, ValueError) as exc:
+                sid = f" for sample '{sample_ids.iloc[pos]}'" if sample_ids is not None else ""
+                raise ValueError(f"samples_df column '{col_name}' has non-numeric value {val!r}{sid}") from exc
+        if not np.isfinite(num):
+            sid = f" for sample '{sample_ids.iloc[pos]}'" if sample_ids is not None else ""
+            raise ValueError(f"samples_df column '{col_name}' has non-finite value {val!r}{sid}")
+        if col_name == "depth" and num < 0:
+            sid = f" for sample '{sample_ids.iloc[pos]}'" if sample_ids is not None else ""
+            raise ValueError(f"samples_df column '{col_name}' must be non-negative, got {val!r}{sid}")
+        out[pos] = num
+    return pd.Series(out, index=series.index, dtype=float)
+
+
+def _parse_drop_reason(reason: Any, cid: str, cov: str) -> tuple[str, str]:
+    """Validate a declared drop reason against the closed enum (`reason` or `reason: detail`)."""
+    stripped = reason.strip()
+    m = DROP_REASON_RE.match(stripped)
+    if not m:
+        raise ValueError(
+            f"Contrast '{cid}': dropped_covariates['{cov}'] reason {stripped!r} must start with one of "
+            f"{list(ALLOWED_DROP_REASONS)} (optionally followed by ': <detail>')"
+        )
+    return m.group(1), stripped
+
+
+def _validate_dropped_covariates(cdoc: dict[str, Any]) -> dict[str, str]:
+    """Validate contrast covariate declarations: forbid free `covariates` list and validate `dropped_covariates`."""
+    if "covariates" in cdoc:
+        raise ValueError(
+            f"Contrast '{cdoc.get('contrast_id', '?')}' uses deprecated 'covariates' list; "
+            "covariates are set by house rule (batch, sex, depth) and only 'dropped_covariates' may be declared"
+        )
+    raw = cdoc.get("dropped_covariates")
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"Contrast '{cdoc.get('contrast_id', '?')}': dropped_covariates must be a mapping")
+    invalid = sorted(set(raw) - set(HOUSE_COVARIATES))
+    if invalid:
+        raise ValueError(
+            f"Contrast '{cdoc.get('contrast_id', '?')}': invalid dropped_covariates {invalid}; "
+            f"only {list(HOUSE_COVARIATES)} may be dropped"
+        )
+    cid = str(cdoc.get("contrast_id", "?"))
+    cleaned: dict[str, str] = {}
+    for cov, reason in raw.items():
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] must be a non-empty reason string"
+            )
+        _, normalized = _parse_drop_reason(reason, cid, cov)
+        cleaned[cov] = normalized
+    return cleaned
+
+
+def _covariate_is_collinear_with_group(
+    sub: pd.DataFrame,
+    sub_g: pd.Series,
+    case_str: str,
+    cov: str,
+    valid: pd.Series | None = None,
+) -> bool:
+    if cov in ("batch", "sex"):
+        s_g = sub_g if valid is None else sub_g.loc[valid]
+        s_c = (sub[cov] if valid is None else sub.loc[valid, cov]).astype(str).str.strip()
+        ct = pd.crosstab(s_g, s_c)
+        return bool(ct.shape[0] >= 2 and ct.shape[1] >= 2 and (ct > 0).sum(axis=0).max() == 1)
+    sub_v = sub if valid is None else sub.loc[valid]
+    sg_v = sub_g if valid is None else sub_g.loc[valid]
+    cols = [np.ones(len(sub_v), dtype=float), (sg_v == case_str).to_numpy(dtype=float)] + _design_cols_for_covariate(
+        sub_v, cov
+    )
+    mat = np.column_stack(cols)
+    return bool(np.linalg.matrix_rank(mat) < mat.shape[1])
+
+
+def _verify_declared_drop(
+    cid: str,
+    gcol: str,
+    cov: str,
+    code: str,
+    sub: pd.DataFrame,
+    sub_g: pd.Series,
+    case_str: str,
+    *,
+    col_present: bool,
+    n_valid: int = 0,
+    n_missing: int = 0,
+    n_distinct: int = 0,
+    valid: pd.Series | None = None,
+) -> None:
+    if not col_present:
+        if code != "not_measured":
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares '{code}', "
+                f"but column '{cov}' is absent from samples_df (use 'not_measured')"
+            )
+        return
+    if cov == gcol:
+        if code != "collinear_with_group":
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares '{code}', "
+                f"but '{cov}' is the contrast group_column '{gcol}' (use 'collinear_with_group')"
+            )
+        return
+    if code == "not_measured":
+        if n_valid > 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'not_measured', "
+                f"but {n_valid} of {len(sub)} contrast samples have valid '{cov}' values"
+            )
+    elif code == "incomplete":
+        if n_valid == 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'incomplete', "
+                f"but all values of '{cov}' are missing in contrast (use 'not_measured')"
+            )
+        if n_missing == 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'incomplete', "
+                f"but '{cov}' is complete across all {len(sub)} contrast samples"
+            )
+    elif code == "constant":
+        if n_valid == 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'constant', "
+                f"but all values of '{cov}' are missing in contrast (use 'not_measured')"
+            )
+        if n_missing > 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'constant', "
+                f"but '{cov}' is partly missing ({n_missing} of {len(sub)} missing; use 'incomplete')"
+            )
+        if n_distinct > 1:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'constant', "
+                f"but '{cov}' has {n_distinct} distinct values in contrast"
+            )
+    elif code == "collinear_with_group":
+        if n_valid == 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'collinear_with_group', "
+                f"but all values of '{cov}' are missing in contrast (use 'not_measured')"
+            )
+        if n_missing > 0:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'collinear_with_group', "
+                f"but '{cov}' is partly missing ({n_missing} of {len(sub)} missing; use 'incomplete')"
+            )
+        if n_distinct <= 1:
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'collinear_with_group', "
+                f"but '{cov}' is constant in contrast (use 'constant')"
+            )
+        if not _covariate_is_collinear_with_group(sub, sub_g, case_str, cov, valid):
+            raise ValueError(
+                f"Contrast '{cid}': dropped_covariates['{cov}'] declares 'collinear_with_group', "
+                f"but '{cov}' is estimable and not collinear with '{gcol}'"
+            )
+
+
+def resolve_contrast_covariates(
+    meta: pd.DataFrame,
+    cdoc: dict[str, Any],
+    *,
+    verify_declared: bool = True,
+) -> tuple[list[str], dict[str, str], list[str]]:
+    """Derive m1/m2 covariates (batch, sex, depth) by house rule on contrast samples.
+
+    Returns ``(included, dropped, notes)`` where ``included`` preserves canonical house order,
+    ``dropped`` maps excluded covariate names to their reason (declared or automatic), and
+    ``notes`` holds ``design_note`` entries for declared drops and all-missing non-sex covariates.
+    """
+    cid = str(cdoc.get("contrast_id", "?"))
+    gcol = cdoc["group_column"]
+    case_str, ref_str = str(cdoc["case_value"]), str(cdoc["reference_value"])
+    declared_drops = _validate_dropped_covariates(cdoc)
+    sub = meta[meta[gcol].astype(str).isin([case_str, ref_str])]
+    sub_g = sub[gcol].astype(str)
+    n_total = len(sub)
+
+    included: list[str] = []
+    dropped: dict[str, str] = {}
+    notes: list[str] = []
+
+    for cov in HOUSE_COVARIATES:
+        col_present = cov in sub.columns
+        valid: pd.Series | None = None
+        n_valid = 0
+        n_missing = n_total
+        n_distinct = 0
+        if col_present and cov != gcol:
+            if cov == "sex":
+                valid = sub["sex"].isin(SEX_KNOWN)
+                n_distinct = int(sub.loc[valid, "sex"].astype(str).nunique())
+            elif cov == "batch":
+                s = sub["batch"]
+                valid = s.notna() & (s.astype(str).str.strip() != "")
+                n_distinct = int(s.loc[valid].astype(str).str.strip().nunique())
+            else:
+                sids = sub["sample_id"] if "sample_id" in sub.columns else None
+                vals = _parse_numeric_covariate(sub["depth"], "depth", sids)
+                valid = vals.notna() & np.isfinite(vals)
+                n_distinct = int(vals.loc[valid].nunique())
+            n_valid = int(valid.sum())
+            n_missing = n_total - n_valid
+
+        if cov in declared_drops:
+            code, reason = _parse_drop_reason(declared_drops[cov], cid, cov)
+            if verify_declared:
+                _verify_declared_drop(
+                    cid,
+                    gcol,
+                    cov,
+                    code,
+                    sub,
+                    sub_g,
+                    case_str,
+                    col_present=col_present,
+                    n_valid=n_valid,
+                    n_missing=n_missing,
+                    n_distinct=n_distinct,
+                    valid=valid,
+                )
+            dropped[cov] = reason
+            notes.append(f"design_note[{cid}]: dropped_covariate ({cov}: {reason})")
+            continue
+        if not col_present:
+            dropped[cov] = "not_measured: no column in sample table"
+            continue
+        if cov == gcol:
+            dropped[cov] = f"collinear_with_group: is contrast group_column '{gcol}'"
+            continue
+
+        if n_valid == 0:
+            dropped[cov] = "not_measured: all values missing in contrast"
+            if cov != "sex":
+                notes.append(
+                    f"design_note[{cid}]: {cov}_incomplete ({n_missing} of {n_total} case and reference samples "
+                    f"have no valid {cov}; {cov} excluded from m1/m2)"
+                )
+        elif n_missing > 0:
+            raise ValueError(
+                f"Contrast '{cid}': house covariate '{cov}' is partly missing "
+                f"({n_missing} of {n_total} case and reference samples have no valid {cov}); "
+                f"complete the values or declare dropped_covariates['{cov}']: 'incomplete: <detail>'"
+            )
+        elif n_distinct <= 1:
+            dropped[cov] = "constant: single unique value in contrast"
+        else:
+            included.append(cov)
+
+    return included, dropped, notes
+
+
+def _design_cols_for_covariate(sub: pd.DataFrame, cov: str) -> list[np.ndarray]:
+    if cov == "depth":
+        vals = _parse_numeric_covariate(sub["depth"], "depth").to_numpy(dtype=float)
+        std = float(np.std(vals))
+        return [(vals - float(np.mean(vals))) / std] if std > 0 else []
+    levels = sorted(sub[cov].astype(str).str.strip().unique())
+    return [(sub[cov].astype(str).str.strip() == lvl).to_numpy(dtype=float) for lvl in levels[1:]]
+
+
+def _check_covariate_collinearity(
+    sub: pd.DataFrame,
+    sub_g: pd.Series,
+    case_str: str,
+    cid: str,
+    gcol: str,
+    included: list[str],
+) -> list[str]:
+    """Check whether active house covariates are individually or jointly collinear with the contrast group."""
+    flags: list[str] = []
+    base_cols = [np.ones(len(sub), dtype=float), (sub_g == case_str).to_numpy(dtype=float)]
+    flagged_individual = False
+    for cov in included:
+        if cov in ("batch", "sex"):
+            ct = pd.crosstab(sub_g, sub[cov].astype(str).str.strip())
+            if ct.shape[1] >= 2 and (ct > 0).sum(axis=0).max() == 1:
+                flags.append(
+                    f"design_flag[{cid}]: batch_collinear ({cov} is 100% confounded with {gcol}; m1/m2 covariates not_estimable)"
+                )
+                flagged_individual = True
+        else:
+            cols = base_cols + _design_cols_for_covariate(sub, cov)
+            mat = np.column_stack(cols)
+            if np.linalg.matrix_rank(mat) < mat.shape[1]:
+                flags.append(
+                    f"design_flag[{cid}]: batch_collinear ({cov} is 100% confounded with {gcol}; m1/m2 covariates not_estimable)"
+                )
+                flagged_individual = True
+    if not flagged_individual and len(included) >= 2:
+        all_cols = list(base_cols)
+        for cov in included:
+            all_cols.extend(_design_cols_for_covariate(sub, cov))
+        mat = np.column_stack(all_cols)
+        if np.linalg.matrix_rank(mat) < mat.shape[1]:
+            flags.append(
+                f"design_flag[{cid}]: batch_collinear ({', '.join(included)} are collinear with {gcol}; m1/m2 covariates not_estimable)"
+            )
+    return flags
 
 
 def _not_run(not_run: list[str], sink: list[str], check: str, reason: str) -> None:
@@ -953,8 +1289,9 @@ def check_dataset_tables(
             flags.append(anomaly)
 
     for col in samples_df.columns:
-        if col != "sex" and str(col).strip().lower() == "sex":
-            errors.append(f"samples_df column '{col}' must be named exactly 'sex'")
+        norm_col = str(col).strip().lower()
+        if norm_col in HOUSE_COVARIATES and col != norm_col:
+            errors.append(f"samples_df column '{col}' must be named exactly '{norm_col}'")
     if "sex" in samples_df.columns:
         if "sex_evidence" not in manifest:
             errors.append("samples_df has a 'sex' column but manifest.yaml has no sex_evidence")
@@ -965,7 +1302,14 @@ def check_dataset_tables(
             shown = ", ".join(ids[:5]) + (f" and {len(ids) - 5} more" if len(ids) > 5 else "")
             errors.append(f"sex value {value!r} is not one of {', '.join(SEX_VALUES)} (or missing); samples: {shown}")
 
+    if "depth" in samples_df.columns:
+        try:
+            _parse_numeric_covariate(samples_df["depth"], "depth", samples_df["sample_id"])
+        except ValueError as exc:
+            errors.append(str(exc))
+
     # Layer 6: Experimental Design, Pseudoreplication, Undeclared Technical Replicates, & Batch Collinearity
+    contrast_covariates: dict[str, dict[str, Any]] = {}
     for cdoc in contrast_docs:
         cid = cdoc["contrast_id"]
         gcol = cdoc["group_column"]
@@ -981,11 +1325,23 @@ def check_dataset_tables(
 
         case_str, ref_str = str(cdoc["case_value"]), str(cdoc["reference_value"])
         sub = samples_df[samples_df[gcol].astype(str).isin([case_str, ref_str])]
-        if len(sub) > sub["replicate_unit_id"].nunique() and cdoc["unit_of_replication"] in {"cell", "well"}:
-            errors.append(
-                f"Pseudoreplication error in '{cid}': multiple rows share replicate_unit_id, "
-                f"so unit_of_replication cannot be '{cdoc['unit_of_replication']}'"
-            )
+        if len(sub) > sub["replicate_unit_id"].nunique():
+            if cdoc["unit_of_replication"] in {"cell", "well"}:
+                errors.append(
+                    f"Pseudoreplication error in '{cid}': multiple rows share replicate_unit_id, "
+                    f"so unit_of_replication cannot be '{cdoc['unit_of_replication']}'"
+                )
+            if "batch" in sub.columns:
+                norm_vals = sub["batch"].where(sub["batch"].notna(), "").astype(str).str.strip()
+                bad_units = [
+                    str(uid)
+                    for uid, grp in norm_vals.groupby(sub["replicate_unit_id"], sort=False)
+                    if grp.nunique() > 1
+                ]
+                if bad_units:
+                    errors.append(
+                        f"Contrast '{cid}': column 'batch' varies across lanes of replicate_unit_id {bad_units[:5]}"
+                    )
 
         errs_dup, clone_skip = _detect_undeclared_technical_replicates(sub, matrix_df, scale, gcol)
         errors.extend(errs_dup)
@@ -999,13 +1355,42 @@ def check_dataset_tables(
         if n_case < 3 or n_ref < 3:
             flags.append(f"design_flag[{cid}]: low_n (n_case={n_case}, n_ref={n_ref} replicate units)")
 
-        for cov in cdoc.get("covariates", []):
-            if cov not in samples_df.columns:
-                errors.append(f"Contrast '{cid}' covariate '{cov}' missing from samples_df")
-                continue
-            ct = pd.crosstab(sub_g, sub[cov])
-            if ct.shape[1] >= 2 and (ct > 0).sum(axis=0).max() == 1:
-                flags.append(f"design_flag[{cid}]: batch_collinear ({cov} is 100% confounded with {gcol}; m1/m2 covariates not_estimable)")
+        try:
+            included_covs, dropped_covs, cov_notes = resolve_contrast_covariates(samples_df, cdoc)
+        except ValueError as exc:
+            msg = str(exc)
+            if msg not in errors:
+                errors.append(msg)
+        else:
+            contrast_covariates[cid] = {"included": included_covs, "dropped": dropped_covs}
+            flags.extend(cov_notes)
+            flags.extend(_check_covariate_collinearity(sub, sub_g, case_str, cid, gcol, included_covs))
+            if n_case >= 3 and n_ref >= 3:
+                rep_sub = sub
+                if len(sub) > sub["replicate_unit_id"].nunique():
+                    meta_cols = [c for c in sub.columns if c != "sample_id"]
+                    rep_sub = sub.groupby("replicate_unit_id", sort=False)[meta_cols].first().reset_index(drop=True)
+                    rep_sub["sample_id"] = rep_sub["replicate_unit_id"]
+                    if "depth" in included_covs:
+                        d_vals = _parse_numeric_covariate(sub["depth"], "depth")
+                        has_na = d_vals.isna().groupby(sub["replicate_unit_id"], sort=False).any()
+                        pb_d = (
+                            d_vals.groupby(sub["replicate_unit_id"], sort=False).sum(min_count=1)
+                            if scale == "raw_counts"
+                            else d_vals.groupby(sub["replicate_unit_id"], sort=False).mean()
+                        )
+                        pb_d[has_na] = float("nan")
+                        rep_sub["depth"] = rep_sub["replicate_unit_id"].map(pb_d).to_numpy(dtype=float)
+                p_m1 = 2 + sum(len(_design_cols_for_covariate(rep_sub, cov)) for cov in included_covs)
+                n_units = len(rep_sub)
+                if n_units <= p_m1 + 1:
+                    flags.append(
+                        f"design_flag[{cid}]: insufficient_df (m1 requires {p_m1} parameters plus >=2 residual df for {n_units} replicate units; m1/m2 covariates not_estimable)"
+                    )
+                elif marker is not None and n_units <= p_m1 + 2:
+                    flags.append(
+                        f"design_flag[{cid}]: insufficient_df (m2 requires {p_m1 + 1} parameters plus >=2 residual df for {n_units} replicate units; m2 covariates not_estimable)"
+                    )
 
         if "sex" in samples_df.columns:
             sex_known = sub["sex"].isin(SEX_KNOWN)
@@ -1028,6 +1413,7 @@ def check_dataset_tables(
         "n_replicate_units": int(samples_df["replicate_unit_id"].nunique()),
         "n_features": len(matrix_df),
         "n_contrasts": len(contrast_docs),
+        "sample_contrast_covariates": contrast_covariates,
     }
     return CheckResult(len(errors) == 0, errors, flags, info, not_run), (samples_df, matrix_df)
 

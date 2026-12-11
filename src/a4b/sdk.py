@@ -196,6 +196,17 @@ def pseudobulk(
 
     meta_cols = [c for c in s_df.columns if c != sample_col]
     pb_meta = s_df.groupby(replicate_col, sort=False)[meta_cols].first().reset_index(drop=True)
+    if "depth" in meta_cols:
+        depth_num = _pd.to_numeric(s_df["depth"], errors="raise")
+        rep_groups = s_df[replicate_col]
+        has_na = depth_num.isna().groupby(rep_groups, sort=False).any()
+        pb_depth = (
+            depth_num.groupby(rep_groups, sort=False).sum(min_count=1)
+            if agg == "sum"
+            else depth_num.groupby(rep_groups, sort=False).mean()
+        )
+        pb_depth[has_na] = float("nan")
+        pb_meta["depth"] = pb_meta[replicate_col].map(pb_depth).to_numpy(dtype=float)
     pb_meta["sample_id"] = pb_meta[replicate_col]
     return pb_mat, pb_meta
 

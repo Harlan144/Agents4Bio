@@ -325,7 +325,7 @@ def run_synthetic_dataset(tmp: Path, counts: pd.DataFrame, samples: pd.DataFrame
     cdoc = yaml.safe_load((demo / "contrasts" / "rapa_vs_veh_liver.yaml").read_text())
     for key in ("donor_pool_id", "shared_control_group_id", "composition_marker_column"):
         cdoc.pop(key)
-    cdoc.update({"contrast_id": "SYN_01.c", "dataset_id": "SYN_01", "covariates": [], **contrast})
+    cdoc.update({"contrast_id": "SYN_01.c", "dataset_id": "SYN_01", **contrast})
     for f in (ds / "contrasts").glob("*.yaml"):
         f.unlink()
     (ds / "contrasts" / "c.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))

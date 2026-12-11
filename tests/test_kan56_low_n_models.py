@@ -40,7 +40,7 @@ def _subset_demo_dataset(
     *,
     author_unit: str = "replicate",
     drop_marker: bool = False,
-    covariates: list[str] | None = None,
+    dropped_covariates: dict[str, str] | None = None,
 ) -> tuple[Path, Path]:
     """Create an isolated examples-like repo root with GSE_DEMO_01 subsetted to `keep_units`."""
     root = tmp_path / "repo"
@@ -72,8 +72,8 @@ def _subset_demo_dataset(
     cpath = ds / "contrasts" / "rapa_vs_veh_liver.yaml"
     cdoc = yaml.safe_load(cpath.read_text(encoding="utf-8"))
     cdoc["author_model_spec"] = {"unit": author_unit, "test": "ols_log1p"}
-    if covariates is not None:
-        cdoc["covariates"] = covariates
+    if dropped_covariates is not None:
+        cdoc["dropped_covariates"] = dropped_covariates
     if drop_marker:
         cdoc["composition_marker_column"] = None
     cpath.write_text(yaml.safe_dump(cdoc, sort_keys=False), encoding="utf-8")
@@ -110,6 +110,7 @@ def test_2v2_contrast_end_to_end_descriptive_only_with_low_n_flag(tmp_path: Path
     assert obs["mean_abundance"].notna().all()
     assert obs["fraction_detected_case"].notna().all()
     assert obs["fraction_detected_ref"].notna().all()
+    assert (obs["covariates_included"] == "[]").all()
 
     # Check descriptive effect matches exact normalized mean(case) - mean(ref)
     samples_df = pd.read_parquet(tables / "samples.parquet")
@@ -157,7 +158,7 @@ def test_sample_level_m0_is_also_descriptive_when_replicate_units_under_3(tmp_pa
 def test_asymmetric_low_n_contrasts_suppress_inference(
     tmp_path: Path, keep_units: list[str], exp_case: int, exp_ref: int
 ) -> None:
-    root, ds = _subset_demo_dataset(tmp_path, keep_units, covariates=[])
+    root, ds = _subset_demo_dataset(tmp_path, keep_units)
     out = tmp_path / "out"
     receipt = run_dataset_models(ds, out, repo_root=root, execute_untrusted=True)
 
@@ -285,7 +286,7 @@ def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path, session_
 
 
 def test_3v3_and_full_demo_remain_estimable_with_inference(tmp_path: Path) -> None:
-    root, ds = _subset_demo_dataset(tmp_path / "3v3", ["M01", "M02", "M03", "M06", "M07", "M08"], covariates=[])
+    root, ds = _subset_demo_dataset(tmp_path / "3v3", ["M01", "M02", "M03", "M06", "M07", "M08"])
     out_3v3 = tmp_path / "out_3v3"
     receipt = run_dataset_models(ds, out_3v3, repo_root=root, execute_untrusted=True)
     assert not any("low_n" in f for f in receipt["soft_flags"]), receipt["soft_flags"]
@@ -299,6 +300,10 @@ def test_3v3_and_full_demo_remain_estimable_with_inference(tmp_path: Path) -> No
     assert m01["q_value"].notna().all()
     assert m01["z_stat"].notna().all()
     assert m01["hurdle_p_value"].notna().all()
+    m2_3v3 = obs[obs["model_id"] == "m2_composition_adjusted"]
+    assert set(m2_3v3["model_status"]) == {"insufficient_df_not_estimable"}
+    assert (m2_3v3["covariates_included"] == "[]").all()
+    assert any("insufficient_df" in f for f in receipt["soft_flags"])
 
     out_full = tmp_path / "out_full"
     full_receipt = run_dataset_models(DEMO_DS, out_full, repo_root=EXAMPLES_ROOT, execute_untrusted=True)

@@ -19,7 +19,16 @@ import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
 import yaml
 
-from a4b.checker import check_dataset_tables, hash_tables, load_dataset_docs, load_dataset_tables, parse_dataset_to_tables
+from a4b.checker import (
+    SEX_KNOWN,
+    _parse_numeric_covariate,
+    check_dataset_tables,
+    hash_tables,
+    load_dataset_docs,
+    load_dataset_tables,
+    parse_dataset_to_tables,
+    resolve_contrast_covariates,
+)
 from a4b.registry import Registry, find_repo_root
 from a4b.sdk import pseudobulk
 
@@ -335,14 +344,32 @@ def _build_design_matrix(meta: pd.DataFrame, group_col: str, case_val: str, cova
         if cov not in meta.columns:
             return None, f"missing_covariate:{cov}"
         series = meta[cov]
-        if pd.api.types.is_numeric_dtype(series):
+        if cov == "depth":
+            vals = _parse_numeric_covariate(series, "depth")
+            if vals.nunique(dropna=True) > 1:
+                df[cov] = vals
+        elif cov in ("batch", "sex") or not pd.api.types.is_numeric_dtype(series):
+            valid = series.isin(SEX_KNOWN) if cov == "sex" else (series.notna() & (series.astype(str).str.strip() != ""))
+            levels = sorted(series.loc[valid].astype(str).str.strip().unique())
+            if len(levels) > 1:
+                cleaned = series.astype(str).str.strip()
+                for lvl in levels[1:]:
+                    col = pd.Series(np.nan, index=meta.index, dtype=float)
+                    col.loc[valid] = (cleaned.loc[valid] == lvl).astype(float)
+                    df[f"{cov}_{lvl}"] = col
+        else:
             if series.nunique(dropna=True) > 1:
                 df[cov] = series.astype(float)
-        else:
-            dummies = pd.get_dummies(series.astype(str), prefix=cov, drop_first=True, dtype=float)
-            df = pd.concat([df, dummies], axis=1)
     X = df.to_numpy(dtype=float)
-    if np.linalg.matrix_rank(X) < X.shape[1]:
+    finite_rows = np.all(np.isfinite(X), axis=1)
+    if finite_rows.sum() <= X.shape[1] + 1:
+        return None, "insufficient_df_not_estimable"
+    X_check = X[finite_rows].copy()
+    for j in range(1, X_check.shape[1]):
+        col_std = float(np.std(X_check[:, j]))
+        if col_std > 0:
+            X_check[:, j] = (X_check[:, j] - float(np.mean(X_check[:, j]))) / col_std
+    if np.linalg.matrix_rank(X_check) < X_check.shape[1]:
         return None, "collinear_not_estimable"
     return X, None
 
@@ -359,6 +386,9 @@ def _run_panel_model(
     covariates: list[str],
     metric_name: str,
     repo_root: Path,
+    *,
+    covariates_included: list[str] | None = None,
+    dropped_covariates: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     sub_meta = meta[meta[group_col].isin([case_val, ref_val])].copy().reset_index(drop=True)
     s_ids = list(sub_meta["sample_id"])
@@ -447,9 +477,13 @@ def _run_panel_model(
                 "fraction_detected_ref": np.float32(det_r),
                 "hurdle_p_value": np.float32(hurdle_p),
                 "measured": measured,
+                "covariates_included": json.dumps(covariates if covariates_included is None else covariates_included),
+                "covariates_dropped": json.dumps(dropped_covariates or {}, sort_keys=True),
                 **norm_info,
             }
         )
+        if is_low_n or X is None or not measured or not np.isfinite(beta):
+            rows[-1]["covariates_included"] = json.dumps([])
 
     out_df = pd.DataFrame(rows)
 
@@ -460,7 +494,10 @@ def _run_panel_model(
         out_df.loc[valid_p, "q_value"] = qvals.astype(np.float32)
 
     # Replicate-level signature & concept scoring (preserves inter-gene correlation across replicates!)
-    out_df = _score_signatures_replicate_level(out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root)
+    active_covs = covariates if covariates_included is None else covariates_included
+    out_df = _score_signatures_replicate_level(
+        out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root, active_covs
+    )
     return out_df
 
 
@@ -473,6 +510,7 @@ def _score_signatures_replicate_level(
     X: np.ndarray | None,
     err_reason: str | None,
     repo_root: Path,
+    active_covs: list[str] | None = None,
 ) -> pd.DataFrame:
     """Fit the linear model directly on each replicate's composite signature score.
     Unlike naive per-gene Stouffer z-aggregation, testing the sample-level composite score
@@ -527,6 +565,7 @@ def _score_signatures_replicate_level(
 
         for ftype, fid in targets:
             row = dict(template)
+            sig_covs = [] if (is_low_n or X is None or not np.isfinite(beta)) else (active_covs or [])
             row.update(
                 {
                     "model_status": err_reason or "estimable",
@@ -542,6 +581,7 @@ def _score_signatures_replicate_level(
                     "fraction_detected_ref": np.float32(1.0),
                     "hurdle_p_value": np.float32(np.nan) if is_low_n else np.float32(1.0),
                     "measured": True,
+                    "covariates_included": json.dumps(sig_covs),
                 }
             )
             extra_rows.append(row)
@@ -603,6 +643,8 @@ def run_models_from_tables(
 
     emitted_files: list[str] = []
     model_flags: list[str] = []
+    contrast_covariates: dict[str, dict[str, Any]] = {}
+    sample_covs_by_cid = check_res.info.get("sample_contrast_covariates", {})
     for cf in sorted((ddir / "contrasts").glob("*.yaml")):
         cdoc = yaml.safe_load(cf.read_text(encoding="utf-8"))
         cid = cdoc["contrast_id"]
@@ -624,24 +666,68 @@ def run_models_from_tables(
         else:
             m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root)
 
-        covs = list(cdoc.get("covariates", []))
-        m1_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m1_replicate_adjusted", gcol, cval, rval, covs, metric_name, root)
+        sample_dropped = sample_covs_by_cid.get(cid, {}).get("dropped", {})
+        merged_drops = {**sample_dropped, **(cdoc.get("dropped_covariates") or {})}
+        covs, dropped_covs, _ = resolve_contrast_covariates(
+            rep_meta_df,
+            {**cdoc, "dropped_covariates": merged_drops},
+            verify_declared=False,
+        )
+        contrast_covariates[cid] = {"included": covs, "dropped": dropped_covs}
+        m1_df = _run_panel_model(
+            rep_expr_df,
+            rep_raw_df,
+            rep_meta_df,
+            cid,
+            "m1_replicate_adjusted",
+            gcol,
+            cval,
+            rval,
+            covs,
+            metric_name,
+            root,
+            dropped_covariates=dropped_covs,
+        )
 
         comp_col = cdoc.get("composition_marker_column")
         if comp_col and comp_col in rep_expr_df.index:
             rep_meta_m2 = rep_meta_df.copy()
             rep_meta_m2["_comp_marker"] = rep_meta_m2["sample_id"].map(rep_expr_df.loc[comp_col]).to_numpy(dtype=float)
             m2_df = _run_panel_model(
-                rep_expr_df, rep_raw_df, rep_meta_m2, cid, "m2_composition_adjusted", gcol, cval, rval, [*covs, "_comp_marker"], metric_name, root
+                rep_expr_df,
+                rep_raw_df,
+                rep_meta_m2,
+                cid,
+                "m2_composition_adjusted",
+                gcol,
+                cval,
+                rval,
+                [*covs, "_comp_marker"],
+                metric_name,
+                root,
+                covariates_included=[*covs, comp_col],
+                dropped_covariates=dropped_covs,
             )
         elif comp_col and comp_col in rep_meta_df.columns:
             m2_df = _run_panel_model(
-                rep_expr_df, rep_raw_df, rep_meta_df, cid, "m2_composition_adjusted", gcol, cval, rval, [*covs, comp_col], metric_name, root
+                rep_expr_df,
+                rep_raw_df,
+                rep_meta_df,
+                cid,
+                "m2_composition_adjusted",
+                gcol,
+                cval,
+                rval,
+                [*covs, comp_col],
+                metric_name,
+                root,
+                dropped_covariates=dropped_covs,
             )
         else:
             m2_df = m1_df.copy()
             m2_df["model_id"] = "m2_composition_adjusted"
             m2_df["model_status"] = "not_estimable_no_marker"
+            m2_df["covariates_included"] = json.dumps([])
             for col in ("effect", "std_error", "p_value", "q_value", "z_stat"):
                 m2_df[col] = np.float32(np.nan)
 
@@ -655,6 +741,7 @@ def run_models_from_tables(
         "registry_version": manifest["registry_version"],
         "soft_flags": [*check_res.soft_flags, *model_flags],
         "info": check_res.info,
+        "contrast_covariates": contrast_covariates,
         "vector_files": emitted_files,
         "tables_sha256": trusted_sha256,
     }

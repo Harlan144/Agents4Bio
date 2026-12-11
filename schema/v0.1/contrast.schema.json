@@ -19,7 +19,15 @@
     "group_column": { "type": "string" },
     "case_value": { "type": "string" },
     "reference_value": { "type": "string" },
-    "covariates": { "type": "array", "items": { "type": "string" } },
+    "dropped_covariates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batch": { "type": "string", "minLength": 1, "pattern": "^(collinear_with_group|not_measured|constant|incomplete)(:\\s*\\S.*)?$" },
+        "sex": { "type": "string", "minLength": 1, "pattern": "^(collinear_with_group|not_measured|constant|incomplete)(:\\s*\\S.*)?$" },
+        "depth": { "type": "string", "minLength": 1, "pattern": "^(collinear_with_group|not_measured|constant|incomplete)(:\\s*\\S.*)?$" }
+      }
+    },
     "composition_marker_column": { "type": ["string", "null"] },
     "donor_pool_id": { "type": ["string", "null"] },
     "shared_control_group_id": { "type": ["string", "null"] },

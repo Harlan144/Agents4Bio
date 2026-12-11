@@ -149,6 +149,10 @@ For each dataset or table on route B, the agent writes a manifest, one file per 
 - **Say what the replicate unit is and how that is known:** from the repository, from the paper's text, or assumed.
 - **Record sex when it can be known, and how it is known.** When it is inferred from expression, say so. A comparison confounded with sex is flagged and still reported.
 - **Count and name every row and sample that is dropped,** with the reason.
+- **House-rule covariates in contrasts (`m1` and `m2`):** Contrast files (`contrasts/*.yaml`, `schema/v0.1/contrast.schema.json`) do not accept a free `covariates` list. The harness automatically adjusts `m1` (and `m2` with `composition_marker_column`) for the three house covariates (`batch`, `sex`, `depth`) when present and varying in the contrast (`batch` and `sex` as categorical indicators, `depth` as continuous non-negative numeric summed across technical replicates during `pseudobulk`). House covariate column names must be exact lowercase (`batch`, `sex`, `depth`).
+  - Absent columns and all-missing or constant-across-contrast covariates are automatically recorded under `dropped` in `receipt.json` (`sample_contrast_covariates` at sample level, `contrast_covariates` at replicate-unit level).
+  - A partly missing house covariate fails the check loudly unless declared in `dropped_covariates`.
+  - Any manual exclusion must use `dropped_covariates` mapping `batch`, `sex`, or `depth` to one of the four closed, data-verified reasons (optionally followed by `: <detail>`): `collinear_with_group`, `not_measured`, `constant`, or `incomplete`. The checker verifies every declared reason against the sample table and fails loudly if the covariate is estimable or disagrees with the data.
 - **The parser runs as a batch job,** never on a shared interactive machine.
 
 ## Step 5. Link and compare
