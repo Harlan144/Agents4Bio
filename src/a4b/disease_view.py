@@ -566,14 +566,30 @@ def _load_contrast_bundle(
         raise ValueError(f"receipt.json at {receipt_path} is unreadable: {exc}") from exc
     if not isinstance(receipt, dict) or not isinstance(receipt.get("soft_flags"), list):
         raise ValueError(f"receipt.json at {receipt_path} must be a JSON object containing a 'soft_flags' list")
-    if "info" in receipt and receipt["info"] is not None and not isinstance(receipt["info"], dict):
-        raise ValueError(f"receipt.json at {receipt_path}: 'info' must be a JSON object, got {type(receipt['info']).__name__}")
+    for key in ("info", "contrast_covariates", "tables_sha256"):
+        if key in receipt and receipt[key] is not None and not isinstance(receipt[key], dict):
+            raise ValueError(f"receipt.json at {receipt_path}: {key!r} must be a JSON object, got {type(receipt[key]).__name__}")
     for key in ("dataset_id", "registry_version"):
         if key in receipt and receipt[key] is not None and not isinstance(receipt[key], str):
             raise ValueError(f"receipt.json at {receipt_path}: {key!r} must be a string, got {type(receipt[key]).__name__}")
     raw_vfiles = receipt.get("vector_files")
     if raw_vfiles is not None and (not isinstance(raw_vfiles, list) or any(not isinstance(vf, str) for vf in raw_vfiles)):
         raise ValueError(f"receipt.json at {receipt_path}: 'vector_files' must be a list of strings")
+    if "image_digest" in receipt and receipt["image_digest"] is not None:
+        digest = receipt["image_digest"]
+        if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            raise ValueError(f"receipt.json at {receipt_path}: 'image_digest' must be sha256:<64 hex> or null")
+    for key in ("python_version", "unmapped_features_file"):
+        if key in receipt and receipt[key] is not None:
+            val = receipt[key]
+            if not isinstance(val, str) or not val.strip():
+                raise ValueError(f"receipt.json at {receipt_path}: {key!r} must be a non-empty string")
+    if "package_versions" in receipt and receipt["package_versions"] is not None:
+        pkg_vers = receipt["package_versions"]
+        if not isinstance(pkg_vers, dict) or any(
+            not isinstance(k, str) or not k or not isinstance(v, str) or not v for k, v in pkg_vers.items()
+        ):
+            raise ValueError(f"receipt.json at {receipt_path}: 'package_versions' must map package names to version strings")
     df = pq.read_table(pq_path).to_pandas()
     receipt_flags: list[str] = []
     other_contrasts = {

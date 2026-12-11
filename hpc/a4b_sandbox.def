@@ -1,28 +1,20 @@
 Bootstrap: docker
-From: python:3.12-slim
+From: python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 %labels
     Author Agents-for-Biology
     Version 0.1.0
+    BaseImage python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    BaseImageDigest sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    Lockfile requirements/ci-datasets-lock.txt
     Description Network-isolated rootless Apptainer sandbox for running untrusted dataset adapters safely on HPC.
-
-%post
-    apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates \
-        && rm -rf /var/lib/apt/lists/*
-
-    pip install --no-cache-dir \
-        "PyYAML>=6.0" \
-        "numpy>=1.24" \
-        "scipy>=1.10" \
-        "pandas>=2.0" \
-        "pyarrow>=12.0" \
-        "statsmodels>=0.14" \
-        "duckdb>=1.0"
 
 %files
     pyproject.toml /opt/a4b/pyproject.toml
     README.md /opt/a4b/README.md
+    requirements/ci-datasets-lock.txt /opt/a4b/requirements/ci-datasets-lock.txt
+    scripts/verify_ci_lockfile.py /opt/a4b/scripts/verify_ci_lockfile.py
+    hpc/a4b_sandbox.def /opt/a4b/hpc/a4b_sandbox.def
     src /opt/a4b/src
     schema /opt/a4b/schema
     registry /opt/a4b/registry
@@ -30,13 +22,23 @@ From: python:3.12-slim
     signatures /opt/a4b/signatures
 
 %post
-    pip install --no-cache-dir --no-deps -e /opt/a4b
+    python -I /opt/a4b/scripts/verify_ci_lockfile.py \
+        --lockfile /opt/a4b/requirements/ci-datasets-lock.txt \
+        --pyproject /opt/a4b/pyproject.toml \
+        --extras datasets \
+        --include-build-system
+
+    pip install --no-cache-dir --only-binary=:all: --require-hashes \
+        -r /opt/a4b/requirements/ci-datasets-lock.txt
+    pip install --no-cache-dir --no-deps --no-build-isolation -e /opt/a4b
 
 %environment
     export PYTHONNOUSERSITE=1
     export PYTHONDONTWRITEBYTECODE=1
     export OMP_NUM_THREADS=1
     export OPENBLAS_NUM_THREADS=1
+    export A4B_CONTAINER_IMAGE="python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+    export A4B_CONTAINER_DIGEST="sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
 
 %runscript
     exec a4b "$@"

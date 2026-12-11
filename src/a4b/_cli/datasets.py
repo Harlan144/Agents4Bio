@@ -124,7 +124,11 @@ def _run_run_dataset(args: argparse.Namespace) -> int:
     models = import_datasets_module("a4b.models", "a4b run-dataset")
     exec_ok = args.i_wrote_this_adapter or args.inside_container
     receipt = models.run_dataset_models(
-        args.dataset_dir, out_dir=args.out_dir, input_dir=args.input_dir, execute_untrusted=exec_ok
+        args.dataset_dir,
+        out_dir=args.out_dir,
+        input_dir=args.input_dir,
+        execute_untrusted=exec_ok,
+        inside_container=args.inside_container,
     )
     print(json.dumps(receipt, indent=2))
     return 0

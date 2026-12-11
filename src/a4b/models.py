@@ -6,8 +6,12 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
+import os
 from pathlib import Path
+import platform
+import re
 import tempfile
 from typing import Any
 import warnings
@@ -37,6 +41,7 @@ from a4b.checker import (
     write_unmapped_features_csv,
 )
 from a4b.registry import Registry, find_repo_root
+from a4b.schema_validator import load_and_validate
 from a4b.sdk import pseudobulk
 
 
@@ -608,14 +613,25 @@ def run_dataset_models(
     input_dir: str | Path | None = None,
     repo_root: Path | None = None,
     execute_untrusted: bool = False,
+    inside_container: bool = False,
 ) -> dict[str, Any]:
     """Single command: step 1 (parse to tables) then step 2 (checks and models) in one process."""
+    if inside_container:
+        root = find_repo_root(repo_root or Path(dataset_dir).resolve())
+        resolve_container_digest(root, inside_container=True)
     with tempfile.TemporaryDirectory(prefix="a4b_tables_") as tables_dir:
         parse_dataset_to_tables(
             dataset_dir, tables_dir, input_dir=input_dir, repo_root=repo_root, execute_untrusted=execute_untrusted
         )
         trusted_sha256 = hash_tables(tables_dir)
-        return run_models_from_tables(dataset_dir, tables_dir, out_dir, trusted_sha256, repo_root=repo_root)
+        return run_models_from_tables(
+            dataset_dir,
+            tables_dir,
+            out_dir,
+            trusted_sha256,
+            repo_root=repo_root,
+            inside_container=inside_container,
+        )
 
 
 def run_models_from_tables(
@@ -624,11 +640,14 @@ def run_models_from_tables(
     out_dir: str | Path,
     trusted_sha256: dict[str, str],
     repo_root: Path | None = None,
+    inside_container: bool = False,
 ) -> dict[str, Any]:
     """Step 2 (trusted): validate the step-1 tables against `trusted_sha256` (hashed by trusted code, not step 1), run the data checks and m0/m1/m2 models, write Parquet vectors
     and receipt.json. Imports no contributor code; parse.py is not read."""
     ddir = Path(dataset_dir).resolve()
     root = find_repo_root(repo_root or ddir)
+    if inside_container:
+        resolve_container_digest(root, inside_container=True)
     if not (ddir / "manifest.yaml").is_file():
         raise ValueError(f"Missing manifest.yaml in {ddir}")
 
@@ -783,7 +802,7 @@ def run_models_from_tables(
         emitted_files.append(pq_file.name)
 
     info = dict(check_res.info)
-    receipt: dict[str, Any] = {
+    receipt = {
         "dataset_id": manifest["dataset_id"],
         "registry_version": manifest["registry_version"],
         "soft_flags": [*check_res.soft_flags, *model_flags],
@@ -791,6 +810,9 @@ def run_models_from_tables(
         "contrast_covariates": contrast_covariates,
         "vector_files": emitted_files,
         "tables_sha256": trusted_sha256,
+        "image_digest": resolve_container_digest(root),
+        "python_version": platform.python_version(),
+        "package_versions": collect_package_versions(),
     }
     if info.get("n_unmapped_features", 0) > 0:
         write_unmapped_features_csv(out_path, manifest["dataset_id"], info["unmapped_features"])
@@ -798,8 +820,109 @@ def run_models_from_tables(
         receipt["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
     else:
         remove_unmapped_features_csv(out_path)
+    schema_errors = load_and_validate(receipt, "receipt.schema.json", root)
+    if schema_errors:
+        raise ValueError(f"Generated receipt failed schema validation: {schema_errors}")
     (out_path / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt
+
+
+CONTAINER_DIGEST_ENV = "A4B_CONTAINER_DIGEST"
+CONTAINER_IMAGE_ENV = "A4B_CONTAINER_IMAGE"
+_SHA256_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+_IMAGE_REF_DIGEST_RE = re.compile(r"^\S+@(sha256:[0-9a-f]{64})$")
+_PEP503_NORM_RE = re.compile(r"[-_.]+")
+
+
+def parse_sandbox_image_ref(def_path: Path) -> tuple[str, str]:
+    """Return (image_ref, sha256_digest) from an Apptainer .def file; fail if unpinned."""
+    from a4b._common import read_regular_file
+
+    text = read_regular_file(def_path, max_bytes=256 * 1024).decode("utf-8")
+    headers: dict[str, str] = {}
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("%"):
+            break
+        key, sep, value = line.partition(":")
+        if sep:
+            headers[key.strip().lower()] = value.strip()
+    if headers.get("bootstrap", "").lower() != "docker":
+        raise ValueError(f"{def_path}: expected 'Bootstrap: docker', got {headers.get('bootstrap')!r}")
+    image_ref = headers.get("from", "")
+    match = _IMAGE_REF_DIGEST_RE.fullmatch(image_ref)
+    if not match:
+        raise ValueError(f"{def_path}: 'From:' must be pinned by @sha256:<64 hex>, got {image_ref!r}")
+    return image_ref, match.group(1)
+
+
+def _normalize_digest_value(raw: str, source: str) -> str:
+    val = raw.strip()
+    if _SHA256_DIGEST_RE.fullmatch(val):
+        return val
+    match = _IMAGE_REF_DIGEST_RE.fullmatch(val)
+    if match:
+        return match.group(1)
+    raise ValueError(f"{source} must be a sha256:<64 hex> digest or image@sha256:... reference, got {raw!r}")
+
+
+def _is_inside_container() -> bool:
+    return bool(
+        os.environ.get("APPTAINER_CONTAINER")
+        or os.environ.get("SINGULARITY_CONTAINER")
+        or Path("/.singularity.d").exists()
+        or Path("/.dockerenv").exists()
+    )
+
+
+def resolve_container_digest(
+    repo_root: Path | None = None,
+    *,
+    inside_container: bool = False,
+) -> str | None:
+    """Resolve and verify the active container image digest from baked-in container env vars."""
+    if not _is_inside_container():
+        if inside_container:
+            raise ValueError(
+                "Run marked --inside-container, but no Apptainer/Singularity/Docker container runtime was detected"
+            )
+        return None
+    raw_digest = os.environ.get(CONTAINER_DIGEST_ENV, "").strip()
+    raw_image = os.environ.get(CONTAINER_IMAGE_ENV, "").strip()
+    digest_val = _normalize_digest_value(raw_digest, CONTAINER_DIGEST_ENV) if raw_digest else None
+    image_val = _normalize_digest_value(raw_image, CONTAINER_IMAGE_ENV) if raw_image else None
+    if digest_val and image_val and digest_val != image_val:
+        raise ValueError(f"{CONTAINER_DIGEST_ENV} ({digest_val}) disagrees with {CONTAINER_IMAGE_ENV} ({image_val})")
+    resolved = digest_val or image_val
+    if resolved is None:
+        if inside_container:
+            raise ValueError(
+                f"Run marked --inside-container, but neither {CONTAINER_DIGEST_ENV} nor {CONTAINER_IMAGE_ENV} is set"
+            )
+        return None
+    if repo_root is not None:
+        def_path = Path(repo_root) / "hpc" / "a4b_sandbox.def"
+        if def_path.exists() or def_path.is_symlink():
+            _, shipped_digest = parse_sandbox_image_ref(def_path)
+            if resolved != shipped_digest:
+                raise ValueError(f"Active container digest {resolved} disagrees with {def_path} ({shipped_digest})")
+    return resolved
+
+
+def collect_package_versions() -> dict[str, str]:
+    """Return sorted PEP 503-normalized installed package versions in the active Python environment."""
+    versions: dict[str, str] = {}
+    for dist in importlib.metadata.distributions():
+        name = dist.metadata.get("Name")
+        if not name:
+            continue
+        key = _PEP503_NORM_RE.sub("-", name).lower()
+        ver = str(dist.version or "").strip()
+        if key not in versions and ver:
+            versions[key] = ver
+    return {k: versions[k] for k in sorted(versions)}
 
 
 SURVIVAL_TIES_ALLOWED = ("breslow", "efron")

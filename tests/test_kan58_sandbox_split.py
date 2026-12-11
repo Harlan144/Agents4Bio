@@ -84,8 +84,11 @@ def _frames_and_receipt(out: Path) -> tuple[pd.DataFrame, dict]:
     return pd.read_parquet(out / VECTOR), receipt
 
 
+_RUNTIME_RECEIPT_KEYS = frozenset({"tables_sha256", "image_digest", "python_version", "package_versions"})
+
+
 def _without_hashes(receipt: dict) -> dict:
-    return {k: v for k, v in receipt.items() if k != "tables_sha256"}
+    return {k: v for k, v in receipt.items() if k not in _RUNTIME_RECEIPT_KEYS}
 
 
 def test_two_steps_equal_single_command_exactly(staged: dict[str, Path], tmp_path: Path) -> None:

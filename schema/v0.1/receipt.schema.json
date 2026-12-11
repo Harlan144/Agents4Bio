@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Harlan144/agents_for_biology/main/schema/v0.1/receipt.schema.json",
+  "title": "DatasetModelReceipt",
+  "type": "object",
+  "required": ["dataset_id", "registry_version", "soft_flags", "info", "vector_files"],
+  "additionalProperties": false,
+  "properties": {
+    "dataset_id": { "type": "string", "minLength": 1 },
+    "registry_version": { "type": "string", "minLength": 1 },
+    "soft_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "info": { "type": "object" },
+    "contrast_covariates": { "type": "object" },
+    "vector_files": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "tables_sha256": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "image_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "python_version": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "package_versions": {
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unmapped_features_file": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}
