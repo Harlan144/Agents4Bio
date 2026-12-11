@@ -18,7 +18,16 @@ ALLOWED_TOP_IMPORTS = {
     "a4b",
 }
 
-ALLOWED_SDK_EXPORTS = {"read_tsv", "read_csv", "read_excel", "coerce_numeric", "map_features", "pseudobulk"}
+ALLOWED_SDK_EXPORTS = {
+    "read_tsv",
+    "read_csv",
+    "read_excel",
+    "coerce_numeric",
+    "map_features",
+    "pseudobulk",
+    "expand_survival_event_table",
+    "survival_matrix",
+}
 
 FORBIDDEN_CALLS = {
     "eval",
@@ -137,8 +146,12 @@ def lint_adapter_ast(code_or_path: str | Path) -> list[str]:
 
         elif isinstance(node, ast.Attribute):
             attr = node.attr
+            if attr == "_asdict":
+                continue
             if attr.startswith("__"):
                 errors.append(f"Line {node.lineno}: Disallowed dunder attribute access '.{attr}'")
+            elif attr.startswith("_"):
+                errors.append(f"Line {node.lineno}: Disallowed private attribute access '.{attr}'")
             elif attr in FORBIDDEN_IO_ATTR_EXACT:
                 errors.append(f"Line {node.lineno}: Disallowed attribute '.{attr}'")
             elif attr.startswith(FORBIDDEN_IO_ATTR_PREFIXES) and attr not in {"to_numpy", "to_list"}:

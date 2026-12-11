@@ -13,7 +13,16 @@ import pandas as _pd
 
 from a4b.registry import Registry as _Registry
 
-__all__ = ["read_tsv", "read_csv", "read_excel", "coerce_numeric", "map_features", "pseudobulk"]
+__all__ = [
+    "read_tsv",
+    "read_csv",
+    "read_excel",
+    "coerce_numeric",
+    "map_features",
+    "pseudobulk",
+    "expand_survival_event_table",
+    "survival_matrix",
+]
 
 _CELL_RANGE = _re.compile(r"([A-Z]{1,3})([1-9][0-9]*):([A-Z]{1,3})([1-9][0-9]*)")
 _NUMBER_TEXT = _re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -240,6 +249,250 @@ def pseudobulk(
         pb_meta["depth"] = pb_meta[replicate_col].map(pb_depth).to_numpy(dtype=float)
     pb_meta["sample_id"] = pb_meta[replicate_col]
     return pb_mat, pb_meta
+
+
+_SURVIVAL_UNRECOVERABLE_WITHOUT_ANIMAL_IDS = (
+    "individual_level_pairing_with_molecular_or_clinical_measurements",
+    "cross_panel_per_animal_covariate_adjustment",
+)
+
+
+def _parse_survival_time(val: object, row_label: object, col_name: str) -> float:
+    if isinstance(val, (bool, _np.bool_)):
+        raise ValueError(f"Survival time in column {col_name!r} row {row_label!r} must be numeric, not bool")
+    if isinstance(val, (int, float, _np.integer, _np.floating)):
+        num = float(val)
+    elif isinstance(val, str) and _NUMBER_TEXT.fullmatch(val.strip()):
+        num = float(val.strip())
+    else:
+        raise ValueError(f"Survival time in column {col_name!r} row {row_label!r} is not numeric: {val!r}")
+    if not _np.isfinite(num) or num < 0.0:
+        raise ValueError(f"Survival time in column {col_name!r} row {row_label!r} must be finite and >= 0, got {val!r}")
+    return num
+
+
+def _parse_nonneg_int_count(val: object, row_label: object, col_name: str) -> int:
+    if isinstance(val, (bool, _np.bool_)):
+        raise ValueError(f"Event-table count in column {col_name!r} row {row_label!r} must be an integer, not bool")
+    if isinstance(val, (int, _np.integer)):
+        iv = int(val)
+    elif isinstance(val, (float, _np.floating)):
+        fv = float(val)
+        if not _np.isfinite(fv) or fv != round(fv):
+            raise ValueError(f"Event-table count in column {col_name!r} row {row_label!r} must be an integer, got {val!r}")
+        iv = int(round(fv))
+    elif isinstance(val, str) and _NUMBER_TEXT.fullmatch(val.strip()):
+        fv = float(val.strip())
+        if not _np.isfinite(fv) or fv != round(fv):
+            raise ValueError(f"Event-table count in column {col_name!r} row {row_label!r} must be an integer, got {val!r}")
+        iv = int(round(fv))
+    else:
+        raise ValueError(f"Event-table count in column {col_name!r} row {row_label!r} is malformed: {val!r}")
+    if iv < 0:
+        raise ValueError(f"Event-table count in column {col_name!r} row {row_label!r} must be >= 0, got {iv}")
+    return iv
+
+
+def expand_survival_event_table(
+    event_table: _pd.DataFrame,
+    *,
+    time_col: str = "time",
+    group_col: str = "group",
+    events_col: str = "events",
+    censored_col: str | None = "censored",
+    group_columns: dict[str, str | tuple[str, str | None]] | None = None,
+    group_totals: dict[str, int] | None = None,
+    censor_time: float | None = None,
+    out_time_col: str = "time",
+    out_event_col: str = "event",
+    id_prefix: str = "surv",
+    strict_nonzero_arm_events: bool = False,
+) -> _pd.DataFrame:
+    """Expand an event-coded aggregate survival table (without animal IDs) into deterministic per-unit rows.
+
+    Supports both:
+    - Long aggregate tables (`time_col`, `group_col`, `events_col`, optional `censored_col`), and
+    - Wide aggregate tables (`group_columns={group_label: events_col | (events_col, censored_col)}`).
+
+    If `group_totals` is provided, any remaining `group_totals[g] - (events + censored)` units are
+    added as censored at `censor_time` (defaulting to the maximum observed time in `event_table`).
+    Sets `animal_ids_present = False` on every expanded row so downstream checks record what cannot
+    be recovered without animal IDs.
+    """
+    if not isinstance(event_table, _pd.DataFrame) or event_table.empty:
+        raise ValueError("Survival event_table must be a non-empty pandas DataFrame")
+    if time_col not in event_table.columns:
+        raise ValueError(f"Missing survival time column {time_col!r}; columns: {list(event_table.columns)}")
+    if not isinstance(id_prefix, str) or not id_prefix.strip():
+        raise ValueError(f"id_prefix must be a non-empty string, got {id_prefix!r}")
+    if not isinstance(out_time_col, str) or not out_time_col or not isinstance(out_event_col, str) or not out_event_col:
+        raise ValueError("out_time_col and out_event_col must be non-empty strings")
+
+    times = [_parse_survival_time(v, idx, time_col) for idx, v in event_table[time_col].items()]
+    max_time = max(times)
+    if censor_time is not None:
+        end_censor_time = _parse_survival_time(censor_time, "censor_time", "censor_time")
+    else:
+        end_censor_time = max_time
+
+    records_by_group: dict[str, list[tuple[float, int]]] = {}
+    if group_columns is not None:
+        if not isinstance(group_columns, dict) or len(group_columns) < 2:
+            raise ValueError("group_columns must map at least 2 group labels to event-count columns")
+        col_specs: list[tuple[str, str, str | None]] = []
+        for g_label, spec in group_columns.items():
+            if not isinstance(g_label, str) or not g_label.strip():
+                raise ValueError(f"Invalid group label in group_columns: {g_label!r}")
+            if isinstance(spec, str):
+                ev_c, cens_c = spec, None
+            elif isinstance(spec, tuple) and len(spec) == 2:
+                ev_c, cens_c = spec
+            else:
+                raise ValueError(f"group_columns[{g_label!r}] must be column name or (events_col, censored_col), got {spec!r}")
+            if ev_c not in event_table.columns:
+                raise ValueError(f"Missing events column {ev_c!r} for group {g_label!r}")
+            if cens_c is not None and cens_c not in event_table.columns:
+                raise ValueError(f"Missing censored column {cens_c!r} for group {g_label!r}")
+            col_specs.append((g_label, ev_c, cens_c))
+            records_by_group[g_label] = []
+
+        for pos, (row_idx, row) in enumerate(event_table.iterrows()):
+            t_val = times[pos]
+            for g_label, ev_c, cens_c in col_specs:
+                n_ev = _parse_nonneg_int_count(row[ev_c], row_idx, ev_c)
+                n_cens = _parse_nonneg_int_count(row[cens_c], row_idx, cens_c) if cens_c is not None else 0
+                records_by_group[g_label].extend([(t_val, 1)] * n_ev)
+                records_by_group[g_label].extend([(t_val, 0)] * n_cens)
+    else:
+        for req_c in (group_col, events_col):
+            if req_c not in event_table.columns:
+                raise ValueError(f"Missing column {req_c!r} in survival event_table; columns: {list(event_table.columns)}")
+        use_cens_col: str | None
+        if censored_col is None:
+            use_cens_col = None
+        elif censored_col in event_table.columns:
+            use_cens_col = censored_col
+        else:
+            raise ValueError(
+                f"Missing censored column {censored_col!r} in survival event_table; "
+                f"pass censored_col=None explicitly if there are no censored animals "
+                f"(columns: {list(event_table.columns)})"
+            )
+
+        for pos, (row_idx, row) in enumerate(event_table.iterrows()):
+            raw_g = row[group_col]
+            if raw_g is None or _pd.isna(raw_g) or not str(raw_g).strip():
+                raise ValueError(f"Missing or empty group value in row {row_idx!r}")
+            g_label = str(raw_g)
+            n_ev = _parse_nonneg_int_count(row[events_col], row_idx, events_col)
+            n_cens = _parse_nonneg_int_count(row[use_cens_col], row_idx, use_cens_col) if use_cens_col is not None else 0
+            bucket = records_by_group.setdefault(g_label, [])
+            bucket.extend([(times[pos], 1)] * n_ev)
+            bucket.extend([(times[pos], 0)] * n_cens)
+
+    padded_counts: dict[str, int] = {}
+    if group_totals is not None:
+        if not isinstance(group_totals, dict) or not group_totals:
+            raise ValueError("group_totals must be a non-empty dict mapping group labels to integer sample counts")
+        parsed_totals = {
+            str(g): _parse_nonneg_int_count(tot, g, "group_totals") for g, tot in group_totals.items()
+        }
+        if set(parsed_totals) != set(records_by_group):
+            raise ValueError(
+                f"group_totals keys {sorted(parsed_totals)} do not match event_table groups {sorted(records_by_group)}"
+            )
+        for g_label, tot in parsed_totals.items():
+            observed_n = len(records_by_group[g_label])
+            if observed_n > tot:
+                raise ValueError(
+                    f"Group {g_label!r} expanded count ({observed_n}) exceeds group_totals[{g_label!r}] ({tot})"
+                )
+            if observed_n < tot:
+                if records_by_group[g_label]:
+                    group_max_time = max(t for t, _ in records_by_group[g_label])
+                    if end_censor_time < group_max_time:
+                        raise ValueError(
+                            f"censor_time ({end_censor_time}) cannot be earlier than maximum observed time "
+                            f"({group_max_time}) in group {g_label!r}"
+                        )
+                padded_counts[g_label] = tot - observed_n
+                records_by_group[g_label].extend([(end_censor_time, 0)] * (tot - observed_n))
+
+    nonempty_groups = [g for g, items in records_by_group.items() if items]
+    if len(nonempty_groups) < 2:
+        raise ValueError(
+            f"Survival event_table must contain at least 2 non-empty groups, found {len(nonempty_groups)}: {nonempty_groups}"
+        )
+
+    total_events = sum(ev for g in nonempty_groups for _, ev in records_by_group[g])
+    if total_events == 0:
+        raise ValueError("Survival event_table is all-censored (0 total events across all groups)")
+    if strict_nonzero_arm_events:
+        zero_arms = [g for g in nonempty_groups if sum(ev for _, ev in records_by_group[g]) == 0]
+        if zero_arms:
+            raise ValueError(f"Survival event_table has all-censored arm(s) with 0 events: {zero_arms}")
+
+    raw_slugs = [_re.sub(r"[^A-Za-z0-9]+", "_", g).strip("_") or "group" for g in nonempty_groups]
+    slug_counts = {s: raw_slugs.count(s) for s in raw_slugs}
+
+    rows: list[dict[str, object]] = []
+    group_summary: dict[str, dict[str, int]] = {}
+    for g_idx, (g_label, slug) in enumerate(zip(nonempty_groups, raw_slugs)):
+        sorted_items = sorted(records_by_group[g_label], key=lambda x: (x[0], -x[1]))
+        g_slug = f"g{g_idx}_{slug}" if slug_counts[slug] > 1 else slug
+        n_ev_g = sum(ev for _, ev in sorted_items)
+        group_summary[g_label] = {
+            "n": len(sorted_items),
+            "events": n_ev_g,
+            "censored": len(sorted_items) - n_ev_g,
+        }
+        for u_idx, (t_val, ev_val) in enumerate(sorted_items, start=1):
+            uid = f"{id_prefix}_{g_slug}_u{u_idx:04d}"
+            rows.append(
+                {
+                    "sample_id": uid,
+                    "replicate_unit_id": uid,
+                    group_col: g_label,
+                    out_time_col: float(t_val),
+                    out_event_col: int(ev_val),
+                    "animal_ids_present": False,
+                }
+            )
+
+    out_df = _pd.DataFrame(rows)
+    out_df.attrs["survival_metadata"] = {
+        "animal_ids_present": False,
+        "source_format": "wide_event_table" if group_columns is not None else "long_event_table",
+        "groups": group_summary,
+        "padded_count": int(sum(padded_counts.values())),
+        "padded_by_group": padded_counts,
+        "censor_time": float(end_censor_time) if group_totals is not None else None,
+        "unrecoverable_without_animal_ids": list(_SURVIVAL_UNRECOVERABLE_WITHOUT_ANIMAL_IDS),
+    }
+    return out_df
+
+
+def survival_matrix(
+    samples_df: _pd.DataFrame,
+    *,
+    time_col: str = "time",
+    event_col: str = "event",
+    sample_col: str = "sample_id",
+) -> _pd.DataFrame:
+    """Build the canonical 2-row features-by-samples matrix (rows `time`, `event`) from per-unit survival rows."""
+    for req in (sample_col, time_col, event_col):
+        if req not in samples_df.columns:
+            raise ValueError(f"samples_df missing required column {req!r}")
+    s_ids = list(samples_df[sample_col])
+    mat = _pd.DataFrame(
+        [
+            samples_df[time_col].to_numpy(dtype=float),
+            samples_df[event_col].to_numpy(dtype=float),
+        ],
+        index=_pd.Index([time_col, event_col], name="feature_id"),
+        columns=s_ids,
+    )
+    return mat
 
 
 def peek_local_file(filepath: str | _pathlib.Path, max_rows: int = 10) -> dict:

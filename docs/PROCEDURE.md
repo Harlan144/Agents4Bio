@@ -143,7 +143,7 @@ Routes B and C let the project say what the data shows for a claim: the size of 
 
 ## Step 4. Data in
 
-For each dataset or table on route B, the agent writes a manifest, one file per comparison, and a parser that uses only the project's readers. In the first batch no other library may read a file. Parsers that declare their own libraries wait until adapters run inside the sandbox with time and memory limits. The rules that have cost the most time so far:
+For each dataset or table on route B, the agent writes a manifest, one file per comparison, and a parser that uses only the project's readers. In the first batch no other library may read a file. Parsers that declare their own libraries wait until adapters run inside the sandbox with time and memory limits. For survival comparisons (`variable_type: survival`), follow [`docs/SURVIVAL_ADAPTERS.md`](SURVIVAL_ADAPTERS.md). The rules that have cost the most time so far:
 
 - **Never choose a scale that is not true.** If none of the declared scales describes the table, stop and record the gap. Declaring a false scale to get past the check is the worst outcome.
 - **Say what the replicate unit is and how that is known:** from the repository, from the paper's text, or assumed.

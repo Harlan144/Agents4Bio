@@ -1445,6 +1445,22 @@ def check_dataset_tables(
         if n_case < 3 or n_ref < 3:
             flags.append(f"design_flag[{cid}]: low_n (n_case={n_case}, n_ref={n_ref} replicate units)")
 
+        is_survival = cdoc.get("variable_type") == "survival"
+        surv_ids_present = True
+        if is_survival:
+            surv_attr_meta = (
+                samples_df.attrs.get("survival_metadata")
+                if isinstance(samples_df.attrs.get("survival_metadata"), dict)
+                else {}
+            )
+            surv_ids_present = (
+                cdoc.get("animal_ids_present") is not False
+                and surv_attr_meta.get("animal_ids_present") is not False
+                and not (
+                    "animal_ids_present" in sub.columns
+                    and any(isinstance(v, (bool, np.bool_)) and not bool(v) for v in sub["animal_ids_present"])
+                )
+            )
         try:
             included_covs, dropped_covs, cov_notes = resolve_contrast_covariates(samples_df, cdoc)
         except ValueError as exc:
@@ -1454,33 +1470,35 @@ def check_dataset_tables(
         else:
             contrast_covariates[cid] = {"included": included_covs, "dropped": dropped_covs}
             flags.extend(cov_notes)
-            flags.extend(_check_covariate_collinearity(sub, sub_g, case_str, cid, gcol, included_covs))
-            if n_case >= 3 and n_ref >= 3:
-                rep_sub = sub
-                if len(sub) > sub["replicate_unit_id"].nunique():
-                    meta_cols = [c for c in sub.columns if c != "sample_id"]
-                    rep_sub = sub.groupby("replicate_unit_id", sort=False)[meta_cols].first().reset_index(drop=True)
-                    rep_sub["sample_id"] = rep_sub["replicate_unit_id"]
-                    if "depth" in included_covs:
-                        d_vals = _parse_numeric_covariate(sub["depth"], "depth")
-                        has_na = d_vals.isna().groupby(sub["replicate_unit_id"], sort=False).any()
-                        pb_d = (
-                            d_vals.groupby(sub["replicate_unit_id"], sort=False).sum(min_count=1)
-                            if scale == "raw_counts"
-                            else d_vals.groupby(sub["replicate_unit_id"], sort=False).mean()
+            if not is_survival or surv_ids_present:
+                flags.extend(_check_covariate_collinearity(sub, sub_g, case_str, cid, gcol, included_covs))
+                if n_case >= 3 and n_ref >= 3:
+                    rep_sub = sub
+                    if len(sub) > sub["replicate_unit_id"].nunique():
+                        meta_cols = [c for c in sub.columns if c != "sample_id"]
+                        rep_sub = sub.groupby("replicate_unit_id", sort=False)[meta_cols].first().reset_index(drop=True)
+                        rep_sub["sample_id"] = rep_sub["replicate_unit_id"]
+                        if "depth" in included_covs:
+                            d_vals = _parse_numeric_covariate(sub["depth"], "depth")
+                            has_na = d_vals.isna().groupby(sub["replicate_unit_id"], sort=False).any()
+                            pb_d = (
+                                d_vals.groupby(sub["replicate_unit_id"], sort=False).sum(min_count=1)
+                                if scale == "raw_counts"
+                                else d_vals.groupby(sub["replicate_unit_id"], sort=False).mean()
+                            )
+                            pb_d[has_na] = float("nan")
+                            rep_sub["depth"] = rep_sub["replicate_unit_id"].map(pb_d).to_numpy(dtype=float)
+                    base_p = 1 if is_survival else 2
+                    p_m1 = base_p + sum(len(_design_cols_for_covariate(rep_sub, cov)) for cov in included_covs)
+                    n_units = len(rep_sub)
+                    if n_units <= p_m1 + 1:
+                        flags.append(
+                            f"design_flag[{cid}]: insufficient_df (m1 requires {p_m1} parameters plus >=2 residual df for {n_units} replicate units; m1/m2 covariates not_estimable)"
                         )
-                        pb_d[has_na] = float("nan")
-                        rep_sub["depth"] = rep_sub["replicate_unit_id"].map(pb_d).to_numpy(dtype=float)
-                p_m1 = 2 + sum(len(_design_cols_for_covariate(rep_sub, cov)) for cov in included_covs)
-                n_units = len(rep_sub)
-                if n_units <= p_m1 + 1:
-                    flags.append(
-                        f"design_flag[{cid}]: insufficient_df (m1 requires {p_m1} parameters plus >=2 residual df for {n_units} replicate units; m1/m2 covariates not_estimable)"
-                    )
-                elif marker is not None and n_units <= p_m1 + 2:
-                    flags.append(
-                        f"design_flag[{cid}]: insufficient_df (m2 requires {p_m1 + 1} parameters plus >=2 residual df for {n_units} replicate units; m2 covariates not_estimable)"
-                    )
+                    elif marker is not None and n_units <= p_m1 + 2:
+                        flags.append(
+                            f"design_flag[{cid}]: insufficient_df (m2 requires {p_m1 + 1} parameters plus >=2 residual df for {n_units} replicate units; m2 covariates not_estimable)"
+                        )
 
         if "sex" in samples_df.columns:
             sex_known = sub["sex"].isin(SEX_KNOWN)
@@ -1497,6 +1515,10 @@ def check_dataset_tables(
             elif n_no_sex:
                 flags.append(f"design_note[{cid}]: sex_incomplete ({no_sex}; the sex comparison needs a known sex in both arms)")
 
+    survival_contrasts = _validate_survival_contrasts(
+        manifest, contrast_docs, samples_df, matrix_df, errors, flags, contrast_covariates
+    )
+
     info: dict[str, Any] = {
         "mode": "executed",
         "n_samples": len(samples_df),
@@ -1505,6 +1527,8 @@ def check_dataset_tables(
         "n_contrasts": len(contrast_docs),
         "sample_contrast_covariates": contrast_covariates,
     }
+    if survival_contrasts:
+        info["survival_contrasts"] = survival_contrasts
     if unmapped_features:
         info.update(
             {
@@ -1515,6 +1539,249 @@ def check_dataset_tables(
             }
         )
     return CheckResult(len(errors) == 0, errors, flags, info, not_run), (samples_df, matrix_df)
+
+
+def _extract_survival_column(
+    sub: pd.DataFrame,
+    matrix_df: pd.DataFrame,
+    col_name: str,
+    cid: str,
+    errors: list[str],
+) -> pd.Series | None:
+    in_samples = col_name in sub.columns
+    in_matrix = col_name in matrix_df.index
+    if not in_samples and not in_matrix:
+        errors.append(
+            f"Survival contrast '{cid}' missing required survival column/feature '{col_name}' in samples_df or matrix_df"
+        )
+        return None
+    if in_samples and in_matrix:
+        s_vals = pd.to_numeric(sub[col_name], errors="coerce").to_numpy(dtype=float)
+        m_vals = pd.to_numeric(sub["sample_id"].map(matrix_df.loc[col_name]), errors="coerce").to_numpy(dtype=float)
+        if not np.allclose(s_vals, m_vals, rtol=0.0, atol=1e-12, equal_nan=True):
+            errors.append(
+                f"Survival contrast '{cid}': samples_df['{col_name}'] disagrees with matrix_df.loc['{col_name}']"
+            )
+            return None
+    if in_samples:
+        return sub[col_name]
+    return sub["sample_id"].map(matrix_df.loc[col_name])
+
+
+def _validate_survival_times(series: pd.Series, col_name: str, cid: str, errors: list[str]) -> np.ndarray | None:
+    vals: list[float] = []
+    bad: list[object] = []
+    for v in series:
+        if isinstance(v, (bool, np.bool_)):
+            bad.append(v)
+            continue
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            bad.append(v)
+            continue
+        if not math.isfinite(fv) or fv < 0.0:
+            bad.append(v)
+            continue
+        vals.append(fv)
+    if bad:
+        errors.append(
+            f"Survival contrast '{cid}': invalid or negative time values in '{col_name}' "
+            f"({len(bad)} bad, first={bad[0]!r})"
+        )
+        return None
+    return np.asarray(vals, dtype=float)
+
+
+def _validate_survival_events(series: pd.Series, col_name: str, cid: str, errors: list[str]) -> np.ndarray | None:
+    vals: list[int] = []
+    bad: list[object] = []
+    for v in series:
+        if isinstance(v, (bool, np.bool_)):
+            bad.append(v)
+            continue
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            bad.append(v)
+            continue
+        if not math.isfinite(fv) or fv not in (0.0, 1.0):
+            bad.append(v)
+            continue
+        vals.append(int(fv))
+    if bad:
+        errors.append(
+            f"Survival contrast '{cid}': non-binary event values in '{col_name}' "
+            f"(expected 0 or 1; {len(bad)} bad, first={bad[0]!r})"
+        )
+        return None
+    return np.asarray(vals, dtype=int)
+
+
+def _validate_survival_contrasts(
+    manifest: dict[str, Any],
+    contrast_docs: list[dict[str, Any]],
+    samples_df: pd.DataFrame,
+    matrix_df: pd.DataFrame,
+    errors: list[str],
+    flags: list[str],
+    contrast_covariates: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Validate survival columns, binary events, non-negative times, and animal-ID absence notes."""
+    if manifest.get("declared_scale") == "time_to_event" and not any(
+        c.get("variable_type") == "survival" for c in contrast_docs
+    ):
+        errors.append("Manifest declared_scale is 'time_to_event' but no contrast has variable_type 'survival'")
+
+    survival_feature_ids = {
+        col
+        for c in contrast_docs
+        if c.get("variable_type") == "survival"
+        for col in (c.get("time_column", "time"), c.get("event_column", "event"))
+    }
+    if survival_feature_ids and any(c.get("variable_type") != "survival" for c in contrast_docs):
+        if matrix_df.index.difference(list(survival_feature_ids)).empty:
+            errors.append(
+                "Dataset defines non-survival contrast(s) alongside survival contrast(s), "
+                f"but matrix_df contains only survival rows {sorted(survival_feature_ids)} and no non-survival features"
+            )
+
+    surv_attr_meta = (
+        samples_df.attrs.get("survival_metadata")
+        if isinstance(samples_df.attrs.get("survival_metadata"), dict)
+        else {}
+    )
+    survival_contrasts: dict[str, Any] = {}
+    for cdoc in contrast_docs:
+        if cdoc.get("variable_type") != "survival":
+            continue
+        cid = cdoc["contrast_id"]
+        gcol = cdoc["group_column"]
+        if gcol not in samples_df.columns:
+            continue
+        case_str, ref_str = str(cdoc["case_value"]), str(cdoc["reference_value"])
+        sub = samples_df[samples_df[gcol].astype(str).isin([case_str, ref_str])].copy()
+        if sub.empty or not (sub[gcol].astype(str) == case_str).any() or not (sub[gcol].astype(str) == ref_str).any():
+            continue
+
+        time_col = cdoc.get("time_column", "time")
+        event_col = cdoc.get("event_column", "event")
+        t_series = _extract_survival_column(sub, matrix_df, time_col, cid, errors)
+        e_series = _extract_survival_column(sub, matrix_df, event_col, cid, errors)
+        if t_series is None or e_series is None:
+            continue
+        t_arr = _validate_survival_times(t_series, time_col, cid, errors)
+        e_arr = _validate_survival_events(e_series, event_col, cid, errors)
+        if t_arr is None or e_arr is None:
+            continue
+
+        sub = sub.assign(_surv_time=t_arr, _surv_event=e_arr, _surv_group=sub[gcol].astype(str))
+        # Ensure technical replicates of the same replicate_unit_id agree on group, time, and event.
+        if sub["replicate_unit_id"].duplicated().any():
+            for uid, grp in sub.groupby("replicate_unit_id", sort=False):
+                if (
+                    grp["_surv_group"].nunique() > 1
+                    or grp["_surv_time"].nunique() > 1
+                    or grp["_surv_event"].nunique() > 1
+                ):
+                    errors.append(
+                        f"Survival contrast '{cid}': replicate_unit_id '{uid}' has conflicting group, time, or event across rows"
+                    )
+                    break
+
+        unit_df = sub.groupby("replicate_unit_id", sort=False).first().reset_index()
+        case_units = unit_df[unit_df["_surv_group"] == case_str]
+        ref_units = unit_df[unit_df["_surv_group"] == ref_str]
+        n_treated = len(case_units)
+        n_control = len(ref_units)
+        if n_treated == 0 or n_control == 0:
+            errors.append(
+                f"Survival contrast '{cid}' must have >= 1 replicate unit in both arms (got n_treated={n_treated}, n_control={n_control})"
+            )
+            continue
+
+        events_treated = int(case_units["_surv_event"].sum())
+        events_control = int(ref_units["_surv_event"].sum())
+        if events_treated == 0 and events_control == 0:
+            flags.append(
+                f"design_flag[{cid}]: survival_no_events (events_treated=0, events_control=0; survival models not_estimable)"
+            )
+        elif events_treated == 0 or events_control == 0:
+            flags.append(
+                f"design_flag[{cid}]: survival_zero_events_arm "
+                f"(events_treated={events_treated}, events_control={events_control}; Cox PH not_estimable)"
+            )
+
+        ids_present = cdoc.get("animal_ids_present") is not False
+        if "animal_ids_present" in sub.columns:
+            col_vals = list(sub["animal_ids_present"])
+            if any(not isinstance(v, (bool, np.bool_)) for v in col_vals):
+                errors.append(f"Survival contrast '{cid}': samples_df['animal_ids_present'] must contain booleans only")
+                continue
+            col_present = all(bool(v) for v in col_vals)
+            if cdoc.get("animal_ids_present") is True and not col_present:
+                errors.append(
+                    f"Survival contrast '{cid}': contrast declares animal_ids_present=true but samples_df has false"
+                )
+                continue
+            ids_present = ids_present and col_present
+        if surv_attr_meta.get("animal_ids_present") is False:
+            if cdoc.get("animal_ids_present") is True:
+                errors.append(
+                    f"Survival contrast '{cid}': contrast declares animal_ids_present=true but samples_df survival_metadata has animal_ids_present=false"
+                )
+                continue
+            ids_present = False
+
+        if contrast_covariates is not None:
+            inc_covs = list(contrast_covariates.get(cid, {}).get("included", []))
+        else:
+            try:
+                inc_covs, _, cov_notes = resolve_contrast_covariates(samples_df, cdoc)
+                flags.extend(cov_notes)
+            except ValueError as exc:
+                if str(exc) not in errors:
+                    errors.append(str(exc))
+                inc_covs = []
+
+        design_note: str | None = None
+        if not ids_present:
+            design_note = (
+                "animal IDs absent (expanded from event-coded aggregate table); individual-level pairing/correlation "
+                "with other molecular or clinical measurements and cross-panel per-animal covariate adjustment cannot be recovered"
+            )
+            flags.append(f"design_note[{cid}]: survival_no_animal_ids ({design_note})")
+            if inc_covs:
+                flags.append(
+                    f"design_flag[{cid}]: survival_covariates_unavailable_without_animal_ids "
+                    f"(covariates {inc_covs} cannot be adjusted without animal IDs)"
+                )
+
+        sc_entry: dict[str, Any] = {
+            "time_column": time_col,
+            "event_column": event_col,
+            "time_unit": cdoc.get("time_unit"),
+            "n_treated": n_treated,
+            "n_control": n_control,
+            "events_treated": events_treated,
+            "events_control": events_control,
+            "animal_ids_present": ids_present,
+            "unrecoverable_without_animal_ids": (
+                []
+                if ids_present
+                else [
+                    "individual_level_pairing_with_molecular_or_clinical_measurements",
+                    "cross_panel_per_animal_covariate_adjustment",
+                ]
+            ),
+            "design_note": design_note,
+        }
+        if "padded_count" in surv_attr_meta:
+            sc_entry["padded_count"] = int(surv_attr_meta["padded_count"])
+            sc_entry["padded_by_group"] = dict(surv_attr_meta.get("padded_by_group") or {})
+            sc_entry["censor_time"] = surv_attr_meta.get("censor_time")
+        survival_contrasts[cid] = sc_entry
+    return survival_contrasts
 
 
 TABLES_RECORD_NAME = "tables_record.json"
@@ -1727,6 +1994,9 @@ def parse_dataset_to_tables(
             },
         },
     }
+    surv_meta = samples_df.attrs.get("survival_metadata")
+    if isinstance(surv_meta, dict):
+        record["survival_metadata"] = surv_meta
     if unmapped_features:
         write_unmapped_features_csv(out, manifest["dataset_id"], unmapped_features)
         record["n_unmapped_features"] = len(unmapped_features)
@@ -1824,5 +2094,10 @@ def load_dataset_tables(
         if (len(df), len(df.columns)) != (n_rows, n_cols):
             raise ValueError(f"Table {name} shape {(len(df), len(df.columns))} != recorded {(n_rows, n_cols)}")
         frames[name] = df
+
+    if "survival_metadata" in record:
+        if not isinstance(record["survival_metadata"], dict):
+            raise ValueError(f"Malformed {TABLES_RECORD_NAME}: survival_metadata must be a JSON object")
+        frames[SAMPLES_TABLE_NAME].attrs["survival_metadata"] = record["survival_metadata"]
 
     return frames[SAMPLES_TABLE_NAME], frames[MATRIX_TABLE_NAME], record

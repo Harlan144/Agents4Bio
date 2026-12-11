@@ -10,13 +10,17 @@ import json
 from pathlib import Path
 import tempfile
 from typing import Any
+import warnings
 import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from scipy import linalg, stats
 import statsmodels.api as sm
+from statsmodels.duration.hazard_regression import PHReg
+from statsmodels.duration.survfunc import SurvfuncRight, survdiff
 from statsmodels.stats.multitest import multipletests
+from statsmodels.tools.sm_exceptions import ConvergenceWarning
 import yaml
 
 from a4b.checker import (
@@ -649,7 +653,28 @@ def run_models_from_tables(
     metric_name = "log2FC" if scale in {"raw_counts", "normalized_counts", "tpm", "cpm", "log2_intensity"} else "SMD_or_diff"
 
     agg_mode = "sum" if scale == "raw_counts" else "mean"
-    rep_raw_df, rep_meta_df = pseudobulk(matrix_df, samples_df, replicate_col="replicate_unit_id", agg=agg_mode)
+    survival_feature_ids = {
+        col
+        for c in contrast_docs
+        if c.get("variable_type") == "survival"
+        for col in (c.get("time_column", "time"), c.get("event_column", "event"))
+    }
+    has_non_survival = any(c.get("variable_type") != "survival" for c in contrast_docs)
+    if has_non_survival:
+        non_surv_matrix_df = (
+            matrix_df.drop(index=[fid for fid in survival_feature_ids if fid in matrix_df.index])
+            if survival_feature_ids
+            else matrix_df
+        )
+        if non_surv_matrix_df.empty:
+            raise ValueError(
+                "Dataset has non-survival contrast(s) but matrix_df contains only survival rows "
+                f"({sorted(survival_feature_ids)}), leaving no non-survival features to model"
+            )
+        rep_raw_df, rep_meta_df = pseudobulk(non_surv_matrix_df, samples_df, replicate_col="replicate_unit_id", agg=agg_mode)
+    else:
+        non_surv_matrix_df = matrix_df
+        rep_raw_df, rep_meta_df = matrix_df, samples_df
 
     emitted_files: list[str] = []
     model_flags: list[str] = []
@@ -658,6 +683,14 @@ def run_models_from_tables(
     for cf in sorted((ddir / "contrasts").glob("*.yaml")):
         cdoc = yaml.safe_load(cf.read_text(encoding="utf-8"))
         cid = cdoc["contrast_id"]
+        if cdoc.get("variable_type") == "survival":
+            combined, surv_flags, cov_summary = _run_survival_contrast_models(cdoc, samples_df, matrix_df, check_res)
+            model_flags.extend(surv_flags)
+            contrast_covariates[cid] = cov_summary
+            pq_file = out_path / f"{cid}.parquet"
+            pq.write_table(pa.Table.from_pandas(combined, preserve_index=False), pq_file, compression="zstd")
+            emitted_files.append(pq_file.name)
+            continue
         gcol = cdoc["group_column"]
         cval = cdoc["case_value"]
         rval = cdoc["reference_value"]
@@ -671,8 +704,8 @@ def run_models_from_tables(
         author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
         if author_unit == "sample":
             sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
-            sample_expr_df = _normalize_for_contrast(matrix_df[sample_ids], scale, norm)
-            m0_df = _run_panel_model(sample_expr_df, matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
+            sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
+            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
         else:
             m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
 
@@ -767,3 +800,652 @@ def run_models_from_tables(
         remove_unmapped_features_csv(out_path)
     (out_path / "receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt
+
+
+SURVIVAL_TIES_ALLOWED = ("breslow", "efron")
+_COX_ABS_LOGHR_SEPARATION_LIMIT = 15.0
+_COX_SE_SEPARATION_LIMIT = 50.0
+
+
+def _validate_survival_arrays(
+    time: Any, event: Any, is_treated: Any
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    t_list = list(time)
+    e_list = list(event)
+    g_list = list(is_treated)
+    if not t_list or not (len(t_list) == len(e_list) == len(g_list)):
+        raise ValueError(
+            f"Survival inputs must be non-empty and equal length (got {len(t_list)}, {len(e_list)}, {len(g_list)})"
+        )
+    t_out: list[float] = []
+    e_out: list[int] = []
+    g_out: list[float] = []
+    for idx, (tv, ev, gv) in enumerate(zip(t_list, e_list, g_list)):
+        if isinstance(tv, (bool, np.bool_)):
+            raise ValueError(f"Survival time at index {idx} must be numeric, not bool")
+        ft = float(tv)
+        if not np.isfinite(ft) or ft < 0.0:
+            raise ValueError(f"Survival time at index {idx} must be finite and >= 0, got {tv!r}")
+        if isinstance(ev, (bool, np.bool_)):
+            raise ValueError(f"Survival event at index {idx} must be binary 0/1, not bool")
+        fe = float(ev)
+        if not np.isfinite(fe) or fe not in (0.0, 1.0):
+            raise ValueError(f"Survival event at index {idx} must be binary 0/1, got {ev!r}")
+        if isinstance(gv, (bool, np.bool_)):
+            fg = 1.0 if bool(gv) else 0.0
+        else:
+            fg = float(gv)
+            if not np.isfinite(fg) or fg not in (0.0, 1.0):
+                raise ValueError(f"Survival group indicator at index {idx} must be binary 0/1, got {gv!r}")
+        t_out.append(ft)
+        e_out.append(int(fe))
+        g_out.append(fg)
+
+    t_arr = np.asarray(t_out, dtype=float)
+    e_arr = np.asarray(e_out, dtype=int)
+    g_arr = np.asarray(g_out, dtype=float)
+    if int((g_arr == 1.0).sum()) == 0 or int((g_arr == 0.0).sum()) == 0:
+        raise ValueError("Survival contrast must contain at least one unit in both treated and control arms")
+    return t_arr, e_arr, g_arr
+
+
+def _km_rmst(sf: SurvfuncRight, tau: float) -> float:
+    t_prev = 0.0
+    s_prev = 1.0
+    area = 0.0
+    for t_i, s_i in zip(sf.surv_times, sf.surv_prob):
+        tf = float(t_i)
+        if tf >= tau:
+            break
+        area += s_prev * (tf - t_prev)
+        t_prev = tf
+        s_prev = float(s_i)
+    if tau > t_prev:
+        area += s_prev * (tau - t_prev)
+    return float(area)
+
+
+def _km_median(sf: SurvfuncRight) -> float:
+    """Compute KM median matching R survival::survfit (midpoint of plateau when S(t) == 0.5)."""
+    times = np.asarray(sf.surv_times, dtype=float)
+    surv = np.asarray(sf.surv_prob, dtype=float)
+    tol = float(np.finfo(float).eps ** 0.5)
+    keep = np.isfinite(surv) & (surv < 0.5 + tol)
+    if not np.any(keep):
+        return float(np.nan)
+    t_keep = times[keep]
+    s_keep = surv[keep]
+    if abs(s_keep[0] - 0.5) < tol and np.any(s_keep < s_keep[0] - tol):
+        next_idx = int(np.argmax(s_keep < s_keep[0] - tol))
+        return float(0.5 * (t_keep[0] + t_keep[next_idx]))
+    return float(t_keep[0])
+
+
+def _has_zero_logrank_variance(t_arr: np.ndarray, e_arr: np.ndarray, g_arr: np.ndarray) -> bool:
+    """Return True when the two-arm log-rank hypergeometric variance is zero."""
+    event_times = np.unique(t_arr[e_arr == 1])
+    if event_times.size == 0:
+        return True
+    total_var = 0.0
+    for t_val in event_times:
+        at_risk = t_arr >= t_val
+        n_j = int(at_risk.sum())
+        if n_j <= 1:
+            continue
+        n1_j = int((at_risk & (g_arr == 1.0)).sum())
+        n0_j = n_j - n1_j
+        d_j = int(((t_arr == t_val) & (e_arr == 1)).sum())
+        total_var += (n1_j * n0_j * d_j * (n_j - d_j)) / ((n_j * n_j) * (n_j - 1))
+    return not np.isfinite(total_var) or total_var <= 0.0
+
+
+def fit_kaplan_meier_and_logrank(
+    time: Any,
+    event: Any,
+    is_treated: Any,
+    *,
+    tau: float | None = None,
+) -> dict[str, Any]:
+    """Compute Kaplan-Meier survival summaries (median and RMST) per arm and a two-sided log-rank test."""
+    t_arr, e_arr, g_arr = _validate_survival_arrays(time, event, is_treated)
+    trt = g_arr == 1.0
+    ctl = ~trt
+    t_trt, e_trt = t_arr[trt], e_arr[trt]
+    t_ctl, e_ctl = t_arr[ctl], e_arr[ctl]
+
+    sf_trt = SurvfuncRight(t_trt, e_trt)
+    sf_ctl = SurvfuncRight(t_ctl, e_ctl)
+    tau_val = min(float(np.max(t_trt)), float(np.max(t_ctl))) if tau is None else float(tau)
+    if not np.isfinite(tau_val) or tau_val < 0.0:
+        raise ValueError(f"RMST tau must be finite and >= 0, got {tau!r}")
+
+    rmst_trt = _km_rmst(sf_trt, tau_val)
+    rmst_ctl = _km_rmst(sf_ctl, tau_val)
+
+    ev_trt = int(e_trt.sum())
+    ev_ctl = int(e_ctl.sum())
+    if ev_trt + ev_ctl == 0:
+        lr_stat, lr_p, lr_status = np.nan, np.nan, "not_estimable_no_events"
+    elif _has_zero_logrank_variance(t_arr, e_arr, g_arr):
+        lr_stat, lr_p, lr_status = np.nan, np.nan, "not_estimable_zero_variance"
+    else:
+        try:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                stat, pval = survdiff(t_arr, e_arr, g_arr)
+        except np.linalg.LinAlgError:
+            lr_stat, lr_p, lr_status = np.nan, np.nan, "not_estimable_zero_variance"
+        else:
+            if np.isfinite(stat) and np.isfinite(pval):
+                lr_stat, lr_p, lr_status = float(stat), float(pval), "estimable"
+            else:
+                lr_stat, lr_p, lr_status = np.nan, np.nan, "not_estimable_zero_variance"
+
+    return {
+        "n_treated": int(trt.sum()),
+        "n_control": int(ctl.sum()),
+        "events_treated": ev_trt,
+        "events_control": ev_ctl,
+        "median_treated": _km_median(sf_trt),
+        "median_control": _km_median(sf_ctl),
+        "rmst_treated": rmst_trt,
+        "rmst_control": rmst_ctl,
+        "rmst_diff": float(rmst_trt - rmst_ctl),
+        "rmst_tau": tau_val,
+        "logrank_stat": lr_stat,
+        "logrank_p_value": lr_p,
+        "logrank_status": lr_status,
+        "test_name": "log_rank_two_sided",
+        "km_treated": {
+            "times": [float(x) for x in sf_trt.surv_times],
+            "surv_prob": [float(x) for x in sf_trt.surv_prob],
+        },
+        "km_control": {
+            "times": [float(x) for x in sf_ctl.surv_times],
+            "surv_prob": [float(x) for x in sf_ctl.surv_prob],
+        },
+    }
+
+
+def _parse_survival_covariate_column(
+    series: pd.Series, col_name: str
+) -> tuple[str, np.ndarray | pd.Series, np.ndarray]:
+    """Parse one survival covariate column into ('numeric' | 'categorical', data, valid_mask)."""
+    if col_name == "depth":
+        vals = _parse_numeric_covariate(series, "depth").to_numpy(dtype=float)
+        return "numeric", vals, np.isfinite(vals)
+    if col_name in ("batch", "sex"):
+        if col_name == "sex":
+            valid = series.isin(SEX_KNOWN).to_numpy(dtype=bool)
+        else:
+            valid = (series.notna() & (series.astype(str).str.strip() != "")).to_numpy(dtype=bool)
+        cleaned = series.astype(str).str.strip().reset_index(drop=True)
+        return "categorical", cleaned, valid
+    if pd.api.types.is_bool_dtype(series):
+        vals = series.astype(float).to_numpy(dtype=float)
+        return "numeric", vals, np.isfinite(vals)
+    if pd.api.types.is_numeric_dtype(series):
+        vals = pd.to_numeric(series, errors="coerce").to_numpy(dtype=float)
+        return "numeric", vals, np.isfinite(vals)
+    if isinstance(series.dtype, pd.CategoricalDtype):
+        valid = (series.notna() & (series.astype(str).str.strip() != "")).to_numpy(dtype=bool)
+        cleaned = series.astype(str).str.strip().reset_index(drop=True)
+        return "categorical", cleaned, valid
+
+    try:
+        vals = _parse_numeric_covariate(series, col_name).to_numpy(dtype=float)
+        return "numeric", vals, np.isfinite(vals)
+    except ValueError as exc:
+        for val in series.tolist():
+            if val is None or val is pd.NA or val is pd.NaT:
+                continue
+            if isinstance(val, (bool, np.bool_)):
+                raise ValueError(f"Survival covariate '{col_name}' mixes boolean value {val!r}") from exc
+            if isinstance(val, (int, float, np.integer, np.floating)):
+                if not (isinstance(val, (float, np.floating)) and np.isnan(val)):
+                    raise ValueError(
+                        f"Survival covariate '{col_name}' contains malformed numeric values"
+                    ) from exc
+            elif isinstance(val, str):
+                stripped = val.strip()
+                if stripped == "":
+                    continue
+                try:
+                    float(stripped)
+                except ValueError:
+                    continue
+                raise ValueError(
+                    f"Survival covariate '{col_name}' contains mixed or non-finite numeric strings"
+                ) from exc
+        valid = (series.notna() & (series.astype(str).str.strip() != "")).to_numpy(dtype=bool)
+        cleaned = series.astype(str).str.strip().reset_index(drop=True)
+        return "categorical", cleaned, valid
+
+
+def fit_cox_ph(
+    time: Any,
+    event: Any,
+    is_treated: Any,
+    covariates: pd.DataFrame | None = None,
+    *,
+    ties: str = "breslow",
+) -> dict[str, Any]:
+    """Fit a Cox Proportional Hazards model via `statsmodels.duration.hazard_regression.PHReg`.
+
+    Returns `effect = log_HR`, its standard error, two-sided Wald p-value and 95% CI, exact counts
+    and events per arm, and fails gracefully to `not_estimable_*` under 0-event arms, separation,
+    collinearity, or non-convergence instead of returning bogus `inf`/`nan` estimates.
+    """
+    if ties not in SURVIVAL_TIES_ALLOWED:
+        raise ValueError(f"Unsupported Cox PH ties method {ties!r}; expected one of {SURVIVAL_TIES_ALLOWED}")
+    t_arr, e_arr, g_arr = _validate_survival_arrays(time, event, is_treated)
+
+    dropped_covariates: dict[str, str] = {}
+    complete = np.ones(len(t_arr), dtype=bool)
+    active_parsed: list[tuple[str, str, np.ndarray | pd.Series, np.ndarray]] = []
+    if covariates is not None and covariates.shape[1] > 0:
+        if len(covariates) != len(t_arr):
+            raise ValueError(
+                f"Survival covariates length ({len(covariates)}) must match survival arrays ({len(t_arr)})"
+            )
+        for col_name in covariates.columns:
+            cname = str(col_name)
+            kind, data, valid = _parse_survival_covariate_column(covariates[col_name], cname)
+            if not valid.any():
+                dropped_covariates[cname] = "not_measured: all values missing"
+                continue
+            complete &= valid
+            active_parsed.append((cname, kind, data, valid))
+
+    t_fit, e_fit, g_fit = t_arr[complete], e_arr[complete], g_arr[complete]
+
+    encoded_cols: list[np.ndarray] = []
+    used_covs: list[str] = []
+    for cname, kind, data, valid in active_parsed:
+        if kind == "numeric":
+            vals = data[complete]
+            if vals.size == 0 or np.ptp(vals) <= 0.0 or float(np.std(vals)) <= 1e-15 * max(1.0, float(np.mean(np.abs(vals)))):
+                was_const = np.ptp(data[valid]) <= 0.0
+                dropped_covariates[cname] = (
+                    "constant: single unique value"
+                    if was_const
+                    else "constant: single unique value after complete-case filtering"
+                )
+                continue
+            encoded_cols.append(vals)
+            used_covs.append(cname)
+        else:
+            sub_vals = data.iloc[complete].to_numpy()
+            levels = sorted(set(sub_vals.tolist()))
+            if len(levels) <= 1:
+                all_levels = sorted(set(data.iloc[valid].to_numpy().tolist()))
+                dropped_covariates[cname] = (
+                    "constant: single unique value"
+                    if len(all_levels) <= 1
+                    else "constant: single unique value after complete-case filtering"
+                )
+                continue
+            for lvl in levels[1:]:
+                encoded_cols.append((sub_vals == lvl).astype(float))
+            used_covs.append(cname)
+
+    exog_fit = np.column_stack([g_fit, *encoded_cols]) if encoded_cols else g_fit[:, None]
+
+    trt_mask = g_fit == 1.0
+    ctl_mask = ~trt_mask
+    n_trt = int(trt_mask.sum())
+    n_ctl = int(ctl_mask.sum())
+    ev_trt = int(e_fit[trt_mask].sum())
+    ev_ctl = int(e_fit[ctl_mask].sum())
+
+    def _not_estimable(status: str) -> dict[str, Any]:
+        return {
+            "status": status,
+            "effect": np.nan,
+            "log_hr": np.nan,
+            "hr": np.nan,
+            "std_error": np.nan,
+            "p_value": np.nan,
+            "wald_z": np.nan,
+            "ci_low": np.nan,
+            "ci_high": np.nan,
+            "test_name": f"cox_ph_wald_two_sided_{ties}",
+            "ties": ties,
+            "n_treated": n_trt,
+            "n_control": n_ctl,
+            "events_treated": ev_trt,
+            "events_control": ev_ctl,
+            "covariates_included": [],
+            "covariates_dropped": dropped_covariates,
+        }
+
+    if n_trt == 0 or n_ctl == 0:
+        return _not_estimable("not_estimable_empty_arm")
+    if ev_trt == 0 and ev_ctl == 0:
+        return _not_estimable("not_estimable_no_events")
+    if ev_trt == 0 or ev_ctl == 0:
+        return _not_estimable("not_estimable_zero_events_arm")
+    if len(t_fit) <= exog_fit.shape[1] + 1:
+        return _not_estimable("not_estimable_insufficient_df")
+
+    X_centered = np.column_stack([np.ones(len(exog_fit), dtype=float), exog_fit])
+    for j in range(1, X_centered.shape[1]):
+        col = X_centered[:, j]
+        col_std = float(np.std(col))
+        if not np.isfinite(col_std) or col_std <= 0.0:
+            return _not_estimable("not_estimable_collinear")
+        X_centered[:, j] = (col - float(np.mean(col))) / col_std
+    if np.linalg.matrix_rank(X_centered) < X_centered.shape[1]:
+        return _not_estimable("not_estimable_collinear")
+    if _has_zero_logrank_variance(t_fit, e_fit, g_fit):
+        return _not_estimable("not_estimable_zero_variance")
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        warnings.simplefilter("always", RuntimeWarning)
+        try:
+            res = PHReg(t_fit, exog_fit, status=e_fit, ties=ties).fit()
+        except (np.linalg.LinAlgError, ValueError, AttributeError, FloatingPointError):
+            return _not_estimable("not_estimable_cox_separation")
+
+    if any(issubclass(w.category, ConvergenceWarning) for w in caught):
+        return _not_estimable("not_estimable_cox_nonconvergent")
+    if any(issubclass(w.category, RuntimeWarning) for w in caught):
+        return _not_estimable("not_estimable_cox_separation")
+
+    params = np.asarray(res.params, dtype=float)
+    bse = np.asarray(res.bse, dtype=float)
+    if not np.all(np.isfinite(params)) or not np.all(np.isfinite(bse)) or np.any(bse <= 0.0):
+        return _not_estimable("not_estimable_cox_separation")
+
+    beta = float(params[0])
+    se = float(bse[0])
+    if abs(beta) > _COX_ABS_LOGHR_SEPARATION_LIMIT or se > _COX_SE_SEPARATION_LIMIT:
+        return _not_estimable("not_estimable_cox_separation")
+
+    wald_z = float(beta / se)
+    p_value = float(2.0 * stats.norm.sf(abs(wald_z)))
+    z_crit = float(stats.norm.ppf(0.975))
+    return {
+        "status": "estimable",
+        "effect": beta,
+        "log_hr": beta,
+        "hr": float(np.exp(beta)),
+        "std_error": se,
+        "p_value": p_value,
+        "wald_z": wald_z,
+        "ci_low": float(beta - z_crit * se),
+        "ci_high": float(beta + z_crit * se),
+        "test_name": f"cox_ph_wald_two_sided_{ties}",
+        "ties": ties,
+        "n_treated": n_trt,
+        "n_control": n_ctl,
+        "events_treated": ev_trt,
+        "events_control": ev_ctl,
+        "covariates_included": used_covs,
+        "covariates_dropped": dropped_covariates,
+    }
+
+
+def fit_survival_contrast(
+    time: Any,
+    event: Any,
+    is_treated: Any,
+    covariates: pd.DataFrame | None = None,
+    *,
+    ties: str = "breslow",
+    tau: float | None = None,
+) -> dict[str, Any]:
+    """Run Kaplan-Meier + two-sided log-rank test and Cox PH model for a two-arm survival contrast."""
+    km_lr = fit_kaplan_meier_and_logrank(time, event, is_treated, tau=tau)
+    cox = fit_cox_ph(time, event, is_treated, covariates=covariates, ties=ties)
+    return {**km_lr, "cox": cox}
+
+
+def _extract_survival_frame(
+    cdoc: dict[str, Any],
+    samples_df: pd.DataFrame,
+    matrix_df: pd.DataFrame,
+    unit_level: bool,
+) -> pd.DataFrame:
+    gcol = cdoc["group_column"]
+    cval = str(cdoc["case_value"])
+    rval = str(cdoc["reference_value"])
+    time_col = cdoc.get("time_column", "time")
+    event_col = cdoc.get("event_column", "event")
+    sub = samples_df[samples_df[gcol].astype(str).isin([cval, rval])].copy().reset_index(drop=True)
+    if time_col not in sub.columns:
+        sub[time_col] = sub["sample_id"].map(matrix_df.loc[time_col]).to_numpy(dtype=float)
+    if event_col not in sub.columns:
+        sub[event_col] = sub["sample_id"].map(matrix_df.loc[event_col]).to_numpy(dtype=float)
+    if unit_level and sub["replicate_unit_id"].duplicated().any():
+        agg_df = sub.groupby("replicate_unit_id", sort=False).first().reset_index()
+        if "depth" in sub.columns:
+            d_vals = _parse_numeric_covariate(sub["depth"], "depth")
+            has_na = d_vals.isna().groupby(sub["replicate_unit_id"], sort=False).any()
+            pb_d = d_vals.groupby(sub["replicate_unit_id"], sort=False).mean()
+            pb_d[has_na] = float("nan")
+            agg_df["depth"] = agg_df["replicate_unit_id"].map(pb_d).to_numpy(dtype=float)
+        sub = agg_df
+    return sub
+
+
+def _build_survival_row(
+    cid: str,
+    model_id: str,
+    feature_id: str,
+    km_lr: dict[str, Any],
+    cox: dict[str, Any],
+    *,
+    is_low_n: bool,
+    author_test: str | None,
+    animal_ids_present: bool,
+    design_note: str | None,
+    norm_detail: str,
+    dropped_covariates: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    use_logrank_p = model_id == "m0_author" and author_test == "log_rank"
+    if is_low_n:
+        status = LOW_N_STATUS
+        effect = np.nan
+        se = np.nan
+        pval = np.nan
+        qval = np.nan
+        z_cal = np.nan
+        ci_low = np.nan
+        ci_high = np.nan
+        test_name = "log_rank_two_sided" if use_logrank_p else cox["test_name"]
+    else:
+        status = cox["status"]
+        effect = cox["log_hr"]
+        se = cox["std_error"]
+        ci_low = cox["ci_low"]
+        ci_high = cox["ci_high"]
+        if use_logrank_p:
+            test_name = "log_rank_two_sided"
+            pval = km_lr["logrank_p_value"] if status == "estimable" else np.nan
+            z_cal = _pvalue_to_calibrated_z(effect, pval) if status == "estimable" else np.nan
+        else:
+            test_name = cox["test_name"]
+            pval = cox["p_value"]
+            z_cal = _pvalue_to_calibrated_z(effect, pval) if status == "estimable" else np.nan
+        qval = pval if np.isfinite(pval) else np.nan
+
+    covs_included = [] if (is_low_n or status != "estimable") else cox["covariates_included"]
+    n_trt = cox["n_treated"]
+    n_ctl = cox["n_control"]
+    n_eff = (4.0 * n_trt * n_ctl) / max(n_trt + n_ctl, 1)
+    return {
+        "contrast_id": cid,
+        "model_id": model_id,
+        "model_status": status,
+        "feature_id": feature_id,
+        "feature_type": "survival",
+        "effect": np.float64(effect),
+        "effect_metric": "log_HR",
+        "std_error": np.float64(se),
+        "p_value": np.float64(pval),
+        "q_value": np.float64(qval),
+        "z_stat": np.float64(z_cal),
+        "ci_low": np.float64(ci_low),
+        "ci_high": np.float64(ci_high),
+        "test_name": test_name,
+        "ties": cox["ties"],
+        "n_units_case": np.int32(n_trt),
+        "n_units_ref": np.int32(n_ctl),
+        "n_treated": np.int32(n_trt),
+        "n_control": np.int32(n_ctl),
+        "events_treated": np.int32(cox["events_treated"]),
+        "events_control": np.int32(cox["events_control"]),
+        "n_eff": np.float32(n_eff),
+        "logrank_stat": np.float64(km_lr["logrank_stat"]),
+        "logrank_p_value": np.float64(km_lr["logrank_p_value"]),
+        "logrank_status": km_lr["logrank_status"],
+        "median_treated": np.float64(km_lr["median_treated"]),
+        "median_control": np.float64(km_lr["median_control"]),
+        "rmst_treated": np.float64(km_lr["rmst_treated"]),
+        "rmst_control": np.float64(km_lr["rmst_control"]),
+        "rmst_tau": np.float64(km_lr["rmst_tau"]),
+        "mean_abundance": np.float32(np.nan),
+        "fraction_detected_case": np.float32(cox["events_treated"] / max(n_trt, 1)),
+        "fraction_detected_ref": np.float32(cox["events_control"] / max(n_ctl, 1)),
+        "hurdle_p_value": np.float32(np.nan),
+        "measured": True,
+        "animal_ids_present": bool(animal_ids_present),
+        "covariates_included": json.dumps(covs_included),
+        "covariates_dropped": json.dumps(dropped_covariates or {}, sort_keys=True),
+        "design_note": design_note or "",
+        "normalization_method": "survival_time_to_event",
+        "normalization_flag": "not_compared",
+        "normalization_detail": norm_detail,
+    }
+
+
+def _run_survival_contrast_models(
+    cdoc: dict[str, Any],
+    samples_df: pd.DataFrame,
+    matrix_df: pd.DataFrame,
+    check_res: Any,
+) -> tuple[pd.DataFrame, list[str], dict[str, Any]]:
+    cid = cdoc["contrast_id"]
+    gcol = cdoc["group_column"]
+    cval = str(cdoc["case_value"])
+    rval = str(cdoc["reference_value"])
+    time_col = cdoc.get("time_column", "time")
+    event_col = cdoc.get("event_column", "event")
+    ties = cdoc.get("ties", "breslow")
+    feature_id = cdoc.get("outcome_feature_id", "survival")
+    author_spec = cdoc.get("author_model_spec") or {}
+    author_unit = author_spec.get("unit", "replicate")
+    author_test = author_spec.get("test")
+
+    surv_meta = check_res.info.get("survival_contrasts", {}).get(cid, {})
+    animal_ids_present = bool(surv_meta.get("animal_ids_present", True))
+    design_note = surv_meta.get("design_note")
+
+    unit_df = _extract_survival_frame(cdoc, samples_df, matrix_df, unit_level=True)
+    unit_trt = (unit_df[gcol].astype(str) == cval).to_numpy(dtype=bool)
+    is_low_n_units = (
+        int(unit_trt.sum()) < MIN_REPLICATES_PER_GROUP
+        or int((~unit_trt).sum()) < MIN_REPLICATES_PER_GROUP
+    )
+
+    if author_unit == "sample":
+        m0_df_in = _extract_survival_frame(cdoc, samples_df, matrix_df, unit_level=False)
+    else:
+        m0_df_in = unit_df
+    m0_trt = (m0_df_in[gcol].astype(str) == cval).to_numpy(dtype=bool)
+    m0_km = fit_kaplan_meier_and_logrank(m0_df_in[time_col], m0_df_in[event_col], m0_trt)
+    m0_cox = fit_cox_ph(m0_df_in[time_col], m0_df_in[event_col], m0_trt, ties=ties)
+
+    norm_detail = (
+        f"survival contrast ({ties} ties); "
+        + ("per-animal records" if animal_ids_present else design_note or "animal IDs absent")
+    )
+    m0_row = _build_survival_row(
+        cid,
+        "m0_author",
+        feature_id,
+        m0_km,
+        m0_cox,
+        is_low_n=is_low_n_units,
+        author_test=author_test,
+        animal_ids_present=animal_ids_present,
+        design_note=design_note,
+        norm_detail=norm_detail,
+    )
+
+    sample_covs_by_cid = check_res.info.get("sample_contrast_covariates", {})
+    sample_dropped = sample_covs_by_cid.get(cid, {}).get("dropped", {})
+    merged_drops = {**sample_dropped, **(cdoc.get("dropped_covariates") or {})}
+    covs, dropped_covs, _ = resolve_contrast_covariates(
+        unit_df.assign(sample_id=unit_df["replicate_unit_id"]),
+        {**cdoc, "dropped_covariates": merged_drops},
+        verify_declared=False,
+    )
+    if not animal_ids_present:
+        for cov in covs:
+            dropped_covs[cov] = "not_measured: animal IDs absent (cannot adjust per-animal covariates)"
+        covs = []
+
+    m1_cov_df = unit_df[covs] if covs else None
+    m1_km = fit_kaplan_meier_and_logrank(unit_df[time_col], unit_df[event_col], unit_trt)
+    m1_cox = fit_cox_ph(unit_df[time_col], unit_df[event_col], unit_trt, covariates=m1_cov_df, ties=ties)
+    m1_dropped = {**dropped_covs, **m1_cox.get("covariates_dropped", {})}
+    m1_row = _build_survival_row(
+        cid,
+        "m1_replicate_adjusted",
+        feature_id,
+        m1_km,
+        m1_cox,
+        is_low_n=is_low_n_units,
+        author_test=author_test,
+        animal_ids_present=animal_ids_present,
+        design_note=design_note,
+        norm_detail=norm_detail,
+        dropped_covariates=m1_dropped,
+    )
+
+    comp_col = cdoc.get("composition_marker_column")
+    if animal_ids_present and comp_col and (comp_col in unit_df.columns or comp_col in matrix_df.index):
+        m2_df_in = unit_df.copy()
+        if comp_col not in m2_df_in.columns:
+            sub_contrast = samples_df[samples_df[gcol].astype(str).isin([cval, rval])]
+            marker_vals = pd.to_numeric(sub_contrast["sample_id"].map(matrix_df.loc[comp_col]), errors="coerce")
+            unit_marker = marker_vals.groupby(sub_contrast["replicate_unit_id"], sort=False).mean()
+            m2_df_in[comp_col] = m2_df_in["replicate_unit_id"].map(unit_marker).to_numpy(dtype=float)
+        m2_cov_cols = covs if comp_col in covs else [*covs, comp_col]
+        m2_cox = fit_cox_ph(
+            m2_df_in[time_col],
+            m2_df_in[event_col],
+            unit_trt,
+            covariates=m2_df_in[m2_cov_cols],
+            ties=ties,
+        )
+        m2_dropped = {**dropped_covs, **m2_cox.get("covariates_dropped", {})}
+        m2_row = _build_survival_row(
+            cid,
+            "m2_composition_adjusted",
+            feature_id,
+            m1_km,
+            m2_cox,
+            is_low_n=is_low_n_units,
+            author_test=author_test,
+            animal_ids_present=animal_ids_present,
+            design_note=design_note,
+            norm_detail=norm_detail,
+            dropped_covariates=m2_dropped,
+        )
+    else:
+        m2_row = dict(m1_row)
+        m2_row["model_id"] = "m2_composition_adjusted"
+        m2_row["model_status"] = "not_estimable_no_marker"
+        m2_row["covariates_included"] = json.dumps([])
+        m2_row["covariates_dropped"] = json.dumps(dropped_covs, sort_keys=True)
+        for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "ci_low", "ci_high"):
+            m2_row[col] = np.float64(np.nan)
+
+    model_flags: list[str] = []
+    if not is_low_n_units and m1_cox["status"] != "estimable":
+        model_flags.append(f"{cid}: cox_ph {m1_cox['status']} (log_rank={m1_km['logrank_status']})")
+    cov_summary = {"included": covs, "dropped": dropped_covs}
+    return pd.DataFrame([m0_row, m1_row, m2_row]), model_flags, cov_summary

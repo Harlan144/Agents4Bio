@@ -38,9 +38,15 @@
       "type": "object",
       "properties": {
         "unit": { "type": "string" },
-        "test": { "enum": ["welch_t", "ols_log1p", "hurdle_proteomics"] }
+        "test": { "enum": ["welch_t", "ols_log1p", "hurdle_proteomics", "log_rank", "cox_ph", "kaplan_meier"] }
       }
     },
-    "context": { "type": "object" }
+    "context": { "type": "object" },
+    "time_column": { "type": "string", "minLength": 1 },
+    "event_column": { "type": "string", "minLength": 1 },
+    "time_unit": { "type": "string", "minLength": 1 },
+    "animal_ids_present": { "type": "boolean" },
+    "ties": { "enum": ["breslow", "efron"] },
+    "outcome_feature_id": { "type": "string", "minLength": 1 }
   }
 }

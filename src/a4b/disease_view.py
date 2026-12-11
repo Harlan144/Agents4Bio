@@ -729,6 +729,10 @@ def classify_recomputed_link(
         not_testable_reason = f"primary model {PRIMARY_MODEL} status is {m1_row.get('model_status')!r}"
     elif not effect_metric or effect_metric == "not_testable":
         not_testable_reason = f"scale/metric {effect_metric!r} is not testable"
+    elif effect_metric == "log_HR":
+        not_testable_reason = (
+            "effect_metric 'log_HR' measures hazard ratio and is not direction-testable in disease view"
+        )
     elif models[PRIMARY_MODEL]["effect"] is None or models[PRIMARY_MODEL]["p_value"] is None:
         not_testable_reason = f"primary model {PRIMARY_MODEL} effect or p_value is not finite"
 
