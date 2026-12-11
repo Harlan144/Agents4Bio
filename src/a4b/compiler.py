@@ -8,6 +8,7 @@ KAN-105 scope ruling (2026-12-10): verified-only headline filtering (`VERIFIED_S
 from __future__ import annotations
 
 from a4b._sqlite import sqlite3  # must precede pyarrow
+from collections.abc import Iterable
 import hashlib
 import json
 import math
@@ -51,7 +52,7 @@ from a4b.imports import (
 )
 from a4b.models import LARGE_SHIFT_STATUS, LOW_N_STATUS
 from a4b.normaliser import CURRENT_VERSIONS, check_unique_paper_ids, entry_version, read_entry, report, term_of
-from a4b.registry import Registry, find_repo_root
+from a4b.registry import Registry, find_repo_root, validate_prior_value
 from a4b.schema_v02 import qualified_id
 from a4b.verification import (
     DEFAULT_VERIFICATION_STATUS,
@@ -69,8 +70,12 @@ CLAIM_COLUMNS = [
     "verification_status",
 ]
 CONTRAST_COLUMNS = [
-    "contrast_id", "dataset_id", "question_title", "unit_of_replication",
+    "contrast_id", "dataset_id", "modality", "species", "question_title", "unit_of_replication",
     "donor_pool_id", "shared_control_group_id",
+]
+SPECIFICITY_STRATA_COLUMNS = [
+    "modality", "species", "n_valid_m1_contrasts", "n_independent_groups", "min_contrasts_required",
+    "prior_source", "is_placeholder", "n_observations", "n_generic_responder_rows",
 ]
 LINK_COLUMNS = [
     "paper_id", "claim_id", "verification_status", "contrast_id", "link_status", "link_type",
@@ -418,11 +423,15 @@ def _extract_claimed_quantity(
                 if claim_direction == "null" and fc == 1.0:
                     return 0.0, "effect", None
                 return None, None, "statistics present, not comparable (ambiguous fold_change for claim direction)"
-    elif effect_metric == "SMD_or_diff":
+    elif effect_metric in {"mean_difference", "SMD_or_diff"}:
         for key in _RAW_DIFF_KEYS:
             val = _parse_finite_float(stats.get(key))
             if val is not None:
                 return _apply_claim_sign(val, claim_direction), "effect", None
+    elif effect_metric == "hedges_g":
+        val = _parse_finite_float(stats.get("hedges_g"))
+        if val is not None:
+            return _apply_claim_sign(val, claim_direction), "effect", None
 
     test_str = str(stats.get("test") or "").strip()
     t_val = _parse_finite_float(stats.get("t_value"))
@@ -561,6 +570,15 @@ def classify_claim_reproduction(
         }
 
     if quantity == "t_statistic":
+        if effect_metric == "hedges_g":
+            return {
+                "direction_agreement": dir_agree,
+                "reproduction_status": "not_computable",
+                "claimed_value": claimed_val,
+                "observed_value": None,
+                "compared_quantity": quantity,
+                "detail": "m0_author effect_metric 'hedges_g' cannot reconstruct OLS t-statistic from effect / std_error",
+            }
         if obs_se is None or obs_se <= 0.0:
             return {
                 "direction_agreement": dir_agree,
@@ -670,6 +688,280 @@ def classify_model_comparison(beta_ref: float, se_ref: float, beta_alt: float, s
     return "partially_attenuated"
 
 
+MIN_EMPIRICAL_PRIOR_CONTRASTS = 5
+DEFAULT_PLACEHOLDER_PRIOR = 0.05
+GENERIC_RESPONDER_PRIOR_THRESHOLD = 0.30
+
+
+_CANONICAL_CURIE_PREFIXES = {
+    "ncbitaxon": "NCBITaxon",
+    "obi": "OBI",
+    "efo": "EFO",
+    "clo": "CLO",
+    "uberon": "UBERON",
+    "mondo": "MONDO",
+}
+
+
+def _clean_stratum_value(val: Any) -> str:
+    if isinstance(val, str):
+        cleaned = val.strip()
+        if cleaned:
+            return cleaned
+    return "unknown"
+
+
+def _normalise_stratum_label(val: str, *, kind: str, reg: Registry | None = None) -> str:
+    cleaned = _clean_stratum_value(val)
+    if cleaned == "unknown":
+        return "unknown"
+    m = re.fullmatch(r"([A-Za-z]+)[:_]([0-9A-Za-z]+)", cleaned)
+    if m:
+        canon_prefix = _CANONICAL_CURIE_PREFIXES.get(m.group(1).lower())
+        if canon_prefix is not None:
+            cleaned = f"{canon_prefix}:{m.group(2)}"
+    if reg is None:
+        return cleaned
+    lowered = cleaned.lower()
+    term = reg.get(cleaned)
+    if term is not None and term.get("type") == kind:
+        return str(term["id"])
+    res = (
+        reg.lookup_taxon(cleaned, limit=20, emit_notices=False)
+        if kind == "taxon"
+        else reg.lookup(cleaned, kind=kind, limit=20)
+    )
+    exact: list[str] = []
+    for entry in res:
+        t = entry if isinstance(entry, dict) else reg.get(entry)
+        if t is None:
+            continue
+        names = [str(t.get("id", "")).lower(), str(t.get("name", "")).lower()] + [
+            str(s).lower() for s in t.get("synonyms", [])
+        ]
+        if lowered in names:
+            exact.append(str(t["id"]))
+    return exact[0] if len(exact) == 1 else cleaned
+
+
+def _build_contrast_groups(
+    contrast_ids: Iterable[str],
+    contrast_meta: dict[str, dict[str, Any]] | None,
+) -> dict[str, str]:
+    """Group contrasts sharing dataset_id, donor_pool_id, or shared_control_group_id."""
+    cids = sorted({str(cid) for cid in contrast_ids})
+    parent = {cid: cid for cid in cids}
+
+    def find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: str, b: str) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            if ra < rb:
+                parent[rb] = ra
+            else:
+                parent[ra] = rb
+
+    if contrast_meta:
+        owners: dict[tuple[str, str], str] = {}
+        for cid in cids:
+            meta = contrast_meta.get(cid)
+            if not meta:
+                continue
+            for field in ("dataset_id", "donor_pool_id", "shared_control_group_id"):
+                raw = meta.get(field)
+                if isinstance(raw, str) and raw.strip():
+                    key = (field, raw.strip())
+                    if key in owners:
+                        union(cid, owners[key])
+                    else:
+                        owners[key] = cid
+
+    return {cid: find(cid) for cid in cids}
+
+
+def compute_specificity_score(z_stat: np.ndarray | float, prior: np.ndarray | float) -> np.ndarray | float:
+    """Compute the non-negative prior-weighted specificity score (NOT a z-score).
+
+    Defined as ``|z_stat| * clip(-log10(clip(prior, 0.01, 0.90)), 0.05, 2.0)``.
+    Larger values indicate stronger contrast evidence on features that are rarely
+    differentially expressed across independent contrast groups in the same (modality, species) stratum.
+    """
+    prior_arr = np.asarray(prior, dtype=float)
+    penalty = np.clip(-np.log10(np.clip(prior_arr, 0.01, 0.90)), 0.05, 2.0)
+    z_arr = np.asarray(z_stat, dtype=float)
+    score = np.abs(z_arr) * penalty
+    if np.ndim(z_stat) == 0 and np.ndim(prior) == 0:
+        return float(score)
+    return score
+
+
+def _score_observations_specificity(
+    obs_df: pd.DataFrame,
+    contrast_strata: dict[str, tuple[str, str]],
+    seed_priors: dict[str, float],
+    *,
+    seed_is_placeholder: bool = True,
+    prior_overrides: dict[str, float] | None = None,
+    contrast_meta: dict[str, dict[str, Any]] | None = None,
+) -> tuple[pd.DataFrame, int, list[dict[str, Any]]]:
+    """Stratify leave-one-group-out empirical background DE rates by (modality, species) and score observations."""
+    del seed_is_placeholder  # Seed priors are always placeholder regardless of caller/YAML flags.
+    validated_seed: dict[str, float] = {
+        str(fid): validate_prior_value(val, f"seed_priors[{fid!r}]")
+        for fid, val in seed_priors.items()
+    }
+    validated_overrides: dict[Any, float] = {}
+    if prior_overrides:
+        for key, val in prior_overrides.items():
+            validated_overrides[key] = validate_prior_value(val, f"prior_overrides[{key!r}]")
+
+    out = obs_df.copy()
+    cids = out["contrast_id"].astype(str)
+    out["modality"] = cids.map(lambda cid: contrast_strata.get(cid, ("unknown", "unknown"))[0])
+    out["species"] = cids.map(lambda cid: contrast_strata.get(cid, ("unknown", "unknown"))[1])
+    out["modality"] = out["modality"].map(_clean_stratum_value)
+    out["species"] = out["species"].map(_clean_stratum_value)
+
+    contrast_group = _build_contrast_groups(cids.unique().tolist(), contrast_meta)
+
+    mapped_mask = _is_mapped_obs(out)
+    m1_rows = out["model_id"] == "m1_replicate_adjusted"
+    uncertain = out["model_status"] == LARGE_SHIFT_STATUS
+    n_uncertain_excluded = int((m1_rows & uncertain).sum())
+
+    measured_ok = (
+        out["measured"].fillna(True).astype(bool)
+        if "measured" in out.columns
+        else pd.Series(True, index=out.index)
+    )
+    known_stratum = (out["modality"] != "unknown") & (out["species"] != "unknown")
+    valid_m1 = out[
+        m1_rows
+        & known_stratum
+        & (out["model_status"] == "estimable")
+        & measured_ok
+        & mapped_mask
+        & out["q_value"].notna()
+    ].copy()
+
+    # Leave-one-group-out empirical DE rate per (modality, species, feature_id) using >=5 other independent groups.
+    group_rate: dict[tuple[str, str, str, str], float] = {}
+    feature_group_sum: dict[tuple[str, str, str], float] = {}
+    feature_group_count: dict[tuple[str, str, str], int] = {}
+    stratum_valid_contrasts: dict[tuple[str, str], int] = {}
+    stratum_independent_groups: dict[tuple[str, str], int] = {}
+    if not valid_m1.empty:
+        valid_m1["independence_group"] = valid_m1["contrast_id"].astype(str).map(contrast_group)
+        stratum_valid_contrasts = (
+            valid_m1.groupby(["modality", "species"])["contrast_id"].nunique().to_dict()
+        )
+        stratum_independent_groups = (
+            valid_m1.groupby(["modality", "species"])["independence_group"].nunique().to_dict()
+        )
+        per_contrast = (
+            valid_m1.groupby(["modality", "species", "feature_id", "independence_group", "contrast_id"])["q_value"]
+            .min()
+            .lt(0.05)
+        )
+        per_group = per_contrast.groupby(level=[0, 1, 2, 3]).mean()
+        for (mod, sp, fid, grp_id), rate in per_group.items():
+            f_key = (str(mod), str(sp), str(fid))
+            r_val = float(rate)
+            group_rate[(str(mod), str(sp), str(fid), str(grp_id))] = r_val
+            feature_group_sum[f_key] = feature_group_sum.get(f_key, 0.0) + r_val
+            feature_group_count[f_key] = feature_group_count.get(f_key, 0) + 1
+
+    prior_vals = np.empty(len(out), dtype=float)
+    prior_sources: list[str] = []
+    is_placeholders = np.empty(len(out), dtype=bool)
+
+    for idx, (cid, mod, sp, fid, is_mapped) in enumerate(
+        zip(
+            cids.tolist(),
+            out["modality"].astype(str),
+            out["species"].astype(str),
+            out["feature_id"].astype(str),
+            mapped_mask.tolist(),
+        )
+    ):
+        stratum_key = (mod, sp, fid)
+        grp_id = contrast_group.get(cid, cid)
+        total_groups = feature_group_count.get(stratum_key, 0)
+        own_key = (mod, sp, fid, grp_id)
+        if own_key in group_rate:
+            other_groups = total_groups - 1
+            other_sum = feature_group_sum[stratum_key] - group_rate[own_key]
+        else:
+            other_groups = total_groups
+            other_sum = feature_group_sum.get(stratum_key, 0.0)
+        has_empirical = (
+            mod != "unknown"
+            and sp != "unknown"
+            and other_groups >= MIN_EMPIRICAL_PRIOR_CONTRASTS
+        )
+
+        if not is_mapped:
+            prior_vals[idx] = DEFAULT_PLACEHOLDER_PRIOR
+            prior_sources.append("placeholder")
+            is_placeholders[idx] = True
+        elif stratum_key in validated_overrides:
+            prior_vals[idx] = validated_overrides[stratum_key]
+            prior_sources.append("override")
+            is_placeholders[idx] = True
+        elif fid in validated_overrides:
+            prior_vals[idx] = validated_overrides[fid]
+            prior_sources.append("override")
+            is_placeholders[idx] = True
+        elif has_empirical:
+            prior_vals[idx] = max(0.0, min(1.0, other_sum / other_groups))
+            prior_sources.append("empirical_contrasts")
+            is_placeholders[idx] = False
+        elif fid in validated_seed:
+            prior_vals[idx] = validated_seed[fid]
+            prior_sources.append("seed_placeholder")
+            is_placeholders[idx] = True
+        else:
+            prior_vals[idx] = DEFAULT_PLACEHOLDER_PRIOR
+            prior_sources.append("placeholder")
+            is_placeholders[idx] = True
+
+    out["specificity_prior"] = prior_vals.astype(np.float32)
+    out["prior_source"] = prior_sources
+    out["specificity_is_placeholder"] = is_placeholders
+    out["specificity_score"] = np.asarray(
+        compute_specificity_score(out["z_stat"].to_numpy(dtype=float), prior_vals),
+        dtype=np.float32,
+    )
+    out["is_generic_responder"] = prior_vals >= GENERIC_RESPONDER_PRIOR_THRESHOLD
+
+    strata_rows: list[dict[str, Any]] = []
+    for (mod, sp), grp in out.groupby(["modality", "species"], sort=True):
+        n_valid = int(stratum_valid_contrasts.get((str(mod), str(sp)), 0))
+        n_ind_groups = int(stratum_independent_groups.get((str(mod), str(sp)), 0))
+        mapped_grp = grp[mapped_mask.loc[grp.index]]
+        status_grp = mapped_grp if not mapped_grp.empty else grp
+        unique_sources = sorted(set(status_grp["prior_source"].astype(str)))
+        src = unique_sources[0] if len(unique_sources) == 1 else "mixed"
+        strata_rows.append({
+            "modality": str(mod),
+            "species": str(sp),
+            "n_valid_m1_contrasts": n_valid,
+            "n_independent_groups": n_ind_groups,
+            "min_contrasts_required": MIN_EMPIRICAL_PRIOR_CONTRASTS,
+            "prior_source": src,
+            "is_placeholder": bool(status_grp["specificity_is_placeholder"].any()),
+            "n_observations": int(len(grp)),
+            "n_generic_responder_rows": int(grp["is_generic_responder"].sum()),
+        })
+
+    return out, n_uncertain_excluded, strata_rows
+
+
 def compile_map(
     vectors_dir: str | Path,
     out_db_path: str | Path,
@@ -771,12 +1063,39 @@ def compile_map(
             for lk in ldoc.get("links", []):
                 links.append({"paper_id": pdoc["paper_id"], **lk})
 
+    dataset_manifests: dict[str, dict[str, Any]] = {}
+    for m_yaml in sorted(p for r in content_roots for p in (r / "datasets").rglob("manifest.yaml")):
+        mdoc = yaml.safe_load(m_yaml.read_text(encoding="utf-8"))
+        if isinstance(mdoc, dict) and mdoc.get("dataset_id"):
+            dataset_manifests[str(mdoc["dataset_id"])] = mdoc
+
     for c_yaml in sorted(p for r in content_roots for p in (r / "datasets").rglob("contrasts/*.yaml")):
         cdoc = yaml.safe_load(c_yaml.read_text(encoding="utf-8"))
+        local_manifest_path = c_yaml.parent.parent / "manifest.yaml"
+        man = (
+            yaml.safe_load(local_manifest_path.read_text(encoding="utf-8"))
+            if local_manifest_path.is_file()
+            else dataset_manifests.get(str(cdoc["dataset_id"]))
+        )
+        if not isinstance(man, dict):
+            man = dataset_manifests.get(str(cdoc["dataset_id"])) or {}
+        modality = _normalise_stratum_label(
+            _clean_stratum_value(cdoc.get("modality") or man.get("modality")),
+            kind="assay",
+            reg=reg,
+        )
+        ctx = cdoc.get("context") if isinstance(cdoc.get("context"), dict) else {}
+        species = _normalise_stratum_label(
+            _clean_stratum_value(ctx.get("taxon") or man.get("taxon")),
+            kind="taxon",
+            reg=reg,
+        )
         contrasts.append(
             {
                 "contrast_id": cdoc["contrast_id"],
                 "dataset_id": cdoc["dataset_id"],
+                "modality": modality,
+                "species": species,
                 "question_title": cdoc["question_title"],
                 "unit_of_replication": cdoc["unit_of_replication"],
                 "donor_pool_id": cdoc.get("donor_pool_id"),
@@ -804,6 +1123,7 @@ def compile_map(
     pq_files = sorted(vdir.rglob("*.parquet"))
     obs_df = pd.concat([pq.read_table(p).to_pandas() for p in pq_files], ignore_index=True) if pq_files else pd.DataFrame()
     n_uncertain_excluded = 0
+    specificity_strata: list[dict[str, Any]] = []
     if not obs_df.empty:
         unknown = sorted(set(obs_df["contrast_id"]) - {c["contrast_id"] for c in contrasts})
         if unknown:
@@ -811,27 +1131,25 @@ def compile_map(
                 f"Vectors in {vdir} belong to contrasts that are not being compiled: {unknown}. "
                 "Remove them, or pass include_examples (--include-examples) if they are demo vectors."
             )
-        # Compute empirical background DE frequency across compiled m1 contrasts (>=5 contrasts),
-        # falling back to imported priors or neutral uniform baseline when <5 contrasts exist.
-        priors_map = dict(reg.specificity_priors)
-        if prior_overrides:
-            priors_map.update(prior_overrides)
-        mapped_mask = _is_mapped_obs(obs_df)
-        m1_rows = obs_df["model_id"] == "m1_replicate_adjusted"
-        uncertain = obs_df["model_status"] == LARGE_SHIFT_STATUS
-        n_uncertain_excluded = int((m1_rows & uncertain).sum())
-        m1_only = obs_df[m1_rows & ~uncertain & mapped_mask]
-        n_total_contrasts = m1_only["contrast_id"].nunique()
-        if n_total_contrasts >= 5:
-            emp = m1_only.groupby("feature_id")["q_value"].apply(lambda s: float((s < 0.05).mean())).to_dict()
-            for fid, freq in emp.items():
-                if fid not in priors_map:
-                    priors_map[fid] = freq
-
-        priors = obs_df["feature_id"].map(lambda fid: priors_map.get(fid, 0.05)).to_numpy(dtype=float)
-        prior_penalty = np.clip(-np.log10(np.clip(priors, 0.01, 0.90)), 0.05, 2.0)
-        obs_df["specificity_z"] = (obs_df["z_stat"].abs().to_numpy(dtype=float) * prior_penalty).astype(np.float32)
-        obs_df["is_generic_responder"] = priors >= 0.30
+        contrast_strata = {
+            str(c["contrast_id"]): (str(c["modality"]), str(c["species"]))
+            for c in contrasts
+        }
+        contrast_meta = {
+            str(c["contrast_id"]): {
+                "dataset_id": c.get("dataset_id"),
+                "donor_pool_id": c.get("donor_pool_id"),
+                "shared_control_group_id": c.get("shared_control_group_id"),
+            }
+            for c in contrasts
+        }
+        obs_df, n_uncertain_excluded, specificity_strata = _score_observations_specificity(
+            obs_df,
+            contrast_strata,
+            dict(reg.specificity_priors),
+            prior_overrides=prior_overrides,
+            contrast_meta=contrast_meta,
+        )
 
     retracted_papers = {p["paper_id"] for p in papers if p.get("retracted")}
     claims_by_key = {(c["paper_id"], c["claim_id"]): c for c in claims}
@@ -878,6 +1196,9 @@ def compile_map(
         pd.DataFrame(house_model_ev, columns=HOUSE_MODEL_EVIDENCE_COLUMNS).to_sql("house_model_evidence", conn, index=False)
         pd.DataFrame(contrasts, columns=CONTRAST_COLUMNS).to_sql("contrasts", conn, index=False)
         pd.DataFrame(links, columns=LINK_COLUMNS).to_sql("links", conn, index=False)
+        pd.DataFrame(specificity_strata, columns=SPECIFICITY_STRATA_COLUMNS).to_sql(
+            "specificity_strata", conn, index=False
+        )
         if not obs_df.empty:
             obs_df.to_sql("observations", conn, index=False)
     finally:
@@ -945,6 +1266,9 @@ def compile_map(
         "n_contrasts": len(contrasts),
         "n_observations": len(obs_df),
         "n_m1_rows_excluded_normalization_uncertain": n_uncertain_excluded,
+        "specificity_metric": "specificity_score",
+        "specificity_min_contrasts": MIN_EMPIRICAL_PRIOR_CONTRASTS,
+        "specificity_strata": specificity_strata,
         "link_reproduction_counts": repro_counts,
         "link_reproduction_counts_by_verification_bucket": repro_counts_by_bucket,
         "normalisation_report": str(report_path),
@@ -972,7 +1296,7 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         ents_df = pd.read_sql_query("SELECT * FROM entities", conn).set_index("id")
     finally:
         conn.close()
-    for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "specificity_z"):
+    for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "specificity_score", "specificity_prior"):
         if col in obs_df.columns:
             obs_df[col] = pd.to_numeric(obs_df[col], errors="coerce")
 
@@ -1189,14 +1513,21 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
     if withheld.any():
         lines.append(f"  ({int(withheld.sum())} q < 0.05 hits withheld: their contrasts are {LARGE_SHIFT_STATUS})")
     m1_obs = m1_obs[~withheld]
-    m1_obs = m1_obs.sort_values("specificity_z", ascending=False)
+    m1_obs = m1_obs.sort_values("specificity_score", ascending=False)
     for _, row in m1_obs.head(10).iterrows():
         fid = row["feature_id"]
         fname = ents_df.loc[fid, "name"] if fid in ents_df.index else fid
         tag = "GENERIC_RESPONDER_FLAGGED" if row["is_generic_responder"] else "UNMENTIONED_IN_SOURCE_PAPER"
+        prior_src = str(row["prior_source"]) if "prior_source" in row.index and pd.notna(row["prior_source"]) else "placeholder"
+        is_placeholder = (
+            bool(row["specificity_is_placeholder"])
+            if "specificity_is_placeholder" in row.index and pd.notna(row["specificity_is_placeholder"])
+            else prior_src != "empirical_contrasts"
+        )
+        prior_label = f"PLACEHOLDER_PRIOR:{prior_src}" if is_placeholder else f"prior={prior_src}"
         lines.append(
             f"  - {fname} ({fid}) in {row['contrast_id']}: effect={row['effect']:.2f}±{row['std_error']:.2f}, "
-            f"q={row['q_value']:.3g}, specificity_z={row['specificity_z']:.2f} [{tag}]"
+            f"q={row['q_value']:.3g}, specificity_score={row['specificity_score']:.2f} [{tag}; {prior_label}]"
         )
 
     return "\n".join(lines)

@@ -162,7 +162,7 @@ def test_unresolved_phenotype_readouts_pass_without_80pct_block(tmp_path: Path) 
     obs = pq.read_table(out_dir / "GSE_DEMO_01.rapa_vs_veh_liver.parquet").to_pandas()
     m1 = obs[obs["model_id"] == "m1_replicate_adjusted"]
     assert len(m1) == 8
-    assert (m1["effect_metric"] == "SMD_or_diff").all()
+    assert (m1["effect_metric"] == "mean_difference").all()
     assert not m1["mapped"].any()
 
 

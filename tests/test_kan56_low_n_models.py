@@ -236,10 +236,10 @@ def test_low_n_non_count_scale_computes_mean_difference(tmp_path: Path) -> None:
     info = _contrast_normalization(expr, meta, "group", "case", "ref", "log2_intensity")
     norm_expr = _normalize_for_contrast(expr, "log2_intensity", info)
     res = _run_panel_model(
-        norm_expr, expr, meta, "sim", "m1_replicate_adjusted", "group", "case", "ref", [], "SMD_or_diff", tmp_path
+        norm_expr, expr, meta, "sim", "m1_replicate_adjusted", "group", "case", "ref", [], "mean_difference", tmp_path
     ).set_index("feature_id")
     assert res.loc["G1", "model_status"] == LOW_N_STATUS
-    assert res.loc["G1", "effect_metric"] == "SMD_or_diff"
+    assert res.loc["G1", "effect_metric"] == "mean_difference"
     assert res.loc["G1", "effect"] == pytest.approx(4.0)
     assert np.isnan(res.loc["G2", "effect"])
     assert res["p_value"].isna().all() and res["q_value"].isna().all() and res["z_stat"].isna().all()
@@ -260,7 +260,9 @@ def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path, session_
     finally:
         conn.close()
     _assert_descriptive_only(obs)
-    assert obs["specificity_z"].isna().all()
+    assert "specificity_z" not in obs.columns
+    assert obs["specificity_score"].isna().all()
+    assert obs["specificity_is_placeholder"].astype(bool).all()
 
     view_txt = render_question_view(db_path)
     assert "[not_estimable]" in view_txt

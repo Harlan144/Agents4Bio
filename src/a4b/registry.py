@@ -26,6 +26,7 @@ import functools
 import gzip
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 from a4b._sqlite import sqlite3
@@ -535,6 +536,16 @@ def _inside_git_tree(path: Path) -> Path | None:
     return None
 
 
+def validate_prior_value(val: Any, name: str) -> float:
+    """Validate that a prior override or seed prior is a finite float in [0.0, 1.0]."""
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(f"{name} must be a finite float in [0, 1], got {val!r}")
+    fval = float(val)
+    if not math.isfinite(fval) or not (0.0 <= fval <= 1.0):
+        raise ValueError(f"{name} must be finite and in [0.0, 1.0], got {val!r}")
+    return fval
+
+
 def _resolve_index_path(registry_dir: Path, external_taxonomy: bool) -> Path:
     default_rel = V1_INDEX_WITH_TAXONOMY if external_taxonomy else V1_INDEX
     env_val = os.environ.get(INDEX_ENV, "").strip()
@@ -836,7 +847,17 @@ class Registry:
         self.terms: Mapping[str, dict[str, Any]] = _Terms(self)
         self.relations: list[dict[str, Any]] = data.get("relations", [])
         self.sex_marker_defaults: dict[str, dict[str, str]] = data.get("sex_marker_defaults", {})
-        self.specificity_priors: dict[str, float] = data.get("specificity_priors", {})
+        raw_priors = data.get("specificity_priors")
+        if raw_priors is None:
+            raw_priors = {}
+        if not isinstance(raw_priors, dict):
+            raise ValueError(f"specificity_priors must be a mapping, got {type(raw_priors).__name__}")
+        prior_map = raw_priors["values"] if isinstance(raw_priors.get("values"), dict) else raw_priors
+        self.specificity_priors: dict[str, float] = {
+            str(k): validate_prior_value(v, f"specificity_priors[{k!r}]")
+            for k, v in prior_map.items()
+        }
+        self.specificity_priors_is_placeholder: bool = True
 
     def close(self) -> None:
         """Clear per-instance lookup caches and close the SQLite index connection."""

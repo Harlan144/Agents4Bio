@@ -190,8 +190,17 @@ def main() -> None:
         "sex_marker_defaults": sex_controls,
         "terms": terms,
         "relations": relations,
-        # Empirical priors default to empty until computed across real imported contrasts
+        # Seed specificity priors are placeholders only; empirical rates are computed per feature from >=5 other independent groups per stratum
         "specificity_priors": {},
+        "specificity_priors_metadata": {
+            "is_placeholder": True,
+            "status": "placeholder",
+            "note": (
+                "Seed priors are placeholders only; leave-one-group-out empirical background DE rates are "
+                "computed per feature from >=5 other independent compiled m1 contrast groups in the same "
+                "(modality, species) stratum."
+            ),
+        },
     }
 
     out_path = repo_root / "registry" / "seed_terms.yaml"

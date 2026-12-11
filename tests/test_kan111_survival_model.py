@@ -686,7 +686,7 @@ def test_step1_step2_split_and_mixed_phenotype_plus_survival(tmp_path: Path) -> 
     assert bool(surv_obs.loc["m1_replicate_adjusted", "animal_ids_present"]) is False
 
     bw_obs = pd.read_parquet(out_dir / "MIXED_SURV.bw.parquet")
-    assert set(bw_obs["effect_metric"]) == {"SMD_or_diff"}
+    assert set(bw_obs["effect_metric"]) == {"mean_difference"}
     assert set(bw_obs.loc[bw_obs["model_id"] == "m1_replicate_adjusted", "model_status"]) == {"estimable"}
 
 

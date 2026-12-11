@@ -235,7 +235,10 @@ def test_compiler_leaves_uncertain_contrasts_out_of_priors(tmp_path: Path) -> No
         cid = f"DS{k}.c"
         cdir = root / "datasets" / f"DS{k}" / "contrasts"
         cdir.mkdir(parents=True)
-        (cdir / "c.yaml").write_text(f"contrast_id: {cid}\ndataset_id: DS{k}\nquestion_title: q\nunit_of_replication: animal\n")
+        (cdir / "c.yaml").write_text(
+            f"contrast_id: {cid}\ndataset_id: DS{k}\nquestion_title: q\nunit_of_replication: animal\n"
+            f"modality: OBI:0001271\ncontext:\n  taxon: NCBITaxon:10090\n"
+        )
         flagged = k < 4
         pd.DataFrame(
             {

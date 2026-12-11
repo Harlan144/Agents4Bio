@@ -45,6 +45,8 @@ from a4b.schema_validator import load_and_validate
 from a4b.sdk import pseudobulk
 
 
+LOG2FC_SCALES = frozenset({"raw_counts", "normalized_counts", "tpm", "cpm", "log2_intensity"})
+EFFECT_METRICS = frozenset({"log2FC", "mean_difference", "hedges_g"})
 MOR_MIN_FEATURES = 1000
 MIN_REPLICATES_PER_GROUP = 3
 MAX_UNCHANGED_SHIFT_LOG2 = 0.15
@@ -250,8 +252,31 @@ def _normalize_for_contrast(mat_df: pd.DataFrame, declared_scale: str, info: dic
     return out
 
 
-def _fit_all_features(expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray) -> pd.DataFrame:
-    """Same result as ``_fit_feature_ols`` per feature; features with no missing values are solved in one matrix step."""
+def _contrast_effect_metric(scale: str, cdoc: dict[str, Any]) -> str:
+    """Resolve the contrast's effect_metric from declared_scale and author_model_spec."""
+    author_spec = cdoc.get("author_model_spec") or {}
+    requested = author_spec.get("effect_metric")
+    if scale in LOG2FC_SCALES:
+        if requested is not None and requested != "log2FC":
+            raise ValueError(
+                f"Contrast '{cdoc['contrast_id']}': author_model_spec.effect_metric={requested!r} "
+                f"is incompatible with declared_scale={scale!r} (expected 'log2FC')"
+            )
+        return "log2FC"
+    if requested is None:
+        return "mean_difference"
+    if requested not in {"mean_difference", "hedges_g"}:
+        raise ValueError(
+            f"Contrast '{cdoc['contrast_id']}': unsupported author_model_spec.effect_metric={requested!r} "
+            f"for declared_scale={scale!r} (expected 'mean_difference' or 'hedges_g')"
+        )
+    return str(requested)
+
+
+def _fit_all_features(
+    expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray, metric_name: str = "log2FC"
+) -> pd.DataFrame:
+    """Same result as ``_fit_feature_ols`` / ``_fit_feature_hedges_g`` per feature; complete features run in one batch."""
     Y = expr_df.loc[:, s_ids].to_numpy(dtype=float)
     out = np.full((Y.shape[0], 3), np.nan)
     n, k = X.shape
@@ -261,14 +286,35 @@ def _fit_all_features(expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray) ->
         Yb = Y[batch].T
         coef = linalg.solve_triangular(r_mat, q_mat.T @ Yb)
         var_factor = float((linalg.solve_triangular(r_mat, np.eye(k))[1] ** 2).sum())
-        se = np.sqrt(((Yb - X @ coef) ** 2).sum(axis=0) / (n - k) * var_factor)
+        df_resid = n - k
+        rss = ((Yb - X @ coef) ** 2).sum(axis=0)
+        se_ols = np.sqrt(rss / df_resid * var_factor)
+        is_const = np.std(Yb, axis=0) < 1e-12
         with np.errstate(divide="ignore", invalid="ignore"):
-            pval = 2.0 * stats.t.sf(np.abs(coef[1] / se), n - k)
-        res = np.column_stack([coef[1], se, pval])
-        res[np.std(Yb, axis=0) < 1e-12] = [0.0, np.nan, 1.0]
+            pval = 2.0 * stats.t.sf(np.abs(coef[1] / se_ols), df_resid)
+        if metric_name == "hedges_g":
+            is_case = X[:, 1] > 0.5
+            y1 = Yb[is_case]
+            y2 = Yb[~is_case]
+            df = n - 2
+            sigma = np.sqrt((((y1 - y1.mean(axis=0)) ** 2).sum(axis=0) + ((y2 - y2.mean(axis=0)) ** 2).sum(axis=0)) / df)
+            zero_sigma = (~is_const) & (sigma < 1e-12)
+            j_corr = 1.0 - 3.0 / (4.0 * df - 1.0)
+            n_denom = n
+            with np.errstate(divide="ignore", invalid="ignore"):
+                d = coef[1] / sigma
+                g = j_corr * d
+                se = j_corr * np.sqrt((se_ols / sigma) ** 2 + (d ** 2) / (2.0 * n_denom))
+            res = np.column_stack([g, se, pval])
+            res[zero_sigma] = [np.nan, np.nan, np.nan]
+            res[is_const] = [0.0, np.nan, 1.0]
+        else:
+            res = np.column_stack([coef[1], se_ols, pval])
+            res[is_const] = [0.0, np.nan, 1.0]
         out[batch] = res
+    row_fitter = _fit_feature_hedges_g if metric_name == "hedges_g" else _fit_feature_ols
     for i in np.flatnonzero(~batch):
-        out[i] = _fit_feature_ols(Y[i], X)
+        out[i] = row_fitter(Y[i], X)
     return pd.DataFrame(out, index=expr_df.index, columns=["beta", "se", "p"])
 
 
@@ -301,13 +347,13 @@ def _method_disagreement(primary: pd.DataFrame, alt: pd.DataFrame) -> tuple[int,
 
 
 def _select_normalization(
-    expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray | None
+    expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray | None, metric_name: str = "log2FC"
 ) -> tuple[pd.DataFrame | None, dict[str, Any]]:
     """Fit with the contrast's normalization; fits are None when the design or the normalization is not usable."""
     info = expr_df.attrs.get("normalization", NOT_RECORDED)
     if X is None or info["normalization_method"] == NOT_DEFENSIBLE:
         return None, info
-    return _fit_all_features(expr_df, s_ids, X), info
+    return _fit_all_features(expr_df, s_ids, X, metric_name=metric_name), info
 
 
 def _finite_mean(vals: np.ndarray) -> float:
@@ -348,6 +394,71 @@ def _fit_feature_ols(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]
         return 0.0, np.nan, 1.0
     res = sm.OLS(ym, Xm).fit()
     return float(res.params[1]), float(res.bse[1]), float(res.pvalues[1])
+
+
+def _pooled_group_sd(y1: np.ndarray, y2: np.ndarray) -> float:
+    """Return unadjusted pooled within-group SD across two arms."""
+    df = len(y1) + len(y2) - 2
+    ss1 = float(np.sum((y1 - np.mean(y1)) ** 2))
+    ss2 = float(np.sum((y2 - np.mean(y2)) ** 2))
+    return float(np.sqrt((ss1 + ss2) / df))
+
+
+def _feature_non_estimable_status(y: np.ndarray, X: np.ndarray, metric_name: str) -> str:
+    """Explain why a measured feature returned NaN when contrast design and normalization are valid."""
+    mask = np.isfinite(y) & np.all(np.isfinite(X), axis=1)
+    if mask.sum() <= X.shape[1] + 1:
+        return "insufficient_df_not_estimable"
+    Xm = X[mask]
+    if np.linalg.matrix_rank(Xm) < Xm.shape[1]:
+        return "collinear_not_estimable"
+    if metric_name == "hedges_g":
+        return "not_estimable_zero_variance"
+    return "not_estimable"
+
+
+def _fit_feature_hedges_g(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]:
+    """Compute small-sample-corrected Hedges' g, SE(g), and two-sided t-test p-value for column 1."""
+    mask = np.isfinite(y) & np.all(np.isfinite(X), axis=1)
+    if mask.sum() <= X.shape[1] + 1:
+        return np.nan, np.nan, np.nan
+    ym = y[mask]
+    Xm = X[mask]
+    if np.linalg.matrix_rank(Xm) < Xm.shape[1]:
+        return np.nan, np.nan, np.nan
+    if np.nanstd(ym) < 1e-12:
+        return 0.0, np.nan, 1.0
+    if Xm.shape[1] == 2:
+        is_case = Xm[:, 1] > 0.5
+        y1 = ym[is_case]
+        y2 = ym[~is_case]
+        n1, n2 = len(y1), len(y2)
+        df = n1 + n2 - 2
+        ss1 = float(np.sum((y1 - np.mean(y1)) ** 2))
+        ss2 = float(np.sum((y2 - np.mean(y2)) ** 2))
+        sigma = float(np.sqrt((ss1 + ss2) / df))
+        if sigma < 1e-12:
+            return np.nan, np.nan, np.nan
+        d = float(np.mean(y1) - np.mean(y2)) / sigma
+        var_factor = (n1 + n2) / (n1 * n2)
+        n_denom = n1 + n2
+        se_ols = sigma * float(np.sqrt(var_factor))
+        pval = float(2.0 * stats.t.sf(abs(float(np.mean(y1) - np.mean(y2)) / se_ols), df))
+    else:
+        is_case = Xm[:, 1] > 0.5
+        df = len(ym) - 2
+        sigma = _pooled_group_sd(ym[is_case], ym[~is_case])
+        if sigma < 1e-12:
+            return np.nan, np.nan, np.nan
+        res = sm.OLS(ym, Xm).fit()
+        d = float(res.params[1]) / sigma
+        var_factor = (float(res.bse[1]) / sigma) ** 2
+        n_denom = len(ym)
+        pval = float(res.pvalues[1])
+    j_corr = 1.0 - 3.0 / (4.0 * df - 1.0)
+    g = j_corr * d
+    se_g = j_corr * float(np.sqrt(var_factor + (d ** 2) / (2.0 * n_denom)))
+    return float(g), float(se_g), float(pval)
 
 
 def _build_design_matrix(meta: pd.DataFrame, group_col: str, case_val: str, covariates: list[str]) -> tuple[np.ndarray | None, str | None]:
@@ -403,6 +514,9 @@ def _run_panel_model(
     covariates_included: list[str] | None = None,
     dropped_covariates: dict[str, str] | None = None,
 ) -> pd.DataFrame:
+    if metric_name not in EFFECT_METRICS:
+        raise ValueError(f"Unsupported effect_metric {metric_name!r}; expected one of {sorted(EFFECT_METRICS)}")
+
     sub_meta = meta[meta[group_col].isin([case_val, ref_val])].copy().reset_index(drop=True)
     s_ids = list(sub_meta["sample_id"])
     case_ids = list(sub_meta.loc[sub_meta[group_col] == case_val, "sample_id"])
@@ -426,11 +540,12 @@ def _run_panel_model(
         err_reason = info["status"] if info["normalization_method"] == NOT_DEFENSIBLE else LOW_N_STATUS
     else:
         X, err_reason = _build_design_matrix(sub_meta, group_col, case_val, covariates)
-        fits, info = _select_normalization(expr_df, s_ids, X)
+        fits, info = _select_normalization(expr_df, s_ids, X, metric_name=metric_name)
         if fits is None and X is not None:
             X, err_reason = None, info["status"]
         elif err_reason is None:
             err_reason = info["status"]
+    row_metric = "mean_difference" if (is_low_n and err_reason == LOW_N_STATUS and metric_name == "hedges_g") else metric_name
     norm_info = {k: info[k] for k in ("normalization_method", "normalization_flag", "normalization_detail")}
     rows: list[dict[str, Any]] = []
 
@@ -448,6 +563,7 @@ def _run_panel_model(
             det_r = float(np.mean(np.isfinite(r_raw)))
             measured = bool((det_c + det_r) > 0)
 
+        row_status = err_reason or "estimable"
         if is_low_n:
             hurdle_p = np.nan
             if not measured or err_reason != LOW_N_STATUS:
@@ -468,17 +584,21 @@ def _run_panel_model(
             else:
                 beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
                 z_cal = _pvalue_to_calibrated_z(beta, pval)
+                if err_reason is None and not np.isfinite(beta):
+                    row_status = _feature_non_estimable_status(
+                        expr_df.loc[fid, s_ids].to_numpy(dtype=float), X, row_metric
+                    )
 
         fid_str = str(fid)
         rows.append(
             {
                 "contrast_id": contrast_id,
                 "model_id": model_id,
-                "model_status": err_reason or "estimable",
+                "model_status": row_status,
                 "feature_id": fid_str,
                 "feature_type": "molecular_or_trait",
                 "effect": np.float32(beta),
-                "effect_metric": metric_name,
+                "effect_metric": row_metric,
                 "std_error": np.float32(se),
                 "p_value": np.float32(pval),
                 "q_value": np.float32(np.nan),
@@ -511,7 +631,7 @@ def _run_panel_model(
     # Replicate-level signature & concept scoring (preserves inter-gene correlation across replicates!)
     active_covs = covariates if covariates_included is None else covariates_included
     out_df = _score_signatures_replicate_level(
-        out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root, active_covs
+        out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root, active_covs, row_metric
     )
     return out_df
 
@@ -526,6 +646,7 @@ def _score_signatures_replicate_level(
     err_reason: str | None,
     repo_root: Path,
     active_covs: list[str] | None = None,
+    metric_name: str = "log2FC",
 ) -> pd.DataFrame:
     """Fit the linear model directly on each replicate's composite signature score.
     Unlike naive per-gene Stouffer z-aggregation, testing the sample-level composite score
@@ -562,6 +683,7 @@ def _score_signatures_replicate_level(
         # Weighted mean expression per replicate on the log2 scale -> preserves log2FC units & inter-gene covariance!
         composite_score = np.sum(mat * weights[:, None], axis=0) / np.sum(np.abs(weights))
 
+        sig_status = err_reason or "estimable"
         if is_low_n:
             if err_reason == LOW_N_STATUS:
                 beta = _descriptive_diff(composite_score[case_mask], composite_score[~case_mask])
@@ -571,8 +693,11 @@ def _score_signatures_replicate_level(
         elif X is None:
             beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
         else:
-            beta, se, pval = _fit_feature_ols(composite_score, X)
+            sig_fitter = _fit_feature_hedges_g if metric_name == "hedges_g" else _fit_feature_ols
+            beta, se, pval = sig_fitter(composite_score, X)
             z_cal = _pvalue_to_calibrated_z(beta, pval)
+            if err_reason is None and not np.isfinite(beta):
+                sig_status = _feature_non_estimable_status(composite_score, X, metric_name)
 
         targets = [("signature", sig["signature_id"])]
         for def_id in sig_to_defs.get(sig["signature_id"], []):
@@ -583,10 +708,11 @@ def _score_signatures_replicate_level(
             sig_covs = [] if (is_low_n or X is None or not np.isfinite(beta)) else (active_covs or [])
             row.update(
                 {
-                    "model_status": err_reason or "estimable",
+                    "model_status": sig_status,
                     "feature_id": fid,
                     "feature_type": ftype,
                     "effect": np.float32(beta),
+                    "effect_metric": metric_name,
                     "std_error": np.float32(se),
                     "p_value": np.float32(pval),
                     "q_value": np.float32(np.nan) if is_low_n else np.float32(pval),  # Pre-registered single signature/concept hypothesis
@@ -669,7 +795,6 @@ def run_models_from_tables(
     samples_df, matrix_df = loaded
     unmapped_fids = frozenset(check_res.info.get("unmapped_features", ()))
     scale = manifest["declared_scale"]
-    metric_name = "log2FC" if scale in {"raw_counts", "normalized_counts", "tpm", "cpm", "log2_intensity"} else "SMD_or_diff"
 
     agg_mode = "sum" if scale == "raw_counts" else "mean"
     survival_feature_ids = {
@@ -713,6 +838,7 @@ def run_models_from_tables(
         gcol = cdoc["group_column"]
         cval = cdoc["case_value"]
         rval = cdoc["reference_value"]
+        metric_name = _contrast_effect_metric(scale, cdoc)
 
         norm = _contrast_normalization(rep_raw_df, rep_meta_df, gcol, cval, rval, scale)
         if norm["normalization_flag"] == TOTALS_DIFFER_FLAG:
