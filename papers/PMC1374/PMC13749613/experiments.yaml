@@ -1,0 +1,899 @@
+schema_version: '0.4'
+paper_id: PMC13749613
+models:
+- model_id: march_early_sle_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: Experimental lupus induction
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: Systemic lupus erythematosus
+      id: MONDO:0007915
+    quote: To determine the impact of hypoxia on SLE progression, we housed SLE mice
+- model_id: march_late_neutrophil_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+  delivery:
+    mode: conditional
+    driver:
+      label: Neutrophil-specific Ly6g driver
+      cell_type:
+      - kind: cell_type
+        label: neutrophil
+        id: CL:0000775
+  models_disease:
+  - disease:
+      kind: disease
+      label: systemic lupus erythematosus
+      id: MONDO:0007915
+    quote: The experimental results demonstrated that, compared with wild‐type controls, neutrophil‐specific
+      MARCH5 deficiency significantly improved the survival rate of SLE mice (Figure 5B), reduced the
+      titers of double‐stranded DNA antibodies and interferon‐α2 in peripheral blood (Figure 5C,D), and
+      was accompanied by a recovery of serum complement C3 levels (Figure 5E).
+contexts:
+- context_id: march_early_sle_animals
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: not_reported
+  model_id: march_early_sle_model
+  strain_or_population: C57BL/6
+- context_id: march_early_sle_spleen
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Spleen
+    id: UBERON:0002106
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: not_reported
+  model_id: march_early_sle_model
+  strain_or_population: C57BL/6
+- context_id: march_early_sle_kidney
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: not_reported
+  model_id: march_early_sle_model
+  strain_or_population: C57BL/6
+- context_id: march_early_sorted_neutrophil_spleen
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Spleen
+    id: UBERON:0002106
+  cell_type:
+  - kind: cell_type
+    label: Neutrophil
+    id: CL:0000775
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: not_reported
+  model_id: march_early_sle_model
+  strain_or_population: C57BL/6
+- context_id: march_early_sorted_neutrophil_kidney
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: Neutrophil
+    id: CL:0000775
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: not_reported
+  model_id: march_early_sle_model
+  strain_or_population: C57BL/6
+- context_id: march_early_bone_marrow_neutrophils
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Neutrophil
+    id: CL:0000775
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: march_mid_mouse_neutrophils
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: neutrophil
+    id: CL:0000775
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: march_mid_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+- context_id: march_late_neutrophil_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  model_id: march_late_neutrophil_ko
+  strain_or_population: Induced lupus mouse model under chronic hypoxia
+experiments:
+- experiment_id: march_early_G32.e001
+  locator: Figure 1B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_animals
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e002
+  locator: Figure 1C
+  assay: UNRESOLVED:Serum biomarker immunoassay
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_animals
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e003
+  locator: Figure 1D
+  assay: UNRESOLVED:Serum biomarker immunoassay
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_animals
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e004
+  locator: Figure 1E
+  assay: UNRESOLVED:Serum biomarker immunoassay
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_animals
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e005
+  locator: Figure 1F
+  assay: UNRESOLVED:Spleen length measurement
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e006
+  locator: Figure 1G
+  assay: UNRESOLVED:Renal histopathology assessment
+  design: controlled_laboratory_experiment
+  context_id: march_early_sle_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e007
+  locator: Figure 2B
+  assay: UNRESOLVED:Pimonidazole fluorescence assessment
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e008
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid oxidation marker assessment
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e009
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid oxidation marker assessment
+  design: controlled_laboratory_experiment
+  context_id: march_early_sorted_neutrophil_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e010
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid peroxidation marker immunoassay
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e011
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid peroxidation marker immunoassay
+  design: controlled_laboratory_experiment
+  context_id: march_early_sorted_neutrophil_spleen
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e012
+  locator: Figure 2B
+  assay: UNRESOLVED:Pimonidazole fluorescence assessment
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e013
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid oxidation marker assessment
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e014
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid oxidation marker assessment
+  design: controlled_laboratory_experiment
+  context_id: march_early_sorted_neutrophil_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e015
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid peroxidation marker immunoassay
+  design: cross_sectional
+  context_id: march_early_sorted_neutrophil_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_early_G32.e016
+  locator: Figure 2C
+  assay: UNRESOLVED:Lipid peroxidation marker immunoassay
+  design: controlled_laboratory_experiment
+  context_id: march_early_sorted_neutrophil_kidney
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: systemic
+- experiment_id: march_early_G32.e017
+  locator: Figure 2D
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_early_G32.e018
+  locator: Figure 2D
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Ferrostatin-1
+      id: CHEBI:173086
+    delivery:
+      mode: in_culture
+- experiment_id: march_early_G32.e019
+  locator: Figure 2F
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_early_G32.e020
+  locator: Figure 2F
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Ferrostatin-1
+      id: CHEBI:173086
+    delivery:
+      mode: in_culture
+- experiment_id: march_early_G32.e021
+  locator: Figure 2G
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_early_G32.e022
+  locator: Figure 2G
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: march_early_bone_marrow_neutrophils
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Ferrostatin-1
+      id: CHEBI:173086
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e023
+  locator: Figure 3A
+  assay: UNRESOLVED:FSP1 protein decay quantified by immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e024
+  locator: Figure 3B
+  assay: UNRESOLVED:Aifm2 RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e025
+  locator: Figure 3C
+  assay: UNRESOLVED:FSP1 immunoblot quantification
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e026
+  locator: Figure 3C
+  assay: UNRESOLVED:FSP1 immunoblot quantification
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+      id: CHEBI:75142
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e027
+  locator: Figure 3D
+  assay: UNRESOLVED:UbiBrowser ligase prediction
+  design: controlled_laboratory_experiment
+  context_id: march_mid_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_mid_G32.e028
+  locator: Figure 3D
+  assay: UNRESOLVED:Co-immunoprecipitation immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: march_mid_G32.e029
+  locator: Figure 3E
+  assay: UNRESOLVED:Endogenous co-immunoprecipitation immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e030
+  locator: Figure 3F
+  assay: UNRESOLVED:FSP1 ubiquitination immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MARCH5
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e031
+  locator: Figure 3G
+  assay: UNRESOLVED:FSP1 ubiquitination immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e032
+  locator: Figure 3G
+  assay: UNRESOLVED:FSP1 ubiquitination immunoblot
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e033
+  locator: Figure 4A
+  assay: UNRESOLVED:Cell viability concentration-response assay
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e034
+  locator: Figure 4A
+  assay: UNRESOLVED:Cell viability concentration-response assay
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e035
+  locator: Figure 4B
+  assay: UNRESOLVED:Cell-death readout
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e036
+  locator: Figure 4B
+  assay: UNRESOLVED:Cell-death readout
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e037
+  locator: Figure 4C
+  assay: UNRESOLVED:4-HNE measurement
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e038
+  locator: Figure 4C
+  assay: UNRESOLVED:4-HNE measurement
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e039
+  locator: Figure 4D
+  assay: UNRESOLVED:Cell viability concentration-response assay
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e040
+  locator: Figure 4D
+  assay: UNRESOLVED:Cell viability concentration-response assay
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e041
+  locator: Figure 4E
+  assay: UNRESOLVED:Cell-death readout
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e042
+  locator: Figure 4E
+  assay: UNRESOLVED:Cell-death readout
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e043
+  locator: Figure 4F
+  assay: UNRESOLVED:4-HNE measurement
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hypoxia
+    delivery:
+      mode: in_culture
+- experiment_id: march_mid_G32.e044
+  locator: Figure 4F
+  assay: UNRESOLVED:4-HNE measurement
+  design: controlled_laboratory_experiment
+  context_id: march_mid_mouse_neutrophils
+  reported_n: 4 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Marchf5
+      id: ENSMUSG00000023307
+    delivery:
+      mode: in_culture
+- experiment_id: march_late_G32.e045
+  locator: Figure 5B
+  assay: UNRESOLVED:Survival monitoring
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+- experiment_id: march_late_G32.e046
+  locator: Figure 5C
+  assay: UNRESOLVED:Serum biomarker measurement
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+- experiment_id: march_late_G32.e047
+  locator: Figure 5D
+  assay: UNRESOLVED:Serum biomarker measurement
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+- experiment_id: march_late_G32.e048
+  locator: Figure 5E
+  assay: UNRESOLVED:Serum biomarker measurement
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+- experiment_id: march_late_G32.e049
+  locator: Figure 5F
+  assay: UNRESOLVED:Spleen length measurement
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
+- experiment_id: march_late_G32.e050
+  locator: Figure 5G
+  assay: UNRESOLVED:Glomerular histopathology scoring
+  design: controlled_laboratory_experiment
+  context_id: march_late_neutrophil_ko
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Marchf5 (MARCH5)
+      id: ENSMUSG00000023307
