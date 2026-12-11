@@ -21,6 +21,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
+from a4b._common import CHEMBL_ID_RE, normalise_chebi_id, normalise_chembl_id
 from a4b.claim_identity import (  # noqa: F401
     CLAIM_EQUIVALENCE_JOBS,
     CLAIM_ID_KINDS,
@@ -1543,16 +1544,25 @@ def _layer_label(layer: str, licences: list[str]) -> str:
     return f"{layer}: " + ("; ".join(sorted(set(licences))) if licences else "no rows")
 
 
+def _canonical_source_key(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[\s-]+", "_", value.strip().lower())
+
+
 def _check_contributed_layers(tables: list[pa.Table]) -> None:
     """Refuse a contributed row that declares a less restrictive layer than its source has on import."""
     licences = load_licence_table()
+    licences_canon = {_canonical_source_key(k): v for k, v in licences.items()}
     bad = []
     for table in tables:
         for r in table.to_pylist():
             src = r["original_source"]
-            if src in licences:
-                required = licences[src]["licence_layer"]
-            elif r["aggregator"] == AGGREGATOR:
+            src_key = _canonical_source_key(src)
+            agg_key = _canonical_source_key(r["aggregator"])
+            if src_key in licences_canon:
+                required = licences_canon[src_key]["licence_layer"]
+            elif agg_key == AGGREGATOR:
                 required = "unreviewed"
             else:
                 continue
@@ -1639,8 +1649,82 @@ def _open_view(views_dir: Path, layer: str) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
+def _drug_source_ids(rows: list[dict[str, Any]], drug: str) -> list[str]:
+    found: set[str] = set()
+    for r in rows:
+        if r["source_detail"] is not None:
+            detail = json.loads(r["source_detail"])
+            if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+                found.add(detail["source_id"])
+    if found:
+        return sorted(found)
+    if CHEMBL_ID_RE.fullmatch(drug):
+        return [drug]
+    return []
+
+
+def _drug_source_id(rows: list[dict[str, Any]], drug: str) -> str | None:
+    ids = _drug_source_ids(rows, drug)
+    return ids[0] if ids else None
+
+
+def _drug_matches_candidates(drug_entry: dict[str, Any], candidates: set[str]) -> bool:
+    if drug_entry["drug_id"] in candidates or drug_entry.get("source_id") in candidates:
+        return True
+    if any(sid in candidates for sid in drug_entry.get("source_ids") or ()):
+        return True
+    if any(link.get("source_id") in candidates for link in drug_entry.get("disease_links") or ()):
+        return True
+    if any(tgt.get("source_id") in candidates for tgt in drug_entry.get("targets") or ()):
+        return True
+    return False
+
+
+def _drug_query_candidates(drug_id: str, registry: Registry | None = None) -> set[str]:
+    candidates: set[str] = {drug_id.strip()}
+    norm_chembl = normalise_chembl_id(drug_id)
+    if norm_chembl:
+        candidates.add(norm_chembl)
+    norm_chebi = normalise_chebi_id(drug_id)
+    if norm_chebi:
+        candidates.add(norm_chebi)
+    if registry is not None:
+        if norm_chembl:
+            mapped = registry.resolve_chembl_to_chebi(norm_chembl)
+            if mapped:
+                candidates.add(mapped)
+        if norm_chebi:
+            candidates.update(registry.chebi_to_chembl_ids(norm_chebi))
+    return candidates
+
+
+def _target_row_dict(r: dict[str, Any], gene_ids: set[str] | None = None) -> dict[str, Any]:
+    item: dict[str, Any] = {
+        "gene_id": r["object_id"],
+        "symbol": r["object_name"],
+        "action": r["relationship_source"],
+        "source": r["original_source"],
+        "licence_layer": r["licence_layer"],
+        "release": r["release"],
+    }
+    if gene_ids is not None:
+        item["target_associated_in_view"] = r["object_id"] in gene_ids
+    if r["source_detail"] is not None:
+        detail = json.loads(r["source_detail"])
+        if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+            item["source_id"] = detail["source_id"]
+    return item
+
+
 def disease_query(
-    views_dir: str | Path, disease_id: str, layer: str = "open_core", n_expression_genes: int = 5, n_top: int = 5
+    views_dir: str | Path,
+    disease_id: str,
+    layer: str = "open_core",
+    n_expression_genes: int = 5,
+    n_top: int = 5,
+    *,
+    drug_id: str | None = None,
+    registry: Registry | None = None,
 ) -> dict[str, Any]:
     """Genes associated with a disease, drugs acting on them, and where the top genes are expressed, from one view."""
     disease = normalise_curie(disease_id)
@@ -1683,14 +1767,19 @@ def disease_query(
     for drug in sorted(linked | {r["subject_id"] for r in dt}):
         links = [r for r in dd if r["subject_id"] == drug]
         targets = [r for r in dt if r["subject_id"] == drug]
+        all_drug_rows = links + targets
+        src_ids = _drug_source_ids(all_drug_rows, drug)
         drugs.append({
             "drug_id": drug,
-            "name": (links + targets)[0]["subject_name"],
+            "source_id": src_ids[0] if src_ids else None,
+            "source_ids": src_ids,
+            "name": all_drug_rows[0]["subject_name"],
             "disease_links": [_disease_link(r) for r in links],
-            "targets": [{"gene_id": r["object_id"], "symbol": r["object_name"], "action": r["relationship_source"],
-                         "source": r["original_source"], "licence_layer": r["licence_layer"],
-                         "target_associated_in_view": r["object_id"] in gene_ids} for r in targets],
+            "targets": [_target_row_dict(r, gene_ids) for r in targets],
         })
+    if drug_id is not None:
+        candidates = _drug_query_candidates(drug_id, registry=registry)
+        drugs = [d for d in drugs if _drug_matches_candidates(d, candidates)]
 
     def top(rows: list[dict[str, Any]], cell: bool) -> list[dict[str, Any]]:
         out = []
@@ -1731,13 +1820,71 @@ def disease_query(
     }
 
 
+def drug_query(
+    views_dir: str | Path,
+    drug_id: str,
+    layer: str = "open_core",
+    *,
+    registry: Registry | None = None,
+) -> dict[str, Any]:
+    """Resolve a ChEBI or ChEMBL drug ID against one edges view, returning matching drug edges and provenance."""
+    conn = _open_view(Path(views_dir), layer)
+    conn.row_factory = sqlite3.Row
+    try:
+        meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM view_meta")}
+        edges = [dict(r) for r in conn.execute("SELECT * FROM edges WHERE subject_type = 'drug'")]
+    finally:
+        conn.close()
+
+    candidates = _drug_query_candidates(drug_id, registry=registry)
+    matched_drugs: set[str] = set()
+    for r in edges:
+        if r["subject_id"] in candidates or any(sid in candidates for sid in _drug_source_ids([r], r["subject_id"])):
+            matched_drugs.add(r["subject_id"])
+
+    by_drug: dict[str, list[dict[str, Any]]] = {}
+    for r in edges:
+        if r["subject_id"] in matched_drugs:
+            by_drug.setdefault(r["subject_id"], []).append(r)
+
+    drugs = []
+    for did in sorted(by_drug):
+        rows = by_drug[did]
+        dd = [r for r in rows if r["object_type"] == "disease"]
+        dt = [r for r in rows if r["object_type"] == "gene"]
+        src_ids = _drug_source_ids(rows, did)
+        drugs.append({
+            "drug_id": did,
+            "source_id": src_ids[0] if src_ids else None,
+            "source_ids": src_ids,
+            "name": rows[0]["subject_name"],
+            "disease_links": [{**_disease_link(r), "disease_id": r["object_id"], "release": r["release"]} for r in dd],
+            "targets": [_target_row_dict(r) for r in dt],
+        })
+    return {
+        "query": drug_id,
+        "view": layer,
+        "layers": meta["layers"].split(","),
+        "licence_label": meta["licence_label"],
+        "drugs": drugs,
+    }
+
+
 def _disease_link(r: dict[str, Any]) -> dict[str, Any]:
     detail = json.loads(r["source_detail"]) if r["source_detail"] is not None else None
     stages = detail.get("clinicalStages") if isinstance(detail, dict) else None
     if not (isinstance(stages, list) and stages and all(isinstance(s, str) for s in stages)):
         stages = None
-    return {"source": r["original_source"], "detail": detail, "clinical_stages": stages,
-            "licence_layer": r["licence_layer"]}
+    out: dict[str, Any] = {
+        "source": r["original_source"],
+        "detail": detail,
+        "clinical_stages": stages,
+        "licence_layer": r["licence_layer"],
+        "release": r["release"],
+    }
+    if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+        out["source_id"] = detail["source_id"]
+    return out
 
 
 def _render_link(link: dict[str, Any]) -> str:
@@ -1763,7 +1910,14 @@ def render_disease_query(result: dict[str, Any], n_genes: int = 10) -> str:
         links = ", ".join(_render_link(l) for l in d["disease_links"])
         tg = ", ".join(f"{t['action']} {t['symbol'] or t['gene_id']}" + ("" if t["target_associated_in_view"] else " (not associated in this view)")
                        for t in d["targets"])
-        lines.append(f"  - {d['name'] or 'no name given'} ({d['drug_id']}): disease links [{links or 'none in this view'}]; targets [{tg or 'none in this view'}]")
+        src_ids = d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])
+        extra_ids = [sid for sid in src_ids if sid != d["drug_id"]]
+        id_label = (
+            f"{d['drug_id']}, source {', '.join(extra_ids)}"
+            if extra_ids
+            else d["drug_id"]
+        )
+        lines.append(f"  - {d['name'] or 'no name given'} ({id_label}): disease links [{links or 'none in this view'}]; targets [{tg or 'none in this view'}]")
     lines.append(f"\n3. {result['expression_label']}")
     for g in result["expression"]:
         lines.append(f"  {g['symbol'] or 'no symbol given'} ({g['gene_id']}):")

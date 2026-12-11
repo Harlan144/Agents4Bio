@@ -29,6 +29,13 @@ import json
 import math
 import os
 from pathlib import Path
+from a4b._common import (
+    CHEBI_ID_RE,
+    CHEMBL_ID_RE,
+    load_chembl_to_chebi_crosswalk,
+    normalise_chebi_id,
+    normalise_chembl_id,
+)
 from a4b._sqlite import sqlite3
 import re
 import stat
@@ -37,6 +44,7 @@ import tempfile
 from typing import Any
 import yaml
 
+V1_SNAPSHOT = "registry_v1_terms.jsonl.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
 MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
 MONDO_EXACT_SYNONYMS_SHA256 = "936d43ef43930c15afc55c60b14fbdd1c01983fc528bc41902ceb0f681211302"
@@ -833,6 +841,8 @@ class Registry:
         self._taxonomy_db = taxonomy_db
         self._registry_dir: Path | None = registry_dir
         self._mondo_exact_synonyms_cache: dict[str, frozenset[str]] | None = None
+        self._db_chembl_to_chebi_cache: dict[str, set[str]] | None = None
+        self._crosswalk_chembl_to_chebi_cache: dict[str, str] | None = None
         self._db_get_cache: collections.OrderedDict[tuple[str, bool], str | None] = collections.OrderedDict()
         self._get_cache: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
         self._gene_table_taxa_cache: tuple[str, ...] | None = None
@@ -868,6 +878,8 @@ class Registry:
         self._taxonomy_loaded_cache = None
         self._has_term_parents_table_cache = None
         self._mondo_exact_synonyms_cache = None
+        self._db_chembl_to_chebi_cache = None
+        self._crosswalk_chembl_to_chebi_cache = None
         self._db.close()
         if self._taxonomy_db is not None:
             self._taxonomy_db.close()
@@ -1610,3 +1622,204 @@ class Registry:
                 elif rel["object"] == term_id:
                     out.append({"target": rel["subject"], **rel})
         return out
+
+    def _extract_chembl_refs(self, term: dict[str, Any]) -> list[str]:
+        refs: list[str] = []
+        raw_values: list[Any] = [
+            *term.get("synonyms", ()),
+            term.get("chembl_id"),
+            *(term.get("chembl_ids") or ()),
+            *(term.get("xrefs") or ()),
+        ]
+        for raw in raw_values:
+            if not isinstance(raw, str):
+                continue
+            s = raw.strip()
+            if s.lower().startswith("chembl:chembl"):
+                s = s.split(":", 1)[1]
+            norm = normalise_chembl_id(s)
+            if norm and CHEMBL_ID_RE.fullmatch(norm):
+                refs.append(norm)
+        return refs
+
+    def _db_chembl_to_chebi_candidates(self) -> dict[str, set[str]]:
+        if self._db_chembl_to_chebi_cache is not None:
+            return self._db_chembl_to_chebi_cache
+        candidates: dict[str, set[str]] = collections.defaultdict(set)
+        for key, tid in self._db.execute(
+            "SELECT k.key, t.id FROM keys k JOIN terms t ON t.seq = k.seq "
+            "WHERE k.key >= 'chembl' AND k.key < 'chembm' AND k.rank IN (?,?,?) "
+            "AND t.type = 'chemical' AND t.id LIKE 'CHEBI:%'",
+            (EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM),
+        ):
+            if tid in self._label_conflicts:
+                continue
+            if tid in self._seed and self._seed[tid].get("type") != "chemical":
+                continue
+            chebi_id = normalise_chebi_id(tid)
+            chembl_id = normalise_chembl_id(key)
+            if chebi_id and chembl_id and CHEMBL_ID_RE.fullmatch(chembl_id):
+                candidates[chembl_id].add(chebi_id)
+        self._db_chembl_to_chebi_cache = {k: set(v) for k, v in candidates.items()}
+        return self._db_chembl_to_chebi_cache
+
+    def _dir_chembl_crosswalk(self) -> dict[str, str]:
+        if self._crosswalk_chembl_to_chebi_cache is not None:
+            return self._crosswalk_chembl_to_chebi_cache
+        merged: dict[str, str] = {}
+        reg_dir = self._registry_dir
+        if reg_dir is not None:
+            for fname in ("chembl_chebi_crosswalk.tsv", "chembl_chebi_crosswalk.tsv.gz", "chembl_chebi_crosswalk.json"):
+                cand = reg_dir / fname
+                if cand.is_symlink():
+                    raise RuntimeError(f"{cand} is a symlink; refusing to read it")
+                if cand.exists():
+                    cw = load_chembl_to_chebi_crosswalk(cand)
+                    for chembl, chebi in cw.items():
+                        prev = merged.get(chembl)
+                        if prev is not None and prev != chebi:
+                            raise RuntimeError(f"conflicting ChEMBL->ChEBI crosswalk entries for {chembl}: {prev} vs {chebi}")
+                        merged[chembl] = chebi
+        self._crosswalk_chembl_to_chebi_cache = merged
+        return self._crosswalk_chembl_to_chebi_cache
+
+    def chembl_to_chebi_map(self) -> dict[str, str]:
+        """Return deterministic 1-to-1 CHEMBL<n> -> CHEBI:<n> mappings from seed, v1 terms, and registry crosswalks."""
+        candidates: dict[str, set[str]] = {k: set(v) for k, v in self._db_chembl_to_chebi_candidates().items()}
+        for tid, term in self._seed.items():
+            if term.get("type") != "chemical":
+                continue
+            chebi_id = normalise_chebi_id(tid)
+            if not chebi_id:
+                continue
+            for chembl_id in self._extract_chembl_refs(term):
+                candidates.setdefault(chembl_id, set()).add(chebi_id)
+        for chembl_id, chebi_id in self._dir_chembl_crosswalk().items():
+            candidates.setdefault(chembl_id, set()).add(chebi_id)
+        return {
+            chembl_id: next(iter(chebis))
+            for chembl_id, chebis in sorted(candidates.items())
+            if len(chebis) == 1
+        }
+
+    def resolve_chembl_to_chebi(self, drug_id: str) -> str | None:
+        """Map a ChEMBL drug ID to a canonical CHEBI:<n> ID when a unique mapping exists in the registry."""
+        norm = normalise_chembl_id(drug_id)
+        if not norm or not CHEMBL_ID_RE.fullmatch(norm):
+            return None
+        return self.chembl_to_chebi_map().get(norm)
+
+    def chebi_to_chembl_ids(self, chebi_id: str) -> list[str]:
+        """Return sorted ChEMBL IDs deterministically mapped to ``chebi_id`` in the registry."""
+        norm = normalise_chebi_id(chebi_id)
+        if not norm:
+            return []
+        return sorted(chembl for chembl, chebi in self.chembl_to_chebi_map().items() if chebi == norm)
+
+
+_CHEMBL_MAP_CACHE: dict[tuple[str, ...], dict[str, str]] = {}
+
+
+def load_chembl_to_chebi_from_registry_dir(
+    registry_dir: str | Path | None = None,
+    *,
+    repo_root: Path | None = None,
+) -> dict[str, str]:
+    """Load deterministic ChEMBL->ChEBI mappings from a registry directory without building a SQLite index if absent."""
+    if registry_dir is not None:
+        reg_dir = Path(registry_dir)
+        seed_path = reg_dir / "seed_terms.yaml"
+    else:
+        root = find_repo_root(repo_root or Path(__file__).resolve())
+        reg_dir = root / "registry"
+        seed_path = reg_dir / "seed_terms.yaml"
+
+    if seed_path.is_symlink():
+        raise RuntimeError(f"{seed_path} is a symlink; refusing to read it")
+    _require_plain_file(seed_path)
+
+    seed_sha = _sha256(seed_path)
+    curated_path = reg_dir / CURATED_SYNONYMS
+    if curated_path.is_symlink():
+        raise RuntimeError(f"{curated_path} is a symlink; refusing to read it")
+    curated_sha = _sha256(curated_path) if curated_path.is_file() else ""
+    snap_path = reg_dir / V1_SNAPSHOT
+    if snap_path.is_symlink():
+        raise RuntimeError(f"{snap_path} is a symlink; refusing to read it")
+    snap_sha = _sha256(snap_path) if snap_path.is_file() else ""
+    cw_paths = [
+        reg_dir / fn for fn in ("chembl_chebi_crosswalk.tsv", "chembl_chebi_crosswalk.tsv.gz", "chembl_chebi_crosswalk.json")
+    ]
+    cw_shas: list[str] = []
+    for cp in cw_paths:
+        if cp.is_symlink():
+            raise RuntimeError(f"{cp} is a symlink; refusing to read it")
+        cw_shas.append(_sha256(cp) if cp.is_file() else "")
+    cache_key = (str(reg_dir.resolve()), seed_sha, curated_sha, snap_sha, *cw_shas)
+    if cache_key in _CHEMBL_MAP_CACHE:
+        return dict(_CHEMBL_MAP_CACHE[cache_key])
+
+    manifest_path = reg_dir / V1_MANIFEST
+    if manifest_path.is_file() and not manifest_path.is_symlink():
+        plan = compute_v1_index_plan(reg_dir, seed_path)
+        if verify_index_file(plan["index_path"], plan["digest"]):
+            reg = Registry.load(repo_root=reg_dir.parent if registry_dir is None else None, data_dir=reg_dir)
+            try:
+                out = reg.chembl_to_chebi_map()
+                _CHEMBL_MAP_CACHE[cache_key] = out
+                return dict(out)
+            finally:
+                reg.close()
+
+    candidates: dict[str, set[str]] = collections.defaultdict(set)
+    seed_doc = yaml.safe_load(seed_path.read_text(encoding="utf-8")) or {}
+    seed_terms = {t["id"]: t for t in seed_doc.get("terms", []) if isinstance(t, dict) and "id" in t}
+    curated_map = load_curated_synonyms(curated_path) if curated_path.is_file() else {}
+
+    def _collect(tid: str, term: dict[str, Any]) -> None:
+        if term.get("type") != "chemical":
+            return
+        chebi = normalise_chebi_id(tid)
+        if not chebi:
+            return
+        vals: list[Any] = [
+            *term.get("synonyms", ()),
+            term.get("chembl_id"),
+            *(term.get("chembl_ids") or ()),
+            *(term.get("xrefs") or ()),
+        ]
+        if tid in curated_map and curated_map[tid].get("type") == "chemical":
+            vals.extend(curated_map[tid].get("add_synonyms", ()))
+        for raw in vals:
+            if not isinstance(raw, str):
+                continue
+            s = raw.strip()
+            if s.lower().startswith("chembl:chembl"):
+                s = s.split(":", 1)[1]
+            norm = normalise_chembl_id(s)
+            if norm and CHEMBL_ID_RE.fullmatch(norm):
+                candidates[norm].add(chebi)
+
+    for tid, term in seed_terms.items():
+        _collect(tid, term)
+    if snap_path.is_file():
+        with gzip.open(snap_path, "rt", encoding="utf-8") as f:
+            for line in f:
+                if '"CHEBI:' not in line:
+                    continue
+                t = json.loads(line)
+                tid = t.get("id")
+                if not tid:
+                    continue
+                seed_t = seed_terms.get(tid)
+                if seed_t is not None and seed_t.get("name", "").lower() != t.get("name", "").lower():
+                    continue
+                _collect(tid, t)
+    for cp in cw_paths:
+        if cp.is_file():
+            for chembl, chebi in load_chembl_to_chebi_crosswalk(cp).items():
+                candidates[chembl].add(chebi)
+
+    out = {k: next(iter(v)) for k, v in sorted(candidates.items()) if len(v) == 1}
+    _CHEMBL_MAP_CACHE[cache_key] = out
+    return dict(out)

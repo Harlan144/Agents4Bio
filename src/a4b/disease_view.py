@@ -1377,8 +1377,17 @@ def disease_view(
     genes.sort(key=lambda g: (g["order_score"] is None, -(g["order_score"] or 0.0), g["gene_id"]))
 
     drugs = [d for d in q["drugs"] if d["targets"]]
-    drugs_without_target = [{"drug_id": d["drug_id"], "name": d["name"], "disease_links": d["disease_links"]}
-                            for d in q["drugs"] if not d["targets"]]
+    drugs_without_target = [
+        {
+            "drug_id": d["drug_id"],
+            **({"source_id": d["source_id"]} if d.get("source_id") else {}),
+            **({"source_ids": d["source_ids"]} if d.get("source_ids") else {}),
+            "name": d["name"],
+            "disease_links": d["disease_links"],
+        }
+        for d in q["drugs"]
+        if not d["targets"]
+    ]
 
     other_views = {}
     for other in LAYERS + ("combined",):
@@ -1682,10 +1691,21 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
                        + ("" if t["target_associated_in_view"] else ", gene not associated in this view") + ")"
                        for t in d["targets"])
         dl = ", ".join(sorted({l["source"] for l in d["disease_links"]})) or "none in this view"
-        lines.append(f"  - {d['name'] or 'no name given'} ({d['drug_id']}): targets [{tg}]; disease links [{dl}]")
+        src_ids = d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])
+        extra_ids = [sid for sid in src_ids if sid != d["drug_id"]]
+        id_label = (
+            f"{d['drug_id']}, source {', '.join(extra_ids)}"
+            if extra_ids
+            else d["drug_id"]
+        )
+        lines.append(f"  - {d['name'] or 'no name given'} ({id_label}): targets [{tg}]; disease links [{dl}]")
     if result["drugs_linked_without_target"]:
+        def _nolink_id_label(d: dict[str, Any]) -> str:
+            sids = [sid for sid in (d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])) if sid != d["drug_id"]]
+            return f"{d['drug_id']}, source {', '.join(sids)}" if sids else d["drug_id"]
+
         lines.append(f"  Linked to the disease with no target row in this view: "
-                     + ", ".join(f"{d['name']} ({d['drug_id']}; disease links "
+                     + ", ".join(f"{d['name']} ({_nolink_id_label(d)}; disease links "
                                  f"{', '.join(sorted({l['source'] for l in d['disease_links']}))})"
                                  for d in result["drugs_linked_without_target"]))
 
