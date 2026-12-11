@@ -129,7 +129,6 @@ def _stage_and_check_entry(
     from a4b.normaliser import view_entry
     from a4b.paper_check_v02 import _NoAliasLoader
     from a4b.registry import Registry
-    from a4b.site import claims_map, claims_map_input
 
     # Parse all folder YAML blobs with _NoAliasLoader and check depth <= 12
     docs: dict[str, Any] = {}
@@ -330,14 +329,12 @@ def _stage_and_check_entry(
                     f"skipped={lp_out.get('skipped_count')}, hits={len(lp_out.get('hits') or [])})"
                 ]
 
-            # 4. Dry-run site export: view_entry + claims_map + SQLite map release build
+            # 4. Dry-run site export: view_entry + export_site_data + SQLite map release build
             export_invalid: list[dict[str, str]] = []
 
             def _run_site_export_dry_run() -> None:
                 reg = Registry.load(repo_root)
                 view_entry(target_dir, reg=reg, repo_root=repo_root)
-                rows, years, left_out = claims_map_input(repo_root / "papers", reg)
-                claims_map(rows, years, left_out, reg)
                 from a4b.compiler import materialize_open_core_views
                 from a4b.diseases import VIEWS_REL, load_disease_curies, load_disease_folders
                 from a4b.site import export_site_data

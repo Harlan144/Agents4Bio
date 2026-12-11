@@ -625,3 +625,64 @@ def test_pushbound_workflow_queues_instead_of_cancelling_and_ignores_author_asso
     assert push["concurrency"]["cancel-in-progress"] is False
     assert "author_association" not in yaml.safe_dump(push)
     assert "space the openings" in (REPO_ROOT / "docs" / "JOIN.md").read_text()
+
+
+def test_stage_and_check_entry_skips_duplicate_claims_map_pass_and_uses_360s_timeout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+    import subprocess
+    from _paper_gate import check as check_mod, common as common_mod
+    from a4b import compiler as a4b_compiler, normaliser as a4b_normaliser, site as a4b_site
+    from a4b.registry import Registry
+    from test_kan231_disease_list import _repo
+
+    assert gate.SITE_EXPORT_TIMEOUT_S == 360
+    assert common_mod.SITE_EXPORT_TIMEOUT_S == 360
+
+    repo = _repo(tmp_path, "TEST_0000001\n", ("TEST_0000001",))
+    shutil.copytree(REPO_ROOT / "schema", repo / "schema")
+    (repo / "papers").mkdir(exist_ok=True)
+    blobs = _sample_yaml_blobs(PMCID, contributor="alice-bio")
+    files = [{"filename": f"{FOLDER}/{rel}", "status": "added"} for rel in blobs]
+    cls = gate.classify_pr_files(files, len(files), repo)
+
+    def fake_run(cmd: list[str], **_kw: Any) -> subprocess.CompletedProcess[str]:
+        if "check_path_leaks.py" in " ".join(cmd):
+            out_payload: dict[str, Any] = {"scanned_count": len(blobs), "skipped_count": 0, "hits": []}
+        else:
+            out_payload = {
+                "result": "passed",
+                "text_source": "fetched",
+                "identity": "checked against the article's own identifiers",
+                "licence": "checked against Europe PMC",
+                "errors": [],
+            }
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(out_payload), stderr="")
+
+    export_calls: list[dict[str, Any]] = []
+    build_calls: list[Any] = []
+
+    def fail_duplicate(*_a: Any, **_kw: Any) -> Any:
+        raise AssertionError("duplicate claims_map pass should not run before export_site_data")
+
+    def fake_export(*_a: Any, **kw: Any) -> dict[str, Any]:
+        export_calls.append(kw)
+        return {"invalid_reviews": []}
+
+    reg = Registry.load(REPO_ROOT)
+    monkeypatch.setattr(gate.subprocess, "run", fake_run)
+    monkeypatch.setattr(Registry, "load", classmethod(lambda cls_, *a, **kw: reg))
+    monkeypatch.setattr(a4b_normaliser, "view_entry", lambda *_a, **_kw: {})
+    monkeypatch.setattr(a4b_site, "claims_map_input", fail_duplicate)
+    monkeypatch.setattr(a4b_site, "claims_map", fail_duplicate)
+    monkeypatch.setattr(a4b_compiler, "materialize_open_core_views", lambda *_a, **_kw: {})
+    monkeypatch.setattr(a4b_site, "export_site_data", fake_export)
+    monkeypatch.setattr(check_mod, "_run_site_build_dry_run", lambda *a, **kw: build_calls.append(a))
+
+    out, errs = gate._stage_and_check_entry(repo, cls, blobs)
+    assert errs == []
+    assert out is not None and not out.get("not_checked")
+    assert errs == []
+    assert len(export_calls) == 1
+    assert len(build_calls) == 1
