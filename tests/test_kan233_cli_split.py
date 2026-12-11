@@ -44,7 +44,7 @@ EXPECTED_SUBMODULES: tuple[str, ...] = (
 EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
     "lookup": ("lookup", "lookup-taxon"),
     "datasets": ("peek-file", "lint-ast", "check-dataset", "parse-dataset", "model-dataset", "run-dataset"),
-    "check": ("check-paper", "sentence-locator", "make-verify", "compare-blind"),
+    "check": ("check-paper", "sentence-locator", "make-verify", "compare-blind", "handback-summary"),
     "compiler": (
         "compile",
         "question-view",
@@ -112,6 +112,9 @@ PINNED_COMMAND_ORDER: tuple[str, ...] = (
     "playbook",
     "suggest-term",
 )
+
+APPENDED_MODULE_COMMANDS: tuple[str, ...] = ("handback-summary",)
+ALL_EXPECTED_COMMAND_ORDER: tuple[str, ...] = PINNED_COMMAND_ORDER + APPENDED_MODULE_COMMANDS
 
 PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
     "lookup": (0, ("--taxon", "--kind", "--limit", "--batch", "--compact", "--taxonomy-dir")),
@@ -184,6 +187,7 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
             "--json",
         ),
     ),
+    "handback-summary": (0, ("--papers-root", "--json")),
 }
 
 
@@ -211,7 +215,7 @@ def test_cli_module_decomposition_and_packaging() -> None:
             assert cli._COMMANDS[cmd] == cmds[cmd]
             seen_cmds.add(cmd)
 
-    assert seen_cmds == set(PINNED_COMMAND_ORDER)
+    assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER)
     assert set(cli._COMMANDS) == seen_cmds
 
 
@@ -397,12 +401,12 @@ def test_cli_facade_delattr_propagates_and_restores(monkeypatch: pytest.MonkeyPa
 
 def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli._COMMAND_ORDER == PINNED_COMMAND_ORDER
-    assert set(PINNED_HELP_EXPECTATIONS) == set(PINNED_COMMAND_ORDER)
+    assert set(PINNED_HELP_EXPECTATIONS) == set(ALL_EXPECTED_COMMAND_ORDER)
 
     parser = cli._build_parser()
     sub_actions = [a for a in parser._actions if hasattr(a, "choices") and isinstance(a.choices, dict)]
     assert len(sub_actions) == 1
-    assert tuple(sub_actions[0].choices.keys()) == PINNED_COMMAND_ORDER
+    assert tuple(sub_actions[0].choices.keys()) == ALL_EXPECTED_COMMAND_ORDER
 
     assert cli._dispatch(SimpleNamespace(cmd="no-such-command")) == 1
 
@@ -411,15 +415,15 @@ def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> No
     assert exc_top.value.code == 0
     top_out = capsys.readouterr().out
     assert "Agents for Biology (a4b) verification toolkit" in top_out
-    assert "{" + ",".join(PINNED_COMMAND_ORDER) + "}" in top_out
+    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER) + "}" in top_out
     last_pos = -1
     subcmd_section = top_out.split("positional arguments:", 1)[1]
-    for cmd in PINNED_COMMAND_ORDER:
+    for cmd in ALL_EXPECTED_COMMAND_ORDER:
         m = re.search(rf"(?m)^    {re.escape(cmd)}(?: |\n)", subcmd_section)
         assert m is not None and m.start() > last_pos, f"subcommand {cmd!r} out of pinned order in --help output"
         last_pos = m.start()
 
-    for cmd in PINNED_COMMAND_ORDER:
+    for cmd in ALL_EXPECTED_COMMAND_ORDER:
         expected_code, expected_tokens = PINNED_HELP_EXPECTATIONS[cmd]
         if cmd == "prep-paper":
             assert cli.main([cmd, "--help"]) == expected_code
@@ -453,7 +457,7 @@ def test_cli_subprocess_entrypoint_and_exit_codes() -> None:
 
     top = run_cli("--help")
     assert top.returncode == 0, top.stderr
-    assert "{" + ",".join(PINNED_COMMAND_ORDER) + "}" in top.stdout
+    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER) + "}" in top.stdout
 
     nxt = run_cli("next", "--help")
     assert nxt.returncode == 0, nxt.stderr

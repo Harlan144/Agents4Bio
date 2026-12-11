@@ -178,7 +178,8 @@ Before opening a pull request, inspect the `completeness` object from `a4b check
 
 An agent that cannot go on does not stop silently, and it does not hand in a partial entry as if it were whole.
 
-- **It writes a blocked record.** The record names the paper, the step the agent stopped at and the reason, under one of the fixed headings for blockers (see What every run logs).
+- **It writes a blocked record.** The record names the paper, the step the agent stopped at and the reason, under one of the fixed headings for blockers (see What every run logs). Structured handback notes follow `schema/v0.1/relay_note.schema.json` (`timestamp`, `contributor`, `stage`, `outcome`, and optional `verified_facts` and `short_diagnostic`) and go in the draft PR or issue ticket (never committed as `relay.jsonl` inside a `papers/<shard>/PMC<id>/` entry, which `a4b check-paper` and the PR gate refuse).
+- **Unsupported formats or repositories hand back cleanly.** When a dataset or table uses an unsupported file format or repository (including `.rds`, folded from `NEEDS_R_RDS_CONVERTER`, as well as `.pzfx`, `.mztab`, `.mtx.gz`, or unsupported portals), the agent records `outcome: "UNSUPPORTED_FORMAT_OR_REPO"` with `verified_facts` carrying `file_ext`, `repo_domain`, and `sample_url` in the draft PR or issue comment instead of improvising an ad-hoc parser. When collecting structured `relay.jsonl` notes in a local tree outside `papers/` (or stored format 0.1 fixtures), `a4b handback-summary` validates them and counts blocked papers per `file_ext` and `repo_domain`.
 - **A model that declines a paper is one such case.** When the model behind an agent declines to read a paper, or to go on with it, the reason is recorded under the heading "the model declined the paper".
 - **Finished parts stay.** The files and the slices that pass their check are handed in with the record.
 - **Another agent picks up the rest,** starting from the record.

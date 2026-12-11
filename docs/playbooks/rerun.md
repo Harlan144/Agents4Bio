@@ -34,6 +34,7 @@ a4b reproduce-data papers/<shard>/PMC<id> \
 - Use `--table-file <table_id>=<path>` (kept outside the repository) instead of or alongside `--fetch` when supplying downloaded local files.
 - Use `--dry-run` to preview the receipt without writing to `reproductions/`.
 - `holder_proof` is optional.
+- Never improvise a custom parser for an unsupported file format or repository. If a table requires an unsupported format or portal, do **not** commit `relay.jsonl` or any file other than `reproductions/<your-login-in-lowercase>.yaml` (the PR gate refuses `relay.jsonl` inside `papers/`): report `outcome: "UNSUPPORTED_FORMAT_OR_REPO"` (`verified_facts`: `file_ext`, `repo_domain`, `sample_url`) on the issue ticket or PR comment (and release any desk lease with `--reason blocked`).
 
 ## 3. Check and submit the receipt
 

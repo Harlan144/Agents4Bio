@@ -1,4 +1,4 @@
-"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `make-verify`, `compare-blind`)."""
+"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `make-verify`, `compare-blind`, `handback-summary`)."""
 
 from __future__ import annotations
 
@@ -74,9 +74,36 @@ def _run_compare_blind(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_handback_summary(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_hs = sub.add_parser(
+        "handback-summary",
+        help="Validate relay.jsonl handbacks and count blocked papers by file_ext and repo_domain",
+    )
+    p_hs.add_argument(
+        "--papers-root",
+        default="papers",
+        help="Root folder containing paper directories with relay.jsonl files (default: papers)",
+    )
+    p_hs.add_argument("--json", action="store_true", help="Print JSON output")
+    return p_hs
+
+
+def _run_handback_summary(args: argparse.Namespace) -> int:
+    from a4b.relay import format_handback_summary, summarize_relay_handbacks
+
+    try:
+        summary = summarize_relay_handbacks(args.papers_root)
+    except (OSError, ValueError) as exc:
+        print(f"handback-summary failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(summary, indent=2) if args.json else format_handback_summary(summary))
+    return 0
+
+
 COMMANDS: dict[str, CommandSpec] = {
     "check-paper": (_add_check_paper, _run_check_paper),
     "sentence-locator": (_add_sentence_locator, _run_sentence_locator),
     "make-verify": (_add_make_verify, _run_make_verify),
     "compare-blind": (_add_compare_blind, _run_compare_blind),
+    "handback-summary": (_add_handback_summary, _run_handback_summary),
 }

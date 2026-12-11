@@ -30,6 +30,7 @@ from a4b.grounding import (
     recompute_p_value,
 )
 from a4b.registry import Registry, find_repo_root
+from a4b.relay import load_relay_file
 from a4b.schema_validator import load_and_validate
 
 
@@ -743,6 +744,15 @@ def check_paper_dir(
                         f"Link '{clid} <-> {ctid}' mismatches model_system ('{claim_ms}' vs '{contrast_ms}') "
                         "and must use link_status='proxy_only'"
                     )
+
+    relay_path = pdir / "relay.jsonl"
+    if os.path.lexists(relay_path):
+        try:
+            _, relay_errors = load_relay_file(relay_path, repo_root=root)
+        except (OSError, ValueError) as exc:
+            errors.append(f"relay.jsonl: {exc}")
+        else:
+            errors.extend(relay_errors)
 
     if ungrounded:
         _not_run(

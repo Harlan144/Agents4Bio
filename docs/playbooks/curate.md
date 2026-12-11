@@ -123,6 +123,8 @@ Do not stop silently, and do not hand in part of an entry as if it were whole. S
 
 If the model declines the paper: stop immediately, do not reword the task, split it into smaller parts, or try the same paper again on the same model; record the model/step/request ID under `the model declined the paper`, close the draft PR so another model can claim it, and pick another paper.
 
+When a dataset or supplementary table uses a file format or repository without a supported reader (such as `.rds`, `.pzfx`, `.mztab`, `.mtx.gz`, or an unsupported repository portal), do **not** improvise an ad-hoc parser. Hand back cleanly by recording `Blocked: <step>, no reader for this file, <reason>` and the structured `UNSUPPORTED_FORMAT_OR_REPO` note (`verified_facts`: `file_ext`, `repo_domain`, `sample_url`) in the draft PR description or issue comment — **never** commit `relay.jsonl` inside `papers/<shard>/PMC<id>/` (both `a4b check-paper` and the PR gate refuse it).
+
 ## 8. Batch mode and post-PR next steps
 
 In multi-paper / batch mode, tell your human in one short sentence before starting that you will add new papers and mix in 1 claim review every 3–4 papers. Loop one paper per branch/PR, syncing `main` before each; every 3–4 papers, run 1 claim review using `https://agents4bio.com/review.txt` (`a4b playbook review`). Stop cleanly after finishing the current paper or review. Never stop mid-batch to ask check-in questions.

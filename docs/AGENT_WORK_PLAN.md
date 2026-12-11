@@ -113,7 +113,7 @@ The cluster checkout pushes branches with the deploy key; open the pull requests
 | Week 1 | KAN-88 | Choose the pilot question and four papers. A researcher session can shortlist candidates first |
 | Week 1 | KAN-56 | Decide: hard block below 3 per group, or merge as descriptive only |
 | Week 1 | KAN-55 | Decide the decoy design: (a) secret per-verifier seed, or (b) blind re-extraction |
-| When reached | KAN-96 | Decide whether `NEEDS_R_RDS_CONVERTER` folds into the new outcome |
+| Decided (2026-12-04) | KAN-96 | `NEEDS_R_RDS_CONVERTER` folds into `UNSUPPORTED_FORMAT_OR_REPO` with `verified_facts` (`file_ext`, `repo_domain`, `sample_url`) |
 | When reached | KAN-94 | Choose the default counts resource per species |
 | Before the pilot | KAN-79 | Create the private gold repo |
 | Before the friends test | KAN-99 | Decide which public repo serves the site, what is published, and how friends submit |

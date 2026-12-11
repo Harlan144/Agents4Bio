@@ -6,16 +6,51 @@
   "required": ["timestamp", "contributor", "stage", "outcome"],
   "additionalProperties": false,
   "properties": {
-    "timestamp": { "type": "string" },
-    "contributor": { "type": "string" },
+    "timestamp": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "contributor": { "type": "string", "minLength": 1, "maxLength": 100 },
     "stage": { "enum": ["EXTRACT", "SCOUT", "ADAPTER_DRAFT", "ADAPTER_RUN", "VERIFY", "AUDIT"] },
     "outcome": {
       "enum": [
-        "NEEDS_HPC_EXECUTION", "SPLIT_PROPOSED", "DATA_NOT_DEPOSITED",
-        "REPLICATES_UNIDENTIFIABLE", "NEEDS_R_RDS_CONVERTER", "COLLINEAR_BATCH", "COMPLETED"
+        "NEEDS_HPC_EXECUTION",
+        "SPLIT_PROPOSED",
+        "DATA_NOT_DEPOSITED",
+        "REPLICATES_UNIDENTIFIABLE",
+        "UNSUPPORTED_FORMAT_OR_REPO",
+        "COLLINEAR_BATCH",
+        "COMPLETED"
       ]
     },
-    "verified_facts": { "type": "object" },
+    "verified_facts": {
+      "type": "object",
+      "maxProperties": 16,
+      "properties": {
+        "file_ext": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "repo_domain": { "type": "string", "minLength": 1, "maxLength": 253 },
+        "sample_url": { "type": "string", "minLength": 1, "maxLength": 512 }
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"],
+        "maxLength": 256
+      }
+    },
     "short_diagnostic": { "type": "string", "maxLength": 280 }
+  },
+  "if": {
+    "properties": { "outcome": { "const": "UNSUPPORTED_FORMAT_OR_REPO" } },
+    "required": ["outcome"]
+  },
+  "then": {
+    "required": ["verified_facts"],
+    "properties": {
+      "verified_facts": {
+        "type": "object",
+        "required": ["file_ext", "repo_domain", "sample_url"],
+        "properties": {
+          "file_ext": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "repo_domain": { "type": "string", "minLength": 1, "maxLength": 253 },
+          "sample_url": { "type": "string", "minLength": 1, "maxLength": 512 }
+        }
+      }
+    }
   }
 }
