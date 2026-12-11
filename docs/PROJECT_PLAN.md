@@ -107,7 +107,7 @@ Data processing runs on contributors' machines rather than a central server runn
 - **Backbone & ontology expansion:**
   - Full Open Targets import by licence layer with quarterly refreshes and ChEMBL-to-ChEBI drug mapping (`KAN-123`) plus automated disease-view selection (`KAN-235`).
   - Expansion across 5–10 diverse diseases and licence-reviewed curated sources (candidates: Monarch as second backbone, CELLxGENE Census, SIGNOR, Human Protein Atlas, CollecTRI, direct STRING, Reactome, GWAS Catalog).
-  - Full species-level NCBI taxonomy (`KAN-181`), protein/trait ontologies, DIOPT orthologs, ENCODE regulatory elements, shared concept cards (`KAN-160`), and map post-processing (`KAN-237`).
+  - Full species-level NCBI taxonomy (`KAN-181`), protein/trait ontologies, DIOPT orthologs, ENCODE regulatory elements, shared concept cards (`KAN-160`, [design note](DESIGN_CONCEPT_CARDS.md)), and map post-processing (`KAN-237`).
   - Additional contrast models (`continuous`, `time_course`, `dose_response`), effect metrics (`log_OR`, `r`, `slope`), and non-molecular modules (clinical/epidemiological cohorts, mixed-effects behavioural models, comparative `PGLS`).
 - **Closed-access & non-reuse completion:** Second-reader sentence hashes for closed-access papers (`KAN-104`) and sentence fingerprints for `models_disease` and `discrepancies` on non-reuse papers (`KAN-161`).
 - **Public launch & full web experience:**
