@@ -115,7 +115,12 @@ def test_seed_relations_still_come_back(reg: Registry) -> None:
     assert len(seed) == 4
     for rel in seed:
         for me, other in ((rel["subject"], rel["object"]), (rel["object"], rel["subject"])):
-            assert {"target": other, **rel} in reg.orthologs_of(me), (me, rel)
+            matches = [r for r in reg.orthologs_of(me) if r["target"] == other and r["predicate"] == rel["predicate"]]
+            assert len(matches) == 1, (me, rel, matches)
+            if rel["predicate"] == "ortholog_of" and any("relation_type" in r for r in matches):
+                assert matches[0]["source"] == "Ensembl Compara"
+            else:
+                assert matches[0] == {"target": other, **rel}, (me, rel)
 
 
 def test_counts_match_manifest(reg: Registry) -> None:

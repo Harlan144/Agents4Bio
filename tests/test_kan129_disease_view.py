@@ -256,9 +256,9 @@ def test_link_layer_is_the_stricter_of_claim_and_assertion(reg, views, synth_pap
 
 
 def test_duplicate_ortholog_records_give_one_link_per_assertion(reg, tmp_path):
-    """Asns has a seed ortholog record with no relation type and a Compara one; the typed record is kept."""
+    """Asns has a seed ortholog record and a Compara one; Compara replaces the seed record."""
     raw = [r for r in reg.orthologs_of(ASNS_MOUSE) if r["target"] == ASNS]
-    assert len(raw) == 2
+    assert len(raw) == 1 and raw[0]["source"] == "Ensembl Compara"
     assert gene_matches(reg, ASNS_MOUSE)[ASNS]["relation_type"] == "one2one"
     atf4 = reg.orthologs_of(ATF4_MOUSE)
     assert {r["target"] for r in atf4} >= {"WBGene00000221"}  # a worm seed record, not a human gene

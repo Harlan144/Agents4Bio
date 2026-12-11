@@ -1202,16 +1202,18 @@ class Registry:
 
     def orthologs_of(self, term_id: str) -> list[dict[str, Any]]:
         """Relations of the seed (ortholog_of and encodes), then the Ensembl Compara orthologs between a species
-        of the gene tables and human, in either direction. A Compara record has the seed keys (target, subject, predicate, object,
-        cardinality, source) plus release (source and release are those recorded for the ortholog file the pair is
-        in, e.g. Ensembl Genomes Pan Compara for Arabidopsis), relation_type, ensembl_homology_type, member_type,
-        is_high_confidence, goc_score and wga_coverage. subject is the non-human gene and object the human gene;
-        relation_type and cardinality are seen from term_id (one2many, 1:n: term_id has several targets), so a
-        one2many or many2many record is a weaker link than one2one. An unknown ID or a gene with no ortholog
-        gives an empty list."""
-        out = self._seed_relations_of(term_id)
+        of the gene tables and human, in either direction; when Compara covers an ortholog_of pair, the Compara
+        record replaces the matching seed pair so pairs are not returned twice. A Compara record has the seed keys
+        (target, subject, predicate, object, cardinality, source) plus release (source and release are those recorded
+        for the ortholog file the pair is in, e.g. Ensembl Genomes Pan Compara for Arabidopsis), relation_type,
+        ensembl_homology_type, member_type, is_high_confidence, goc_score and wga_coverage. subject is the non-human
+        gene and object the human gene; relation_type and cardinality are seen from term_id (one2many, 1:n: term_id
+        has several targets), so a one2many or many2many record is a weaker link than one2one. An unknown ID or a
+        gene with no ortholog gives an empty list."""
         cols = "gene, human_gene, relation_type, ensembl_homology_type, member_type, is_high_confidence, " \
                "goc_score, wga_coverage, f.source, f.release"
+        compara: list[dict[str, Any]] = []
+        compara_pairs: set[frozenset[str]] = set()
         for side, other in (("gene", "human_gene"), ("human_gene", "gene")):
             for m, h, rel, label, member, hc, goc, wga, source, release in self._db.execute(
                     f"SELECT {cols} FROM orthologs JOIN ortholog_files f ON f.id = file_id "
@@ -1219,12 +1221,17 @@ class Registry:
                 if side == "human_gene":
                     rel = {"one2many": "many2one", "many2one": "one2many"}.get(rel, rel)
                 one, many = rel.split("2")
-                out.append({"target": h if side == "gene" else m, "subject": m, "predicate": "ortholog_of",
-                            "object": h, "cardinality": f"{'1' if one == 'one' else 'n'}:{'1' if many == 'one' else 'n'}",
-                            "source": source, "release": release,
-                            "relation_type": rel, "ensembl_homology_type": label, "member_type": member,
-                            "is_high_confidence": bool(hc), "goc_score": goc, "wga_coverage": wga})
-        return out
+                compara.append({"target": h if side == "gene" else m, "subject": m, "predicate": "ortholog_of",
+                                "object": h, "cardinality": f"{'1' if one == 'one' else 'n'}:{'1' if many == 'one' else 'n'}",
+                                "source": source, "release": release,
+                                "relation_type": rel, "ensembl_homology_type": label, "member_type": member,
+                                "is_high_confidence": bool(hc), "goc_score": goc, "wga_coverage": wga})
+                compara_pairs.add(frozenset((m, h)))
+        seed = [
+            r for r in self._seed_relations_of(term_id)
+            if r["predicate"] != "ortholog_of" or frozenset((r["subject"], r["object"])) not in compara_pairs
+        ]
+        return seed + compara
 
     def _seed_relations_of(self, term_id: str) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
