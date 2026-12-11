@@ -1897,6 +1897,7 @@ def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str] | None =
         ("cell_type", "cell type"),
         ("cell_line", "cell line"),
         ("model", ""),
+        ("strain_or_population", ""),
         ("taxon", ""),
         ("host_taxon", "host"),
     ):
@@ -1905,6 +1906,13 @@ def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str] | None =
             formatted = [p for p in (_format_model_perturbation(x, labels) for x in val) if p]
             if formatted:
                 parts.append(", ".join(formatted))
+        elif key == "strain_or_population":
+            if isinstance(val, list):
+                items = [" ".join(str(x).split()).strip() for x in val if isinstance(x, str) and str(x).strip()]
+                if items:
+                    parts.append(", ".join(items))
+            elif isinstance(val, str) and val.strip():
+                parts.append(" ".join(val.split()).strip())
         elif isinstance(val, list) and val:
             items = [p for p in (_resolve_ctx_label(x, labels) for x in val) if p]
             if items:
@@ -1915,6 +1923,211 @@ def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str] | None =
             if txt:
                 parts.append(f"{label}: {txt}" if label else txt)
     return " \u00b7 ".join(parts) if parts else "context: general"
+
+
+_KNOWN_RAW_NODE_KINDS = frozenset(
+    {
+        "perturbation",
+        "gene",
+        "rna",
+        "protein",
+        "chemical",
+        "disease",
+        "anatomy",
+        "cell_type",
+        "phenotype",
+        "organism",
+        "complex",
+        "variant",
+        "cell_line",
+        "exposure",
+        "pathway_or_process",
+        "cellular_component",
+        "gene_set",
+        "measured_outcome",
+        "other",
+    }
+)
+_MODALITY_DISPLAY = {"rna": "RNA", "protein": "protein"}
+_UNDIRECTED_CLAIM_DIRECTIONS = {
+    "increase": "positive correlation",
+    "decrease": "negative correlation",
+    "null": "no association",
+}
+_UNDIRECTED_LABEL_FALLBACKS = {
+    "an increase": "positive correlation",
+    "increase": "positive correlation",
+    "a decrease": "negative correlation",
+    "decrease": "negative correlation",
+    "no change": "no association",
+    "null": "no association",
+}
+_PRIORITY_MAP_STAT_KEYS = (
+    ("pearson_r", "r"),
+    ("spearman_r", "rho"),
+    ("r", "r"),
+    ("rho", "rho"),
+    ("r_squared", "R2"),
+    ("fold_change", "FC"),
+    ("log2_fold_change", "log2FC"),
+    ("log2fc", "log2FC"),
+    ("effect", "effect"),
+    ("effect_size", "effect"),
+    ("beta", "beta"),
+    ("odds_ratio", "OR"),
+    ("hazard_ratio", "HR"),
+    ("auc", "AUC"),
+    ("c_index", "C-index"),
+    ("p_value", "p"),
+    ("p_adjust", "adj. p"),
+    ("adjusted_p_value", "adj. p"),
+    ("p_value_adjusted", "adj. p"),
+    ("fdr", "FDR"),
+    ("q_value", "q"),
+)
+_SKIP_FALLBACK_STAT_KEYS = frozenset({"read_from_figure", "approximate"})
+
+
+def _node_modality_suffix(node_id: str) -> str:
+    first, sep, rest = str(node_id).partition(":")
+    if not sep:
+        return ""
+    if first in _KNOWN_RAW_NODE_KINDS:
+        raw_kind, raw_key = first, rest
+    else:
+        raw_kind, sep2, raw_key = rest.partition(":")
+        if not sep2:
+            return ""
+    if raw_kind in _MODALITY_DISPLAY:
+        return _MODALITY_DISPLAY[raw_kind]
+    if raw_kind == "perturbation":
+        _, sp, target_part = raw_key.partition(" ")
+        if sp and ":" in target_part:
+            target_kind = target_part.split(":", 1)[0]
+            if target_kind in _MODALITY_DISPLAY:
+                return _MODALITY_DISPLAY[target_kind]
+    return ""
+
+
+def _claim_direction_text(cl: dict[str, Any], *, directed: bool) -> str:
+    lbl = str(cl.get("direction_label") or "")
+    if directed:
+        return lbl
+    raw = str(cl.get("direction") or "").strip()
+    if raw in _UNDIRECTED_CLAIM_DIRECTIONS:
+        return _UNDIRECTED_CLAIM_DIRECTIONS[raw]
+    return _UNDIRECTED_LABEL_FALLBACKS.get(lbl.strip().lower(), lbl)
+
+
+def _can_render_claim_quote(paper: dict[str, Any], cl: dict[str, Any]) -> bool:
+    """Fail-closed check: only render verbatim quotes on verified `open_access_reuse` claims without `quote_withheld`."""
+    if cl.get("quote_withheld"):
+        return False
+    p_status = paper.get("access_status")
+    if p_status != "open_access_reuse":
+        return False
+    c_status = cl.get("access_status")
+    if c_status is not None and c_status != "open_access_reuse":
+        return False
+    q = cl.get("quote")
+    return isinstance(q, str) and bool(q.strip())
+
+
+def _fmt_stat_scalar(val: Any) -> str | None:
+    if isinstance(val, bool):
+        return "yes" if val else "no"
+    if isinstance(val, int):
+        return str(val)
+    if isinstance(val, float):
+        if not math.isfinite(val):
+            return None
+        return f"{val:.4g}"
+    if isinstance(val, str):
+        s = " ".join(val.split()).strip()
+        return s or None
+    return None
+
+
+def _fmt_stat_entry(label: str, val: Any) -> str | None:
+    if isinstance(val, dict):
+        if "value" in val and "relation" in val:
+            num = _fmt_stat_scalar(val.get("value"))
+            if num is None:
+                return None
+            op = {"below": "<", "above": ">", "equal": "="}.get(str(val.get("relation") or "equal"), "=")
+            return f"{label} {op} {num}"
+        if "low" in val and "high" in val:
+            lo = _fmt_stat_scalar(val.get("low"))
+            hi = _fmt_stat_scalar(val.get("high"))
+            if lo is None or hi is None:
+                return None
+            lvl = _fmt_stat_scalar(val.get("level"))
+            prefix = f"{lvl}% CI" if lvl else "CI"
+            return f"{prefix} [{lo}, {hi}]"
+        return None
+    s = _fmt_stat_scalar(val)
+    return f"{label} = {s}" if s is not None else None
+
+
+def _format_reported_stats_summary(stats: Any, *, limit: int = 4) -> str:
+    if not isinstance(stats, dict) or not stats:
+        return ""
+    items: list[str] = []
+    seen: set[str] = set()
+    for key, label in _PRIORITY_MAP_STAT_KEYS:
+        if key in stats and stats[key] not in (None, ""):
+            formatted = _fmt_stat_entry(label, stats[key])
+            if formatted:
+                items.append(formatted)
+                seen.add(key)
+        if len(items) >= limit:
+            break
+    if len(items) < limit and "ci" in stats and "ci" not in seen:
+        formatted = _fmt_stat_entry("CI", stats["ci"])
+        if formatted:
+            items.append(formatted)
+            seen.add("ci")
+    if len(items) < limit:
+        for key in sorted(stats):
+            if key in seen or key in _SKIP_FALLBACK_STAT_KEYS:
+                continue
+            val = stats[key]
+            if val in (None, ""):
+                continue
+            formatted = _fmt_stat_entry(str(key).replace("_", " "), val)
+            if formatted:
+                items.append(formatted)
+            if len(items) >= limit:
+                break
+    return " \u00b7 ".join(items)
+
+
+def _render_claim_evidence_details(paper: dict[str, Any], cl: dict[str, Any]) -> str:
+    show_quote = _can_render_claim_quote(paper, cl)
+    stats_txt = _format_reported_stats_summary(cl.get("reported_stats"))
+    if not show_quote and not stats_txt:
+        return ""
+    loc = cl.get("locator")
+    loc_parts: list[str] = []
+    if isinstance(loc, dict):
+        for field in ("section", "figure_or_table"):
+            raw = loc.get(field)
+            if isinstance(raw, str) and raw.strip():
+                loc_parts.append(" ".join(raw.split()).strip())
+    loc_txt = " \u00b7 ".join(loc_parts)
+    body_parts: list[str] = []
+    if show_quote:
+        q_txt = " ".join(str(cl["quote"]).split()).strip()
+        body_parts.append(f'<blockquote class="claim-evidence-quote">&ldquo;{e(q_txt)}&rdquo;</blockquote>')
+    meta_bits = [b for b in (loc_txt, stats_txt) if b]
+    if meta_bits:
+        body_parts.append(f'<div class="claim-evidence-meta muted">{e(" · ".join(meta_bits))}</div>')
+    return (
+        '<details class="claim-evidence-details">'
+        "<summary>Evidence</summary>"
+        f'<div class="claim-evidence-body">{"".join(body_parts)}</div>'
+        "</details>"
+    )
 
 
 def _shorten(txt: str, limit: int = 24) -> str:
@@ -4090,7 +4303,7 @@ def _render_claims_map_body(
             status_html = '<span class="claim-kind-single">Single-paper claim</span>'
 
         undirected_meta_html = (
-            '<span class="obs-tag">association (no direction)</span><span>&middot;</span>'
+            '<span class="obs-tag">association (no direction)</span> &middot; '
             if is_undirected
             else ""
         )
@@ -4100,11 +4313,14 @@ def _render_claims_map_body(
         else:
             d0 = lk["directions"][0]
             if d0 == "increase":
-                dir_summary = '<span style="color:var(--pos-fg);">+ increase</span>'
+                dir_txt = "+ positive correlation" if is_undirected else "+ increase"
+                dir_summary = f'<span class="pos-fg">{dir_txt}</span>'
             elif d0 == "decrease":
-                dir_summary = '<span style="color:var(--neg-fg);">- decrease</span>'
+                dir_txt = "- negative correlation" if is_undirected else "- decrease"
+                dir_summary = f'<span class="neg-fg">{dir_txt}</span>'
             elif d0 == "null":
-                dir_summary = '<span class="muted">0 no change</span>'
+                dir_txt = "0 no association" if is_undirected else "0 no change"
+                dir_summary = f'<span class="muted">{dir_txt}</span>'
             elif d0 == "absent":
                 dir_summary = '<span class="muted">&#8709; absent</span>'
             else:
@@ -4130,10 +4346,13 @@ def _render_claims_map_body(
             claim_items = []
             for cl in p["claims"][:MAP_PREVIEW_CLAIMS_PER_PAPER]:
                 oq_tag = ' <span class="obs-tag">open question</span>' if cl.get("claim_type") == "open_question" else ""
+                cl_dir_txt = _claim_direction_text(cl, directed=not is_undirected)
+                ev_html = _render_claim_evidence_details(p, cl)
                 claim_items.append(
-                    f'<li><span class="code-id">{e(cl["claim_id"])}</span>: '
-                    f'{e(cl["predicate_label"])} &middot; <strong>{e(cl["direction_label"])}</strong> '
-                    f'&middot; <span class="muted">{e(cl["significance_label"])}</span>{oq_tag}</li>'
+                    f'<li><code>{e(cl["claim_id"])}</code>: '
+                    f'{e(cl["predicate_label"])} &middot; <strong>{e(cl_dir_txt)}</strong> '
+                    f'&middot; <span class="muted">{e(cl["significance_label"])}</span>{oq_tag}'
+                    f'{ev_html}</li>'
                 )
             if len(p["claims"]) > MAP_PREVIEW_CLAIMS_PER_PAPER:
                 extra_c = len(p["claims"]) - MAP_PREVIEW_CLAIMS_PER_PAPER
@@ -4143,7 +4362,7 @@ def _render_claims_map_body(
                 )
             paper_blocks.append(
                 f'<div class="claim-paper-block">'
-                f'<div><strong class="code-id">{e(p["paper_id"])}</strong>{e(yr)} &middot; <span class="code-id muted">{e(ds_txt)}</span></div>'
+                f'<div><strong class="code-id">{e(p["paper_id"])}</strong>{e(yr)} &middot; <code class="muted">{e(ds_txt)}</code></div>'
                 f'<ul class="claim-sublist">{"".join(claim_items)}</ul>'
                 f"</div>"
             )
@@ -4154,6 +4373,10 @@ def _render_claims_map_body(
                 f'<a href="{e(papers_href)}">Papers</a>)</div>'
             )
 
+        src_mod = _node_modality_suffix(str(lk["source"]))
+        tgt_mod = _node_modality_suffix(str(lk["target"]))
+        src_mod_note = f' <span class="map-mod-tag muted">({e(src_mod)})</span>' if src_mod else ""
+        tgt_mod_note = f' <span class="map-mod-tag muted">({e(tgt_mod)})</span>' if tgt_mod else ""
         src_key_note = f' <span class="code-id muted">({e(src["key"])})</span>' if src["has_registry_id"] else ""
         tgt_key_note = f' <span class="code-id muted">({e(tgt["key"])})</span>' if tgt["has_registry_id"] else ""
 
@@ -4162,7 +4385,7 @@ def _render_claims_map_body(
             variant_html = f'<span class="claim-link-variant muted">{e(_link_variant_note(lk, labels=context_labels))}</span>'
 
         has_oq = int(lk.get("open_question_count") or 0) > 0
-        oq_meta_html = '<span class="obs-tag">Open question</span><span>&middot;</span>' if has_oq else ""
+        oq_meta_html = '<span class="obs-tag">Open question</span> &middot; ' if has_oq else ""
         oq_detail_html = (
             f'<div class="muted">Later papers with claims on this edge: {int(lk.get("later_papers_with_claims") or 0):,}</div>'
             if has_oq
@@ -4174,14 +4397,14 @@ def _render_claims_map_body(
             f'data-cmap-undirected="{"1" if is_undirected else "0"}">'
             f"<summary>"
             f'<span class="claim-link-main">'
-            f'<strong>{e(src["label"])}</strong>{src_key_note}'
+            f'<strong>{e(src["label"])}</strong>{src_mod_note}{src_key_note}'
             f'<span class="claim-link-verb">{arrow_sym} {e(lk["predicate_family_label"])}</span>'
-            f'<strong>{e(tgt["label"])}</strong>{tgt_key_note}'
+            f'<strong>{e(tgt["label"])}</strong>{tgt_mod_note}{tgt_key_note}'
             f"{variant_html}"
             f"</span>"
             f'<span class="claim-link-meta">'
-            f"{status_html}<span>&middot;</span>{oq_meta_html}{undirected_meta_html}{dir_summary}"
-            f'<span>&middot;</span><span>{lk["n_papers"]} {_plural(lk["n_papers"], "paper")}, {lk["n_claims"]} {_plural(lk["n_claims"], "claim")}</span>'
+            f"{status_html} &middot; {oq_meta_html}{undirected_meta_html}{dir_summary}"
+            f' &middot; <span>{lk["n_papers"]} {_plural(lk["n_papers"], "paper")}, {lk["n_claims"]} {_plural(lk["n_claims"], "claim")}</span>'
             f"</span>"
             f"</summary>"
             f'<div class="claim-link-detail">'

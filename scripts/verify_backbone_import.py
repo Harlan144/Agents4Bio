@@ -139,6 +139,12 @@ JENSEN_TISSUE_EXPERIMENTS_EXCLUDED = frozenset({
     "Cardiac proteome",
     "UniGene",
 })
+JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST = frozenset({
+    "UniProtKB",
+    "UniProtKB-RC",
+    "UniProt",
+    "HPA",
+})
 MANDATORY_PROVENANCE_SOURCES = frozenset({
     "goa_human",
     "jensen_compartments",
@@ -162,6 +168,7 @@ GO_HTP_EXPERIMENTAL = frozenset({"HTP", "HDA", "HMP", "HGI", "HEP"})
 GO_CURATED_KNOWLEDGE_CODES = frozenset({"TAS", "IC"})
 GO_OPEN_CORE_CODES = GO_CLASSICAL_EXPERIMENTAL | GO_HTP_EXPERIMENTAL | GO_CURATED_KNOWLEDGE_CODES
 JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
+JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
 GO_PHYLOGENETIC_CODES = frozenset({"IBA"})
 GO_CHANNEL_BY_CODE = {
     **{c: "curated_experimental" for c in GO_CLASSICAL_EXPERIMENTAL},
@@ -424,6 +431,32 @@ def _validate_manifest(manifest: Any, release_dir: Path) -> dict[str, Any]:
     return manifest
 
 
+def _validate_jensen_tissues_knowledge(tbl_name: str, idx: int, det: Any, ev_type: Any) -> None:
+    if det is None:
+        raise ValueError(f"{tbl_name}[{idx}] jensen_tissues missing source_detail object")
+    ch_file = det.get("channel_file")
+    if ch_file not in JENSEN_CHANNEL_FILES:
+        raise ValueError(
+            f"{tbl_name}[{idx}] jensen_tissues channel_file must be in {sorted(JENSEN_CHANNEL_FILES)}, got {ch_file!r}"
+        )
+    sdb = det.get("source_db")
+    if not isinstance(sdb, str) or sdb not in JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST:
+        raise ValueError(f"{tbl_name}[{idx}] jensen_tissues knowledge source_db {sdb!r} is not allowlisted")
+    if not isinstance(ev_type, str) or ev_type not in JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST:
+        raise ValueError(f"{tbl_name}[{idx}] jensen_tissues knowledge evidence_type {ev_type!r} not allowlisted")
+    det_ev = det.get("evidence_code")
+    if det_ev != ev_type:
+        raise ValueError(
+            f"{tbl_name}[{idx}] jensen_tissues knowledge source_detail.evidence_code {det_ev!r} must match evidence_type {ev_type!r}"
+        )
+    det_codes = det.get("evidence_codes")
+    if det_codes is not None and (
+        not isinstance(det_codes, list)
+        or any(not isinstance(c, str) or c not in JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST for c in det_codes)
+    ):
+        raise ValueError(f"{tbl_name}[{idx}] jensen_tissues knowledge evidence_codes holds disallowed code in {det_codes!r}")
+
+
 def _validate_data_row(
     tbl_name: str,
     idx: int,
@@ -575,6 +608,8 @@ def _validate_data_row(
                 raise ValueError(
                     f"{tbl_name}[{idx}] jensen_tissues experiments require allowlisted source, got {sdb!r}/{ev_type!r}"
                 )
+        elif tbl_name != "levels":
+            _validate_jensen_tissues_knowledge(tbl_name, idx, det, ev_type)
     if src == "gtex_v10_eqtl":
         for field, raw_val in r.items():
             vals = raw_val if isinstance(raw_val, list) else [raw_val]

@@ -140,7 +140,7 @@ def _normalise_gtex_variant(raw_vid: str) -> str:
         if chrom == "M":
             chrom = "MT"
         return f"{chrom}_{m.group(2)}_{m.group(3).upper()}_{m.group(4).upper()}"
-    return vid
+    raise ValueError(f"malformed or non-b38 GTEx variant_id refused (expected chrom_pos_ref_alt[_b38]): {vid!r}")
 
 
 def _extract_rsid(row: Mapping[str, str]) -> str | None:
@@ -518,15 +518,18 @@ def build_gtex_eqtl_tables(
 
     assertion_excl_total = sum(cnt for (tbl, _), cnt in excl_counts.items() if tbl == "backbone_assertions")
     variant_excl_total = sum(cnt for (tbl, _), cnt in excl_counts.items() if tbl == "variant_assertions")
-    assert total_rows == total_egenes_lines + total_sp_lines, (
-        f"GTEx row count mismatch: {total_rows} != {total_egenes_lines + total_sp_lines}"
-    )
-    assert len(assertion_rows) + assertion_excl_total == total_egenes_lines, (
-        f"GTEx eGenes accounting mismatch: {len(assertion_rows)} + {assertion_excl_total} != {total_egenes_lines}"
-    )
-    assert len(variant_rows) + variant_excl_total == total_sp_lines + emitted_lead_variants, (
-        f"GTEx variant accounting mismatch: {len(variant_rows)} + {variant_excl_total} != {total_sp_lines} + {emitted_lead_variants}"
-    )
+    if total_rows != total_egenes_lines + total_sp_lines:
+        raise ValueError(
+            f"GTEx row count mismatch: {total_rows} != {total_egenes_lines + total_sp_lines}"
+        )
+    if len(assertion_rows) + assertion_excl_total != total_egenes_lines:
+        raise ValueError(
+            f"GTEx eGenes accounting mismatch: {len(assertion_rows)} + {assertion_excl_total} != {total_egenes_lines}"
+        )
+    if len(variant_rows) + variant_excl_total != total_sp_lines + emitted_lead_variants:
+        raise ValueError(
+            f"GTEx variant accounting mismatch: {len(variant_rows)} + {variant_excl_total} != {total_sp_lines} + {emitted_lead_variants}"
+        )
 
     exclusions = [
         {

@@ -30,6 +30,90 @@
     { text: 'mixed / other', cls: 'is-mixed' },
     { text: '\u2205 absent', cls: 'is-null' }
   ];
+  var DIR_META_UNDIR = [
+    { text: '+ positive correlation', cls: 'is-pos' },
+    { text: '- negative correlation', cls: 'is-neg' },
+    { text: '0 no association', cls: 'is-null' },
+    { text: 'mixed / other', cls: 'is-mixed' },
+    { text: '\u2205 absent', cls: 'is-null' }
+  ];
+  var KNOWN_RAW_KINDS = {
+    perturbation: 1, gene: 1, rna: 1, protein: 1, chemical: 1, disease: 1,
+    anatomy: 1, cell_type: 1, phenotype: 1, organism: 1, complex: 1, variant: 1,
+    cell_line: 1, exposure: 1, pathway_or_process: 1, cellular_component: 1,
+    gene_set: 1, measured_outcome: 1, other: 1
+  };
+  var MOD_ORDER = ['gene', 'rna', 'protein'];
+
+  function dirMetaFor(dirCode, directed) {
+    var table = directed ? DIR_META : DIR_META_UNDIR;
+    return table[dirCode] || table[3];
+  }
+
+  function bundleModalitySuffix(mods) {
+    if (!Array.isArray(mods) || !mods.length) return '';
+    var hasRnaOrProt = false;
+    var seen = Object.create(null);
+    for (var i = 0; i < mods.length; i++) {
+      var m = String(mods[i] || '').toLowerCase();
+      if (m === 'rna' || m === 'protein') hasRnaOrProt = true;
+      if (m) seen[m] = true;
+    }
+    if (!hasRnaOrProt) return '';
+    var parts = [];
+    for (var j = 0; j < MOD_ORDER.length; j++) {
+      var k = MOD_ORDER[j];
+      if (seen[k]) {
+        parts.push(k === 'rna' ? 'RNA' : k);
+        delete seen[k];
+      }
+    }
+    Object.keys(seen).sort().forEach(function (extra) {
+      parts.push(extra);
+    });
+    return parts.join(' / ');
+  }
+
+  function strictNodeModalitySuffix(nodeId) {
+    var nid = String(nodeId || '');
+    var c1 = nid.indexOf(':');
+    if (c1 < 0) return '';
+    var first = nid.slice(0, c1);
+    var rest = nid.slice(c1 + 1);
+    var rawKind = '';
+    var rawKey = '';
+    if (Object.prototype.hasOwnProperty.call(KNOWN_RAW_KINDS, first)) {
+      rawKind = first;
+      rawKey = rest;
+    } else {
+      var c2 = rest.indexOf(':');
+      if (c2 < 0) return '';
+      rawKind = rest.slice(0, c2);
+      rawKey = rest.slice(c2 + 1);
+    }
+    if (rawKind === 'rna') return 'RNA';
+    if (rawKind === 'protein') return 'protein';
+    if (rawKind === 'perturbation') {
+      var sp = rawKey.indexOf(' ');
+      if (sp >= 0) {
+        var tgt = rawKey.slice(sp + 1);
+        var tc = tgt.indexOf(':');
+        if (tc >= 0) {
+          var tk = tgt.slice(0, tc);
+          if (tk === 'rna') return 'RNA';
+          if (tk === 'protein') return 'protein';
+        }
+      }
+    }
+    return '';
+  }
+
+  function nodeModalitySuffix(nd, nodeMeta) {
+    if (nodeMeta && Array.isArray(nodeMeta.mods) && nodeMeta.mods.length) {
+      return bundleModalitySuffix(nodeMeta.mods);
+    }
+    return nd && nd.id ? strictNodeModalitySuffix(nd.id) : '';
+  }
 
   function isDarkTheme() {
     var explicit = document.documentElement && document.documentElement.dataset ? document.documentElement.dataset.theme : '';
@@ -1250,28 +1334,36 @@
             var otherLabel = isOut ? rec.t : rec.s;
             var otherKey = isOut ? rec.tk : rec.sk;
             var otherIdx = (otherKey && Object.prototype.hasOwnProperty.call(nodeIdxByKey, otherKey)) ? nodeIdxByKey[otherKey] : -1;
+            var selMod = isOut ? (rec.sm || '') : (rec.tm || '');
+            if (!selMod) selMod = nodeModalitySuffix(sel, selMeta);
+            var otherMod = isOut ? (rec.tm || '') : (rec.sm || '');
+            if (!otherMod && otherIdx >= 0) {
+              otherMod = nodeModalitySuffix(state.nodes[otherIdx], currentNodeLayerMeta(otherIdx));
+            }
+            var selDisplay = sel.label + (selMod ? ' (' + selMod + ')' : '');
+            var otherDisplay = otherLabel + (otherMod ? ' (' + otherMod + ')' : '');
             var isEdge = rec.st === 'edge';
             var card = mk('div', 'map-conn-card' + (isEdge ? ' is-edge' : ''));
             var top = mk('div', 'map-conn-top');
             var arrow = rec.dir ? (isOut ? ' \u2192 ' : ' \u2190 ') : ' \u2194 ';
-            top.appendChild(mk('span', 'map-conn-verb muted', (isOut ? sel.label : otherLabel) + arrow));
+            top.appendChild(mk('span', 'map-conn-verb muted', (isOut ? selDisplay : otherDisplay) + arrow));
             top.appendChild(mk('span', 'muted', String(rec.p || '') + ' \u00b7 '));
             if (otherIdx >= 0) {
-              var jumpBtn = mk('button', 'map-conn-jump', otherLabel);
+              var jumpBtn = mk('button', 'map-conn-jump', otherDisplay);
               jumpBtn.setAttribute('type', 'button');
               jumpBtn.addEventListener('click', function () {
                 selectNode(otherIdx, { fly: true });
               });
               top.appendChild(jumpBtn);
             } else {
-              top.appendChild(mk('span', '', otherLabel));
+              top.appendChild(mk('span', '', otherDisplay));
             }
             card.appendChild(top);
 
             var meta = mk('div', 'map-conn-meta');
             if (isEdge) meta.appendChild(mk('span', 'map-stat-pill is-edge', 'Edge (' + rec.np + 'p)'));
             var dc = rec.d === 'increase' ? 0 : (rec.d === 'decrease' ? 1 : (rec.d === 'null' ? 2 : ((rec.d === 'absent' && typeof DIR_META !== 'undefined' && DIR_META[4]) ? 4 : 3)));
-            var dm = DIR_META[dc] || DIR_META[3];
+            var dm = dirMetaFor(dc, !!rec.dir);
             meta.appendChild(mk('span', 'map-dir-tag ' + dm.cls, rec.da ? dm.text : 'x directions differ'));
             meta.appendChild(mk('span', 'muted', formatCount(Number(rec.nc || 0), 'claim')));
             if (rec.bundle) appendBundleBadges(meta, rec.bundle);
@@ -1313,11 +1405,15 @@
         (function (item) {
           var lk = item.link;
           var other = state.nodes[item.other];
+          var selMod = nodeModalitySuffix(sel, selMeta);
+          var otherMod = nodeModalitySuffix(other, currentNodeLayerMeta(item.other));
+          var selDisplay = sel.label + (selMod ? ' (' + selMod + ')' : '');
+          var otherDisplay = other.label + (otherMod ? ' (' + otherMod + ')' : '');
           var card = mk('div', 'map-conn-card' + (lk.status === 1 ? ' is-edge' : ''));
           var top = mk('div', 'map-conn-top');
           var arrow = lk.directed ? (item.isOut ? ' \u2192 ' : ' \u2190 ') : ' \u2194 ';
-          top.appendChild(mk('span', 'map-conn-verb muted', (item.isOut ? sel.label : other.label) + arrow));
-          var jumpBtn = mk('button', 'map-conn-jump', other.label);
+          top.appendChild(mk('span', 'map-conn-verb muted', (item.isOut ? selDisplay : otherDisplay) + arrow));
+          var jumpBtn = mk('button', 'map-conn-jump', otherDisplay);
           jumpBtn.setAttribute('type', 'button');
           jumpBtn.addEventListener('click', function () {
             selectNode(item.other, { fly: true });
@@ -1330,7 +1426,7 @@
           if (lk.status === 1) {
             meta.appendChild(mk('span', 'map-stat-pill is-edge', 'Edge (' + lk.nPapers + 'p)'));
           }
-          var dm = DIR_META[lk.dirCode] || DIR_META[3];
+          var dm = dirMetaFor(lk.dirCode, lk.directed === 1);
           meta.appendChild(mk('span', 'map-dir-tag ' + dm.cls, lk.agree ? dm.text : 'x directions differ'));
           meta.appendChild(mk('span', 'muted', formatCount(lk.nClaims, 'claim')));
           var lMeta = currentLinkLayerMeta(lk.idx);

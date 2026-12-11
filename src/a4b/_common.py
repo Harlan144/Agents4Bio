@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import csv
+import datetime
 import errno
 import importlib
 from importlib import resources
@@ -112,6 +113,7 @@ GO_EXPERIMENTAL_CODES = GO_CLASSICAL_EXPERIMENTAL | GO_HTP_EXPERIMENTAL
 GO_CURATED_KNOWLEDGE_CODES = frozenset({"TAS", "IC"})
 GO_OPEN_CORE_CODES = GO_EXPERIMENTAL_CODES | GO_CURATED_KNOWLEDGE_CODES
 JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
+JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
 GO_PHYLOGENETIC_CODES = frozenset({"IBA"})
 GO_ELECTRONIC_CODES = frozenset({"IEA"})
 GO_CHANNEL_BY_CODE: dict[str, str] = {
@@ -309,14 +311,58 @@ def sanitize_csv_cell(value: str) -> str:
     return value
 
 
+_UPSTREAM_RELEASE_DATE_RE = re.compile(r"^([0-9]{4})-([0-9]{2})(?:-([0-9]{2}))?$")
+_UPSTREAM_RELEASE_COMPACT_DATE_RE = re.compile(r"^([0-9]{4})([0-9]{2})([0-9]{2})$")
+_UPSTREAM_RELEASE_VERSION_RE = re.compile(r"^v?[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:[-+][A-Za-z0-9._-]+)?$", re.IGNORECASE)
+
+
+def _is_valid_release_token(token: str) -> bool:
+    if not token or any(ch.isspace() for ch in token):
+        return False
+    m = _UPSTREAM_RELEASE_DATE_RE.fullmatch(token)
+    if m:
+        year, month = int(m.group(1)), int(m.group(2))
+        if not (1990 <= year <= 2100 and 1 <= month <= 12):
+            return False
+        if m.group(3) is not None:
+            try:
+                datetime.date(year, month, int(m.group(3)))
+            except ValueError:
+                return False
+        return True
+    cm = _UPSTREAM_RELEASE_COMPACT_DATE_RE.fullmatch(token)
+    if cm:
+        year, month, day = int(cm.group(1)), int(cm.group(2)), int(cm.group(3))
+        if not (1990 <= year <= 2100):
+            return False
+        try:
+            datetime.date(year, month, day)
+        except ValueError:
+            return False
+        return True
+    return bool(_UPSTREAM_RELEASE_VERSION_RE.fullmatch(token))
+
+
 def require_upstream_release(upstream_release: str | None, *, source_id: str) -> str:
-    """Require an explicit non-empty, non-placeholder upstream_release string."""
+    """Require an explicit `<source_id>@<date-or-version>` upstream_release string."""
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise ValueError("source_id must be a non-empty string")
     if not isinstance(upstream_release, str) or not upstream_release.strip():
         raise ValueError(f"{source_id}: explicit non-empty upstream_release is required")
     cleaned = upstream_release.strip()
     if cleaned in PLACEHOLDER_UPSTREAM_RELEASES:
         raise ValueError(
             f"{source_id}: placeholder upstream_release {cleaned!r} is refused; pass a real release/version stamp"
+        )
+    expected_prefix = f"{source_id.strip()}@"
+    if not cleaned.startswith(expected_prefix):
+        raise ValueError(
+            f"{source_id}: upstream_release {cleaned!r} must start with {expected_prefix!r}"
+        )
+    token = cleaned[len(expected_prefix):]
+    if not _is_valid_release_token(token):
+        raise ValueError(
+            f"{source_id}: upstream_release {cleaned!r} must end with a date (YYYY-MM[-DD]) or dotted version"
         )
     return cleaned
 

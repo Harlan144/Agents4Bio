@@ -818,6 +818,76 @@ def build_layered_map_network_payloads(
     }
 
 
+_KNOWN_RAW_KINDS = frozenset(
+    {
+        "perturbation",
+        "gene",
+        "rna",
+        "protein",
+        "chemical",
+        "disease",
+        "anatomy",
+        "cell_type",
+        "phenotype",
+        "organism",
+        "complex",
+        "variant",
+        "cell_line",
+        "exposure",
+        "pathway_or_process",
+        "cellular_component",
+        "gene_set",
+        "measured_outcome",
+        "other",
+    }
+)
+_MODALITY_DISPLAY = {"rna": "RNA", "protein": "protein"}
+_UNDIRECTED_CLAIM_DIRECTIONS = {
+    "increase": "positive correlation",
+    "decrease": "negative correlation",
+    "null": "no association",
+}
+_UNDIRECTED_LABEL_FALLBACKS = {
+    "an increase": "positive correlation",
+    "increase": "positive correlation",
+    "a decrease": "negative correlation",
+    "decrease": "negative correlation",
+    "no change": "no association",
+    "null": "no association",
+}
+
+
+def _node_modality_suffix(node_id: str) -> str:
+    first, sep, rest = node_id.partition(":")
+    if not sep:
+        return ""
+    if first in _KNOWN_RAW_KINDS:
+        raw_kind, raw_key = first, rest
+    else:
+        raw_kind, sep2, raw_key = rest.partition(":")
+        if not sep2:
+            return ""
+    if raw_kind in _MODALITY_DISPLAY:
+        return _MODALITY_DISPLAY[raw_kind]
+    if raw_kind == "perturbation":
+        _, sp, target_part = raw_key.partition(" ")
+        if sp and ":" in target_part:
+            target_kind = target_part.split(":", 1)[0]
+            if target_kind in _MODALITY_DISPLAY:
+                return _MODALITY_DISPLAY[target_kind]
+    return ""
+
+
+def _claim_direction_text(cl: dict[str, Any], *, directed: bool) -> str:
+    lbl = str(cl.get("direction_label") or "")
+    if directed:
+        return lbl
+    raw = str(cl.get("direction") or "").strip()
+    if raw in _UNDIRECTED_CLAIM_DIRECTIONS:
+        return _UNDIRECTED_CLAIM_DIRECTIONS[raw]
+    return _UNDIRECTED_LABEL_FALLBACKS.get(lbl.strip().lower(), lbl)
+
+
 def build_map_links_payload(
     claims_map: dict[str, Any],
     *,
@@ -862,7 +932,7 @@ def build_map_links_payload(
                 [
                     str(cl.get("claim_id") or ""),
                     str(cl.get("predicate_label") or ""),
-                    str(cl.get("direction_label") or ""),
+                    _claim_direction_text(cl, directed=directed),
                     str(cl.get("significance_label") or ""),
                 ]
                 for cl in cl_all[:MAP_SEARCH_CLAIMS_PER_PAPER]
@@ -878,11 +948,15 @@ def build_map_links_payload(
                 }
             )
 
+        src_mod = _node_modality_suffix(str(lk["source"]))
+        tgt_mod = _node_modality_suffix(str(lk["target"]))
         rec: dict[str, Any] = {
             "s": str(src.get("label") or ""),
             "sk": str(src.get("key") or "") if src.get("has_registry_id") else "",
+            **({"sm": src_mod} if src_mod else {}),
             "t": str(tgt.get("label") or ""),
             "tk": str(tgt.get("key") or "") if tgt.get("has_registry_id") else "",
+            **({"tm": tgt_mod} if tgt_mod else {}),
             "p": str(lk.get("predicate_family_label") or lk.get("predicate_family") or ""),
             "dir": directed,
             "st": "edge" if lk.get("status") == "edge" else "claim",
@@ -1057,7 +1131,7 @@ _LINK_ROW_REQUIRED_KEYS = {
     "papers",
     "more_p",
 }
-_LINK_ROW_ALLOWED_KEYS = _LINK_ROW_REQUIRED_KEYS | {"pids", "oq", "lpc"}
+_LINK_ROW_ALLOWED_KEYS = _LINK_ROW_REQUIRED_KEYS | {"pids", "oq", "lpc", "sm", "tm"}
 _LINK_PAPER_KEYS = {"id", "y", "ds", "more_ds", "c", "more_c"}
 
 
@@ -1097,6 +1171,9 @@ def validate_map_links_payload(
         for sk in ("s", "sk", "t", "tk", "p", "d", "ctx", "var", "rule"):
             if not isinstance(rec[sk], str):
                 raise ValueError(f"map/links.json links[{i}][{sk!r}] must be str")
+        for mk in ("sm", "tm"):
+            if mk in rec and not isinstance(rec[mk], str):
+                raise ValueError(f"map/links.json links[{i}][{mk!r}] must be str")
         if not isinstance(rec["dir"], bool) or not isinstance(rec["da"], bool):
             raise ValueError(f"map/links.json links[{i}] dir/da must be bool")
         if rec["st"] not in ("edge", "claim"):

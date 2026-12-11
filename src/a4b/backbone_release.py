@@ -497,10 +497,12 @@ def _render_license_data_md(
     for sid in active_sources:
         meta = sources_table[sid]
         rels = ", ".join(releases_by_source.get(sid) or []) or "unspecified"
+        note = (meta.get("note") or "").strip()
+        note_suffix = f" Note: {note}" if note else ""
         lines.append(
             f"- **{meta['name_on_licence_page']} (`{sid}`)** — `{meta['licence_as_read']}` "
             f"(channel: `{meta['evidence_channel']}`, release: `{rels}`, URL: {meta['upstream_url']}): "
-            f"{meta['attribution_text']}"
+            f"{meta['attribution_text']}{note_suffix}"
         )
     lines.append("")
     return "\n".join(lines)

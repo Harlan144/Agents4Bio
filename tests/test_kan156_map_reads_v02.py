@@ -813,6 +813,26 @@ def test_the_claims_map_is_the_one_the_compiled_table_gives(papers, views, reg, 
         conn.close()
     export_site_data([DISEASE], papers, views, tmp_path / "site", reg=reg)
     exported = json.loads((tmp_path / "site" / "claims_map.json").read_text(encoding="utf-8"))
+    # Direct entry-backed claims_map matches exported claims_map.json including all additive fields
+    assert json.loads(json.dumps(site.claims_map(*site.claims_map_input(papers, reg), reg))) == exported
+    exp_claims = {
+        cl["claim_id"]: cl
+        for lk in exported["links"]
+        for p in lk["papers"]
+        for cl in p["claims"]
+    }
+    assert all("access_status" in p for lk in exported["links"] for p in lk["papers"])
+    assert exp_claims[f"{B}.c03"]["locator"] == {"section": "Results", "figure_or_table": "Figure 2"}
+    assert exp_claims[f"{B}.c03"]["reported_stats"] == {"r": -0.4, "p_value": 0.01}
+    assert exp_claims[f"{A}.c04"]["reported_stats"] == {"r": 0.5, "p_value": {"value": 0.05, "relation": "below"}}
+    # Compiled claims_normalised table omits entry-level display/evidence extras; strip them before SQLite parity check
+    for lk in exported["links"]:
+        lk["context"].pop("strain_or_population", None)
+        for p in lk["papers"]:
+            p.pop("access_status", None)
+            for cl in p["claims"]:
+                for k in ("locator", "reported_stats", "quote", "quote_withheld"):
+                    cl.pop(k, None)
     assert json.loads(json.dumps(site.claims_map(rows, years, left_out, reg))) == exported
 
 

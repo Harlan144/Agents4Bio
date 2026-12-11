@@ -1164,11 +1164,11 @@
       if (!rec.da) {
         dirText = 'x directions disagree';
       } else if (rec.d === 'increase') {
-        dirText = '+ increase';
+        dirText = isUndir ? '+ positive correlation' : '+ increase';
       } else if (rec.d === 'decrease') {
-        dirText = '- decrease';
+        dirText = isUndir ? '- negative correlation' : '- decrease';
       } else if (rec.d === 'null') {
-        dirText = '0 no change';
+        dirText = isUndir ? '0 no association' : '0 no change';
       } else if (rec.d === 'absent') {
         dirText = '\u2205 absent';
       } else {
@@ -1176,8 +1176,10 @@
       }
       var bits = [
         rec.s,
+        rec.sm ? ('(' + rec.sm + ')') : '',
         rec.sk,
         rec.t,
+        rec.tm ? ('(' + rec.tm + ')') : '',
         rec.tk,
         rec.p,
         rec.ctx,
@@ -1210,6 +1212,16 @@
       return bits.join(' ').toLowerCase();
     }
 
+    function formatClaimDirLabel(rawLabel, isUndir) {
+      var lbl = String(rawLabel || '');
+      if (!isUndir) return lbl;
+      var low = lbl.trim().toLowerCase();
+      if (low === 'an increase' || low === 'increase') return 'positive correlation';
+      if (low === 'a decrease' || low === 'decrease') return 'negative correlation';
+      if (low === 'no change' || low === 'null') return 'no association';
+      return lbl;
+    }
+
     function buildDynamicRow(rec) {
       var isEdge = rec.st === 'edge';
       var isUndir = rec.u === 1;
@@ -1220,9 +1232,11 @@
       var summary = document.createElement('summary');
       var main = mkEl('span', 'claim-link-main');
       main.appendChild(mkEl('strong', '', rec.s));
+      if (rec.sm) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + rec.sm + ')'));
       if (rec.sk) main.appendChild(mkEl('span', 'code-id muted', ' (' + rec.sk + ')'));
       main.appendChild(mkEl('span', 'claim-link-verb', (rec.dir ? '\u2192 ' : '\u2194 ') + rec.p));
       main.appendChild(mkEl('strong', '', rec.t));
+      if (rec.tm) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + rec.tm + ')'));
       if (rec.tk) main.appendChild(mkEl('span', 'code-id muted', ' (' + rec.tk + ')'));
       if (rec.var) main.appendChild(mkEl('span', 'claim-link-variant muted', rec.var));
       summary.appendChild(main);
@@ -1241,15 +1255,15 @@
       if (!rec.da) {
         meta.appendChild(mkEl('span', 'status-pill status-refused', 'x Directions disagree'));
       } else if (rec.d === 'increase') {
-        var inc = mkEl('span', '', '+ increase');
+        var inc = mkEl('span', '', isUndir ? '+ positive correlation' : '+ increase');
         inc.style.color = 'var(--pos-fg)';
         meta.appendChild(inc);
       } else if (rec.d === 'decrease') {
-        var dec = mkEl('span', '', '- decrease');
+        var dec = mkEl('span', '', isUndir ? '- negative correlation' : '- decrease');
         dec.style.color = 'var(--neg-fg)';
         meta.appendChild(dec);
       } else if (rec.d === 'null') {
-        meta.appendChild(mkEl('span', 'muted', '0 no change'));
+        meta.appendChild(mkEl('span', 'muted', isUndir ? '0 no association' : '0 no change'));
       } else if (rec.d === 'absent') {
         meta.appendChild(mkEl('span', 'muted', '\u2205 absent'));
       } else {
@@ -1288,7 +1302,7 @@
           var li = document.createElement('li');
           li.appendChild(mkEl('span', 'code-id', cl[0]));
           li.appendChild(document.createTextNode(': ' + cl[1] + ' \u00b7 '));
-          li.appendChild(mkEl('strong', '', cl[2]));
+          li.appendChild(mkEl('strong', '', formatClaimDirLabel(cl[2], isUndir)));
           li.appendChild(document.createTextNode(' \u00b7 '));
           li.appendChild(mkEl('span', 'muted', cl[3]));
           ul.appendChild(li);

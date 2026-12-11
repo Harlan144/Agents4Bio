@@ -804,8 +804,17 @@ def test_graded_disease_state_linking_keeps_contextual_grade_separate_from_direc
     map_html = (site_out / "map" / "index.html").read_text(encoding="utf-8")
     assert 'id="disease-context-claims"' in map_html
     assert "disease context (context.disease_state)" in map_html
-    # Map renders the generated sentence, never the raw manuscript quote
-    assert "UNIQUE_QUOTE_TOKEN_NOT_FOR_MAP" not in map_html
+    # Disease-context table on /map/ renders the generated sentence, never the raw manuscript quote;
+    # verbatim quotes on /map/ appear only inside OA-gated .claim-evidence-quote blocks.
+    dc_section = map_html.split('id="disease-context-claims"', 1)[1].split("</section>", 1)[0]
+    assert "UNIQUE_QUOTE_TOKEN_NOT_FOR_MAP" not in dc_section
+    map_outside_oa_quotes = re.sub(
+        r'<blockquote class="claim-evidence-quote">.*?</blockquote>',
+        "",
+        map_html,
+        flags=re.DOTALL,
+    )
+    assert "UNIQUE_QUOTE_TOKEN_NOT_FOR_MAP" not in map_outside_oa_quotes
     assert all("UNIQUE_QUOTE_TOKEN_NOT_FOR_MAP" not in row["sentence"] for row in checked["disease_context_claims"])
 
 

@@ -2302,6 +2302,45 @@ def _fold(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def _clean_reported_stats(stats: Any) -> dict[str, Any] | None:
+    """Return a finite JSON-safe copy of `reported_stats`, or None when empty."""
+    if not isinstance(stats, dict) or not stats:
+        return None
+
+    def _clean_val(v: Any) -> Any:
+        if isinstance(v, float):
+            if not math.isfinite(v):
+                raise ValueError(f"{v!r} is not a finite number; a page cannot show it")
+            return v
+        if isinstance(v, (str, int, bool)) or v is None:
+            return v
+        if isinstance(v, dict):
+            return {str(k): _clean_val(val) for k, val in v.items()}
+        if isinstance(v, list):
+            return [_clean_val(x) for x in v]
+        return str(v)
+
+    cleaned = {str(k): _clean_val(v) for k, v in stats.items()}
+    return cleaned or None
+
+
+def _claim_map_extras(r: dict[str, Any]) -> dict[str, Any]:
+    """Optional locator, reported_stats, and fail-closed reuse-gated quote metadata for `claims_map`."""
+    extra: dict[str, Any] = {}
+    if isinstance(r.get("locator"), dict) and r["locator"]:
+        extra["locator"] = r["locator"]
+    if isinstance(r.get("reported_stats"), dict) and r["reported_stats"]:
+        extra["reported_stats"] = r["reported_stats"]
+    if r.get("quote_withheld"):
+        extra["quote_withheld"] = str(r["quote_withheld"])
+    elif isinstance(r.get("quote"), str) and r["quote"].strip():
+        if r.get("access_status") == "open_access_reuse":
+            extra["quote"] = r["quote"]
+        else:
+            extra["quote_withheld"] = "the paper's licence (not recorded) does not permit reuse of its text"
+    return extra
+
+
 def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list[dict[str, Any]],
                reg: Registry) -> dict[str, Any]:
     """The claims map, from rows of `claims_normalised` (a4b.compiler.normal_claim_rows) and the year of each paper.
@@ -2446,20 +2485,37 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
                 "open_question_papers": len({r["paper_id"] for r in open_question_claims}),
                 "later_papers_with_claims": len(later_pids),
             }
+        ctx_out = json.loads(signature)
+        # Always include distinct strain_or_population values on exported context for display without altering link key.
+        strains = sorted({
+            str(r["strain_or_population"]).strip()
+            for r in claims
+            if isinstance(r.get("strain_or_population"), str) and str(r["strain_or_population"]).strip()
+        })
+        if strains:
+            ctx_out["strain_or_population"] = strains[0] if len(strains) == 1 else strains
         links.append({
             "key": key, "source": source, "target": target, "directed": family not in association,
             "predicate_family": family,
             "predicate_family_label": plain({**PREDICATES, **FAMILIES}, family, "predicate family"),
-            "context": json.loads(signature), "n_claims": len(finding_claims), "n_papers": len(finding_pids),
-            "papers": [{"paper_id": pid, "year": years[pid], "dataset_ids": per_paper[pid],
-                        "claims": [{"claim_id": r["claim_id"], "predicate": r["predicate"],
-                                    "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
-                                    "verification_status": (vstat := (r.get("verification_status") or CLAIM_VERIFICATION_CODE)),
-                                    "verification_status_label": plain(CLAIM_VERIFICATION_LABELS, vstat, "verification status"),
-                                    **({"claim_type": r["claim_type"],
-                                        "claim_type_label": plain(CLAIM_TYPES, r["claim_type"], "claim type")}
-                                       if r.get("claim_type") else {}),
-                                    **_as_recorded(r)} for r in by_paper[pid]]} for pid in pids],
+            "context": ctx_out, "n_claims": len(finding_claims), "n_papers": len(finding_pids),
+            "papers": [{
+                "paper_id": pid, "year": years[pid], "dataset_ids": per_paper[pid],
+                **({"access_status": p_access}
+                   if (p_access := next((r.get("access_status") for r in by_paper[pid] if r.get("access_status") is not None), None)) is not None
+                   else {}),
+                "claims": [{
+                    "claim_id": r["claim_id"], "predicate": r["predicate"],
+                    "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
+                    "verification_status": (vstat := (r.get("verification_status") or CLAIM_VERIFICATION_CODE)),
+                    "verification_status_label": plain(CLAIM_VERIFICATION_LABELS, vstat, "verification status"),
+                    **({"claim_type": r["claim_type"],
+                        "claim_type_label": plain(CLAIM_TYPES, r["claim_type"], "claim type")}
+                       if r.get("claim_type") else {}),
+                    **_as_recorded(r),
+                    **_claim_map_extras(r),
+                } for r in by_paper[pid]],
+            } for pid in pids],
             "directions": directions, "directions_agree": len(directions) == 1,
             "independence_rule": rule, "status": "edge" if best_rule is not None else "claim",
             **open_question_extra,
@@ -2502,10 +2558,52 @@ def _claims_map_rows_and_years(entries: list[dict[str, Any]],
     seen = dataset_ids_seen(entries)
     rows = []
     for entry in entries:
-        is_ret = entry["paper"].get("retracted") is True
+        paper_doc = entry["paper"]
+        is_ret = paper_doc.get("retracted") is True
+        access_status = paper_doc.get("access_status")
+        licence = paper_doc.get("license")
+        can_quote = quote_permitted(licence, access_status)
+        contexts = entry.get("contexts") or {}
+        claims_by_id = {item["claim_id"]: item for item in entry["claims"]}
         for r in normal_claim_rows(entry, seen[entry["paper_id"]], claim_statuses):
             if is_ret:
                 r = {**r, "paper_retracted": True}
+            else:
+                r = dict(r)
+            if access_status is not None:
+                r["access_status"] = access_status
+            item = claims_by_id.get(r["claim_id"])
+            if item is not None:
+                normal = item["normal"]
+                stored = item["stored"]
+                ctx_obj = contexts.get(normal["context_id"]) or {}
+                strain = ctx_obj.get("strain_or_population")
+                if isinstance(strain, str) and strain.strip():
+                    r["strain_or_population"] = " ".join(strain.split()).strip()
+                loc = normal.get("locator") or stored.get("locator")
+                if isinstance(loc, dict):
+                    loc_out: dict[str, str] = {}
+                    sec = _scalar(loc.get("section"))
+                    fig = _scalar(loc.get("figure_or_table"))
+                    if isinstance(sec, str) and sec.strip():
+                        loc_out["section"] = sec.strip()
+                    if isinstance(fig, str) and fig.strip():
+                        loc_out["figure_or_table"] = fig.strip()
+                    if loc_out:
+                        r["locator"] = loc_out
+                    raw_quote = loc.get("quote")
+                    if isinstance(raw_quote, str) and raw_quote.strip():
+                        if can_quote:
+                            r["quote"] = raw_quote.strip()
+                        else:
+                            r["quote_withheld"] = (
+                                "the paper's licence ("
+                                + (licence if isinstance(licence, str) else "not recorded")
+                                + ") does not permit reuse of its text"
+                            )
+                stats = _clean_reported_stats(normal.get("reported_stats") or stored.get("reported_stats"))
+                if stats is not None:
+                    r["reported_stats"] = stats
             rows.append(r)
     return rows, years, left_out
 

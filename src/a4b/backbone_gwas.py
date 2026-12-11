@@ -406,15 +406,18 @@ def build_gwas_catalog_tables(
         variant_rows.append(r)
 
     variant_excl_total = sum(cnt for (tbl, _), cnt in excl_counts.items() if tbl == "variant_assertions")
-    assert total_rows == total_data_lines, (
-        f"GWAS Catalog row count mismatch: read {total_rows} != data lines {total_data_lines}"
-    )
-    assert accepted_input_rows + excluded_input_rows == total_data_lines, (
-        f"GWAS Catalog accounting mismatch: {accepted_input_rows} + {excluded_input_rows} != {total_data_lines}"
-    )
-    assert len(variant_rows) + variant_excl_total == total_data_lines + multi_gene_extra, (
-        f"GWAS Catalog variant accounting mismatch: {len(variant_rows)} + {variant_excl_total} != {total_data_lines} + {multi_gene_extra}"
-    )
+    if total_rows != total_data_lines:
+        raise ValueError(
+            f"GWAS Catalog row count mismatch: read {total_rows} != data lines {total_data_lines}"
+        )
+    if accepted_input_rows + excluded_input_rows != total_data_lines:
+        raise ValueError(
+            f"GWAS Catalog accounting mismatch: {accepted_input_rows} + {excluded_input_rows} != {total_data_lines}"
+        )
+    if len(variant_rows) + variant_excl_total != total_data_lines + multi_gene_extra:
+        raise ValueError(
+            f"GWAS Catalog variant accounting mismatch: {len(variant_rows)} + {variant_excl_total} != {total_data_lines} + {multi_gene_extra}"
+        )
 
     assertion_rows: list[dict[str, Any]] = []
     if emit_assertions:

@@ -42,6 +42,8 @@ from a4b._common import (  # noqa: F401
     JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST,
     JENSEN_TISSUE_EXPERIMENTS_ALLOWLIST,
     JENSEN_TISSUE_EXPERIMENTS_EXCLUDED,
+    JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST,
+    JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST,
     LAYERS,
     STRICTNESS,
     VARIANT_ONLY_SOURCES,
@@ -210,6 +212,32 @@ def write_table(table: pa.Table, path: Path, name: str) -> None:
     write_bytes_new(path, buf.getvalue())
 
 
+def _validate_jensen_tissues_knowledge(name: str, idx: int, det: Any, ev_type: Any) -> None:
+    if not isinstance(det, dict):
+        raise ValueError(f"{name} table[{idx}]: jensen_tissues requires source_detail JSON object")
+    ch_file = det.get("channel_file")
+    if ch_file not in JENSEN_CHANNEL_FILES:
+        raise ValueError(
+            f"{name} table[{idx}]: jensen_tissues channel_file must be in {sorted(JENSEN_CHANNEL_FILES)}, got {ch_file!r}"
+        )
+    sdb = det.get("source_db")
+    if not isinstance(sdb, str) or sdb not in JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST:
+        raise ValueError(f"{name} table[{idx}]: jensen_tissues knowledge source_db {sdb!r} is not allowlisted")
+    if not isinstance(ev_type, str) or ev_type not in JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST:
+        raise ValueError(f"{name} table[{idx}]: jensen_tissues knowledge evidence_type {ev_type!r} not allowlisted")
+    det_ev = det.get("evidence_code")
+    if det_ev != ev_type:
+        raise ValueError(
+            f"{name} table[{idx}]: jensen_tissues knowledge source_detail.evidence_code {det_ev!r} must match evidence_type {ev_type!r}"
+        )
+    det_codes = det.get("evidence_codes")
+    if det_codes is not None and (
+        not isinstance(det_codes, list)
+        or any(not isinstance(c, str) or c not in JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST for c in det_codes)
+    ):
+        raise ValueError(f"{name} table[{idx}]: jensen_tissues knowledge evidence_codes holds disallowed code in {det_codes!r}")
+
+
 def validate_backbone_table(
     table: pa.Table,
     name: str,
@@ -362,6 +390,8 @@ def validate_backbone_table(
                         raise ValueError(
                             f"{name} table[{idx}]: jensen_tissues experiments require allowlisted source, got {sdb!r}/{ev_type!r}"
                         )
+                elif name != "backbone_levels":
+                    _validate_jensen_tissues_knowledge(name, idx, det, ev_type)
             for term_col in ("object_id", "tissue_id", "cell_type_id", "biosample_id"):
                 tval = r.get(term_col)
                 if isinstance(tval, str) and tval.strip() in _JENSEN_ROOT_TERMS:

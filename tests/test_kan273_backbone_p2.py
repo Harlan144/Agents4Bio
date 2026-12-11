@@ -2042,3 +2042,310 @@ def test_kill_remaining_p2_mutants(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         download_pinned_https(
             tmp_path / "p_trunc.tsv", "https://download.jensenlab.org/x", expected_sha256=good_sha
         )
+
+
+def test_kan299_backbone_followups_f1_to_f8(tmp_path: Path) -> None:
+    from a4b.imports import load_backbone_sources
+
+    ensp_tsv, _, _ = _write_sample_ensp_sources(tmp_path)
+    go_obo = _write_sample_go_obo(tmp_path / "go-basic.obo")
+    bto_obo, uberon_obo, cl_obo = _write_sample_bto_and_targets(tmp_path)
+    sources = load_backbone_sources()
+
+    # F1: GTEx variant IDs that do not match _GTEX_VAR_RE must be refused rather than emitted verbatim as GRCh38
+    for idx, bad_vid in enumerate((
+        "chr1_1000000_A_G_b37.1",
+        "chr1_1000000_A_G_37",
+        "1_1000000_A_G_GRCh37p13",
+        "1:1000000:A:G",
+    )):
+        eg_dir = tmp_path / f"f1_eg_in_{idx}"
+        eg_dir.mkdir()
+        eg_bad = eg_dir / "Liver.v10.eGenes.txt"
+        eg_bad.write_text(
+            "gene_id\tgene_name\tvariant_id\tpval_nominal\tslope\tpval_beta\tqval\n"
+            f"ENSG00000103197.4\tTSC2\t{bad_vid}\t1e-12\t0.4\t1e-10\t1e-8\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError):
+            build_gtex_eqtl_tables(
+                tmp_path / f"gx_f1_eg_{idx}", upstream_release="gtex_v10_eqtl@2024-11", egenes_files=[eg_bad]
+            )
+    sp_bad = tmp_path / "Liver.v10.signif_variant_gene_pairs.txt"
+    sp_bad.write_text(
+        "variant_id\tgene_id\tgene_name\tpval_nominal\tslope\n"
+        "1:1000000:A:G\tENSG00000103197.4\tTSC2\t1e-10\t0.3\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        build_gtex_eqtl_tables(
+            tmp_path / "gx_f1_sp", upstream_release="gtex_v10_eqtl@2024-11", signif_pairs_files=[sp_bad]
+        )
+
+    # F2: require_upstream_release enforces non-empty, non-placeholder, <source_id>@ prefix, and date/version token
+    eg_ok = tmp_path / "Liver.v10.eGenes.txt"
+    eg_ok.write_text(
+        "gene_id\tgene_name\tvariant_id\tpval_nominal\tslope\tpval_beta\tqval\n"
+        "ENSG00000103197.4\tTSC2\tchr1_1000000_A_G_b38\t1e-12\t0.4\t1e-10\t1e-8\n",
+        encoding="utf-8",
+    )
+    for empty_rel in ("", "   "):
+        with pytest.raises(ValueError, match="explicit non-empty"):
+            build_gtex_eqtl_tables(
+                tmp_path / f"gx_empty_{len(empty_rel)}", upstream_release=empty_rel, egenes_files=[eg_ok]
+            )
+    for bad_rel in (
+        "x",
+        "v10",
+        "gwas_catalog@2026-12-08",
+        "gtex_v10_eqtl@v10",
+        "gtex_v10_eqtl@v1",
+        "gtex_v10_eqtl@unknown",
+        "gtex_v10_eqtl@2024-99",
+    ):
+        with pytest.raises(ValueError):
+            build_gtex_eqtl_tables(
+                tmp_path / f"gx_badrel_{hash(bad_rel) & 0xFFFF}", upstream_release=bad_rel, egenes_files=[eg_ok]
+            )
+    eg_ok_sha = hashlib.sha256(eg_ok.read_bytes()).hexdigest()
+    with pytest.raises(SystemExit) as se_gtex:
+        bbgtex.main(["--egenes", str(eg_ok), "--out-dir", str(tmp_path / "gx_cli_nourel"), "--expected-sha256", eg_ok_sha])
+    assert se_gtex.value.code != 0
+
+    jc_in = tmp_path / "human_compartment_knowledge_full.tsv"
+    jc_in.write_text("ENSP00000219476\tTSC2\tGO:0005737\tcytoplasm\tUniProtKB\tida\t4.5\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="must start with"):
+        build_jensen_compartments_tables(
+            tmp_path / "jc_wrong_src", upstream_release="gwas_catalog@2026-12-08", knowledge_tsv=jc_in, ensp_tsv=ensp_tsv
+        )
+
+    # F7: lowercase/mixed-case Jensen evidence codes normalized consistently before emit & pass validation
+    jc_case_in = tmp_path / "jc_case.tsv"
+    jc_case_in.write_text(
+        "ENSP00000219476\tTSC2\tGO:0005737\tcytoplasm\tUniProtKB\tida\t4.5\n"
+        "ENSP00000298552\tTSC1\tGO:0005634\tnucleus\tUniProtKB\tNOT|Ida\t4.0\n"
+        "ENSP00000298552\tTSC1\tGO:0005764\tlysosome\tUniProtKB\tiss\t4.0\n",
+        encoding="utf-8",
+    )
+    jc_case_out = tmp_path / "jc_case_out"
+    jc_case_sum = build_jensen_compartments_tables(
+        jc_case_out, upstream_release="jensen_compartments@2026-11-27", knowledge_tsv=jc_case_in, ensp_tsv=ensp_tsv, go_obo=go_obo
+    )
+    assert jc_case_sum["rows"]["backbone_assertions"] == 2
+    jc_case_rows = read_backbone_table(jc_case_out / "assertions.parquet", "backbone_assertions").to_pylist()
+    assert all(r["evidence_type"] == "IDA" for r in jc_case_rows)
+    assert all(json.loads(r["source_detail"])["evidence_code"] == "IDA" for r in jc_case_rows)
+    assert any(r["negated"] is True and r["relationship_source"] == "NOT|located_in" for r in jc_case_rows)
+
+    # F6: Jensen TISSUES knowledge builder allow-list + case normalization + validate_backbone_table gates
+    jt_f6_in = tmp_path / "human_tissue_knowledge_full.tsv"
+    jt_f6_in.write_text(
+        "ENSP00000219476\tTSC2\tBTO:0000759\tliver\tUniProtKB\tcurated\t4.5\n"
+        "ENSP00000298552\tTSC1\tBTO:0000575\thepatocyte\tHPA\tNOT|ida\t4.2\n"
+        "ENSP00000298552\tTSC1\tBTO:0000759\tliver\tOtherDB\tIDA\t4.0\n"
+        "ENSP00000298552\tTSC1\tBTO:0000759\tliver\tReactome\tIDA\t4.0\n"
+        "ENSP00000298552\tTSC1\tBTO:0000759\tliver\tUniProtKB\tISS\t4.0\n",
+        encoding="utf-8",
+    )
+    jt_f6_out = tmp_path / "jt_f6_out"
+    jt_f6_sum = build_jensen_tissues_tables(
+        jt_f6_out,
+        upstream_release="jensen_tissues@2026-11-27",
+        knowledge_tsv=jt_f6_in,
+        ensp_tsv=ensp_tsv,
+        bto_obo=bto_obo,
+        uberon_obo=uberon_obo,
+        cl_obo=cl_obo,
+    )
+    assert jt_f6_sum["rows"]["backbone_assertions"] == 2
+    jt_f6_excl = {e["reason"]: e["count"] for e in jt_f6_sum["exclusions"]}
+    assert jt_f6_excl["excluded unreviewed source_db 'OtherDB' in Jensen knowledge"] == 1
+    assert jt_f6_excl["excluded unreviewed source_db 'Reactome' in Jensen knowledge"] == 1
+    assert jt_f6_excl["excluded disallowed evidence code 'ISS' in Jensen knowledge"] == 1
+    jt_f6_rows = read_backbone_table(jt_f6_out / "assertions.parquet", "backbone_assertions").to_pylist()
+    assert {r["evidence_type"] for r in jt_f6_rows} == {"CURATED", "IDA"}
+
+    # F3 & F6: validate_backbone_table B1 gates for jensen_compartments & jensen_tissues
+    base_jc = {k: None for k in BACKBONE_SCHEMAS["backbone_assertions"].names}
+    base_jc.update(
+        assertion_id="b1-jc", subject_id="ENSG00000103197", subject_type="gene",
+        object_id="GO:0005737", object_type="cellular_component", relationship_source="located_in",
+        original_source="jensen_compartments", aggregator="direct", release="r1", upstream_release="r1",
+        evidence_channel="curated_knowledge", evidence_type="IDA", negated=False, publication_ids=[],
+        source_tier="T0", licence=sources["jensen_compartments"]["licence_as_read"], licence_layer="open_core",
+    )
+    for match_rx, patch in (
+        ("channel_file", {"source_detail": json.dumps({"channel_file": "textmining", "source_db": "UniProtKB", "evidence_code": "IDA"})}),
+        ("channel_file", {"source_detail": json.dumps({"source_db": "UniProtKB", "evidence_code": "IDA"})}),
+        ("must match evidence_type", {"source_detail": json.dumps({"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "TAS"})}),
+    ):
+        with pytest.raises(ValueError, match=match_rx):
+            validate_backbone_table(
+                pa.Table.from_pylist([{**base_jc, **patch}], schema=BACKBONE_SCHEMAS["backbone_assertions"]),
+                "backbone_assertions",
+                sources_table=sources,
+            )
+
+    base_jt = {
+        **base_jc,
+        "assertion_id": "b1-jt",
+        "object_id": "UBERON:0002107",
+        "object_type": "tissue",
+        "relationship_source": "expressed_in",
+        "original_source": "jensen_tissues",
+        "evidence_channel": "baseline_expression",
+        "evidence_type": "CURATED",
+        "licence": sources["jensen_tissues"]["licence_as_read"],
+    }
+    for match_rx, patch in (
+        ("channel_file", {"source_detail": json.dumps({"channel_file": "textmining", "source_db": "UniProtKB", "evidence_code": "CURATED"})}),
+        ("channel_file", {"source_detail": json.dumps({"source_db": "OtherDB", "evidence_code": "CURATED"})}),
+        ("not allowlisted", {"source_detail": json.dumps({"channel_file": "knowledge", "source_db": "OtherDB", "evidence_code": "CURATED"})}),
+        ("not allowlisted", {"source_detail": json.dumps({"channel_file": "knowledge", "source_db": "Reactome", "evidence_code": "CURATED"})}),
+        ("not allowlisted", {"evidence_type": "ISS", "source_detail": json.dumps({"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "ISS"})}),
+        ("must match evidence_type", {"source_detail": json.dumps({"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "IDA"})}),
+        ("evidence_codes holds disallowed", {"source_detail": json.dumps({"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "CURATED", "evidence_codes": ["ISS"]})}),
+    ):
+        with pytest.raises(ValueError, match=match_rx):
+            validate_backbone_table(
+                pa.Table.from_pylist([{**base_jt, **patch}], schema=BACKBONE_SCHEMAS["backbone_assertions"]),
+                "backbone_assertions",
+                sources_table=sources,
+            )
+
+    # F3, F5, F6: verify_backbone_import B1 checks on jensen_compartments & jensen_tissues + LICENSE-DATA.md 29b note
+    gx_ok_dir = tmp_path / "gx_f5_ok"
+    build_gtex_eqtl_tables(gx_ok_dir, upstream_release="gtex_v10_eqtl@2024-11", egenes_files=[eg_ok])
+    rel_f3 = tmp_path / "rel_f3_f5_f6"
+    build_backbone_release(
+        rel_f3,
+        jensen_compartments_dir=jc_case_out,
+        jensen_tissues_dir=jt_f6_out,
+        gtex_eqtl_dirs=[gx_ok_dir],
+    )
+    lic_txt = (rel_f3 / "LICENSE-DATA.md").read_text(encoding="utf-8")
+    assert "Owner ruling 2026-12-11 (29b)" in lic_txt
+    assert "Open Targets attribution" in lic_txt
+
+    def _tamper_assertion(tag: str, src_id: str, ev_type: str, det_obj: dict[str, Any]) -> Path:
+        d = tmp_path / f"tamper_{tag}"
+        shutil.copytree(rel_f3, d)
+        det_s = json.dumps(det_obj)
+        at = pq.read_table(d / "assertions.parquet")
+        rs = at.to_pylist()
+        for r in rs:
+            if r["original_source"] == src_id:
+                r["evidence_type"] = ev_type
+                r["source_detail"] = det_s
+        pq.write_table(pa.Table.from_pylist(rs, schema=at.schema), d / "assertions.parquet", compression="zstd")
+        conn = sqlite3.connect(d / "a4b_backbone.sqlite")
+        conn.execute(
+            "UPDATE assertions SET evidence_type = ?, source_detail = ? WHERE original_source = ?",
+            (ev_type, det_s, src_id),
+        )
+        conn.commit()
+        conn.close()
+        _resign_release(d)
+        return d
+
+    for tag, src_id, ev_type, det_obj, match_rx in (
+        ("jc_ch", "jensen_compartments", "IDA", {"channel_file": "textmining", "source_db": "UniProtKB", "evidence_code": "IDA"}, "channel_file"),
+        ("jc_no_ch", "jensen_compartments", "IDA", {"source_db": "OtherDB", "evidence_code": "IDA"}, "channel_file"),
+        ("jc_sdb", "jensen_compartments", "IDA", {"channel_file": "knowledge", "source_db": "5.21", "evidence_code": "IDA"}, "not allowlisted"),
+        ("jc_code", "jensen_compartments", "ISS", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "ISS"}, "not allowlisted"),
+        ("jc_match", "jensen_compartments", "IDA", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "TAS"}, "must match evidence_type"),
+        ("jc_codes", "jensen_compartments", "IDA", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "IDA", "evidence_codes": ["ISS"]}, "evidence_codes holds disallowed"),
+        ("jt_ch", "jensen_tissues", "CURATED", {"channel_file": "textmining", "source_db": "UniProtKB", "evidence_code": "CURATED"}, "channel_file"),
+        ("jt_no_ch", "jensen_tissues", "CURATED", {"source_db": "OtherDB", "evidence_code": "CURATED"}, "channel_file"),
+        ("jt_sdb", "jensen_tissues", "CURATED", {"channel_file": "knowledge", "source_db": "OtherDB", "evidence_code": "CURATED"}, "not allowlisted"),
+        ("jt_code", "jensen_tissues", "ISS", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "ISS"}, "not allowlisted"),
+        ("jt_match", "jensen_tissues", "CURATED", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "IDA"}, "must match evidence_type"),
+        ("jt_codes", "jensen_tissues", "CURATED", {"channel_file": "knowledge", "source_db": "UniProtKB", "evidence_code": "CURATED", "evidence_codes": ["ISS"]}, "evidence_codes holds disallowed"),
+    ):
+        bad_rel = _tamper_assertion(tag, src_id, ev_type, det_obj)
+        with pytest.raises(ValueError, match=match_rx):
+            vbi.verify_backbone_import(bad_rel)
+
+    # F4: QUOTE_NONE in GWAS studies, GTEx eGenes, and BtoCrosswalk TSV readers
+    gw_q_assoc = tmp_path / "gw_q_assoc.tsv"
+    gw_q_assoc.write_text(
+        "DATE\tPUBMEDID\tDISEASE/TRAIT\tCHR_ID\tCHR_POS\tMAPPED_GENE\tSNP_GENE_IDS\tSNPS\tSNP_ID_CURRENT\t"
+        "STRONGEST SNP-RISK ALLELE\tP-VALUE\tOR or BETA\t95% CI (TEXT)\tMAPPED_TRAIT\tMAPPED_TRAIT_URI\tSTUDY ACCESSION\n"
+        "2025-01-10\t35000000\td1\t16\t2047981\tTSC2\tENSG00000103197\trs12345\t12345\trs12345-A\t1e-10\t0.4\t\td1\thttp://purl.obolibrary.org/obo/MONDO_0001734\tGCST90001234\n"
+        "2025-01-10\t35000001\td2\t9\t135772000\tTSC1\tENSG00000165699\trs67890\t67890\trs67890-G\t1e-10\t0.4\t\td2\thttp://www.ebi.ac.uk/efo/EFO_0000270\tGCST90001235\n",
+        encoding="utf-8",
+    )
+    gw_q_studies = tmp_path / "gw_q_studies.tsv"
+    gw_q_studies.write_text(
+        "STUDY ACCESSION\tDISEASE/TRAIT\tPUBMEDID\n"
+        'GCST90001234\t"unclosed quote trait\t35000000\n'
+        "GCST90001235\tok trait\t35000001\n",
+        encoding="utf-8",
+    )
+    gw_q_st_sum = build_gwas_catalog_tables(
+        gw_q_assoc, tmp_path / "gw_q_st_out", upstream_release="gwas_catalog@2026-12-08", studies_tsv=gw_q_studies
+    )
+    assert gw_q_st_sum["rows"]["variant_assertions"] == 2
+
+    eg_q = tmp_path / "Liver_q.v10.eGenes.txt"
+    eg_q.write_text(
+        "gene_id\tgene_name\tvariant_id\tpval_nominal\tslope\tpval_beta\tqval\n"
+        'ENSG00000103197.4\t"TSC2\tchr1_10_A_G_b38\t1e-12\t0.4\t1e-10\t1e-8\n'
+        "ENSG00000165699.4\tTSC1\tchr1_20_C_T_b38\t1e-12\t0.4\t1e-10\t1e-8\n",
+        encoding="utf-8",
+    )
+    gx_q_sum = build_gtex_eqtl_tables(
+        tmp_path / "gx_q_out", upstream_release="gtex_v10_eqtl@2024-11", egenes_files=[eg_q], tissue_override="Liver"
+    )
+    assert gx_q_sum["rows"]["backbone_assertions"] == 2
+
+    cw_q = tmp_path / "cw_quote.tsv"
+    cw_q.write_text(
+        "bto_id\ttarget_id\ttarget_name\tprovenance\n"
+        'BTO:0000759\tUBERON:0002107\t"liver\tmanual_q\n'
+        "BTO:0000575\tCL:0000182\thepatocyte\tmanual_ok\n",
+        encoding="utf-8",
+    )
+    cw_q_res = BtoCrosswalk.from_files(bto_obo=bto_obo, crosswalk_tsv=cw_q)
+    assert cw_q_res.resolve("BTO:0000575").target_id == "CL:0000182"  # type: ignore[union-attr]
+
+    # F8: go_obo hashed in COMPARTMENTS, tissue_crosswalk_tsv hashed in GTEx, and multi-SNP GWAS refusal even with SNP_ID_CURRENT
+    go_obo_b = tmp_path / "go_basic_b.obo"
+    go_obo_b.write_text(go_obo.read_text(encoding="utf-8") + "\n! extra comment for hash\n", encoding="utf-8")
+    jc_go_1 = build_jensen_compartments_tables(
+        tmp_path / "jc_go_1", upstream_release="jensen_compartments@2026-11-27", knowledge_tsv=jc_in, ensp_tsv=ensp_tsv, go_obo=go_obo
+    )
+    jc_go_2 = build_jensen_compartments_tables(
+        tmp_path / "jc_go_2", upstream_release="jensen_compartments@2026-11-27", knowledge_tsv=jc_in, ensp_tsv=ensp_tsv, go_obo=go_obo_b
+    )
+    assert any(f["role"] == "go_obo" for f in jc_go_1["input_files"])
+    assert jc_go_1["input_sha256"] != jc_go_2["input_sha256"]
+
+    tc_a = tmp_path / "gtex_tc_a.tsv"
+    tc_b = tmp_path / "gtex_tc_b.tsv"
+    tc_a.write_text("tissue\tbiosample_id\tbiosample_name\tbiosample_type\nLiver\tUBERON:0002107\tliver\ttissue\n", encoding="utf-8")
+    tc_b.write_text("tissue\tbiosample_id\tbiosample_name\tbiosample_type\nLiver\tUBERON:0002107\tliver\ttissue\nLung\tUBERON:0002048\tlung\ttissue\n", encoding="utf-8")
+    gx_tc_1 = build_gtex_eqtl_tables(
+        tmp_path / "gx_tc_1", upstream_release="gtex_v10_eqtl@2024-11", egenes_files=[eg_ok], tissue_crosswalk_tsv=tc_a
+    )
+    gx_tc_2 = build_gtex_eqtl_tables(
+        tmp_path / "gx_tc_2", upstream_release="gtex_v10_eqtl@2024-11", egenes_files=[eg_ok], tissue_crosswalk_tsv=tc_b
+    )
+    assert any(f["role"] == "tissue_crosswalk_tsv" for f in gx_tc_1["input_files"])
+    assert gx_tc_1["input_sha256"] != gx_tc_2["input_sha256"]
+
+    gw_multi = tmp_path / "gw_multi_cur.tsv"
+    gw_multi.write_text(
+        "DATE\tPUBMEDID\tDISEASE/TRAIT\tCHR_ID\tCHR_POS\tMAPPED_GENE\tSNP_GENE_IDS\tSNPS\tSNP_ID_CURRENT\t"
+        "STRONGEST SNP-RISK ALLELE\tP-VALUE\tOR or BETA\t95% CI (TEXT)\tMAPPED_TRAIT\tMAPPED_TRAIT_URI\tSTUDY ACCESSION\n"
+        "2025-01-10\t35000000\tt\t1\t100\tTSC2\tENSG00000103197\trs1 x rs2\t1\trs1-A\t1E-10\t0.4\t\tt\thttp://purl.obolibrary.org/obo/MONDO_0001734\tGCST90001234\n"
+        "2025-01-10\t35000001\tt\t1\t200\tTSC2\tENSG00000103197\trs10; rs11\t10\trs10-G\t1E-10\t0.4\t\tt\thttp://purl.obolibrary.org/obo/MONDO_0001734\tGCST90001235\n",
+        encoding="utf-8",
+    )
+    gw_multi_sum = build_gwas_catalog_tables(gw_multi, tmp_path / "gw_multi_out", upstream_release="gwas_catalog@2026-12-08")
+    assert gw_multi_sum["rows"]["variant_assertions"] == 0
+    assert any(
+        e["reason"] == "multi-SNP haplotype or interaction without single canonical variant ID" and e["count"] == 2
+        for e in gw_multi_sum["exclusions"]
+    )
+

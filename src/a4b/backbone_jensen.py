@@ -20,6 +20,7 @@ from a4b._common import (
     JENSEN_COMPARTMENTS_EXPERIMENTS_ALLOWLIST,
     JENSEN_COMPARTMENTS_KNOWLEDGE_CODE_ALLOWLIST,
     JENSEN_COMPARTMENTS_KNOWLEDGE_SOURCE_ALLOWLIST,
+    JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST,
     JENSEN_TISSUES_KNOWLEDGE_SOURCE_ALLOWLIST,
     assert_no_symlink_components,
     prepare_out_dir,
@@ -59,7 +60,7 @@ JENSEN_COMPARTMENTS_EXPERIMENTS_URL = "https://download.jensenlab.org/human_comp
 JENSEN_TISSUES_KNOWLEDGE_URL = "https://download.jensenlab.org/human_tissue_knowledge_full.tsv"
 JENSEN_TISSUES_EXPERIMENTS_URL = "https://download.jensenlab.org/human_tissue_experiments_full.tsv"
 
-_JENSEN_TISSUES_KNOWLEDGE_CODES = GO_OPEN_CORE_CODES | frozenset({"CURATED"})
+_JENSEN_TISSUES_KNOWLEDGE_CODES = JENSEN_TISSUES_KNOWLEDGE_CODE_ALLOWLIST
 
 _GO_ID_RE = re.compile(r"^GO:[0-9]{7}$")
 _EXPR_VALUE_UNIT_RE = re.compile(r"^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([A-Za-z0-9_/%.-]+)?\s*$")
@@ -146,7 +147,7 @@ def _is_jensen_header(cols: list[str]) -> bool:
 def _parse_jensen_evidence_qualifier(ev_code: str) -> tuple[bool, str | None]:
     tokens = [t.strip() for t in ev_code.split("|") if t.strip()]
     negated = any(t.upper() == "NOT" for t in tokens)
-    rel_tokens = [t for t in tokens if t.upper() != "NOT"]
+    rel_tokens = [t.upper() for t in tokens if t.upper() != "NOT"]
     if not rel_tokens:
         return negated, None
     return negated, "|".join(rel_tokens)

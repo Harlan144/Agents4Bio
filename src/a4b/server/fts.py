@@ -282,6 +282,113 @@ def _format_model_perturbation(item: Any, labels: dict[str, str]) -> str:
     return _resolve_ctx_label(item, labels)
 
 
+_KNOWN_RAW_KINDS: frozenset[str] = frozenset(
+    {
+        "perturbation",
+        "gene",
+        "rna",
+        "protein",
+        "chemical",
+        "disease",
+        "anatomy",
+        "cell_type",
+        "phenotype",
+        "organism",
+        "complex",
+        "variant",
+        "cell_line",
+        "exposure",
+        "pathway_or_process",
+        "cellular_component",
+        "gene_set",
+        "measured_outcome",
+        "other",
+    }
+)
+_GENE_MODALITY_ORDER = ("gene", "rna", "protein")
+_MODALITY_DISPLAY = {"gene": "gene", "rna": "RNA", "protein": "protein"}
+_UNDIRECTED_CLAIM_DIRECTIONS = {
+    "increase": "positive correlation",
+    "decrease": "negative correlation",
+    "null": "no association",
+}
+_UNDIRECTED_LABEL_FALLBACKS = {
+    "an increase": "positive correlation",
+    "increase": "positive correlation",
+    "a decrease": "negative correlation",
+    "decrease": "negative correlation",
+    "no change": "no association",
+    "null": "no association",
+}
+
+
+def _node_modality_raw(node_id: str) -> str:
+    first, sep, rest = node_id.partition(":")
+    if not sep:
+        return ""
+    if first in _KNOWN_RAW_KINDS:
+        raw_kind, raw_key = first, rest
+    else:
+        raw_kind, sep2, raw_key = rest.partition(":")
+        if not sep2:
+            return ""
+    if raw_kind in ("gene", "rna", "protein"):
+        return raw_kind
+    if raw_kind == "perturbation":
+        _, sp, target_part = raw_key.partition(" ")
+        if sp and ":" in target_part:
+            target_kind = target_part.split(":", 1)[0]
+            if target_kind in ("gene", "rna", "protein"):
+                return target_kind
+    return ""
+
+
+def _bundle_modality_suffix(mods: set[str] | list[str]) -> str:
+    present = {m for m in mods if m in ("gene", "rna", "protein")}
+    if not (present & {"rna", "protein"}):
+        return ""
+    ordered = [m for m in _GENE_MODALITY_ORDER if m in present]
+    return " / ".join(_MODALITY_DISPLAY[m] for m in ordered)
+
+
+def _node_modality_suffix(node_id: str) -> str:
+    raw = _node_modality_raw(node_id)
+    return _MODALITY_DISPLAY[raw] if raw in ("rna", "protein") else ""
+
+
+def _claim_direction_text(direction: Any, direction_label: Any, *, directed: bool) -> str:
+    lbl = str(direction_label or "")
+    if directed:
+        return lbl
+    raw = str(direction or "").strip()
+    if raw in _UNDIRECTED_CLAIM_DIRECTIONS:
+        return _UNDIRECTED_CLAIM_DIRECTIONS[raw]
+    low = lbl.strip().lower()
+    return _UNDIRECTED_LABEL_FALLBACKS.get(low, lbl)
+
+
+def _link_direction_summary_text(d0: str, *, directed: bool, agree: bool) -> str:
+    if not agree or not d0:
+        return ""
+    if not directed:
+        if d0 == "increase":
+            return "+ positive correlation"
+        if d0 == "decrease":
+            return "- negative correlation"
+        if d0 == "null":
+            return "0 no association"
+    else:
+        if d0 == "increase":
+            return "+ increase"
+        if d0 == "decrease":
+            return "- decrease"
+        if d0 == "null":
+            return "0 no change"
+    if d0 == "absent":
+        return "\u2205 absent"
+    return d0.replace("_", " ")
+
+
 def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str]) -> str:
     parts: list[str] = []
     for key, prefix in (
@@ -290,6 +397,7 @@ def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str]) -> str:
         ("cell_type", "cell type"),
         ("cell_line", "cell line"),
         ("model", ""),
+        ("strain_or_population", ""),
         ("taxon", ""),
         ("host_taxon", "host"),
     ):
@@ -298,6 +406,13 @@ def _format_context_summary(ctx: dict[str, Any], labels: dict[str, str]) -> str:
             formatted = [p for p in (_format_model_perturbation(x, labels) for x in val) if p]
             if formatted:
                 parts.append(", ".join(formatted))
+        elif key == "strain_or_population":
+            if isinstance(val, list):
+                items = [" ".join(str(x).split()).strip() for x in val if isinstance(x, str) and str(x).strip()]
+                if items:
+                    parts.append(", ".join(items))
+            elif isinstance(val, str) and val.strip():
+                parts.append(" ".join(val.split()).strip())
         elif isinstance(val, list) and val:
             items = [p for p in (_resolve_ctx_label(x, labels) for x in val) if p]
             if items:
@@ -555,6 +670,7 @@ def _build_link_payload(
     for cl in claims_rows:
         claims_by_pid.setdefault(str(cl["paper_id"]), []).append(cl)
 
+    dir_summary_txt = _link_direction_summary_text(d0, directed=directed, agree=agree)
     paper_items: list[dict[str, Any]] = []
     fts_meta_bits: list[str] = [
         ctx_txt,
@@ -563,6 +679,7 @@ def _build_link_payload(
         "edge" if link_row["status"] == "edge" else "single-paper claim",
         "association (no direction)" if not directed else "",
         d0,
+        dir_summary_txt,
     ]
     for pid in supporting_pids:
         fts_meta_bits.append(pid)
@@ -576,11 +693,12 @@ def _build_link_payload(
                     if ds_s not in seen_ds:
                         seen_ds.add(ds_s)
                         ds_ids.append(ds_s)
+            cl_dir_txt = _claim_direction_text(cl["direction"], cl["direction_label"], directed=directed)
             fts_meta_bits.extend(
                 [
                     str(cl["claim_id"] or ""),
                     str(cl["predicate_label"] or ""),
-                    str(cl["direction_label"] or ""),
+                    cl_dir_txt,
                     str(cl["significance_label"] or ""),
                 ]
             )
@@ -591,7 +709,7 @@ def _build_link_payload(
                 [
                     str(cl["claim_id"] or ""),
                     str(cl["predicate_label"] or ""),
-                    str(cl["direction_label"] or ""),
+                    _claim_direction_text(cl["direction"], cl["direction_label"], directed=directed),
                     str(cl["significance_label"] or ""),
                 ]
                 for cl in p_claims[:MAP_SEARCH_CLAIMS_PER_PAPER]
@@ -611,6 +729,8 @@ def _build_link_payload(
     tgt_reg = str(tgt_row["registry_id"] or "") if tgt_row["has_registry_id"] else ""
     src_label = str(src_row["label"] or "")
     tgt_label = str(tgt_row["label"] or "")
+    src_mod = _node_modality_suffix(str(link_row["source_id"]))
+    tgt_mod = _node_modality_suffix(str(link_row["target_id"]))
     pred_label = str(link_row["predicate_family_label"] or link_row["predicate_family"] or "")
     var_txt = _link_variant_note(str(link_row["link_key"]), ctx_txt, labels_by_id) if has_variants else ""
     if var_txt:
@@ -620,8 +740,10 @@ def _build_link_payload(
         "source_id": str(link_row["source_id"]),
         "s": src_label,
         "sk": src_reg,
+        **({"sm": src_mod} if src_mod else {}),
         "t": tgt_label,
         "tk": tgt_reg,
+        **({"tm": tgt_mod} if tgt_mod else {}),
         "p": pred_label,
         "dir": directed,
         "st": "edge" if link_row["status"] == "edge" else "claim",
@@ -639,7 +761,7 @@ def _build_link_payload(
     if len(supporting_pids) > MAP_SEARCH_PAPERS_PER_LINK:
         rec["pids"] = supporting_pids
 
-    title_text = " ".join(x for x in (src_label, src_reg, pred_label, tgt_label, tgt_reg) if x)
+    title_text = " ".join(x for x in (src_label, src_mod, src_reg, pred_label, tgt_label, tgt_mod, tgt_reg) if x)
     meta_text = " ".join(x for x in fts_meta_bits if x)
     return rec, title_text, meta_text
 
@@ -665,7 +787,7 @@ def build_fts_index(map_db_path: str | Path, out_fts_path: str | Path) -> dict[s
         links_rows = src_conn.execute("SELECT * FROM links ORDER BY link_id").fetchall()
         paper_rows = src_conn.execute("SELECT paper_id, year FROM papers").fetchall()
         claim_rows = src_conn.execute(
-            "SELECT claim_id, paper_id, link_key, predicate_label, direction_label, significance_label, dataset_ids_json "
+            "SELECT claim_id, paper_id, link_key, predicate_label, direction, direction_label, significance_label, dataset_ids_json "
             "FROM claims ORDER BY claim_id"
         ).fetchall()
     finally:
@@ -1149,7 +1271,7 @@ def query_node_links(
             link_keys = [str(lk["link_key"]) for lk in link_rows]
             lk_ph = ",".join("?" for _ in link_keys)
             c_rows = conn.execute(
-                f"SELECT claim_id, paper_id, link_key, predicate_label, direction_label, significance_label, dataset_ids_json "
+                f"SELECT claim_id, paper_id, link_key, predicate_label, direction, direction_label, significance_label, dataset_ids_json "
                 f"FROM claims WHERE link_key IN ({lk_ph}) ORDER BY claim_id",
                 link_keys,
             ).fetchall()
@@ -1352,6 +1474,12 @@ def _query_bundled_node_links(
             str(r["cluster_id"]): r
             for r in conn.execute(f"SELECT * FROM node_clusters WHERE cluster_id IN ({ec_ph})", end_cids).fetchall()
         }
+        node_to_clusters: dict[str, set[str]] = {}
+        for cm_r in conn.execute(
+            f"SELECT cluster_id, node_id FROM node_cluster_members WHERE cluster_id IN ({ec_ph})",
+            end_cids,
+        ).fetchall():
+            node_to_clusters.setdefault(str(cm_r["node_id"]), set()).add(str(cm_r["cluster_id"]))
 
         max_members_per_bundle = 10
         max_diff_rows = 12
@@ -1396,7 +1524,7 @@ def _query_bundled_node_links(
             lk_list = sorted(all_link_keys)
             lk_ph = ",".join("?" for _ in lk_list)
             for cl in conn.execute(
-                f"SELECT claim_id, paper_id, link_key, predicate_label, direction_label, significance_label, dataset_ids_json "
+                f"SELECT claim_id, paper_id, link_key, predicate_label, direction, direction_label, significance_label, dataset_ids_json "
                 f"FROM claims WHERE link_key IN ({lk_ph}) ORDER BY claim_id",
                 lk_list,
             ).fetchall():
@@ -1465,12 +1593,31 @@ def _query_bundled_node_links(
             rep_papers = member_payloads[0]["papers"] if member_payloads else []
             rows_all = diff_doc.get("rows") or []
 
+            src_cid = str(br["source_cluster_id"])
+            tgt_cid = str(br["target_cluster_id"])
+            src_bundle_mods: set[str] = set()
+            tgt_bundle_mods: set[str] = set()
+            for ml in m_rows:
+                for end_id in (str(ml["source_id"]), str(ml["target_id"])):
+                    end_mod = _node_modality_raw(end_id)
+                    if not end_mod:
+                        continue
+                    end_clusters_set = node_to_clusters.get(end_id, ())
+                    if src_cid in end_clusters_set:
+                        src_bundle_mods.add(end_mod)
+                    if tgt_cid in end_clusters_set:
+                        tgt_bundle_mods.add(end_mod)
+            src_mod = _bundle_modality_suffix(src_bundle_mods)
+            tgt_mod = _bundle_modality_suffix(tgt_bundle_mods)
+
             rec: dict[str, Any] = {
                 "source_id": src_nid,
                 "s": src_lbl,
                 "sk": src_reg,
+                **({"sm": src_mod} if src_mod else {}),
                 "t": tgt_lbl,
                 "tk": tgt_reg,
+                **({"tm": tgt_mod} if tgt_mod else {}),
                 "p": rep_pred,
                 "dir": bool(br["directed"]),
                 "st": "edge" if is_unbundled_edge else "claim",
