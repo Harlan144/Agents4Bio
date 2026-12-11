@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -21,14 +20,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.paper_pages as paper_pages  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
@@ -36,26 +33,15 @@ HUMAN = "NCBITaxon:9606"
 HOSTILE = "<img src=x onerror=alert(1)>\"'</script><script>alert(2)</script>&acct"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 @pytest.fixture(scope="module")
-def views(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    out = tmp_path_factory.mktemp("paper_viewer_views")
-    build_open_targets_tables(OT_FIXTURE, out / "tables")
-    compile_edge_views(out / "tables", out / "views", combine=["open_core", "share_alike"])
-    return out / "views"
-
+def views(views_dir: Path) -> Path:
+    return views_dir
 
 def _js_imul_fnv1a_byte(paper_id: str) -> str:
     """Exact Python simulation of JS `Math.imul(h ^ b, 0x01000193) >>> 0` over UTF-8 bytes."""
@@ -65,6 +51,9 @@ def _js_imul_fnv1a_byte(paper_id: str) -> str:
         prod_signed = ctypes.c_int32(xor_signed * ctypes.c_int32(0x01000193).value).value
         h = ctypes.c_uint32(prod_signed).value
     return f"{h & 0xFF:02x}"
+
+
+from conftest import write_paper_entry
 
 
 def _write_v03_entry(
@@ -85,90 +74,21 @@ def _write_v03_entry(
     extra_paper: dict[str, Any] | None = None,
     n_claims: int = 1,
 ) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    head = {"schema_version": "0.3", "paper_id": paper_id}
-    paper_doc: dict[str, Any] = {
-        **head,
-        "registry_version": "2026.12.ensembl-verified-v0.2",
-        "kind": "research",
-        "pmcid": paper_id,
-        "doi": doi if doi is not None else f"10.1234/fake.{paper_id.lower()}",
-        "title": title or f"FAKE study for {paper_id}",
-        "year": 2026,
-        "journal": "FAKE Journal of Testing",
-        "access_status": access_status,
-        "license": license_str,
-        "retracted": retracted,
-    }
-    if extra_paper:
-        paper_doc.update(extra_paper)
-    if authors is not None:
-        paper_doc["authors"] = authors
-    if contributor is not None:
-        paper_doc["provenance"] = {
-            "contributor": contributor,
-            "agent": "fake-agent",
-            "model": "fake-model-1",
-        }
-    contexts = [
-        {
-            "context_id": "ctx1",
-            "taxon": HUMAN,
-            "anatomy": [{"kind": "anatomy", "label": "FAKE_HIPPOCAMPUS"}],
-            "cell_type": [{"kind": "cell_type", "label": "FAKE_NEURON"}],
-            "model_system": "human_in_vivo",
-            "sex": "not_reported",
-            "age_or_stage": "not_reported",
-        }
-    ]
-    experiments = [
-        {
-            "experiment_id": "exp1",
-            "locator": "Figure 1",
-            "assay": "UNRESOLVED:FAKE_ASSAY",
-            "design": "cross_sectional",
-            "context_id": "ctx1",
-            "reported_n": "not_reported",
-            "reported_unit": "not_reported",
-            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-        }
-    ]
-    claims = []
-    for i in range(n_claims):
-        locator: dict[str, Any] = {"section": "Results", "figure_or_table": "Table 1"}
-        if quote_txt is not None:
-            locator["quote"] = quote_txt
-        claim_doc: dict[str, Any] = {
-            "claim_id": f"{paper_id}.c{i + 1:02d}",
-            "subject": {"kind": "rna", "label": f"FAKE_GENE_ALPHA_{i + 1}"},
-            "predicate": "increases",
-            "object": {"kind": "disease", "label": "FAKE_TRAIT_BETA"},
-            "direction": "increase",
-            "comparison": {"type": "two_group", "comparator": {"label": "FAKE_CTRL"}},
-            "context_id": "ctx1",
-            "significance": "significant",
-            "claim_type": claim_type,
-            "asserted_strength": "associational",
-            "author_certainty": author_certainty,
-            "backed_by": ["exp1"],
-            "reported_stats": {"p_value": 1.5e-5, "fold_change": 2.4},
-            "rests_on": "text",
-            "locator": locator,
-        }
-        if qualifiers is not None:
-            claim_doc["qualifiers"] = qualifiers
-        claims.append(claim_doc)
-    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
-    (dest / "experiments.yaml").write_text(
-        yaml.safe_dump({**head, "models": [], "contexts": contexts, "experiments": experiments}, sort_keys=False),
-        encoding="utf-8",
+    return write_paper_entry(
+        papers_root, paper_id, schema_version="0.3", n_claims=n_claims,
+        contributor=contributor, model="fake-model-1",
+        doi=doi if doi is not None else f"10.1234/fake.{paper_id.lower()}",
+        title=title or f"FAKE study for {paper_id}", journal="FAKE Journal of Testing",
+        access_status=access_status, license_str=license_str, retracted=retracted,
+        extra_paper=extra_paper, authors=authors, anatomy_label="FAKE_HIPPOCAMPUS",
+        cell_type=[{"kind": "cell_type", "label": "FAKE_NEURON"}],
+        include_context_disease=False, disease_id=None, disease_label="FAKE_TRAIT_BETA",
+        gene_label_prefix="FAKE_GENE_ALPHA_", claim_id_prefix=f"{paper_id}.",
+        predicate="increases", comparator_label="FAKE_CTRL", significance="significant",
+        claim_type=claim_type, author_certainty=author_certainty,
+        reported_stats={"p_value": 1.5e-5, "fold_change": 2.4}, qualifiers=qualifiers,
+        quote_txt=quote_txt, figure_or_table="Table 1",
     )
-    (dest / "claims.yaml").write_text(
-        yaml.safe_dump({**head, "claims": claims, "citations": []}, sort_keys=False),
-        encoding="utf-8",
-    )
-    return dest
 
 
 def _listing_export(papers_root: Path, *paper_ids: str) -> dict[str, Any]:

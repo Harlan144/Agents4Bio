@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 import statsmodels.api as sm
+import pytest
 import yaml
 
 from a4b.compiler import compile_map, render_question_view
@@ -63,6 +64,7 @@ def single_value(res: pd.DataFrame, col: str) -> str:
     return str(vals[0])
 
 
+@pytest.mark.slow
 def test_5000_genes_10pct_changing_recovers_effects() -> None:
     # Across 20 seeds: median recovered/true 0.975-1.007, median unchanged effect within +/-0.012 log2.
     # Tolerances (0.05 and 0.04) are 2x and 3x those spreads.
@@ -134,6 +136,7 @@ def check_one_way_shift(seed: int, frac_up: float) -> tuple[float, float, float,
     return mor_mode, unchanged_centre, ratio, fpr
 
 
+@pytest.mark.slow
 def test_one_way_25pct_up_is_emitted_and_flagged() -> None:
     # 20 seeds, 25% of genes up 0.8-2.0 log2, none down: densest effect -0.25 to -0.27 log2 under median-of-ratios
     # (library size about -0.44); unchanged genes centred at -0.25 to -0.27; changing genes recovered at 0.80-0.83
@@ -141,6 +144,7 @@ def test_one_way_25pct_up_is_emitted_and_flagged() -> None:
     check_one_way_shift(9, 0.25)
 
 
+@pytest.mark.slow
 def test_one_way_40pct_up_is_emitted_and_flagged() -> None:
     # 20 seeds, 40% up: densest effect -0.47 to -0.49 log2 (library size -0.68 to -0.78); unchanged genes centred at
     # -0.47 to -0.49; changing genes recovered at 0.63-0.66 of truth; 39-42% of unchanged genes have p < 0.05
@@ -148,6 +152,7 @@ def test_one_way_40pct_up_is_emitted_and_flagged() -> None:
     check_one_way_shift(3, 0.40)
 
 
+@pytest.mark.slow
 def test_asymmetric_40pct_up_in_low_genes_falls_back_to_library_size() -> None:
     # The same 40% up, but among the least expressed genes: they hold under 5% of the counts, so library size stays
     # within the 0.15 limit while median-of-ratios does not. The rule falls back to library size and flags the
@@ -169,6 +174,7 @@ def test_asymmetric_40pct_up_in_low_genes_falls_back_to_library_size() -> None:
     assert abs(unchanged_centre) <= 0.15
 
 
+@pytest.mark.slow
 def test_null_5000_genes_false_positive_rate() -> None:
     # Binomial sd of the rate over ~5,000 genes is 0.003. Across 20 seeds the rate was 0.044-0.055; the bound
     # 0.035-0.065 leaves room for the correlation that shared size factors add between genes.
@@ -218,6 +224,7 @@ def test_demo_records_method_in_vectors() -> None:
     assert set(obs["normalization_flag"]) == {"methods_agree"}
 
 
+@pytest.mark.slow
 def test_compiler_leaves_uncertain_contrasts_out_of_priors(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     root.mkdir()
@@ -263,6 +270,7 @@ def test_compiler_leaves_uncertain_contrasts_out_of_priors(tmp_path: Path) -> No
     assert generic_x(tmp_path / "clean.sqlite")
 
 
+@pytest.mark.slow
 def test_question_view_shows_status_and_withholds_hits(tmp_path: Path) -> None:
     vdir = tmp_path / "vectors"
     run_dataset_models(DEMO_ROOT / "datasets" / "GSE_DEMO_01", out_dir=vdir, repo_root=DEMO_ROOT, execute_untrusted=True)
@@ -345,6 +353,7 @@ def test_no_differential_signal_gives_a_result() -> None:
         assert np.nanmax(np.abs(res["effect"].astype(float))) < 1e-6
 
 
+@pytest.mark.slow
 def test_m2_marker_comes_from_the_contrast_normalization(tmp_path: Path) -> None:
     # Checker bug 2: the composition marker was median-of-ratios-normalised while Y fell back to library size, so the
     # marker regressed on itself gave beta 0.313 instead of 0.

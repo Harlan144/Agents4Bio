@@ -244,7 +244,8 @@ def test_low_n_non_count_scale_computes_mean_difference(tmp_path: Path) -> None:
     assert res["p_value"].isna().all() and res["q_value"].isna().all() and res["z_stat"].isna().all()
 
 
-def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path) -> None:
+@pytest.mark.slow
+def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path, session_reg: Registry) -> None:
     root, ds = _subset_demo_dataset(tmp_path, ["M01", "M02", "M06", "M07"])
     vdir = tmp_path / "vectors"
     run_dataset_models(ds, vdir, repo_root=root, execute_untrusted=True)
@@ -265,12 +266,11 @@ def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path) -> None:
     assert f"[{LOW_N_STATUS}]" in view_txt
     assert "UNMENTIONED_IN_SOURCE_PAPER" not in view_txt
 
-    reg = Registry.load(REPO_ROOT)
     pq_df = pq.read_table(vdir / f"{CONTRAST_ID}.parquet").to_pandas()
     receipt = json.loads((vdir / "receipt.json").read_text(encoding="utf-8"))
     claim = {"claim_id": "C1", "direction": "decrease", "object": {"id": "ENSMUSG00000042406"}}
     link = {"contrast_id": CONTRAST_ID, "link_status": "rubric_confirmed", "link_type": "direct", "feature_id": "ENSMUSG00000042406"}
-    ev = classify_recomputed_link(claim, link, pq_df, receipt["soft_flags"], n_bonferroni_tests=1, reg=reg)
+    ev = classify_recomputed_link(claim, link, pq_df, receipt["soft_flags"], n_bonferroni_tests=1, reg=session_reg)
     assert ev["agreement_label"] == "not testable"
     assert LOW_N_STATUS in ev["not_testable_reason"]
     assert ev["low_power_note"] == "low-powered (n=2 vs 2)"

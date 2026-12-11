@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 import tempfile
@@ -45,12 +44,7 @@ from a4b.verification import (  # noqa: E402
     resolve_papers_verification_statuses,
     write_claim_verifications,
 )
-from ot_synth_fixture import (  # noqa: E402
-    SYNTH_DISEASE,
-    SYNTH_GENE_A,
-    patch_registry_load,
-    with_synth_ot_registry,
-)
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A  # noqa: E402
 import publish_trusted_verifications as publisher_cli  # noqa: E402
 import write_trusted_verifications as writer_cli  # noqa: E402
 
@@ -60,16 +54,7 @@ DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.setattr(paper_text, "_http_get", lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("no http")))
-    patch_registry_load(monkeypatch)
-
+pytestmark = pytest.mark.usefixtures("no_paper_text_network", "patch_synth_registry")
 
 @pytest.fixture(autouse=True)
 def clear_github_run_number(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -77,9 +62,8 @@ def clear_github_run_number(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 def _bio_claim(
     claim_id: str,

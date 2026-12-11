@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import json
 from pathlib import Path
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -51,34 +50,9 @@ def data_auto_merge_on(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gate, "REPRODUCTION_AUTO_MERGE", True)
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: Any, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
-
-def _git(cwd: Path, *args: str) -> str:
-    proc = subprocess.run(
-        ["git", "-C", str(cwd), *args],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return proc.stdout.strip()
-
-
-def _init_repo_with_main(root: Path) -> Path:
-    root.mkdir(parents=True, exist_ok=True)
-    _git(root, "init", "-q", "-b", "main")
-    _git(root, "config", "user.name", "Test Bot")
-    _git(root, "config", "user.email", "user@example.org")
-    (root / "README.md").write_text("# test\n", encoding="utf-8")
-    (root / "papers").mkdir(exist_ok=True)
-    _git(root, "add", "README.md")
-    _git(root, "commit", "-qm", "initial")
-    return root
+from conftest import init_git_repo as _init_repo_with_main, run_git as _git
 
 
 def _sample_core_blobs(

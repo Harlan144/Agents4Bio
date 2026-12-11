@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import socket
 import sys
 from typing import Any
 
@@ -41,16 +40,7 @@ QUOTES = {
 }
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> Any:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise AssertionError("a test reached for the network")
-
-    monkeypatch.setattr(paper_text, "_http_get", refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.delenv(paper_text.CACHE_ENV, raising=False)
-
+pytestmark = pytest.mark.usefixtures("no_paper_text_network")
 
 def open_access_entry(tmp_path: Path, quote_c01: str = QUOTES["K152.c01"]) -> Path:
     folder = tmp_path / "PMC0000001"

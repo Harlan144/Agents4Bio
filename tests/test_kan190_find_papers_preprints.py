@@ -125,53 +125,16 @@ class _Web:
         return "404 Not Found", {"message": "Not Found"}
 
 
+from conftest import make_mock_https_installer
+
+
 @pytest.fixture
 def web(monkeypatch):
     monkeypatch.setattr(paper_search.time, "sleep", lambda seconds: None)
     monkeypatch.setattr(paper_search, "_utcnow", lambda: FIXED_NOW)
     for name in ("GITHUB_TOKEN", "GH_TOKEN"):
         monkeypatch.delenv(name, raising=False)
-
-    def install(*args, **kwargs):
-        site = _Web(*args, **kwargs)
-
-        class Connection:
-            sock = None
-
-            def __init__(self, host):
-                self.host = host
-
-            def set_debuglevel(self, level):
-                pass
-
-            def request(self, method, url, body=None, headers=None, **kwargs):
-                self.path = url
-
-            def getresponse(self):
-                status, payload = site.answer(self.host, self.path)
-                body = json.dumps(payload).encode()
-                raw = f"HTTP/1.1 {status}\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body
-                sock = type("Socket", (), {"makefile": lambda self, mode: io.BytesIO(raw)})()
-                response = http.client.HTTPResponse(sock)
-                response.begin()
-                return response
-
-            def close(self):
-                pass
-
-        monkeypatch.setattr(
-            urllib.request.HTTPSHandler,
-            "https_open",
-            lambda self, req: self.do_open(lambda host, **kwargs: Connection(host), req),
-        )
-        monkeypatch.setattr(
-            urllib.request.HTTPHandler,
-            "http_open",
-            lambda self, req: pytest.fail(f"plain http request made: {req.full_url}"),
-        )
-        return site
-
-    return install
+    return make_mock_https_installer(monkeypatch, _Web, record_headers=False)
 
 
 @pytest.fixture

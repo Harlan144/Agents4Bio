@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 from typing import Any
@@ -23,12 +22,10 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import check_site_health as csh  # noqa: E402
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, stage_synth_kan129_papers  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 
@@ -36,13 +33,7 @@ SAMPLE_JOIN_TXT = "# Join Agents for Biology\n\nRun `a4b check-paper papers/<sha
 SAMPLE_ROBOTS_TXT = "User-agent: *\nAllow: /\n\nSitemap: https://agents4bio.com/sitemap.xml\n"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: Any) -> Any:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _render_sample_index(
     *,
@@ -267,18 +258,15 @@ def test_extract_last_built_meta_strict_parsing_and_no_footer_fallback() -> None
         csh.extract_last_built(dup_html)
 
 
-def test_health_check_end_to_end_on_web_build_index(tmp_path: Path) -> None:
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
+def test_health_check_end_to_end_on_web_build_index(
+    tmp_path: Path, views_dir_open_core: Path, synth_reg: Registry,
+) -> None:
     papers_root = tmp_path / "papers"
     exp_dir = tmp_path / "export"
     out_dir = tmp_path / "site_dist"
 
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core"])
     stage_synth_kan129_papers(tmp_path, licence="CC-BY-4.0")
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
-    export_site_data([SYNTH_DISEASE], papers_root, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([SYNTH_DISEASE], papers_root, views_dir_open_core, exp_dir, include_share_alike=False, reg=synth_reg)
 
     web_build.build_first_slice(
         exp_dir,

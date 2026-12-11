@@ -9,7 +9,6 @@ import io
 import json
 import os
 from pathlib import Path
-import socket
 import sqlite3
 import sys
 import urllib.error
@@ -36,19 +35,9 @@ from a4b.registry_release import (  # noqa: E402
 )
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
+pytestmark = pytest.mark.usefixtures("no_network")
 
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
-
-def _write_gz(path: Path, text: str) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("wb") as raw_f, gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, mtime=0) as f:
-        f.write(text.encode("utf-8"))
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+from conftest import write_gz as _write_gz
 
 
 def _make_synth_repo(root: Path) -> tuple[Path, Path]:

@@ -46,6 +46,7 @@ def test_demo_is_absent_from_real_trees() -> None:
         assert hits == [], f"Demo files left in {tree}/: {hits}"
 
 
+@pytest.mark.slow
 def test_default_compile_contains_no_demo_records(tmp_path: Path) -> None:
     empty_vectors = tmp_path / "vectors"
     empty_vectors.mkdir()
@@ -61,6 +62,7 @@ def test_default_compile_rejects_demo_vectors(demo_vectors: Path, tmp_path: Path
         compile_map(demo_vectors, tmp_path / "a4b.sqlite", repo_root=REPO_ROOT)
 
 
+@pytest.mark.slow
 def test_include_examples_compiles_the_demo(demo_vectors: Path, tmp_path: Path) -> None:
     db = tmp_path / "a4b.sqlite"
     compile_map(demo_vectors, db, repo_root=REPO_ROOT, include_examples=True)
@@ -69,6 +71,7 @@ def test_include_examples_compiles_the_demo(demo_vectors: Path, tmp_path: Path) 
     assert found["observations"] == 135
 
 
+@pytest.mark.slow
 def test_cli_compile_needs_the_flag_for_demo_vectors(
     demo_vectors: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

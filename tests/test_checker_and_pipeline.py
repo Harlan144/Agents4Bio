@@ -10,6 +10,7 @@ import tempfile
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,7 @@ def test_2_self_gating_loopholes_closed() -> None:
     assert any("grim_inconsistency" in x for x in check_stat_consistency({"integer_scale": True, "mean": 3.45, "n": 7, "mean_decimals": 2}))
 
 
+@pytest.mark.slow
 def test_3_mandatory_controls_and_undeclared_replicates_caught() -> None:
     demo_ds = DEMO_ROOT / "datasets" / "GSE_DEMO_01"
     res_clean, _ = check_dataset_dir(demo_ds, repo_root=DEMO_ROOT, execute_untrusted=True)
@@ -213,6 +215,7 @@ def test_3_mandatory_controls_and_undeclared_replicates_caught() -> None:
         assert any("undeclared technical replicates" in e.lower() for e in res_clone.hard_errors)
 
 
+@pytest.mark.slow
 def test_4_numerical_fidelity_and_statistical_null_calibration() -> None:
     """Verify demo recovers exact encoded log2FCs (-1.35 Asns, 0.00 Alb) AND null FPR/FDR are calibrated."""
     assert classify_model_comparison(-0.84, 0.04, -0.81, 0.49) == "magnitude_preserved_precision_low"

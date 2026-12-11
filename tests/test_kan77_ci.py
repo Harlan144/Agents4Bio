@@ -194,6 +194,7 @@ def test_stage2_copies_every_folder_before_any_check(workflow: dict) -> None:
     assert "$papers $datasets" in script
 
 
+@pytest.mark.slow
 def test_paper_with_its_dataset_passes_only_when_both_are_copied(tmp_path: Path) -> None:
     import os
     import shutil

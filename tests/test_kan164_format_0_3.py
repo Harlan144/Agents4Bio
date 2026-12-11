@@ -42,9 +42,8 @@ V03_ENTRY = V03_FIXTURE / "papers" / "PMC0000" / "PMC0000003"
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return Registry.load(REPO_ROOT)
-
+def reg(session_reg: Registry) -> Registry:
+    return session_reg
 
 def _base_v03_entry(paper_id: str = "PMC0000099", claims: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     return {
@@ -431,6 +430,7 @@ def test_lossless_v02_to_v03_upgrade_preserves_input_and_frozen_rows(reg: Regist
 # ------------------------------------------------------------------ 5. Hard graph isolation
 
 
+@pytest.mark.slow
 def test_hard_graph_isolation_zero_biological_edges_from_method_claims(tmp_path: Path, reg: Registry) -> None:
     claims = [_example_a(), _example_b(), _example_c(), _example_d()]
     claims[2]["task"]["target_entity"] = {"kind": "disease", "label": "fixture disease A"}

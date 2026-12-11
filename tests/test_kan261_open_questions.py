@@ -27,7 +27,7 @@ from a4b.normaliser import load_entry, normalise_claim, read_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.reviews import planted_check  # noqa: E402
 from a4b.schema_v02 import entry_marks, upgrade_v03_to_v04, validate, validate_entry, validate_entry_docs  # noqa: E402
-from ot_synth_fixture import HUMAN, SYNTH_DISEASE, patch_registry_load, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import HUMAN, SYNTH_DISEASE, patch_registry_load  # noqa: E402
 from web import build as web_build  # noqa: E402
 from web import gamification as web_gamification  # noqa: E402
 from web import map_network as web_map_network  # noqa: E402
@@ -56,9 +56,8 @@ def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return with_synth_ot_registry(Registry.load(REPO_ROOT))
-
+def reg(synth_reg: Registry) -> Registry:
+    return synth_reg
 
 def _make_v04_entry(
     root: Path,

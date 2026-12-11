@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 import time
@@ -18,27 +17,19 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import validate_entry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
 import web.gamification as web_gami  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 def _epoch(year: int, month: int, day: int, hour: int = 12) -> int:
     return int(datetime(year, month, day, hour, 0, tzinfo=timezone.utc).timestamp())
@@ -146,11 +137,11 @@ def test_map_footprint_svg_bounded_escaped_hex_free_and_linear() -> None:
     assert t2 < max(t1 * 8.0, 0.3)
 
 
-def test_contributor_profile_renders_streak_footprint_and_og_meta(tmp_path: Path) -> None:
+def test_contributor_profile_renders_streak_footprint_and_og_meta(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry,
+) -> None:
     repo = tmp_path / "repo"
     papers = repo / "papers"
-    tables_dir = tmp_path / "tables"
-    views_dir = tmp_path / "views"
     exp_dir = tmp_path / "export"
     site_dir = tmp_path / "dist"
     repo.mkdir()
@@ -244,13 +235,10 @@ def test_contributor_profile_renders_streak_footprint_and_og_meta(tmp_path: Path
     _add_paper("PMC0000982", "2026-12-07T12:00:00Z")
     _add_paper("PMC0000983", "2026-12-07T12:00:00Z", contributor="one_week_bob")
 
-    build_open_targets_tables(OT_FIXTURE, tables_dir)
-    compile_edge_views(tables_dir, views_dir, combine=["open_core", "share_alike"])
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     for pid in ("PMC0000980", "PMC0000981", "PMC0000982", "PMC0000983"):
-        assert validate_entry(papers / pid[:7] / pid, reg=reg) == []
+        assert validate_entry(papers / pid[:7] / pid, reg=synth_reg) == []
 
-    export_site_data([DISEASE], papers, views_dir, exp_dir, include_share_alike=False, reg=reg)
+    export_site_data([DISEASE], papers, views_dir, exp_dir, include_share_alike=False, reg=synth_reg)
     web_build.build_first_slice(
         exp_dir,
         site_dir,

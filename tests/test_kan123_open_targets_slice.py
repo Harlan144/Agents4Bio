@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -36,12 +35,7 @@ TSC2, TSC1, FKBP1A = "ENSG99900000001", "ENSG99900000002", "ENSG99900000003"
 EVEROLIMUS = "CHEMBL9990003"
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise RuntimeError("tests must not touch the network")
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
@@ -372,12 +366,14 @@ def _fresh_python(code: str, pythonpath: Path, cwd: Path) -> subprocess.Complete
     return subprocess.run([sys.executable, "-c", code], cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
 
 
+@pytest.mark.slow
 def test_importing_a4b_imports_first_leaves_sqlite3_and_the_compiler_usable(tmp_path):
     res = _fresh_python("import a4b.imports, sqlite3, a4b.compiler; sqlite3.connect(':memory:'); print('ok')",
                         REPO_ROOT / "src", tmp_path)
     assert res.returncode == 0 and res.stdout.strip() == "ok", res.stderr
 
 
+@pytest.mark.slow
 def test_licence_table_ships_with_a_non_editable_install(tmp_path):
     src = tmp_path / "pkg"
     shutil.copytree(REPO_ROOT / "src" / "a4b", src / "src" / "a4b", ignore=shutil.ignore_patterns("__pycache__"))

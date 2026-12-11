@@ -50,11 +50,7 @@ def isolate_and_block_network(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg_cache"))
 
 
-def _write_gz(path: Path, text: str) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("wb") as raw_f, gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, mtime=0) as f:
-        f.write(text.encode("utf-8"))
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+from conftest import write_gz as _write_gz
 
 
 def _competing_taxonomy_records() -> list[dict]:

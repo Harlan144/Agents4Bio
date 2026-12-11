@@ -6,7 +6,6 @@ import copy
 import json
 from pathlib import Path
 import re
-import socket
 import sys
 
 import pytest
@@ -15,12 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from a4b.compiler import compile_edge_views  # noqa: E402
-from a4b.imports import build_open_targets_tables  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.site import export_site_data  # noqa: E402
 import web.build as web_build  # noqa: E402
-from ot_synth_fixture import SYNTH_DISEASE, with_synth_ot_registry  # noqa: E402
+from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 from test_kan213_papers_list_capped_map import (  # noqa: E402
     _make_synthetic_claims_map,
     _write_v02_entry,
@@ -31,24 +28,15 @@ SITE_CSS = (REPO_ROOT / "web" / "assets" / "site.css").read_text(encoding="utf-8
 APP_JS = (REPO_ROOT / "web" / "assets" / "app.js").read_text(encoding="utf-8")
 
 
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise RuntimeError("tests must not touch the network")
-
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-
+pytestmark = pytest.mark.usefixtures("no_network")
 
 @pytest.fixture(scope="module")
-def export_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+def export_dir(tmp_path_factory: pytest.TempPathFactory, views_dir: Path, synth_reg: Registry) -> Path:
     base = tmp_path_factory.mktemp("visual_fixes")
-    build_open_targets_tables(OT_FIXTURE, base / "tables")
-    compile_edge_views(base / "tables", base / "views", combine=["open_core", "share_alike"])
     papers_root = base / "papers"
     _write_v02_entry(papers_root, "PMC0000961", 2, contributor="fake_alice")
-    reg = with_synth_ot_registry(Registry.load(REPO_ROOT))
     out = base / "export"
-    export_site_data([SYNTH_DISEASE], papers_root, base / "views", out, reg=reg)
+    export_site_data([SYNTH_DISEASE], papers_root, views_dir, out, reg=synth_reg)
     return out
 
 

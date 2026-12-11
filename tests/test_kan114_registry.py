@@ -84,9 +84,8 @@ def _obo_terms(lines: list[str]) -> dict[str, dict]:
 
 
 @pytest.fixture(scope="module")
-def reg() -> Registry:
-    return Registry.load(REPO_ROOT)
-
+def reg(session_reg: Registry) -> Registry:
+    return session_reg
 
 @pytest.fixture(scope="module")
 def pinned() -> dict[str, list[str]]:
@@ -205,6 +204,7 @@ def test_snapshot_matches_manifest() -> None:
         assert s["licence"] and s["sha256"] and s["release"] and s["retrieved"], s["key"]
 
 
+@pytest.mark.slow
 def test_map_features_maps_each_unique_symbol_to_its_own_gene(reg: Registry) -> None:
     for taxon in (MOUSE, HUMAN):
         names: dict[str, list[str]] = {}
