@@ -887,6 +887,7 @@ def test_deploy_site_bombs_modes_schema_lock_and_prune_active_old_release(
     assert sorted(p.name for p in rel_dir_prune.iterdir()) == ["rel_0", "rel_2", "rel_3", "rel_4", "rel_5", "rel_6"]
 
 
+@pytest.mark.slow
 def test_deploy_site_real_venv_wheel_failure_8091_smoke_and_8090_rollback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -3481,6 +3482,7 @@ def test_p1_hardening_wheelhouse_hash_lock_and_failure_ttl(tmp_path: Path) -> No
     assert state_expired["failed_shas"] == []
 
 
+@pytest.mark.slow
 def test_p1_hardening_b1_lockfile_parser_and_canonical_pip_install(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -699,6 +699,7 @@ def test_build_paper_shards_allow_list_symlinks_excluded_and_unreadable(tmp_path
     assert json.loads(excl_shards["papers/shards/manifest.json"])["paper_count"] == 0
 
 
+@pytest.mark.slow
 def test_validate_paper_shards_rejects_all_9_defect_classes(
     tmp_path: Path, views: Path, reg: Registry, monkeypatch: pytest.MonkeyPatch
 ) -> None:

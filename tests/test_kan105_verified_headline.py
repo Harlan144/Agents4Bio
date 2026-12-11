@@ -298,6 +298,7 @@ def _repo_skeleton(tmp_path: Path) -> Path:
     return repo
 
 
+@pytest.mark.slow
 def test_verified_only_headline_and_labelled_sections(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -439,6 +440,7 @@ def test_verified_only_headline_and_labelled_sections(
     assert f"{p_mv}.c01" not in sec_dp and f"{p_uv}.c01" not in sec_dp
 
 
+@pytest.mark.slow
 def test_one_verified_and_one_unverified_claim_without_vectors(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -509,6 +511,7 @@ def test_one_verified_and_one_unverified_claim_without_vectors(
     assert f"{p1}.c01" not in scoped_view and f"{p2}.c01" in scoped_view
 
 
+@pytest.mark.slow
 def test_kan64_reproduction_respects_verified_bucketing_and_lists_unobserved_links(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -584,6 +587,7 @@ def test_kan64_reproduction_respects_verified_bucketing_and_lists_unobserved_lin
     assert "Reproduction: [not_computable]" in sec_uv
 
 
+@pytest.mark.slow
 def test_strict_verification_status_refusals_and_link_claim_consistency(tmp_path: Path) -> None:
     assert _claim_verification_status({}, "PMC0000999", "c01") == "unverified"
     assert _claim_verification_status({"PMC0000999.c01": "machine_verified"}, "PMC0000999", "c02") == "unverified"
@@ -657,6 +661,7 @@ def test_strict_verification_status_refusals_and_link_claim_consistency(tmp_path
         render_question_view(mismatch_db)
 
 
+@pytest.mark.slow
 def test_no_bare_claim_id_status_borrowing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert _claim_verification_status({"PMC0000875.c01": "machine_verified"}, "PMC0000877", "PMC0000875.c01") == "unverified"
 
@@ -729,6 +734,7 @@ def test_no_bare_claim_id_status_borrowing(tmp_path: Path, monkeypatch: pytest.M
     assert links[("PMC0000876", "PMC0000875.c01")] == "unverified"
 
 
+@pytest.mark.slow
 def test_retracted_paper_excluded_from_verified_headline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -783,6 +789,7 @@ def test_retracted_paper_excluded_from_verified_headline(
     assert "PMC0000892.c01" in sec_ret
 
 
+@pytest.mark.slow
 def test_include_examples_reads_examples_trusted_verifications(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -109,6 +109,7 @@ def test_raw_slice_removed_and_open_core_views_pass_verifier_in_isolated_stdlib_
                 assert combines and set(combines).isdisjoint(FORBIDDEN_NON_OPEN_CORE_SOURCES), combines
 
 
+@pytest.mark.slow
 def test_stored_open_core_views_materialize_offline_and_export_site_data(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -346,6 +346,7 @@ def test_open_access_reuse_entries_still_allow_quotes_and_full_sentences(tmp_pat
     assert out["result"] == "passed", out["errors"]
 
 
+@pytest.mark.slow
 def test_all_committed_entries_pass_check_entry_without_fetch() -> None:
     entries = sorted((REPO_ROOT / "papers").glob("*/*"))
     assert len(entries) >= 21

@@ -793,6 +793,7 @@ def test_validate_backbone_table_refuses_hostile_channels_directly() -> None:
     assert set(EVIDENCE_CHANNELS) >= FORBIDDEN_OPEN_CORE_CHANNELS
 
 
+@pytest.mark.slow
 def test_backbone_sources_tsv_ships_with_non_editable_install(tmp_path: Path) -> None:
     src = tmp_path / "pkg"
     shutil.copytree(REPO_ROOT / "src" / "a4b", src / "src" / "a4b", ignore=shutil.ignore_patterns("__pycache__"))

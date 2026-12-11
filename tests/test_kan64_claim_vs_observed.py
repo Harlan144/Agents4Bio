@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -253,6 +254,7 @@ def test_proxy_detection_model_status_and_input_guards() -> None:
     assert "missing or method_performance" in r_missing_cl["detail"]
 
 
+@pytest.mark.slow
 def test_demo_claims_and_question_view_report_reproduction_status(tmp_path: Path) -> None:
     vdir = tmp_path / "vectors"
     run_dataset_models(DEMO_ROOT / "datasets" / "GSE_DEMO_01", out_dir=vdir, repo_root=DEMO_ROOT, execute_untrusted=True)
@@ -302,6 +304,7 @@ def test_demo_claims_and_question_view_report_reproduction_status(tmp_path: Path
     assert "PMC10724693.c12" in view
 
 
+@pytest.mark.slow
 def test_compile_map_float32_boundaries_proxy_modality_and_low_n(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -407,6 +410,7 @@ def test_compile_map_float32_boundaries_proxy_modality_and_low_n(tmp_path: Path)
     assert "PMC0000001.c01" in empty_view and "Reproduction: [not_computable]" in empty_view
 
 
+@pytest.mark.slow
 def test_compile_map_preserves_numeric_magnitude_when_other_papers_have_text_magnitude(tmp_path: Path) -> None:
     """SQLite claims.magnitude must keep numeric values as floats even when another paper has string magnitude."""
     repo = tmp_path / "repo"

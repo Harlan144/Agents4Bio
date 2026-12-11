@@ -489,6 +489,7 @@ def test_stale_reviews_not_counted_and_reported(
     assert by_prof["fake-stale-rev"]["points"] == 5
 
 
+@pytest.mark.slow
 def test_contributors_json_validation_refuses_negative_non_int_and_inconsistent_counts() -> None:
     valid_doc: dict[str, Any] = {
         "schema_version": "0.1",

@@ -285,6 +285,7 @@ def test_low_n_2v2_downstream_compiler_and_disease_view(tmp_path: Path, session_
     assert _format_model_entry("m1", m1_ev) == f"m1={LOW_N_STATUS}"
 
 
+@pytest.mark.slow
 def test_3v3_and_full_demo_remain_estimable_with_inference(tmp_path: Path) -> None:
     root, ds = _subset_demo_dataset(tmp_path / "3v3", ["M01", "M02", "M03", "M06", "M07", "M08"])
     out_3v3 = tmp_path / "out_3v3"

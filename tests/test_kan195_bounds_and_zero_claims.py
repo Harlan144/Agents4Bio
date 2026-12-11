@@ -353,6 +353,7 @@ def test_text_file_without_figure_labels_passes_without_marks(tmp_path: Path) ->
 HOLDS_FUNCTION_APPLICATION = {"PMC11768510"}
 
 
+@pytest.mark.slow
 def test_all_stored_v02_papers_and_frozen_fixture_pass_format_bounds_and_char_checks(
     tmp_path: Path,
 ) -> None:

@@ -375,6 +375,7 @@ def test_an_adjusted_p_the_check_does_not_type_is_read_or_left_and_counted():
     assert normalise_claim({**_result(), "reported_stats": {5: 1}})[0]["claim_type"] == "quantitative_result"
 
 
+@pytest.mark.slow
 def test_an_object_that_is_a_perturbation_is_read(reg, views, tmp_path):
     applied = {"action": "treatment", "entity": {"kind": "chemical", "label": "FAKE drug"}}
     claims = [_claim("c01", _gene(1), "associated_with", applied, "not_stated", "cohort", comparison=CONTINUOUS)]
@@ -486,6 +487,7 @@ def test_the_key_reads_the_content_of_the_context_not_its_id(papers, reg):
 # The map
 
 
+@pytest.mark.slow
 def test_the_compile_holds_both_versions_and_writes_what_was_normalised(papers, tmp_path):
     root = tmp_path / "repo"
     root.mkdir()
@@ -521,6 +523,7 @@ def test_the_compile_holds_both_versions_and_writes_what_was_normalised(papers, 
     assert "PMC9900129.c01" in as_written and "PMC9900129.c01" not in normal
 
 
+@pytest.mark.slow
 def test_a_compile_with_no_version_0_2_entry_says_that_nothing_was_normalised(tmp_path):
     root = tmp_path / "repo"
     (root / "papers").mkdir(parents=True)
@@ -788,6 +791,7 @@ def test_claims_map_nodes_keep_kinds_and_sources_apart_and_join_only_what_an_id_
     assert (score["source"], score["target"]) == ("measured_outcome:z fake score", f"rna:{TSC1}")
 
 
+@pytest.mark.slow
 def test_the_claims_map_is_the_one_the_compiled_table_gives(papers, views, reg, tmp_path):
     root = tmp_path / "repo"
     root.mkdir()
@@ -992,6 +996,7 @@ def _healthy_paper(root: Path) -> Path:
     return _with_links(dest, ["c01"])
 
 
+@pytest.mark.slow
 def test_a_healthy_sample_records_no_disease_and_its_links_are_read_and_compiled(views, reg, tmp_path):
     root = tmp_path / "papers"
     entry = _healthy_paper(root)
@@ -1183,6 +1188,7 @@ def test_one_paper_id_in_two_entry_folders_is_an_error_everywhere(reg, tmp_path)
             call()
 
 
+@pytest.mark.slow
 def test_the_compile_keeps_the_magnitude_of_a_version_0_2_claim(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()

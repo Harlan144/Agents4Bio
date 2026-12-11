@@ -1167,6 +1167,7 @@ def test_missed_plant_review_never_earns_reader_verified_in_export(
 # ------------------------------------------------------------------ 3. End-to-end compilation & export propagation
 
 
+@pytest.mark.slow
 def test_verification_status_propagates_to_exports_sqlite_compiler_and_paper_shards(
     tmp_path: Path, views: Path, reg: Registry, monkeypatch: pytest.MonkeyPatch
 ) -> None:

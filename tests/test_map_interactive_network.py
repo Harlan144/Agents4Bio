@@ -298,6 +298,7 @@ def test_map_network_layout_deterministic_bounded_and_fast() -> None:
             assert ax1 < bx0 or bx1 < ax0 or ay1 < by0 or by1 < ay0
 
 
+@pytest.mark.slow
 def test_build_first_slice_emits_map_graph_json_and_xss_safe_stage(
     tmp_path: Path, base_export: Path
 ) -> None:

@@ -393,6 +393,7 @@ def test_false_alarms_pass_and_mixed_line_still_fails(tmp_path: Path) -> None:
     assert res_mixed.returncode == 1
 
 
+@pytest.mark.slow
 def test_scans_compressed_streams_and_bom_text_and_never_counts_non_utf8_as_scanned(tmp_path: Path) -> None:
     leak_line = _posix("n", "groups", "example", "file") + "\n"
     clean_bytes = b"gene\tvalue\nACTB\t1.0\n"

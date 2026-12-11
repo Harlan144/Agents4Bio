@@ -310,6 +310,7 @@ def excel_dataset(tmp_path: Path) -> tuple[Path, str]:
     return ddir, cell_range
 
 
+@pytest.mark.slow
 def test_excel_adapter_passes_dataset_check(excel_dataset: tuple[Path, str]) -> None:
     ddir, _ = excel_dataset
     res_excel, tables = check_dataset_dir(ddir, repo_root=REPO_ROOT, execute_untrusted=True)

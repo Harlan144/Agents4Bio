@@ -156,6 +156,7 @@ def _extract_live_in_progress_tile(live_html: str) -> str:
     return hero.split('data-live-in-progress-count>', 1)[1].split("</div>", 1)[0]
 
 
+@pytest.mark.slow
 def test_web_build_renders_in_progress_counts_omitted_and_validation(
     tmp_path: Path, export_fixture: Path
 ) -> None:

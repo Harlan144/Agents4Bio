@@ -1407,6 +1407,7 @@ console.log('APP_JS_OK');
     assert "APP_JS_OK" in proc_app.stdout
 
 
+@pytest.mark.slow
 def test_r2_real_corpus_all_entities_200_and_static_sqlite_parity(tmp_path: Path) -> None:
     if not (REPO_ROOT / "papers").is_dir() or not (REPO_ROOT / "imports" / "open_targets_open_core").is_dir():
         pytest.skip("real corpus papers/ or imports/open_targets_open_core/ not present")
