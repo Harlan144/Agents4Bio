@@ -933,6 +933,22 @@ def _identity(node: Any) -> Any:
     return node
 
 
+def _normalise_comparison_for_key(comparison: Any) -> Any:
+    """Normalise a comparison block for key comparison (strip labels when id is present, sort adjusted_for)."""
+    comp = _identity(comparison)
+    if isinstance(comp, dict) and isinstance(comp.get("adjusted_for"), list):
+        if comp["adjusted_for"]:
+            comp["adjusted_for"] = sorted(json.dumps(c, sort_keys=True) for c in comp["adjusted_for"])
+        else:
+            comp.pop("adjusted_for", None)
+    return comp
+
+
+def _normalise_conditions_for_key(conditions: Any) -> list[str]:
+    """Normalise claim conditions as a sorted list of canonical JSON strings."""
+    return sorted(json.dumps(_identity(c), sort_keys=True) for c in (conditions or []))
+
+
 def association_key(claim: dict[str, Any], repo_root: Path | None = None) -> str:
     """Equal for two claims that state one relation between the same two things in the same context, comparison
     and conditions. With an association predicate the key is the same whichever of the two things is the subject;
@@ -940,14 +956,89 @@ def association_key(claim: dict[str, Any], repo_root: Path | None = None) -> str
     ends = [json.dumps(_identity(claim[key]), sort_keys=True) for key in ("subject", "object")]
     if claim["predicate"] in fixed_list("association_predicates", repo_root):
         ends.sort()
-    conditions = sorted(json.dumps(_identity(c), sort_keys=True) for c in claim.get("conditions", []))
-    comparison = _identity(claim.get("comparison"))
-    if isinstance(comparison, dict) and isinstance(comparison.get("adjusted_for"), list):
-        comparison["adjusted_for"] = sorted(json.dumps(c, sort_keys=True) for c in comparison["adjusted_for"])
+    conditions = _normalise_conditions_for_key(claim.get("conditions", []))
+    comparison = _normalise_comparison_for_key(claim.get("comparison"))
     return json.dumps([claim["predicate"], ends, claim["context_id"], comparison, conditions], sort_keys=True)
 
 
-def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tuple[str, str, str]]:
+_PTM_WORD_RE = re.compile(
+    r"\b(?:phospho|dephospho|phosphorylated|phosphorylation|dephosphorylated|dephosphorylation|"
+    r"acetylated|acetylation|ubiquitinated|ubiquitination|ubiquitylated|ubiquitylation|"
+    r"polyubiquitinated|polyubiquitination|sumoylated|sumoylation|methylated|methylation|"
+    r"dimethylated|trimethylated|glycosylated|glycosylation|hydroxylated|hydroxylation|cleaved)\b",
+    re.IGNORECASE,
+)
+_PTM_SITE_CS_RE = re.compile(
+    r"(?:^|[\s(\-])(?:Ser|Thr|Tyr)\d+(?=$|[\s)/,])"
+    r"|(?<=\S)\s*\(\s*[STY]\d+(?:\s*/\s*[STY]\d+)*\s*\)"
+    r"|(?:^|[\s(\-])[STY]\d+/[STY]\d+(?=$|[\s)/,])"
+    r"|(?<=\S)(?:\s+|[/-])[STY]\d{2,4}(?=$|[\s)/,])"
+)
+_PTM_PHOSPHO_PREFIX_CS_RE = re.compile(
+    r"(?<![A-Za-z0-9])p-?(?:(?:Ser|Thr|Tyr)(?:\d+|(?=$|[\s)/,\-]))|[A-Z]{2,}[A-Za-z0-9]*|[STY]\d+)"
+    r"|(?<![A-Za-z0-9])p-[A-Za-z][A-Za-z0-9]*"
+)
+
+
+def _label_matches_registry_term(label: str, term: dict[str, Any] | None) -> bool:
+    if not isinstance(term, dict):
+        return False
+    folded = " ".join(label.split()).casefold()
+    names = [term.get("name"), *(term.get("synonyms") or ())]
+    return any(isinstance(n, str) and " ".join(n.split()).casefold() == folded for n in names)
+
+
+def label_modification_cue(label: Any, *, term: dict[str, Any] | None = None) -> str | None:
+    """Return the matched modification cue when a gene/RNA/protein label encodes a PTM or site in text.
+
+    When `term` (the participant's resolved registry term) is supplied, labels matching any canonical
+    name or synonym of `term` are treated as total-entity names rather than modification cues.
+    """
+    if not isinstance(label, str) or not label.strip():
+        return None
+    if _label_matches_registry_term(label, term):
+        return None
+    for pat in (_PTM_WORD_RE, _PTM_SITE_CS_RE, _PTM_PHOSPHO_PREFIX_CS_RE):
+        m = pat.search(label)
+        if m is not None:
+            return m.group(0).strip()
+    return None
+
+
+def _iter_gene_participants_without_form(participant: Any) -> Iterator[dict[str, Any]]:
+    if not isinstance(participant, dict):
+        return
+    if "action" in participant:
+        yield from _iter_gene_participants_without_form(participant.get("entity"))
+        return
+    if participant.get("kind") in GENE_KINDS and participant.get("form") is None:
+        yield participant
+    if isinstance(participant.get("measures"), dict):
+        yield from _iter_gene_participants_without_form(participant["measures"])
+
+
+def _entry_has_label_only_gene(claims: list[dict[str, Any]]) -> bool:
+    for claim in claims:
+        if is_method_performance_claim(claim) or claim.get("claim_type") == "open_question":
+            continue
+        for role in ("subject", "object"):
+            ep = claim.get(role)
+            if isinstance(ep, dict):
+                if "action" in ep:
+                    ep = ep.get("entity")
+                elif isinstance(ep.get("measures"), dict):
+                    ep = ep.get("measures")
+                if isinstance(ep, dict) and ep.get("kind") in GENE_KINDS and not ep.get("id"):
+                    return True
+    return False
+
+
+def entry_marks(
+    entry: dict[str, Any],
+    repo_root: Path | None = None,
+    *,
+    reg: Any = None,
+) -> list[tuple[str, str, str]]:
     """What a reader of a valid entry should look at again, as (claim_id, mark, sentence). A mark is not an error:
     a marked entry still validates."""
     association = set(fixed_list("association_predicates", repo_root))
@@ -955,17 +1046,45 @@ def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tu
     design_of = {e["experiment_id"]: e.get("design") for e in entry["experiments"]["experiments"]}
     claims = entry["claims"]["claims"]
     by_key: dict[str, list[dict[str, Any]]] = {}
+    bio_claims: list[dict[str, Any]] = []
     for claim in claims:
         if is_method_performance_claim(claim) or claim.get("claim_type") == "open_question":
             continue
+        bio_claims.append(claim)
         if claim["predicate"] in association:
             by_key.setdefault(association_key(claim, repo_root), []).append(claim)
+    resolved_reg = reg
+    dup_by_cid: dict[str, list[tuple[str, str]]] = {}
+    if len(bio_claims) >= 2:
+        from a4b.claim_identity import within_entry_possible_duplicates
+
+        if resolved_reg is None and _entry_has_label_only_gene(bio_claims):
+            resolved_reg = _default_registry(str(Path(_schema_dir(repo_root)).parents[1]))
+        dup_by_cid = within_entry_possible_duplicates(entry, resolved_reg, repo_root=repo_root)
     marks = []
-    for claim in claims:
-        if is_method_performance_claim(claim) or claim.get("claim_type") == "open_question":
-            continue
+    for claim in bio_claims:
         cid, predicate = claim["claim_id"], claim["predicate"]
         comparison = claim.get("comparison")
+        for role in ("subject", "object"):
+            for ent in _iter_gene_participants_without_form(claim.get(role)):
+                if label_modification_cue(ent.get("label")) is not None:
+                    term = None
+                    ent_id = ent.get("id")
+                    if (
+                        isinstance(ent_id, str)
+                        and ent_id
+                        and not _is_placeholder_value(ent_id)
+                        and not ent_id.strip().startswith("PENDING:")
+                    ):
+                        if resolved_reg is None:
+                            resolved_reg = _default_registry(str(Path(_schema_dir(repo_root)).parents[1]))
+                        term = resolved_reg.get(ent_id) if resolved_reg is not None else None
+                    if term is None or label_modification_cue(ent.get("label"), term=term) is not None:
+                        marks.append((
+                            cid,
+                            "label_modification_without_form",
+                            f"Participant {ent.get('label')!r} names a modification in its label without a form field.",
+                        ))
         if claim["asserted_strength"] == "causal" and predicate not in effect:
             marks.append((
                 cid, "wording_beyond_design",
@@ -1005,6 +1124,12 @@ def entry_marks(entry: dict[str, Any], repo_root: Path | None = None) -> list[tu
                         cid, "same_association_twice",
                         f"Claim {other['claim_id']} states the same association with subject and object in the opposite order.",
                     ))
+        for other_cid, why in dup_by_cid.get(cid, ()):
+            marks.append((
+                cid,
+                "possible_duplicate",
+                f"Claim {other_cid} may state the same relation ({why}).",
+            ))
         if claim.get("direction") == "absent":
             if applied:
                 marks.append((

@@ -20,6 +20,31 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
+from a4b.claim_identity import (  # noqa: F401
+    CLAIM_EQUIVALENCE_JOBS,
+    CLAIM_ID_KINDS,
+    CLAIM_NODE_KIND_LABELS,
+    CLAIM_NODE_KINDS,
+    CLAIM_OPTIONAL_ID_KINDS,
+    CLAIM_STRICT_ID_KINDS,
+    _attach_label_form_cue,
+    _collect_participant_ids,
+    _fold_claim_label,
+    _is_missing_scalar,
+    _is_unresolved_id,
+    _resolve_end,
+    _resolve_gene_label_ids,
+    blind_pass_finding_key,
+    claim_end,
+    claim_link_key,
+    claim_node,
+    claim_pair_independence,
+    claim_thing,
+    claims_equivalent,
+    dataset_ids_seen,
+    explain_claim_equivalence,
+    within_entry_possible_duplicates,
+)
 from a4b.imports import (
     AGGREGATOR, LAYERS, REQUIRED, SCHEMAS, SOURCE_TIERS, STRICTNESS, load_licence_table, normalise_curie,
     prepare_out_dir, read_regular_file, read_table, strictest, write_bytes_new,
@@ -249,72 +274,6 @@ def house_model_evidence_rows(entry: dict[str, Any]) -> list[dict[str, Any]]:
                 "note": ref.get("note"),
             })
     return rows
-
-
-_DATASET_WORD_RE = re.compile(r"[A-Za-z0-9_]+")
-_UNICODE_ASCII_FOLD_CHARS = ("\u0130", "\u0131", "\u017f", "\u212a")
-
-
-def _dataset_id_pattern(dataset_id: str) -> re.Pattern[str]:
-    return re.compile(rf"(?<![A-Za-z0-9_]){re.escape(dataset_id)}(?![A-Za-z0-9_])", flags=re.IGNORECASE)
-
-
-def dataset_ids_seen(entries: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """For each entry read by a4b.normaliser.read_entry, by paper_id: the dataset IDs named by an experiment of any of
-    the entries that appear anywhere in this entry's experiments file or claims, in any letter case."""
-    named = {d["dataset_id"] for e in entries for x in e["experiments"] for d in x.get("datasets") or []
-             if d.get("dataset_id")}
-    if not named:
-        return {e["paper_id"]: [] for e in entries}
-
-    simple_by_token: dict[str, list[str]] = {}
-    compounds: list[tuple[str, list[str], re.Pattern[str]]] = []
-    compound_tok_freq: dict[str, int] = {}
-    always_check: list[tuple[str, re.Pattern[str]]] = []
-
-    for d in named:
-        if d.isascii():
-            tokens = [m.group(0).lower() for m in _DATASET_WORD_RE.finditer(d)]
-            if len(tokens) == 1 and len(tokens[0]) == len(d):
-                simple_by_token.setdefault(tokens[0], []).append(d)
-                continue
-            if tokens:
-                compounds.append((d, tokens, _dataset_id_pattern(d)))
-                for tok in set(tokens):
-                    compound_tok_freq[tok] = compound_tok_freq.get(tok, 0) + 1
-                continue
-        always_check.append((d, _dataset_id_pattern(d)))
-
-    compound_by_anchor: dict[str, list[tuple[str, frozenset[str], re.Pattern[str]]]] = {}
-    for d, tokens, pat in compounds:
-        anchor = min(tokens, key=lambda t: (compound_tok_freq[t], -len(t)))
-        compound_by_anchor.setdefault(anchor, []).append((d, frozenset(tokens), pat))
-
-    legacy_patterns: list[tuple[str, re.Pattern[str]]] | None = None
-    seen = {}
-    for e in entries:
-        text = json.dumps([e["models"], e["contexts"], e["experiments"], [c["stored"] for c in e["claims"]]],
-                          ensure_ascii=False)
-        if not text.isascii() and any(ch in text for ch in _UNICODE_ASCII_FOLD_CHARS):
-            if legacy_patterns is None:
-                legacy_patterns = [(d, _dataset_id_pattern(d)) for d in named]
-            seen[e["paper_id"]] = sorted(d for d, pat in legacy_patterns if pat.search(text))
-            continue
-
-        text_tokens = {m.group(0).lower() for m in _DATASET_WORD_RE.finditer(text)}
-        matched: list[str] = []
-        for tok in text_tokens:
-            if tok in simple_by_token:
-                matched.extend(simple_by_token[tok])
-            if tok in compound_by_anchor:
-                for d, req_tokens, pat in compound_by_anchor[tok]:
-                    if req_tokens <= text_tokens and pat.search(text):
-                        matched.append(d)
-        for d, pat in always_check:
-            if pat.search(text):
-                matched.append(d)
-        seen[e["paper_id"]] = sorted(matched)
-    return seen
 
 
 def normal_claim_rows(

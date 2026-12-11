@@ -36,7 +36,20 @@ import yaml
 
 from a4b._common import INDEPENDENCE, read_regular_file
 from a4b.contributors import NO_CONTRIBUTOR_LABEL, _entry_contributor_key, _normalise_contributor_name
-from a4b.compiler import dataset_ids_seen, normal_claim_rows
+from a4b.claim_identity import (
+    CLAIM_ID_KINDS as ID_KINDS,
+    CLAIM_NODE_KIND_LABELS as NODE_KIND_LABELS,
+    CLAIM_NODE_KINDS as NODE_KINDS,
+    CLAIM_OPTIONAL_ID_KINDS as OPTIONAL_ID_KINDS,
+    CLAIM_STRICT_ID_KINDS as STRICT_ID_KINDS,
+    claim_end as _end,
+    claim_link_key,
+    claim_node as _node,
+    claim_pair_independence,
+    claim_thing as _thing,
+    dataset_ids_seen,
+)
+from a4b.compiler import normal_claim_rows
 from a4b.disease_view import (
     DISEASE_CONTEXT_GRADE,
     DISEASE_CONTEXT_LINK_TYPE,
@@ -2223,15 +2236,6 @@ def _index_page(diseases: list[dict[str, Any]], include_sa: bool, has_papers: bo
 # ---------------------------------------------------------------- the claims map
 
 CLAIMS_MAP_FILE = "claims_map.json"
-NODE_KINDS = {"gene": "gene", "rna": "gene", "protein": "gene", "disease": "disease", "cell_type": "cell_type",
-              "anatomy": "tissue", "measured_outcome": "measured_outcome", "gene_set": "gene_set",
-              "chemical": "drug_or_perturbation"}
-OPTIONAL_ID_KINDS = ("pathway_or_process", "measured_outcome")
-STRICT_ID_KINDS = tuple(k for k in (*REGISTRY_TYPE_BY_KIND, "gene_set") if k not in OPTIONAL_ID_KINDS)
-ID_KINDS = STRICT_ID_KINDS
-NODE_KIND_LABELS = {"gene": "gene", "disease": "disease", "cell_type": "cell type", "tissue": "tissue",
-                    "measured_outcome": "measured outcome", "gene_set": "gene set",
-                    "drug_or_perturbation": "drug or perturbation", "other": "other"}
 FAMILIES = {"differs_between": "differs between groups", "associated_with": "is associated with",
             "effect_on": "has an effect on"}
 AUTHORS_NOT_RECORDED = "Entries record no author list, so shared authors are not shown and do not decide independence."
@@ -2240,64 +2244,6 @@ V01_LEFT_OUT = "a version 0.1 entry: the claims map reads the normal form of ver
 
 def _fold(text: str) -> str:
     return " ".join(text.split()).casefold()
-
-
-def _thing(reg: Registry, participant: dict[str, Any]) -> tuple[str, str, str, bool, bool]:
-    """(kind, key, label, has_registry_id, scoped to its paper) of the thing a participant names; see `_node`."""
-    if "action" in participant:
-        kind, key, label, has_id, per_paper = _thing(reg, participant["entity"])
-        action = participant["action"]
-        return "perturbation", f"{action} {kind}:{key}", f"{action} of {label}", has_id, per_paper
-    kind = participant["kind"]
-    term = reg.get(participant["id"]) if participant.get("id") else None
-    if term is not None:
-        return kind, participant["id"], term["name"], True, False
-    label = participant["label"]
-    if kind == "gene_set" and participant.get("source") and participant.get("id"):
-        return kind, f"{participant['source']}:{participant['id']}", label, False, False
-    key = participant.get("id") or _fold(label)
-    if participant.get("defined_as"):
-        key = f"{key} defined as {_fold(participant['defined_as'])}"
-    per_paper = kind in STRICT_ID_KINDS or kind == "other" or (kind in OPTIONAL_ID_KINDS and bool(participant.get("id")))
-    if participant.get("measures"):
-        _, measured_key, measured_label, _, measured_per_paper = _thing(reg, participant["measures"])
-        key, label = f"{key} of {measured_key}", f"{label} of {measured_label}"
-        per_paper = per_paper or measured_per_paper
-    return kind, key, label, False, per_paper
-
-
-def _node(reg: Registry, participant: dict[str, Any], paper_id: str) -> dict[str, Any]:
-    """The thing a participant names, as a node of the claims map. Its id is <kind>:<key>, the kind as the entry
-    wrote it, so two kinds never share a node.
-
-    - An ID the registry resolves is the key, and the node joins every paper that names it (has_registry_id).
-    - A gene set with a source and an ID is keyed by both and joins papers, though the registry holds no gene sets.
-    - A kind requiring an identifier source (STRICT_ID_KINDS) whose ID is missing or not in the registry, and the kind
-      `other`, are keyed by the ID as written or else the label, and scoped to their paper: <paper_id>:<kind>:<key>.
-    - A kind with optional or no identifier source yet (OPTIONAL_ID_KINDS, a cellular component, ...) without an ID is
-      keyed by its label in lower case with single spaces, and joins papers.
-    A measured outcome adds what it measures to its key, and a perturbation is its action and its target; either is
-    scoped to its paper when the thing inside is."""
-    kind, key, label, has_id, per_paper = _thing(reg, participant)
-    node_kind = "drug_or_perturbation" if kind == "perturbation" else NODE_KINDS.get(kind, "other")
-    return {"id": (f"{paper_id}:" if per_paper else "") + f"{kind}:{key}", "kind": node_kind,
-            "kind_label": NODE_KIND_LABELS[node_kind] if node_kind != "other" else kind.replace("_", " "),
-            "key": key, "label": label, "has_registry_id": has_id}
-
-
-def _end(participant: dict[str, Any], node_id: str) -> str:
-    """One end of a claim as a link compares it: its node, and what else the claim_key compares there (a form, a
-    unit on a measured outcome, a dose)."""
-    of_the_thing = ("kind", "label", "id", "measures", "source", "defined_as")
-    if "action" in participant:
-        rest = {k: v for k, v in participant.items() if k != "entity"}
-        ent = participant["entity"]
-        drop = (*of_the_thing, "unit") if ent.get("kind") == "phenotype" else of_the_thing
-        rest["entity"] = {k: v for k, v in ent.items() if k not in drop}
-    else:
-        drop = (*of_the_thing, "unit") if participant.get("kind") == "phenotype" else of_the_thing
-        rest = {k: v for k, v in participant.items() if k not in drop}
-    return json.dumps({**rest, "node": node_id}, sort_keys=True)
 
 
 def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list[dict[str, Any]],
@@ -2319,19 +2265,26 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
         # A claim_key is a4b.schema_v02.association_key: [predicate family, ends, context, comparison, conditions].
         family, _, signature, comparison, conditions = json.loads(r["claim_key"])
         is_oq = r.get("claim_type") == "open_question"
-        ends = []
-        for end in ("subject", "object"):
-            participant = json.loads(r[f"{end}_json"])
-            thing = _node(reg, participant, r["paper_id"])
+        subj_p = json.loads(r["subject_json"])
+        obj_p = json.loads(r["object_json"])
+        subj_thing = _node(reg, subj_p, r["paper_id"])
+        obj_thing = _node(reg, obj_p, r["paper_id"])
+        for thing in (subj_thing, obj_thing):
             n = nodes.setdefault(thing["id"], {**thing, "claims": set(), "papers": set()})
             if not is_oq:
                 n["claims"].add(r["claim_id"])
                 n["papers"].add(r["paper_id"])
-            ends.append((thing["id"], _end(participant, thing["id"])))
-        if family in association:
-            ends.sort()
-        key = json.dumps([family, [e for _, e in ends], signature, comparison, conditions], sort_keys=True)
-        nids = [nid for nid, _ in ends]
+        sa = {"node_id": subj_thing["id"], "end_key": _end(subj_p, subj_thing["id"], reg=reg)}
+        oa = {"node_id": obj_thing["id"], "end_key": _end(obj_p, obj_thing["id"], reg=reg)}
+        key, nids = claim_link_key(
+            family,
+            sa,
+            oa,
+            signature,
+            comparison,
+            conditions,
+            association_preds=association,
+        )
         by_link[key].append((r, nids))
         if (
             not is_oq
@@ -2360,13 +2313,16 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
         def rule_of(p: str, q: str) -> str | None:
             """The rule under which claims p and q, of two papers, count as independent; None when they may rest on
             the same data."""
-            if data_cf[p] and data_cf[q] and (data_cf[p] & data_cf[q]):
-                return None
-            if row[p]["dataset_ids"] is not None and row[q]["dataset_ids"] is not None:
-                return "different_datasets"
-            if (seen[q] & data_cf[p]) or (seen[p] & data_cf[q]):
-                return None
-            return "different_datasets" if data[p] or data[q] else "different_paper_ids"
+            return claim_pair_independence(
+                row[p]["paper_id"],
+                json.loads(row[p]["dataset_ids"]) if row[p]["dataset_ids"] is not None else None,
+                data[p],
+                list(seen[p]),
+                row[q]["paper_id"],
+                json.loads(row[q]["dataset_ids"]) if row[q]["dataset_ids"] is not None else None,
+                data[q],
+                list(seen[q]),
+            )["rule"]
 
         finding_claims = [r for r in claims if r.get("claim_type") != "open_question"]
         open_question_claims = [r for r in claims if r.get("claim_type") == "open_question"]

@@ -319,17 +319,25 @@ def context_signature(ctx: dict[str, Any], model: dict[str, Any] | None) -> str:
     }, sort_keys=True)
 
 
-def claim_key(claim: dict[str, Any], context: str) -> str:
-    """What a normalised claim compared, in the context given by its signature. A difference between groups, an
-    association and the effect of something applied each have one key whatever the sign of the result."""
+def predicate_family(claim: dict[str, Any], repo_root: Path | None = None) -> str:
+    """Map a normalised claim's predicate and comparison into its canonical relation family."""
     predicate = claim["predicate"]
     comparison = claim.get("comparison")
-    if predicate in (*fixed_list("association_predicates"), "differs_between"):
+    if predicate in (*fixed_list("association_predicates", repo_root), "differs_between"):
         two_group = isinstance(comparison, dict) and comparison.get("type") == "two_group"
-        predicate = "differs_between" if two_group else "associated_with"
-    elif predicate in EFFECT_OF_SOMETHING_APPLIED:
-        predicate = "effect_on"
-    return association_key({**claim, "predicate": predicate, "context_id": context})
+        return "differs_between" if two_group else "associated_with"
+    if predicate in EFFECT_OF_SOMETHING_APPLIED:
+        return "effect_on"
+    return predicate
+
+
+def claim_key(claim: dict[str, Any], context: str, repo_root: Path | None = None) -> str:
+    """What a normalised claim compared, in the context given by its signature. A difference between groups, an
+    association and the effect of something applied each have one key whatever the sign of the result."""
+    return association_key(
+        {**claim, "predicate": predicate_family(claim, repo_root), "context_id": context},
+        repo_root,
+    )
 
 
 def read_entry(

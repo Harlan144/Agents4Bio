@@ -23,12 +23,14 @@ canonical strict `claims_map.json` without modifying stored YAML or canonical
 from __future__ import annotations
 
 import collections
+import functools
 import hashlib
 import json
 from pathlib import Path
 import re
 from typing import Any
 import unicodedata
+import weakref
 
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import REGISTRY_TYPE_BY_KIND, fixed_list, safe_yaml_load
@@ -310,16 +312,22 @@ def validate_map_aliases_doc(doc: Any) -> dict[tuple[str, str], str]:
     return alias_map
 
 
+@functools.lru_cache(maxsize=16)
+def _load_map_aliases_cached(alias_path_str: str, mtime_ns: int, size: int) -> dict[tuple[str, str], str]:
+    doc = safe_yaml_load(Path(alias_path_str).read_text(encoding="utf-8"))
+    return validate_map_aliases_doc(doc)
+
+
 def load_map_aliases(repo_root: Path | None = None) -> dict[tuple[str, str], str]:
-    """Load and validate `registry/map_aliases.yaml`."""
+    """Load and validate `registry/map_aliases.yaml`, cached by file path and stat metadata."""
     root = find_repo_root(repo_root)
     alias_path = root / "registry" / "map_aliases.yaml"
     if not alias_path.is_file():
         return {}
     if alias_path.is_symlink():
         raise ValueError(f"{alias_path} must not be a symlink")
-    doc = safe_yaml_load(alias_path.read_text(encoding="utf-8"))
-    return validate_map_aliases_doc(doc)
+    st = alias_path.stat()
+    return dict(_load_map_aliases_cached(str(alias_path.resolve()), st.st_mtime_ns, st.st_size))
 
 
 def _split_node_id(node_id: str) -> tuple[str | None, str, str]:
@@ -344,30 +352,49 @@ def _parse_perturbation_key(raw_key: str) -> tuple[str, str, str] | None:
     return action, target_kind, target_key
 
 
+_ID_ALIAS_CACHE: "weakref.WeakKeyDictionary[Any, dict[str, str | None]]" = weakref.WeakKeyDictionary()
+
+
 def build_id_aliases(reg: Registry | None, raw_ids: set[str]) -> dict[str, str]:
-    """Build exact 1:1 `UniProt:`/`HGNC:`/`MGI:`... -> Ensembl gene ID aliases from `reg`."""
+    """Build exact 1:1 `UniProt:`/`HGNC:`/`MGI:`... -> Ensembl gene ID aliases from `reg` (cached per Registry)."""
     if reg is None or not raw_ids:
         return {}
     candidates = sorted(rid for rid in raw_ids if rid.startswith(_ALIAS_PREFIXES))
     if not candidates:
         return {}
 
+    try:
+        cache = _ID_ALIAS_CACHE.get(reg)
+        if cache is None:
+            cache = {}
+            _ID_ALIAS_CACHE[reg] = cache
+    except TypeError:
+        cache = None
+
     aliases: dict[str, str] = {}
     db = getattr(reg, "_db", None)
     for rid in candidates:
+        if cache is not None and rid in cache:
+            cached = cache[rid]
+            if cached is not None:
+                aliases[rid] = cached
+            continue
+        resolved: str | None = None
         term = reg.get(rid)
         if term is not None and term.get("id") and term.get("type") == "gene":
-            aliases[rid] = str(term["id"])
-            continue
-        if db is None:
-            continue
-        rows = db.execute(
-            "SELECT DISTINCT t.id, t.taxon FROM keys k JOIN terms t ON t.seq = k.seq "
-            "WHERE k.key = ? AND t.type = 'gene'",
-            (rid.lower(),),
-        ).fetchall()
-        if len(rows) == 1:
-            aliases[rid] = str(rows[0][0])
+            resolved = str(term["id"])
+        elif db is not None:
+            rows = db.execute(
+                "SELECT DISTINCT t.id, t.taxon FROM keys k JOIN terms t ON t.seq = k.seq "
+                "WHERE k.key = ? AND t.type = 'gene'",
+                (rid.lower(),),
+            ).fetchall()
+            if len(rows) == 1:
+                resolved = str(rows[0][0])
+        if cache is not None:
+            cache[rid] = resolved
+        if resolved is not None:
+            aliases[rid] = resolved
     return aliases
 
 

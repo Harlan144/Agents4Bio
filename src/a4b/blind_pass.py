@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 
+from a4b.claim_identity import blind_pass_finding_key
 from a4b.data_tables import MAX_CLAIMS_YAML_BYTES, _read_regular_file_bounded, _safe_load_no_aliases
 
 DEFAULT_MIN_PAPERS = 5
@@ -136,7 +137,14 @@ def _locator_proximity(loc_a: dict[str, str], loc_b: dict[str, str]) -> dict[str
     }
 
 
-def _normalise_claim(claim: Any, idx: int, side: str) -> dict[str, Any]:
+def _normalise_claim(
+    claim: Any,
+    idx: int,
+    side: str,
+    *,
+    repo_root: Path | None = None,
+    reg: Any = None,
+) -> dict[str, Any]:
     if not isinstance(claim, dict):
         raise BlindPassError(f"{side} claims[{idx}] must be a mapping")
 
@@ -153,29 +161,21 @@ def _normalise_claim(claim: Any, idx: int, side: str) -> dict[str, Any]:
         obj_parts: list[Any] = [_norm_text(task.get("label"))]
         if isinstance(claim.get("comparator"), dict):
             obj_parts.append(_norm_entity(claim["comparator"], f"{side} claims[{idx}].comparator"))
-        base_predicate = "method_performance"
         ends: list[Any] = [method_norm, tuple(obj_parts)]
         direction = _norm_text(claim.get("comparison_outcome"))
         if not direction:
             raise BlindPassError(f"{side} claims[{idx}].comparison_outcome is required")
+        finding_key = json.dumps([ends[0], "method_performance", ends[1]], separators=(",", ":"))
     else:
         raw_pred = claim.get("predicate")
         if not isinstance(raw_pred, str) or not raw_pred.strip():
             raise BlindPassError(f"{side} claims[{idx}] is missing a non-empty predicate")
         predicate = _norm_text(raw_pred)
-        subj = _norm_participant(claim.get("subject"), f"{side} claims[{idx}].subject")
-        obj = _norm_participant(claim.get("object"), f"{side} claims[{idx}].object")
-        ends = [subj, obj]
-        if predicate in _ASSOCIATION_PREDICATES:
-            base_predicate = "associated_with"
-            ends.sort(key=lambda x: json.dumps(x, sort_keys=True))
-        elif predicate in _EFFECT_PREDICATES:
-            base_predicate = "effect_on"
-        else:
-            base_predicate = predicate
+        _norm_participant(claim.get("subject"), f"{side} claims[{idx}].subject")
+        _norm_participant(claim.get("object"), f"{side} claims[{idx}].object")
         direction = _norm_direction(claim.get("direction"), predicate)
+        finding_key = blind_pass_finding_key(claim, repo_root=repo_root, reg=reg)
 
-    finding_key = json.dumps([ends[0], base_predicate, ends[1]], separators=(",", ":"))
     return {
         "idx": idx,
         "claim_id": claim_id,
@@ -186,12 +186,18 @@ def _normalise_claim(claim: Any, idx: int, side: str) -> dict[str, Any]:
     }
 
 
-def _extract_claims(doc: Any, label: str) -> list[dict[str, Any]]:
+def _extract_claims(
+    doc: Any,
+    label: str,
+    *,
+    repo_root: Path | None = None,
+    reg: Any = None,
+) -> list[dict[str, Any]]:
     if not isinstance(doc, dict):
         raise BlindPassError(f"{label} document must be a mapping, got {type(doc).__name__}")
     if "claims" not in doc or not isinstance(doc["claims"], list):
         raise BlindPassError(f"{label} document must contain a 'claims' list")
-    return [_normalise_claim(c, i, label) for i, c in enumerate(doc["claims"])]
+    return [_normalise_claim(c, i, label, repo_root=repo_root, reg=reg) for i, c in enumerate(doc["claims"])]
 
 
 def load_claims_yaml(path: Path) -> dict[str, Any]:
@@ -209,14 +215,21 @@ def load_claims_yaml(path: Path) -> dict[str, Any]:
     return doc
 
 
-def compare_claim_sets(primary_doc: Any, blind_doc: Any) -> dict[str, Any]:
+def compare_claim_sets(
+    primary_doc: Any,
+    blind_doc: Any,
+    *,
+    repo_root: Path | None = None,
+    reg: Any = None,
+) -> dict[str, Any]:
     """Deterministically compare primary and blind claims documents.
 
-    Pairs claims 1-to-1 by normalized (subject, predicate_family, object) and direction,
-    using optional locator fields (sentence_sha256, short_anchor, section) to break ties.
+    Pairs biological claims 1-to-1 by the canonical `job='blind_pass'` finding key
+    (`a4b.claim_identity.blind_pass_finding_key`) and direction, using optional locator
+    fields (`sentence_sha256`, `short_anchor`, `section`) to break ties.
     """
-    primary_norm = _extract_claims(primary_doc, "primary")
-    blind_norm = _extract_claims(blind_doc, "blind")
+    primary_norm = _extract_claims(primary_doc, "primary", repo_root=repo_root, reg=reg)
+    blind_norm = _extract_claims(blind_doc, "blind", repo_root=repo_root, reg=reg)
 
     primary_by_key: dict[str, list[dict[str, Any]]] = {}
     blind_by_key: dict[str, list[dict[str, Any]]] = {}

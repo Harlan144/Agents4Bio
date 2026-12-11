@@ -16,13 +16,14 @@ Sampled claim verification (`KAN-216`) checks whether claims already present in 
 Primary and blind claims are paired deterministically 1-to-1 within normalized finding keys:
 
 1. **Normalized participant endpoints (`subject`, `object`):**
-   - When a participant carries a resolved `id`, match on `id.strip().casefold()` so label synonyms and CURIE casing differences (`HGNC:11998` vs `hgnc:11998`) pair cleanly.
-   - When `id` is absent (unresolved entity), normalize `label` by trimming, collapsing internal whitespace, and casefolding (including nested `measures` when present).
-   - For perturbations, include the normalized `action` alongside the normalized target `entity`.
+   - Preserve participant `kind` (`gene`, `rna`, `protein`, etc.) and any structured `form` field (such as phosphorylated vs total protein) without inferring a form cue from surface label text.
+   - When a participant carries a resolved `id`, match on `(kind, id.strip().casefold())` so label synonyms and CURIE casing differences (`HGNC:11998` vs `hgnc:11998`) pair cleanly while distinct modalities (`rna` vs `protein`) stay separate.
+   - When `id` is absent (unresolved entity), normalize `label` by trimming, collapsing internal whitespace, and casefolding (including nested `measures` and `defined_as` when present).
+   - For perturbations, include the normalized `action` alongside the normalized target `entity`, excluding free-text `detail` and `description` as well as `dose`, `time`, `unit`, and `taxon` (while ignoring `context_id`, `comparison`, and `conditions`).
    - For symmetric association predicates (`associated_with`, `positively_associated_with`, `negatively_associated_with`, `not_associated_with`), order the two endpoints canonically so swapped subject/object order still pairs.
 2. **Predicate family and direction normalization:**
-   - Applied-effect predicates (`increases`, `decreases`, `no_effect_on`) share the `effect_on` finding family; association predicates share the `associated_with` family; all other predicates keep their normalized predicate name.
-   - Directions are normalized to canonical schema values (`increase`, `decrease`, `null`, `bidirectional`, `present`, `not_stated`), inferring polarity from signed predicates when `direction` is omitted.
+   - Applied-effect predicates (`increases`, `decreases`, `no_effect_on`) share the `effect_on` finding family; association predicates and `differs_between` share the `associated_with` family (`comparison` is ignored when computing the blind-pass family); all other predicates keep their normalized predicate name.
+   - Directions are normalized to canonical schema values (`increase`, `decrease`, `null`, `bidirectional`, `present`, `absent`, `not_stated`), inferring polarity from signed predicates when `direction` is omitted.
 3. **Optional locator proximity tie-breaking:**
    - When multiple claims share the same `(subject, predicate_family, object)` tuple, candidate pairs prefer exact direction matches first, then rank by `locator.sentence_sha256` exact match, normalized `locator.short_anchor` overlap/match, and normalized `locator.section` match, breaking remaining ties deterministically by `(claim_id, index)`.
 4. **Pair outcomes:**
