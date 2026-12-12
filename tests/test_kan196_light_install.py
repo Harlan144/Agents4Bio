@@ -23,7 +23,6 @@ from a4b._common import (  # noqa: E402
     MissingDatasetsDependencyError,
     import_datasets_module,
 )
-from a4b.grounding import recompute_p_value  # noqa: E402
 from a4b.registry import INDEX_ENV, Registry  # noqa: E402
 
 HEAVY_PACKAGES = sorted(DATASETS_PACKAGES)
@@ -256,7 +255,6 @@ print('V02_OK')
         ["disease-view", "MONDO:0001734", "--papers-root", "papers", "--views-dir", "/tmp/x"],
         ["export-site-data", "MONDO:0001734", "--papers-root", "papers", "--views-dir", "/tmp/x", "--out-dir", "/tmp/y"],
         ["build-site", "MONDO:0001734", "--papers-root", "papers", "--views-dir", "/tmp/x", "--out-dir", "/tmp/y"],
-        ["check-paper", "--stored-format-0.1", "tests/fixtures/kan144/v0_1_demo"],
     ],
 )
 def test_dataset_commands_fail_loudly_when_datasets_extra_missing(argv: list[str]) -> None:
@@ -296,27 +294,6 @@ def test_build_catalogue_fails_loudly_when_datasets_extra_missing(tmp_path: Path
     assert res_cli.returncode == 2, res_cli.stderr
     assert "Traceback" not in res_cli.stderr, res_cli.stderr
     assert INSTALL_DATASETS_HINT in res_cli.stderr, res_cli.stderr
-
-
-def test_recompute_p_value_without_scipy_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fake_import(name: str, command: str):
-        raise MissingDatasetsDependencyError(
-            f"{command} requires optional dataset dependency 'scipy'. Install dataset dependencies with: {INSTALL_DATASETS_HINT}"
-        )
-
-    monkeypatch.setattr("a4b.grounding.import_datasets_module", fake_import)
-    with pytest.raises(MissingDatasetsDependencyError, match=r"\.\[datasets\]"):
-        recompute_p_value({"test": "t-test", "statistic": 2.1, "df": 10})
-
-
-def test_recompute_p_value_returns_none_without_importing_scipy_for_unsupported_test(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def fail_import(name: str, command: str):
-        raise AssertionError(f"unexpected optional import {name} for {command}")
-
-    monkeypatch.setattr("a4b.grounding.import_datasets_module", fail_import)
-    assert recompute_p_value({"test": "mann_whitney", "statistic": 2.1}) == (None, None)
 
 
 def test_ci_tests_job_checks_out_full_history() -> None:

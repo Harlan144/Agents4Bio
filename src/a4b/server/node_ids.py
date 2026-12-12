@@ -27,11 +27,12 @@ _STRICT_ONTOLOGY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^UniProt:[A-Za-z0-9_-]{4,16}$"),
     re.compile(r"^(?:CONCEPT|DEF|SIG):[A-Za-z0-9_.-]{1,40}$"),
     re.compile(r"^(?:HGNC|MGI|RGD|ZFIN|SGD|WB|FB):[A-Za-z0-9_.-]{1,40}$"),
+    re.compile(r"^FPLX:[A-Za-z0-9_.-]{1,80}$"),
 )
 
 _RESERVED_COLON_PREFIX_RE = re.compile(
     r"^(?:MONDO|UBERON|CL|MP|CHEBI|NCBITaxon|OBI|EFO|OBA|GO|HP|DOID|WBPhenotype|UniProt|CONCEPT|DEF|SIG|"
-    r"HGNC|MGI|RGD|ZFIN|SGD|WB|FB|UNRESOLVED|PENDING):"
+    r"HGNC|MGI|RGD|ZFIN|SGD|WB|FB|FPLX|UNRESOLVED|PENDING):"
 )
 
 # Bare registry IDs allow balanced parentheses for real gene symbols like yeast tRNA `tA(AGC)D`.

@@ -22,6 +22,11 @@ ALLOWED_SDK_EXPORTS = {
     "read_tsv",
     "read_csv",
     "read_excel",
+    "read_10x_mtx_pseudobulk",
+    "read_10x_h5_pseudobulk",
+    "read_10x_mtx_sparse",
+    "read_10x_h5_sparse",
+    "estimate_10x_memory_mb",
     "coerce_numeric",
     "map_features",
     "pseudobulk",
@@ -55,7 +60,15 @@ FORBIDDEN_IO_ATTR_EXACT = {
     "open", "memmap", "genfromtxt", "fromfile", "frombuffer", "DataFrame.from_AlwaysBlock",
     "system", "popen", "spawn", "fork", " Path", " eval", "query",
 }
-ALLOWED_SDK_READERS = {"read_tsv", "read_csv", "read_excel"}
+ALLOWED_SDK_READERS = {
+    "read_tsv",
+    "read_csv",
+    "read_excel",
+    "read_10x_mtx_pseudobulk",
+    "read_10x_h5_pseudobulk",
+    "read_10x_mtx_sparse",
+    "read_10x_h5_sparse",
+}
 
 
 def lint_adapter_ast(code_or_path: str | Path) -> list[str]:

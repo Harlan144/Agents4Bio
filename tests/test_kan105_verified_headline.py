@@ -662,41 +662,18 @@ def test_strict_verification_status_refusals_and_link_claim_consistency(tmp_path
 
 
 @pytest.mark.slow
-def test_no_bare_claim_id_status_borrowing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_no_bare_claim_id_status_borrowing(tmp_path: Path) -> None:
     assert _claim_verification_status({"PMC0000875.c01": "machine_verified"}, "PMC0000877", "PMC0000875.c01") == "unverified"
 
     repo = _repo_skeleton(tmp_path)
     papers = repo / "papers"
     vdir = repo / "trusted_verifications"
 
-    def _write_v01(folder_id: str, claims_pid: str, claims: list[dict[str, Any]], links: list[dict[str, Any]] | None = None) -> Path:
-        d = papers / folder_id[:7] / folder_id
-        d.mkdir(parents=True)
-        (d / "paper.yaml").write_text(
-            yaml.safe_dump(
-                {"schema_version": "0.1", "paper_id": folder_id, "title": f"Legacy {folder_id}", "year": 2020, "access_status": "open_access_reuse"},
-                sort_keys=False,
-            ),
-            encoding="utf-8",
-        )
-        (d / "claims.yaml").write_text(yaml.safe_dump({"paper_id": claims_pid, "claims": claims}, sort_keys=False), encoding="utf-8")
-        if links is not None:
-            (d / "links.yaml").write_text(yaml.safe_dump({"paper_id": folder_id, "links": links}, sort_keys=False), encoding="utf-8")
-        return d
-
-    def _v01_claim(cid: str) -> dict[str, Any]:
-        return {
-            "claim_id": cid,
-            "subject": {"id": SYNTH_GENE_A},
-            "predicate": "differs_between",
-            "object": {"id": SYNTH_DISEASE},
-            "direction": "increase",
-            "context_id": "ctx1",
-            "backed_by": ["exp1"],
-            "locator": {"quote": "Legacy quote."},
-        }
-
-    p_dir = _write_v01("PMC0000875", "PMC0000875", [_v01_claim("c01")])
+    p_dir = _write_entry(
+        papers,
+        "PMC0000875",
+        [_bio_claim("c01", gene_id=SYNTH_GENE_A, gene_label="SYNTH_GENE_A", quote="Legacy quote.")],
+    )
     raw = (p_dir / "claims.yaml").read_bytes()
     vdir.mkdir(exist_ok=True)
     (vdir / "PMC0000875.claims.json").write_text(
@@ -714,8 +691,23 @@ def test_no_bare_claim_id_status_borrowing(tmp_path: Path, monkeypatch: pytest.M
         ),
         encoding="utf-8",
     )
-    _write_v01("PMC0000876", "PMC0000876", [_v01_claim("c01")], links=[_link("PMC0000875.c01", "SYNTH_UV_FEAT", link_status="proposed")])
-    _write_v01("PMC0000877", "PMC0000899", [_v01_claim("PMC0000875.c01")])
+    _write_entry(
+        papers,
+        "PMC0000876",
+        [
+            _bio_claim("c01", gene_id=SYNTH_GENE_A, gene_label="SYNTH_GENE_A", quote="Other quote one."),
+            _bio_claim("PMC0000875.c01", gene_id=SYNTH_GENE_B, gene_label="SYNTH_GENE_B", quote="Other quote two."),
+        ],
+        links=[
+            _link("c01", "SYNTH_UV_FEAT", link_status="proposed"),
+            _link("PMC0000875.c01", "SYNTH_UV_FEAT", link_status="proposed"),
+        ],
+    )
+    _write_entry(
+        papers,
+        "PMC0000877",
+        [_bio_claim("PMC0000875.c01", gene_id=SYNTH_GENE_A, gene_label="SYNTH_GENE_A", quote="Third quote.")],
+    )
 
     vectors = tmp_path / "vec"
     vectors.mkdir()
@@ -729,9 +721,12 @@ def test_no_bare_claim_id_status_borrowing(tmp_path: Path, monkeypatch: pytest.M
         links = {(p, c): s for p, c, s in conn.execute("SELECT paper_id, claim_id, verification_status FROM links")}
     finally:
         conn.close()
-    assert claims[("PMC0000875", "c01")] == "machine_verified"
-    assert claims[("PMC0000877", "PMC0000875.c01")] == "unverified"
-    assert links[("PMC0000876", "PMC0000875.c01")] == "unverified"
+    assert claims[("PMC0000875", "PMC0000875.c01")] == "machine_verified"
+    assert claims[("PMC0000876", "PMC0000876.c01")] == "unverified"
+    assert claims[("PMC0000876", "PMC0000876.PMC0000875.c01")] == "unverified"
+    assert claims[("PMC0000877", "PMC0000877.PMC0000875.c01")] == "unverified"
+    assert links[("PMC0000876", "PMC0000876.c01")] == "unverified"
+    assert links[("PMC0000876", "PMC0000876.PMC0000875.c01")] == "unverified"
 
 
 @pytest.mark.slow

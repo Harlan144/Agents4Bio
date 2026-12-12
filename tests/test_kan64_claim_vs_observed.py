@@ -330,9 +330,6 @@ def test_compile_map_float32_boundaries_proxy_modality_and_low_n(tmp_path: Path)
     ldoc["links"][2]["link_type"] = "same_experiment"
     (p_dst / "links.yaml").write_text(yaml.safe_dump(ldoc, sort_keys=False), encoding="utf-8")
 
-    # Add a format 0.1 paper to verify v0.1 reported_stats_json compilation & empty-obs rendering.
-    shutil.copytree(REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "papers" / "PMC1072", repo / "papers" / "PMC1072")
-
     d_dst = repo / "datasets" / "GSE_DEMO_01"
     shutil.copytree(DEMO_ROOT / "datasets" / "GSE_DEMO_01", d_dst)
     vdir = tmp_path / "vectors"
@@ -353,11 +350,6 @@ def test_compile_map_float32_boundaries_proxy_modality_and_low_n(tmp_path: Path)
 
     conn = sqlite3.connect(db)
     try:
-        v01_stats = conn.execute(
-            "SELECT reported_stats_json FROM claims WHERE claim_id = 'PMC10724693.c01'"
-        ).fetchone()[0]
-        assert json.loads(v01_stats)["test"] == "t-test"
-
         links = {
             cid: (da, rs)
             for cid, da, rs in conn.execute(

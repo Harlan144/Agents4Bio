@@ -150,10 +150,6 @@ MAP_OBSERVED_CLAIMS_PER_ROW = 6
 OBSERVED_IN_DISEASE_LABEL = (
     "Measured in patients, samples or models with this disease, not an experiment on this gene."
 )
-LEGACY_LEFT_OUT_REASON_RAW = (
-    "a version 0.1 entry: the claims map reads the normal form of version 0.2 claims only"
-)
-LEGACY_LEFT_OUT_REASON_PUBLIC = "legacy entry"
 MODEL_FAMILIES = ("Claude", "Gemini", "GPT", "Qwen", "Undisclosed", "Other")
 AGENT_TOOLS = ("Claude Code", "Antigravity (agy)", "Codex", "ChatGPT", "Other")
 
@@ -4514,8 +4510,7 @@ def _render_claims_map_body(
     if cnt["left_out"] > 0:
         reason_counts: dict[str, int] = {}
         for item in cm["left_out"]:
-            raw_reason = str(item["reason"])
-            r_txt = LEGACY_LEFT_OUT_REASON_PUBLIC if raw_reason == LEGACY_LEFT_OUT_REASON_RAW else raw_reason
+            r_txt = str(item["reason"])
             reason_counts[r_txt] = reason_counts.get(r_txt, 0) + 1
         reasons_str = "; ".join(f"{e(r_txt)} ({r_cnt:,})" for r_txt, r_cnt in reason_counts.items())
         reason_clause = f" ({reasons_str})" if reasons_str else ""

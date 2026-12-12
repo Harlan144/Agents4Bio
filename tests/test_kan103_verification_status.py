@@ -29,7 +29,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_paper_gate as gate  # noqa: E402
 from a4b import paper_check_v02, paper_text, site  # noqa: E402
 from a4b.check_paper import main as check_paper_main  # noqa: E402
-from a4b.checker import check_paper_dir  # noqa: E402
 from a4b.claims_hash import claims_content_sha256  # noqa: E402
 from a4b.compiler import compile_edge_views, compile_map  # noqa: E402
 from a4b.disease_view import disease_view  # noqa: E402
@@ -62,8 +61,6 @@ import web.build as web_build  # noqa: E402
 import web.paper_pages as paper_pages  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-V01_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "papers" / "PMC1072" / "PMC10724693"
-V01_CORPUS = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "trusted_corpus"
 DISEASE = SYNTH_DISEASE
 DISEASE_JSON = f"{SYNTH_DISEASE_RAW}.json"
 HUMAN = "NCBITaxon:9606"
@@ -341,17 +338,6 @@ def test_contributor_claims_yaml_refuses_qualifier_named_verification_status(
     folder = _write_v03_entry(tmp_path / "papers", "PMC0000801", [bio])
     errs = validate_entry(folder, reg=reg)
     assert errs and any(bad_key.strip() in e for e in errs), errs
-
-
-def test_v01_checker_refuses_contributor_verification_status(tmp_path: Path) -> None:
-    folder = tmp_path / "PMC10724693"
-    shutil.copytree(V01_ENTRY, folder)
-    cdoc = yaml.safe_load((folder / "claims.yaml").read_text(encoding="utf-8"))
-    cdoc["claims"][0]["verification_status"] = "unverified"
-    (folder / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False), encoding="utf-8")
-    res = check_paper_dir(folder, repo_root=REPO_ROOT, trusted_text_dir=V01_CORPUS)
-    assert not res.passed
-    assert any("verification_status" in err for err in res.hard_errors), res.hard_errors
 
 
 def test_checked_in_papers_never_declare_verification_status() -> None:

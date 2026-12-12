@@ -106,6 +106,56 @@ def test_pyproject_datasets_ranges_are_upper_bounded_and_lock_valid() -> None:
     assert summary["pinned_count"] >= summary["required_count"] > 0
 
 
+def test_sandbox_def_package_pins_match_datasets_lockfile() -> None:
+    text = SANDBOX_DEF.read_text(encoding="utf-8")
+    labels_block = re.split(r"\n%[A-Za-z]+", text.split("%labels", 1)[1], maxsplit=1)[0]
+    labels: dict[str, str] = {}
+    for raw_line in labels_block.splitlines():
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        key, value = stripped.split(None, 1)
+        labels[key] = value.strip()
+
+    py_data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert labels["Version"] == py_data["project"]["version"]
+
+    lock_rel = labels["Lockfile"]
+    assert lock_rel == "requirements/ci-datasets-lock.txt"
+    lock_path = REPO_ROOT / lock_rel
+    summary = vcl.verify_lockfile(
+        lock_path,
+        REPO_ROOT / "pyproject.toml",
+        extras=("datasets",),
+        include_build_system=True,
+    )
+    locked: dict[str, tuple[str, tuple[str, ...]]] = summary["_pinned"]
+    for pkg, (ver, hashes) in locked.items():
+        assert ver and len(hashes) >= 1, f"missing hash pin for {pkg}"
+        assert all(re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes)
+
+    assert f"--lockfile /opt/a4b/{lock_rel}" in text
+    assert f"-r /opt/a4b/{lock_rel}" in text
+
+    assert "Pydeseq2Version" in labels
+    pkg_version_labels = {
+        key.removesuffix("Version"): val
+        for key, val in labels.items()
+        if key.endswith("Version") and key != "Version"
+    }
+    for pkg_label, ver in pkg_version_labels.items():
+        norm = vcl.normalize_name(pkg_label)
+        assert norm in locked, f"{pkg_label}Version label package {norm!r} missing from {lock_rel}"
+        assert locked[norm][0] == ver, f"{pkg_label}Version {ver!r} != {lock_rel} {locked[norm][0]!r}"
+
+    inline_pins = re.findall(r"\b([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)==([^\s,;)\]]+)", text)
+    assert ("pydeseq2", locked["pydeseq2"][0]) in [(vcl.normalize_name(p), v) for p, v in inline_pins]
+    for pkg, ver in inline_pins:
+        norm = vcl.normalize_name(pkg)
+        assert norm in locked, f"inline pin {pkg}=={ver} missing from {lock_rel}"
+        assert locked[norm][0] == ver, f"inline pin {pkg}=={ver} != {lock_rel} {locked[norm][0]!r}"
+
+
 def test_parse_sandbox_image_ref_fails_loudly_on_unpinned_or_malformed(tmp_path: Path) -> None:
     bad_defs = [
         ("Bootstrap: docker\nFrom: python:3.12-slim\n", "must be pinned by @sha256"),

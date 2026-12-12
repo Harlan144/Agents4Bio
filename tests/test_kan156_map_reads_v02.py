@@ -1,9 +1,9 @@
-"""KAN-156: the compiler and the disease view read version 0.2 entries, through a normaliser. An observation in a
-disease links to the backbone with its own type, and every version 0.2 claim is a link of the claims map.
+"""KAN-156: the compiler and the disease view read version 0.2+ entries, through a normaliser. An observation in a
+disease links to the backbone with its own type, and every version 0.2+ claim is a link of the claims map.
 
 Every entry is written by the tests and invented: FAKE_ labels, PMC0000xxx paper IDs. A claim that names a registry
 gene, so that it can meet the backbone, carries no number. The backbone is the KAN-123 fixture slice for
-MONDO:0001734, and the version 0.1 entry read beside the new ones is the KAN-129 fixture.
+MONDO:0001734, and the third entry read beside the two v0.2 entries is the format 0.4 synthetic KAN-129 fixture.
 """
 
 from __future__ import annotations
@@ -48,7 +48,6 @@ from ot_synth_fixture import (
 )
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-V01_ENTRY = REPO_ROOT / "tests" / "fixtures" / "kan129_papers" / "PMC9900129"
 DISEASE, OTHER_DISEASE = SYNTH_DISEASE, "MONDO:0004691"
 TSC1_MOUSE, TSC1 = SYNTH_MOUSE_B, SYNTH_GENE_B
 KIDNEY = "UBERON:0002113"
@@ -231,7 +230,7 @@ def test_test_entries_are_valid_version_0_2(papers, reg):
     for paper_id in (A, B):
         assert validate_entry(papers / paper_id, reg=reg) == []
         assert entry_version(papers / paper_id) == "0.2"
-    assert entry_version(papers / V01_ENTRY.name) == "0.1"
+    assert entry_version(papers / "PMC9900129") == "0.4"
 
 
 def test_an_unknown_schema_version_is_an_error(papers, views, reg, tmp_path):
@@ -488,7 +487,7 @@ def test_the_key_reads_the_content_of_the_context_not_its_id(papers, reg):
 
 
 @pytest.mark.slow
-def test_the_compile_holds_both_versions_and_writes_what_was_normalised(papers, tmp_path):
+def test_the_compile_holds_entries_and_writes_what_was_normalised(papers, tmp_path):
     root = tmp_path / "repo"
     root.mkdir()
     for name in ("registry", "schema"):
@@ -500,7 +499,7 @@ def test_the_compile_holds_both_versions_and_writes_what_was_normalised(papers, 
     assert (summary["n_papers"], summary["n_claims"]) == (3, 17)
     expected = {"stat_key": 1, "difference_or_association": 1, "association_order": 2, "enrichment_direction": 1,
                 "predicts_direction": 1, "significance": 1, "claim_type": 0}
-    assert summary["normalisation"] == {"n_claims_read": 15, "n_claims_normalised": 6, "normalised": expected,
+    assert summary["normalisation"] == {"n_claims_read": 17, "n_claims_normalised": 6, "normalised": expected,
                                         "not_normalised": {"stat_key_conflict": 0, "stat_value_unreadable": 0}}
     written = json.loads(Path(summary["normalisation_report"]).read_text(encoding="utf-8"))
     assert Path(summary["normalisation_report"]).parent == db.parent
@@ -515,25 +514,30 @@ def test_the_compile_holds_both_versions_and_writes_what_was_normalised(papers, 
             "SELECT claim_id, claim_key, predicate, direction, significance, normalised FROM claims_normalised")}
     finally:
         conn.close()
-    assert len(as_written) == 17 and len(normal) == 15
+    assert len(as_written) == 17 and len(normal) == 17
     assert as_written[f"{A}.c03"] == "positively_associated_with"
     assert normal[f"{A}.c03"][1:] == ("differs_between", "increase", "significant", "stat_key,difference_or_association")
     assert normal[f"{A}.c03"][0] == normal[f"{B}.c01"][0]
     assert normal[f"{A}.c05"][3] == "nominal" and normal[f"{A}.c06"][2] == "present"
-    assert "PMC9900129.c01" in as_written and "PMC9900129.c01" not in normal
+    assert "PMC9900129.c01" in as_written and "PMC9900129.c01" in normal
 
 
 @pytest.mark.slow
-def test_a_compile_with_no_version_0_2_entry_says_that_nothing_was_normalised(tmp_path):
+def test_retired_v01_entry_fails_loudly_in_compile_view_and_map(papers, views, reg, tmp_path):
     root = tmp_path / "repo"
     (root / "papers").mkdir(parents=True)
     (root / "registry").symlink_to(REPO_ROOT / "registry", target_is_directory=True)
-    shutil.copytree(V01_ENTRY, root / "papers" / V01_ENTRY.name)
+    shutil.copytree(papers / "PMC9900129", root / "papers" / "PMC9900129")
+    pdoc = yaml.safe_load((root / "papers" / "PMC9900129" / "paper.yaml").read_text(encoding="utf-8"))
+    pdoc["schema_version"] = "0.1"
+    (root / "papers" / "PMC9900129" / "paper.yaml").write_text(yaml.safe_dump(pdoc, sort_keys=False), encoding="utf-8")
     (tmp_path / "vectors").mkdir()
-    summary = compile_map(tmp_path / "vectors", tmp_path / "a4b.sqlite", repo_root=root)
-    assert summary["n_claims"] == 2
-    assert summary["normalisation"]["n_claims_read"] == 0 and not any(summary["normalisation"]["normalised"].values())
-    assert json.loads(Path(summary["normalisation_report"]).read_text(encoding="utf-8"))["claims"] == []
+    with pytest.raises(ValueError, match="schema_version '0.1' is not one of 0.2, 0.3, 0.4"):
+        compile_map(tmp_path / "vectors", tmp_path / "a4b.sqlite", repo_root=root)
+    with pytest.raises(ValueError, match="schema_version '0.1' is not one of 0.2, 0.3, 0.4"):
+        disease_view(DISEASE, root / "papers", views, "open_core", reg)
+    with pytest.raises(ValueError, match="schema_version '0.1' is not one of 0.2, 0.3, 0.4"):
+        site.claims_map_input(root / "papers", reg)
 
 
 # The disease view
@@ -584,18 +588,12 @@ def test_claims_that_record_the_disease_and_meet_no_edge_are_named_with_the_reas
 
 
 def test_the_view_says_what_was_normalised_and_calls_nothing_confirmed(view):
-    assert view["normalisation"]["n_claims_read"] == 15 and view["normalisation"]["n_claims_normalised"] == 6
+    assert view["normalisation"]["n_claims_read"] == 17 and view["normalisation"]["n_claims_normalised"] == 6
     assert set(view["normalisation"]["normalised"]) == set(NORMALISED)
     assert set(view["normalisation"]["not_normalised"]) == set(NOT_NORMALISED)
     text = render_disease_view(view)
-    assert "Version 0.2 claims read: 15, 6 put into normal form" in text and "significance 1" in text
+    assert "Version 0.2 claims read: 17, 6 put into normal form" in text and "significance 1" in text
     assert "confirmed" not in text.lower()
-
-
-def test_a_view_of_version_0_1_entries_alone_prints_no_normalisation_line(views, reg, tmp_path):
-    v = disease_view(DISEASE, stage_synth_kan129_papers(tmp_path), views, "open_core", reg)
-    assert v["normalisation"]["n_claims_read"] == 0 and v["normalisation"]["claims"] == []
-    assert "Version 0.2" not in render_disease_view(v)
 
 
 def test_the_site_export_reads_version_0_2_entries(papers, views, reg, tmp_path):
@@ -720,12 +718,12 @@ def test_the_claims_map_joins_equivalent_claims_of_two_papers_into_one_edge(pape
     assert (opposite["status"], opposite["n_claims"], opposite["directions"], opposite["directions_agree"]) == (
         "claim", 2, ["decrease", "increase"], False)
     assert cmap["counts"]["edge"] == sum(lk["status"] == "edge" for lk in cmap["links"]) == 2
-    assert cmap["counts"]["claim"] == len(cmap["links"]) - 2 and cmap["counts"]["claims"] == 15
+    assert cmap["counts"]["claim"] == len(cmap["links"]) - 2 and cmap["counts"]["claims"] == 17
 
     nodes = {n["id"]: n for n in cmap["nodes"]}
     assert (nodes[f"rna:{TSC1}"]["n_claims"], nodes[f"rna:{TSC1}"]["n_papers"]) == (3, 2)
     assert (nodes[f"rna:{TSC1}"]["kind"], nodes[f"rna:{TSC1}"]["has_registry_id"]) == ("gene", True)
-    assert (nodes[knockout["source"]]["n_claims"], nodes[knockout["source"]]["n_papers"]) == (3, 2)
+    assert (nodes[knockout["source"]]["n_claims"], nodes[knockout["source"]]["n_papers"]) == (5, 3)
     assert (nodes["measured_outcome:fake_outcome_1"]["n_papers"], nodes[f"{A}:rna:fake_gene_1"]["n_papers"]) == (2, 1)
     assert nodes[f"{A}:rna:fake_gene_1"]["has_registry_id"] is False and "rna:fake_gene_1" not in nodes
     assert all(n["n_papers"] == 1 for n in cmap["nodes"] if not n["has_registry_id"] and n["kind"] != "measured_outcome")
@@ -733,8 +731,7 @@ def test_the_claims_map_joins_equivalent_claims_of_two_papers_into_one_edge(pape
     assert (process["kind"], process["kind_label"]) == ("other", "pathway or process")
     assert {n["kind"] for n in cmap["nodes"]} == {"gene", "disease", "measured_outcome", "gene_set", "other",
                                                   "drug_or_perturbation"}
-    assert cmap["left_out"] == [{"paper_id": "PMC9900129", "claim_id": f"PMC9900129.c0{n}", "reason": site.V01_LEFT_OUT}
-                                for n in (1, 2)]
+    assert cmap["left_out"] == []
     assert "confirmed" not in json.dumps(cmap).lower()
 
 
@@ -806,9 +803,7 @@ def test_the_claims_map_is_the_one_the_compiled_table_gives(papers, views, reg, 
     try:
         rows = [dict(r) for r in conn.execute("SELECT * FROM claims_normalised")]
         years = dict(conn.execute("SELECT paper_id, year FROM papers").fetchall())
-        left_out = [{"paper_id": r["paper_id"], "claim_id": r["claim_id"], "reason": site.V01_LEFT_OUT}
-                    for r in conn.execute("SELECT paper_id, claim_id FROM claims WHERE claim_id NOT IN "
-                                          "(SELECT claim_id FROM claims_normalised)")]
+        left_out: list[dict] = []
     finally:
         conn.close()
     export_site_data([DISEASE], papers, views, tmp_path / "site", reg=reg)
@@ -1274,14 +1269,11 @@ def test_a_measured_outcome_node_names_what_it_measures(reg):
     assert (node["id"], node["label"]) == (f"measured_outcome:ic50 of {TSC1}", "IC50 of SYNTH_GENE_B")
 
 
-def test_a_version_0_1_and_a_version_0_2_entry_with_one_paper_id_are_an_error(reg, tmp_path):
+def test_two_entries_with_one_paper_id_are_an_error(reg, tmp_path):
     root = tmp_path / "papers"
-    v01 = root / "v01" / A
-    v01.mkdir(parents=True)
-    for path in V01_ENTRY.glob("*.yaml"):
-        (v01 / path.name).write_text(path.read_text(encoding="utf-8").replace(V01_ENTRY.name, A), encoding="utf-8")
-    assert entry_version(v01) == "0.1"
-    _write(root / "v02", A, [], [_context("cohort", disease_state=_disease(DISEASE))],
+    _write(root / "dir1", A, [], [_context("cohort", disease_state=_disease(DISEASE))],
+           [_claim("c01", _gene(1), "differs_between", PATIENTS, "increase", "cohort", comparison=DONORS)])
+    _write(root / "dir2", A, [], [_context("cohort", disease_state=_disease(DISEASE))],
            [_claim("c01", _gene(1), "differs_between", PATIENTS, "increase", "cohort", comparison=DONORS)])
     with pytest.raises(ValueError, match=f"paper_id {A} is carried by more than one entry folder"):
         site.claims_map_input(root, reg)

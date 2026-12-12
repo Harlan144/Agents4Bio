@@ -26,10 +26,9 @@ from a4b.schema_v02 import validate_entry
 from a4b import site
 from a4b.site import export_site_data
 import web.build as web_build
-from ot_synth_fixture import SYNTH_DISEASE, SYNTH_MOUSE_B, SYNTH_MOUSE_J, SYNTH_MOUSE_OBJ
+from ot_synth_fixture import SYNTH_DISEASE, SYNTH_DISEASE_RAW, SYNTH_GENE_B
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-V01_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan129_papers" / "PMC9900129"
 DISEASE = SYNTH_DISEASE
 HUMAN = "NCBITaxon:9606"
 
@@ -74,34 +73,6 @@ def _write_v02_entry(
     )
 
 
-def _write_v01_entry(
-    papers_root: Path,
-    paper_id: str = "PMC0000799",
-    contributor: str = "fake_acct_v01",
-    *,
-    empty_claims: bool = False,
-) -> Path:
-    dest = papers_root / paper_id[:7] / paper_id
-    dest.mkdir(parents=True, exist_ok=True)
-    for src_yaml in V01_FIXTURE.glob("*.yaml"):
-        txt = (
-            src_yaml.read_text(encoding="utf-8")
-            .replace(V01_FIXTURE.name, paper_id)
-            .replace("MONDO:0001734", SYNTH_DISEASE)
-            .replace("ENSMUSG00000026812", SYNTH_MOUSE_B)
-            .replace("ENSMUSG00000028495", SYNTH_MOUSE_OBJ)
-            .replace("ENSMUSG00000032855", SYNTH_MOUSE_J)
-        )
-        doc = yaml.safe_load(txt)
-        if src_yaml.name == "paper.yaml":
-            doc["title"] = f"FAKE legacy v0.1 paper {paper_id}"
-            doc["provenance"] = {"contributor": contributor, "agent": "fake-agent", "model": "fake-model-0"}
-        elif src_yaml.name == "claims.yaml" and empty_claims:
-            doc["claims"] = []
-        (dest / src_yaml.name).write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    return dest
-
-
 def _extract_table_rows(section_html: str) -> list[tuple[str, str, str, str]]:
     tbody_m = re.search(r"<tbody>(.*?)</tbody>", section_html, re.S)
     assert tbody_m, "expected <tbody> in points section"
@@ -117,7 +88,7 @@ def _extract_table_rows(section_html: str) -> list[tuple[str, str, str, str]]:
     return rows
 
 
-def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
+def test_points_counts_casefold_merge_padding_ordering_and_retired_v01_excluded(
     tmp_path: Path, views: Path, reg: Registry
 ) -> None:
     assert site.POINT_WEIGHTS == {"paper": 10, "claim": 1, "review": 5, "rerun": 8}
@@ -143,22 +114,20 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
     e8 = _write_v02_entry(papers_root, "PMC0000708", 12, contributor="Fake_Acct_Alpha2")
     # Review v0.2 entry with 0 claims -> 1 paper, 0 claims, 0 points (no paper bonus without claims)
     e9 = _write_v02_entry(papers_root, "PMC0000709", 0, contributor="fake_acct_review", kind="review")
-    # Legacy v0.1 entry -> left out of format 0.2 points, counted in counts.entries_left_out
-    _write_v01_entry(papers_root, "PMC0000799", contributor="fake_acct_v01_only")
 
     v02_dirs = (e1, e2, e3, e4, e5, e6, e7, e8, e9)
     for entry_dir in v02_dirs:
         assert validate_entry(entry_dir, reg=reg) == []
 
-    # Shared claims_map_input helper preserves paper years and left-out v0.1 claims
+    # Shared claims_map_input helper preserves paper years and emits empty left_out
     cm_rows, cm_years, cm_left_out = site.claims_map_input(papers_root, reg)
     assert cm_years["PMC0000701"] == 2026
     assert len(cm_rows) == 34
-    assert len(cm_left_out) == 2
+    assert cm_left_out == []
 
     # Passing entries in reverse order still picks spelling of first entry in sorted paper order ("Fake_Acct_Top")
     loaded_reversed = [read_entry(d, reg, REPO_ROOT) for d in reversed(v02_dirs)]
-    pts_direct = site.contributor_points(loaded_reversed, entries_left_out=1)
+    pts_direct = site.contributor_points(loaded_reversed)
 
     schema = _points_schema()
     Draft202012Validator.check_schema(schema)
@@ -181,11 +150,18 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
         "reviews": 0,
         "reruns": 0,
         "points": 114,
-        "entries_left_out": 1,
+        "entries_left_out": 0,
     }
+
+    # Retired v0.1 entry is excluded from export and receives zero points
+    e_v01 = _write_v02_entry(papers_root, "PMC0000799", 1, contributor="fake_acct_v01_only")
+    p01 = yaml.safe_load((e_v01 / "paper.yaml").read_text(encoding="utf-8"))
+    p01["schema_version"] = "0.1"
+    (e_v01 / "paper.yaml").write_text(yaml.safe_dump(p01, sort_keys=False), encoding="utf-8")
 
     exp_dir = tmp_path / "export"
     exp_summary = export_site_data([DISEASE], papers_root, views, exp_dir, reg=reg)
+    assert exp_summary["counts"] == {"excluded_entries": 1, "legacy_entries_excluded": 0}
     assert exp_summary["points"] == {
         "file": "points.json",
         "contributors": 6,
@@ -194,7 +170,7 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
         "reviews": 0,
         "reruns": 0,
         "points": 114,
-        "entries_left_out": 1,
+        "entries_left_out": 0,
     }
     assert json.loads((exp_dir / "index.json").read_text(encoding="utf-8"))["points"] == "points.json"
     assert json.loads((exp_dir / "points.json").read_text(encoding="utf-8")) == pts_direct
@@ -228,7 +204,6 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
         ("fake_acct_review", "1", "0", "0", "0", "0"),
     ]
     expected_home_cells = [(row[0], row[1], row[5]) for row in expected_table_cells[:5]]
-    left_out_sentence = "1 legacy entry is left out of this count."
     for sec, expected_rows in ((points_sec, expected_table_cells), (home_contrib_sec, expected_home_cells)):
         rule_sentence = (
             "Each paper entry counts for 10 points plus 1 point per claim entered "
@@ -236,18 +211,16 @@ def test_points_counts_casefold_merge_padding_ordering_and_v01_left_out(
         )
         unverified_sentence = "Claims are not yet verified, so points count entries, not correctness."
         table_idx = sec.index("<table")
-        table_end_idx = sec.index("</table>")
-        left_out_idx = sec.index(left_out_sentence)
         if sec is points_sec:
             rule_idx = sec.index(rule_sentence)
             unverified_idx = sec.index(unverified_sentence)
-            assert rule_idx < unverified_idx < table_idx < table_end_idx < left_out_idx
+            assert rule_idx < unverified_idx < table_idx
         else:
             assert rule_sentence not in sec
             assert unverified_sentence not in sec
-            assert table_idx < table_end_idx < left_out_idx
         assert _extract_table_rows(sec) == expected_rows
         assert "fake_acct_v01_only" not in sec
+        assert "left out of this count" not in sec
     assert "Showing top 5 of 6 contributors." not in home_contrib_sec
 
 
@@ -327,7 +300,7 @@ def test_missing_contributor_tie_zero_left_out_sentence_omitted_and_single_weigh
     ]
 
 
-def test_empty_v02_cases_and_plural_left_out_entries_counted(
+def test_empty_v02_cases_and_retired_v01_only_export_fails(
     tmp_path: Path, views: Path, reg: Registry
 ) -> None:
     pts_empty = site.contributor_points([])
@@ -343,39 +316,14 @@ def test_empty_v02_cases_and_plural_left_out_entries_counted(
     }
     assert "left out of this count" not in web_build._render_points_table_block(pts_empty)
 
-    # Full export + site build when papers/ holds two format 0.1 entries (one with 0 claims) and zero format 0.2 entries
+    # Export fails loudly when papers/ contains only retired 0.1 entries
     v01_only_papers = tmp_path / "v01_only_papers"
-    _write_v01_entry(v01_only_papers, "PMC0000797", contributor="fake_acct_v01_a")
-    _write_v01_entry(v01_only_papers, "PMC0000798", contributor="fake_acct_v01_b", empty_claims=True)
-    exp_v01 = tmp_path / "export_v01"
-    export_site_data([DISEASE], v01_only_papers, views, exp_v01, reg=reg)
-    pts_v01 = json.loads((exp_v01 / "points.json").read_text(encoding="utf-8"))
-    assert pts_v01["rows"] == []
-    assert pts_v01["counts"] == {
-        "contributors": 0,
-        "papers": 0,
-        "claims": 0,
-        "reviews": 0,
-        "reruns": 0,
-        "points": 0,
-        "entries_left_out": 2,
-    }
-
-    site_v01 = tmp_path / "site_v01"
-    web_build.build_first_slice(exp_v01, site_v01, repo_root=REPO_ROOT)
-
-    points_page = (site_v01 / "points" / "index.html").read_text(encoding="utf-8")
-    home_page = (site_v01 / "index.html").read_text(encoding="utf-8")
-    home_contrib_sec = home_page.split('<section id="contributors"', 1)[1].split("</section>", 1)[0]
-
-    assert "<table" not in points_page
-    assert "<table" not in home_contrib_sec
-    unverified_sentence = "Claims are not yet verified, so points count entries, not correctness."
-    assert unverified_sentence in points_page
-    assert unverified_sentence not in home_contrib_sec
-    for fragment in (points_page, home_contrib_sec):
-        assert "No paper entries are in the repository yet, so there are no contributor points to show." in fragment
-        assert "2 legacy entries are left out of this count." in fragment
+    e_v01 = _write_v02_entry(v01_only_papers, "PMC0000797", 1, contributor="fake_acct_v01_a")
+    p01 = yaml.safe_load((e_v01 / "paper.yaml").read_text(encoding="utf-8"))
+    p01["schema_version"] = "0.1"
+    (e_v01 / "paper.yaml").write_text(yaml.safe_dump(p01, sort_keys=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="is not one of 0.2, 0.3, 0.4"):
+        export_site_data([DISEASE], v01_only_papers, views, tmp_path / "export_v01", reg=reg)
 
 
 @pytest.mark.slow

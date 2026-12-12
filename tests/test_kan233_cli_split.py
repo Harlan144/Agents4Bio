@@ -121,7 +121,7 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
     "lookup-taxon": (0, ("query", "--limit", "--taxonomy-dir", "--online")),
     "peek-file": (0, ("filepath",)),
     "lint-ast": (0, ("parse_py",)),
-    "check-paper": (3, ("paper_dir", "--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir", "--trusted-text-dir", "--stored-format-0.1")),
+    "check-paper": (3, ("paper_dir", "--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir")),
     "sentence-locator": (0, ("pmcid", "--text")),
     "check-dataset": (0, ("dataset_dir", "--input-dir", "--static-only", "--i-wrote-this-adapter", "--inside-container")),
     "parse-dataset": (0, ("dataset_dir", "--input-dir", "--tables-dir", "--i-wrote-this-adapter", "--inside-container")),

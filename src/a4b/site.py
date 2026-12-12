@@ -61,13 +61,12 @@ from a4b.disease_view import (
     NO_GENE_OBSERVED,
     OBSERVED,
     disease_view,
-    load_v01_entry,
 )
 
 _REAL_DISEASE_VIEW = disease_view
 from a4b.imports import load_licence_table, normalise_curie
 from a4b.normaliser import (
-    CURRENT_VERSIONS, _UNSET, check_unique_paper_ids, entry_version, read_entry, view_from_entry,
+    _UNSET, check_unique_paper_ids, entry_version, read_entry, view_from_entry,
 )
 from a4b.paper_search import reuse_licence
 from a4b.quests import (
@@ -2303,7 +2302,6 @@ CLAIMS_MAP_FILE = "claims_map.json"
 FAMILIES = {"differs_between": "differs between groups", "associated_with": "is associated with",
             "effect_on": "has an effect on"}
 AUTHORS_NOT_RECORDED = "Entries record no author list, so shared authors are not shown and do not decide independence."
-V01_LEFT_OUT = "a version 0.1 entry: the claims map reads the normal form of version 0.2 claims only"
 
 
 def _fold(text: str) -> str:
@@ -2542,21 +2540,16 @@ def claims_map(rows: list[dict[str, Any]], years: dict[str, Any], left_out: list
     }
 
 
-def _read_v02_and_v01(papers_root: Path, reg: Registry) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
-    """Read validated version 0.2 entries, left-out version 0.1 claims, and the count of non-0.2 entries; raise on duplicate paper_id."""
-    entries, left_out, v01_ids = [], [], []
+def _read_entries(papers_root: Path, reg: Registry) -> list[dict[str, Any]]:
+    """Read validated entries under ``papers_root``; raise on unsupported schema_version or duplicate paper_id."""
+    entries: list[dict[str, Any]] = []
     repo = find_repo_root()
     for p in sorted(papers_root.rglob("paper.yaml")):
         paper_doc = safe_yaml_load(p.read_text(encoding="utf-8"))
-        if entry_version(p.parent, paper_doc=paper_doc) in CURRENT_VERSIONS:
-            entries.append(read_entry(p.parent, reg, repo, paper_doc=paper_doc))
-        else:
-            doc = safe_yaml_load((p.parent / "claims.yaml").read_text(encoding="utf-8"))
-            left_out += [{"paper_id": doc["paper_id"], "claim_id": c["claim_id"], "reason": V01_LEFT_OUT}
-                         for c in doc["claims"]]
-            v01_ids.append(doc["paper_id"])
-    check_unique_paper_ids([e["paper_id"] for e in entries] + v01_ids, papers_root)
-    return entries, left_out, len(v01_ids)
+        entry_version(p.parent, paper_doc=paper_doc)
+        entries.append(read_entry(p.parent, reg, repo, paper_doc=paper_doc))
+    check_unique_paper_ids([e["paper_id"] for e in entries], papers_root)
+    return entries
 
 
 def _claims_map_rows_and_years(entries: list[dict[str, Any]],
@@ -2617,12 +2610,11 @@ def _claims_map_rows_and_years(entries: list[dict[str, Any]],
 
 
 def claims_map_input(papers_root: Path, reg: Registry) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict]]:
-    """For the entries under papers_root: the rows of `claims_normalised`, the year of each version 0.2 paper, and
-    each claim of a version 0.1 entry, which the claims map leaves out, with the reason. Raises on a paper_id carried
-    by two entry folders."""
-    entries, left_out, _ = _read_v02_and_v01(papers_root, reg)
+    """For the entries under papers_root: the rows of `claims_normalised`, the year of each paper, and
+    an empty left_out list. Raises on unsupported schema_version or a paper_id carried by two entry folders."""
+    entries = _read_entries(papers_root, reg)
     claim_statuses = resolve_papers_verification_statuses(papers_root, entries)
-    return _claims_map_rows_and_years(entries, left_out, claim_statuses=claim_statuses)
+    return _claims_map_rows_and_years(entries, [], claim_statuses=claim_statuses)
 
 
 # ---------------------------------------------------------------- contributor points
@@ -3323,7 +3315,7 @@ def _entry_cache_key(env_digest: str, rel_dir: str, entry_dir: Path) -> str | No
 
 
 def _read_entry_cache(cache_path: Path, cache_file: Path, expected_key: str) -> str | None:
-    """Return cached entry format kind ('v02' or 'v01') only for an intact validation receipt; never returns content."""
+    """Return cached entry format kind ('v02') only for an intact validation receipt; never returns content."""
     shard_dir = cache_file.parent
     if cache_path.is_symlink() or shard_dir.is_symlink():
         return None
@@ -3340,7 +3332,7 @@ def _read_entry_cache(cache_path: Path, cache_file: Path, expected_key: str) -> 
     ):
         return None
     kind = payload.get("kind")
-    if kind in ("v02", "v01"):
+    if kind == "v02":
         return kind
     return None
 
@@ -3411,8 +3403,6 @@ def _load_site_entries(
     view_entries: list[dict[str, Any]] = []
     paper_docs: dict[str, dict[str, Any]] = {}
     v02_entries: list[dict[str, Any]] = []
-    left_out: list[dict[str, Any]] = []
-    n_v01 = 0
     excluded_entries: list[dict[str, str]] = []
     first_exc: Exception | None = None
 
@@ -3446,35 +3436,23 @@ def _load_site_entries(
                 raise ValueError(f"{paper_yaml} is a symbolic link, not a regular file")
             if not paper_yaml.is_file():
                 raise FileNotFoundError(f"{paper_yaml} is missing")
-            version = entry_version(entry_dir, paper_doc=paper_doc)
+            entry_version(entry_dir, paper_doc=paper_doc)
             stage = "validate"
             for name in V02_ENTRY_FILES:
                 fpath = entry_dir / f"{name}.yaml"
                 if fpath.is_symlink():
                     raise ValueError(f"{fpath} is a symbolic link, not a regular file")
-            is_v02 = version in CURRENT_VERSIONS
-            skip_validation = (cached_kind == "v02" and is_v02) or (cached_kind == "v01" and not is_v02)
-            if is_v02:
-                read_doc = read_entry(entry_dir, reg, repo, paper_doc=paper_doc, skip_validation=skip_validation)
-                _entry_contributor_key({"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]})
-                view_doc = view_from_entry(read_doc)
-                view_entries.append(view_doc)
-                v02_entries.append(read_doc)
-                paper_docs[read_doc["paper_id"]] = read_doc["paper"]
-                loaded_kind = "v02"
-            else:
-                view_doc, loaded_paper_doc = load_v01_entry(entry_dir, repo, skip_validation=skip_validation)
-                _entry_contributor_key({"dir": str(entry_dir), "paper_id": view_doc["paper_id"], "paper": loaded_paper_doc})
-                view_entries.append(view_doc)
-                paper_docs[view_doc["paper_id"]] = loaded_paper_doc
-                left_out += [{"paper_id": view_doc["paper_id"], "claim_id": c["claim_id"], "reason": V01_LEFT_OUT}
-                             for c in view_doc["claims"]]
-                n_v01 += 1
-                loaded_kind = "v01"
+            skip_validation = cached_kind == "v02"
+            read_doc = read_entry(entry_dir, reg, repo, paper_doc=paper_doc, skip_validation=skip_validation)
+            _entry_contributor_key({"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]})
+            view_doc = view_from_entry(read_doc)
+            view_entries.append(view_doc)
+            v02_entries.append(read_doc)
+            paper_docs[read_doc["paper_id"]] = read_doc["paper"]
             if skip_validation and cache_key is not None:
                 used_cache_keys.add(cache_key)
             elif cache_file is not None and cache_key is not None:
-                entry_cache_pending = (cache_file, cache_key, loaded_kind)
+                entry_cache_pending = (cache_file, cache_key, "v02")
         except _ENTRY_LOAD_ERRORS as exc:
             if first_exc is None:
                 first_exc = exc
@@ -3514,8 +3492,6 @@ def _load_site_entries(
         "view_entries": view_entries,
         "paper_docs": paper_docs,
         "v02_entries": v02_entries,
-        "left_out": left_out,
-        "n_v01": n_v01,
         "excluded_entries": excluded_entries,
     }
 
@@ -3628,8 +3604,6 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     reg = reg or Registry.load()
     loaded = _load_site_entries(papers_path, reg, preloaded_papers=preloaded_papers, cache_dir=cache_dir)
     v02_entries = loaded["v02_entries"]
-    left_out = list(loaded["left_out"])
-    n_entries_left_out = loaded["n_v01"]
     excluded_entries = loaded["excluded_entries"]
     from a4b.reviews import review_disagreement
 
@@ -3660,9 +3634,9 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         disease_ids, papers_path, views_dir, include_share_alike, reg,
         _loaded=loaded, _demo_checked=True, claim_statuses=claim_statuses, repo_root=repo_root,
     ))
-    normal_rows, years, left_out = _claims_map_rows_and_years(v02_entries, left_out, claim_statuses=claim_statuses)
+    normal_rows, years, left_out = _claims_map_rows_and_years(v02_entries, [], claim_statuses=claim_statuses)
     claims = claims_map(normal_rows, years, left_out, reg)
-    points = contributor_points(v02_entries, entries_left_out=n_entries_left_out, papers_root=papers_path, scan=tallies)
+    points = contributor_points(v02_entries, entries_left_out=0, papers_root=papers_path, scan=tallies)
     profiles = contributor_profiles(v02_entries, papers_root=papers_path, stale_reviews=stale_reviews, scan=tallies,
                                     disagreement=disagreement)
     reviews_doc = paper_reviews(disagreement, papers_path)
@@ -3722,7 +3696,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
     _warn_data_excluded(tallies["data_excluded"])
     counts = {
         "excluded_entries": len(excluded_entries),
-        "legacy_entries_excluded": n_entries_left_out,
+        "legacy_entries_excluded": 0,
     }
     index = {"schema_version": SCHEMA_VERSION, "build": {"layers": [OPEN] + ([SHARE_ALIKE] if include_share_alike else []),
              "share_alike": include_share_alike},

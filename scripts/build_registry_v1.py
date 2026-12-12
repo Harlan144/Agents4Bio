@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import datetime as dt
 import gzip
 import hashlib
@@ -48,6 +49,11 @@ UA = "Python-urllib/3"
 MAX_BYTES = 1_000_000_000
 SPECIES_FILE = REPO / "registry" / "species.yaml"
 CC_BY_4 = "CC BY 4.0"
+OPEN_CORE = "open_core"
+ALLOWED_LAYERS = ("open_core", "share_alike")
+SET_TERMS_FILE = "registry_v1_sets.jsonl.gz"
+SET_MEMBERS_FILE = "registry_v1_set_members.tsv.gz"
+SET_MEMBER_COLUMNS = ["set_id", "gene_id", "member_role", "stoichiometry", "source", "release", "licence", "licence_layer"]
 ENSEMBL_LICENCE = ("No restrictions on use by Ensembl; some data may be subject to third-party constraints "
                    "(Ensembl disclaimer)")
 NCBI_LICENCE = "NCBI places no restrictions on use or distribution (submitters may hold rights)"
@@ -88,6 +94,7 @@ ONTOLOGY_SOURCES = [
 ]
 for _src in ONTOLOGY_SOURCES:
     _src["licence_checked"] = "2026-12-01"
+    _src["licence_layer"] = OPEN_CORE
 
 # Ontology subset rules: native prefix only, not obsolete, plus the extra rule named here.
 ONTOLOGIES = {
@@ -128,12 +135,39 @@ def load_species(path: Path) -> dict:
             raise ValueError(f"{path}: taxon alias {al} needs taxon, note and a species key")
         if al["taxon"] in taxa:
             raise ValueError(f"{path}: alias {al['taxon']} is also a species taxon")
+    for sk, entry in (cfg.get("set_sources") or {}).items():
+        if entry.get("licence_layer") not in ALLOWED_LAYERS:
+            raise ValueError(f"{path}: set source {sk} has disallowed licence_layer {entry.get('licence_layer')!r}")
     return cfg
 
 
 def _source(key: str, url: str, provider: str, release: str, **extra) -> dict:
     return {"key": key, "url": url, "release": release, "licence": PROVIDERS[provider]["licence"],
-            "licence_url": PROVIDERS[provider]["licence_url"], "licence_checked": LICENCE_CHECKED, **extra}
+            "licence_layer": OPEN_CORE, "licence_url": PROVIDERS[provider]["licence_url"],
+            "licence_checked": LICENCE_CHECKED, **extra}
+
+
+def set_sources(cfg: dict) -> list[dict]:
+    ss = cfg.get("set_sources") or {}
+    out: list[dict] = []
+    for group_key, entry in ss.items():
+        common = {
+            "release": str(entry["release"]),
+            "licence": entry["licence"],
+            "licence_layer": entry["licence_layer"],
+            "licence_url": entry["licence_url"],
+            "licence_checked": entry["licence_checked"],
+        }
+        if entry.get("licence_quote"):
+            common["licence_quote"] = entry["licence_quote"]
+        if entry.get("subdir"):
+            common["subdir"] = entry["subdir"]
+        if "files" in entry:
+            for fk, url in entry["files"].items():
+                out.append({"key": fk, "url": url, **common})
+        else:
+            out.append({"key": entry.get("key", group_key), "url": entry["url"], **common})
+    return out
 
 
 def species_sources(cfg: dict) -> list[dict]:
@@ -155,7 +189,7 @@ def species_sources(cfg: dict) -> list[dict]:
 
 
 def all_sources(cfg: dict) -> list[dict]:
-    out = species_sources(cfg) + ONTOLOGY_SOURCES
+    out = species_sources(cfg) + ONTOLOGY_SOURCES + set_sources(cfg)
     if cfg.get("taxonomy"):
         url = cfg["taxonomy"]["url"]
         out.append(_source("ncbi_taxonomy", url, "ncbi", "NCBI Taxonomy dump " + re.search(r"\d{4}-\d{2}-\d{2}", url)[0]))
@@ -248,19 +282,24 @@ def download(sources_dir: Path, cfg: dict, only: str | None = None) -> None:
         else:
             head = urllib.request.Request(src["url"], method="HEAD", headers={"User-Agent": UA})
             with urllib.request.urlopen(head, timeout=60) as r:
-                size = int(r.headers["Content-Length"])
-            if size > MAX_BYTES:
+                cl = r.headers.get("Content-Length")
+                size = int(cl) if cl is not None else None
+            if size is not None and size > MAX_BYTES:
                 raise RuntimeError(f"{src['url']} is {size} bytes, over the 1 GB limit; fetch it by hand after review")
             tmp = dest.with_suffix(dest.suffix + ".part")
+            written = 0
             with urllib.request.urlopen(urllib.request.Request(src["url"], headers={"User-Agent": UA}),
                                         timeout=600) as r, open(tmp, "wb") as out:
                 while block := r.read(1 << 20):
+                    written += len(block)
+                    if written > MAX_BYTES:
+                        raise RuntimeError(f"{src['url']} exceeded {MAX_BYTES} bytes while downloading")
                     out.write(block)
-            if tmp.stat().st_size != size:
-                raise RuntimeError(f"{src['url']}: got {tmp.stat().st_size} bytes, expected {size}")
+            if size is not None and written != size:
+                raise RuntimeError(f"{src['url']}: got {written} bytes, expected {size}")
             tmp.rename(dest)
-            log[src["key"]] = {"retrieved": dt.date.today().isoformat(), "bytes": size, "sha256": sha256(dest)}
-            print(f"fetched {dest.name} ({size} bytes)")
+            log[src["key"]] = {"retrieved": dt.date.today().isoformat(), "bytes": written, "sha256": sha256(dest)}
+            print(f"fetched {dest.name} ({written} bytes)")
         if "sha256" not in log[src["key"]]:
             log[src["key"]]["sha256"] = sha256(dest)
         if "provider_checksum" not in log[src["key"]]:
@@ -514,6 +553,9 @@ def _ancestors(parents: dict[str, list[str]], tid: str, memo: dict[str, set[str]
 
 
 EFO_ID_RE = re.compile(r"^efo:EFO_(\d+)$")  # efo.obo writes its own IDs as efo:EFO_0022944
+ENS_EMBED_RE = re.compile(r"\((ENS[A-Z]*G[0-9]+)\)")
+NCBI_TAXID_RE = re.compile(r"^NCBI_TaxID:([0-9]+)")
+GO_ANNOTATION_ID_RE = re.compile(r"\b(GO:[0-9]{7})\b")
 
 
 def _parse_obo_target(raw: str) -> str | None:
@@ -597,6 +639,593 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
         dict(stats),
         {"data_version": version, "header_licence": lic, "parents": parent_edges},
     )
+
+
+class _RefGeneResolver:
+    """Resolve reference-species symbols, UniProt accessions and Ensembl IDs to canonical gene IDs."""
+
+    def __init__(self, sources_dir: Path, ref: dict, by_key: dict[str, dict], ref_genes: dict[str, dict],
+                 ncbi_linked: set[str]) -> None:
+        self.ref_genes = ref_genes
+        self.ncbi_linked = ncbi_linked
+        self.sym_to_ens: dict[str, set[str]] = collections.defaultdict(set)
+        self.syn_holders: dict[str, set[str]] = collections.defaultdict(set)
+        self.up_sp: dict[str, set[str]] = collections.defaultdict(set)
+        self.up_tr: dict[str, set[str]] = collections.defaultdict(set)
+
+        for gid, g in ref_genes.items():
+            if g["name"]:
+                self.sym_to_ens[g["name"]].add(gid)
+
+        if ref.get("ncbi_gene_info"):
+            info_path = _path(sources_dir, by_key[f"ncbi_gene_info_{ref['key']}"])
+            id_from = ref["ncbi_id_from"]
+            with _open_text(info_path) as f:
+                hdr = f.readline().lstrip("#").rstrip("\n").split("\t")
+                for line in f:
+                    row = dict(zip(hdr, line.rstrip("\n").split("\t")))
+                    xrefs = row["dbXrefs"].split("|") if row["dbXrefs"] != "-" else []
+                    if id_from == "locus_tag":
+                        ens = [row["LocusTag"]] if row["LocusTag"] != "-" else []
+                    else:
+                        ens = [x.split(":", 1)[1] for x in xrefs if x.split(":", 1)[0] in id_from]
+                    ens = [g for g in ens if g in ref_genes]
+                    if not ens:
+                        continue
+                    for s in (row["Symbol_from_nomenclature_authority"], row["Symbol"]):
+                        if s and s != "-":
+                            self.sym_to_ens[s].update(ens)
+                    if row["Synonyms"] != "-":
+                        for syn in row["Synonyms"].split("|"):
+                            if syn and syn != "-":
+                                self.syn_holders[syn].update(ens)
+
+        if ref.get("uniprot"):
+            up_path = _path(sources_dir, by_key[f"ensembl_uniprot_{ref['key']}"])
+            with _open_text(up_path) as f:
+                hdr = f.readline().rstrip("\n").split("\t")
+                for line in f:
+                    row = dict(zip(hdr, line.rstrip("\n").split("\t")))
+                    gid = row["gene_stable_id"]
+                    if gid not in ref_genes:
+                        continue
+                    target = self.up_sp if row["db_name"] == "Uniprot/SWISSPROT" else self.up_tr
+                    target[row["xref"]].add(gid)
+
+    def by_uniprot(self, raw_acc: str) -> list[str]:
+        base = raw_acc.split("-")[0].strip()
+        sp = self.up_sp.get(base)
+        if sp:
+            return sorted(sp)
+        tr = self.up_tr.get(base)
+        return sorted(tr) if tr else []
+
+    def by_symbol(self, raw_sym: str) -> tuple[list[str], str | None]:
+        s = raw_sym.strip()
+        if s in self.ref_genes:
+            return [s], None
+        m = ENS_EMBED_RE.search(s)
+        if m and m.group(1) in self.ref_genes:
+            return [m.group(1)], None
+        direct = self.sym_to_ens.get(s)
+        if direct:
+            return sorted(direct), None
+        holders = self.syn_holders.get(s)
+        if holders and len(holders) == 1:
+            return [next(iter(holders))], None
+        if holders:
+            return [], "ambiguous gene synonym shared by multiple reference genes"
+        return [], None
+
+
+def _dedup_syns(name: str, tid: str, syns: list[str]) -> list[str]:
+    seen = {name.lower(), tid.lower()}
+    out = []
+    for s in syns:
+        s_clean = s.strip()
+        if s_clean and s_clean.lower() not in seen:
+            seen.add(s_clean.lower())
+            out.append(s_clean)
+    return out
+
+
+def parse_famplex(sources_dir: Path, entry: dict, by_key: dict[str, dict], resolver: _RefGeneResolver,
+                  excl: Exclusions,
+                  meta: dict[str, dict]) -> tuple[list[dict], list[list[str]], list[tuple[str, str, str]], list[tuple[str, str, str]]]:
+    rel_ver = str(entry["release"])
+    lic, layer = entry["licence"], entry["licence_layer"]
+    ent_path = _path(sources_dir, by_key["famplex_entities"])
+    rel_path = _path(sources_dir, by_key["famplex_relations"])
+    eq_path = _path(sources_dir, by_key["famplex_equivalences"])
+    gm_path = _path(sources_dir, by_key["famplex_grounding"])
+
+    with _open_text(ent_path) as f:
+        entities = [ln.strip() for ln in f if ln.strip()]
+    meta["famplex_entities"]["counts"] = {"entities": len(entities)}
+
+    with _open_text(rel_path) as f:
+        rels = [r for r in csv.reader(f) if len(r) == 5]
+    with _open_text(eq_path) as f:
+        eqs = [r for r in csv.reader(f) if len(r) == 3]
+
+    ent_set = set(entities)
+    eq_candidates: list[tuple[str, str, str]] = []
+    eq_stats = collections.Counter({"rows": len(eqs)})
+    for ns, ext_id, fplx_name in eqs:
+        ns_c, ext_c, fp_c = ns.strip(), ext_id.strip(), fplx_name.strip()
+        if fp_c not in ent_set:
+            excl.add("famplex_equivalences", f"{ns_c}:{ext_c}<->FPLX:{fp_c}", "FamPlex entity not in entities.csv")
+            continue
+        if ns_c in ("GO", "COMPLEXPORTAL", "RE"):
+            eq_candidates.append((f"FPLX:{fp_c}", ext_c, "famplex_equivalences"))
+            eq_stats[f"candidate_links_{ns_c.lower()}"] += 1
+        else:
+            eq_stats["external_non_registry_namespaces"] += 1
+    meta["famplex_equivalences"]["counts"] = dict(eq_stats)
+
+    gm_syns: dict[str, list[str]] = collections.defaultdict(list)
+    gm_rows = 0
+    with _open_text(gm_path) as f:
+        for r in csv.reader(f):
+            gm_rows += 1
+            if len(r) >= 3 and r[1] == "FPLX" and r[0].strip():
+                gm_syns[r[2]].append(r[0].strip())
+    meta["famplex_grounding"]["counts"] = {"rows": gm_rows, "famplex_grounded_entities": len(gm_syns)}
+
+    has_partof = {r[4] for r in rels if r[2] == "partof" and r[3] == "FPLX"}
+    isa_children: dict[str, list[str]] = collections.defaultdict(list)
+    fplx_children: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
+    direct_genes: dict[str, dict[str, str]] = collections.defaultdict(dict)
+    parent_edges: list[tuple[str, str, str]] = []
+    seen_parents: set[tuple[str, str, str]] = set()
+    rel_stats = collections.Counter()
+
+    for ns1, id1, rtype, ns2, id2 in rels:
+        rel_stats["rows"] += 1
+        if ns2 != "FPLX" or id2 not in ent_set:
+            excl.add("famplex_relations", f"{ns1}:{id1}-{rtype}->{ns2}:{id2}", "target entity not in FamPlex entities.csv")
+            continue
+        if ns1 == "FPLX":
+            if id1 not in ent_set:
+                excl.add("famplex_relations", f"FPLX:{id1}-{rtype}->FPLX:{id2}", "child entity not in FamPlex entities.csv")
+                continue
+            if rtype == "isa":
+                isa_children[id2].append(id1)
+            fplx_children[id2].append((id1, rtype))
+            pred = "is_a" if rtype == "isa" else "part_of"
+            cid, pid = f"FPLX:{id1}", f"FPLX:{id2}"
+            if (cid, pid, pred) not in seen_parents:
+                seen_parents.add((cid, pid, pred))
+                parent_edges.append((cid, pid, pred))
+                rel_stats["set_hierarchy_edges"] += 1
+        elif ns1 in ("HGNC", "UP"):
+            if ns1 == "HGNC":
+                gids, amb_reason = resolver.by_symbol(id1)
+            else:
+                gids, amb_reason = resolver.by_uniprot(id1), None
+            if not gids:
+                excl.add("famplex_relations", f"{ns1}:{id1}->FPLX:{id2}",
+                         amb_reason or f"{ns1} identifier does not map to a reference gene")
+                continue
+            for gid in gids:
+                direct_genes[id2][gid] = rtype
+            rel_stats["direct_gene_links"] += 1
+            if len(gids) > 1:
+                rel_stats["multi_gene_links_expanded"] += len(gids) - 1
+        else:
+            excl.add("famplex_relations", f"{ns1}:{id1}->FPLX:{id2}", f"unsupported namespace {ns1}")
+
+    def _isa_desc(e: str, seen: set[str] | None = None) -> set[str]:
+        seen = seen or set()
+        out: set[str] = set()
+        for c in isa_children.get(e, []):
+            if c not in seen:
+                seen.add(c)
+                out.add(c)
+                out |= _isa_desc(c, seen)
+        return out
+
+    def _collect_members(e: str, via_partof: bool = False, seen: set[str] | None = None) -> dict[str, str]:
+        seen = seen or set()
+        if e in seen:
+            return {}
+        seen.add(e)
+        out: dict[str, str] = {}
+        for gid, rtype in direct_genes.get(e, {}).items():
+            out[gid] = "partof" if (via_partof or rtype == "partof") else "isa"
+        for child, crtype in fplx_children.get(e, []):
+            child_mems = _collect_members(child, via_partof=(via_partof or crtype == "partof"), seen=set(seen))
+            for gid, role in child_mems.items():
+                t_role = "transitive_partof" if (role == "partof" or crtype == "partof" or via_partof) else "transitive_isa"
+                out.setdefault(gid, t_role)
+        return out
+
+    terms: list[dict] = []
+    members: list[list[str]] = []
+    for e in sorted(entities):
+        tid = f"FPLX:{e}"
+        is_complex = (e in has_partof) or bool(_isa_desc(e) & has_partof)
+        ttype = "complex" if is_complex else "protein_family"
+        raw_syns = list(gm_syns.get(e, []))
+        spaced = e.replace("_", " ")
+        if spaced != e:
+            raw_syns.append(spaced)
+        terms.append({
+            "id": tid,
+            "type": ttype,
+            "name": e,
+            "source": f"famplex {rel_ver}",
+            "licence": lic,
+            "licence_layer": layer,
+            "synonyms": _dedup_syns(e, tid, raw_syns),
+        })
+        mems = _collect_members(e)
+        direct_map = direct_genes.get(e, {})
+        for gid in sorted(mems):
+            role = direct_map[gid] if gid in direct_map else mems[gid]
+            members.append([tid, gid, role, "", "famplex", rel_ver, lic, layer])
+
+    rel_stats["expanded_gene_memberships"] = len(members)
+    meta["famplex_relations"]["counts"] = dict(rel_stats)
+    return terms, members, parent_edges, eq_candidates
+
+
+def parse_complex_portal(sources_dir: Path, entry: dict, by_key: dict[str, dict], resolver: _RefGeneResolver,
+                         excl: Exclusions,
+                         meta: dict[str, dict]) -> tuple[list[dict], list[list[str]], list[tuple[str, str, str]]]:
+    rel_ver = str(entry["release"])
+    lic, layer = entry["licence"], entry["licence_layer"]
+    path = _path(sources_dir, by_key["complex_portal"])
+    stats = collections.Counter()
+    terms: list[dict] = []
+    members_by_cpx: dict[str, dict[str, tuple[str, str]]] = collections.defaultdict(dict)
+    go_ann_candidates: list[tuple[str, str, str]] = []
+
+    with _open_text(path) as f:
+        hdr = f.readline().lstrip("#").rstrip("\n").split("\t")
+        for line in f:
+            if not line.strip():
+                continue
+            cols = line.rstrip("\n").split("\t")
+            row = dict(zip(hdr, cols))
+            stats["rows"] += 1
+            cpx_id = row["Complex ac"].strip()
+            name = row["Recommended name"].strip()
+            if not cpx_id or not name or name == "-":
+                excl.add("complex_portal", cpx_id or "<empty>", "complex row lacks ID or Recommended name")
+                continue
+            raw_aliases = row.get("Aliases for complex", "-")
+            aliases = [a.strip() for a in raw_aliases.split("|") if a.strip() and a.strip() != "-"] if raw_aliases != "-" else []
+            aliases.append(f"complexportal:{cpx_id}")
+            terms.append({
+                "id": cpx_id,
+                "type": "complex",
+                "name": name,
+                "source": f"complex_portal {rel_ver}",
+                "licence": lic,
+                "licence_layer": layer,
+                "synonyms": _dedup_syns(name, cpx_id, aliases),
+            })
+
+            go_ann = row.get("Go Annotations", "-")
+            if go_ann and go_ann != "-":
+                for go_id in sorted(set(GO_ANNOTATION_ID_RE.findall(go_ann))):
+                    go_ann_candidates.append((cpx_id, go_id, "complex_portal_go"))
+
+            expanded = row.get("Expanded participant list", "-")
+            raw_mems = expanded if (expanded and expanded != "-") else row.get("Identifiers (and stoichiometry) of molecules in complex", "-")
+            if not raw_mems or raw_mems == "-":
+                stats["complexes_without_participants"] += 1
+                continue
+            for item in raw_mems.split("|"):
+                item = item.strip()
+                if not item or item == "-":
+                    continue
+                if "(" in item and item.endswith(")"):
+                    ent, stoich = item.rsplit("(", 1)
+                    stoich = stoich[:-1].strip()
+                else:
+                    ent, stoich = item, ""
+                if ent.startswith("[") and ent.endswith("]"):
+                    accs = [a.strip() for a in ent[1:-1].split(",") if a.strip()]
+                    role = "paralog_subunit"
+                else:
+                    accs = [ent.strip()]
+                    role = "subunit"
+                for acc in accs:
+                    if acc.startswith(("CHEBI:", "URS", "CPX-", "EBI-")):
+                        stats["non_protein_cofactors"] += 1
+                        continue
+                    gids = resolver.by_uniprot(acc)
+                    if not gids:
+                        excl.add("complex_portal", f"{cpx_id}->{acc}", "UniProt subunit has no gene in reference GTF")
+                        continue
+                    eff_role = role if len(gids) == 1 else "paralog_subunit"
+                    for gid in gids:
+                        prev = members_by_cpx[cpx_id].get(gid)
+                        if prev is None or (prev[0] == "paralog_subunit" and eff_role == "subunit"):
+                            members_by_cpx[cpx_id][gid] = (eff_role, stoich)
+                    stats["mapped_subunit_refs"] += 1
+                    if len(gids) > 1:
+                        stats["multi_gene_subunit_loci_expanded"] += len(gids) - 1
+
+    terms.sort(key=lambda t: t["id"])
+    members: list[list[str]] = []
+    for cpx_id in sorted(members_by_cpx):
+        for gid in sorted(members_by_cpx[cpx_id]):
+            role, stoich = members_by_cpx[cpx_id][gid]
+            members.append([cpx_id, gid, role, stoich, "complex_portal", rel_ver, lic, layer])
+    stats["terms"] = len(terms)
+    stats["unique_member_edges"] = len(members)
+    meta["complex_portal"]["counts"] = dict(stats)
+    return terms, members, go_ann_candidates
+
+
+def parse_go_and_goa(sources_dir: Path, go_entry: dict, goa_entry: dict | None, by_key: dict[str, dict],
+                     resolver: _RefGeneResolver, excl: Exclusions,
+                     meta: dict[str, dict]) -> tuple[list[dict], list[list[str]], list[tuple[str, str, str]]]:
+    lic, layer = go_entry["licence"], go_entry["licence_layer"]
+    stanzas = parse_obo(_path(sources_dir, by_key["go"]))
+    header = next(stanzas)
+    version = (header.get("data-version") or [str(go_entry["release"])])[0]
+    hdr_lic = [v for k, vals in header.items() if k == "property_value" for v in vals if "license" in v.lower()]
+    stats = collections.Counter()
+    kept: dict[str, dict] = {}
+    parents: dict[str, list[str]] = {}
+    part_ofs: dict[str, list[str]] = {}
+    ns_to_type = {"biological_process": "pathway_or_process", "cellular_component": "cellular_component"}
+
+    for st in stanzas:
+        tid = st["id"][0]
+        parents[tid] = [t for v in st.get("is_a", []) if (t := _parse_obo_target(v))]
+        po_targets: list[str] = []
+        for rel_line in st.get("relationship", []):
+            parts = rel_line.split()
+            if len(parts) >= 2 and parts[0] in PART_OF_TOKENS:
+                po_targets.append(parts[1])
+        part_ofs[tid] = po_targets
+        if not tid.startswith("GO:"):
+            stats["terms_with_other_prefix"] += 1
+            continue
+        if st.get("is_obsolete", ["false"])[0] == "true":
+            stats["obsolete"] += 1
+            continue
+        ns = (st.get("namespace") or [""])[0]
+        if ns not in ns_to_type:
+            stats[f"dropped_namespace_{ns or 'missing'}"] += 1
+            continue
+        if "name" not in st:
+            excl.add("go", tid, "term has no name")
+            continue
+        syns = []
+        for s in st.get("synonym", []):
+            m = SYN_RE.match(s)
+            if not m:
+                excl.add("go", f"{tid} synonym {s[:80]}", "unparsed synonym line")
+                continue
+            text, scope = m.group(1).replace('\\"', '"'), m.group(2)
+            if scope not in KEEP_SCOPES:
+                stats[f"synonyms_dropped_scope_{scope}"] += 1
+                continue
+            syns.append(text)
+        name = st["name"][0]
+        kept[tid] = {
+            "id": tid,
+            "type": ns_to_type[ns],
+            "name": name,
+            "source": f"go {version}",
+            "licence": lic,
+            "licence_layer": layer,
+            "synonyms": _dedup_syns(name, tid, syns),
+        }
+        stats[f"kept_{ns}"] += 1
+
+    parent_edges: list[tuple[str, str, str]] = []
+    seen_p: set[tuple[str, str, str]] = set()
+    for tid in sorted(kept):
+        for pred, mapping in (("is_a", parents), ("part_of", part_ofs)):
+            for p in mapping.get(tid, []):
+                if p in kept and p != tid and (tid, p, pred) not in seen_p:
+                    seen_p.add((tid, p, pred))
+                    parent_edges.append((tid, p, pred))
+    stats["terms"] = len(kept)
+    stats["parent_edges"] = len(parent_edges)
+    meta["go"]["release"] = version
+    meta["go"]["header_licence"] = hdr_lic
+    meta["go"]["subset_rule"] = "GO biological_process and cellular_component terms; non-obsolete; EXACT and RELATED synonyms"
+    meta["go"]["counts"] = dict(stats)
+
+    members: list[list[str]] = []
+    if goa_entry:
+        goa_key = goa_entry.get("key", "goa")
+        goa_ver = str(goa_entry["release"])
+        goa_lic, goa_layer = goa_entry["licence"], goa_entry["licence_layer"]
+        goa_stats = collections.Counter()
+        pairs: set[tuple[str, str]] = set()
+        unmapped_pairs: set[tuple[str, str]] = set()
+        unkept_go_pairs: set[tuple[str, str]] = set()
+        with _open_text(_path(sources_dir, by_key[goa_key])) as f:
+            for line in f:
+                if line.startswith("!") or not line.strip():
+                    continue
+                cols = line.rstrip("\n").split("\t")
+                if len(cols) < 9:
+                    continue
+                goa_stats["rows"] += 1
+                db, acc, qual, go_id, ev, aspect = cols[0], cols[1], cols[3], cols[4], cols[6], cols[8]
+                if "NOT" in qual.split("|"):
+                    goa_stats["negated_not_annotations"] += 1
+                    continue
+                if ev in ("IEA", "ND"):
+                    goa_stats["iea_or_nd_dropped"] += 1
+                    continue
+                if aspect not in ("P", "C"):
+                    goa_stats["dropped_molecular_function_aspect"] += 1
+                    continue
+                if go_id not in kept:
+                    if (go_id, acc) not in unkept_go_pairs:
+                        unkept_go_pairs.add((go_id, acc))
+                        excl.add(goa_key, f"{go_id}->{db}:{acc}", "GO term obsolete or absent from kept BP/CC subset")
+                    goa_stats["annotations_to_obsolete_or_unkept_go"] += 1
+                    continue
+                if db != "UniProtKB":
+                    excl.add(goa_key, f"{go_id}->{db}:{acc}", f"non-UniProtKB annotation database {db}")
+                    continue
+                gids = resolver.by_uniprot(acc)
+                if not gids:
+                    if (go_id, acc) not in unmapped_pairs:
+                        unmapped_pairs.add((go_id, acc))
+                        excl.add(goa_key, f"{go_id}->{acc}", "UniProtKB annotation target has no gene in reference GTF")
+                    continue
+                for gid in gids:
+                    pairs.add((go_id, gid))
+                if len(gids) > 1:
+                    goa_stats["multi_gene_annotations_expanded"] += len(gids) - 1
+        for go_id, gid in sorted(pairs):
+            members.append([go_id, gid, "annotated_gene", "", goa_key, goa_ver, goa_lic, goa_layer])
+        goa_stats["curated_gene_memberships"] = len(members)
+        meta[goa_key]["counts"] = dict(goa_stats)
+
+    return [kept[tid] for tid in sorted(kept)], members, parent_edges
+
+
+def parse_reactome(sources_dir: Path, entry: dict, by_key: dict[str, dict], resolver: _RefGeneResolver,
+                   excl: Exclusions, meta: dict[str, dict]) -> tuple[list[dict], list[list[str]], list[tuple[str, str, str]]]:
+    rel_ver = str(entry["release"])
+    lic, layer = entry["licence"], entry["licence_layer"]
+    prefix = entry["pathway_prefix"]
+    pw_path = _path(sources_dir, by_key["reactome_pathways"])
+    rel_path = _path(sources_dir, by_key["reactome_relations"])
+    gmt_path = _path(sources_dir, by_key["reactome_gmt"])
+
+    kept: dict[str, dict] = {}
+    pw_stats = collections.Counter()
+    with _open_text(pw_path) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            pw_stats["rows"] += 1
+            cols = line.rstrip("\n").split("\t")
+            pid, name = cols[0].strip(), cols[1].strip()
+            if not pid.startswith(prefix):
+                pw_stats["other_species_pathways"] += 1
+                continue
+            kept[pid] = {
+                "id": pid,
+                "type": "pathway_or_process",
+                "name": name,
+                "source": f"reactome {rel_ver}",
+                "licence": lic,
+                "licence_layer": layer,
+                "synonyms": _dedup_syns(name, pid, [f"reactome:{pid}"]),
+            }
+    pw_stats["terms"] = len(kept)
+    meta["reactome_pathways"]["counts"] = dict(pw_stats)
+
+    parent_edges: list[tuple[str, str, str]] = []
+    seen_p: set[tuple[str, str]] = set()
+    rel_stats = collections.Counter()
+    with _open_text(rel_path) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            rel_stats["rows"] += 1
+            parent_id, child_id = (x.strip() for x in line.rstrip("\n").split("\t")[:2])
+            if parent_id in kept and child_id in kept and parent_id != child_id and (child_id, parent_id) not in seen_p:
+                seen_p.add((child_id, parent_id))
+                parent_edges.append((child_id, parent_id, "part_of"))
+    rel_stats["kept_hierarchy_edges"] = len(parent_edges)
+    meta["reactome_relations"]["counts"] = dict(rel_stats)
+
+    gmt_stats = collections.Counter()
+    pairs: set[tuple[str, str]] = set()
+    if gmt_path.is_symlink():
+        raise RuntimeError(f"{gmt_path} is a symlink; refusing to read it")
+    with zipfile.ZipFile(gmt_path) as z:
+        gmt_names = [n for n in z.namelist() if n.endswith(".gmt")]
+        if len(gmt_names) != 1:
+            raise RuntimeError(f"{gmt_path.name}: expected 1 .gmt entry, got {gmt_names}")
+        with io.TextIOWrapper(z.open(gmt_names[0]), encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                gmt_stats["pathways_in_gmt"] += 1
+                cols = line.rstrip("\n").split("\t")
+                pid = cols[1].strip()
+                if pid not in kept:
+                    excl.add("reactome_gmt", pid, "GMT pathway ID not in ReactomePathways.txt")
+                    continue
+                for sym in cols[2:]:
+                    sym = sym.strip()
+                    if not sym:
+                        continue
+                    gids, amb_reason = resolver.by_symbol(sym)
+                    if not gids:
+                        excl.add("reactome_gmt", f"{pid}->{sym}",
+                                 amb_reason or "Reactome GMT participant does not map to a reference gene")
+                        continue
+                    for gid in gids:
+                        pairs.add((pid, gid))
+                    if len(gids) > 1:
+                        gmt_stats["multi_gene_participants_expanded"] += len(gids) - 1
+    members = [[pid, gid, "pathway_member", "", "reactome", rel_ver, lic, layer] for pid, gid in sorted(pairs)]
+    gmt_stats["mapped_gene_memberships"] = len(members)
+    meta["reactome_gmt"]["counts"] = dict(gmt_stats)
+    return [kept[pid] for pid in sorted(kept)], members, parent_edges
+
+
+def parse_cellosaurus(sources_dir: Path, entry: dict, by_key: dict[str, dict], excl: Exclusions,
+                      meta: dict[str, dict]) -> list[dict]:
+    lic, layer = entry["licence"], entry["licence_layer"]
+    stanzas = parse_obo(_path(sources_dir, by_key["cellosaurus"]))
+    header = next(stanzas)
+    version = (header.get("data-version") or [str(entry["release"])])[0]
+    stats = collections.Counter()
+    kept: dict[str, dict] = {}
+    for st in stanzas:
+        tid = st["id"][0]
+        if not tid.startswith("CVCL_"):
+            stats["terms_with_other_prefix"] += 1
+            continue
+        if st.get("is_obsolete", ["false"])[0] == "true":
+            stats["obsolete"] += 1
+            continue
+        if "name" not in st:
+            excl.add("cellosaurus", tid, "cell line has no name")
+            continue
+        syns = []
+        for s in st.get("synonym", []):
+            m = SYN_RE.match(s)
+            if not m:
+                excl.add("cellosaurus", f"{tid} synonym {s[:80]}", "unparsed synonym line")
+                continue
+            text, scope = m.group(1).replace('\\"', '"'), m.group(2)
+            if scope not in KEEP_SCOPES:
+                stats[f"synonyms_dropped_scope_{scope}"] += 1
+                continue
+            syns.append(text)
+        syns.append(f"cellosaurus:{tid}")
+        tax_ids = sorted({m.group(1) for x in st.get("xref", []) if (m := NCBI_TAXID_RE.match(x))})
+        name = st["name"][0]
+        rec: dict = {
+            "id": tid,
+            "type": "cell_line",
+            "name": name,
+            "source": f"cellosaurus {version}",
+            "licence": lic,
+            "licence_layer": layer,
+            "synonyms": _dedup_syns(name, tid, syns),
+        }
+        if len(tax_ids) == 1:
+            rec["taxon"] = f"NCBITaxon:{tax_ids[0]}"
+            stats["single_species_cell_lines"] += 1
+        else:
+            stats["hybrid_or_unspecified_taxon"] += 1
+        kept[tid] = rec
+    stats["terms"] = len(kept)
+    meta["cellosaurus"]["release"] = version
+    meta["cellosaurus"]["counts"] = dict(stats)
+    return [kept[tid] for tid in sorted(kept)]
 
 
 def seed_check(
@@ -845,8 +1474,10 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
         verify_source(src, p, got, log, pins or {})
         meta[src["key"]] = {"url": src["url"], "file": p.name, "bytes": p.stat().st_size, "sha256": got,
                             "retrieved": log[src["key"]]["retrieved"], "release": src.get("release"),
-                            "licence": src["licence"], "licence_source": src["licence_url"],
-                            "licence_checked": src["licence_checked"]}
+                            "licence": src["licence"], "licence_layer": src.get("licence_layer", OPEN_CORE),
+                            "licence_source": src["licence_url"], "licence_checked": src["licence_checked"]}
+        if src.get("licence_quote"):
+            meta[src["key"]]["licence_quote"] = src["licence_quote"]
         if src.get("licence_note"):
             meta[src["key"]]["licence_note"] = src["licence_note"]
         if log[src["key"]].get("provider_checksum"):
@@ -886,20 +1517,139 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
         onto_terms.extend(terms)
         raw_parents.extend(hdr.get("parents", ()))
 
+    ref_genes = {gid: g for gid, g in genes.items() if g["taxon"] == ref["taxon"]}
+    ref_ncbi_linked = {gid for gid, g in ref_genes.items() if g.get("ncbi_linked")}
+
     ordered_genes = gene_order(genes)
     core_taxa = {sp["taxon"] for sp in cfg["species"] if sp["core"]}
     core_genes = [g for g in ordered_genes if g["taxon"] in core_taxa]
     all_terms = onto_terms + core_genes
     species_genes = {sp["key"]: [g for g in ordered_genes if g["taxon"] == sp["taxon"]]
                      for sp in cfg["species"] if not sp["core"]}
-    ids = [t["id"] for t in all_terms + [g for gs in species_genes.values() for g in gs]]
+
+    set_terms_list: list[dict] = []
+    set_member_rows: list[list[str]] = []
+    eq_candidates: list[tuple[str, str, str]] = []
+    cp_go_candidates: list[tuple[str, str, str]] = []
+    go_terms_by_id: dict[str, dict] = {}
+    go_isa_children: dict[str, list[str]] = collections.defaultdict(list)
+    ss = cfg.get("set_sources")
+    if ss:
+        resolver = _RefGeneResolver(sources_dir, ref, by_key, ref_genes, ref_ncbi_linked)
+        if "famplex" in ss:
+            fp_t, fp_m, fp_p, fp_eq = parse_famplex(sources_dir, ss["famplex"], by_key, resolver, excl, meta)
+            set_terms_list.extend(fp_t)
+            set_member_rows.extend(fp_m)
+            raw_parents.extend(fp_p)
+            eq_candidates.extend(fp_eq)
+        if "complex_portal" in ss:
+            cp_t, cp_m, cp_eq = parse_complex_portal(sources_dir, ss["complex_portal"], by_key, resolver, excl, meta)
+            set_terms_list.extend(cp_t)
+            set_member_rows.extend(cp_m)
+            cp_go_candidates.extend(cp_eq)
+        if "go" in ss:
+            go_t, go_m, go_p = parse_go_and_goa(sources_dir, ss["go"], ss.get("goa"), by_key, resolver, excl, meta)
+            set_terms_list.extend(go_t)
+            set_member_rows.extend(go_m)
+            raw_parents.extend(go_p)
+            go_terms_by_id = {t["id"]: t for t in go_t}
+            for cid, pid, pred in go_p:
+                if pred == "is_a":
+                    go_isa_children[pid].append(cid)
+        if "reactome" in ss:
+            rx_t, rx_m, rx_p = parse_reactome(sources_dir, ss["reactome"], by_key, resolver, excl, meta)
+            set_terms_list.extend(rx_t)
+            set_member_rows.extend(rx_m)
+            raw_parents.extend(rx_p)
+        if "cellosaurus" in ss:
+            set_terms_list.extend(parse_cellosaurus(sources_dir, ss["cellosaurus"], by_key, excl, meta))
+
+        # Declared FamPlex equivalences (identity links) stay separate from Complex Portal GO complex annotations.
+        go_complex_ids: set[str] = set()
+        if "GO:0032991" in go_terms_by_id:
+            todo_go = ["GO:0032991"]
+            go_complex_ids.add("GO:0032991")
+            while todo_go:
+                cur_go = todo_go.pop()
+                for ch_go in go_isa_children.get(cur_go, ()):
+                    if ch_go not in go_complex_ids:
+                        go_complex_ids.add(ch_go)
+                        todo_go.append(ch_go)
+        for gid_go, gt in go_terms_by_id.items():
+            if gt["type"] == "cellular_component" and gt["name"].lower().endswith(" complex"):
+                go_complex_ids.add(gid_go)
+
+        set_by_id = {t["id"]: t for t in set_terms_list}
+        xrefs_map: dict[str, set[str]] = collections.defaultdict(set)
+        linked_eq_pairs = 0
+        for a_id, b_id, eq_src in eq_candidates:
+            if a_id in set_by_id and b_id in set_by_id and a_id != b_id:
+                xrefs_map[a_id].add(b_id)
+                xrefs_map[b_id].add(a_id)
+                linked_eq_pairs += 1
+            elif eq_src == "famplex_equivalences" and "famplex_equivalences" in meta:
+                excl.add("famplex_equivalences", f"{a_id}<->{b_id}", "equivalence target not in kept set terms")
+                meta["famplex_equivalences"]["counts"]["target_not_in_kept_set_terms"] = (
+                    meta["famplex_equivalences"]["counts"].get("target_not_in_kept_set_terms", 0) + 1
+                )
+        if "famplex_equivalences" in meta:
+            meta["famplex_equivalences"]["counts"]["resolved_set_equivalence_pairs"] = linked_eq_pairs
+
+        go_ann_map: dict[str, set[str]] = collections.defaultdict(set)
+        cp_linked = 0
+        for cpx_id, go_id, _ in cp_go_candidates:
+            if cpx_id in set_by_id and go_id in go_complex_ids and go_id != cpx_id:
+                go_ann_map[cpx_id].add(go_id)
+                cp_linked += 1
+        if "complex_portal" in meta:
+            meta["complex_portal"]["counts"]["linked_go_complex_annotations"] = cp_linked
+
+        for t in set_terms_list:
+            if t["id"] in xrefs_map:
+                t["xrefs"] = sorted(xrefs_map[t["id"]])
+            if t["id"] in go_ann_map:
+                t["go_annotations"] = sorted(go_ann_map[t["id"]])
+
+    ids = [t["id"] for t in set_terms_list + all_terms + [g for gs in species_genes.values() for g in gs]]
     if len(ids) != len(set(ids)):
         dup = [i for i, n in collections.Counter(ids).items() if n > 1]
         raise RuntimeError(f"{len(dup)} IDs appear in more than one source, e.g. {dup[:5]}")
 
     snap = out_dir / "registry_v1_terms.jsonl.gz"
     _write_gz_lines(snap, _term_lines(all_terms))
-    parents_block = _write_parents_file(out_dir, raw_parents, {t["id"] for t in onto_terms})
+    kept_parent_ids = {t["id"] for t in onto_terms} | {t["id"] for t in set_terms_list}
+    parents_block = _write_parents_file(out_dir, raw_parents, kept_parent_ids)
+
+    if ss:
+        set_ids = {t["id"] for t in set_terms_list}
+        bad_mem = [r[:2] for r in set_member_rows if r[0] not in set_ids or r[1] not in ref_genes]
+        if bad_mem:
+            raise RuntimeError(f"{len(bad_mem)} set_member rows name an unknown set or non-reference gene, e.g. {bad_mem[:5]}")
+        sets_path = out_dir / SET_TERMS_FILE
+        _write_gz_lines(sets_path, _term_lines(set_terms_list))
+        mems_path = out_dir / SET_MEMBERS_FILE
+        _write_gz_lines(mems_path, ("\t".join(r) + "\n" for r in [SET_MEMBER_COLUMNS, *set_member_rows]))
+        manifest["set_terms"] = {
+            "file": sets_path.name,
+            "sha256": sha256(sets_path),
+            "bytes": sets_path.stat().st_size,
+            "terms": len(set_terms_list),
+            "terms_by_type": dict(sorted(collections.Counter(t["type"] for t in set_terms_list).items())),
+            "terms_by_source": dict(sorted(collections.Counter(t["source"].split()[0] for t in set_terms_list).items())),
+            "terms_by_licence_layer": dict(sorted(collections.Counter(t["licence_layer"] for t in set_terms_list).items())),
+        }
+        manifest["set_members"] = {
+            "file": mems_path.name,
+            "sha256": sha256(mems_path),
+            "bytes": mems_path.stat().st_size,
+            "reference_taxon": ref["taxon"],
+            "relations": len(set_member_rows),
+            "sets_with_members": len({r[0] for r in set_member_rows}),
+            "distinct_genes": len({r[1] for r in set_member_rows}),
+            "by_source": dict(sorted(collections.Counter(r[4] for r in set_member_rows).items())),
+            "by_member_role": dict(sorted(collections.Counter(r[2] for r in set_member_rows).items())),
+            "by_licence_layer": dict(sorted(collections.Counter(r[7] for r in set_member_rows).items())),
+        }
 
     ortholog_rows = parse_compara(sources_dir, cfg, genes, excl, meta)
     species_files: dict[str, dict] = {}
@@ -941,8 +1691,10 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
         for row in excl.rows:
             gz.write(("\t".join(row) + "\n").encode("utf-8"))
 
-    terms_by_id = {t["id"]: t for t in all_terms}
+    terms_by_id = {t["id"]: t for t in set_terms_list + all_terms}
     loaded = {(spec["prefix"], spec["type"]) for spec in ONTOLOGIES.values()} | {("ENS", "gene")}
+    if ss:
+        loaded |= {"FPLX", "CPX", "GO", "R-HSA", "CVCL"}
     rows = seed_check(terms_by_id, loaded)
     with open(out_dir / "registry_v1_seed_check.tsv", "w", encoding="utf-8") as f:
         f.write("id\tseed_name\tsource_name\tstatus\n")
@@ -959,9 +1711,14 @@ def build(sources_dir: Path, cfg: dict, out_dir: Path, pins: dict[str, str] | No
         manifest["species_files"] = species_files
     manifest["exclusions"] = {f"{s}: {r}": n for (s, r), n in sorted(excl.counts.items())}
     manifest["seed_check"] = dict(collections.Counter(r[3] for r in rows))
+    out_manifest = out_dir / "registry_v1_sources.yaml"
+    if out_manifest.is_file() and (out_dir / "mondo_exact_synonyms.tsv.gz").is_file():
+        prev_manifest = yaml.safe_load(out_manifest.read_text(encoding="utf-8"))
+        if isinstance(prev_manifest, dict) and "mondo_exact_synonyms" in prev_manifest:
+            manifest["mondo_exact_synonyms"] = prev_manifest["mondo_exact_synonyms"]
     manifest["sources"] = [{"key": k, **v} for k, v in meta.items()]
-    (out_dir / "registry_v1_sources.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True),
-                                                      encoding="utf-8")
+    out_manifest.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True),
+                            encoding="utf-8")
     print(json.dumps({k: manifest[k] for k in ("snapshot", "orthologs", "exclusions", "seed_check")}, indent=2))
 
 

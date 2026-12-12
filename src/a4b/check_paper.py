@@ -9,10 +9,6 @@ to the current format check (`a4b.paper_check_v02`), whose output and exit codes
 and so is a paper.yaml that states none: older formats are no longer accepted for new entries. So is an entry folder
 that holds any file, folder or link besides its entry files, or that sits under papers/ anywhere but
 papers/<first 7 characters of paper_id>/<paper_id>/.
-
-The version 0.1 check is kept for the entries the project already stores in that format, and for nothing else. It runs
-only with --stored-format-0.1, on a paper.yaml that states "0.1" or no schema_version, prints one JSON object and exits
-0 when it passes and 1 when it does not. No check of a pull request passes that option.
 """
 
 from __future__ import annotations
@@ -27,18 +23,14 @@ import traceback
 from typing import Any
 
 from a4b import paper_check_v02
-from a4b._common import MissingDatasetsDependencyError, import_datasets_module
 from a4b.normaliser import VERSIONS
 from a4b.schema_v02 import ENTRY_FILES
 from a4b.verification import _SAFE_PAPER_ID_RE, remove_claim_verifications
 
-V02_ONLY = ("--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir")
 NEWEST = VERSIONS[-1]
-STORED_V01_FLAG = "--stored-format-0.1"
 ENTRY_FILE_NAMES = tuple(f"{name}.yaml" for name in ENTRY_FILES)
 REVIEW_FILE_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\.yaml")
 ENTRY_FILES_TEXT = ", ".join(ENTRY_FILE_NAMES[:-1]) + " and " + ENTRY_FILE_NAMES[-1]
-check_paper_dir: Any = None
 
 
 def _folder_problem(folder: Path) -> str | None:
@@ -163,7 +155,7 @@ def _read_paper(folder: Path) -> tuple[dict[str, Any] | None, str | None]:
 
 
 def _version(paper: dict[str, Any]) -> str | None:
-    """"0.4", "0.3", "0.2", "0.1", or None for a schema_version this command does not check. Bare numbers
+    """"0.4", "0.3", "0.2", or None for a schema_version this command does not check. Bare numbers
     route to paper_check_v02 so it can report the exact formatting refusal."""
     version = paper.get("schema_version")
     if version == "0.4" or (isinstance(version, float) and version == 0.4):
@@ -172,8 +164,6 @@ def _version(paper: dict[str, Any]) -> str | None:
         return "0.3"
     if version == "0.2" or (isinstance(version, float) and version == 0.2):
         return "0.2"
-    if version is None or version == "0.1":
-        return "0.1"
     return None
 
 
@@ -231,9 +221,7 @@ def _v02_preflight(folder: Path, paper: dict[str, Any]) -> tuple[list[str], bool
     return [], False
 
 
-def _check_v02(parser: paper_check_v02._Parser, args: Any, folder: Path, paper: dict[str, Any]) -> int:
-    if args.trusted_text_dir is not None:
-        parser.error("--trusted-text-dir is for a format 0.1 entry; give a format 0.2 entry's text with --text FILE")
+def _check_v02(args: Any, folder: Path, paper: dict[str, Any]) -> int:
     try:
         problems, has_layout = _v02_preflight(folder, paper)
     except OSError as exc:
@@ -254,56 +242,17 @@ def _check_v02(parser: paper_check_v02._Parser, args: Any, folder: Path, paper: 
     return paper_check_v02.main([*forward, "--", args.paper_dir])
 
 
-def _check_v01(parser: paper_check_v02._Parser, args: Any, folder: Path) -> int:
-    used = [
-        opt for opt, value in zip(
-            V02_ONLY,
-            (args.text is not None, args.no_fetch, args.verify_licence, args.json, args.verifications_dir is not None),
-        )
-        if value
-    ]
-    if used:
-        parser.error(
-            f"{', '.join(used)}: only for a format 0.2 entry, and the paper.yaml of {args.paper_dir} does not state "
-            "schema_version \"0.2\""
-        )
-    try:
-        problems = [p for name in ENTRY_FILE_NAMES if (p := _file_problem(folder / name))]
-        if problems:
-            checker = import_datasets_module("a4b.checker", "a4b check-paper --stored-format-0.1")
-            print(json.dumps(checker.CheckResult(False, problems).__dict__, indent=2))
-            return 1
-        fn = check_paper_dir
-        if fn is None:
-            fn = import_datasets_module("a4b.checker", "a4b check-paper --stored-format-0.1").check_paper_dir
-        res = fn(args.paper_dir, trusted_text_dir=args.trusted_text_dir)
-    except MissingDatasetsDependencyError as exc:
-        print(str(exc), file=sys.stderr)
-        return 2
-    except OSError as exc:
-        return _error(exc, args.json)
-    print(json.dumps(res.__dict__, indent=2))
-    return 0 if res.passed else 1
-
-
 def main(argv: list[str]) -> int:
     parser = paper_check_v02._Parser(
         prog="a4b check-paper", description=__doc__.split("\n\n")[0],
-        epilog="Format 0.2 exit codes: 0 passed, 1 refused, 2 not checked, 3 wrong usage or --help, 4 unexpected "
-               "failure.",
+        epilog="Exit codes: 0 passed, 1 refused, 2 not checked, 3 wrong usage or --help, 4 unexpected failure.",
     )
     parser.add_argument("paper_dir")
-    parser.add_argument("--text", default=None, help="format 0.2: the paper's text, as a file; used instead of a fetch")
-    parser.add_argument("--no-fetch", action="store_true", help="format 0.2: do not fetch the paper's text")
-    parser.add_argument("--verify-licence", action="store_true", help="format 0.2: verify licence against the article XML and record from the PMC open-data mirror, or Europe PMC when the mirror does not hold the paper")
-    parser.add_argument("--json", action="store_true", help="format 0.2: print one JSON object")
-    parser.add_argument("--verifications-dir", default=None, help="format 0.2/0.3: directory outside papers/ for system verification artifacts")
-    parser.add_argument("--trusted-text-dir", default=None, help="format 0.1: folder of reference texts")
-    parser.add_argument(
-        STORED_V01_FLAG, dest="stored_format_v01", action="store_true",
-        help="run the format 0.1 check on an entry the project already stores in format 0.1; not for a new entry, "
-             "which is refused unless it is in format " + NEWEST + ", and never passed by the check of a pull request",
-    )
+    parser.add_argument("--text", default=None, help="the paper's text, as a file; used instead of a fetch")
+    parser.add_argument("--no-fetch", action="store_true", help="do not fetch the paper's text")
+    parser.add_argument("--verify-licence", action="store_true", help="verify licence against the article XML and record from the PMC open-data mirror, or Europe PMC when the mirror does not hold the paper")
+    parser.add_argument("--json", action="store_true", help="print one JSON object")
+    parser.add_argument("--verifications-dir", default=None, help="directory outside papers/ for system verification artifacts")
     args = parser.parse_args(argv)
     folder = Path(args.paper_dir)
     try:
@@ -314,22 +263,17 @@ def main(argv: list[str]) -> int:
     except OSError as exc:
         return _error(exc, args.json)
     if paper is not None and _version(paper) is None:
-        problem = (
-            f"paper.yaml: schema_version is {paper['schema_version']!r}; a new entry states schema_version: \"{NEWEST}\""
-        )
-    elif paper is not None and _version(paper) == "0.1" and not args.stored_format_v01:
-        stated = "format 0.1" if paper.get("schema_version") else "no schema_version, which is format 0.1"
-        problem = (
-            f"paper.yaml: states {stated}; format 0.1 is no longer accepted for new entries; "
-            f"write schema_version: \"{NEWEST}\""
-        )
+        if paper.get("schema_version") is None:
+            problem = f'paper.yaml: states no schema_version; a new entry states schema_version: "{NEWEST}"'
+        else:
+            problem = (
+                f"paper.yaml: schema_version is {paper['schema_version']!r}; a new entry states schema_version: \"{NEWEST}\""
+            )
     if problem:
         if folder_err is None and args.text is None:
             _cleanup_on_refusal(folder, paper, args.verifications_dir)
         return _refuse([problem], args.json)
-    if _version(paper) in ("0.2", "0.3", "0.4"):
-        return _check_v02(parser, args, folder, paper)
-    return _check_v01(parser, args, folder)
+    return _check_v02(args, folder, paper)
 
 
 if __name__ == "__main__":

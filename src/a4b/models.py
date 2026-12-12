@@ -849,14 +849,6 @@ def run_models_from_tables(
         rep_ids = list(rep_meta_df.loc[rep_meta_df[gcol].isin([cval, rval]), "sample_id"])
         rep_expr_df = _normalize_for_contrast(rep_raw_df[rep_ids], scale, norm)
 
-        author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
-        if author_unit == "sample":
-            sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
-            sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
-            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
-        else:
-            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
-
         sample_dropped = sample_covs_by_cid.get(cid, {}).get("dropped", {})
         merged_drops = {**sample_dropped, **(cdoc.get("dropped_covariates") or {})}
         covs, dropped_covs, _ = resolve_contrast_covariates(
@@ -880,6 +872,41 @@ def run_models_from_tables(
             unmapped_fids,
             dropped_covariates=dropped_covs,
         )
+
+        author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
+        if author_unit == "cell" and cdoc.get("unit_of_replication") != "cell":
+            model_flags.append(
+                f"{cid}: author_model_not_reproduced (author_model_spec.unit='cell'; per-cell model is not run on replicate-level pseudobulk counts)"
+            )
+            m0_df = m1_df.copy()
+            m0_df["model_id"] = "m0_author"
+            m0_df["model_status"] = "not_reproduced_per_cell"
+            for col in (
+                "effect",
+                "std_error",
+                "p_value",
+                "q_value",
+                "z_stat",
+                "n_eff",
+                "mean_abundance",
+                "fraction_detected_case",
+                "fraction_detected_ref",
+                "hurdle_p_value",
+            ):
+                m0_df[col] = np.float32(np.nan)
+            for col in ("n_units_case", "n_units_ref"):
+                m0_df[col] = pd.array([pd.NA] * len(m0_df), dtype="Int32")
+            m0_df["measured"] = pd.array([pd.NA] * len(m0_df), dtype="boolean")
+            m0_df["covariates_included"] = json.dumps([])
+            m0_df["covariates_dropped"] = json.dumps({}, sort_keys=True)
+            for col in ("effect_metric", "normalization_method", "normalization_flag", "normalization_detail"):
+                m0_df[col] = None
+        elif author_unit == "sample":
+            sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
+            sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
+            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
+        else:
+            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
 
         comp_col = cdoc.get("composition_marker_column")
         if comp_col and comp_col in rep_expr_df.index:

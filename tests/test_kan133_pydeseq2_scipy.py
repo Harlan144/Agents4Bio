@@ -139,6 +139,25 @@ def test_deseq2_norm_orientation_threshold_and_normalized_counts_rule(tmp_path: 
     pd.testing.assert_frame_equal(nc_expr, np.log2(counts + 1.25), check_exact=True)
 
 
+def test_median_of_ratios_drops_rows_with_any_nan() -> None:
+    rng = np.random.default_rng(19)
+    n_genes = 20
+    depths = np.array([0.5, 0.9, 1.2, 1.7, 0.8, 1.4])
+    base = np.exp(rng.normal(np.log(200.0), 0.7, n_genes)) + 20.0
+    counts_mat = rng.poisson(base[:, None] * depths[None, :]).astype(float) + 5.0
+    s_ids = [f"S{i:02d}" for i in range(len(depths))]
+    counts = pd.DataFrame(counts_mat, index=[f"G{i:02d}" for i in range(n_genes)], columns=s_ids)
+
+    counts_with_nan = counts.copy()
+    counts_with_nan.iloc[0, 0] = np.nan  # single NaN cell in an otherwise positive row
+    counts_with_nan.iloc[1, :] = np.nan  # all-NaN row
+
+    sf_nan = _size_factors(counts_with_nan, "median_of_ratios")
+    sf_clean = _size_factors(counts_with_nan.dropna(), "median_of_ratios")
+    assert np.isfinite(sf_nan).all() and (sf_nan > 0).all()
+    pd.testing.assert_series_equal(sf_nan, sf_clean, check_exact=True)
+
+
 def test_bh_matches_statsmodels_and_handles_nonfinite() -> None:
     rng = np.random.default_rng(42)
     p_vals = pd.Series(rng.uniform(0.0, 1.0, 250), index=[f"f{i}" for i in range(250)])

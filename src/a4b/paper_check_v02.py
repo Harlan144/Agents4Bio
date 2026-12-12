@@ -220,13 +220,13 @@ def _old_format(paper: Any, *, allow_older_v02: bool = False) -> str | None:
     if not isinstance(paper, dict):
         return None
     version = paper.get("schema_version")
-    if version == NEWEST or (allow_older_v02 and version in VERSIONS[1:]):
+    if version == NEWEST or (allow_older_v02 and version in VERSIONS):
         return None
     if isinstance(version, (int, float)) and not isinstance(version, bool) and version == float(NEWEST):
         return f'schema_version is the number {NEWEST}; write it in quotes: schema_version: "{NEWEST}"'
     if version is None:
         return f'paper.yaml states no schema_version; a new entry states schema_version: "{NEWEST}"'
-    if isinstance(version, str) and version in VERSIONS[:-1]:
+    if isinstance(version, str) and (version in VERSIONS[:-1] or version == "0.1"):
         return f"schema_version is {version!r}, not {NEWEST!r}; an older format is no longer accepted for new entries"
     return f'schema_version is {version!r}, not {NEWEST!r}; a new entry states schema_version: "{NEWEST}"'
 

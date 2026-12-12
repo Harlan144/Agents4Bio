@@ -31,9 +31,9 @@ from a4b.site import build_site, claim_sentence, json_for_script, layout, quote_
 from ot_synth_fixture import SYNTH_DISEASE, SYNTH_DISEASE_RAW, stage_synth_kan129_papers
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-PAPERS = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 CATALOGUE = REPO_ROOT / "tests" / "fixtures" / "kan99_catalogue.csv"
 PID = "PMC9900129"
+SYNTH_QUOTE_C01 = "Loss of Tsc1 in proximal tubule cells increased Rps6 protein in the kidney (p = 0.002; Figure 2B)."
 DISEASE = SYNTH_DISEASE
 PAGE = f"{SYNTH_DISEASE_RAW}.html"
 HOSTILE = "<img src=x onerror=alert(1)>\"'</script><script>alert(2)</script>javascript:alert(3)\n&amp; end"
@@ -421,7 +421,7 @@ def test_only_cc_by_and_cc0_permit_a_quote(licence, ok):
 
 
 def test_quote_is_shown_only_when_the_paper_licence_permits(reg, views, tmp_path):
-    quote = yaml.safe_load((PAPERS / PID / "claims.yaml").read_text())["claims"][0]["locator"]["quote"]
+    quote = SYNTH_QUOTE_C01
     shown = _build(tmp_path / "a", views, reg, papers=_papers(tmp_path / "a", "CC-BY-4.0"))
     hidden = _build(tmp_path / "b", views, reg, papers=_papers(tmp_path / "b", "CC-BY-NC-4.0"))
     assert htmllib.escape(quote, quote=True) in shown and quote in json.dumps(_data(shown))
@@ -430,7 +430,25 @@ def test_quote_is_shown_only_when_the_paper_licence_permits(reg, views, tmp_path
 
 
 def _c(**kw):
-    claim = copy.deepcopy(yaml.safe_load((PAPERS / PID / "claims.yaml").read_text())["claims"][0])
+    claim = {
+        "claim_id": "PMC9900129.c01",
+        "subject": {"type": "perturbation", "kind": "knockout", "target": "ENSMUSG00000026812"},
+        "predicate": "increases",
+        "object": {"type": "gene", "id": "ENSMUSG00000028495"},
+        "direction": "increase",
+        "magnitude": None,
+        "context_id": "ctx_kidney_tsc1_ko",
+        "claim_type": "qualitative_result",
+        "asserted_strength": "causal",
+        "author_certainty": "demonstrated",
+        "backed_by": ["PMC9900129.e01"],
+        "reported_stats": {"p": 0.002, "n_per_group": 6},
+        "locator": {
+            "section": "Results",
+            "figure_or_table": "Figure 2B",
+            "quote": SYNTH_QUOTE_C01,
+        },
+    }
     claim.update(kw)
     return claim
 
@@ -453,18 +471,18 @@ def test_claim_sentences_say_only_what_the_claim_says(reg):
         claim_sentence(reg, _c(qualifiers={"new_key": 1}))
 
 
-def test_regulation_rows_with_different_qualifiers_stay_apart_on_the_page(reg, views, tmp_path):
+def test_regulation_rows_with_different_conditions_stay_apart_on_the_page(reg, views, tmp_path):
     def two(dest):
         doc = yaml.safe_load((dest / "claims.yaml").read_text())
         a = copy.deepcopy(doc["claims"][0])
         a["claim_id"] = "q2"
-        a["qualifiers"] = {"assay_level": "region B"}
-        doc["claims"][0]["qualifiers"] = {"assay_level": "region A"}
+        a["object"] = {"kind": "gene", "label": "FAKE_REGION_B"}
+        doc["claims"][0]["object"] = {"kind": "gene", "label": "FAKE_REGION_A"}
         doc["claims"].append(a)
         (dest / "claims.yaml").write_text(yaml.safe_dump(doc))
     page = _build(tmp_path, views, reg, papers=_papers(tmp_path, edit=two))
     reg_html = page.split('id="regulation"')[1].split("</section>")[0]
-    assert "measured as: region A" in reg_html and "measured as: region B" in reg_html
+    assert "FAKE_REGION_A" in reg_html and "FAKE_REGION_B" in reg_html
 
 
 def test_a_no_effect_claim_is_kept_apart_from_affected_tissues(reg, views, tmp_path):
@@ -493,17 +511,15 @@ def _leaves(obj, path=()):
         yield path
 
 
-def _entry_fields() -> list[tuple[str, tuple]]:
+def _entry_fields(sample_dir: Path) -> list[tuple[str, tuple]]:
     fields = []
     for name in ("paper.yaml", "experiments.yaml", "claims.yaml"):
-        doc = yaml.safe_load((PAPERS / PID / name).read_text())
+        doc = yaml.safe_load((sample_dir / name).read_text())
         fields += [(name, p) for p in _leaves(doc)]
-    schema = json.loads((REPO_ROOT / "schema" / "v0.1" / "claims.schema.json").read_text())
-    locator = schema["properties"]["claims"]["items"]["properties"]["locator"]["properties"]
+    schema = json.loads((REPO_ROOT / "schema" / "v0.4" / "claims.schema.json").read_text())
+    locator = schema["$defs"]["locator"]["properties"]
     for i in (0, 1):
         fields += [("claims.yaml", ("claims", i, "locator", k)) for k in locator]
-        fields += [("claims.yaml", ("claims", i, "qualifiers", "assay_level")),
-                   ("claims.yaml", ("claims", i, "subject", "kind"))]
     return list(dict.fromkeys(fields))
 
 
@@ -518,8 +534,9 @@ def _assert_safe(page: str) -> bool:
 
 
 def test_a_hostile_value_in_any_entry_field_is_escaped_or_refused(reg, views_sa, tmp_path):
+    sample_root = _papers(tmp_path / "sample")
     shown, refused, failures = [], [], []
-    for i, (name, path) in enumerate(_entry_fields()):
+    for i, (name, path) in enumerate(_entry_fields(sample_root / PID)):
         def edit(dest, name=name, path=path):
             doc = yaml.safe_load((dest / name).read_text())
             parent = doc
@@ -539,12 +556,11 @@ def test_a_hostile_value_in_any_entry_field_is_escaped_or_refused(reg, views_sa,
             failures.append(f"{name} {path}: {exc}")
     assert failures == []
     shown_paths = {p for _, p in shown}
-    for must in (("claims", 0, "subject", "kind"), ("claims", 0, "locator", "quote"),
+    for must in (("claims", 0, "claim_id"), ("claims", 0, "locator", "quote"),
                  ("claims", 0, "locator", "figure_or_table"),
-                 ("claims", 0, "qualifiers", "assay_level"), ("claims", 0, "object", "id"),
                  ("claims", 0, "locator", "section")):
         assert must in shown_paths, must
-    assert len(shown_paths) >= 10 and refused
+    assert len(shown_paths) >= 8 and refused
 
 
 @pytest.mark.slow
@@ -793,7 +809,7 @@ def test_export_site_data_writes_checked_structured_json_that_matches_its_schema
 
 
 def test_quotes_are_absent_from_the_export_when_the_licence_forbids_them(reg, views, tmp_path):
-    quote = yaml.safe_load((PAPERS / PID / "claims.yaml").read_text())["claims"][0]["locator"]["quote"]
+    quote = SYNTH_QUOTE_C01
     site.export_site_data([DISEASE], _papers(tmp_path, "CC-BY-NC-4.0"), views, tmp_path / "o", reg=reg)
     text = (tmp_path / "o" / f"{SYNTH_DISEASE_RAW}.json").read_text()
     assert quote not in text and "does not permit reuse of its text" in text

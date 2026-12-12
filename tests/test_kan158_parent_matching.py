@@ -806,11 +806,17 @@ def test_multihop_descendant_alias_models_disease_and_no_upward_match(tmp_path: 
         exp_doc["contexts"].append({
             **exp_doc["contexts"][0],
             "context_id": "ctx_child",
-            "disease_state": "MONDO:9999011",
+            "disease_state": {"kind": "disease", "id": "MONDO:9999011", "label": "intermediate condition"},
+        })
+        exp_doc["experiments"].append({
+            **exp_doc["experiments"][0],
+            "experiment_id": "PMC9900129.e02",
+            "context_id": "ctx_child",
         })
         (exact_papers / "PMC9900129" / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
         claims_doc = yaml.safe_load((exact_papers / "PMC9900129" / "claims.yaml").read_text(encoding="utf-8"))
         claims_doc["claims"][1]["context_id"] = "ctx_child"
+        claims_doc["claims"][1]["backed_by"] = ["PMC9900129.e02"]
         (exact_papers / "PMC9900129" / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
 
         vm = disease_view(SYNTH_DISEASE, exact_papers, views, layer="open_core", reg=reg)

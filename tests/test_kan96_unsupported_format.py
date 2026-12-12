@@ -14,14 +14,12 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
-DEMO_ROOT = REPO_ROOT / "examples"
 SCHEMA_PATH = REPO_ROOT / "schema" / "v0.1" / "relay_note.schema.json"
 
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from a4b import cli  # noqa: E402
-from a4b.checker import check_paper_dir  # noqa: E402
+from a4b import check_paper, cli  # noqa: E402
 from a4b.relay import (  # noqa: E402
     MAX_RELAY_FILE_BYTES,
     UNSUPPORTED_FORMAT_OUTCOME,
@@ -175,27 +173,34 @@ def test_check_relay_note_rejects_malformed_verified_facts(
     assert any(expected_fragment in e for e in errs)
 
 
-def test_check_paper_dir_validates_relay_jsonl(tmp_path: Path) -> None:
-    demo_paper = REPO_ROOT / "tests" / "fixtures" / "kan144" / "v0_1_demo"
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(demo_paper, pdir)
-
-    _write_jsonl(pdir / "relay.jsonl", [_make_note()])
-    ok = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    assert ok.passed, ok.hard_errors
+def test_load_relay_file_validates_notes_and_check_paper_refuses_relay_jsonl(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    relay_path = tmp_path / "handbacks" / "PMC0000001" / "relay.jsonl"
+    _write_jsonl(relay_path, [_make_note()])
+    notes, ok_errs = load_relay_file(relay_path, repo_root=REPO_ROOT)
+    assert len(notes) == 1 and ok_errs == []
 
     bad_note = _make_note(
         verified_facts={"file_ext": ".pzfx", "repo_domain": "figshare.com"}
     )
-    _write_jsonl(pdir / "relay.jsonl", [bad_note])
-    bad = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    assert not bad.passed
-    assert any("sample_url" in e for e in bad.hard_errors)
+    _write_jsonl(relay_path, [bad_note])
+    _, bad_errs = load_relay_file(relay_path, repo_root=REPO_ROOT)
+    assert any("sample_url" in e for e in bad_errs)
 
-    (pdir / "relay.jsonl").write_text("", encoding="utf-8")
-    empty_res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    assert not empty_res.passed
-    assert any("no relay notes" in e for e in empty_res.hard_errors)
+    relay_path.write_text("", encoding="utf-8")
+    _, empty_errs = load_relay_file(relay_path, repo_root=REPO_ROOT)
+    assert any("no relay notes" in e for e in empty_errs)
+
+    pdir = tmp_path / "PMC0000001"
+    shutil.copytree(REPO_ROOT / "tests" / "fixtures" / "kan144" / "valid_entry", pdir)
+    _write_jsonl(pdir / "relay.jsonl", [_make_note()])
+    rc = check_paper.main([str(pdir), "--no-fetch", "--json"])
+    assert rc == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["result"] == "refused"
+    assert any("relay.jsonl" in err["message"] for err in payload["errors"])
 
 
 def test_load_relay_file_refuses_symlinks_and_bad_json(tmp_path: Path) -> None:

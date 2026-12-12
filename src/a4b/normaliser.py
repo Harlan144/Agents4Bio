@@ -53,8 +53,8 @@ from a4b.schema_v02 import (
 
 _UNSET = object()
 
-VERSIONS = ("0.1", "0.2", "0.3", "0.4")
 CURRENT_VERSIONS = ("0.2", "0.3", "0.4")
+VERSIONS = CURRENT_VERSIONS
 ALPHA = 0.05
 STAT_KEY_ALIASES = {
     "p": "p_value", "nominal_p_value": "p_value",

@@ -29,7 +29,6 @@ import web.build as web_build
 from ot_synth_fixture import SYNTH_DISEASE, patch_registry_load, stage_synth_kan129_papers, with_synth_ot_registry
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-PAPERS_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 WALKTHROUGH_ENTRY = REPO_ROOT / "tests" / "fixtures" / "kan163_walkthrough_entry"
 WALKTHROUGH_TEXT = REPO_ROOT / "tests" / "fixtures" / "kan163_walkthrough_text.txt"
 PID = "PMC9900129"
@@ -100,15 +99,17 @@ def views_sa(tables, tmp_path_factory) -> Path:
     return out
 
 
-def _stage_papers(tmp_path: Path, licence: str = "CC-BY-4.0", edit=None) -> Path:
+def _stage_papers(tmp_path: Path, licence: str | None = "CC-BY-4.0", edit=None) -> Path:
     papers_root = stage_synth_kan129_papers(tmp_path, licence=licence)
     if edit is not None:
         edit(papers_root / PID)
     return papers_root
 
 
-def _export_open(tmp_path: Path, views_sa: Path, reg: Registry, edit_papers=None) -> Path:
-    papers_root = _stage_papers(tmp_path, edit=edit_papers)
+def _export_open(
+    tmp_path: Path, views_sa: Path, reg: Registry, edit_papers=None, licence: str | None = "CC-BY-4.0"
+) -> Path:
+    papers_root = _stage_papers(tmp_path, licence=licence, edit=edit_papers)
     exp_dir = tmp_path / "export_open"
     export_site_data([DISEASE], papers_root, views_sa, exp_dir, include_share_alike=False, reg=reg)
     return exp_dir
@@ -571,7 +572,7 @@ def test_real_paper_quotes_never_reach_any_output_file(
         c_doc["claims"][0].setdefault("locator", {})["quote"] = yaml_sentinel
         c_path.write_text(yaml.safe_dump(c_doc, sort_keys=False), encoding="utf-8")
 
-    exp_dir = _export_open(tmp_path, views_sa, reg, edit_papers=_plant_yaml_quote)
+    exp_dir = _export_open(tmp_path, views_sa, reg, edit_papers=_plant_yaml_quote, licence=None)
     d_path = exp_dir / "MONDO_9999001.json"
     d_doc = json.loads(d_path.read_text(encoding="utf-8"))
     assert d_doc["claims"], "fixture export must contain claims"

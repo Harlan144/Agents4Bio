@@ -195,7 +195,7 @@ def test_stage2_copies_every_folder_before_any_check(workflow: dict) -> None:
 
 
 @pytest.mark.slow
-def test_paper_with_its_dataset_passes_only_when_both_are_copied(tmp_path: Path) -> None:
+def test_paper_passes_and_static_dataset_check_requires_copied_dataset(tmp_path: Path) -> None:
     import os
     import shutil
 
@@ -206,18 +206,32 @@ def test_paper_with_its_dataset_passes_only_when_both_are_copied(tmp_path: Path)
     shutil.copytree(REPO_ROOT / "examples", trusted, symlinks=False)
     shutil.rmtree(trusted / "papers")
     shutil.rmtree(trusted / "datasets")
-    paper, dataset = "papers/PMC_DEMO/PMC0000001", "datasets/GSE_DEMO_01"
-    shutil.rmtree(pr / paper)
-    shutil.copytree(REPO_ROOT / "tests" / "fixtures" / "kan144" / "v0_1_demo", pr / paper)
+    shutil.move(str(pr / "papers" / "PMC_DEMO" / "PMC0000001"), str(pr / "papers" / "PMC0000" / "PMC0000001"))
+    shutil.rmtree(pr / "papers" / "PMC_DEMO")
+    paper, dataset = "papers/PMC0000/PMC0000001", "datasets/GSE_DEMO_01"
     env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")}
 
     def check_paper() -> int:
-        return subprocess.run([sys.executable, "-m", "a4b.cli", "check-paper", "--stored-format-0.1", str(trusted / paper)], env=env, capture_output=True).returncode
+        return subprocess.run(
+            [
+                sys.executable, "-m", "a4b.cli", "check-paper",
+                "--text", str(trusted / "trusted_corpus" / "PMC0000001.txt"),
+                str(trusted / paper),
+            ],
+            env=env, capture_output=True,
+        ).returncode
+
+    def check_dataset() -> int:
+        return subprocess.run(
+            [sys.executable, "-m", "a4b.cli", "check-dataset", "--static-only", str(trusted / dataset)],
+            env=env, capture_output=True,
+        ).returncode
 
     copy_all(pr, trusted, [paper])
-    assert check_paper() == 1
-    copy_all(pr, trusted, [paper, dataset])
     assert check_paper() == 0
+    assert check_dataset() != 0
+    copy_all(pr, trusted, [paper, dataset])
+    assert check_dataset() == 0
 
 
 def test_stage1_has_all_folders_in_one_tree(workflow: dict) -> None:

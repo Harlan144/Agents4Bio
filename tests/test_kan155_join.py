@@ -1,6 +1,6 @@
-"""KAN-155 join path: `a4b check-paper` sends a format 0.2 entry to the version 0.2 check and keeps the format 0.1
-check for any other folder; docs/JOIN.md names only commands the CLI has; the pull request template has the lines the
-site reads."""
+"""KAN-155 join path: `a4b check-paper` sends a format 0.2+ entry to the version 0.2+ check and refuses
+unversioned/retired folders; docs/JOIN.md names only commands the CLI has; the pull request template has the lines
+the site reads."""
 
 from __future__ import annotations
 
@@ -18,15 +18,11 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from a4b import check_paper, paper_check_v02, paper_text  # noqa: E402
-from a4b.check_paper import STORED_V01_FLAG  # noqa: E402
-from a4b.checker import CheckResult, check_paper_dir  # noqa: E402
+from a4b import paper_check_v02, paper_text  # noqa: E402
 from a4b.cli import main  # noqa: E402
 
 V02_ENTRY = REPO_ROOT / "tests" / "fixtures" / "kan152" / "valid_entry"
 PAPER_TEXT = REPO_ROOT / "tests" / "fixtures" / "kan155" / "paper.txt"
-V01_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "papers" / "PMC1072" / "PMC10724693"
-V01_CORPUS = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "trusted_corpus"
 JOIN = REPO_ROOT / "docs" / "JOIN.md"
 TEMPLATE = REPO_ROOT / ".github" / "pull_request_template.md"
 # Subcommands JOIN.md names before they are on this branch. find-papers is on kan-168-find-papers and merges before
@@ -154,41 +150,6 @@ def test_dash_prefixed_folder_and_text_file_reach_the_v02_check(
     assert out.splitlines()[-1].startswith("RESULT: passed")
 
 
-def test_v01_entry_behaves_as_before(capsys: pytest.CaptureFixture[str]) -> None:
-    expected = check_paper_dir(V01_ENTRY, trusted_text_dir=V01_CORPUS)
-    code, out = run(capsys, main, ["check-paper", str(V01_ENTRY), STORED_V01_FLAG, "--trusted-text-dir", str(V01_CORPUS)])
-    assert out == json.dumps(expected.__dict__, indent=2) + "\n"
-    assert code == (0 if expected.passed else 1)
-
-
-@pytest.mark.parametrize("version_line", ['schema_version: "0.1"', None])
-def test_v01_or_no_version_gets_the_v01_check(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], version_line: str | None
-) -> None:
-    folder = tmp_path / "PMC0000001"
-    shutil.copytree(V01_ENTRY, folder)
-    (folder / "paper.txt").write_text("text", encoding="utf-8")
-    if version_line is None:
-        paper = folder / "paper.yaml"
-        paper.write_text(paper.read_text(encoding="utf-8").replace('schema_version: "0.1"\n', ""), encoding="utf-8")
-    expected = check_paper_dir(folder)
-    code, out = run(capsys, main, ["check-paper", str(folder), STORED_V01_FLAG])
-    assert not expected.passed
-    assert (code, out) == (1, json.dumps(expected.__dict__, indent=2) + "\n")
-
-
-def test_trusted_text_dir_is_passed_to_the_v01_check(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    seen: list[tuple[str, str | None]] = []
-
-    def spy(paper_dir: str, trusted_text_dir: str | None = None) -> CheckResult:
-        seen.append((paper_dir, trusted_text_dir))
-        return CheckResult(True)
-
-    monkeypatch.setattr(check_paper, "check_paper_dir", spy)
-    main(["check-paper", str(V01_ENTRY), STORED_V01_FLAG, "--trusted-text-dir", "corpus"])
-    assert seen == [(str(V01_ENTRY), "corpus")]
-
-
 def refusal(capsys: pytest.CaptureFixture[str], argv: list[str]) -> list[str]:
     """The lines of a refusal made before any check runs; it must exit 1 and print no traceback."""
     code, out = run(capsys, main, argv)
@@ -234,7 +195,6 @@ def test_a_paper_yaml_that_does_not_read_cleanly_is_refused_and_never_reaches_a_
     def must_not_run(*args: object, **kwargs: object) -> None:
         raise AssertionError("a check ran")
 
-    monkeypatch.setattr(check_paper, "check_paper_dir", must_not_run)
     monkeypatch.setattr(paper_check_v02, "main", must_not_run)
     folder = tmp_path / "entry"
     shutil.copytree(V02_ENTRY, folder)
@@ -244,38 +204,19 @@ def test_a_paper_yaml_that_does_not_read_cleanly_is_refused_and_never_reaches_a_
 
 
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root reads any file")
-@pytest.mark.parametrize(("entry", "name"), [(V02_ENTRY, "paper.yaml"), (V02_ENTRY, "claims.yaml"), (V01_ENTRY, "claims.yaml")])
+@pytest.mark.parametrize(("entry", "name"), [(V02_ENTRY, "paper.yaml"), (V02_ENTRY, "claims.yaml")])
 def test_an_unreadable_entry_file_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str], entry: Path, name: str) -> None:
     folder = tmp_path / "entry"
     shutil.copytree(entry, folder)
     (folder / name).chmod(0)
     try:
-        code = main(["check-paper", str(folder), *([STORED_V01_FLAG] if entry == V01_ENTRY else [])])
+        code = main(["check-paper", str(folder)])
     finally:
         (folder / name).chmod(0o600)
     captured = capsys.readouterr()
     assert code == 4
     assert captured.out == ""
     assert "Permission denied" in captured.err
-
-
-@pytest.mark.parametrize("spoil", ["fifo", "link"])
-def test_a_v01_entry_file_that_is_a_link_or_a_fifo_is_refused(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], spoil: str
-) -> None:
-    folder = tmp_path / "entry"
-    shutil.copytree(V01_ENTRY, folder)
-    claims = folder / "claims.yaml"
-    claims.unlink()
-    if spoil == "fifo":
-        os.mkfifo(claims)
-        problem = "claims.yaml: is not a regular file"
-    else:
-        claims.symlink_to(V01_ENTRY / "claims.yaml")
-        problem = "claims.yaml: is a symbolic link, not a regular file"
-    code, out = run(capsys, main, ["check-paper", str(folder), STORED_V01_FLAG])
-    assert code == 1
-    assert json.loads(out) == {"passed": False, "hard_errors": [problem], "soft_flags": [], "info": {}, "not_run": []}
 
 
 def _spy_v02(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
@@ -366,9 +307,6 @@ def test_a_refusal_in_json_has_the_keys_of_the_v02_check(tmp_path: Path, capsys:
 @pytest.mark.parametrize(
     ("entry", "options", "message"),
     [
-        (V01_ENTRY, [STORED_V01_FLAG, "--text", "t.txt"], "--text: only for a format 0.2 entry"),
-        (V01_ENTRY, [STORED_V01_FLAG, "--no-fetch", "--json"], "--no-fetch, --json: only for a format 0.2 entry"),
-        (V02_ENTRY, ["--trusted-text-dir", "corpus"], "--trusted-text-dir is for a format 0.1 entry"),
         (V02_ENTRY, ["--unknown"], "unrecognized arguments: --unknown"),
     ],
 )

@@ -18,7 +18,6 @@ import web.build as web_build  # noqa: E402
 from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-PAPERS_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 DISEASE = SYNTH_DISEASE
 PID = "PMC9900129"
 

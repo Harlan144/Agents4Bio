@@ -83,7 +83,7 @@ sqlite3 a4b_map.sqlite "SELECT source_id, target_id, predicate_family, paper_cou
 
 ## Install
 
-Python 3.10 or newer. `pip install -e .` installs the lightweight core dependencies (`PyYAML`, `jsonschema`) needed for format `0.4` paper entry. Dataset adapters, statistical models, and site export install separately with `pip install -e ".[datasets]"` (`numpy`, `scipy`, `pandas`, `pyarrow`, `statsmodels`, `openpyxl`).
+Python 3.10 or newer for the core paper-entry CLI (`pip install -e .`, which installs `PyYAML` and `jsonschema` needed for format `0.4` paper entry). Dataset adapters, statistical models, and site export install separately with `pip install -e ".[datasets]"` (`numpy`, `scipy`, `pandas`, `pyarrow`, `statsmodels`, `openpyxl`, `pydeseq2`), which requires Python 3.12 or newer (because `pydeseq2>=0.7.0` requires Python `>=3.12`; CI and the HPC sandbox use Python 3.13).
 
 ```bash
 git clone https://github.com/Harlan144/Agents4Bio.git

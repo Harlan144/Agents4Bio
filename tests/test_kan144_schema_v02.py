@@ -1,13 +1,11 @@
-"""KAN-144: the version 0.2 schema, its validator and the v0.1 to v0.2 migration."""
+"""KAN-144: the version 0.2+ schema and its validator."""
 
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import re
 from pathlib import Path
-import subprocess
 import sys
 from typing import Any
 
@@ -21,9 +19,6 @@ from a4b.schema_v02 import migration_marker, validate, validate_entry, validate_
 
 FIX = REPO_ROOT / "tests" / "fixtures" / "kan144"
 VALID = FIX / "valid_entry"
-MIGRATE = REPO_ROOT / "scripts" / "migrate_v0_1_to_v0_2.py"
-DEMO = FIX / "v0_1_demo"
-TSC2 = FIX / "v0_1_tsc2"
 FILES = ("paper", "experiments", "claims", "links")
 
 # The note's "…" leaves these out of cases C to J.
@@ -243,140 +238,7 @@ def test_validate_entry_reports_missing_file(tmp_path: Path) -> None:
     assert validate_entry(tmp_path) == ["claims.yaml: missing"]
 
 
-# Migration
-
-
-def _run(in_dir: Path, out_dir: Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(MIGRATE), "--in-dir", str(in_dir), "--out-dir", str(out_dir)],
-        capture_output=True, text=True, cwd=REPO_ROOT,
-    )
-
-
-def _digest(folder: Path) -> dict[str, str]:
-    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
-
-
-def _field_counts(report: dict[str, Any], status: str) -> dict[str, int]:
-    counts: dict[str, int] = {}
-    for records in report["records"].values():
-        for items in records.values():
-            for item in items:
-                if item["status"] == status:
-                    counts[item["field"]] = counts.get(item["field"], 0) + 1
-    return counts
-
-
-@pytest.mark.parametrize(
-    "src, totals, unknown_by_field",
-    [
-        (
-            DEMO,
-            {"unknown": 26, "not_carried": 3, "review": 0},
-            {
-                "kind": 1, "anatomy.label": 2, "cell_type.label": 1, "variable.entity.label": 2,
-                "variable.delivery.mode": 2, "subject.entity.label": 3, "object.label": 3, "object.kind": 3,
-                "rests_on": 3, "comparison": 3, "significance": 3,
-            },
-        ),
-        (
-            TSC2,
-            {"unknown": 105, "not_carried": 18, "review": 1},
-            {
-                "kind": 1, "disease_state": 1, "anatomy.label": 2, "cell_type.label": 1,
-                "variable.entity.label": 5, "variable.entity.kind": 5,
-                "variable.delivery.mode": 5, "subject.entity.label": 14, "subject.entity.kind": 14, "object.kind": 14,
-                "object.label": 4, "rests_on": 14, "comparison": 11, "significance": 12, "supported_by_claims": 2,
-            },
-        ),
-    ],
-    ids=["demo", "tsc2"],
-)
-def test_migration_of_real_entries(tmp_path: Path, src: Path, totals: dict[str, int], unknown_by_field: dict[str, int]) -> None:
-    before = _digest(src)
-    out = tmp_path / "out"
-    res = _run(src, out)
-    assert res.returncode == 0, res.stderr
-    assert _digest(src) == before
-    assert validate_entry(out, allow_migration_markers=True) == []
-    assert validate_entry(out)
-    report = json.loads((out / "migration_report.json").read_text())
-    assert report["counts"] == totals
-    assert _field_counts(report, "unknown") == unknown_by_field
-
-
-def test_migration_keeps_v0_1_values_out_of_changed_fields(tmp_path: Path) -> None:
-    out = tmp_path / "out"
-    assert _run(TSC2, out).returncode == 0
-    marker = migration_marker()
-    assert _load(out / "paper.yaml")["migrated_from"] == "0.1"
-    exp = _load(out / "experiments.yaml")
-    ctx = {c["context_id"]: c for c in exp["contexts"]}
-    assert ctx["ctx_mouse_vsvz_electroporated"]["disease_state"] == marker
-    assert ctx["ctx_mouse_vsvz_electroporated"]["anatomy"] == [
-        {"kind": "anatomy", "label": "ventricular-subventricular zone and striatum"}
-    ]
-    assert exp["models"] == []
-    report = json.loads((out / "migration_report.json").read_text())
-    ctx_items = report["records"]["contexts"]["ctx_mouse_vsvz_electroporated"]
-    ds = next(item for item in ctx_items if item["field"] == "disease_state")
-    assert ds["v0_1"] == "MONDO:0001734"
-    anat_review = next(item for item in ctx_items if item["field"] == "anatomy" and item["status"] == "review")
-    assert anat_review["v0_1"] == "UNRESOLVED:ventricular-subventricular zone and striatum"
-    counts = _field_counts(report, "not_carried")
-    assert counts.pop("variable.method") == 5
-    assert set(counts) == {f"qualifiers.{k}" for k in ("assay_level", "increased", "threshold", "cultures_per_genotype",
-                                                       "cell_population", "clusters", "percent_marker_positive")}
-    claims = {c["claim_id"]: c for c in _load(out / "claims.yaml")["claims"]}
-    assert claims["PMC10724693.c01"]["object"] == {"kind": marker, "label": "Eif4ebp1"}
-    assert claims["PMC10724693.c01"]["qualifiers"] == {"assay_level": "phospho-protein, V-SVZ"}
-    assert claims["PMC10724693.c14"]["supported_by_claims"] == marker
-    assert "comparison" not in claims["PMC10724693.c14"]
-
-
-def test_migration_derives_kind_only_from_an_unambiguous_identifier(tmp_path: Path) -> None:
-    out = tmp_path / "out"
-    assert _run(DEMO, out).returncode == 0
-    marker = migration_marker()
-    claim = _load(out / "claims.yaml")["claims"][0]
-    assert claim["subject"] == {"action": "treatment", "entity": {"kind": "chemical", "label": marker, "id": "CHEBI:9168"}}
-    assert claim["object"] == {"kind": marker, "label": marker, "id": "ENSMUSG00000029752"}
-
-
-def test_migration_fails_on_missing_file(tmp_path: Path) -> None:
-    src = tmp_path / "src"
-    src.mkdir()
-    for name in ("paper", "experiments"):
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text())
-    res = _run(src, tmp_path / "out")
-    assert res.returncode != 0 and "missing required input file" in res.stderr
-    assert not (tmp_path / "out").exists()
-
-
-def test_migration_fails_on_invalid_v0_1(tmp_path: Path) -> None:
-    src = tmp_path / "src"
-    src.mkdir()
-    for name in FILES:
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text())
-    claims = _load(src / "claims.yaml")
-    del claims["claims"][0]["predicate"]
-    (src / "claims.yaml").write_text(yaml.safe_dump(claims))
-    res = _run(src, tmp_path / "out")
-    assert res.returncode != 0 and "is not valid version 0.1" in res.stderr and "predicate" in res.stderr
-
-
-def test_migration_refuses_to_overwrite(tmp_path: Path) -> None:
-    res = _run(DEMO, DEMO)
-    assert res.returncode != 0 and "must not be the input folder" in res.stderr
-    out = tmp_path / "out"
-    out.mkdir()
-    (out / "keep.txt").write_text("x")
-    res = _run(DEMO, out)
-    assert res.returncode != 0 and "not empty" in res.stderr
-    assert sorted(p.name for p in out.iterdir()) == ["keep.txt"]
-
-
-# Round 2: bug fixes, Writing Rules 7-16, cross-file refs, registry check, migration edge cases
+# Round 2: bug fixes, Writing Rules 7-16, cross-file refs, registry check
 
 
 @pytest.mark.parametrize("bad_val", [float("nan"), float("inf"), float("-inf")], ids=["nan", "inf", "ninf"])
@@ -691,12 +553,21 @@ def test_registry_id_check_is_on_by_default() -> None:
     assert not has_gene_table(reg, "NCBITaxon:4081") and not has_gene_table(reg, "NCBITaxon:10029")
 
     # Strings that are not registry gene identifiers are refused by default, in a species with a gene table
-    for bad_id in ("TP53", "AKT1", "p-AKT", "x", "HGNC:11998", "UniProtKB:P31749", "GO:0005634", "AT0G00000"):
+    for bad_id in ("TP53", "AKT1", "p-AKT", "x", "HGNC:11998", "UniProtKB:P31749", "GO:9999999", "AT0G00000"):
         e = _entry()
         e["claims"]["claims"][1]["object"]["id"] = bad_id
         errs = validate_entry_docs(e)
         assert errs == [f"claims.yaml: $.claims[1].object.id: {bad_id!r} is not in the registry"], errs
         assert validate_entry_docs(e, skip_registry=True) == [], bad_id
+
+    # A valid non-gene registry term ID is also refused when placed on kind 'gene'
+    e = _entry()
+    e["claims"]["claims"][1]["object"]["id"] = "GO:0005634"
+    assert validate_entry_docs(e) == [
+        "claims.yaml: $.claims[1].object.id: 'GO:0005634' has registry type 'cellular_component', "
+        "expected gene for kind 'gene'"
+    ]
+    assert validate_entry_docs(e, skip_registry=True) == []
 
     # In a species with no gene table an id is refused and the label alone is accepted
     e = _entry()
@@ -704,98 +575,6 @@ def test_registry_id_check_is_on_by_default() -> None:
     errs = validate_entry_docs(e, reg=reg)
     assert len(errs) == 1 and "no gene table for NCBITaxon:4081" in errs[0], errs
     assert "id" not in _entry()["claims"]["claims"][14]["object"]
-
-
-def test_migration_handles_bad_cell_line_and_bad_ids(tmp_path: Path) -> None:
-    src = tmp_path / "src"
-    src.mkdir()
-    for name in FILES:
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text(), encoding="utf-8")
-    exp = _load(src / "experiments.yaml")
-    exp["contexts"][0]["cell_line"] = "UNRESOLVED:"
-    exp["contexts"][1]["cell_line"] = "   "
-    (src / "experiments.yaml").write_text(yaml.safe_dump(exp), encoding="utf-8")
-    claims = _load(src / "claims.yaml")
-    claims["claims"][0]["subject"]["target"] = "CHEBI:bad"
-    claims["claims"][1]["object"]["id"] = "PENDING:0123456789ab"
-    (src / "claims.yaml").write_text(yaml.safe_dump(claims), encoding="utf-8")
-
-    out = tmp_path / "out"
-    res = _run(src, out)
-    assert res.returncode == 0, res.stderr
-    assert validate_entry(out, allow_migration_markers=True) == []
-    new_exp = _load(out / "experiments.yaml")
-    assert "cell_line" not in new_exp["contexts"][0]
-    assert "cell_line" not in new_exp["contexts"][1]
-    new_claims = _load(out / "claims.yaml")["claims"]
-    assert "id" not in new_claims[0]["subject"]["entity"]
-    assert new_claims[0]["subject"]["entity"]["label"] == "CHEBI:bad"
-    assert "id" not in new_claims[1]["object"]
-    report = json.loads((out / "migration_report.json").read_text())
-    not_carried = _field_counts(report, "not_carried")
-    assert not_carried.get("cell_line") == 2
-    assert not_carried.get("subject.entity.id") == 1
-    assert not_carried.get("object.id") == 1
-
-
-def test_migration_handles_yaml_date_and_bad_yaml(tmp_path: Path) -> None:
-    src = tmp_path / "src_date"
-    src.mkdir()
-    for name in FILES:
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text(), encoding="utf-8")
-    # Unquoted YAML date in qualifiers -> datetime.date object
-    claims_text = (src / "claims.yaml").read_text(encoding="utf-8")
-    claims = _load(src / "claims.yaml")
-    claims["claims"][0]["qualifiers"] = {"recorded": "PLACEHOLDER_DATE"}
-    (src / "claims.yaml").write_text(
-        yaml.safe_dump(claims).replace("PLACEHOLDER_DATE", "2026-01-15"), encoding="utf-8"
-    )
-    out = tmp_path / "out_date"
-    res = _run(src, out)
-    assert res.returncode == 0, res.stderr
-    assert "2026-01-15" in (out / "migration_report.json").read_text(encoding="utf-8")
-
-    # Malformed YAML produces clean MigrationError (no traceback)
-    bad = tmp_path / "src_bad"
-    bad.mkdir()
-    for name in FILES:
-        (bad / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text(), encoding="utf-8")
-    (bad / "claims.yaml").write_text("claims: [unclosed\n", encoding="utf-8")
-    res_bad = _run(bad, tmp_path / "out_bad")
-    assert res_bad.returncode != 0
-    assert "Traceback" not in res_bad.stderr
-    assert "not valid YAML" in res_bad.stderr
-
-
-def test_migration_flags_silent_carries_and_carries_variable_detail(tmp_path: Path) -> None:
-    src = tmp_path / "src"
-    src.mkdir()
-    for name in FILES:
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text(), encoding="utf-8")
-    exp = _load(src / "experiments.yaml")
-    exp["contexts"][0]["cell_line"] = "panel: SW480, HCT116, SW620"
-    exp["contexts"][1]["anatomy"] = "UNRESOLVED:leaf and root"
-    exp["experiments"][0]["variable"]["detail"] = "oral gavage daily"
-    (src / "experiments.yaml").write_text(yaml.safe_dump(exp), encoding="utf-8")
-    claims = _load(src / "claims.yaml")
-    claims["claims"][0]["object"] = {"type": "disease_state", "id": "MONDO:0001734"}
-    (src / "claims.yaml").write_text(yaml.safe_dump(claims), encoding="utf-8")
-
-    out = tmp_path / "out"
-    res = _run(src, out)
-    assert res.returncode == 0, res.stderr
-    assert validate_entry(out, allow_migration_markers=True) == []
-    new_exp = _load(out / "experiments.yaml")
-    assert new_exp["experiments"][0]["variable"]["detail"] == "oral gavage daily"
-    new_claims = _load(out / "claims.yaml")["claims"]
-    assert new_claims[0]["object"]["kind"] == "disease"
-    assert new_claims[0]["object"]["id"] == "MONDO:0001734"
-    report = json.loads((out / "migration_report.json").read_text())
-    review = _field_counts(report, "review")
-    assert review.get("cell_line") == 1
-    assert review.get("anatomy") == 1
-    assert report["compound_participants"] == 2
-    assert "variable.detail" not in _field_counts(report, "not_carried")
 
 
 # Round 3: the migration marker, entry-point robustness
@@ -853,41 +632,3 @@ def test_validate_entry_reports_unreadable_files_cleanly(tmp_path: Path) -> None
     assert validate_entry(tmp_path) == ["claims.yaml: is a folder, not a file"]
 
     assert validate_entry(tmp_path / "paper.yaml") == [f"{tmp_path / 'paper.yaml'}: not a folder"]
-
-
-def test_migration_marks_what_v0_2_refuses_instead_of_writing_it(tmp_path: Path) -> None:
-    src = tmp_path / "src"
-    src.mkdir()
-    for name in FILES:
-        (src / f"{name}.yaml").write_text((DEMO / f"{name}.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    claims = _load(src / "claims.yaml")
-    c01, c02, c03 = claims["claims"]
-    c01["direction"] = "present"
-    c01["qualifiers"] = {"duration": "7 days", "Dose": "1 mg/kg"}
-    c02["subject"] = {"type": "perturbation", "kind": "mutation", "target": "ENSMUSG00000029752"}
-    c02["object"] = {"type": "gene", "id": "ENSG00000141510"}
-    c03["object"] = {"type": "protein", "id": "ENSMUSG00000029752"}
-    c03["qualifiers"] = {"assay_level": "phospho-protein"}
-    c03["backed_by"] = ["PMC0000001.e01"]
-    (src / "claims.yaml").write_text(yaml.safe_dump(claims), encoding="utf-8")
-
-    out = tmp_path / "out"
-    res = _run(src, out)
-    assert res.returncode == 0, res.stderr
-    assert validate_entry(out, allow_migration_markers=True) == []
-    marker = migration_marker()
-    new = {c["claim_id"]: c for c in _load(out / "claims.yaml")["claims"]}
-    assert new["PMC0000001.c01"]["direction"] == marker
-    assert new["PMC0000001.c01"]["qualifiers"] == {"duration": "7 days"}
-    assert new["PMC0000001.c02"]["subject"]["detail"] == marker
-    assert new["PMC0000001.c02"]["object"] == {"kind": marker, "label": "ENSG00000141510"}
-    assert new["PMC0000001.c03"]["object"]["form"] == marker
-    assert new["PMC0000001.c03"]["backed_by"] == marker
-    report = json.loads((out / "migration_report.json").read_text())
-    items = {(rid, i["field"]): i for rid, recs in report["records"]["claims"].items() for i in recs}
-    assert items[("PMC0000001.c01", "direction")]["status"] == "unknown"
-    assert "Writing Rule 16" in items[("PMC0000001.c01", "qualifiers.Dose")]["reason"]
-    assert items[("PMC0000001.c02", "subject.detail")]["status"] == "unknown"
-    assert items[("PMC0000001.c02", "object.id")]["status"] == "not_carried"
-    assert items[("PMC0000001.c03", "object.form")]["v0_1"] == {"assay_level": "phospho-protein"}
-    assert items[("PMC0000001.c03", "backed_by")]["v0_1"] == ["PMC0000001.e01"]
