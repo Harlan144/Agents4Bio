@@ -1,0 +1,2122 @@
+schema_version: '0.4'
+paper_id: PMC13403733
+models:
+- model_id: m.hfd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (HFD)
+    detail: 60% fat diet (D12492, Research Diets) fed ad libitum for 12 weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0013209
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    quote: C57BL/6 J mice were fed an HFD for 12 weeks to establish a MASLD mouse model.
+- model_id: m.ahcy_lko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: liver-specific Ahcy knockout, tail-vein AAV8-TBG-Cre in Ahcy flox/flox mice
+  delivery:
+    mode: conditional
+    driver:
+      label: AAV8-TBG-Cre, hepatocyte-specific thyroxine-binding globulin promoter
+      cell_type:
+      - kind: cell_type
+        id: CL:0000182
+        label: hepatocyte
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0013209
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    quote: male Ahcyfl/fl mice (n = 8) were fed a HFD for 12 weeks to induce MASLD.
+- model_id: m.brd4_kd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Brd4
+      id: ENSMUSG00000024002
+    detail: hepatic Brd4 knockdown, tail-vein AAV8-shBrd4
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0013209
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    quote: male C57BL/6J mice (n = 10) were fed either a normal diet or an HFD for 12 weeks.
+- model_id: m.hnf4a_aav
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: hepatic Hnf4a overexpression, tail-vein AAV8-Hnf4a
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: hepatic Ahcy knockdown, tail-vein AAV8-shAhcy
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0013209
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    quote: male C57BL/6J mice (n = 8) were fed an HFD for 12 weeks to induce NAFLD.
+- model_id: m.mash
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (HFD)
+    detail: 60% fat diet (D12492, Research Diets) fed ad libitum for 12 weeks
+  - action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:27385
+      label: carbon tetrachloride (CCl4)
+    detail: 10% CCl4 in olive oil, 0.5-1 mL/kg intraperitoneally twice weekly
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: hepatic Ahcy knockdown, tail-vein AAV8-shAhcy
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0007027
+      label: metabolic dysfunction-associated steatohepatitis (MASH)
+    quote: male C57BL/6J mice (n = 8) were fed with HFD and injected with CCl4 intraperitoneally to induce MASH.
+- model_id: m.aml12_shahcy
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: stable lentiviral shRNA knockdown of Ahcy in AML12 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m.aml12_e3ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: CRISPR-Cas9 deletion of the E3 component of the Ahcy super-enhancer in AML12 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m.aml12_hnf4aoe
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: stable Hnf4a overexpression in AML12 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: c.wt_liver
+  taxon: NCBITaxon:10090
+  model_id: m.hfd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.wt_serum
+  taxon: NCBITaxon:10090
+  model_id: m.hfd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001977
+    label: blood serum
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.wt_hep
+  taxon: NCBITaxon:10090
+  model_id: m.hfd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.lko_liver
+  taxon: NCBITaxon:10090
+  model_id: m.ahcy_lko
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: Ahcy flox/flox
+- context_id: c.lko_serum
+  taxon: NCBITaxon:10090
+  model_id: m.ahcy_lko
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001977
+    label: blood serum
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: Ahcy flox/flox
+- context_id: c.lko_hep
+  taxon: NCBITaxon:10090
+  model_id: m.ahcy_lko
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: Ahcy flox/flox
+- context_id: c.brd4_liver
+  taxon: NCBITaxon:10090
+  model_id: m.brd4_kd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.brd4_serum
+  taxon: NCBITaxon:10090
+  model_id: m.brd4_kd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001977
+    label: blood serum
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.brd4_hep
+  taxon: NCBITaxon:10090
+  model_id: m.brd4_kd
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.hnf4a_liver
+  taxon: NCBITaxon:10090
+  model_id: m.hnf4a_aav
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.hnf4a_serum
+  taxon: NCBITaxon:10090
+  model_id: m.hnf4a_aav
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001977
+    label: blood serum
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.hnf4a_hep
+  taxon: NCBITaxon:10090
+  model_id: m.hnf4a_aav
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.mash_liver
+  taxon: NCBITaxon:10090
+  model_id: m.mash
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.mash_serum
+  taxon: NCBITaxon:10090
+  model_id: m.mash
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001977
+    label: blood serum
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.mash_animal
+  taxon: NCBITaxon:10090
+  model_id: m.mash
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.mash_hep
+  taxon: NCBITaxon:10090
+  model_id: m.mash
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of the 12-week dietary intervention
+  strain_or_population: C57BL/6J
+- context_id: c.aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (immortalised cell line)
+  cell_line:
+    kind: cell_line
+    label: AML12 (alpha mouse liver 12)
+  strain_or_population: null
+- context_id: c.aml12_shahcy
+  taxon: NCBITaxon:10090
+  model_id: m.aml12_shahcy
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (immortalised cell line)
+  cell_line:
+    kind: cell_line
+    label: AML12 (alpha mouse liver 12)
+  strain_or_population: null
+- context_id: c.aml12_e3ko
+  taxon: NCBITaxon:10090
+  model_id: m.aml12_e3ko
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (immortalised cell line)
+  cell_line:
+    kind: cell_line
+    label: AML12 (alpha mouse liver 12)
+  strain_or_population: null
+- context_id: c.aml12_hnf4aoe
+  taxon: NCBITaxon:10090
+  model_id: m.aml12_hnf4aoe
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type:
+  - kind: cell_type
+    id: CL:0000182
+    label: hepatocyte
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (immortalised cell line)
+  cell_line:
+    kind: cell_line
+    label: AML12 (alpha mouse liver 12)
+  strain_or_population: null
+- context_id: c.293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK-293T
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (immortalised cell line)
+  strain_or_population: null
+- context_id: c.insilico
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002107
+    label: liver
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not applicable (public database analysis)
+  strain_or_population: null
+experiments:
+- experiment_id: e.f1b
+  locator: Figure 1B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1c
+  locator: Figure 1C
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1d
+  locator: Figure 1D
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.wt_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1e
+  locator: Figure 1E
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.wt_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1f
+  locator: Figure 1F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1g
+  locator: Figure 1G-1I
+  assay: OBI:0003033
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f1j
+  locator: Figure 1J-1L
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2a
+  locator: Figure 2A-2D
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2f
+  locator: Figure 2F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2g
+  locator: Figure 2G
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2h
+  locator: Figure 2H
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.lko_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2ij
+  locator: Figure 2I,2J
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2k
+  locator: Figure 2K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.lko_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2l
+  locator: Figure 2L
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.lko_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2mno
+  locator: Figure 2M-2O
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2p
+  locator: Figure 2P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: stable lentiviral shRNA knockdown of Ahcy in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2q
+  locator: Figure 2Q
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: stable lentiviral shRNA knockdown of Ahcy in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2r
+  locator: Figure 2R
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f2s
+  locator: Figure 2S
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3a
+  locator: Figure 3A
+  assay: OBI:0003033
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3b
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Ahcy promoter and super-enhancer luciferase reporter plasmids
+      description: firefly luciferase reporter plasmids carrying the mouse Ahcy promoter alone or with super-enhancer components E1-E4
+    detail: transient transfection into HEK-293T cells with pRL-luciferase
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3c
+  locator: Figure 3C
+  assay: OBI:0002083
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Ahcy promoter and super-enhancer luciferase reporter plasmids
+      description: firefly luciferase reporter plasmids carrying the mouse Ahcy promoter alone or with super-enhancer components E1-E4
+    detail: transient transfection into HEK-293T cells with pRL-luciferase
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3d
+  locator: Figure 3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: CRISPR-Cas9 deletion of the E3 component of the Ahcy super-enhancer in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3e
+  locator: Figure 3E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: CRISPR-Cas9 deletion of the E3 component of the Ahcy super-enhancer in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3f
+  locator: Figure 3F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f3g
+  locator: Figure 3G
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4a
+  locator: Figure 4A
+  assay: OBI:0002083
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:137113
+      label: JQ1 (JQ1-PA)
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4b
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:137113
+      label: JQ1 (JQ1-PA)
+    dose:
+      min: 0.01
+      max: 5
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4c
+  locator: Figure 4C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:137113
+      label: JQ1 (JQ1-PA)
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4d
+  locator: Figure 4D
+  assay: OBI:0002083
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Brd4
+    detail: siRNA knockdown of Brd4 in HEK-293T reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4e
+  locator: Figure 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Brd4
+      id: ENSMUSG00000024002
+    detail: siRNA knockdown of Brd4, 50 nM for 72 h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4f
+  locator: Figure 4F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Brd4
+      id: ENSMUSG00000024002
+    detail: siRNA knockdown of Brd4, 50 nM for 72 h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4h
+  locator: Figure 4H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4i
+  locator: Figure 4I
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4j
+  locator: Figure 4J
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4k
+  locator: Figure 4K
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4lmno
+  locator: Figure 4L-4O
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4p
+  locator: Figure 4P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4q
+  locator: Figure 4Q
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4r
+  locator: Figure 4R
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f4s
+  locator: Figure 4S
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5a
+  locator: Figure 5A
+  assay: UNRESOLVED:transcription factor binding prediction across public ChIP databases
+  design: in_silico_reanalysis
+  context_id: c.insilico
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: transcription factors predicted to bind the Ahcy gene in the Cistrome, ChIP-Atlas, GTRD, ENCODE and CHEA databases
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e.f5b
+  locator: Figure 5B
+  assay: OBI:0002083
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+    detail: transfected mouse Hnf4a expression plasmid in HEK-293T reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5c
+  locator: Figure 5C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: stable Hnf4a overexpression in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5d
+  locator: Figure 5D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: stable Hnf4a overexpression in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5e
+  locator: Figure 5E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.brd4_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5f
+  locator: Figure 5F
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: stable Hnf4a overexpression in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5g
+  locator: Figure 5G
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+      id: ENSMUSG00000017950
+    detail: stable Hnf4a overexpression in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5h
+  locator: Figure 5H
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: CRISPR-Cas9 deletion of the E3 component of the Ahcy super-enhancer in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5i
+  locator: Figure 5I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5j
+  locator: Figure 5J
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:15756
+      label: palmitic acid (PA)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5lm
+  locator: Figure 5K-5M
+  assay: OBI:0002083
+  design: controlled_laboratory_experiment
+  context_id: c.293t
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hnf4a
+    detail: transfected mouse Hnf4a expression plasmid in HEK-293T reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5n
+  locator: Figure 5N
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5o
+  locator: Figure 5O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5p
+  locator: Figure 5P
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f5q
+  locator: Figure 5Q
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6a
+  locator: Figure 6A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.wt_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6b
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.wt_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6c
+  locator: Figure 6C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6d
+  locator: Figure 6D
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.wt_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6f
+  locator: Figure 6F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6g
+  locator: Figure 6G
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6h
+  locator: Figure 6H
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6i
+  locator: Figure 6I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6j
+  locator: Figure 6J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f6k
+  locator: Figure 6K
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.hnf4a_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7a
+  locator: Figure 7A
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7b
+  locator: Figure 7B-7E, 7G
+  assay: OBI:0001862
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7f_rna
+  locator: Figure 7F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7f_prot
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7h
+  locator: Figure 7H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: stable lentiviral shRNA knockdown of Ahcy in AML12 cells
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7i
+  locator: Figure 7I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7j
+  locator: Figure 7J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_hnf4aoe
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ahcy
+      id: ENSMUSG00000027597
+    detail: transient siRNA knockdown of Ahcy in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7k
+  locator: Figure 7K
+  assay: UNRESOLVED:methylation-specific PCR (MSP)
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:50131
+      label: decitabine
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7l
+  locator: Figure 7L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_shahcy
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:50131
+      label: decitabine
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7m
+  locator: Figure 7M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Dnmt1
+      id: ENSMUSG00000004099
+    detail: siRNA knockdown of Dnmt1 in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7n
+  locator: Figure 7N
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Dnmt3a
+      id: ENSMUSG00000020661
+    detail: siRNA knockdown of Dnmt3a in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7o
+  locator: Figure 7O
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Dnmt3b
+      id: ENSMUSG00000027478
+    detail: siRNA knockdown of Dnmt3b in AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7p
+  locator: Figure 7P
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: c.lko_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7q
+  locator: Figure 7Q
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:17750
+      label: betaine
+    detail: methyl-donor supplementation of Ahcy-E3-KO AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f7r
+  locator: Figure 7R
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.aml12_e3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:17750
+      label: betaine
+    detail: methyl-donor supplementation of Ahcy-E3-KO AML12 cells
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8bc
+  locator: Figure 8B,8C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: c.mash_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8d
+  locator: Figure 8D
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: c.mash_animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8e
+  locator: Figure 8E
+  assay: UNRESOLVED:body weight and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: c.mash_animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8f
+  locator: Figure 8F
+  assay: UNRESOLVED:body weight and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: c.mash_animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8g
+  locator: Figure 8G
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.mash_animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8h
+  locator: Figure 8H
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.mash_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8i
+  locator: Figure 8I
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.mash_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8j
+  locator: Figure 8J
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: c.mash_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8k
+  locator: Figure 8K
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.mash_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8l
+  locator: Figure 8L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c.mash_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e.f8m
+  locator: Figure 8M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: c.mash_hep
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: intermittent fasting (IF)
+    detail: 'alternate-day fasting: feeding on one day and fasting on the next, starting daily at 9:00 AM, for the 12-week intervention'
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
