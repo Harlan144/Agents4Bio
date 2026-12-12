@@ -1,0 +1,214 @@
+schema_version: '0.4'
+paper_id: PMC13749087
+models:
+- model_id: trap2_reporter_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Fos
+      id: ENSMUSG00000021250
+    detail: Source-reported homozygous Fos(2A-iCreERT2) TRAP2 allele, coupling activity-dependent
+      Fos transcription to ligand-inducible recombination. This is the shared labeling
+      background, not a Fos loss-of-function experiment.
+  - action: other
+    entity:
+      kind: other
+      label: Ai6 Cre-dependent ZsGreen reporter
+      description: Source-reported homozygous Gt(ROSA)26Sor tm6(CAG-ZsGreen1)Hze/J
+        (Ai6/RCL-ZsGreen) reporter allele at the native Rosa26 locus.
+    detail: Inherited Cre-dependent reporter cassette shared by both groups. Rosa26
+      resolves as ENSMUSG00000086429, but no biological effect on its endogenous noncoding
+      transcript is measured.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: control_behavior
+  model_id: trap2_reporter_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Fos2A/Ai6 TRAP2 mice; main experiment control arm, seven mice.
+    The 18-mouse study including four pilots comprised nine males and nine females;
+    sex allocation to this main arm is not supplied.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 13–15-week-old mice. Retention testing occurred five days after training,
+    after 72 h dark housing and two days on a 12 h light/dark cycle. Behavior was
+    recorded during a five-minute return to the training chamber without shocks.
+- context_id: control_lc
+  model_id: trap2_reporter_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Fos2A/Ai6 TRAP2 mice; main experiment control arm, seven mice.
+    The 18-mouse study including four pilots comprised nine males and nine females;
+    sex allocation to this main arm is not supplied.
+  anatomy:
+  - kind: anatomy
+    label: locus coeruleus
+    id: UBERON:0002148
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 13–15-week-old mice. Retention testing occurred five days after training,
+    after 72 h dark housing and two days on a 12 h light/dark cycle. Brains were collected
+    90 min after testing and fixed for coronal tissue analysis.
+- context_id: shock_behavior
+  model_id: trap2_reporter_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Fos2A/Ai6 TRAP2 mice; main experiment shock arm, seven mice.
+    The 18-mouse study including four pilots comprised nine males and nine females;
+    sex allocation to this main arm is not supplied.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 13–15-week-old mice. Retention testing occurred five days after training,
+    after 72 h dark housing and two days on a 12 h light/dark cycle. Behavior was
+    recorded during a five-minute return to the training chamber without shocks.
+- context_id: shock_lc
+  model_id: trap2_reporter_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Fos2A/Ai6 TRAP2 mice; main experiment shock arm, seven mice.
+    The 18-mouse study including four pilots comprised nine males and nine females;
+    sex allocation to this main arm is not supplied.
+  anatomy:
+  - kind: anatomy
+    label: locus coeruleus
+    id: UBERON:0002148
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 13–15-week-old mice. Retention testing occurred five days after training,
+    after 72 h dark housing and two days on a 12 h light/dark cycle. Brains were collected
+    90 min after testing and fixed for coronal tissue analysis.
+experiments:
+- experiment_id: freezing_control
+  locator: Figure 1G(i); control arm. Video-scored freezing during the five-minute
+    retention test, five days after training. Freezing is immobility except for breathing;
+    the plot reports percent freezing. Both arms share labeling described as 4-OHT
+    55 mg/kg intraperitoneally immediately after training, then 72 h darkness and
+    two days normal light/dark. The broader Methods wording also mentions tamoxifen
+    as an alternative.
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: control_behavior
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: conditioning-chamber exposure without footshock
+      description: Matched 4.5-minute chamber exposure with no shock, followed by
+        the same labeling and retention schedule.
+    detail: Control mice received the same handling, context duration, labeling injection
+      and subsequent housing schedule as shock-exposed mice. Both groups returned
+      to the chamber without shocks five days later.
+    time:
+      label: Control exposure on day 0; five-minute shock-free retention test five
+        days later.
+    delivery:
+      mode: systemic
+  reported_n: 7 mice in this arm of the 14-mouse main cohort. The same main animals
+    contribute behavioral and LC tissue outcomes; four separate pilot animals are
+    excluded from this n.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: reactivation_control
+  locator: Figure 1E/F and 1G(ii); control arm. Fixed 35 µm coronal sections, Fos/TH
+    immunofluorescence and confocal imaging. LC ROI is drawn from TH while including
+    stated GABAergic locations; counted cells are not restricted to TH+. Outcome is
+    Fos+/ZsGreen+ cells divided by all ZsGreen+ cells, reported as a percentage. Tissue
+    collection is 90 min after recall; six sections per mouse are selected for counting.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: control_lc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: conditioning-chamber exposure without footshock
+      description: Matched 4.5-minute chamber exposure with no shock, followed by
+        the same labeling and retention schedule.
+    detail: Control mice received the same handling, context duration, labeling injection
+      and subsequent housing schedule as shock-exposed mice. Both groups returned
+      to the chamber without shocks five days later.
+    time:
+      label: Control exposure on day 0; five-minute shock-free retention test five
+        days later.
+    delivery:
+      mode: systemic
+  reported_n: 7 mice in this arm, shared with freezing. Six counted sections per mouse
+    are subsamples; the source separately says six stained and 8–12 imaged sections
+    per mouse.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: freezing_shock
+  locator: Figure 1G(i); shock arm. Video-scored freezing during the five-minute retention
+    test, five days after training. Freezing is immobility except for breathing; the
+    plot reports percent freezing. Both arms share labeling described as 4-OHT 55
+    mg/kg intraperitoneally immediately after training, then 72 h darkness and two
+    days normal light/dark. The broader Methods wording also mentions tamoxifen as
+    an alternative.
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: shock_behavior
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: contextual footshock training
+      description: Three electrical footshocks during a 4.5-minute exposure to the
+        conditioning chamber.
+    detail: Three 1 s, 0.8 mA shocks delivered through the chamber floor at 120, 180
+      and 240 s; return to the home cage 30 s after the last shock. Controls experienced
+      the same chamber duration without shock.
+    dose:
+      label: Three footshocks, each 0.8 mA for 1 second
+    time:
+      label: Training on day 0; five-minute shock-free retention test five days later.
+    delivery:
+      mode: systemic
+  reported_n: 7 mice in this arm of the 14-mouse main cohort. The same main animals
+    contribute behavioral and LC tissue outcomes; four separate pilot animals are
+    excluded from this n.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: reactivation_shock
+  locator: Figure 1E/F and 1G(ii); shock arm. Fixed 35 µm coronal sections, Fos/TH
+    immunofluorescence and confocal imaging. LC ROI is drawn from TH while including
+    stated GABAergic locations; counted cells are not restricted to TH+. Outcome is
+    Fos+/ZsGreen+ cells divided by all ZsGreen+ cells, reported as a percentage. Tissue
+    collection is 90 min after recall; six sections per mouse are selected for counting.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: shock_lc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: contextual footshock training
+      description: Three electrical footshocks during a 4.5-minute exposure to the
+        conditioning chamber.
+    detail: Three 1 s, 0.8 mA shocks delivered through the chamber floor at 120, 180
+      and 240 s; return to the home cage 30 s after the last shock. Controls experienced
+      the same chamber duration without shock.
+    dose:
+      label: Three footshocks, each 0.8 mA for 1 second
+    time:
+      label: Training on day 0; five-minute shock-free retention test five days later.
+    delivery:
+      mode: systemic
+  reported_n: 7 mice in this arm, shared with freezing. Six counted sections per mouse
+    are subsamples; the source separately says six stained and 8–12 imaged sections
+    per mouse.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
