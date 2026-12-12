@@ -33,9 +33,9 @@ from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.completeness import check_completeness
 from a4b.grounding import (
     LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, PaperLabelSkeletonIndex, check_closed_access_grounding,
-    check_quote_grounding, covered_passage_sources, label_word_runs, normalize_text, paper_label_skeleton_index,
-    paper_sentence_index, reproduces_paper_label_skeleton, reproduces_paper_sentence, sentence_locator,
-    sentence_sha256, word_runs,
+    check_quote_grounding, covered_passage_sources, label_word_runs, normalize_text, paper_free_text_skeleton_index,
+    paper_label_skeleton_index, paper_sentence_index, reproduces_paper_free_text_skeleton,
+    reproduces_paper_label_skeleton, reproduces_paper_sentence, sentence_locator, sentence_sha256, word_runs,
 )
 from a4b.normaliser import VERSIONS
 from a4b.yaml_bounds import MAX_INT_TEXT, AliasUsed, BoundedSafeLoader, IntTooLong, YamlTooDeep
@@ -560,6 +560,7 @@ def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
     n = MAX_ANCHOR_WORDS + 1
     status = entry["paper"]["access_status"]
     paper_runs = word_runs(text, n, paper=True)
+    paper_free_skels = paper_free_text_skeleton_index(text, n)
     raw_and_safe = [
         (path, safe_path, value)
         for name, doc in entry.items()
@@ -570,7 +571,7 @@ def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
     safe_paths = {path: safe_path for path, safe_path, _ in raw_and_safe if safe_path != path}
     problems: list[str] = []
     for path, value in all_strings:
-        if word_runs(value, n) & paper_runs:
+        if word_runs(value, n) & paper_runs or reproduces_paper_free_text_skeleton(value, paper_free_skels):
             guidance = "shorten short_anchor" if _ANCHOR_PATH.fullmatch(path) else "write this in your own words"
             problems.append(
                 f"{safe_paths.get(path, path)}: the paper is {status}, which does not permit reuse, so no field holds {n} "

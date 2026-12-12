@@ -66,7 +66,12 @@ from a4b._common import (  # noqa: F401
     write_bytes_new,
 )
 from a4b._sqlite import sqlite3  # noqa: F401  (must precede pyarrow)
-from a4b.registry import Registry, find_repo_root, load_chembl_to_chebi_from_registry_dir
+from a4b.registry import (
+    Registry,
+    find_repo_root,
+    load_chembl_to_chebi_from_registry_dir,
+    validate_chemical_chebi_ids,
+)
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -658,22 +663,79 @@ def _load_raw(raw_dir: Path) -> tuple[dict, dict[str, list[tuple[dict, dict]]]]:
     return manifest, by_kind
 
 
+def _collect_raw_slice_sources(by_kind: Mapping[str, list[tuple[dict, dict]]]) -> set[str]:
+    sources: set[str] = {"open_targets", "chembl"}
+    for _, doc in by_kind.get("associations", ()):
+        for r in doc["data"]["disease"]["associatedTargets"]["rows"]:
+            for s in r.get("datasourceScores") or ():
+                if isinstance(s.get("id"), str) and s["id"].strip():
+                    sources.add(s["id"].strip())
+    for _, doc in by_kind.get("drugs", ()):
+        for cand in doc["data"]["disease"]["drugAndClinicalCandidates"]["rows"]:
+            for rep in cand.get("clinicalReports") or ():
+                prov = normalise_ot_drug_provider(rep.get("provider"))
+                if prov:
+                    sources.add(prov)
+    for req, doc in by_kind.get("evidence", ()):
+        ds = (req.get("variables") or {}).get("ds")
+        if isinstance(ds, str) and ds.strip():
+            sources.add(ds.strip())
+        for e in doc["data"]["disease"]["evidences"]["rows"]:
+            if isinstance(e.get("datasourceId"), str) and e["datasourceId"].strip():
+                sources.add(e["datasourceId"].strip())
+    for _, doc in by_kind.get("expression", ()):
+        for x in doc["data"]["target"]["baselineExpression"]["rows"]:
+            if isinstance(x.get("datasourceId"), str) and x["datasourceId"].strip():
+                sources.add(x["datasourceId"].strip())
+    return sources
+
+
+def validate_disallowed_sources(
+    disallowed_sources: Iterable[str] | None,
+    licence_table: Mapping[str, Any],
+    *,
+    extra_sources: Iterable[str] = (),
+) -> set[str]:
+    """Validate disallowed/excluded source names against known Open Targets sources and return lowercased set."""
+    if disallowed_sources is None:
+        return set()
+    known_lower = {str(k).strip().lower() for k in licence_table if str(k).strip()}
+    known_lower.update(str(s).strip().lower() for s in extra_sources if str(s).strip())
+    disallowed_lower: set[str] = set()
+    unknown: list[str] = []
+    for raw in disallowed_sources:
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError(f"disallowed_sources entries must be non-empty strings, got {raw!r}")
+        clean = raw.strip()
+        low = clean.lower()
+        if low not in known_lower:
+            unknown.append(clean)
+        else:
+            disallowed_lower.add(low)
+    if unknown:
+        raise ValueError(
+            f"unknown source(s) in disallowed_sources / --exclude-sources: {', '.join(sorted(set(unknown)))}"
+        )
+    return disallowed_lower
+
+
 def _resolve_drug_crosswalk(
     registry: Any | None,
     chembl_to_chebi: Mapping[str, str] | str | Path | None,
 ) -> dict[str, str]:
     base: dict[str, str] = {}
+    root: Path | None = None
+    reg_for_validation: Any | None = registry
+    patched_reg: Any | None = None
     if registry is not None:
         if not hasattr(registry, "chembl_to_chebi_map"):
             raise TypeError(f"registry must expose chembl_to_chebi_map(), got {type(registry).__name__}")
         base = dict(registry.chembl_to_chebi_map())
     else:
         if Registry.load.__func__ is not _ORIG_REGISTRY_LOAD:
-            reg = Registry.load()
-            try:
-                base = dict(reg.chembl_to_chebi_map())
-            finally:
-                reg.close()
+            patched_reg = Registry.load()
+            base = dict(patched_reg.chembl_to_chebi_map())
+            reg_for_validation = patched_reg
         else:
             try:
                 root = find_repo_root(Path(__file__).resolve())
@@ -682,31 +744,42 @@ def _resolve_drug_crosswalk(
             else:
                 base = load_chembl_to_chebi_from_registry_dir(repo_root=root)
 
-    if chembl_to_chebi is not None:
-        if isinstance(chembl_to_chebi, (str, Path)):
-            explicit = load_chembl_to_chebi_crosswalk(chembl_to_chebi)
-        elif isinstance(chembl_to_chebi, Mapping):
-            explicit = {}
-            for raw_k, raw_v in chembl_to_chebi.items():
-                chembl = normalise_chembl_id(raw_k)
-                if not chembl or not CHEMBL_ID_RE.fullmatch(chembl):
-                    raise ValueError(f"invalid ChEMBL ID in chembl_to_chebi: {raw_k!r}")
-                chebi = normalise_chebi_id(raw_v)
-                if not chebi:
-                    raise ValueError(f"invalid ChEBI ID in chembl_to_chebi for {chembl}: {raw_v!r}")
-                prev = explicit.get(chembl)
+    try:
+        if chembl_to_chebi is not None:
+            if isinstance(chembl_to_chebi, (str, Path)):
+                explicit = load_chembl_to_chebi_crosswalk(chembl_to_chebi)
+            elif isinstance(chembl_to_chebi, Mapping):
+                explicit = {}
+                for raw_k, raw_v in chembl_to_chebi.items():
+                    chembl = normalise_chembl_id(raw_k)
+                    if not chembl or not CHEMBL_ID_RE.fullmatch(chembl):
+                        raise ValueError(f"invalid ChEMBL ID in chembl_to_chebi: {raw_k!r}")
+                    chebi = normalise_chebi_id(raw_v)
+                    if not chebi:
+                        raise ValueError(f"invalid ChEBI ID in chembl_to_chebi for {chembl}: {raw_v!r}")
+                    prev = explicit.get(chembl)
+                    if prev is not None and prev != chebi:
+                        raise ValueError(f"conflicting ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}")
+                    if prev is not None:
+                        raise ValueError(f"duplicate ChEMBL ID {chembl!r} in chembl_to_chebi")
+                    explicit[chembl] = chebi
+            else:
+                raise TypeError(f"chembl_to_chebi must be a mapping or file path, got {type(chembl_to_chebi).__name__}")
+            for chembl, chebi in explicit.items():
+                prev = base.get(chembl)
                 if prev is not None and prev != chebi:
-                    raise ValueError(f"conflicting ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}")
-                explicit[chembl] = chebi
-        else:
-            raise TypeError(f"chembl_to_chebi must be a mapping or file path, got {type(chembl_to_chebi).__name__}")
-        for chembl, chebi in explicit.items():
-            prev = base.get(chembl)
-            if prev is not None and prev != chebi:
-                raise ValueError(
-                    f"conflicting ChEMBL->ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}"
-                )
-            base[chembl] = chebi
+                    raise ValueError(
+                        f"conflicting ChEMBL->ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}"
+                    )
+                base[chembl] = chebi
+            validate_chemical_chebi_ids(
+                explicit.values(),
+                registry=reg_for_validation,
+                repo_root=root,
+            )
+    finally:
+        if patched_reg is not None:
+            patched_reg.close()
     return base
 
 
@@ -768,11 +841,16 @@ def build_open_targets_tables(
         release = raw_release
 
     drug_crosswalk = _resolve_drug_crosswalk(registry, chembl_to_chebi)
-    disallowed_lower = {str(s).strip().lower() for s in (disallowed_sources or ()) if str(s).strip()}
+    lic_table = load_licence_table(licence_table)
+    disallowed_lower = validate_disallowed_sources(
+        disallowed_sources,
+        lic_table,
+        extra_sources=_collect_raw_slice_sources(by_kind),
+    )
 
     out = prepare_out_dir(out_dir, ["assertions.parquet", "evidence.parquet", "levels.parquet",
                                     "build_summary.json", "exclusions.csv"])
-    lic = _Licences(load_licence_table(licence_table))
+    lic = _Licences(lic_table)
     disease_id = normalise_curie(manifest["disease_id"])
     exclusions: list[dict[str, Any]] = []
     disallowed_counts: collections.Counter[tuple[str, str, str]] = collections.Counter()
@@ -786,9 +864,9 @@ def build_open_targets_tables(
         if len(disallowed_examples[key]) < 10:
             disallowed_examples[key].append(example)
 
-    def exclude(table: str, reason: str, items: list[str], count: int | None = None) -> None:
+    def exclude(table: str, reason: str, items: list[str], count: int | None = None, *, source: str = AGGREGATOR) -> None:
         if items:
-            exclusions.append({"table": table, "reason": reason, "count": len(items) if count is None else count,
+            exclusions.append({"table": table, "source": source, "reason": reason, "count": len(items) if count is None else count,
                                "examples": items[:10]})
 
     def assertion(**kw: Any) -> dict[str, Any]:
@@ -910,12 +988,12 @@ def build_open_targets_tables(
             no_target.append(f"{canonical_drug_id} {drug['name']}")
         for m in moa_rows:
             if "chembl" in disallowed_lower:
-                if m["targets"]:
+                for t in m["targets"]:
                     record_disallowed(
                         "assertions",
                         "chembl",
                         "disallowed source 'chembl' excluded",
-                        f"{canonical_drug_id} ({chembl_id})",
+                        f"{canonical_drug_id} ({chembl_id}) -> {t['id']}",
                     )
                 continue
             pmids = sorted({i for ref in (m["references"] or []) if ref["source"] == "PubMed" for i in ref["ids"] if i})
@@ -950,7 +1028,13 @@ def build_open_targets_tables(
         gene, ds = req["variables"]["gene"], req["variables"]["ds"]
         ev = doc["data"]["disease"]["evidences"]
         if ds.lower() in disallowed_lower:
-            record_disallowed("evidence", ds, f"disallowed source {ds!r} excluded", f"{gene}/{ds}")
+            for e in ev["rows"]:
+                record_disallowed(
+                    "evidence",
+                    ds,
+                    f"disallowed source {ds!r} excluded",
+                    f"{gene}/{ds}:{e['id']}",
+                )
             continue
         if (gene, ds) not in source_assertion:
             raise ValueError(f"evidence for {gene}/{ds} has no matching association row")

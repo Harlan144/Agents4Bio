@@ -18,26 +18,36 @@ MIN_WHOLE_SENTENCE_WORDS = 4
 MIN_CONTAINED_SENTENCE_WORDS = 6
 MIN_EXACT_SKELETON_CHARS = 12
 MIN_SKELETON_CHARS = 18
+MIN_UNBOUNDED_FREE_TEXT_SKELETON_CHARS = 32
 _EXTRA_INVISIBLE = re.compile(r"[\u034f\u115f\u1160\u180e\u2800\u3164\uffa0\ufe00-\ufe0f\U000e0100-\U000e01ef]")
 _PARAGRAPH_SPLIT_RE = re.compile(r"[\n\r]+")
 _PUNCT_SPLIT_RE = re.compile(r"(?<=[!?;:])\s*|(?<=\.)(?!\d)\s+|(?<!\d)[,.](?=\S)|[,.](?!\d)(?=\S)")
 _BRACKET_SPLIT_RE = re.compile(r"(?=[(\[{])|(?<=[)\]}])")
 _ANY_GLUE_SPLIT_RE = re.compile(r"[^0-9A-Za-z_\u03b1-\u03c9\u0391-\u03a9\s-]+")
 _RAW_GLUE_SPLIT_RE = re.compile(r"[^\w\s-]+")
-_NON_ANCHOR_GLUE_RE = re.compile(r"[^0-9A-Za-z_\u03b1-\u03c9\u0391-\u03a9\s:/()\[\]{}.>,-]+|(?<!\d),|,(?!\d)")
+_NON_ANCHOR_GLUE_RE = re.compile(
+    r"[^0-9A-Za-z_\u03b1-\u03c9\u0391-\u03a9\s:/()\[\]{}.>,-]+|(?<!\d),|,(?!\d)|(?<=[A-Za-z\u03b1-\u03c9\u0391-\u03a9])\.(?=[(\[{]?\d)"
+)
+_GLUE_LETTER_EDGE_RE = re.compile(
+    r"(?<=[a-z\u03b1-\u03c9])(?=[^0-9a-z\u03b1-\u03c9\s])|(?<=[^a-z\u03b1-\u03c9\s])(?=[a-z\u03b1-\u03c9])"
+)
 _NON_ASCII_DASH_RE = re.compile(r"(?:[\u058a\u02d7\u2012-\u2015\u2043\u2e3a\u2e3b\u30a0\ufe58]+|--+)")
 _LEADING_HYPHEN_TAG_RE = re.compile(r"^[^-\s]+-(?=\S)")
 _TRAILING_HYPHEN_TAG_RE = re.compile(r"(?<=\S)-[^-\s]+([.!?]*)$")
 _STANDALONE_MINUS_RE = re.compile(r"(?:^|(?<=[\s;/]))[\u2212\u2796]+(?=$|[\s;/])")
 _ABBREV_END_RE = re.compile(r"(?i)(?:^|[\s(\[{])(?:figs?|eqs?|refs?|nos?|vol|vs|al|e\.g|i\.e|ca|dr|prof|st|etc)\.$")
 _NON_SENTENCE_END_ABBREV_RE = re.compile(
-    r"(?i)(?:^|[\s(\[{])(?:figs?|eqs?|refs?|nos?|vol|vs|e\.g|i\.e|ca|dr|prof|st)\.$"
+    r"(?i)(?:^|[\s(\[{])(?:figs?|eqs?|refs?|vol|e\.g|i\.e|ca|dr|prof)\.$"
 )
 _CAPTION_NUM_PREFIX_RE = re.compile(
     r"(?i)^(?:extended\s+data\s+|supplementary\s+)?(?:fig(?:ure)?s?\.?|tables?)\s+\S+\.$"
 )
-_SKELETON_ASCII_MAP = str.maketrans({"1": "l", "i": "l", "0": "o"})
+_SKELETON_ASCII_MAP = str.maketrans({"1": "l", "i": "l", "0": "o", "m": "rn", "w": "vv", "d": "cl"})
 _KEPT_GREEK_LOWER = frozenset("\u03b1\u03b2\u03b3\u03b4\u03bc\u03c6\u03c8\u03c4\u03bb\u03b6\u03c9")
+_CLOSING_SENT_END_CHARS = frozenset(")\"']}\u00bb\u203a\u27e9\u3009\u300b\u300d\u300f\u3011\u3015\u3017\u3019\u301b")
+_GLUED_CITATION_TRAILER_RE = re.compile(
+    r"(?:\d+(?:[,–-]\d+)*|\[\d+(?:\s*[,–-]\s*\d+)*\]|\(\d+(?:\s*[,–-]\s*\d+)*\)|[\u00b2\u00b3\u00b9\u2070-\u207f*†‡§¶∗⁎]+(?:[,–-][\u00b2\u00b3\u00b9\u2070-\u207f*†‡§¶∗⁎]+)*)+"
+)
 _OPEN_BRACKET_PAIRS = {"(": ")", "[": "]", "{": "}"}
 _CLOSE_BRACKET_PAIRS = {")": "(", "]": "[", "}": "{"}
 _NON_ASCII_BRACKET_MAP = str.maketrans({
@@ -176,7 +186,7 @@ def _is_skeleton_char(ch: str) -> bool:
 
 
 def _skeleton_word(word: str) -> str:
-    return word.translate(_SKELETON_ASCII_MAP).replace("rn", "m").replace("vv", "w").replace("cl", "d")
+    return word.translate(_SKELETON_ASCII_MAP)
 
 
 def _smart_pipes(text: str) -> str:
@@ -199,16 +209,19 @@ def _smart_pipes(text: str) -> str:
 
 def _record_tag_bounds(raw_word: str, lower_word: str, base_offset: int, tag_bounds: set[int]) -> None:
     m = len(raw_word)
-    for k in range(1, m):
-        prev_c = raw_word[k - 1]
-        next_c = raw_word[k]
-        if (
-            (prev_c.isdigit() and next_c.isalpha())
-            or (prev_c.isalpha() and next_c.isdigit())
-            or (prev_c.islower() and next_c.isupper())
-            or (k + 1 < m and prev_c.isupper() and next_c.isupper() and raw_word[k + 1].islower())
-        ):
-            tag_bounds.add(base_offset + len(_skeleton_word(lower_word[:k])))
+    skel_len = 0
+    for k in range(m):
+        if k > 0:
+            prev_c = raw_word[k - 1]
+            next_c = raw_word[k]
+            if (
+                (prev_c.isdigit() and next_c.isalpha())
+                or (prev_c.isalpha() and next_c.isdigit())
+                or (prev_c.islower() and next_c.isupper())
+                or (k + 1 < m and prev_c.isupper() and next_c.isupper() and raw_word[k + 1].islower())
+            ):
+                tag_bounds.add(base_offset + skel_len)
+        skel_len += 2 if lower_word[k] in ("m", "w", "d") else 1
 
 
 def _skeleton_parts_and_bounds(text: str, *, pipe_as_l: bool = False) -> tuple[str, set[int], set[int]]:
@@ -371,6 +384,7 @@ def word_runs(text: str, n: int, paper: bool = False, *, split_glue: bool = Fals
             for variant in (_smart_pipes(block),) if "|" in block else (block,):
                 glue_clean = _NON_ANCHOR_GLUE_RE.sub(" ", fold_lookalikes(variant).lower())
                 _add_word_runs(runs, _tokens(glue_clean), n)
+                _add_word_runs(runs, _tokens(_GLUE_LETTER_EDGE_RE.sub(" ", glue_clean)), n)
     return runs
 
 
@@ -422,6 +436,7 @@ class PaperSentenceIndex:
             short_contained_by_skel_prefix if short_contained_by_skel_prefix is not None else {}
         )
         self.structural_labels = structural_labels if structural_labels is not None else set()
+        self._exact_skels_by_prefix: dict[str, list[str]] | None = None
         self._piped_tables: tuple[
             dict[str, list[tuple[str, tuple[int, ...]]]],
             dict[str, list[tuple[str, str, tuple[int, ...]]]],
@@ -444,6 +459,15 @@ class PaperSentenceIndex:
             short_nol = _build_nol_prefix_map(self.short_contained_by_skel_prefix, 3)
             self._piped_tables = (exact_nol, long_nol, short_nol)
         return self._piped_tables
+
+    def exact_skels_by_prefix(self) -> dict[str, list[str]]:
+        if self._exact_skels_by_prefix is None:
+            by_prefix: dict[str, list[str]] = {}
+            for skel in self.exact_skeletons:
+                if len(skel) >= MIN_EXACT_SKELETON_CHARS:
+                    by_prefix.setdefault(skel[:8], []).append(skel)
+            self._exact_skels_by_prefix = by_prefix
+        return self._exact_skels_by_prefix
 
 
 def _build_nol_prefix_map(
@@ -487,16 +511,21 @@ class PaperLabelSkeletonIndex:
         return self._piped_tables
 
 
-def paper_label_skeleton_index(paper_text: str, n: int) -> PaperLabelSkeletonIndex:
-    """Index skeletons of n consecutive words in non-heading blocks of `paper_text`."""
+def _build_skeleton_window_index(
+    paper_text: str, n: int, *, split_glue: bool
+) -> PaperLabelSkeletonIndex:
     long_by_prefix: dict[str, list[str]] = {}
     short_by_prefix: dict[str, list[str]] = {}
     seen: set[str] = set()
     for block in _blocks(paper_text):
         if block.startswith("#"):
             continue
-        split_text = _ANY_GLUE_SPLIT_RE.sub(" ", fold_lookalikes(block).lower())
-        tok_skels = [_skeleton_with_bounds(w)[0] for w in split_text.split() if _strip_token_punct(w)]
+        if split_glue:
+            split_text = _ANY_GLUE_SPLIT_RE.sub(" ", fold_lookalikes(block).lower())
+            raw_words = [w for w in split_text.split() if _strip_token_punct(w)]
+        else:
+            raw_words = [w for w in _tokens(block) if w != "_sym_"]
+        tok_skels = [s for w in raw_words if (s := _skeleton_with_bounds(w)[0])]
         if len(tok_skels) < n:
             continue
         for i in range(len(tok_skels) - n + 1):
@@ -511,6 +540,16 @@ def paper_label_skeleton_index(paper_text: str, n: int) -> PaperLabelSkeletonInd
     return PaperLabelSkeletonIndex(long_by_prefix, short_by_prefix)
 
 
+def paper_label_skeleton_index(paper_text: str, n: int) -> PaperLabelSkeletonIndex:
+    """Index skeletons of n consecutive words in non-heading blocks of `paper_text`."""
+    return _build_skeleton_window_index(paper_text, n, split_glue=True)
+
+
+def paper_free_text_skeleton_index(paper_text: str, n: int) -> PaperLabelSkeletonIndex:
+    """Index skeletons of n consecutive free-text tokens in non-heading blocks of `paper_text`."""
+    return _build_skeleton_window_index(paper_text, n, split_glue=False)
+
+
 def reproduces_paper_label_skeleton(label: str, index: PaperLabelSkeletonIndex) -> bool:
     """Whether `label`'s skeleton contains the skeleton of an indexed n-word paper window."""
     if not index.long_by_prefix and not index.short_by_prefix:
@@ -518,6 +557,17 @@ def reproduces_paper_label_skeleton(label: str, index: PaperLabelSkeletonIndex) 
     if "|" in label:
         return _matches_contained_with_pipes(label, index.long_by_prefix, index.short_by_prefix, index.piped_tables())
     return _matches_contained_tables(label, index.long_by_prefix, index.short_by_prefix)
+
+
+def reproduces_paper_free_text_skeleton(value: str, index: PaperLabelSkeletonIndex) -> bool:
+    """Whether `value`'s skeleton contains an indexed n-word paper window bounded at least at one end (both when short)."""
+    if not index.long_by_prefix and not index.short_by_prefix:
+        return False
+    if "|" in value:
+        return _matches_contained_with_pipes(
+            value, index.long_by_prefix, index.short_by_prefix, index.piped_tables(), require_bounds=True
+        )
+    return _matches_contained_tables(value, index.long_by_prefix, index.short_by_prefix, require_bounds=True)
 
 
 def paper_sentence_index(
@@ -555,11 +605,16 @@ def paper_sentence_index(
         to_index: list[str] = []
         for sent in sents:
             to_index.append(sent)
-            sub = _split_sentences_outside_brackets(
-                sent, abbrev_re=_NON_SENTENCE_END_ABBREV_RE, require_sentence_start=True
-            )
-            if len(sub) > 1:
-                to_index.extend(sub)
+            for ignore_b in (False, True):
+                sub = _split_sentences_outside_brackets(
+                    sent,
+                    abbrev_re=_NON_SENTENCE_END_ABBREV_RE,
+                    ignore_brackets=ignore_b,
+                    require_closer_upper=False,
+                    split_glued_citations=True,
+                )
+                if len(sub) > 1:
+                    to_index.extend(sub)
         for sent in dict.fromkeys(to_index):
             sent_toks = tuple(_sentence_tokens(sent))
             if len(sent_toks) >= min_exact_words:
@@ -670,9 +725,12 @@ def _split_sentences_outside_brackets(
     *,
     abbrev_re: re.Pattern[str] = _ABBREV_END_RE,
     require_sentence_start: bool = False,
+    ignore_brackets: bool = False,
+    require_closer_upper: bool = True,
+    split_glued_citations: bool = False,
 ) -> list[str]:
     parts: list[str] = []
-    deltas = _matched_bracket_deltas(text)
+    deltas = None if ignore_brackets else _matched_bracket_deltas(text)
     start = 0
     depth = 0
     i = 0
@@ -681,17 +739,65 @@ def _split_sentences_outside_brackets(
         if deltas is not None:
             depth += deltas[i]
         ch = text[i]
-        if depth == 0 and ch in ".!?" and i + 1 < n and text[i + 1].isspace():
-            seg = text[start : i + 1]
-            if not abbrev_re.search(seg):
-                j = i + 1
-                while j < n and text[j].isspace():
-                    j += 1
-                if not require_sentence_start or (j < n and not text[j].islower() and text[j] not in "([{"):
-                    parts.append(seg)
-                    i = j
-                    start = j
-                    continue
+        if ch in ".!?":
+            if depth == 0 and i + 1 < n and text[i + 1].isspace():
+                seg = text[start : i + 1]
+                if not abbrev_re.search(seg):
+                    j = i + 1
+                    while j < n and text[j].isspace():
+                        j += 1
+                    if not require_sentence_start or (j < n and not text[j].islower() and text[j] not in "([{"):
+                        parts.append(seg)
+                        i = j
+                        start = j
+                        continue
+            elif i + 1 < n:
+                k = i + 1
+                close_depth = depth
+                while k < n and text[k] in _CLOSING_SENT_END_CHARS:
+                    if deltas is not None:
+                        close_depth += deltas[k]
+                    k += 1
+                split_end = k if k > i + 1 else -1
+                if close_depth == 0 and k < n and not text[k].isspace() and split_glued_citations:
+                    if not (k == i + 1 and text[k].isdigit() and i > 0 and text[i - 1].isdigit()):
+                        m = _GLUED_CITATION_TRAILER_RE.match(text, k)
+                        if m is not None:
+                            end = m.end()
+                            if deltas is not None:
+                                for idx_c in range(k, end):
+                                    close_depth += deltas[idx_c]
+                            while end < n and text[end] in _CLOSING_SENT_END_CHARS:
+                                if deltas is not None:
+                                    close_depth += deltas[end]
+                                end += 1
+                            split_end = end
+                if (
+                    split_end != -1
+                    and close_depth == 0
+                    and (split_end < n and text[split_end].isspace() or (split_end > k and split_end == n))
+                    and not abbrev_re.search(text[start : i + 1])
+                ):
+                    j = split_end
+                    while j < n and text[j].isspace():
+                        j += 1
+                    used_citation = split_end > k
+                    if used_citation and split_end == n:
+                        parts.append(text[start:k])
+                        i = n
+                        start = n
+                        depth = close_depth
+                        continue
+                    if (
+                        j < n
+                        and (used_citation or not require_closer_upper or text[j].isupper())
+                        and (not require_sentence_start or (not text[j].islower() and text[j] not in "([{"))
+                    ):
+                        parts.append(text[start:k] if used_citation else text[start:split_end])
+                        i = j
+                        start = j
+                        depth = close_depth
+                        continue
         i += 1
     if start < n:
         parts.append(text[start:])
@@ -747,27 +853,52 @@ def _matches_contained_tables(
     short_by_prefix: dict[str, list[str]],
     *,
     pipe_as_l: bool = False,
+    require_bounds: bool = False,
 ) -> bool:
     skel, bounds, tag_bounds = _skeleton_parts_and_bounds(text, pipe_as_l=pipe_as_l)
+    all_bounds = bounds | tag_bounds
     if long_by_prefix and len(skel) >= MIN_SKELETON_CHARS:
         for pos in range(len(skel) - MIN_SKELETON_CHARS + 1):
             candidates = long_by_prefix.get(skel[pos : pos + 8])
             if not candidates:
                 continue
             for sent_skel in candidates:
-                if skel.startswith(sent_skel, pos):
+                if skel.startswith(sent_skel, pos) and (
+                    not require_bounds
+                    or len(sent_skel) >= MIN_UNBOUNDED_FREE_TEXT_SKELETON_CHARS
+                    or pos in all_bounds
+                    or (pos + len(sent_skel)) in all_bounds
+                ):
                     return True
     if short_by_prefix and len(skel) >= 6:
-        all_bounds = bounds | tag_bounds
-        for pos in sorted(all_bounds):
+        sorted_bounds = sorted(all_bounds)
+        for pos in sorted_bounds:
             if pos + 6 > len(skel):
                 break
             candidates = short_by_prefix.get(skel[pos : pos + 4])
             if not candidates:
                 continue
             for sent_skel in candidates:
-                if skel.startswith(sent_skel, pos) and (pos + len(sent_skel)) in all_bounds:
+                if skel.startswith(sent_skel, pos) and (
+                    (pos + len(sent_skel)) in all_bounds
+                    or (not require_bounds and len(sent_skel) >= MIN_EXACT_SKELETON_CHARS)
+                ):
                     return True
+        if not require_bounds:
+            for end_pos in sorted_bounds:
+                if end_pos < MIN_EXACT_SKELETON_CHARS:
+                    continue
+                lo_pos = max(0, end_pos - MIN_SKELETON_CHARS + 1)
+                hi_pos = max(0, end_pos - MIN_EXACT_SKELETON_CHARS + 1)
+                for pos in range(lo_pos, hi_pos):
+                    if pos in all_bounds:
+                        continue
+                    candidates = short_by_prefix.get(skel[pos : pos + 4])
+                    if not candidates:
+                        continue
+                    for sent_skel in candidates:
+                        if pos + len(sent_skel) == end_pos and skel.startswith(sent_skel, pos):
+                            return True
     return False
 
 
@@ -775,6 +906,8 @@ def _matches_piped_contained_tables(
     text: str,
     long_nol: dict[str, list[tuple[str, str, tuple[int, ...]]]],
     short_nol: dict[str, list[tuple[str, str, tuple[int, ...]]]],
+    *,
+    require_bounds: bool = False,
 ) -> bool:
     t_nol, gaps, min_l, max_l, skel_max = _parse_piped_skeleton(text)
     if long_nol and skel_max >= MIN_SKELETON_CHARS:
@@ -784,13 +917,19 @@ def _matches_piped_contained_tables(
             for candidates in buckets:
                 if not candidates:
                     continue
-                for _, sent_nol, sent_l in candidates:
+                for sent_skel, sent_nol, sent_l in candidates:
                     m = len(sent_nol)
                     if pos + m > len(t_nol) or not t_nol.startswith(sent_nol, pos):
                         continue
                     if sent_l[0] <= max_l[pos] and sent_l[-1] <= max_l[pos + m]:
                         if all(min_l[pos + j] <= sent_l[j] <= max_l[pos + j] for j in range(1, m)):
-                            return True
+                            if (
+                                not require_bounds
+                                or len(sent_skel) >= MIN_UNBOUNDED_FREE_TEXT_SKELETON_CHARS
+                                or _gap_has_suffix_bound(gaps[pos], sent_l[0], pos == 0)
+                                or _gap_has_prefix_bound(gaps[pos + m], sent_l[-1], pos + m == len(t_nol))
+                            ):
+                                return True
     if short_nol and skel_max >= 6:
         short_fallback = short_nol.get("", ())
         for pos in range(len(t_nol) + 1):
@@ -798,14 +937,16 @@ def _matches_piped_contained_tables(
             for candidates in buckets:
                 if not candidates:
                     continue
-                for _, sent_nol, sent_l in candidates:
+                for sent_skel, sent_nol, sent_l in candidates:
                     m = len(sent_nol)
                     if pos + m > len(t_nol) or not t_nol.startswith(sent_nol, pos):
                         continue
                     if not all(min_l[pos + j] <= sent_l[j] <= max_l[pos + j] for j in range(1, m)):
                         continue
-                    if _gap_has_suffix_bound(gaps[pos], sent_l[0], pos == 0) and _gap_has_prefix_bound(
-                        gaps[pos + m], sent_l[-1], pos + m == len(t_nol)
+                    has_start = _gap_has_suffix_bound(gaps[pos], sent_l[0], pos == 0)
+                    has_end = _gap_has_prefix_bound(gaps[pos + m], sent_l[-1], pos + m == len(t_nol))
+                    if (has_start and has_end) or (
+                        not require_bounds and len(sent_skel) >= MIN_EXACT_SKELETON_CHARS and (has_start or has_end)
                     ):
                         return True
     return False
@@ -844,12 +985,14 @@ def _matches_contained_with_pipes(
         dict[str, list[tuple[str, str, tuple[int, ...]]]],
         dict[str, list[tuple[str, str, tuple[int, ...]]]],
     ],
+    *,
+    require_bounds: bool = False,
 ) -> bool:
     long_nol, short_nol = piped_tables
-    if _matches_piped_contained_tables(text, long_nol, short_nol):
+    if _matches_piped_contained_tables(text, long_nol, short_nol, require_bounds=require_bounds):
         return True
     for variant in dict.fromkeys((text.replace("|", "l"), _smart_pipes(text))):
-        if _matches_contained_tables(variant, long_by_prefix, short_by_prefix):
+        if _matches_contained_tables(variant, long_by_prefix, short_by_prefix, require_bounds=require_bounds):
             return True
     return False
 
@@ -858,6 +1001,40 @@ def _matches_contained_skeleton(text: str, index: PaperSentenceIndex, *, pipe_as
     return _matches_contained_tables(
         text, index.contained_by_skel_prefix, index.short_contained_by_skel_prefix, pipe_as_l=pipe_as_l
     )
+
+
+def _matches_exact_skeletons_contained(text: str, index: PaperSentenceIndex) -> bool:
+    by_prefix = index.exact_skels_by_prefix()
+    if not by_prefix:
+        return False
+    if "|" in text:
+        for variant in dict.fromkeys((text.replace("|", "l"), text.replace("|", " "), _smart_pipes(text))):
+            if _matches_exact_skeletons_contained(variant, index):
+                return True
+        return False
+    skel, bounds, tag_bounds = _skeleton_parts_and_bounds(text)
+    if len(skel) < MIN_EXACT_SKELETON_CHARS or len(bounds) < 2:
+        return False
+    sorted_bounds = sorted(bounds)
+    first_word_end = sorted_bounds[1]
+    last_word_start = sorted_bounds[-2]
+    scan_positions = set(range(min(first_word_end, len(skel) - MIN_EXACT_SKELETON_CHARS + 1)))
+    if tag_bounds:
+        scan_positions.update(pos for pos in (tag_bounds | {0}) if pos + MIN_EXACT_SKELETON_CHARS <= len(skel))
+    end_bounds = tag_bounds | {len(skel)}
+    for pos in sorted(scan_positions):
+        candidates = by_prefix.get(skel[pos : pos + 8])
+        if not candidates:
+            continue
+        for sent_skel in candidates:
+            end_pos = pos + len(sent_skel)
+            if not skel.startswith(sent_skel, pos):
+                continue
+            if (pos < first_word_end and end_pos > last_word_start) or (
+                tag_bounds and (pos in tag_bounds or end_pos in tag_bounds) and end_pos in end_bounds
+            ):
+                return True
+    return False
 
 
 def reproduces_paper_sentence(
@@ -902,6 +1079,8 @@ def reproduces_paper_sentence(
             or len(p_bounds) - 1 >= index.min_exact_words
             or len(p_skel) >= MIN_EXACT_SKELETON_CHARS
         ) and p_skel in index.exact_skeletons:
+            return True
+        if _matches_exact_skeletons_contained(piece, index):
             return True
         if has_pipe and "|" in piece:
             if _matches_piped_exact(piece, index):
@@ -948,6 +1127,13 @@ def reproduces_paper_sentence(
                     k = len(sent_toks)
                     if i + k <= len(toks) and toks[i : i + k] == sent_toks:
                         return True
+    if index.exact_skeletons:
+        if _matches_exact_skeletons_contained(raw_translated, index):
+            return True
+        if raw_clean != folded and _RAW_GLUE_SPLIT_RE.search(raw_clean):
+            split_clean = _RAW_GLUE_SPLIT_RE.sub(" ", raw_clean)
+            if _matches_exact_skeletons_contained(split_clean, index):
+                return True
     if index.contained_by_skel_prefix or index.short_contained_by_skel_prefix:
         if has_pipe:
             if _matches_contained_with_pipes(

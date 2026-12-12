@@ -2366,6 +2366,12 @@ class Registry:
                             raise RuntimeError(f"conflicting ChEMBL->ChEBI crosswalk entries for {chembl}: {prev} vs {chebi}")
                         merged[chembl] = chebi
         self._crosswalk_chembl_to_chebi_cache = merged
+        unknown = sorted({chebi for chebi in merged.values() if not self.exists(chebi, expected_types={"chemical"})})
+        if unknown:
+            raise ValueError(
+                f"ChEMBL->ChEBI crosswalk in {reg_dir} references unregistered or non-chemical ChEBI ID(s): "
+                f"{', '.join(unknown)}"
+            )
         return self._crosswalk_chembl_to_chebi_cache
 
     def chembl_to_chebi_map(self) -> dict[str, str]:
@@ -2403,6 +2409,115 @@ class Registry:
 
 
 _CHEMBL_MAP_CACHE: dict[tuple[str, ...], dict[str, str]] = {}
+_KNOWN_CHEBI_CACHE: dict[tuple[str, str, str], frozenset[str]] = {}
+
+
+def _resolve_registry_dir(
+    registry_dir: str | Path | None = None,
+    *,
+    repo_root: Path | None = None,
+) -> tuple[Path, Path]:
+    if registry_dir is not None:
+        reg_dir = Path(registry_dir)
+    else:
+        root = find_repo_root(repo_root or Path(__file__).resolve())
+        reg_dir = root / "registry"
+    return reg_dir, reg_dir / "seed_terms.yaml"
+
+
+def known_chemical_chebi_ids(
+    registry_dir: str | Path | None = None,
+    *,
+    repo_root: Path | None = None,
+) -> frozenset[str]:
+    """Return the set of registered chemical ChEBI IDs in a registry directory."""
+    reg_dir, seed_path = _resolve_registry_dir(registry_dir, repo_root=repo_root)
+    if seed_path.is_symlink():
+        raise RuntimeError(f"{seed_path} is a symlink; refusing to read it")
+    _require_plain_file(seed_path)
+    seed_sha = _sha256(seed_path)
+    snap_path = reg_dir / V1_SNAPSHOT
+    if snap_path.is_symlink():
+        raise RuntimeError(f"{snap_path} is a symlink; refusing to read it")
+    snap_sha = _sha256(snap_path) if snap_path.is_file() else ""
+    cache_key = (str(reg_dir.resolve()), seed_sha, snap_sha)
+    if cache_key in _KNOWN_CHEBI_CACHE:
+        return _KNOWN_CHEBI_CACHE[cache_key]
+
+    seed_doc = yaml.safe_load(seed_path.read_text(encoding="utf-8")) or {}
+    seed_terms = {t["id"]: t for t in seed_doc.get("terms", []) if isinstance(t, dict) and "id" in t}
+    known: set[str] = set()
+    for tid, term in seed_terms.items():
+        if term.get("type") == "chemical":
+            chebi = normalise_chebi_id(tid)
+            if chebi:
+                known.add(chebi)
+
+    manifest_path = reg_dir / V1_MANIFEST
+    if manifest_path.is_file() and not manifest_path.is_symlink():
+        plan = compute_v1_index_plan(reg_dir, seed_path)
+        if verify_index_file(plan["index_path"], plan["digest"]):
+            conn = sqlite3.connect(f"file:{plan['index_path']}?mode=ro", uri=True)
+            try:
+                for (tid,) in conn.execute("SELECT id FROM terms WHERE type = 'chemical' AND id LIKE 'CHEBI:%'"):
+                    if tid in seed_terms:
+                        continue
+                    chebi = normalise_chebi_id(tid)
+                    if chebi:
+                        known.add(chebi)
+            finally:
+                conn.close()
+            frozen = frozenset(known)
+            _KNOWN_CHEBI_CACHE[cache_key] = frozen
+            return frozen
+
+    if snap_path.is_file():
+        with gzip.open(snap_path, "rt", encoding="utf-8") as f:
+            for line in f:
+                if '"CHEBI:' not in line:
+                    continue
+                t = json.loads(line)
+                tid = t.get("id")
+                if not tid or tid in seed_terms or t.get("type") != "chemical":
+                    continue
+                chebi = normalise_chebi_id(tid)
+                if chebi:
+                    known.add(chebi)
+
+    frozen = frozenset(known)
+    _KNOWN_CHEBI_CACHE[cache_key] = frozen
+    return frozen
+
+
+def validate_chemical_chebi_ids(
+    chebi_ids: Iterable[str],
+    *,
+    registry: Any | None = None,
+    registry_dir: str | Path | None = None,
+    repo_root: Path | None = None,
+) -> None:
+    """Raise ValueError if any ChEBI ID is absent from the registry or not a chemical term."""
+    ids = sorted({cid for cid in chebi_ids if cid})
+    if not ids:
+        return
+    if registry is not None:
+        if hasattr(registry, "exists"):
+            missing = [cid for cid in ids if not registry.exists(cid, expected_types={"chemical"})]
+        elif hasattr(registry, "get"):
+            missing = [
+                cid for cid in ids
+                if (term := registry.get(cid)) is None or term.get("type") != "chemical"
+            ]
+        else:
+            known = known_chemical_chebi_ids(registry_dir, repo_root=repo_root)
+            missing = [cid for cid in ids if cid not in known]
+    else:
+        known = known_chemical_chebi_ids(registry_dir, repo_root=repo_root)
+        missing = [cid for cid in ids if cid not in known]
+    if missing:
+        raise ValueError(
+            f"ChEMBL->ChEBI crosswalk references unregistered or non-chemical ChEBI ID(s): {', '.join(missing)}"
+        )
 
 
 def load_chembl_to_chebi_from_registry_dir(
@@ -2485,7 +2600,12 @@ def load_chembl_to_chebi_from_registry_dir(
             if norm and CHEMBL_ID_RE.fullmatch(norm):
                 candidates[norm].add(chebi)
 
+    known_chebis: set[str] = set()
     for tid, term in seed_terms.items():
+        if term.get("type") == "chemical":
+            chebi = normalise_chebi_id(tid)
+            if chebi:
+                known_chebis.add(chebi)
         _collect(tid, term)
     if snap_path.is_file():
         with gzip.open(snap_path, "rt", encoding="utf-8") as f:
@@ -2499,10 +2619,18 @@ def load_chembl_to_chebi_from_registry_dir(
                 seed_t = seed_terms.get(tid)
                 if seed_t is not None and seed_t.get("name", "").lower() != t.get("name", "").lower():
                     continue
+                if t.get("type") == "chemical":
+                    chebi = normalise_chebi_id(tid)
+                    if chebi:
+                        known_chebis.add(chebi)
                 _collect(tid, t)
     for cp in cw_paths:
         if cp.is_file():
             for chembl, chebi in load_chembl_to_chebi_crosswalk(cp).items():
+                if chebi not in known_chebis:
+                    raise ValueError(
+                        f"{cp}: ChEBI ID {chebi!r} is not a registered chemical term"
+                    )
                 candidates[chembl].add(chebi)
 
     out = {k: next(iter(v)) for k, v in sorted(candidates.items()) if len(v) == 1}

@@ -35,9 +35,13 @@ from a4b.imports import (
     ID_COLUMN,
     LICENCE_TABLE,
     SCHEMAS,
+    _collect_raw_slice_sources,
+    _load_raw,
     build_open_targets_tables,
+    load_licence_table,
     normalise_curie,
     read_table,
+    validate_disallowed_sources,
     validate_table,
     write_table,
 )
@@ -445,6 +449,7 @@ def _content_signature(manifest: dict[str, Any]) -> dict[str, Any]:
         "diseases": manifest.get("diseases"),
         "combined_layers": manifest.get("combined_layers"),
         "disallowed_sources": manifest.get("disallowed_sources"),
+        "chembl_crosswalk_sha256": manifest.get("chembl_crosswalk_sha256"),
         "n_assertions_imported": manifest.get("n_assertions_imported"),
         "n_assertions_contributed": manifest.get("n_assertions_contributed"),
         "n_evidence": manifest.get("n_evidence"),
@@ -497,6 +502,35 @@ def _resolve_canonical_release_tag(releases_dir: Path, chosen_rel: str) -> str:
             f"{releases_dir} contains duplicate equivalent release directories for {chosen_rel!r}: {matches}"
         )
     return matches[0] if matches else chosen_rel
+
+
+def _resolve_deterministic_imported_at(verified_slices: Sequence[tuple[str, Path, dict[str, Any]]]) -> str:
+    fetched_times: list[datetime] = []
+    all_have_fetched_at = True
+    for _, rdir, raw_manifest in verified_slices:
+        raw_ts = raw_manifest.get("fetched_at")
+        if isinstance(raw_ts, str) and raw_ts.strip():
+            try:
+                dt = datetime.fromisoformat(raw_ts.strip())
+            except ValueError as exc:
+                raise ValueError(f"{rdir / 'manifest.json'}: invalid fetched_at timestamp {raw_ts!r}") from exc
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            fetched_times.append(dt.astimezone(timezone.utc))
+        else:
+            all_have_fetched_at = False
+    if all_have_fetched_at and fetched_times:
+        return max(fetched_times).isoformat(timespec="seconds")
+    epoch = (os.environ.get("SOURCE_DATE_EPOCH") or "").strip()
+    if epoch:
+        if not epoch.isdigit():
+            raise ValueError(f"SOURCE_DATE_EPOCH must be a non-negative integer, got {epoch!r}")
+        return datetime.fromtimestamp(int(epoch), tz=timezone.utc).isoformat(timespec="seconds")
+    if fetched_times:
+        return max(fetched_times).isoformat(timespec="seconds")
+    raise ValueError(
+        "cannot determine deterministic imported_at: raw slice manifest.json lacks fetched_at and SOURCE_DATE_EPOCH is unset"
+    )
 
 
 def verify_quarterly_release_dir(release_dir: str | Path) -> dict[str, Any]:
@@ -632,9 +666,12 @@ def import_open_targets_quarterly(
         if bad_layers:
             raise ValueError(f"unknown layers in combine: {bad_layers}")
 
+    crosswalk_sha256: str | None = None
     if isinstance(eff_crosswalk, (str, Path)):
-        _refuse_symlink(Path(eff_crosswalk), "chembl_crosswalk")
-        resolved_crosswalk: Any = load_chembl_to_chebi_crosswalk(eff_crosswalk)
+        cw_path = Path(eff_crosswalk)
+        _refuse_symlink(cw_path, "chembl_crosswalk")
+        crosswalk_sha256 = _sha256_bytes(read_regular_file(cw_path))
+        resolved_crosswalk: Any = load_chembl_to_chebi_crosswalk(cw_path)
     else:
         resolved_crosswalk = eff_crosswalk
 
@@ -662,6 +699,18 @@ def import_open_targets_quarterly(
         if len(raw_releases) != 1:
             raise ValueError(f"raw slices mix releases {sorted(raw_releases)}; pass explicit --release")
         chosen_rel = next(iter(raw_releases))
+
+    if eff_disallowed:
+        lic_table = load_licence_table(licence_table)
+        lic_lower = {k.lower() for k in lic_table}
+        extra_sources: set[str] = set()
+        if any(not isinstance(s, str) or not s.strip() or s.strip().lower() not in lic_lower for s in eff_disallowed):
+            for _, rdir, _ in verified_slices:
+                _, by_kind = _load_raw(rdir)
+                extra_sources.update(_collect_raw_slice_sources(by_kind))
+        validate_disallowed_sources(eff_disallowed, lic_table, extra_sources=extra_sources)
+
+    imported_at = _resolve_deterministic_imported_at(verified_slices)
 
     root.mkdir(parents=True, exist_ok=True)
     releases_dir = root / "releases"
@@ -729,7 +778,7 @@ def import_open_targets_quarterly(
             for ex in dsum.get("exclusions", []):
                 all_exclusions.append({
                     "table": ex["table"],
-                    "source": ex.get("source") or disease_curie,
+                    "source": ex.get("source") or "open_targets",
                     "licence_layer": "excluded",
                     "reason": ex["reason"],
                     "count": int(ex["count"]),
@@ -862,6 +911,7 @@ def import_open_targets_quarterly(
             "layers": list(LAYERS),
             "combined_layers": eff_combine,
             "disallowed_sources": sorted({s.lower() for s in eff_disallowed}),
+            "chembl_crosswalk_sha256": crosswalk_sha256,
             "n_assertions_imported": merged_assertions.num_rows,
             "n_assertions_contributed": n_contrib,
             "n_evidence": merged_evidence.num_rows,
@@ -877,7 +927,7 @@ def import_open_targets_quarterly(
             "views": verified_views,
             "files": sorted(sha_map),
             "sha256": sha_map,
-            "imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "imported_at": imported_at,
         }
         (pkg_dir / "release_manifest.json").write_text(
             json.dumps(manifest_out, indent=2) + "\n", encoding="utf-8"

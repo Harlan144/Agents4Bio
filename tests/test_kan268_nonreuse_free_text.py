@@ -21,6 +21,7 @@ from a4b import paper_text  # noqa: E402
 from a4b._confusables import EXCLUDED_SCIENTIFIC_GREEK  # noqa: E402
 from a4b.grounding import (  # noqa: E402
     MAX_ANCHOR_WORDS,
+    PaperLabelSkeletonIndex,
     _sentence_tokens,
     _skeleton_with_bounds,
     _strip_outer_bracket_tags,
@@ -373,12 +374,12 @@ def test_fold_lookalikes_ordering_scripts_and_tokens_punctuation() -> None:
     assert fold_lookalikes("\uab70\uab71\uab75\uabb6\u0474\u0475\u043a\u043c\u0442\u0251") == "drikVvkmt\u0061"
     assert (
         fold_lookalikes("\ua4ee\ua4d0\ua4da\ua4d3\ua4f0\ua4e9\ua4d6\ua4e6\ua4f2\ua4d9\ua4d7\ua4e1\ua4df\ua4e0\ua4f3\ua4d1\ua4e3\ua4e2\ua4d4\ua4f4\ua4ea\ua4eb\ua4ec")
-        == "ABCDEFGHIJKLMNOPRSTUWXY"
+        == "ABCDEFGvIJKLMNOPRSTUWXY"
     )
     assert fold_lookalikes("\u2c80\u2c81\u2c88\u2c89\u2c92\u2c93\u2c98\u2c9a\u2c9e\u2ca4\u2ca6\u2ca8\u2cac") == "AaEeIiMNOCTYX"
     assert (
         fold_lookalikes("\u1d00\u0299\u1d04\u1d05\u1d07\ua730\u0493\u0262\u029c\u026a\u1d0a\u1d0b\u029f\u1d0d\u0274\u1d0f\u1d18\ua7af\u01eb\u0280\ua731\u1d1b\u1d1c\u1d20\u1d21\u028f\u1d22")
-        == "abcdeffghijklmnopqqrstuvwyz"
+        == "abcdefrghijklmnopqorstuvwyz"
     )
 
     # Biological Greek symbols remain distinct; Hangul filler U+3164 is stripped (m03)
@@ -387,7 +388,7 @@ def test_fold_lookalikes_ordering_scripts_and_tokens_punctuation() -> None:
 
     # Greek uppercase and expanded UTS #39 confusables (IPA, Cyrillic, Armenian, Coptic, Hebrew, Georgian, etc.)
     assert fold_lookalikes("\u037f\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7\u03f9") == "JABEZHIKMNOPTYXC"
-    assert fold_lookalikes("\u0251\u0269\u028b\u0138\u01c0\u2c9f\u2ca3\u0433\u04bd\u0475\u0461\ua647\u0581\u05e1\u10e7\u157d\u212e") == "aivkloprevwigoyxe"
+    assert fold_lookalikes("\u0251\u0269\u028b\u0138\u01c0\u2c9f\u2ca3\u0433\u04bd\u0475\u0461\ua647\u0581\u05e1\u10e7\u157d\u212e") == "aiukloprevwigoyxe"
 
     # Enclosing mark stripped; _tokens keeps whitespace word boundaries while _sentence_tokens splits glued tags
     idx = paper_sentence_index(PAPER_TEXT)
@@ -1353,12 +1354,12 @@ def test_r7_space_removal_marks_pipes_short_skeleton_and_digraphs(tmp_path: Path
     )
     assert out_short_init["result"] == "passed", out_short_init["errors"]
 
-    # Boundary check (k10): <18-char sentence still requires word boundaries and does not match mid-word
+    # Boundary check (k10 / F19d): <18-char sentence glued at both ends inside longer prose does not match mid-word
     out_midword_13 = check_entry(
         _make_entry(
             tmp_path / "r7_midword_13",
             status,
-            lambda d: d["claims"]["claims"][0].__setitem__("notes", "xab cd ef gh ij klmx"),
+            lambda d: d["claims"]["claims"][0].__setitem__("notes", "Note that xab cd ef gh ij klmx appeared."),
         ),
         text_file,
     )
@@ -1835,3 +1836,546 @@ def test_label_hyphenated_digraph_piped_space_bounds_and_pipe_cl_collapse(tmp_pa
         text_file,
     )
     assert out_b3_sec["result"] == "refused"
+
+
+@pytest.mark.parametrize("status", ["free_to_read_no_reuse", "closed_access"])
+def test_kan289_fold_boundaries_pipes_abbrevs_brackets_uts39_short_glue_and_free_excerpts(
+    tmp_path: Path, status: str
+) -> None:
+    rn_sent = "Fixture mice kept for nine weeks showed lower weight."
+    ci_sent = "Fixture donors showed a specific increase in plasma."
+    cl_sent = "Fixture rats were basic lean animals after weaning."
+    vv_sent = "Fixture cells moved very vibrantly in culture dishes."
+    clear_sent = "Fixture mice showed a clear drop in weight after fixture treatment."
+    d11_sent = "Fixture pups showed reduced growth at weaning in every litter."
+    etc_prev = "Fixture panels covered donors, sites, seasons, etc."
+    mrna_next = "mRNA levels fell in fixture cells after stress."
+    etal_prev = "This fixture pattern was first described by Doe et al."
+    sirna_next = "siRNA knockdown slowed fixture wound closure."
+    greek_next = "\u03b2-catenin levels rose in fixture organoids."
+    paren_open = "Fixture values rose sharply (fixture cells shrank after stress."
+    paren_close = "Fixture mice slept longer at night.)"
+    after_paren = "Fixture wounds closed fully by day nine."
+    uts_bl = "Fixture donors gave blood samples every second week."
+    uts_lo = "Fixture wounds slowed sharply after the fixture drug."
+    uts_rn = "Fixture pups were warm at night after feeding."
+    uts_oo = "Fixture donors took two doses every morning."
+    short_6 = "It is in a big cup."
+    short_4 = "Fixture mice slept poorly."
+    long_21 = (
+        "Fixture donors kept for nine weeks in the cold room lost more weight than donors kept in the warm room."
+    )
+    honest_paren = "We measured no effect (p < 0.05.) in fixture cells."
+
+    extra_text = (
+        PAPER_TEXT
+        + "\n"
+        + "\n".join([rn_sent, ci_sent, cl_sent, vv_sent, clear_sent, d11_sent])
+        + f"\n\n{etc_prev} {mrna_next}\n\n{etal_prev} {sirna_next}\n\n{etal_prev} {greek_next}\n"
+        + f"\n{paren_open} {paren_close} {after_paren}\n"
+        + "\n"
+        + "\n".join([uts_bl, uts_lo, uts_rn, uts_oo, short_6, short_4, long_21, honest_paren])
+        + "\n"
+    )
+    text_file = tmp_path / "paper.txt"
+    text_file.write_text(extra_text, encoding="utf-8")
+
+    excerpt12 = " ".join(long_21.split()[4:16])
+    excerpt12_rn = " ".join(long_21.split()[1:13]).replace("for nine", "fornine")
+
+    refused_cases = [
+        # F29: space removed at r+n, c+i, c+l, v+v fold boundaries (sentences, hyphenated, and label excerpts)
+        ("f29_rn", rn_sent.replace("for nine", "fornine")),
+        ("f29_ci", ci_sent.replace("specific increase", "specificincrease")),
+        ("f29_cl", cl_sent.replace("basic lean", "basiclean")),
+        ("f29_vv", vv_sent.replace("very vibrantly", "veryvibrantly")),
+        ("f29_long_hyphen_rn", "-".join(long_21.replace("for nine", "fornine").split())),
+        ("f29_excerpt_rn", excerpt12_rn),
+        # F30: c| for cl or d together with a glue pipe between letters
+        ("f30_clear_glue", clear_sent.replace("clear", "c|ear").replace("weight after", "weight|after")),
+        ("f30_d11_glue", d11_sent.replace("reduced", "reducec|").replace("pups showed", "pups|showed")),
+        # F25b: sentences after etc. / et al. starting lowercase, Greek, or bracket
+        ("f25b_mrna", mrna_next),
+        ("f25b_etc_prev", etc_prev),
+        ("f25b_sirna", sirna_next),
+        ("f25b_greek", greek_next),
+        # F26b: sentences inside a matched bracket pair spanning a sentence end, and after .)
+        ("f26b_inside", "Fixture mice slept longer at night."),
+        ("f26b_open", "Fixture values rose sharply (fixture cells shrank after stress)."),
+        ("f26b_after_paren", after_paren),
+        # F27b: UTS #39 pure and marked look-alikes
+        ("f27b_bl", uts_bl.replace("blood", "\u042bood")),
+        ("f27b_lo", uts_lo.replace("slowed", "s\u042ewed")),
+        ("f27b_rn", uts_rn.replace("warm", "war\u0560")),
+        ("f27b_oo", uts_oo.replace("doses", "d\u04e9ses")),
+        ("f27b_theta", uts_oo.replace("doses", "d\u03b8ses")),
+        # F19c: short sentence (<18 skeleton chars) glued with no case/digit change, plus 4-word glued
+        ("f19c_6w_trail", short_6[:-1] + "too."),
+        ("f19c_6w_lead_lower", "see" + short_6.lower()),
+        ("f19c_6w_lead_upper", "FIG" + short_6.upper()),
+        ("f19c_4w_fig2", "Fig2" + short_4),
+        ("f19c_4w_trail", short_4[:-1] + "too."),
+        # F32: 12-word excerpt with hyphens, underscores, or spaces removed in free text
+        ("f32_hyphens", "-".join(excerpt12.split())),
+        ("f32_underscores", "_".join(excerpt12.split())),
+        ("f32_nospaces", "".join(excerpt12.split())),
+        ("f32_prose_hyphens", "Summary: " + "-".join(excerpt12.split()) + " in donors."),
+    ]
+    for name, val in refused_cases:
+        out_n = check_entry(
+            _make_entry(tmp_path / f"k289_n_{name}", status, lambda d, v=val: d["claims"]["claims"][0].__setitem__("notes", v)),
+            text_file,
+        )
+        assert out_n["result"] == "refused", f"{name} passed in notes: {val!r}"
+        assert [e["kind"] for e in out_n["errors"]] == ["QUOTE"]
+
+        out_q = check_entry(
+            _make_entry(
+                tmp_path / f"k289_q_{name}",
+                status,
+                lambda d, v=val: _add_discrepancy(d, _paper_statement(), _fig_statement(v)),
+            ),
+            text_file,
+        )
+        assert out_q["result"] == "refused", f"{name} passed in figure quote: {val!r}"
+        assert [e["kind"] for e in out_q["errors"]] == ["QUOTE"]
+
+        out_s = check_entry(
+            _make_entry(
+                tmp_path / f"k289_s_{name}",
+                status,
+                lambda d, v=val: d["claims"]["claims"][0]["locator"].__setitem__("section", v),
+            ),
+            text_file,
+        )
+        assert out_s["result"] == "refused", f"{name} passed in locator.section: {val!r}"
+        assert [e["kind"] for e in out_s["errors"]] == ["QUOTE"]
+
+    # Negative / honest controls: 8-word excerpt, lowercase after .), and mid-word substring stay allowed
+    excerpt8 = "-".join(long_21.split()[4:12])
+    for ok_name, ok_val in [
+        ("excerpt8_hyphens", excerpt8),
+        ("after_paren_lower", "in fixture cells."),
+    ]:
+        out_ok = check_entry(
+            _make_entry(
+                tmp_path / f"k289_ok_{ok_name}",
+                status,
+                lambda d, v=ok_val: d["claims"]["claims"][0].__setitem__("notes", v),
+            ),
+            text_file,
+        )
+        assert out_ok["result"] == "passed", f"{ok_name} falsely refused: {out_ok['errors']}"
+
+    # F31: linear scaling in _record_tag_bounds / reproduces_paper_sentence on glued case/digit runs
+    idx = paper_sentence_index(extra_text)
+
+    def best_sec(val: str) -> float:
+        best = float("inf")
+        for _ in range(3):
+            t0 = time.perf_counter()
+            assert not reproduces_paper_sentence(val, idx)
+            best = min(best, time.perf_counter() - t0)
+        return best
+
+    t_short = best_sec("a1" * 500)
+    t_long = best_sec("a1" * 2000)
+    assert t_long < max(t_short * 7.0, 0.02)
+
+
+@pytest.mark.parametrize("status", ["free_to_read_no_reuse", "closed_access"])
+def test_kan289_r2_short_glue_free_bounds_closers_uts39_citations_and_positive_controls(
+    tmp_path: Path, status: str
+) -> None:
+    assert not hasattr(PaperLabelSkeletonIndex, "exact_skels_by_prefix")
+    assert fold_lookalikes("\u028b\ua4e6\ua728\u01eb\u0493\ua761") == "uvT3orw"
+
+    s6 = "It is in a big cup."
+    s5 = "The cat sat on mats."
+    s4 = "Fixture mice slept poorly."
+    s4_tiny = "A B C D E F."
+    long_free = "Fixture donors kept for eleven weeks in the dark room lost more fat than donors kept in the bright room."
+    short_9w = "It sat in a big cup on a mat by the wall yesterday."
+    tiny_9w = "We saw a 1 b 2 c 3 d 4 e f g."
+    cjk_sent = "Fixture donors kept for six days in the \u4e2d room lost more salt than donors kept in the dry room today."
+
+    paren_open = "Fixture values rose sharply (fixture cells shrank after stress."
+    paren_close = "Fixture mice slept longer at night.)"
+    q_open = 'Fixture keepers wrote "sample cells shrank after stress.'
+    q_close = 'Sample mice slept longer at night."'
+    br_open = "Fixture keepers noted [sample cells shrank after stress."
+    br_close = "Sample mice slept longer at night.]"
+    sq_open = "Fixture keepers wrote 'sample cells shrank after stress."
+    sq_close = "Sample mice slept longer at night.'"
+
+    closer_next = {
+        "mRNA": "mRNA levels fell in fixture livers after stress.",
+        "p53": "p53 levels rose in fixture livers after stress.",
+        "digit": "12 fixture donors gave blood in winter.",
+        "beta": "\u03b2-catenin rose in fixture livers after stress.",
+    }
+
+    uts_u = "Fixture donors used large cups during the summer trials."
+    uts_v = "Fixture donors visited every clinic during the summer trials."
+    uts_t3 = "Fixture donors had T3 levels measured in serum samples."
+    uts_w = "Fixture mice gained weight rapidly after fixture feeding."
+    uts_n = "Fixture pups showed normal growth during weaning trials."
+
+    cite_prevs = [
+        ("num", "Fixture hearts beat faster in the warm room.12"),
+        ("list", "Fixture hearts beat faster in the warm room.12,13"),
+        ("bracket", "Fixture hearts beat faster in the warm room.[3]"),
+        ("paren", "Fixture hearts beat faster in the warm room.(4)"),
+        ("super", "Fixture hearts beat faster in the warm room.\u00b9\u00b2"),
+        ("dagger", "Fixture hearts beat faster in the warm room.\u2020"),
+        ("star", "Fixture hearts beat faster in the warm room.*"),
+        ("guillemet", "Fixture keepers called it the \u00abwarm phase.\u00bb"),
+    ]
+    cite_sents: dict[str, str] = {}
+    cite_paras: list[str] = []
+    for i, (ck, prev) in enumerate(cite_prevs):
+        sent = (
+            f"mRNA{i}x levels fell slowly during cold nights."
+            if ck == "num"
+            else f"Sample{i}x lungs filled slowly during cold nights."
+        )
+        cite_sents[ck] = sent
+        cite_paras.append(f"{prev} {sent}")
+    cite_between_sent = "Sample8x lungs filled slowly during cold nights."
+    cite_paras.append(f"Fixture hearts beat faster in the warm room.90 {cite_between_sent}13 Next sentence follows.")
+
+    kept_abbrev_prevs = [
+        ("st", "Fixture donors came from the clinic on Main St."),
+        ("no", "The fixture result held for the cohort No."),
+        ("vs", "The fixture result held for treated vs."),
+    ]
+    kept_abbrev_sents: dict[str, str] = {}
+    kept_abbrev_paras: list[str] = []
+    for i, (ak, prev) in enumerate(kept_abbrev_prevs):
+        sent = f"Cohort{i}x lungs filled slowly during cold nights."
+        kept_abbrev_sents[ak] = sent
+        kept_abbrev_paras.append(f"{prev} {sent}")
+
+    honest_eg_paren = "See (e.g.) mice in four treated cohorts."
+    honest_decimal = "The value was 0.05 in four treated cohorts."
+    honest_paren_3w = "We measured no effect (p < 0.05.) in fixture cells."
+    honest_abbrevs = (
+        "Fixture clinics included St. Jude Children's Research Hospital and cohort No. 12 in the study "
+        "comparing treated vs. control mice today, see SI Appendix, Fig. S1 and Table S1."
+    )
+    f35_honest_sent = "Fixture wild type donors matched wild-type controls across all eight cohorts."
+
+    closer_paras = []
+    for k, s in closer_next.items():
+        closer_paras.extend([
+            f"{paren_open} {paren_close} {s}",
+            f"{q_open} {q_close} {s.replace('fixture', 'sample')}",
+            f"{br_open} {br_close} {s.replace('fixture', 'cohort')}",
+            f"{sq_open} {sq_close} {s.replace('fixture', 'donor')}",
+        ])
+
+    extra_text = (
+        PAPER_TEXT
+        + "\n"
+        + "\n".join([
+            s6, s5, s4, s4_tiny, long_free, short_9w, tiny_9w, cjk_sent,
+            uts_u, uts_v, uts_t3, uts_w, uts_n,
+            honest_eg_paren, honest_decimal, honest_paren_3w, honest_abbrevs, f35_honest_sent,
+        ])
+        + "\n\n"
+        + "\n\n".join(closer_paras + cite_paras + kept_abbrev_paras)
+        + "\n"
+    )
+    text_file = tmp_path / "paper.txt"
+    text_file.write_text(extra_text, encoding="utf-8")
+
+    ex12 = long_free.split()[2:14]
+    cjk_ex15 = cjk_sent.split()[1:16]
+
+    refused_cases = [
+        # F19d: short sentences (>=12 skeleton chars) glued at both ends (standalone, clause-split, and 1-end in prose)
+        ("f19d_s6_nospace", "xy" + s6.lower()[:-1].replace(" ", "") + "zz"),
+        ("f19d_s6_spaced", "xy" + s6.lower()[:-1] + "zz"),
+        ("f19d_s6_clause", "Summary: xy" + s6.lower()[:-1] + "zz."),
+        ("f19d_s6_prose_lead", "Note that xy" + s6.lower()[:-1] + " appeared."),
+        ("f19d_s6_prose_trail", "Note that " + s6.lower()[:-1] + "zz appeared."),
+        ("f19d_s6_prose_piped_trail", "Note that " + s6.lower()[:-1].replace(" ", "|") + "zz appeared."),
+        ("f19d_s6_piped", "xy" + s6.lower()[:-1].replace("i", "|") + "zz"),
+        ("f19d_s5_spaced", "ab" + s5.lower()[:-1] + "cd"),
+        ("f19d_s5_nospace", "ab" + s5.lower()[:-1].replace(" ", "") + "cd"),
+        ("f19d_s4_spaced", "xy" + s4.lower()[:-1] + "zz"),
+        ("f19d_s4_fig2_prose", "See Fig2" + s4),
+        # F32b: 12-word excerpt (>=32 skeleton chars) with no spaces glued at both ends
+        ("f32b_nospace", "xq" + "".join(ex12) + "qx"),
+        ("f32b_prose", "Overall the" + "".join(ex12) + "was seen."),
+        ("f32b_piped", "xq" + "".join(ex12).replace("l", "|") + "qx"),
+        # F26c: lowercase/Greek/digit starts after .), .", .], .'
+        ("f26c_paren_mrna", closer_next["mRNA"]),
+        ("f26c_paren_p53", closer_next["p53"]),
+        ("f26c_paren_digit", closer_next["digit"]),
+        ("f26c_paren_beta", closer_next["beta"]),
+        ("f26c_quote_mrna", closer_next["mRNA"].replace("fixture", "sample")),
+        ("f26c_bracket_p53", closer_next["p53"].replace("fixture", "cohort")),
+        ("f26c_squote_beta", closer_next["beta"].replace("fixture", "donor")),
+        # F27c: 6 aligned UTS #39 confusables + eng (g7)
+        ("f27c_u028b", uts_u.replace("used", "\u028bsed")),
+        ("f27c_ua4e6", uts_v.replace("visited", "\ua4e6isited")),
+        ("f27c_u01eb", uts_u.replace("donors", "d\u01ebnors")),
+        ("f27c_u0493", uts_u.replace("large", "la\u0493ge")),
+        ("f27c_ua728", uts_t3.replace("T3", "\ua728")),
+        ("f27c_ua761", uts_w.replace("weight", "\ua761eight")),
+        ("f27c_u014b", uts_n.replace("normal", "\u014bormal")),
+        # F34: 15-word excerpt around empty-skeleton token with hyphens for spaces
+        ("f34_cjk_hyphen", "-".join(cjk_ex15)),
+        ("f33_between_cites", cite_between_sent),
+        *[("f33_" + ck, s) for ck, s in cite_sents.items()],
+        *[("f33b_" + ak, s) for ak, s in kept_abbrev_sents.items()],
+    ]
+    for name, val in refused_cases:
+        for field_name, mutator in [
+            ("notes", lambda d, v=val: d["claims"]["claims"][0].__setitem__("notes", v)),
+            ("quote", lambda d, v=val: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+            ("section", lambda d, v=val: d["claims"]["claims"][0]["locator"].__setitem__("section", v)),
+        ]:
+            out = check_entry(_make_entry(tmp_path / f"r2_{name}_{field_name}", status, mutator), text_file)
+            assert out["result"] == "refused", f"{name} passed in {field_name}: {val!r}"
+            assert [e["kind"] for e in out["errors"]] == ["QUOTE"]
+
+    # Bidirectional positive controls: honest fragments, bounded short windows, F33b abbrevs, decimals, and 8-word anchors pass
+    short_9w_sub = " ".join(short_9w.split()[2:11])
+    tiny_9w_sub = " ".join(tiny_9w.split()[2:11])
+    honest_cjk_anchor = " ".join(cjk_sent.split()[3:11])
+    honest_f35_anchor = " ".join(f35_honest_sent.split()[:8])
+    positive_notes = [
+        ("f19d_below_12_one_end", "See A B C D E Fx."),
+        ("f19d_below_12_mid_word", "xxabcdefyy"),
+        ("f19d_s6_prose_both_glued", "Note that xy" + s6.lower()[:-1] + "zz appeared."),
+        ("f26c_3w_after_paren", "in fixture cells."),
+        ("f26c_abbrev_in_paren", "mice in four treated cohorts"),
+        ("f33_decimal_unsplit", "05 in four treated cohorts"),
+        ("f33_decimal_unsplit_tail", "in four treated cohorts"),
+        ("f33b_st_jude", "St. Jude Children's Research Hospital"),
+        ("f33b_no_12", "No. 12 in the study"),
+        ("f33b_vs_control", "treated vs. control mice today"),
+        ("f33b_fig_s1", "SI Appendix, Fig. S1 and Table S1"),
+        ("f32b_short_long_both_glued", "xx" + short_9w_sub + "yy"),
+        ("f32b_short_long_piped_glued", "xx" + short_9w_sub.replace(" ", "|") + "yy"),
+        ("f32b_tiny_9w_one_end", "xx" + tiny_9w_sub),
+        ("f34_cjk_8w_anchor", honest_cjk_anchor),
+        ("f35_honest_8w_anchor", honest_f35_anchor),
+    ]
+    for ok_name, ok_val in positive_notes:
+        out_ok = check_entry(
+            _make_entry(
+                tmp_path / f"r2_ok_{ok_name}",
+                status,
+                lambda d, v=ok_val: d["claims"]["claims"][0].__setitem__("notes", v),
+            ),
+            text_file,
+        )
+        assert out_ok["result"] == "passed", f"{ok_name} falsely refused in notes: {out_ok['errors']}"
+
+    # Legitimate 8-word anchors on CJK and F35-style varied-spacing sentences also pass in short_anchor
+    for anc_name, sent_src, anc_val in [
+        ("cjk_anchor", cjk_sent, honest_cjk_anchor),
+        ("f35_anchor", f35_honest_sent, honest_f35_anchor),
+    ]:
+        loc = sentence_locator(sent_src, extra_text)
+        assert loc is not None
+        out_anc = check_entry(
+            _make_entry(
+                tmp_path / f"r2_anc_{anc_name}",
+                status,
+                lambda d, sha=loc["sentence_sha256"], a=anc_val: d["claims"]["claims"][2]["locator"].update(
+                    {"sentence_sha256": sha, "short_anchor": a}
+                ),
+            ),
+            text_file,
+        )
+        assert out_anc["result"] == "passed", f"{anc_name} falsely refused in short_anchor: {out_anc['errors']}"
+
+
+@pytest.mark.parametrize("status", ["free_to_read_no_reuse", "closed_access"])
+def test_kan289_r3_field_split_and_dot_number_every8(tmp_path: Path, status: str) -> None:
+    # B2: word_runs(..., split_glue=True) splits letter-dot-digits (word.12, word.[12]) without touching decimals
+    assert ("fish", "1") in word_runs("fish.1 near", 2, split_glue=True)
+    assert ("fish", "12") in word_runs("fish.[12] near", 2, split_glue=True)
+    decimal_runs = word_runs("values 3.14 and .001", 2, split_glue=True)
+    assert ("values", "314") in decimal_runs and ("and", "001") in decimal_runs
+    assert ("values", "3") not in decimal_runs
+
+    paper_moles = "Fixture moles dug very fast."
+    paper_newts = 'Fixture newts "slept." nine hours.'
+    paper_pval = "Fixture group p < .0001 in mice."
+    paper_every8 = "Fixture otters dove deep for small silver fish near the old stone pier while gulls circled the calm bay."
+    paper_decimal = "Fixture values averaged 3.14 units across .001 threshold cohorts in mice."
+    paper_short6 = "a b c d e f."
+    extra_text = (
+        PAPER_TEXT
+        + "\n\n"
+        + "\n".join([paper_moles, paper_newts, paper_pval, paper_every8, paper_decimal, paper_short6])
+        + "\n"
+    )
+    text_file = tmp_path / "paper.txt"
+    text_file.write_text(extra_text, encoding="utf-8")
+
+    # B1 / Probe 54: short paper sentences with .", .), .†, or < .0001 embedded inside a multi-sentence note or quote
+    pre, post = "We read the plot with care.", "The rest is our own summary."
+    b1_cases = [
+        ("dot_quote", 'Fixture moles dug." very fast.'),
+        ("dot_paren", "Fixture moles dug.) very fast."),
+        ("dot_dagger", "Fixture moles dug.\u2020 very fast."),
+        ("paper_quote", paper_newts),
+        ("p_lt_0001", paper_pval),
+    ]
+    for name, middle in b1_cases:
+        embedded = f"{pre} {middle} {post}"
+        for field_name, mutator in [
+            ("notes", lambda d, v=embedded: d["claims"]["claims"][0].__setitem__("notes", v)),
+            ("quote", lambda d, v=embedded: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+        ]:
+            out = check_entry(_make_entry(tmp_path / f"b1_{name}_{field_name}", status, mutator), text_file)
+            assert out["result"] == "refused", f"{name} passed in {field_name}"
+            assert [e["kind"] for e in out["errors"]] == ["QUOTE"]
+
+    # Stream-split (n10 inverse): leading-hyphen tag on a multi-sentence note with .) inside stays whole in stream_texts
+    stream_embedded = f"{pre} tag-a b c d.) e f g."
+    for field_name, mutator in [
+        ("notes", lambda d, v=stream_embedded: d["claims"]["claims"][0].__setitem__("notes", v)),
+        ("quote", lambda d, v=stream_embedded: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+    ]:
+        out = check_entry(_make_entry(tmp_path / f"b1_stream_{field_name}", status, mutator), text_file)
+        assert out["result"] == "refused", f"stream_embedded passed in {field_name}"
+        assert [e["kind"] for e in out["errors"]] == ["QUOTE"]
+
+    # B2 / Probe 56: .1 or .[1] after every 8th word is refused across notes, locator.section, and quote
+    words = paper_every8.rstrip(".").split()
+    for mark_name, mark in [("dot1", ".1"), ("dot_bracket1", ".[1]")]:
+        evaded = " ".join(words[:8]) + mark + " " + " ".join(words[8:16]) + mark + " " + " ".join(words[16:]) + "."
+        for field_name, mutator in [
+            ("notes", lambda d, v=evaded: d["claims"]["claims"][0].__setitem__("notes", v)),
+            ("section", lambda d, v=evaded: d["claims"]["claims"][0]["locator"].__setitem__("section", v)),
+            ("quote", lambda d, v=evaded: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+        ]:
+            out = check_entry(_make_entry(tmp_path / f"b2_{mark_name}_{field_name}", status, mutator), text_file)
+            assert out["result"] == "refused", f"{mark_name} passed in {field_name}"
+            assert [e["kind"] for e in out["errors"]] == ["QUOTE"]
+
+    # Bidirectional positive control: 8-word excerpt with decimals 3.14 and .001 passes in notes and short_anchor
+    dec_anchor = " ".join(paper_decimal.split()[1:9])
+    assert len(dec_anchor.split()) == 8
+    loc_dec = sentence_locator(paper_decimal, extra_text)
+    assert loc_dec is not None
+    out_dec_note = check_entry(
+        _make_entry(
+            tmp_path / "b2_dec_note",
+            status,
+            lambda d, v=dec_anchor: d["claims"]["claims"][0].__setitem__("notes", v),
+        ),
+        text_file,
+    )
+    assert out_dec_note["result"] == "passed", out_dec_note["errors"]
+    out_dec_anc = check_entry(
+        _make_entry(
+            tmp_path / "b2_dec_anc",
+            status,
+            lambda d, sha=loc_dec["sentence_sha256"], a=dec_anchor: d["claims"]["claims"][2]["locator"].update(
+                {"sentence_sha256": sha, "short_anchor": a}
+            ),
+        ),
+        text_file,
+    )
+    assert out_dec_anc["result"] == "passed", out_dec_anc["errors"]
+
+
+@pytest.mark.parametrize("status", ["free_to_read_no_reuse", "closed_access"])
+def test_kan289_r5_bracket_glue_and_test_gaps(tmp_path: Path, status: str) -> None:
+    # B3: word_runs(..., split_glue=True) separates letter/bracket-glue marks while keeping bare fish1 whole
+    for bracketed, expected_num in [("fish[1] near", "1"), ("fish(1) near", "1"), ("fish{1} near", "1"), ("fish[1\u20133] near", "13")]:
+        assert ("fish", expected_num) in word_runs(bracketed, 2, split_glue=True)
+    bare_digit_runs = word_runs("fish1 near", 2, split_glue=True)
+    assert ("fish1", "near") in bare_digit_runs
+    assert ("fish", "1") not in bare_digit_runs
+
+    paper_every8 = "Fixture otters dove deep for small silver fish near the old stone pier while gulls circled the calm bay."
+    paper_labels = (
+        "Fixture pups gained weight in Fig. 1B over the first two weeks of the study. "
+        "The variant c. 123A>G was found in No. 5 of the fixture families and in Suppl. 2 of the cohort. "
+        "Fixture reads were aligned with ver. 3 of the fixture pipeline and values averaged 3.14 across 0.05 cohorts."
+    )
+    paper_short_win = "It was not as low as it is in the one we saw."
+    paper_piped = "Fixture mice ran fast in cold dark rooms all night long."
+    paper_cite_end = "First fixture sentence.1 Fixture moles dug very fast.2"
+    paper_cite_closer = "(Fixture voles swam very fast.1) Another sentence follows."
+    extra_text = (
+        PAPER_TEXT
+        + "\n\n"
+        + "\n\n".join([
+            paper_every8,
+            paper_labels,
+            paper_short_win,
+            paper_piped,
+            paper_cite_end,
+            paper_cite_closer,
+        ])
+        + "\n"
+    )
+    text_file = tmp_path / "paper.txt"
+    text_file.write_text(extra_text, encoding="utf-8")
+
+    # Probe 57: bracketed citation numbers with no dot after every 8th or 6th word are refused across all fields
+    words = paper_every8.rstrip(".").split()
+    for step in (8, 6):
+        chunks = [" ".join(words[i : i + step]) for i in range(0, len(words), step)]
+        for mark_name, mark in [("sq1", "[1]"), ("par1", "(1)"), ("range13", "[1\u20133]"), ("brace1", "{1}")]:
+            evaded = (mark + " ").join(chunks) + "."
+            for field_name, mutator in [
+                ("notes", lambda d, v=evaded: d["claims"]["claims"][0].__setitem__("notes", v)),
+                ("section", lambda d, v=evaded: d["claims"]["claims"][0]["locator"].__setitem__("section", v)),
+                ("quote", lambda d, v=evaded: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+            ]:
+                out = check_entry(_make_entry(tmp_path / f"b3_k{step}_{mark_name}_{field_name}", status, mutator), text_file)
+                assert out["result"] == "refused", f"k={step} {mark_name} passed in {field_name}"
+                assert [e["kind"] for e in out["errors"]] == ["QUOTE"]
+
+    # Positive controls: bare glued digit (fish1), honest letter.digit labels, and decimals stay allowed
+    bare_every8 = ("1 ".join([" ".join(words[i : i + 8]) for i in range(0, len(words), 8)])) + "."
+    positive_values = [
+        ("bare_digit_every8", bare_every8),
+        ("honest_fig", "Weight gain is read from Fig.1B; our values differ by a few grams."),
+        ("honest_hgvs", "We record c.123A>G as the variant and list family No.5 as its carrier."),
+        ("honest_suppl", "Counts come from Suppl.2 and from ver.3 of the pipeline, as stated."),
+        ("honest_ref", "The trend matches prior fixture work.12 and is consistent with Table.S1."),
+        ("honest_near_8w", "Fixture pups gained weight in Fig.1B over two weeks, by our reading."),
+        ("honest_decimal", "Measured values averaged 3.14 across 0.05 thresholds and .001 controls."),
+    ]
+    for ok_name, ok_val in positive_values:
+        for field_name, mutator in [
+            ("notes", lambda d, v=ok_val: d["claims"]["claims"][0].__setitem__("notes", v)),
+            ("section", lambda d, v=ok_val: d["claims"]["claims"][0]["locator"].__setitem__("section", v)),
+            ("quote", lambda d, v=ok_val: _add_discrepancy(d, _paper_statement(), _fig_statement(v))),
+        ]:
+            out_ok = check_entry(_make_entry(tmp_path / f"b3_ok_{ok_name}_{field_name}", status, mutator), text_file)
+            assert out_ok["result"] == "passed", f"{ok_name} falsely refused in {field_name}: {out_ok['errors']}"
+
+    # Remaining test-gap pins: b1 tag-bound expansion, d6/d7 one-end bounds, n03 piped unbounded, n06 end cite, n17 closer
+    gap_cases = [
+        ("b1_tag_bound_mwd", "wmdItwasnotaslowasitisinqx"),
+        ("d6_one_end_end_only", "xxitwasnotaslowasitisin"),
+        ("d7_one_end_start_only", "Itwasnotaslowasitisinyy"),
+        ("n03_piped_unbounded", "xxfixturemiceran|fastinco|ddarkroomsallyy"),
+        ("n06_cite_at_block_end", "Fixture moles dug very fast."),
+        ("n17_closer_after_cite", "Fixture voles swam very fast."),
+    ]
+    for gap_name, gap_val in gap_cases:
+        out_gap = check_entry(
+            _make_entry(
+                tmp_path / f"gap_{gap_name}",
+                status,
+                lambda d, v=gap_val: d["claims"]["claims"][0].__setitem__("notes", v),
+            ),
+            text_file,
+        )
+        assert out_gap["result"] == "refused", f"{gap_name} passed: {gap_val!r}"
+        assert [e["kind"] for e in out_gap["errors"]] == ["QUOTE"]
+

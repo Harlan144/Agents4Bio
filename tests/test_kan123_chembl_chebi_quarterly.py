@@ -11,6 +11,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from typing import Any
 
 import pyarrow as pa
@@ -26,6 +27,7 @@ import import_open_targets_quarterly as q_cli  # noqa: E402
 from a4b._common import (  # noqa: E402
     load_chembl_to_chebi_crosswalk,
     normalise_chebi_id,
+    normalise_chembl_id,
     releases_equivalent,
     validate_quarterly_release,
 )
@@ -217,7 +219,9 @@ def test_registry_resolves_chembl_to_chebi_deterministically_and_rejects_ambiguo
     tmp_path: Path,
     session_reg: Registry,
 ) -> None:
+    assert normalise_chembl_id("CHEMBL0537") == "CHEMBL537"
     assert session_reg.resolve_chembl_to_chebi("CHEMBL537") == "CHEBI:17594"
+    assert session_reg.resolve_chembl_to_chebi("CHEMBL0537") == "CHEBI:17594"
     assert session_reg.resolve_chembl_to_chebi("CHEMBL:537") == "CHEBI:17594"
     assert session_reg.resolve_chembl_to_chebi("chembl_537") == "CHEBI:17594"
     assert session_reg.resolve_chembl_to_chebi("CHEMBL1337170") == "CHEBI:86989"
@@ -256,6 +260,17 @@ def test_registry_resolves_chembl_to_chebi_deterministically_and_rejects_ambiguo
         reg_copy._crosswalk_chembl_to_chebi_cache = None
         with pytest.raises(RuntimeError, match="conflicting"):
             reg_copy.chembl_to_chebi_map()
+
+        cw_unreg = tmp_path / "cw_unreg_dir"
+        cw_unreg.mkdir()
+        (cw_unreg / "chembl_chebi_crosswalk.tsv").write_text(
+            "chembl_id\tchebi_id\nCHEMBL9990003\tCHEBI:99999999\n",
+            encoding="utf-8",
+        )
+        reg_copy._registry_dir = cw_unreg
+        reg_copy._crosswalk_chembl_to_chebi_cache = None
+        with pytest.raises(ValueError, match="CHEBI:99999999"):
+            reg_copy.chembl_to_chebi_map()
     finally:
         reg_copy.close()
 
@@ -278,6 +293,13 @@ def test_registry_resolves_chembl_to_chebi_deterministically_and_rejects_ambiguo
         gz.write(json.dumps({"id": "CHEBI:9990004", "type": "chemical", "name": "beta", "synonyms": ["CHEMBL9990088"]}) + "\n")
     dir_map = load_chembl_to_chebi_from_registry_dir(raw_reg)
     assert dir_map == {"CHEMBL9990066": "CHEBI:9990005"}
+
+    (raw_reg / "chembl_chebi_crosswalk.tsv").write_text(
+        "chembl_id\tchebi_id\nCHEMBL9990003\tCHEBI:99999999\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="CHEBI:99999999"):
+        load_chembl_to_chebi_from_registry_dir(raw_reg)
 
 
 @pytest.mark.parametrize("id_field,raw_id", [
@@ -396,8 +418,8 @@ def test_disallowed_sources_are_excluded_counted_and_named(tmp_path: Path, sessi
         registry=session_reg,
     )
     assert summary["excluded_disallowed_sources"] == {
-        "europepmc": 18,
-        "genomics_england": 4,
+        "europepmc": 21,
+        "genomics_england": 6,
         "open_targets": 15,
         "ttd": 1,
     }
@@ -420,6 +442,29 @@ def test_disallowed_sources_are_excluded_counted_and_named(tmp_path: Path, sessi
     assert "disallowed source 'europepmc' excluded" in reasons_text
     assert "disallowed source 'ttd' excluded" in reasons_text
     assert "chembl|share_alike|excluded from open_core view (licence_layer=share_alike)" in reasons_text
+    ev_counts = {
+        (r["table"], r["source"]): int(r["count"])
+        for r in excl_rows
+        if r["table"] == "evidence" and "disallowed source" in r["reason"]
+    }
+    assert ev_counts == {("evidence", "europepmc"): 6, ("evidence", "genomics_england"): 4}
+
+    for bad_src in ("genomics_englnd", ""):
+        with pytest.raises(ValueError, match=bad_src or "non-empty"):
+            import_open_targets_quarterly(
+                out_root=tmp_path / "bad_src_q",
+                release="2026-03",
+                raw_dirs=[raw],
+                disallowed_sources=[bad_src],
+                registry=session_reg,
+            )
+        with pytest.raises(ValueError, match=bad_src or "non-empty"):
+            build_open_targets_tables(
+                raw,
+                tmp_path / "bad_src_t",
+                disallowed_sources=[bad_src],
+                registry=session_reg,
+            )
 
 
 def test_repeatable_quarterly_update_preserves_prior_releases_and_contributed_contradictions(
@@ -440,7 +485,7 @@ def test_repeatable_quarterly_update_preserves_prior_releases_and_contributed_co
         add_mapped_drug=False,
     )
     cw_path = tmp_path / "crosswalk.tsv"
-    cw_path.write_text("chembl_id\tchebi_id\nCHEMBL9990003\tCHEBI:9990003\n", encoding="utf-8")
+    cw_path.write_text("chembl_id\tchebi_id\nCHEMBL9990003\tCHEBI:6801\n", encoding="utf-8")
     contrib = _make_contributed_contradiction(tmp_path / "contrib.parquet")
 
     manifest_q1 = tmp_path / "src_q1" / "manifest.yaml"
@@ -469,8 +514,9 @@ def test_repeatable_quarterly_update_preserves_prior_releases_and_contributed_co
     assert res1["release"] == "2026-03"
     assert res1["diseases"] == [DISEASE, DISEASE_ALT]
     assert res1["n_assertions_contributed"] == 1
-    assert res1["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:9990003"
+    assert res1["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:6801"
     assert res1["drug_id_mapping"][MAPPED_CHEMBL] == MAPPED_CHEBI
+    assert res1["chembl_crosswalk_sha256"] == hashlib.sha256(cw_path.read_bytes()).hexdigest()
 
     # Idempotent repeat run for the same 2026-03 release reports changed=False
     res1_again = import_open_targets_quarterly(
@@ -609,6 +655,20 @@ def test_quarterly_script_cli_and_a4b_cli_flags(tmp_path: Path, capsys: pytest.C
     tbl_sum = json.loads(capsys.readouterr().out)
     assert tbl_sum["excluded_disallowed_sources"] == {"ttd": 1}
 
+    with pytest.raises(ValueError, match="genomics_englnd"):
+        cli_main([
+            "ot-build-tables", str(raw),
+            "--out-dir", str(tmp_path / "cli_tables_bad"),
+            "--exclude-sources", "genomics_englnd",
+        ])
+    assert q_cli.main([
+        "--out-root", str(tmp_path / "out_root_bad_src"),
+        "--release", "2026-03",
+        "--raw-dirs", str(raw),
+        "--exclude-sources", "genomics_englnd",
+    ]) == 1
+    assert "genomics_englnd" in capsys.readouterr().err
+
 
 def test_malformed_inputs_symlinks_and_invalid_json_fail_loudly(tmp_path: Path) -> None:
     raw = _make_raw_slice(tmp_path / "raw", release="2026-03")
@@ -669,6 +729,28 @@ def test_malformed_inputs_symlinks_and_invalid_json_fail_loudly(tmp_path: Path) 
     bad_chebi_cw.write_text("chembl_id\tchebi_id\nCHEMBL537\tNOT_CHEBI\n", encoding="utf-8")
     with pytest.raises(ValueError, match="invalid ChEBI ID"):
         load_chembl_to_chebi_crosswalk(bad_chebi_cw)
+
+    dup_json_cw = tmp_path / "dup_json_cw.json"
+    dup_json_cw.write_text('{"CHEMBL537": "CHEBI:17594", "CHEMBL537": "CHEBI:6801"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        load_chembl_to_chebi_crosswalk(dup_json_cw)
+
+    dup_same_json_cw = tmp_path / "dup_same_json_cw.json"
+    dup_same_json_cw.write_text('{"CHEMBL537": "CHEBI:17594", "CHEMBL537": "CHEBI:17594"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        load_chembl_to_chebi_crosswalk(dup_same_json_cw)
+
+    dup_tsv_cw = tmp_path / "dup_tsv_cw.tsv"
+    dup_tsv_cw.write_text("chembl_id\tchebi_id\nCHEMBL537\tCHEBI:17594\nCHEMBL0537\tCHEBI:17594\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate ChEMBL ID"):
+        load_chembl_to_chebi_crosswalk(dup_tsv_cw)
+
+    unreg_cw = tmp_path / "unreg_cw.tsv"
+    unreg_cw.write_text(f"chembl_id\tchebi_id\n{UNMAPPED_CHEMBL}\tCHEBI:99999999\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="CHEBI:99999999"):
+        build_open_targets_tables(raw, tmp_path / "t_unreg_cw", chembl_to_chebi=unreg_cw)
+    with pytest.raises(ValueError, match="CHEBI:99999999"):
+        import_open_targets_quarterly(out_root=tmp_path / "o_unreg_cw", raw_dirs=[raw], chembl_to_chebi=unreg_cw)
 
     # 4. Non-finite JSON / invalid JSON / SHA-256 tamper / extra files / manifest mismatches fail loudly
     nan_raw = tmp_path / "nan_raw"
@@ -769,11 +851,54 @@ def test_malformed_inputs_symlinks_and_invalid_json_fail_loudly(tmp_path: Path) 
     with pytest.raises(ValueError, match="!= folder"):
         verify_quarterly_release_root(renamed_root)
 
+    # 8. Mixed releases, duplicate disease, slice merge conflict, contrib conflict, missing current/
+    raw_q2_alt = _make_raw_slice(
+        tmp_path / "raw_q2_alt",
+        release="2026-06",
+        disease_raw="MONDO_9999002",
+        disease_name="synthetic fixture condition B",
+    )
+    with pytest.raises(ValueError, match="mix releases"):
+        import_open_targets_quarterly(out_root=tmp_path / "mix_root", raw_dirs=[raw, raw_q2_alt])
+
+    raw_dup = _make_raw_slice(tmp_path / "raw_dup", release="2026-03")
+    with pytest.raises(ValueError, match="duplicate disease"):
+        import_open_targets_quarterly(out_root=tmp_path / "dup_root", raw_dirs=[raw, raw_dup])
+
+    raw_alt = _make_raw_slice(
+        tmp_path / "raw_alt",
+        release="2026-03",
+        disease_raw="MONDO_9999002",
+        disease_name="synthetic fixture condition B",
+    )
+    ddoc_alt = json.loads((raw_alt / "drugs.json").read_text(encoding="utf-8"))
+    for cand in ddoc_alt["response"]["data"]["disease"]["drugAndClinicalCandidates"]["rows"]:
+        if cand["drug"].get("id") == MAPPED_CHEMBL:
+            cand["drug"]["name"] = "DIFFERENT DRUG NAME"
+    (raw_alt / "drugs.json").write_text(json.dumps(ddoc_alt, indent=1), encoding="utf-8")
+    _resign_raw_slice(raw_alt)
+    with pytest.raises(ValueError, match="conflicting duplicate"):
+        import_open_targets_quarterly(out_root=tmp_path / "conflict_root", raw_dirs=[raw, raw_alt])
+
+    c1 = _make_contributed_contradiction(tmp_path / "c1.parquet", assertion_id="dup-cid", licence="CC BY 4.0")
+    c2 = _make_contributed_contradiction(tmp_path / "c2.parquet", assertion_id="dup-cid", licence="CC0 1.0")
+    with pytest.raises(ValueError, match="conflicting content"):
+        import_open_targets_quarterly(out_root=tmp_path / "c_conflict_root", raw_dirs=[raw], contributed=[c1, c2])
+
+    u_root = tmp_path / "u_root"
+    import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw])
+    shutil.rmtree(u_root / "current")
+    with pytest.raises(FileExistsError, match="already exists"):
+        import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw])
+    res_restored = import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw], force=True)
+    assert res_restored["changed"] is True
+    assert verify_quarterly_release_root(u_root)["current_release"] == "2026-03"
+
 
 def test_cli_chembl_crosswalk_merges_with_default_registry_mappings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     raw = _make_raw_slice(tmp_path / "raw", release="2026-03")
     cw = tmp_path / "extra_cw.tsv"
-    cw.write_text(f"chembl_id\tchebi_id\n{UNMAPPED_CHEMBL}\tCHEBI:9990003\n", encoding="utf-8")
+    cw.write_text(f"chembl_id\tchebi_id\n{UNMAPPED_CHEMBL}\tCHEBI:6801\n", encoding="utf-8")
     out_root = tmp_path / "out_root"
     assert q_cli.main([
         "--out-root", str(out_root),
@@ -784,7 +909,7 @@ def test_cli_chembl_crosswalk_merges_with_default_registry_mappings(tmp_path: Pa
     ]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["drug_id_mapping"][MAPPED_CHEMBL] == MAPPED_CHEBI
-    assert payload["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:9990003"
+    assert payload["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:6801"
     assert payload["drugs_mapped_to_chebi"] == 2
 
     assert cli_main([
@@ -794,7 +919,7 @@ def test_cli_chembl_crosswalk_merges_with_default_registry_mappings(tmp_path: Pa
     ]) == 0
     tbl_sum = json.loads(capsys.readouterr().out)
     assert tbl_sum["drug_id_mapping"][MAPPED_CHEMBL] == MAPPED_CHEBI
-    assert tbl_sum["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:9990003"
+    assert tbl_sum["drug_id_mapping"][UNMAPPED_CHEMBL] == "CHEBI:6801"
 
 
 def test_explicit_chembl_crosswalk_conflict_with_registry_fails_loudly(tmp_path: Path, session_reg: Registry) -> None:
@@ -804,21 +929,21 @@ def test_explicit_chembl_crosswalk_conflict_with_registry_fails_loudly(tmp_path:
             raw,
             tmp_path / "t_conflict_reg",
             registry=session_reg,
-            chembl_to_chebi={MAPPED_CHEMBL: "CHEBI:9999999"},
+            chembl_to_chebi={MAPPED_CHEMBL: "CHEBI:6801"},
         )
     with pytest.raises(ValueError, match="conflicting"):
         build_open_targets_tables(
             raw,
             tmp_path / "t_conflict_default",
-            chembl_to_chebi={MAPPED_CHEMBL: "CHEBI:9999999"},
+            chembl_to_chebi={MAPPED_CHEMBL: "CHEBI:6801"},
         )
     agreed = build_open_targets_tables(
         raw,
         tmp_path / "t_agreed",
         registry=session_reg,
-        chembl_to_chebi={MAPPED_CHEMBL: MAPPED_CHEBI, UNMAPPED_CHEMBL: "CHEBI:9990003"},
+        chembl_to_chebi={MAPPED_CHEMBL: MAPPED_CHEBI, UNMAPPED_CHEMBL: "CHEBI:6801"},
     )
-    assert agreed["drug_id_mapping"] == {MAPPED_CHEMBL: MAPPED_CHEBI, UNMAPPED_CHEMBL: "CHEBI:9990003"}
+    assert agreed["drug_id_mapping"] == {MAPPED_CHEMBL: MAPPED_CHEBI, UNMAPPED_CHEMBL: "CHEBI:6801"}
 
 
 def test_verify_quarterly_release_refuses_directory_and_intermediate_symlinks(tmp_path: Path) -> None:
@@ -944,6 +1069,9 @@ def test_exclusions_csv_attributes_actual_disallowed_source(tmp_path: Path, sess
     assert {r["source"] for r in disallowed_rows} <= {"chembl", "aact", "eva", "gtex", "open_targets"}
     assert any(r["table"] == "levels" and r["source"] == "gtex" for r in disallowed_rows)
     assert all(r["source"] != DISEASE for r in disallowed_rows)
+    ordinary_rows = [r for r in excl_rows if r["licence_layer"] == "excluded" and r not in disallowed_rows]
+    assert ordinary_rows
+    assert all(r["source"] == "open_targets" for r in ordinary_rows)
 
 
 def test_equivalent_release_tags_reuse_canonical_release_dir(tmp_path: Path) -> None:
@@ -1071,46 +1199,36 @@ def test_quarterly_guards_meta_cwd_empty_scores_older_quarter_and_conflicts(
     with pytest.raises(ValueError, match="older release"):
         import_open_targets_quarterly(out_root=q_root, raw_dirs=[raw])
 
-    # Mixed releases, duplicate disease, slice merge conflict, contrib conflict, missing current/
-    raw_q2_alt = _make_raw_slice(
-        tmp_path / "raw_q2_alt",
-        release="2026-06",
-        disease_raw="MONDO_9999002",
-        disease_name="synthetic fixture condition B",
+
+def test_quarterly_release_reimport_is_byte_identical_across_paths_and_times(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _tree_hashes(root: Path) -> dict[str, str]:
+        return {
+            p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob("*"))
+            if p.is_file()
+        }
+
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    raw = _make_raw_slice(tmp_path / "raw", release="2026-03")
+    res_a = import_open_targets_quarterly(out_root=tmp_path / "a", raw_dirs=[raw])
+    time.sleep(1.1)
+    res_b = import_open_targets_quarterly(out_root=tmp_path / "b" / "nested", raw_dirs=[raw])
+    assert res_a["imported_at"] == "2026-12-05T00:00:00+00:00"
+    assert res_b["imported_at"] == res_a["imported_at"]
+    assert _tree_hashes(tmp_path / "a" / "releases" / "2026-03") == _tree_hashes(
+        tmp_path / "b" / "nested" / "releases" / "2026-03"
     )
-    with pytest.raises(ValueError, match="mix releases"):
-        import_open_targets_quarterly(out_root=tmp_path / "mix_root", raw_dirs=[raw, raw_q2_alt])
 
-    raw_dup = _make_raw_slice(tmp_path / "raw_dup", release="2026-03")
-    with pytest.raises(ValueError, match="duplicate disease"):
-        import_open_targets_quarterly(out_root=tmp_path / "dup_root", raw_dirs=[raw, raw_dup])
+    no_ts_raw = _make_raw_slice(tmp_path / "no_ts_raw", release="2026-03")
+    m = json.loads((no_ts_raw / "manifest.json").read_text(encoding="utf-8"))
+    m.pop("fetched_at", None)
+    (no_ts_raw / "manifest.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
+    with pytest.raises(ValueError, match="deterministic imported_at"):
+        import_open_targets_quarterly(out_root=tmp_path / "no_ts_fail", raw_dirs=[no_ts_raw])
 
-    raw_alt = _make_raw_slice(
-        tmp_path / "raw_alt",
-        release="2026-03",
-        disease_raw="MONDO_9999002",
-        disease_name="synthetic fixture condition B",
-    )
-    ddoc_alt = json.loads((raw_alt / "drugs.json").read_text(encoding="utf-8"))
-    for cand in ddoc_alt["response"]["data"]["disease"]["drugAndClinicalCandidates"]["rows"]:
-        if cand["drug"].get("id") == MAPPED_CHEMBL:
-            cand["drug"]["name"] = "DIFFERENT DRUG NAME"
-    (raw_alt / "drugs.json").write_text(json.dumps(ddoc_alt, indent=1), encoding="utf-8")
-    _resign_raw_slice(raw_alt)
-    with pytest.raises(ValueError, match="conflicting duplicate"):
-        import_open_targets_quarterly(out_root=tmp_path / "conflict_root", raw_dirs=[raw, raw_alt])
-
-    c1 = _make_contributed_contradiction(tmp_path / "c1.parquet", assertion_id="dup-cid", licence="CC BY 4.0")
-    c2 = _make_contributed_contradiction(tmp_path / "c2.parquet", assertion_id="dup-cid", licence="CC0 1.0")
-    with pytest.raises(ValueError, match="conflicting content"):
-        import_open_targets_quarterly(out_root=tmp_path / "c_conflict_root", raw_dirs=[raw], contributed=[c1, c2])
-
-    # Unchanged check must inspect current/
-    u_root = tmp_path / "u_root"
-    import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw])
-    shutil.rmtree(u_root / "current")
-    with pytest.raises(FileExistsError, match="already exists"):
-        import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw])
-    res_restored = import_open_targets_quarterly(out_root=u_root, raw_dirs=[raw], force=True)
-    assert res_restored["changed"] is True
-    assert verify_quarterly_release_root(u_root)["current_release"] == "2026-03"
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1764936000")
+    res_epoch = import_open_targets_quarterly(out_root=tmp_path / "no_ts_ok", raw_dirs=[no_ts_raw])
+    assert res_epoch["imported_at"] == "2025-12-05T12:00:00+00:00"

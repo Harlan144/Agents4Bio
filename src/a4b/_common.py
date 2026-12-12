@@ -669,7 +669,7 @@ QUARTERLY_RELEASE_RE = re.compile(r"^([0-9]{4}|[0-9]{2})[.-](0[1-9]|1[0-2])(?:\.
 
 
 def normalise_chembl_id(raw: Any) -> str | None:
-    """Normalize canonical numeric ChEMBL IDs (e.g. CHEMBL:537, chembl537) to CHEMBL537."""
+    """Normalize canonical numeric ChEMBL IDs (e.g. CHEMBL:537, chembl537, CHEMBL0537) to CHEMBL537."""
     if not isinstance(raw, str):
         return None
     s = raw.strip()
@@ -677,7 +677,7 @@ def normalise_chembl_id(raw: Any) -> str | None:
         return None
     m = CHEMBL_ID_RE.fullmatch(s)
     if m:
-        return f"CHEMBL{m.group(1)}"
+        return f"CHEMBL{int(m.group(1))}"
     return s
 
 
@@ -772,9 +772,17 @@ def load_chembl_to_chebi_crosswalk(path: str | Path) -> dict[str, str]:
     def _reject_const(const: str) -> Any:
         raise ValueError(f"{p}: non-finite JSON constant {const!r} is not allowed")
 
+    def _no_dup_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"{p}: duplicate JSON key {k!r}")
+            out[k] = v
+        return out
+
     mapping: dict[str, str] = {}
     if p.name.endswith(".json") or p.name.endswith(".json.gz"):
-        doc = json.loads(text, parse_constant=_reject_const)
+        doc = json.loads(text, parse_constant=_reject_const, object_pairs_hook=_no_dup_object)
         if not isinstance(doc, dict):
             raise ValueError(f"{p}: JSON crosswalk must be an object mapping ChEMBL IDs to ChEBI IDs")
         items = list(doc.items())
@@ -797,5 +805,7 @@ def load_chembl_to_chebi_crosswalk(path: str | Path) -> dict[str, str]:
         prev = mapping.get(chembl)
         if prev is not None and prev != chebi:
             raise ValueError(f"{p}: conflicting ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}")
+        if prev is not None:
+            raise ValueError(f"{p}: duplicate ChEMBL ID {chembl!r}")
         mapping[chembl] = chebi
     return mapping
