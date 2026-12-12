@@ -1,0 +1,429 @@
+schema_version: '0.4'
+paper_id: PMC13793928
+models:
+- model_id: dendra2_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: nrfl-1
+      id: WBGene00006438
+    detail: Endogenous CRISPR/Cas9 C-terminal Dendra2 fusion, nrfl-1(mib377) IV, in wild-type
+      CGC1, with a four-glycine linker and silent changes to prevent recutting. PCR/Sanger
+      sequencing validated the knock-in. Reporter zygosity is not separately given; equal
+      abundance or unchanged function of the two fusion proteins is not experimentally established.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: mkikgr_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: nrfl-1
+      id: WBGene00006438
+    detail: Endogenous CRISPR/Cas9 C-terminal mKikGR fusion, nrfl-1(mib378) IV, in wild-type
+      CGC1, with a four-glycine linker and silent changes to prevent recutting. PCR/Sanger
+      sequencing validated the knock-in. Reporter zygosity is not separately given; equal
+      abundance or unchanged function of the two fusion proteins is not experimentally established.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: dendra2_larvae
+  model_id: dendra2_model
+  taxon: NCBITaxon:6239
+  strain_or_population: BOX1335, nrfl-1(mib377[nrfl-1::Dendra2]) IV, generated in CGC1. OP50-seeded
+    NGM culture; all experiments at 20 °C.
+  anatomy:
+  - kind: anatomy
+    label: intestine
+    id: UBERON:0000160
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: L2 larvae are explicitly used for the photoconversion comparison; exact stage
+    is not independently restated for the separate photostability and dark-state protocols.
+    Live animals mounted on 5% agarose with 20 mM tetramisole in M9; brush-border regions
+    of int2–4 are imaged with a 100× objective.
+- context_id: mkikgr_larvae
+  model_id: mkikgr_model
+  taxon: NCBITaxon:6239
+  strain_or_population: BOX1336, nrfl-1(mib378[nrfl-1::mKikGR]) IV, generated in CGC1. OP50-seeded
+    NGM culture; all experiments at 20 °C.
+  anatomy:
+  - kind: anatomy
+    label: intestine
+    id: UBERON:0000160
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: L2 larvae are explicitly used for the photoconversion comparison; exact stage
+    is not independently restated for the separate photostability and dark-state protocols.
+    Live animals mounted on 5% agarose with 20 mM tetramisole in M9; brush-border regions
+    of int2–4 are imaged with a 100× objective.
+- context_id: mkikgr_turnover
+  model_id: mkikgr_model
+  taxon: NCBITaxon:6239
+  strain_or_population: BOX1336, nrfl-1(mib378[nrfl-1::mKikGR]) IV, in CGC1; OP50-seeded NGM,
+    all experiments at 20 °C. Different animals are sampled at each follow-up time.
+  anatomy:
+  - kind: anatomy
+    label: intestine
+    id: UBERON:0000160
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Photoconverted as L2 larvae and followed at group level for up to 24 h; later
+    developmental stages are not individually assigned. Imaging uses 5% agarose, 20 mM tetramisole
+    and a 60× objective. This is not repeated tracking of the same individual worm.
+experiments:
+- experiment_id: conversion_dendra2
+  locator: Figure 1B-E; NRFL-1::Dendra2 green/red conversion, maximum converted fraction and
+    channel brightness. Spinning-disc confocal microscopy; repeated 1 s 405 nm pulses at 0.605
+    mW, interspersed with 100 ms green and red images. Background-subtracted mean intensity
+    along a five-pixel brush-border line in int2–4. Converted fraction uses mean green loss
+    over 10 s after maximum red emission; brightness and kinetics have different reported
+    n.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: dendra2_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: 405 nm repeated photoconversion protocol
+      description: Repeated violet-light conversion of the endogenous NRFL-1 fluorescent fusion
+        from green to red.
+    detail: The same stated green/red acquisition settings were used for both reporter lines.
+      Focus was established with backlight rather than fluorescence lasers. No independent
+      measurement of fusion-protein abundance was made, so brightness differences are not
+      isolated intrinsic fluorophore properties.
+    time:
+      label: Repeated 1 s 405 nm pulses with 100 ms acquisition in each channel; the maximum-red
+        time and following 10 s window define the converted-fraction measurement.
+    delivery:
+      mode: systemic
+  reported_n: 'Kinetics panel C: 5 animals. Converted fraction and brightness D/E: 7 animals.
+    Cohort overlap between panels and independent culture/run counts are unspecified.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_dendra2_red
+  locator: Figure 1F/G; 561 nm red-channel acquisition only after initial conversion. Remaining
+    red intensity is measured after cumulative 3 s of 561 nm exposure, using 100 ms red images
+    at 5 s intervals. The endpoint is retained relative fluorescence, not an independently
+    measured protein half-life or an isolated photochemical bleaching constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: dendra2_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm red-channel acquisition only
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 5 s for Dendra2 at 0.605 mW, followed by
+      561 nm red-channel acquisition only. The source reports 561 nm excitation for the red
+      channel; its occasional description of that wavelength as green does not change the
+      wavelength or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 6 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_dendra2_405
+  locator: Figure 1F/G; 561 nm acquisition interspersed with 1 s 405 nm pulses after initial
+    conversion. Remaining red intensity is measured after cumulative 3 s of 561 nm exposure,
+    using 100 ms red images at 5 s intervals. The endpoint is retained relative fluorescence,
+    not an independently measured protein half-life or an isolated photochemical bleaching
+    constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: dendra2_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm acquisition interspersed with 1 s 405 nm pulses
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 5 s for Dendra2 at 0.605 mW, followed by
+      561 nm acquisition interspersed with 1 s 405 nm pulses. The source reports 561 nm excitation
+      for the red channel; its occasional description of that wavelength as green does not
+      change the wavelength or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 4 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_dendra2_488
+  locator: Figure 1F/G; 561 nm acquisition interspersed with 100 ms 488 nm pulses after initial
+    conversion. Remaining red intensity is measured after cumulative 3 s of 561 nm exposure,
+    using 100 ms red images at 5 s intervals. The endpoint is retained relative fluorescence,
+    not an independently measured protein half-life or an isolated photochemical bleaching
+    constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: dendra2_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm acquisition interspersed with 100 ms 488 nm pulses
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 5 s for Dendra2 at 0.605 mW, followed by
+      561 nm acquisition interspersed with 100 ms 488 nm pulses. The source reports 561 nm
+      excitation for the red channel; its occasional description of that wavelength as green
+      does not change the wavelength or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 5 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: dark_state_dendra2
+  locator: Figure 1H; representative green fluorescence during 2 s acquisition, with one 100
+    ms 405 nm pulse after 1 s of 488 nm illumination. Partial green-signal recovery is consistent
+    with a reversible dark-state explanation; the single trace does not provide a population-level
+    test or direct conformational measurement.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: dendra2_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: 488 nm illumination with a brief 405 nm pulse
+      description: The short illumination sequence probing whether lost green fluorescence
+        can recover.
+    detail: Green intensity was observed after exposure to 488 nm light, then a single 100
+      ms 405 nm pulse was applied. A recovery is not by itself direct structural identification
+      of a dark conformer.
+    time:
+      label: 2 s acquisition, with a 100 ms 405 nm pulse after 1 s.
+    delivery:
+      mode: systemic
+  reported_n: 1 animal for the displayed Dendra2 trace. No independent replication or inferential
+    test is reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: conversion_mkikgr
+  locator: Figure 1B-E; NRFL-1::mKikGR green/red conversion, maximum converted fraction and
+    channel brightness. Spinning-disc confocal microscopy; repeated 1 s 405 nm pulses at 0.605
+    mW, interspersed with 100 ms green and red images. Background-subtracted mean intensity
+    along a five-pixel brush-border line in int2–4. Converted fraction uses mean green loss
+    over 10 s after maximum red emission; brightness and kinetics have different reported
+    n.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: 405 nm repeated photoconversion protocol
+      description: Repeated violet-light conversion of the endogenous NRFL-1 fluorescent fusion
+        from green to red.
+    detail: The same stated green/red acquisition settings were used for both reporter lines.
+      Focus was established with backlight rather than fluorescence lasers. No independent
+      measurement of fusion-protein abundance was made, so brightness differences are not
+      isolated intrinsic fluorophore properties.
+    time:
+      label: Repeated 1 s 405 nm pulses with 100 ms acquisition in each channel; the maximum-red
+        time and following 10 s window define the converted-fraction measurement.
+    delivery:
+      mode: systemic
+  reported_n: 'Kinetics panel C: 5 animals. Converted fraction and brightness D/E: 6 animals.
+    Cohort overlap between panels and independent culture/run counts are unspecified.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_mkikgr_red
+  locator: Figure 1F/G; 561 nm red-channel acquisition only after initial conversion. Remaining
+    red intensity is measured after cumulative 3 s of 561 nm exposure, using 100 ms red images
+    at 5 s intervals. The endpoint is retained relative fluorescence, not an independently
+    measured protein half-life or an isolated photochemical bleaching constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm red-channel acquisition only
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 2 s for mKikGR at 0.605 mW, followed by 561
+      nm red-channel acquisition only. The source reports 561 nm excitation for the red channel;
+      its occasional description of that wavelength as green does not change the wavelength
+      or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 5 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_mkikgr_405
+  locator: Figure 1F/G; 561 nm acquisition interspersed with 1 s 405 nm pulses after initial
+    conversion. Remaining red intensity is measured after cumulative 3 s of 561 nm exposure,
+    using 100 ms red images at 5 s intervals. The endpoint is retained relative fluorescence,
+    not an independently measured protein half-life or an isolated photochemical bleaching
+    constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm acquisition interspersed with 1 s 405 nm pulses
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 2 s for mKikGR at 0.605 mW, followed by 561
+      nm acquisition interspersed with 1 s 405 nm pulses. The source reports 561 nm excitation
+      for the red channel; its occasional description of that wavelength as green does not
+      change the wavelength or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 5 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stability_mkikgr_488
+  locator: Figure 1F/G; 561 nm acquisition interspersed with 100 ms 488 nm pulses after initial
+    conversion. Remaining red intensity is measured after cumulative 3 s of 561 nm exposure,
+    using 100 ms red images at 5 s intervals. The endpoint is retained relative fluorescence,
+    not an independently measured protein half-life or an isolated photochemical bleaching
+    constant.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: post-conversion 561 nm acquisition interspersed with 100 ms 488 nm pulses
+      description: The defined illumination sequence used to assess retained red fluorescence
+        after photoconversion.
+    detail: Initial 405 nm photoconversion lasts 2 s for mKikGR at 0.605 mW, followed by 561
+      nm acquisition interspersed with 100 ms 488 nm pulses. The source reports 561 nm excitation
+      for the red channel; its occasional description of that wavelength as green does not
+      change the wavelength or recorded channel.
+    time:
+      label: 'Red images: 100 ms every 5 s until 3 s cumulative red exposure; additional pulse
+        widths are stated above. No total elapsed duration is derived by assuming an unreported
+        endpoint convention.'
+    delivery:
+      mode: systemic
+  reported_n: 5 animals in this tag/illumination group. Each dot is an animal; pulse/frame
+    observations are nested. Independent culture/run counts and overlap with other protocols
+    are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: dark_state_mkikgr
+  locator: Figure 1H; representative green fluorescence during 2 s acquisition, with one 100
+    ms 405 nm pulse after 1 s of 488 nm illumination. Partial green-signal recovery is consistent
+    with a reversible dark-state explanation; the single trace does not provide a population-level
+    test or direct conformational measurement.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_larvae
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: 488 nm illumination with a brief 405 nm pulse
+      description: The short illumination sequence probing whether lost green fluorescence
+        can recover.
+    detail: Green intensity was observed after exposure to 488 nm light, then a single 100
+      ms 405 nm pulse was applied. A recovery is not by itself direct structural identification
+      of a dark conformer.
+    time:
+      label: 2 s acquisition, with a 100 ms 405 nm pulse after 1 s.
+    delivery:
+      mode: systemic
+  reported_n: 1 animal for the displayed mKikGR trace. No independent replication or inferential
+    test is reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: turnover_mkikgr
+  locator: Figure 1I; NRFL-1::mKikGR brush-border fluorescence after whole-animal LED photoconversion.
+    Plotted time positions correspond to 0/4/6/8/24 h; prose specifies follow-up through 24
+    h. Green intensity normalized to mean preconversion levels; red to mean first-timepoint
+    levels. Five-pixel lines in int2–4, background subtraction. Different animals per point
+    and simple linear fits; no exponential half-life is estimated.
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: mkikgr_turnover
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: whole-animal 405 nm photoconversion
+      description: An initial light pulse marks the preexisting NRFL-1::mKikGR pool for later
+        green/red fluorescence measurements.
+    detail: L2 larvae were converted on an Axio Zoom.V16 with 405 nm light at a measured power
+      of 86.0 mW for 10 s. Later red decline and green recovery are used to infer turnover;
+      a specific molecular degradation mechanism or a 24 h half-life is not directly measured.
+    time:
+      label: 10 s initial photoconversion; separate animals sampled from the resulting population
+        over a 24 h follow-up.
+    delivery:
+      mode: systemic
+  reported_n: 'Five successive timepoints: 6, 6, 6, 5 and 6 animals. Different animals were
+    imaged at each timepoint; independent culture/run counts and any separate preconversion
+    cohort size are unspecified.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
