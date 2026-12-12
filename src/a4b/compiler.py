@@ -21,6 +21,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import yaml
 
+from a4b._common import CHEMBL_ID_RE, normalise_chebi_id, normalise_chembl_id
 from a4b.claim_identity import (  # noqa: F401
     CLAIM_EQUIVALENCE_JOBS,
     CLAIM_ID_KINDS,
@@ -51,7 +52,7 @@ from a4b.imports import (
     prepare_out_dir, read_regular_file, read_table, strictest, write_bytes_new,
 )
 from a4b.models import LARGE_SHIFT_STATUS, LOW_N_STATUS
-from a4b.normaliser import CURRENT_VERSIONS, check_unique_paper_ids, entry_version, read_entry, report, term_of
+from a4b.normaliser import check_unique_paper_ids, entry_version, read_entry, report, term_of
 from a4b.registry import Registry, find_repo_root, validate_prior_value
 from a4b.schema_v02 import qualified_id
 from a4b.verification import (
@@ -158,7 +159,7 @@ def _link_model_comparison(obs_df: pd.DataFrame, contrast_id: str, feature_id: s
     by_model = sub.set_index("model_id")
     m0 = by_model.loc["m0_author"] if "m0_author" in by_model.index else None
     m1 = by_model.loc["m1_replicate_adjusted"] if "m1_replicate_adjusted" in by_model.index else None
-    if m0 is None or m1 is None:
+    if m0 is None or m1 is None or not np.isfinite(float(m0["effect"])):
         return "n/a"
     return classify_model_comparison(
         float(m0["effect"]), float(m0["std_error"]), float(m1["effect"]), float(m1["std_error"])
@@ -993,75 +994,37 @@ def compile_map(
             claim_statuses.update(resolve_papers_verification_statuses(papers_dir, repo_root=r))
     for p_yaml in sorted(p for r in content_roots for p in (r / "papers").rglob("paper.yaml")):
         pdir = p_yaml.parent
-        if entry_version(pdir) in CURRENT_VERSIONS:
-            entry = read_entry(pdir, reg, root)
-            papers.append({
-                k: bool(entry["paper"].get("retracted", False)) if k == "retracted" else entry["paper"][k]
-                for k in PAPER_COLUMNS
+        entry_version(pdir)
+        entry = read_entry(pdir, reg, root)
+        papers.append({
+            k: bool(entry["paper"].get("retracted", False)) if k == "retracted" else entry["paper"][k]
+            for k in PAPER_COLUMNS
+        })
+        for item in entry["claims"]:
+            cl = item["stored"]
+            claims.append({
+                "claim_id": item["claim_id"], "paper_id": entry["paper_id"],
+                "subject_json": json.dumps(cl["subject"]),
+                "predicate": cl["predicate"],
+                "object_id": term_of(cl["object"]),
+                "direction": cl["direction"],
+                "magnitude": cl.get("magnitude"),
+                "reported_stats_json": (
+                    json.dumps(cl["reported_stats"], sort_keys=True)
+                    if cl.get("reported_stats") is not None
+                    else None
+                ),
+                "context_id": cl["context_id"],
+                "backed_by": ",".join(cl["backed_by"]),
+                "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
+                "verification_status": _claim_verification_status(claim_statuses, entry["paper_id"], item["claim_id"]),
             })
-            for item in entry["claims"]:
-                cl = item["stored"]
-                claims.append({
-                    "claim_id": item["claim_id"], "paper_id": entry["paper_id"],
-                    "subject_json": json.dumps(cl["subject"]),
-                    "predicate": cl["predicate"],
-                    "object_id": term_of(cl["object"]),
-                    "direction": cl["direction"],
-                    "magnitude": cl.get("magnitude"),
-                    "reported_stats_json": (
-                        json.dumps(cl["reported_stats"], sort_keys=True)
-                        if cl.get("reported_stats") is not None
-                        else None
-                    ),
-                    "context_id": cl["context_id"],
-                    "backed_by": ",".join(cl["backed_by"]),
-                    "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
-                    "verification_status": _claim_verification_status(claim_statuses, entry["paper_id"], item["claim_id"]),
-                })
-                changes.append((entry["paper_id"], item["claim_id"], item["changes"]))
-            method_claims += method_performance_rows(entry, claim_statuses)
-            method_metrics += method_metric_rows(entry)
-            house_model_ev += house_model_evidence_rows(entry)
-            entries_v02.append(entry)
-            links += [{"paper_id": entry["paper_id"], **lk} for lk in entry["links"]]
-            continue
-        pdoc = yaml.safe_load(p_yaml.read_text(encoding="utf-8"))
-        papers.append(
-            {
-                "paper_id": pdoc["paper_id"],
-                "title": pdoc["title"],
-                "year": pdoc["year"],
-                "access_status": pdoc["access_status"],
-                "retracted": bool(pdoc.get("retracted", False)),
-            }
-        )
-        cdoc = yaml.safe_load((pdir / "claims.yaml").read_text(encoding="utf-8"))
-        for cl in cdoc.get("claims", []):
-            claims.append(
-                {
-                    "claim_id": cl["claim_id"],
-                    "paper_id": pdoc["paper_id"],
-                    "subject_json": json.dumps(cl["subject"]),
-                    "predicate": cl["predicate"],
-                    "object_id": cl["object"]["id"],
-                    "direction": cl["direction"],
-                    "magnitude": cl.get("magnitude"),
-                    "reported_stats_json": (
-                        json.dumps(cl["reported_stats"], sort_keys=True)
-                        if cl.get("reported_stats") is not None
-                        else None
-                    ),
-                    "context_id": cl["context_id"],
-                    "backed_by": ",".join(cl["backed_by"]),
-                    "quote_or_anchor": cl["locator"].get("quote") or cl["locator"].get("short_anchor") or "",
-                    "verification_status": _claim_verification_status(claim_statuses, pdoc["paper_id"], cl["claim_id"]),
-                }
-            )
-        lpath = pdir / "links.yaml"
-        if lpath.exists():
-            ldoc = yaml.safe_load(lpath.read_text(encoding="utf-8"))
-            for lk in ldoc.get("links", []):
-                links.append({"paper_id": pdoc["paper_id"], **lk})
+            changes.append((entry["paper_id"], item["claim_id"], item["changes"]))
+        method_claims += method_performance_rows(entry, claim_statuses)
+        method_metrics += method_metric_rows(entry)
+        house_model_ev += house_model_evidence_rows(entry)
+        entries_v02.append(entry)
+        links += [{"paper_id": entry["paper_id"], **lk} for lk in entry["links"]]
 
     dataset_manifests: dict[str, dict[str, Any]] = {}
     for m_yaml in sorted(p for r in content_roots for p in (r / "datasets").rglob("manifest.yaml")):
@@ -1184,7 +1147,9 @@ def compile_map(
 
     conn = sqlite3.connect(db_path)
     try:
-        pd.DataFrame(list(reg.terms.values())).drop(columns=["synonyms"], errors="ignore").to_sql("entities", conn, index=False)
+        pd.DataFrame(list(reg.terms.values())).drop(
+            columns=["synonyms", "xrefs", "go_annotations"], errors="ignore"
+        ).to_sql("entities", conn, index=False)
         pd.DataFrame(reg.relations).to_sql("entity_relations", conn, index=False)
         pd.DataFrame(papers, columns=PAPER_COLUMNS).to_sql("papers", conn, index=False)
         pd.DataFrame(claims, columns=CLAIM_COLUMNS).to_sql(
@@ -1422,15 +1387,19 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
         m2 = sub.loc["m2_composition_adjusted"] if (not sub.empty and "m2_composition_adjusted" in sub.index) else None
         status = (
             classify_model_comparison(float(m0["effect"]), float(m0["std_error"]), float(m1["effect"]), float(m1["std_error"]))
-            if (m0 is not None and m1 is not None)
-            else "n/a"
+            if (m0 is not None and m1 is not None and np.isfinite(m0["effect"]) and np.isfinite(m1["effect"]))
+            else ("not_estimable" if (m0 is not None and m1 is not None and np.isfinite(float(m0["effect"]))) else "n/a")
         )
         m0_str = (
             f"{m0['effect']:.2f}±{m0['std_error']:.2f}"
             if (m0 is not None and np.isfinite(m0["effect"]) and np.isfinite(m0["std_error"]))
             else (str(m0["model_status"]) if m0 is not None else "n/a")
         )
-        m1_str = f"{m1['effect']:.2f}±{m1['std_error']:.2f} (q={m1['q_value']:.3g}, N={m1['n_units_case']}v{m1['n_units_ref']})" if m1 is not None else "n/a"
+        m1_str = (
+            f"{m1['effect']:.2f}±{m1['std_error']:.2f} (q={m1['q_value']:.3g}, N={int(m1['n_units_case'])}v{int(m1['n_units_ref'])})"
+            if (m1 is not None and pd.notna(m1["n_units_case"]) and pd.notna(m1["n_units_ref"]))
+            else (f"{m1['effect']:.2f}±{m1['std_error']:.2f} (q={m1['q_value']:.3g})" if m1 is not None else "n/a")
+        )
         m2_str = (
             f"{m2['effect']:.2f}±{m2['std_error']:.2f}"
             if (m2 is not None and np.isfinite(m2["effect"]))
@@ -1530,6 +1499,15 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             f"q={row['q_value']:.3g}, specificity_score={row['specificity_score']:.2f} [{tag}; {prior_label}]"
         )
 
+    if target_feature_id and target_feature_id in ents_df.index:
+        ent_type = ents_df.loc[target_feature_id, "type"]
+        if ent_type in SET_TYPES:
+            reg = Registry.load(find_repo_root())
+            if reg.members_of(target_feature_id, allowed_layers=("open_core",)):
+                rollup = compile_set_evidence(target_feature_id, obs_df, reg=reg)
+                lines.append("\n4. MEMBER-BACKED SET EVIDENCE ROLL-UP:")
+                lines.append(render_set_evidence_view(rollup))
+
     return "\n".join(lines)
 
 
@@ -1543,16 +1521,25 @@ def _layer_label(layer: str, licences: list[str]) -> str:
     return f"{layer}: " + ("; ".join(sorted(set(licences))) if licences else "no rows")
 
 
+def _canonical_source_key(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[\s-]+", "_", value.strip().lower())
+
+
 def _check_contributed_layers(tables: list[pa.Table]) -> None:
     """Refuse a contributed row that declares a less restrictive layer than its source has on import."""
     licences = load_licence_table()
+    licences_canon = {_canonical_source_key(k): v for k, v in licences.items()}
     bad = []
     for table in tables:
         for r in table.to_pylist():
             src = r["original_source"]
-            if src in licences:
-                required = licences[src]["licence_layer"]
-            elif r["aggregator"] == AGGREGATOR:
+            src_key = _canonical_source_key(src)
+            agg_key = _canonical_source_key(r["aggregator"])
+            if src_key in licences_canon:
+                required = licences_canon[src_key]["licence_layer"]
+            elif agg_key == AGGREGATOR:
                 required = "unreviewed"
             else:
                 continue
@@ -1639,8 +1626,82 @@ def _open_view(views_dir: Path, layer: str) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
+def _drug_source_ids(rows: list[dict[str, Any]], drug: str) -> list[str]:
+    found: set[str] = set()
+    for r in rows:
+        if r["source_detail"] is not None:
+            detail = json.loads(r["source_detail"])
+            if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+                found.add(detail["source_id"])
+    if found:
+        return sorted(found)
+    if CHEMBL_ID_RE.fullmatch(drug):
+        return [drug]
+    return []
+
+
+def _drug_source_id(rows: list[dict[str, Any]], drug: str) -> str | None:
+    ids = _drug_source_ids(rows, drug)
+    return ids[0] if ids else None
+
+
+def _drug_matches_candidates(drug_entry: dict[str, Any], candidates: set[str]) -> bool:
+    if drug_entry["drug_id"] in candidates or drug_entry.get("source_id") in candidates:
+        return True
+    if any(sid in candidates for sid in drug_entry.get("source_ids") or ()):
+        return True
+    if any(link.get("source_id") in candidates for link in drug_entry.get("disease_links") or ()):
+        return True
+    if any(tgt.get("source_id") in candidates for tgt in drug_entry.get("targets") or ()):
+        return True
+    return False
+
+
+def _drug_query_candidates(drug_id: str, registry: Registry | None = None) -> set[str]:
+    candidates: set[str] = {drug_id.strip()}
+    norm_chembl = normalise_chembl_id(drug_id)
+    if norm_chembl:
+        candidates.add(norm_chembl)
+    norm_chebi = normalise_chebi_id(drug_id)
+    if norm_chebi:
+        candidates.add(norm_chebi)
+    if registry is not None:
+        if norm_chembl:
+            mapped = registry.resolve_chembl_to_chebi(norm_chembl)
+            if mapped:
+                candidates.add(mapped)
+        if norm_chebi:
+            candidates.update(registry.chebi_to_chembl_ids(norm_chebi))
+    return candidates
+
+
+def _target_row_dict(r: dict[str, Any], gene_ids: set[str] | None = None) -> dict[str, Any]:
+    item: dict[str, Any] = {
+        "gene_id": r["object_id"],
+        "symbol": r["object_name"],
+        "action": r["relationship_source"],
+        "source": r["original_source"],
+        "licence_layer": r["licence_layer"],
+        "release": r["release"],
+    }
+    if gene_ids is not None:
+        item["target_associated_in_view"] = r["object_id"] in gene_ids
+    if r["source_detail"] is not None:
+        detail = json.loads(r["source_detail"])
+        if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+            item["source_id"] = detail["source_id"]
+    return item
+
+
 def disease_query(
-    views_dir: str | Path, disease_id: str, layer: str = "open_core", n_expression_genes: int = 5, n_top: int = 5
+    views_dir: str | Path,
+    disease_id: str,
+    layer: str = "open_core",
+    n_expression_genes: int = 5,
+    n_top: int = 5,
+    *,
+    drug_id: str | None = None,
+    registry: Registry | None = None,
 ) -> dict[str, Any]:
     """Genes associated with a disease, drugs acting on them, and where the top genes are expressed, from one view."""
     disease = normalise_curie(disease_id)
@@ -1683,14 +1744,19 @@ def disease_query(
     for drug in sorted(linked | {r["subject_id"] for r in dt}):
         links = [r for r in dd if r["subject_id"] == drug]
         targets = [r for r in dt if r["subject_id"] == drug]
+        all_drug_rows = links + targets
+        src_ids = _drug_source_ids(all_drug_rows, drug)
         drugs.append({
             "drug_id": drug,
-            "name": (links + targets)[0]["subject_name"],
+            "source_id": src_ids[0] if src_ids else None,
+            "source_ids": src_ids,
+            "name": all_drug_rows[0]["subject_name"],
             "disease_links": [_disease_link(r) for r in links],
-            "targets": [{"gene_id": r["object_id"], "symbol": r["object_name"], "action": r["relationship_source"],
-                         "source": r["original_source"], "licence_layer": r["licence_layer"],
-                         "target_associated_in_view": r["object_id"] in gene_ids} for r in targets],
+            "targets": [_target_row_dict(r, gene_ids) for r in targets],
         })
+    if drug_id is not None:
+        candidates = _drug_query_candidates(drug_id, registry=registry)
+        drugs = [d for d in drugs if _drug_matches_candidates(d, candidates)]
 
     def top(rows: list[dict[str, Any]], cell: bool) -> list[dict[str, Any]]:
         out = []
@@ -1731,13 +1797,71 @@ def disease_query(
     }
 
 
+def drug_query(
+    views_dir: str | Path,
+    drug_id: str,
+    layer: str = "open_core",
+    *,
+    registry: Registry | None = None,
+) -> dict[str, Any]:
+    """Resolve a ChEBI or ChEMBL drug ID against one edges view, returning matching drug edges and provenance."""
+    conn = _open_view(Path(views_dir), layer)
+    conn.row_factory = sqlite3.Row
+    try:
+        meta = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM view_meta")}
+        edges = [dict(r) for r in conn.execute("SELECT * FROM edges WHERE subject_type = 'drug'")]
+    finally:
+        conn.close()
+
+    candidates = _drug_query_candidates(drug_id, registry=registry)
+    matched_drugs: set[str] = set()
+    for r in edges:
+        if r["subject_id"] in candidates or any(sid in candidates for sid in _drug_source_ids([r], r["subject_id"])):
+            matched_drugs.add(r["subject_id"])
+
+    by_drug: dict[str, list[dict[str, Any]]] = {}
+    for r in edges:
+        if r["subject_id"] in matched_drugs:
+            by_drug.setdefault(r["subject_id"], []).append(r)
+
+    drugs = []
+    for did in sorted(by_drug):
+        rows = by_drug[did]
+        dd = [r for r in rows if r["object_type"] == "disease"]
+        dt = [r for r in rows if r["object_type"] == "gene"]
+        src_ids = _drug_source_ids(rows, did)
+        drugs.append({
+            "drug_id": did,
+            "source_id": src_ids[0] if src_ids else None,
+            "source_ids": src_ids,
+            "name": rows[0]["subject_name"],
+            "disease_links": [{**_disease_link(r), "disease_id": r["object_id"], "release": r["release"]} for r in dd],
+            "targets": [_target_row_dict(r) for r in dt],
+        })
+    return {
+        "query": drug_id,
+        "view": layer,
+        "layers": meta["layers"].split(","),
+        "licence_label": meta["licence_label"],
+        "drugs": drugs,
+    }
+
+
 def _disease_link(r: dict[str, Any]) -> dict[str, Any]:
     detail = json.loads(r["source_detail"]) if r["source_detail"] is not None else None
     stages = detail.get("clinicalStages") if isinstance(detail, dict) else None
     if not (isinstance(stages, list) and stages and all(isinstance(s, str) for s in stages)):
         stages = None
-    return {"source": r["original_source"], "detail": detail, "clinical_stages": stages,
-            "licence_layer": r["licence_layer"]}
+    out: dict[str, Any] = {
+        "source": r["original_source"],
+        "detail": detail,
+        "clinical_stages": stages,
+        "licence_layer": r["licence_layer"],
+        "release": r["release"],
+    }
+    if isinstance(detail, dict) and isinstance(detail.get("source_id"), str) and detail["source_id"]:
+        out["source_id"] = detail["source_id"]
+    return out
 
 
 def _render_link(link: dict[str, Any]) -> str:
@@ -1763,7 +1887,14 @@ def render_disease_query(result: dict[str, Any], n_genes: int = 10) -> str:
         links = ", ".join(_render_link(l) for l in d["disease_links"])
         tg = ", ".join(f"{t['action']} {t['symbol'] or t['gene_id']}" + ("" if t["target_associated_in_view"] else " (not associated in this view)")
                        for t in d["targets"])
-        lines.append(f"  - {d['name'] or 'no name given'} ({d['drug_id']}): disease links [{links or 'none in this view'}]; targets [{tg or 'none in this view'}]")
+        src_ids = d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])
+        extra_ids = [sid for sid in src_ids if sid != d["drug_id"]]
+        id_label = (
+            f"{d['drug_id']}, source {', '.join(extra_ids)}"
+            if extra_ids
+            else d["drug_id"]
+        )
+        lines.append(f"  - {d['name'] or 'no name given'} ({id_label}): disease links [{links or 'none in this view'}]; targets [{tg or 'none in this view'}]")
     lines.append(f"\n3. {result['expression_label']}")
     for g in result["expression"]:
         lines.append(f"  {g['symbol'] or 'no symbol given'} ({g['gene_id']}):")
@@ -2163,3 +2294,375 @@ def materialize_open_core_views(src_dirs: str | Path | list[str | Path], out_vie
             }
         },
     }
+
+
+SET_TYPES = frozenset({"complex", "protein_family", "pathway_or_process", "cellular_component"})
+REPLICATE_ROLLUP_MODELS = ("m0_author", "m1_replicate_adjusted", "m2_composition_adjusted")
+UNCERTAIN_NORM_FLAGS = frozenset({"large_one_way_shift", "no_defensible_method"})
+_ROLE_PRIORITY = {
+    "subunit": 0,
+    "partof": 1,
+    "isa": 2,
+    "pathway_member": 3,
+    "annotated_gene": 4,
+    "paralog_subunit": 5,
+    "transitive_annotated_gene": 6,
+    "transitive_partof": 7,
+    "transitive_isa": 8,
+}
+
+
+def _load_observations_input(observations: pd.DataFrame | str | Path) -> pd.DataFrame:
+    if isinstance(observations, pd.DataFrame):
+        return observations.copy()
+    path = Path(observations)
+    if path.is_symlink():
+        raise ValueError(f"{path} is a symlink; refused")
+    if path.is_dir():
+        pq_files = sorted(path.rglob("*.parquet"))
+        for p in pq_files:
+            if p.is_symlink():
+                raise ValueError(f"{p} is a symlink; refused")
+        return pd.concat([pq.read_table(p).to_pandas() for p in pq_files], ignore_index=True) if pq_files else pd.DataFrame()
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} does not exist")
+    if path.suffix == ".parquet":
+        return pq.read_table(path).to_pandas()
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        return pd.read_sql_query("SELECT * FROM observations", conn) if "observations" in tables else pd.DataFrame()
+    finally:
+        conn.close()
+
+
+def compile_set_evidence(
+    set_id: str,
+    observations: pd.DataFrame | str | Path,
+    reg: Registry | None = None,
+    *,
+    contrast_id: str | None = None,
+    model_id: str = "m1_replicate_adjusted",
+    allowed_layers: Iterable[str] = ("open_core",),
+    member_source: str | None = None,
+    repo_root: Path | None = None,
+) -> dict[str, Any]:
+    """Compile member-backed recomputed evidence for a set (`complex`, `protein_family`, `pathway_or_process`,
+    `cellular_component`).
+
+    Enforces three rules:
+    1. Recomputed replicate-level observations only (`m0_author`, `m1_replicate_adjusted`, `m2_composition_adjusted`);
+       `author_reported_summary` rows are never mixed into set roll-ups and are counted separately.
+    2. Non-human measured genes (mouse, rat, zebrafish, fly, worm, ...) map to canonical human set members via
+       Ensembl Compara orthologs in `Registry`.
+    3. Every contrast reports `n_measured_members`, `n_unmeasured_members`, `n_total_members`, `completeness`, and
+       names the unmeasured members explicitly so 1 measured subunit is never presented as a whole complex.
+    """
+    layers = tuple(dict.fromkeys(allowed_layers))
+    if not layers or set(layers) - set(LAYERS):
+        raise ValueError(f"allowed_layers must be a non-empty subset of {LAYERS}, got {layers!r}")
+    if model_id not in REPLICATE_ROLLUP_MODELS:
+        raise ValueError(
+            f"Set roll-ups use recomputed replicate-level observations only ({REPLICATE_ROLLUP_MODELS}); "
+            f"got model_id={model_id!r}"
+        )
+
+    reg_inst = reg if reg is not None else Registry.load(find_repo_root(repo_root))
+    term = reg_inst.get(set_id)
+    if term is None:
+        raise KeyError(f"Set ID {set_id!r} is not in the registry")
+    if term["type"] not in SET_TYPES:
+        raise ValueError(f"{set_id!r} has registry type {term['type']!r}, expected one of {sorted(SET_TYPES)}")
+    set_layer = term.get("licence_layer", "open_core")
+    if set_layer not in layers:
+        raise PermissionError(
+            f"Set {set_id!r} has licence_layer {set_layer!r}, which is excluded by allowed_layers={layers}"
+        )
+
+    raw_members = reg_inst.members_of(set_id, allowed_layers=layers)
+    if member_source is not None:
+        raw_members = [m for m in raw_members if m["source"] == member_source]
+
+    canonical: dict[str, dict[str, Any]] = {}
+    member_sources: set[str] = set()
+    for m in raw_members:
+        hgid = m["human_gene_id"]
+        member_sources.add(m["source"])
+        prev = canonical.get(hgid)
+        if prev is None or _ROLE_PRIORITY.get(m["member_role"], 99) < _ROLE_PRIORITY.get(prev["member_role"], 99):
+            canonical[hgid] = {
+                "human_gene_id": hgid,
+                "human_symbol": m["human_symbol"],
+                "member_role": m["member_role"],
+                "stoichiometry": m["stoichiometry"],
+                "source": m["source"],
+                "release": m["release"],
+                "licence_layer": m["licence_layer"],
+            }
+    n_total = len(canonical)
+
+    obs_df = _load_observations_input(observations)
+    n_author_excluded = 0
+    n_uncertain_withheld = 0
+    n_nonfinite_dropped = 0
+    by_contrast: list[dict[str, Any]] = []
+
+    if not obs_df.empty and n_total > 0:
+        required_cols = {"contrast_id", "model_id", "feature_id", "effect", "p_value"}
+        missing_cols = sorted(required_cols - set(obs_df.columns))
+        if missing_cols:
+            raise ValueError(f"observations missing required columns: {missing_cols}")
+
+        if contrast_id is not None:
+            obs_df = obs_df[obs_df["contrast_id"] == contrast_id].copy()
+
+        if not obs_df.empty:
+            dup_mask = obs_df.duplicated(subset=["contrast_id", "model_id", "feature_id"], keep=False)
+            if dup_mask.any():
+                sample = obs_df.loc[dup_mask, ["contrast_id", "model_id", "feature_id"]].iloc[0]
+                raise ValueError(
+                    f"Duplicate observation rows for (contrast_id={sample['contrast_id']!r}, "
+                    f"model_id={sample['model_id']!r}, feature_id={sample['feature_id']!r})"
+                )
+
+        # Resolve distinct feature_ids against canonical human set members first so non-member rows never
+        # inflate set-level author_summary or normalization_uncertain counts.
+        feature_map: dict[str, list[tuple[str, str, dict[str, Any] | None]]] = {}
+        ref_taxon = reg_inst.reference_taxon()
+        for fid in sorted(set(obs_df["feature_id"].astype(str))):
+            if fid in canonical:
+                feature_map[fid] = [(fid, "same_gene", None)]
+                continue
+            fterm = reg_inst.get(fid)
+            if fterm is None or fterm.get("type") != "gene" or fterm.get("taxon") == ref_taxon:
+                continue
+            by_hgid: dict[str, tuple[str, str, dict[str, Any] | None]] = {}
+            for ort in reg_inst.orthologs_of(fid):
+                if ort.get("predicate") == "ortholog_of" and ort["target"] in canonical:
+                    hgid = ort["target"]
+                    prev = by_hgid.get(hgid)
+                    if prev is None or (
+                        prev[2] is not None
+                        and prev[2].get("relation_type") is None
+                        and ort.get("relation_type") is not None
+                    ):
+                        by_hgid[hgid] = (hgid, "ortholog", ort)
+            if by_hgid:
+                feature_map[fid] = [by_hgid[k] for k in sorted(by_hgid)]
+
+        obs_df = obs_df[obs_df["feature_id"].astype(str).isin(feature_map)].copy()
+
+        is_author = obs_df["model_id"] == "author_reported_summary"
+        if "observation_kind" in obs_df.columns:
+            is_author = is_author | (obs_df["observation_kind"] == "author_summary")
+        if "source_tier" in obs_df.columns:
+            is_author = is_author | (obs_df["source_tier"] == "author_summary")
+        n_author_excluded = int(is_author.sum())
+        obs_df = obs_df[~is_author]
+
+        obs_df = obs_df[obs_df["model_id"] == model_id]
+        if "measured" in obs_df.columns:
+            obs_df = obs_df[obs_df["measured"].fillna(False).astype(bool)]
+
+        is_uncertain = pd.Series(False, index=obs_df.index)
+        if "model_status" in obs_df.columns:
+            is_uncertain = is_uncertain | (obs_df["model_status"] == LARGE_SHIFT_STATUS)
+        if "normalization_flag" in obs_df.columns:
+            is_uncertain = is_uncertain | obs_df["normalization_flag"].isin(UNCERTAIN_NORM_FLAGS)
+        n_uncertain_withheld = int(is_uncertain.sum())
+        obs_df = obs_df[~is_uncertain]
+
+        for cid, grp in obs_df.groupby("contrast_id", sort=True):
+            measured_rows: list[dict[str, Any]] = []
+            non_estimable_rows: list[dict[str, Any]] = []
+            measured_human_ids: set[str] = set()
+            for _, r in grp.iterrows():
+                fid = str(r["feature_id"])
+                if fid not in feature_map:
+                    continue
+                eff = float(r["effect"])
+                pval = float(r["p_value"])
+                fterm = reg_inst.get(fid)
+                fsym = fterm["name"] if fterm else fid
+                ftax = fterm.get("taxon") if fterm else None
+                if not (np.isfinite(eff) and np.isfinite(pval)):
+                    n_nonfinite_dropped += 1
+                    for hgid, match_kind, _ort in feature_map[fid]:
+                        non_estimable_rows.append(
+                            {
+                                "human_gene_id": hgid,
+                                "human_symbol": canonical[hgid]["human_symbol"],
+                                "feature_id": fid,
+                                "feature_symbol": fsym,
+                                "gene_match": match_kind,
+                                "reason": "non_finite_effect_or_p_value",
+                            }
+                        )
+                    continue
+                se = float(r["std_error"]) if "std_error" in r and pd.notna(r["std_error"]) else float("nan")
+                qval = float(r["q_value"]) if "q_value" in r and pd.notna(r["q_value"]) else float("nan")
+                for hgid, match_kind, ort in feature_map[fid]:
+                    cm = canonical[hgid]
+                    measured_human_ids.add(hgid)
+                    direction = "up" if eff > 0 else ("down" if eff < 0 else "zero")
+                    sig = bool(np.isfinite(qval) and qval < 0.05)
+                    measured_rows.append(
+                        {
+                            "human_gene_id": hgid,
+                            "human_symbol": cm["human_symbol"],
+                            "member_role": cm["member_role"],
+                            "stoichiometry": cm["stoichiometry"],
+                            "feature_id": fid,
+                            "feature_symbol": fsym,
+                            "feature_taxon": ftax,
+                            "gene_match": match_kind,
+                            "ortholog_relation_type": ort.get("relation_type") if ort else None,
+                            "is_high_confidence_ortholog": ort.get("is_high_confidence") if ort else None,
+                            "effect": eff,
+                            "effect_metric": str(r.get("effect_metric", "")),
+                            "std_error": se,
+                            "p_value": pval,
+                            "q_value": qval,
+                            "n_units_case": int(r.get("n_units_case", 0)),
+                            "n_units_ref": int(r.get("n_units_ref", 0)),
+                            "direction": direction,
+                            "significant_q05": sig,
+                        }
+                    )
+            if not measured_rows and contrast_id is None:
+                continue
+            measured_rows.sort(key=lambda x: (x["human_symbol"], x["feature_id"]))
+            non_estimable_rows.sort(key=lambda x: (x["human_symbol"], x["feature_id"]))
+            n_meas = len(measured_human_ids)
+            n_meas_features = len({m["feature_id"] for m in measured_rows})
+            n_unmeas = n_total - n_meas
+            completeness = "complete" if n_meas == n_total else ("partial" if n_meas > 0 else "none")
+            unmeasured = [canonical[hgid] for hgid in sorted(canonical, key=lambda g: canonical[g]["human_symbol"])
+                          if hgid not in measured_human_ids]
+
+            rows_by_hgid: dict[str, list[dict[str, Any]]] = {}
+            for m in measured_rows:
+                rows_by_hgid.setdefault(m["human_gene_id"], []).append(m)
+
+            member_medians: list[float] = []
+            n_sig = 0
+            n_up = 0
+            n_down = 0
+            n_discordant = 0
+            for hgid in sorted(rows_by_hgid):
+                mrows = rows_by_hgid[hgid]
+                member_medians.append(float(np.median([m["effect"] for m in mrows])))
+                sig_rows = [m for m in mrows if m["significant_q05"]]
+                if sig_rows:
+                    n_sig += 1
+                    has_up = any(m["effect"] > 0 for m in sig_rows)
+                    has_down = any(m["effect"] < 0 for m in sig_rows)
+                    if has_up and has_down:
+                        n_discordant += 1
+                    elif has_up:
+                        n_up += 1
+                    elif has_down:
+                        n_down += 1
+
+            by_contrast.append(
+                {
+                    "contrast_id": str(cid),
+                    "model_id": model_id,
+                    "n_total_members": n_total,
+                    "n_measured_members": n_meas,
+                    "n_measured_features": n_meas_features,
+                    "n_unmeasured_members": n_unmeas,
+                    "n_non_estimable_rows": len(non_estimable_rows),
+                    "coverage_fraction": n_meas / n_total,
+                    "completeness": completeness,
+                    "n_significant_q05": n_sig,
+                    "n_up_q05": n_up,
+                    "n_down_q05": n_down,
+                    "n_discordant_q05": n_discordant,
+                    "median_effect_measured": float(np.median(member_medians)) if member_medians else None,
+                    "measured_members": measured_rows,
+                    "non_estimable_members": non_estimable_rows,
+                    "unmeasured_members": unmeasured,
+                }
+            )
+
+    equiv_ids = [e["id"] for e in reg_inst.equivalents_of(set_id, allowed_layers=layers)]
+    return {
+        "set_id": set_id,
+        "set_name": term["name"],
+        "set_type": term["type"],
+        "set_source": term.get("source"),
+        "equivalent_set_ids": equiv_ids,
+        "licence_layer": set_layer,
+        "allowed_layers": list(layers),
+        "model_id": model_id,
+        "member_sources": sorted(member_sources),
+        "n_total_members": n_total,
+        "n_author_summary_rows_excluded": n_author_excluded,
+        "n_normalization_uncertain_rows_withheld": n_uncertain_withheld,
+        "n_nonfinite_member_rows_dropped": n_nonfinite_dropped,
+        "by_contrast": by_contrast,
+    }
+
+
+def render_set_evidence_view(rollup: dict[str, Any], max_unmeasured_listed: int = 25) -> str:
+    """Format a `compile_set_evidence` dictionary into a transparent member-level summary."""
+    lines = [
+        f"Set: {rollup['set_id']} ({rollup['set_name']}) | type={rollup['set_type']} | "
+        f"canonical_members={rollup['n_total_members']} | model={rollup['model_id']} | "
+        f"layers={','.join(rollup['allowed_layers'])}"
+    ]
+    if rollup.get("equivalent_set_ids"):
+        lines.append(f"  Linked set IDs: {', '.join(rollup['equivalent_set_ids'])}")
+    if rollup["n_author_summary_rows_excluded"]:
+        lines.append(
+            f"  Note: {rollup['n_author_summary_rows_excluded']} author_reported_summary rows excluded "
+            "(roll-ups use recomputed replicate-level observations only)."
+        )
+    if rollup["n_normalization_uncertain_rows_withheld"]:
+        lines.append(
+            f"  Note: {rollup['n_normalization_uncertain_rows_withheld']} {LARGE_SHIFT_STATUS} rows withheld."
+        )
+    if rollup.get("n_nonfinite_member_rows_dropped"):
+        lines.append(
+            f"  Note: {rollup['n_nonfinite_member_rows_dropped']} non-finite member rows excluded (not estimable)."
+        )
+    if not rollup["by_contrast"]:
+        lines.append("  No recomputed member observations in the supplied contrasts.")
+        return "\n".join(lines)
+
+    for c in rollup["by_contrast"]:
+        feat_note = (
+            f" across {c['n_measured_features']} ortholog features"
+            if c.get("n_measured_features", c["n_measured_members"]) != c["n_measured_members"]
+            else ""
+        )
+        disc_note = f", {c['n_discordant_q05']} discordant" if c.get("n_discordant_q05", 0) else ""
+        lines.append(
+            f"  Contrast {c['contrast_id']} [{c['completeness'].upper()}]: "
+            f"{c['n_measured_members']}/{c['n_total_members']} canonical members measured{feat_note} "
+            f"({c['n_unmeasured_members']} unmeasured; coverage={c['coverage_fraction']:.1%}; "
+            f"q<0.05: {c['n_significant_q05']} [{c['n_up_q05']} up, {c['n_down_q05']} down{disc_note}])"
+        )
+        for m in c["measured_members"]:
+            via = (
+                f" -> {m['human_symbol']} ({m['human_gene_id']}, {m['ortholog_relation_type']})"
+                if m["gene_match"] == "ortholog"
+                else ""
+            )
+            stoich = f", stoich={m['stoichiometry']}" if m["stoichiometry"] else ""
+            se_txt = f"±{m['std_error']:.2f}" if np.isfinite(m["std_error"]) else ""
+            lines.append(
+                f"    - {m['feature_symbol']} ({m['feature_id']}){via} [{m['member_role']}{stoich}]: "
+                f"effect={m['effect']:.2f}{se_txt} {m['effect_metric']}, p={m['p_value']:.3g}, "
+                f"q={m['q_value']:.3g}, N={m['n_units_case']}v{m['n_units_ref']}"
+            )
+        if c.get("non_estimable_members"):
+            ne_shown = [f"{u['feature_symbol']} ({u['feature_id']})" for u in c["non_estimable_members"][:max_unmeasured_listed]]
+            lines.append(f"    Non-estimable ({len(c['non_estimable_members'])}): {', '.join(ne_shown)}")
+        if c["unmeasured_members"]:
+            shown = [f"{u['human_symbol']} ({u['human_gene_id']})" for u in c["unmeasured_members"][:max_unmeasured_listed]]
+            extra = len(c["unmeasured_members"]) - len(shown)
+            tail = f", ... (+{extra} more)" if extra > 0 else ""
+            lines.append(f"    Unmeasured ({c['n_unmeasured_members']}): {', '.join(shown)}{tail}")
+    return "\n".join(lines)

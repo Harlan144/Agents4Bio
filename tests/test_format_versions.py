@@ -1,10 +1,8 @@
 """KAN-174: every released format version stays readable (docs/FORMAT_VERSIONS.md).
 
-tests/fixtures/format_versions/<version>/ holds one frozen entry of each version in VERSIONS. The version 0.1 entry is
-a copy of the stored paper PMC10724693, with a text made of its own quotes. The version 0.2 entry is the KAN-152
-fixture made open access as the KAN-155 join test makes it, with invented claims, a model and a dataset added so that
-its frozen normal rows pass through every rule of the normaliser. Every test is `guarded`: any failure, an error
-included, ends with the rule. No test reaches the network.
+tests/fixtures/format_versions/<version>/ holds one frozen entry of each version in VERSIONS. Each entry's frozen
+normal rows pass through every rule of the normaliser. Every test is `guarded`: any failure, an error included, ends
+with the rule. No test reaches the network.
 """
 
 from __future__ import annotations
@@ -19,28 +17,21 @@ import sys
 from typing import Any, Callable
 
 import pytest
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b import paper_check_v02, paper_text, site  # noqa: E402
-from a4b._sqlite import sqlite3  # noqa: E402
-from a4b.check_paper import STORED_V01_FLAG  # noqa: E402
-from a4b.checker import check_paper_dir  # noqa: E402
 from a4b.cli import main  # noqa: E402
-from a4b.compiler import compile_map, dataset_ids_seen, method_performance_rows, normal_claim_rows  # noqa: E402
-from a4b.disease_view import load_entries  # noqa: E402
+from a4b.compiler import dataset_ids_seen, method_performance_rows, normal_claim_rows  # noqa: E402
 from a4b.normaliser import NORMALISED, NOT_NORMALISED, VERSIONS, entry_version, read_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 
 FIX = REPO_ROOT / "tests" / "fixtures" / "format_versions"
-V01 = FIX / "0.1"
-V01_ENTRY = V01 / "papers" / "PMC1072" / "PMC10724693"
 V02_ENTRY = FIX / "0.2" / "papers" / "PMC0000" / "PMC0000001"
 V03_ENTRY = FIX / "0.3" / "papers" / "PMC0000" / "PMC0000003"
 V04_ENTRY = FIX / "0.4" / "papers" / "PMC0000" / "PMC0000004"
-LATER = [v for v in VERSIONS if v != "0.1"]
+LATER = list(VERSIONS)
 NEWEST = VERSIONS[-1]
 RULE = ("A change to how a released format version is read needs a version bump, or an upgrade step applied when an "
         "entry is read; see docs/FORMAT_VERSIONS.md.")
@@ -112,10 +103,6 @@ def frozen_rows(version: str) -> list[dict[str, Any]]:
     return json.loads((FIX / version / "expected_normal_rows.json").read_text(encoding="utf-8"))
 
 
-def v01_claims() -> list[str]:
-    return [c["claim_id"] for c in yaml.safe_load((V01_ENTRY / "claims.yaml").read_text(encoding="utf-8"))["claims"]]
-
-
 def check_paper(capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, str]:
     code = main(["check-paper", *args])
     return code, capsys.readouterr().out
@@ -133,51 +120,6 @@ def test_every_released_version_has_a_frozen_entry() -> None:
         entries = sorted((FIX / version / "papers").rglob("paper.yaml"))
         assert entries, f"no frozen entry for version {version}"
         assert {entry_version(p.parent) for p in entries} == {version}
-
-
-# Version 0.1: read where it is read today, and left out of the claims map
-
-
-@guarded
-def test_v01_check_paper_gives_the_result_it_gives_today(capsys: pytest.CaptureFixture[str]) -> None:
-    code, out = check_paper(capsys, str(V01_ENTRY), STORED_V01_FLAG, "--trusted-text-dir", str(V01 / "trusted_corpus"))
-    expected = json.loads((V01 / "expected_check.json").read_text(encoding="utf-8"))
-    assert expected["passed"] is True
-    assert (code, json.loads(out)) == (0, expected)
-
-
-@pytest.mark.slow
-@guarded
-def test_v01_is_read_by_the_disease_view_and_the_compile(reg: Registry, tmp_path: Path) -> None:
-    [entry] = load_entries(V01 / "papers", reg)
-    assert (entry["paper_id"], [c["claim_id"] for c in entry["claims"]]) == ("PMC10724693", v01_claims())
-    assert len(entry["links"]) == 3
-
-    root = tmp_path / "repo"
-    root.mkdir()
-    for name in ("registry", "schema"):
-        (root / name).symlink_to(REPO_ROOT / name, target_is_directory=True)
-    shutil.copytree(V01 / "papers", root / "papers")
-    (tmp_path / "vectors").mkdir()
-    summary = compile_map(tmp_path / "vectors", tmp_path / "a4b.sqlite", repo_root=root)
-    assert (summary["n_papers"], summary["n_claims"], summary["normalisation"]["n_claims_read"]) == (1, 14, 0)
-    conn = sqlite3.connect(tmp_path / "a4b.sqlite")
-    try:
-        claims = [r[0] for r in conn.execute("SELECT claim_id FROM claims ORDER BY rowid")]
-        normal = conn.execute("SELECT COUNT(*) FROM claims_normalised").fetchone()[0]
-    finally:
-        conn.close()
-    assert (claims, normal) == (v01_claims(), 0)
-
-
-@guarded
-def test_v01_claims_are_left_out_of_the_claims_map_and_counted(reg: Registry) -> None:
-    rows, years, left_out = site.claims_map_input(V01 / "papers", reg)
-    assert (rows, years) == ([], {})
-    assert left_out == [{"paper_id": "PMC10724693", "claim_id": cid, "reason": site.V01_LEFT_OUT}
-                        for cid in v01_claims()]
-    cmap = site.claims_map(rows, years, left_out, reg)
-    assert (cmap["counts"]["left_out"], cmap["counts"]["claims"], cmap["links"]) == (14, 0, [])
 
 
 # Version 0.2 and every later version: checked, read into frozen normal rows, and on the claims map
@@ -281,14 +223,29 @@ def test_check_paper_refuses_the_next_version(tmp_path: Path, capsys: pytest.Cap
 
 
 @guarded
-def test_check_paper_sends_an_entry_with_no_version_to_the_v01_check(
+def test_check_paper_refuses_an_entry_with_no_version(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _, entry = with_version(tmp_path, UNKNOWN["missing"])
-    code, out = check_paper(capsys, str(entry), STORED_V01_FLAG)
-    result = json.loads(out)
-    assert (code, result["passed"]) == (1, False)
-    assert "SCHEMA[paper.yaml]: $: missing required property 'schema_version'" in result["hard_errors"]
+    code, out = check_paper(capsys, str(entry))
+    assert code == 1
+    assert out.splitlines() == [
+        f'FORMAT  paper.yaml: states no schema_version; a new entry states schema_version: "{NEWEST}"',
+        "RESULT: refused (1 problem(s))",
+    ]
+
+
+@guarded
+def test_check_paper_refuses_retired_v01_unconditionally(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, entry = with_version(tmp_path, 'schema_version: "0.1"\n')
+    code, out = check_paper(capsys, str(entry))
+    assert code == 1
+    assert out.splitlines() == [
+        f"FORMAT  paper.yaml: schema_version is '0.1'; a new entry states schema_version: \"{NEWEST}\"",
+        "RESULT: refused (1 problem(s))",
+    ]
 
 
 # Every stored entry still reads
@@ -337,17 +294,4 @@ def test_every_stored_entry_still_reads(reg: Registry, entry: Path) -> None:
     assert version == VERSIONS[-1] or STORED_IN_AN_OLDER_VERSION.get(where) == version, (
         f"{where} is version {version}; a new entry is written in the current version, {VERSIONS[-1]}"
     )
-    if version == "0.1":
-        load_entries(entry, reg)
-    else:
-        read_entry(entry, reg, REPO_ROOT)
-
-
-@guarded
-def test_the_v01_paper_under_papers_passes_the_v01_check() -> None:
-    """The version 0.1 check also reads the datasets/ that the paper's links name, so it is kept apart from the test
-    above, which needs only papers/. The text is the frozen 0.1 entry's."""
-    for where, version in STORED_IN_AN_OLDER_VERSION.items():
-        if version == "0.1":
-            result = check_paper_dir(REPO_ROOT / where, repo_root=REPO_ROOT, trusted_text_dir=V01 / "trusted_corpus")
-            assert (result.passed, result.hard_errors) == (True, []), f"{where} fails the version 0.1 check"
+    read_entry(entry, reg, REPO_ROOT)

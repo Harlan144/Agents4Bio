@@ -105,7 +105,7 @@ Data processing runs on contributors' machines rather than a central server runn
 ### Milestone 4: Richer Biology, Closed-Access Completion & Public Launch
 
 - **Backbone & ontology expansion:**
-  - Full Open Targets import by licence layer with quarterly refreshes and ChEMBL-to-ChEBI drug mapping (`KAN-123`) plus automated disease-view selection (`KAN-235`).
+  - Full Open Targets import by licence layer with repeatable quarterly release imports (`scripts/import_open_targets_quarterly.py`, `src/a4b/ot_quarterly.py`) and deterministic ChEMBL-to-ChEBI drug mapping (`KAN-123`) plus automated disease-view selection (`KAN-235`).
   - Expansion across 5–10 diverse diseases and licence-reviewed curated sources (candidates: Monarch as second backbone, CELLxGENE Census, SIGNOR, Human Protein Atlas, CollecTRI, direct STRING, Reactome, GWAS Catalog).
   - Full species-level NCBI taxonomy (`KAN-181`), protein/trait ontologies, DIOPT orthologs, ENCODE regulatory elements, shared concept cards (`KAN-160`, [design note](DESIGN_CONCEPT_CARDS.md)), and map post-processing (`KAN-237`).
   - Additional contrast models (`continuous`, `time_course`, `dose_response`), effect metrics (`log_OR`, `r`, `slope`), and non-molecular modules (clinical/epidemiological cohorts, mixed-effects behavioural models, comparative `PGLS`).
@@ -144,7 +144,7 @@ Four statistical safeguards govern all empirical summaries:
 3. **Transparent cohort weights:** Multi-dataset synthesis displays per-cohort estimates, independent `N`, overlap flags, heterogeneity ($I^2, \tau^2$), and `max_cohort_weight`, requiring material contribution from at least two independent cohorts for `consistent_across_cohorts`.
 4. **Precise novelty labels:** Distinguish `Unmentioned in source paper` (strong specific effect absent from that paper's claims) from `Unreported across indexed map` (consistent specific effect across $\ge 2$ cohorts with zero extracted claims across indexed papers).
 
-All statistical tests are two-sided and reported with test name and sample size `n`. Count normalization is selected per comparison from data sparsity (median-of-ratios when $\ge 1{,}000$ features are non-zero in every sample; library size otherwise), with large one-directional shifts flagged `estimable_normalization_uncertain` and excluded from priors. Mechanistic predicates map optionally to INDRA statement types on export; uncurated abstract triples (e.g., SemMedDB) and text-mining channels remain excluded from the open core.
+All statistical tests are two-sided and reported with test name and sample size `n`. Count normalization is selected per comparison from data sparsity (median-of-ratios when $\ge 1{,}000$ features are non-zero in every sample; library size otherwise), with large one-directional shifts flagged `estimable_normalization_uncertain` and excluded from priors. Falling back to library-size normalization below 1,000 shared non-zero features is a deliberate departure from DESeq2's iterative poscounts fallback because sparse or curated small panels violate the invariant-bulk assumption and leave too few shared features to validate it. Mechanistic predicates map optionally to INDRA statement types on export; uncurated abstract triples (e.g., SemMedDB) and text-mining channels remain excluded from the open core.
 
 ---
 

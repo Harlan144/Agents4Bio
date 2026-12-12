@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import shutil
 from typing import Any
 
 import yaml
@@ -11,7 +10,6 @@ import yaml
 from a4b.registry import Registry
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-KAN129_PAPERS = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 PID = "PMC9900129"
 
 SYNTH_DISEASE = "MONDO:9999001"
@@ -120,35 +118,152 @@ def stage_synth_kan129_papers(
     context: dict[str, Any] | None = None,
     subdir: str = "papers",
 ) -> Path:
-    """Copy PMC9900129 to root/<subdir>/PMC9900129 rewritten for MONDO:9999001 and synthetic mouse genes."""
+    """Write a synthetic format 0.4 PMC9900129 entry to root/<subdir>/PMC9900129 for MONDO:9999001 and synthetic mouse genes."""
     papers_root = root / subdir if subdir else root
     dest = papers_root / PID
-    shutil.copytree(KAN129_PAPERS / PID, dest)
+    dest.mkdir(parents=True, exist_ok=True)
 
-    if licence is not None:
-        paper_doc = yaml.safe_load((dest / "paper.yaml").read_text(encoding="utf-8"))
-        paper_doc["license"] = licence
-        paper_doc["access_status"] = "open_access_reuse"
-        (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
+    paper_doc = {
+        "schema_version": "0.4",
+        "registry_version": "2026.12.ensembl-verified-v0.2",
+        "paper_id": PID,
+        "kind": "research",
+        "pmid": None,
+        "pmcid": PID,
+        "doi": None,
+        "title": "Synthetic test entry: renal epithelial Tsc1 loss in mice",
+        "year": 2026,
+        "journal": "Synthetic fixture, not a real paper",
+        "access_status": "open_access_reuse" if licence is not None else "closed_access",
+        "license": licence,
+        "retracted": False,
+        "provenance": {"contributor": "test_fixture", "agent": "a4b", "model": "hand-written"},
+    }
+    (dest / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
 
-    exp_doc = yaml.safe_load((dest / "experiments.yaml").read_text(encoding="utf-8"))
-    exp_doc["contexts"][0]["disease_state"] = SYNTH_DISEASE
+    ctx: dict[str, Any] = {
+        "context_id": "ctx_kidney_tsc1_ko",
+        "taxon": MOUSE,
+        "strain_or_population": "C57BL/6J",
+        "anatomy": [{"kind": "anatomy", "id": "UBERON:0002113", "label": "kidney"}],
+        "cell_type": [{"kind": "cell_type", "id": "CL:0002306", "label": "epithelial cell of proximal tubule"}],
+        "model_id": "m_tsc1_ko",
+        "model_system": "animal_in_vivo",
+        "sex": "mixed",
+        "age_or_stage": "12 weeks",
+        "disease_state": {"kind": "disease", "id": SYNTH_DISEASE, "label": SYNTH_DISEASE_NAME},
+    }
     if context is not None:
-        exp_doc["contexts"][0].update(context)
-    exp_doc["experiments"][0]["variable"]["target"] = SYNTH_MOUSE_B
+        for k, v in context.items():
+            if k == "disease_state" and isinstance(v, str) and v != "healthy":
+                ctx[k] = {"kind": "disease", "id": v, "label": v}
+            elif k == "anatomy" and isinstance(v, str):
+                if v == "":
+                    ctx[k] = []
+                elif v.startswith("UNRESOLVED:"):
+                    ctx[k] = [{"kind": "anatomy", "label": v.removeprefix("UNRESOLVED:")}]
+                else:
+                    ctx[k] = [{"kind": "anatomy", "id": v, "label": v}]
+            elif k == "cell_type" and (v is None or isinstance(v, str)):
+                if v is None:
+                    ctx[k] = []
+                elif v.startswith("UNRESOLVED:"):
+                    ctx[k] = [{"kind": "cell_type", "label": v.removeprefix("UNRESOLVED:")}]
+                else:
+                    ctx[k] = [{"kind": "cell_type", "id": v, "label": v}]
+            else:
+                ctx[k] = v
+
+    exp_taxon = ctx["taxon"]
+    if exp_taxon == MOUSE:
+        model_perts = [{"action": "knockout", "entity": {"kind": "gene", "id": SYNTH_MOUSE_B, "label": "Synth_b"}}]
+        model_delivery: dict[str, Any] = {"mode": "conditional", "driver": {"label": "renal tubule Cre driver"}}
+        exp_var: dict[str, Any] = {"action": "knockout", "entity": {"kind": "gene", "id": SYNTH_MOUSE_B, "label": "Synth_b"}}
+    else:
+        model_perts = []
+        model_delivery = {"mode": "not_stated"}
+        exp_var = {"action": "knockout", "entity": {"kind": "gene", "label": "target"}, "delivery": {"mode": "not_stated"}}
+
+    exp_doc = {
+        "schema_version": "0.4",
+        "paper_id": PID,
+        "models": [
+            {
+                "model_id": "m_tsc1_ko",
+                "taxon": exp_taxon,
+                "perturbations": model_perts,
+                "delivery": model_delivery,
+                "models_disease": [],
+            }
+        ],
+        "contexts": [ctx],
+        "experiments": [
+            {
+                "experiment_id": f"{PID}.e01",
+                "locator": "Figure 2A-D",
+                "assay": "OBI:0000854",
+                "design": "controlled_laboratory_experiment",
+                "context_id": "ctx_kidney_tsc1_ko",
+                "variable": exp_var,
+                "reported_n": 12,
+                "reported_unit": "animal",
+                "data_availability": {"kind": "not_deposited", "accession_or_file": None},
+            }
+        ],
+    }
     (dest / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
 
-    claims_doc = yaml.safe_load((dest / "claims.yaml").read_text(encoding="utf-8"))
-    if claims is not None:
-        claims_doc["claims"] = claims
-    else:
-        for c in claims_doc["claims"]:
-            if isinstance(c.get("subject"), dict) and c["subject"].get("target") == "ENSMUSG00000026812":
-                c["subject"]["target"] = SYNTH_MOUSE_B
-            if isinstance(c.get("object"), dict):
-                if c["object"].get("id") == "ENSMUSG00000028495":
-                    c["object"]["id"] = SYNTH_MOUSE_OBJ
-                elif c["object"].get("id") == "ENSMUSG00000032855":
-                    c["object"]["id"] = SYNTH_MOUSE_J
+    default_claims = [
+        {
+            "claim_id": f"{PID}.c01",
+            "subject": {"action": "knockout", "entity": {"kind": "gene", "id": SYNTH_MOUSE_B, "label": "Synth_b"}},
+            "predicate": "increases",
+            "object": {"kind": "gene", "id": SYNTH_MOUSE_OBJ, "label": "Synth_obj"},
+            "direction": "increase",
+            "magnitude": None,
+            "context_id": "ctx_kidney_tsc1_ko",
+            "comparison": {"type": "two_group", "comparator": {"label": "wild-type control"}},
+            "significance": "significant",
+            "claim_type": "quantitative_result",
+            "asserted_strength": "causal",
+            "author_certainty": "demonstrated",
+            "backed_by": [f"{PID}.e01"],
+            "reported_stats": {"p_value": 0.002, "n_per_group": 6},
+            "rests_on": "text",
+            "locator": {
+                "section": "Results",
+                "figure_or_table": "Figure 2B",
+                "quote": "Loss of Tsc1 in proximal tubule cells increased Rps6 protein in the kidney (p = 0.002; Figure 2B).",
+            },
+        },
+        {
+            "claim_id": f"{PID}.c02",
+            "subject": {"action": "knockout", "entity": {"kind": "gene", "id": SYNTH_MOUSE_B, "label": "Synth_b"}},
+            "predicate": "increases",
+            "object": {"kind": "gene", "id": SYNTH_MOUSE_J, "label": "Synth_j"},
+            "direction": "increase",
+            "magnitude": None,
+            "context_id": "ctx_kidney_tsc1_ko",
+            "comparison": {"type": "two_group", "comparator": {"label": "wild-type control"}},
+            "significance": "significant",
+            "claim_type": "quantitative_result",
+            "asserted_strength": "causal",
+            "author_certainty": "demonstrated",
+            "backed_by": [f"{PID}.e01"],
+            "reported_stats": {"p_value": 0.01, "n_per_group": 6},
+            "rests_on": "text",
+            "locator": {
+                "section": "Results",
+                "figure_or_table": "Figure 2D",
+                "quote": "Pkd1 protein was also higher in Tsc1-deficient proximal tubule cells (p = 0.01; Figure 2D).",
+            },
+        },
+    ]
+    claims_doc = {
+        "schema_version": "0.4",
+        "paper_id": PID,
+        "claims": default_claims if claims is None else claims,
+        "citations": [],
+    }
     (dest / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
     return papers_root

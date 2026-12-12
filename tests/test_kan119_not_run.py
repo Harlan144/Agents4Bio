@@ -16,12 +16,10 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_ROOT = REPO_ROOT / "examples"
 DEMO_DS = DEMO_ROOT / "datasets" / "GSE_DEMO_01"
-DEMO_PAPER = REPO_ROOT / "tests" / "fixtures" / "kan144" / "v0_1_demo"
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from a4b.checker import _execute_adapter, _undeclared_reads, check_dataset_dir, check_dataset_tables, check_paper_dir, load_dataset_docs
+from a4b.checker import _execute_adapter, _undeclared_reads, check_dataset_dir, check_dataset_tables, load_dataset_docs
 from a4b.cli import main
-from a4b.grounding import sentence_sha256
 from a4b.registry import Registry
 
 ATF4 = "ENSMUSG00000042406"  # lower in rapamycin in the demo
@@ -241,31 +239,6 @@ def test_manifest_without_valid_replicate_unit_evidence_is_refused(tmp_path: Pat
     assert any(e.startswith("SCHEMA[manifest.yaml]") and "replicate_unit_evidence" in e for e in res.hard_errors), res.hard_errors
 
 
-def test_paper_reports_unresolved_terms_and_ungrounded_closed_access_claims(tmp_path: Path) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    (pdir / "links.yaml").unlink()
-    pdoc = yaml.safe_load((pdir / "paper.yaml").read_text())
-    pdoc["access_status"] = "closed_access"
-    (pdir / "paper.yaml").write_text(yaml.safe_dump(pdoc, sort_keys=False))
-    cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-    for cl in cdoc["claims"]:
-        q = cl["locator"].pop("quote")
-        cl["locator"]["sentence_sha256"] = sentence_sha256(q)
-    cdoc["claims"][0]["object"]["id"] = "UNRESOLVED:some term"
-    (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-    empty_corpus = tmp_path / "empty_corpus"
-    empty_corpus.mkdir()
-
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT, trusted_text_dir=empty_corpus)
-    assert res.passed
-    clid = cdoc["claims"][0]["claim_id"]
-    assert f"not_run: registry_id_check: 1 UNRESOLVED terms were not checked against the registry: claim[{clid}].object.id=UNRESOLVED:some term" in res.not_run
-    grounding = _entries(res, "sentence_sha256_grounding")
-    assert len(grounding) == 1 and f"{len(cdoc['claims'])} claims not grounded" in grounding[0]
-    assert res.soft_flags == res.not_run
-
-
 def _demo_with(tmp_path: Path, manifest_change=None, variable=None) -> Path:
     cdir = _copy_demo(tmp_path)
     if manifest_change is not None:
@@ -371,104 +344,103 @@ def test_all_nan_marker_or_target_in_one_group_is_not_run_without_warnings(demo:
     assert not res.passed
 
 
-@pytest.mark.parametrize("where", ["subject", "object"])
-@pytest.mark.parametrize("value", [5, ["x"], None, {"a": 1}])
-def test_non_string_claim_ids_are_errors_not_crashes(tmp_path: Path, where: str, value) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    (pdir / "links.yaml").unlink()
-    cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-    claim = cdoc["claims"][0]
-    if where == "subject":
-        claim["subject"] = {"type": "perturbation", "target": value}
-    else:
-        claim["object"]["id"] = value
-    (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    label = f"claim[{claim['claim_id']}].{'subject.target' if where == 'subject' else 'object.id'}"
-    assert not res.passed and f"{label} must be a registry ID string, got {value!r}" in res.hard_errors
+def _int_coded(demo: dict) -> tuple[dict, list[dict], pd.DataFrame]:
+    manifest = copy.deepcopy(demo["manifest"])
+    manifest["positive_controls"][0].update(case_value="1", reference_value="0")
+    contrasts = copy.deepcopy(demo["contrasts"])
+    contrasts[0].update(case_value="1", reference_value="0")
+    samples = demo["samples"].assign(treatment=demo["samples"]["treatment"].map({"rapamycin": 1, "vehicle": 0}))
+    return manifest, contrasts, samples
+
+
+def test_integer_coded_group_column_runs_the_declared_positive_control(demo: dict) -> None:
+    manifest, contrasts, samples = _int_coded(demo)
+    matrix = demo["matrix"].copy()
+    matrix.loc[ATF4, :] = 1000.0
+    res = _check(demo, manifest, contrasts, samples, matrix)
+    assert _entries(res, "positive_control") == []
+    assert f"biological_anomaly_review: target {ATF4} did not decrease in 1 (1000.00 vs 1000.00)" in res.soft_flags
+
+
+def test_integer_coded_group_column_matches_the_contrast_arms(demo: dict) -> None:
+    manifest, contrasts, samples = _int_coded(demo)
+    res = _check(demo, manifest, contrasts, samples)
+    assert not any("matches no sample" in e for e in res.hard_errors), res.hard_errors
+    assert not any("low_n" in f for f in res.soft_flags), res.soft_flags
+
+
+def _write_bytes_and_check(cdir: Path, name: str, data: bytes):
+    (cdir / name).write_bytes(data)
+    return check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=False)[0]
+
+
+@pytest.mark.parametrize("name", ["manifest.yaml", "contrasts/rapa_vs_veh_liver.yaml"])
+@pytest.mark.parametrize("text", ["a: [unclosed\n", "a: 1\n---\nb: 2\n"])
+def test_invalid_or_multi_document_dataset_yaml_fails_cleanly(tmp_path: Path, name: str, text: str) -> None:
+    res = _write_bytes_and_check(_copy_demo(tmp_path), name, text.encode())
+    label = name.split("/")[-1]
+    assert not res.passed and any(e.startswith(f"{label} is not readable YAML: ") for e in res.hard_errors), res.hard_errors
+
+
+@pytest.mark.parametrize("execute", [False, True])
+def test_parse_py_that_is_not_utf8_fails_cleanly(tmp_path: Path, execute: bool) -> None:
+    cdir = _copy_demo(tmp_path)
+    (cdir / "parse.py").write_bytes(b'"""caf\xe9"""\n' + (DEMO_DS / "parse.py").read_bytes())
+    res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=execute)
+    assert not res.passed and any(e.startswith("ADAPTER_INPUT: parse.py is not UTF-8 text: ") for e in res.hard_errors), res.hard_errors
+
+
+@pytest.mark.parametrize("returns", ["None, None", "[1], [2]", "'ab', 'cd'"])
+def test_adapter_returning_something_other_than_two_tables_fails_cleanly(tmp_path: Path, returns: str) -> None:
+    cdir = _copy_demo(tmp_path)
+    parse_py = cdir / "parse.py"
+    parse_py.write_text(parse_py.read_text().replace("return samples_df, matrix_df", f"return {returns}"))
+    res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert res.hard_errors == ["Adapter must return (samples_df, matrix_df) as two pandas DataFrames"]
+
+
+def test_text_cell_in_the_matrix_names_a_feature_and_sample(demo: dict) -> None:
+    matrix = demo["matrix"].astype(object)
+    sample = demo["samples"]["sample_id"].iloc[2]
+    matrix.loc[ATF4, sample] = "NA"
+    matrix.loc[ALB, sample] = "n.d."
+    first, value = sorted([(list(matrix.index).index(ATF4), (ATF4, "NA")), (list(matrix.index).index(ALB), (ALB, "n.d."))])[0][1]
+    res = _check(demo, matrix=matrix)
+    assert res.hard_errors == [f"matrix_df holds text, not numbers, in 2 cells (first: feature '{first}', sample '{sample}', value {value!r})"]
+
+
+def test_duplicate_sample_columns_in_the_matrix_are_an_error(demo: dict) -> None:
+    matrix = demo["matrix"]
+    sample = demo["samples"]["sample_id"].iloc[0]
+    dup = pd.concat([matrix, matrix[[sample]]], axis=1)
+    res = _check(demo, matrix=dup)
+    assert res.hard_errors == [f"matrix_df has duplicate sample columns: ['{sample}']"]
+
+
+def test_dataset_outside_a_datasets_folder_reports_the_folder_rule_not_run(tmp_path: Path) -> None:
+    cdir = _copy_demo(tmp_path)
+    entry = (
+        "not_run: dataset_id_folder_check: manifest.yaml dataset_id was not compared with the folder name because "
+        "'GSE_DEMO_01' is not inside a folder named 'datasets'"
+    )
+    for execute in (False, True):
+        res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=execute)
+        assert entry in res.not_run and entry in res.soft_flags
 
 
 @pytest.mark.parametrize(
-    "stats, exc",
+    "extra, message",
     [
-        ({"integer_scale": True, "mean": 1.0, "n": 0}, "ZeroDivisionError"),
-        ({"test": "t-test", "statistic": "x", "df": 3, "p": 0.01}, "ValueError"),
+        ("    match input_dir:\n        case input_dir:\n            pass\n", "must not be reassigned"),
+        ("    for input_dir in []:\n        pass\n", "must not be reassigned"),
+        ("    return load_dataset('/elsewhere')\n", "must not decorate, call, reference or reassign load_dataset"),
     ],
 )
-def test_unreadable_reported_stats_block_instead_of_raising(tmp_path: Path, stats: dict, exc: str) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    (pdir / "links.yaml").unlink()
-    cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-    cdoc["claims"][0]["reported_stats"] = stats
-    (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    entries = _entries(res, f"stat_consistency[{cdoc['claims'][0]['claim_id']}]")
-    assert not res.passed and len(entries) == 1 and exc in entries[0] and entries[0] in res.hard_errors
-
-
-_DELETE = object()
-LINK_MUTATIONS = [_DELETE, None, 0, "zz", ["a"], {"a": 1}]
-_LINKS_DOC = yaml.safe_load((DEMO_PAPER / "links.yaml").read_text())
-LINK_FIELDS = [(k,) for k in _LINKS_DOC] + [
-    ("links", i, k) for i, link in enumerate(_LINKS_DOC["links"]) for k in link
-]
-
-
-@pytest.mark.parametrize("value", LINK_MUTATIONS, ids=["delete", "null", "0", "zz", "list", "dict"])
-@pytest.mark.parametrize("path", LINK_FIELDS, ids=[".".join(map(str, p)) for p in LINK_FIELDS])
-def test_mutated_links_yaml_fails_cleanly(tmp_path: Path, path: tuple, value) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    doc = copy.deepcopy(_LINKS_DOC)
-    parent = doc
-    for key in path[:-1]:
-        parent = parent[key]
-    if value is _DELETE:
-        del parent[path[-1]]
-    else:
-        parent[path[-1]] = copy.deepcopy(value)
-    (pdir / "links.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
-
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    if path[-1] == "notes" and (value is _DELETE or value is None or value == "zz"):
-        assert res.passed, res.hard_errors
-        return
-    assert not res.passed
-    if any(e.startswith("SCHEMA[links.yaml]") for e in res.hard_errors):
-        assert not any(e.startswith(("Link ", "paper_id mismatch in links.yaml", "Cross-modality")) for e in res.hard_errors)
-
-
-@pytest.fixture()
-def linked_root(tmp_path: Path) -> Path:
-    """A copy of examples/ whose dataset files can be replaced; shared folders are symlinked, not copied."""
-    root = tmp_path / "examples"
-    root.mkdir()
-    for name in ("registry", "schema", "concepts", "signatures"):
-        (root / name).symlink_to((DEMO_ROOT / name).resolve())
-    for name in ("datasets", "trusted_corpus", "trusted_verifications"):
-        shutil.copytree(DEMO_ROOT / name, root / name)
-    shutil.copytree(DEMO_PAPER, root / "papers" / "PMC_DEMO" / "PMC0000001")
-    return root
-
-
-LINKED_FILES = {
-    "contrast": "datasets/GSE_DEMO_01/contrasts/rapa_vs_veh_liver.yaml",
-    "manifest": "datasets/GSE_DEMO_01/manifest.yaml",
-}
-
-
-@pytest.mark.parametrize("text", [yaml.safe_dump(d) for d in (None, 0, "zz", ["a"], [], {}, {"a": 1})] + ["a: [unclosed\n"])
-@pytest.mark.parametrize("which", sorted(LINKED_FILES))
-def test_invalid_linked_dataset_file_fails_the_paper_check(linked_root: Path, which: str, text: str) -> None:
-    rel = LINKED_FILES[which]
-    (linked_root / rel).write_text(text)
-    res = check_paper_dir(linked_root / "papers" / "PMC_DEMO" / "PMC0000001", repo_root=linked_root)
-    assert not res.passed
-    named = [e for e in res.hard_errors if rel in e]
-    assert named and all(e.startswith("Link '") and (f"SCHEMA[{rel}]" in e or "is not readable YAML" in e) for e in named)
-    assert not any("modality_match" in e or "cell_type" in e or "Cross-modality" in e for e in res.hard_errors)
+def test_other_ways_to_change_the_input_folder_are_refused(tmp_path: Path, extra: str, message: str) -> None:
+    parse_py = tmp_path / "parse.py"
+    parse_py.write_text(f'from a4b import sdk\n\n\ndef load_dataset(input_dir):\n{extra}    return sdk.read_tsv(input_dir, "a.tsv"), None\n')
+    errors = _undeclared_reads(parse_py, {"sources": [{"local_name": "a.tsv"}]})
+    assert any(message in e for e in errors), errors
 
 
 CONTRAST_FILE = Path("contrasts") / "rapa_vs_veh_liver.yaml"
@@ -615,233 +587,3 @@ def test_read_in_another_function_is_not_the_load_dataset_parameter(tmp_path: Pa
     )
     errors = _undeclared_reads(parse_py, {"sources": [{"local_name": "a.tsv"}]})
     assert len(errors) == 1 and FOLDER_MESSAGE in errors[0]
-
-
-def _paper_copy(tmp_path: Path) -> Path:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    (pdir / "links.yaml").unlink()
-    return pdir
-
-
-def _set_stats(pdir: Path, stats: dict | None, key: str = "reported_stats") -> str:
-    cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-    cdoc["claims"][0][key] = stats
-    (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-    return cdoc["claims"][0]["claim_id"]
-
-
-@pytest.mark.parametrize(
-    "stats, reason",
-    [
-        (
-            {"p_upper_bound": 0.0001},
-            "nothing was recomputed (p-value: no statistic is reported; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"test": "t-test", "p": "<0.0001"},
-            "nothing was recomputed (p-value: no statistic is reported; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"test": "anova", "statistic": 3, "p": 0.04},
-            "nothing was recomputed (p-value: test 'anova' has no degrees of freedom; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"test": "t-test", "df": 5, "p": 0.04},
-            "nothing was recomputed (p-value: no statistic is reported; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"statistic": 2.1, "df": 5, "p": 0.04},
-            "nothing was recomputed (p-value: no test is named; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"test": "mann-whitney", "statistic": 2.1, "p": 0.04},
-            "nothing was recomputed (p-value: test 'mann-whitney' is not one the p-value can be recomputed for; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"test": "t-test", "statistic": 2.1, "df": 5},
-            "nothing was recomputed (p-value: no reported p to compare with; GRIM: integer_scale is not set)",
-        ),
-        (
-            {"integer_scale": True, "mean": 2.5, "n": 1000},
-            "nothing was recomputed (p-value: no statistic is reported; GRIM: n=1000 exceeds 10**2, so every mean is possible)",
-        ),
-    ],
-)
-def test_reported_stats_that_cannot_be_recomputed_are_not_run_flags(tmp_path: Path, stats: dict, reason: str) -> None:
-    pdir = _paper_copy(tmp_path)
-    clid = _set_stats(pdir, stats)
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    entry = f"not_run: stat_consistency[{clid}]: {reason}"
-    assert res.passed and _entries(res, f"stat_consistency[{clid}]") == [entry] and entry in res.soft_flags
-
-
-@pytest.mark.parametrize(
-    "stats",
-    [
-        {"test": "t-test", "statistic": 2.1, "df": 5, "p": 0.04},
-        {"integer_scale": True, "mean": 2.5, "n": 4},
-        {"test": "t-test", "p": 0.04, "integer_scale": True, "mean": 2.5, "n": 4},
-    ],
-)
-def test_reported_stats_that_are_recomputed_list_nothing_as_not_run(tmp_path: Path, stats: dict) -> None:
-    pdir = _paper_copy(tmp_path)
-    clid = _set_stats(pdir, stats)
-    assert _entries(check_paper_dir(pdir, repo_root=DEMO_ROOT), f"stat_consistency[{clid}]") == []
-
-
-@pytest.mark.parametrize(
-    "stats, text",
-    [
-        ({"integer_scale": True, "mean": 2.5, "n": float("inf")}, "OverflowError"),
-        ({"integer_scale": True, "mean": 2.5, "n": 4, "mean_decimals": float("inf")}, "OverflowError"),
-        ({"integer_scale": True, "mean": 2.5, "n": 4, "mean_decimals": 10**9}, "mean_decimals 1000000000 is outside 0 to 12"),
-        ({"integer_scale": True, "mean": 2.5, "n": 4, "mean_decimals": -1}, "mean_decimals -1 is outside 0 to 12"),
-    ],
-)
-def test_unreadable_or_absurd_stat_sizes_block_without_computing(tmp_path: Path, stats: dict, text: str) -> None:
-    pdir = _paper_copy(tmp_path)
-    clid = _set_stats(pdir, stats)
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    entries = _entries(res, f"stat_consistency[{clid}]")
-    assert not res.passed and len(entries) == 1 and text in entries[0] and entries[0] in res.hard_errors
-
-
-@pytest.mark.parametrize(
-    "ctid",
-    ["/abs/dir/GSE_DEMO_01.rapa_vs_veh_liver", "GSE_DEMO_01.", "GSE_DEMO_01.a/b", "GSE_DEMO_01.a\\b", "GSE_DEMO_01...", ".x", "GSE_DEMO_01.a..b"],
-)
-def test_link_contrast_id_must_be_two_plain_names(tmp_path: Path, ctid: str) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    doc = yaml.safe_load((pdir / "links.yaml").read_text())
-    clid = doc["links"][0]["claim_id"]
-    doc["links"][0]["contrast_id"] = ctid
-    (pdir / "links.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    message = (
-        f"Link '{clid}' has contrast_id {ctid!r}, which must be '<dataset_id>.<contrast name>' with each part "
-        "a plain name (no '/', '\\' or '..')"
-    )
-    assert not res.passed and message in res.hard_errors
-
-
-def _int_coded(demo: dict) -> tuple[dict, list[dict], pd.DataFrame]:
-    manifest = copy.deepcopy(demo["manifest"])
-    manifest["positive_controls"][0].update(case_value="1", reference_value="0")
-    contrasts = copy.deepcopy(demo["contrasts"])
-    contrasts[0].update(case_value="1", reference_value="0")
-    samples = demo["samples"].assign(treatment=demo["samples"]["treatment"].map({"rapamycin": 1, "vehicle": 0}))
-    return manifest, contrasts, samples
-
-
-def test_integer_coded_group_column_runs_the_declared_positive_control(demo: dict) -> None:
-    manifest, contrasts, samples = _int_coded(demo)
-    matrix = demo["matrix"].copy()
-    matrix.loc[ATF4, :] = 1000.0
-    res = _check(demo, manifest, contrasts, samples, matrix)
-    assert _entries(res, "positive_control") == []
-    assert f"biological_anomaly_review: target {ATF4} did not decrease in 1 (1000.00 vs 1000.00)" in res.soft_flags
-
-
-def test_integer_coded_group_column_matches_the_contrast_arms(demo: dict) -> None:
-    manifest, contrasts, samples = _int_coded(demo)
-    res = _check(demo, manifest, contrasts, samples)
-    assert not any("matches no sample" in e for e in res.hard_errors), res.hard_errors
-    assert not any("low_n" in f for f in res.soft_flags), res.soft_flags
-
-
-def _write_bytes_and_check(cdir: Path, name: str, data: bytes):
-    (cdir / name).write_bytes(data)
-    return check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=False)[0]
-
-
-@pytest.mark.parametrize("name", ["manifest.yaml", "contrasts/rapa_vs_veh_liver.yaml"])
-@pytest.mark.parametrize("text", ["a: [unclosed\n", "a: 1\n---\nb: 2\n"])
-def test_invalid_or_multi_document_dataset_yaml_fails_cleanly(tmp_path: Path, name: str, text: str) -> None:
-    res = _write_bytes_and_check(_copy_demo(tmp_path), name, text.encode())
-    label = name.split("/")[-1]
-    assert not res.passed and any(e.startswith(f"{label} is not readable YAML: ") for e in res.hard_errors), res.hard_errors
-
-
-@pytest.mark.parametrize("name", ["paper.yaml", "experiments.yaml", "claims.yaml", "links.yaml"])
-@pytest.mark.parametrize("text", ["a: [unclosed\n", "a: 1\n---\nb: 2\n"])
-def test_invalid_or_multi_document_paper_yaml_fails_cleanly(tmp_path: Path, name: str, text: str) -> None:
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    (pdir / name).write_text(text)
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    assert not res.passed and any(e.startswith(f"{name} is not readable YAML: ") for e in res.hard_errors), res.hard_errors
-
-
-@pytest.mark.parametrize("execute", [False, True])
-def test_parse_py_that_is_not_utf8_fails_cleanly(tmp_path: Path, execute: bool) -> None:
-    cdir = _copy_demo(tmp_path)
-    (cdir / "parse.py").write_bytes(b'"""caf\xe9"""\n' + (DEMO_DS / "parse.py").read_bytes())
-    res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=execute)
-    assert not res.passed and any(e.startswith("ADAPTER_INPUT: parse.py is not UTF-8 text: ") for e in res.hard_errors), res.hard_errors
-
-
-@pytest.mark.parametrize("returns", ["None, None", "[1], [2]", "'ab', 'cd'"])
-def test_adapter_returning_something_other_than_two_tables_fails_cleanly(tmp_path: Path, returns: str) -> None:
-    cdir = _copy_demo(tmp_path)
-    parse_py = cdir / "parse.py"
-    parse_py.write_text(parse_py.read_text().replace("return samples_df, matrix_df", f"return {returns}"))
-    res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=True)
-    assert res.hard_errors == ["Adapter must return (samples_df, matrix_df) as two pandas DataFrames"]
-
-
-def test_text_cell_in_the_matrix_names_a_feature_and_sample(demo: dict) -> None:
-    matrix = demo["matrix"].astype(object)
-    sample = demo["samples"]["sample_id"].iloc[2]
-    matrix.loc[ATF4, sample] = "NA"
-    matrix.loc[ALB, sample] = "n.d."
-    first, value = sorted([(list(matrix.index).index(ATF4), (ATF4, "NA")), (list(matrix.index).index(ALB), (ALB, "n.d."))])[0][1]
-    res = _check(demo, matrix=matrix)
-    assert res.hard_errors == [f"matrix_df holds text, not numbers, in 2 cells (first: feature '{first}', sample '{sample}', value {value!r})"]
-
-
-def test_duplicate_sample_columns_in_the_matrix_are_an_error(demo: dict) -> None:
-    matrix = demo["matrix"]
-    sample = demo["samples"]["sample_id"].iloc[0]
-    dup = pd.concat([matrix, matrix[[sample]]], axis=1)
-    res = _check(demo, matrix=dup)
-    assert res.hard_errors == [f"matrix_df has duplicate sample columns: ['{sample}']"]
-
-
-def test_dataset_outside_a_datasets_folder_reports_the_folder_rule_not_run(tmp_path: Path) -> None:
-    cdir = _copy_demo(tmp_path)
-    entry = (
-        "not_run: dataset_id_folder_check: manifest.yaml dataset_id was not compared with the folder name because "
-        "'GSE_DEMO_01' is not inside a folder named 'datasets'"
-    )
-    for execute in (False, True):
-        res, _ = check_dataset_dir(cdir, repo_root=DEMO_ROOT, execute_untrusted=execute)
-        assert entry in res.not_run and entry in res.soft_flags
-
-
-@pytest.mark.parametrize(
-    "extra, message",
-    [
-        ("    match input_dir:\n        case input_dir:\n            pass\n", "must not be reassigned"),
-        ("    for input_dir in []:\n        pass\n", "must not be reassigned"),
-        ("    return load_dataset('/elsewhere')\n", "must not decorate, call, reference or reassign load_dataset"),
-    ],
-)
-def test_other_ways_to_change_the_input_folder_are_refused(tmp_path: Path, extra: str, message: str) -> None:
-    parse_py = tmp_path / "parse.py"
-    parse_py.write_text(f'from a4b import sdk\n\n\ndef load_dataset(input_dir):\n{extra}    return sdk.read_tsv(input_dir, "a.tsv"), None\n')
-    errors = _undeclared_reads(parse_py, {"sources": [{"local_name": "a.tsv"}]})
-    assert any(message in e for e in errors), errors
-
-
-def test_absolute_contrast_id_naming_an_existing_dataset_is_an_error_not_a_crash(tmp_path: Path) -> None:
-    shutil.copytree(DEMO_DS, tmp_path / "abs_ds" / "GSE_DEMO_01")
-    pdir = tmp_path / "PMC0000001"
-    shutil.copytree(DEMO_PAPER, pdir)
-    ctid = f"{tmp_path}/abs_ds/GSE_DEMO_01.rapa_vs_veh_liver"
-    doc = yaml.safe_load((pdir / "links.yaml").read_text())
-    doc["links"][0]["contrast_id"] = ctid
-    (pdir / "links.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
-    res = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-    assert not res.passed and any(e.startswith(f"Link '{doc['links'][0]['claim_id']}' has contrast_id {ctid!r}, which must be") for e in res.hard_errors)

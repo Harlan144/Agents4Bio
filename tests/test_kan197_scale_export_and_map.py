@@ -101,11 +101,7 @@ def test_export_site_data_cache_bit_identical_and_no_abs_paths(
     def fail_validate(*args: Any, **kwargs: Any) -> Any:
         raise AssertionError("warm cached run must not invoke validate_entry_docs")
 
-    def fail_v01_validate(*args: Any, **kwargs: Any) -> Any:
-        raise AssertionError("warm cached run must not invoke load_and_validate")
-
     monkeypatch.setattr(normaliser, "validate_entry_docs", fail_validate)
-    monkeypatch.setattr(dv, "load_and_validate", fail_v01_validate)
     site.export_site_data([DISEASE], papers_root, views, out_warm, reg=reg, cache_dir=cache_dir, release_dir=rel_warm)
 
     for fname in (

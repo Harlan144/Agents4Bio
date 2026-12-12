@@ -27,7 +27,6 @@ import web.build as web_build  # noqa: E402
 from ot_synth_fixture import SYNTH_DISEASE, SYNTH_DISEASE_RAW  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-V01_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "papers" / "PMC1072" / "PMC10724693"
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 SITE_SCHEMA = REPO_ROOT / "src" / "a4b" / "site_export.schema.json"
 DISEASE = SYNTH_DISEASE
@@ -107,8 +106,11 @@ def test_bad_stored_entries_are_excluded_counted_named_written_warned_and_shown_
     good = _write_v02_entry(papers_root, "PMC0000811", contributor="fake_alice", n_claims=2)
     assert validate_entry(good, reg=reg) == []
 
-    # Legacy 0.1 entry stays counted under legacy_entries_excluded, not excluded_entries
-    shutil.copytree(V01_FIXTURE, papers_root / "PMC1072" / "PMC10724693")
+    # Retired 0.1 entry fails validation and is excluded under excluded_entries
+    retired_v01 = _write_v02_entry(papers_root, "PMC0000816", contributor="fake_dave", n_claims=1)
+    p01 = yaml.safe_load((retired_v01 / "paper.yaml").read_text(encoding="utf-8"))
+    p01["schema_version"] = "0.1"
+    (retired_v01 / "paper.yaml").write_text(yaml.safe_dump(p01, sort_keys=False), encoding="utf-8")
 
     # Bad entry 1: malformed YAML in paper.yaml (stage: load)
     bad_yaml = papers_root / "PMC0000" / "PMC0000812"
@@ -136,32 +138,33 @@ def test_bad_stored_entries_are_excluded_counted_named_written_warned_and_shown_
     summary = export_site_data([DISEASE], papers_root, views, exp_dir, reg=reg)
     err = capsys.readouterr().err
 
-    assert summary["counts"] == {"excluded_entries": 4, "legacy_entries_excluded": 1}
-    assert len(summary["excluded_entries"]) == 4
+    assert summary["counts"] == {"excluded_entries": 5, "legacy_entries_excluded": 0}
+    assert len(summary["excluded_entries"]) == 5
     by_pid = {x["paper_id"]: x for x in summary["excluded_entries"]}
-    assert set(by_pid) == {"PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815"}
+    assert set(by_pid) == {"PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815", "PMC0000816"}
     assert by_pid["PMC0000812"]["stage"] == "load"
     assert by_pid["PMC0000812"]["folder"] == "PMC0000/PMC0000812"
     assert by_pid["PMC0000813"]["stage"] == "validate"
     assert by_pid["PMC0000814"]["stage"] == "load"
     assert by_pid["PMC0000815"]["stage"] == "validate"
+    assert by_pid["PMC0000816"]["stage"] == "load"
     assert "symbolic link" in by_pid["PMC0000815"]["reason"]
 
     # Valid entry exported, excluded entries omitted from disease JSON, points.json, claims_map.json
     disease_doc = json.loads((exp_dir / f"{SYNTH_DISEASE_RAW}.json").read_text(encoding="utf-8"))
     exported_pids = {p["paper_id"] for p in disease_doc["papers"]}
     assert "PMC0000811" in exported_pids
-    assert not (exported_pids & {"PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815"})
+    assert not (exported_pids & {"PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815", "PMC0000816"})
 
     pts_doc = json.loads((exp_dir / "points.json").read_text(encoding="utf-8"))
     assert [r["contributor"] for r in pts_doc["rows"]] == ["fake_alice"]
-    assert pts_doc["counts"]["entries_left_out"] == 1
+    assert pts_doc["counts"]["entries_left_out"] == 0
 
     # index.json validates and matches exclusions.csv
     idx_doc = json.loads((exp_dir / "index.json").read_text(encoding="utf-8"))
     assert list(_site_index_validator().iter_errors(idx_doc)) == []
     assert idx_doc["excluded_entries"] == summary["excluded_entries"]
-    assert idx_doc["counts"] == {"excluded_entries": 4, "legacy_entries_excluded": 1}
+    assert idx_doc["counts"] == {"excluded_entries": 5, "legacy_entries_excluded": 0}
 
     with open(exp_dir / "exclusions.csv", newline="", encoding="utf-8") as fh:
         csv_rows = list(csv.DictReader(fh))
@@ -171,15 +174,15 @@ def test_bad_stored_entries_are_excluded_counted_named_written_warned_and_shown_
     ]
 
     # stderr warning names every excluded entry
-    assert "excluded 4 stored paper entries" in err
-    for pid in ("PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815"):
+    assert "excluded 5 stored paper entries" in err
+    for pid in ("PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815", "PMC0000816"):
         assert pid in err
 
     # Built site shows factual notice on Papers and Map pages (and single-file claims_map specimen)
     site_dir = tmp_path / "dist"
     build_summary = web_build.build_first_slice(exp_dir, site_dir, repo_root=REPO_ROOT)
-    assert build_summary["counts"]["excluded_entries"] == 4
-    assert build_summary["counts"]["legacy_entries_excluded"] == 1
+    assert build_summary["counts"]["excluded_entries"] == 5
+    assert build_summary["counts"]["legacy_entries_excluded"] == 0
 
     spec_dir = tmp_path / "spec"
     web_build.build_single_file_specimens(exp_dir, spec_dir, repo_root=REPO_ROOT)
@@ -191,8 +194,8 @@ def test_bad_stored_entries_are_excluded_counted_named_written_warned_and_shown_
     ):
         txt = page_path.read_text(encoding="utf-8")
         assert "data-excluded-entries-notice" in txt
-        assert "4 stored paper entries were left out of this build" in txt
-        for pid in ("PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815"):
+        assert "5 stored paper entries were left out of this build" in txt
+        for pid in ("PMC0000812", "PMC0000813", "PMC0000814", "PMC0000815", "PMC0000816"):
             assert pid in txt
 
 

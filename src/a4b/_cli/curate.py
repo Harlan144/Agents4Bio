@@ -20,9 +20,11 @@ from a4b.paper_search import (
     published_preprints_note,
     render,
     render_from_file,
+    render_quest,
     render_sets,
     search,
     search_from_file,
+    search_quest,
     upstream_notes,
 )
 
@@ -71,6 +73,8 @@ def _add_find_papers(sub: argparse._SubParsersAction) -> argparse.ArgumentParser
     fp_what.add_argument("--list-sets", action="store_true", help="list the priority sets and stop")
     fp_what.add_argument("--from-file", default=None, metavar="PATH",
                          help="read DOIs, PMCIDs, or PMIDs from a .txt, .csv, .tsv, or .bib reading list")
+    fp_what.add_argument("--quest", default=None, metavar="SLUG",
+                         help="find open target papers for a curated mission/quest")
     p_fp.add_argument("--limit", type=int, default=25,
                       help=f"open papers to show, 1 to {MAX_LIMIT}; papers already entered are skipped and do not count")
     p_fp.add_argument("--access", choices=list(ACCESS_FILTERS), default="reuse",
@@ -109,6 +113,11 @@ def _run_find_papers(args: argparse.Namespace) -> int:
                                       seed=args.seed, upstream=not args.offline,
                                       stale_draft_hours=args.stale_draft_hours,
                                       include_preprints=args.include_preprints)
+        elif args.quest is not None:
+            result = search_quest(args.quest, args.limit, args.papers_root, args.access, order=args.order,
+                                  seed=args.seed, upstream=not args.offline,
+                                  stale_draft_hours=args.stale_draft_hours,
+                                  include_preprints=args.include_preprints)
         else:
             topic = args.topic
             if args.set is not None:
@@ -127,7 +136,9 @@ def _run_find_papers(args: argparse.Namespace) -> int:
     if pub_note := published_preprints_note(result):
         print(f"find-papers: {pub_note}", file=sys.stderr)
     output = json.dumps(result, indent=2) if args.json else (
-        render_from_file(result) if result.get("mode") == "from_file" else render(result)
+        render_quest(result) if result.get("mode") == "quest" else (
+            render_from_file(result) if result.get("mode") == "from_file" else render(result)
+        )
     )
     print(output)
     return 0

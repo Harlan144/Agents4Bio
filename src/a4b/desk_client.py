@@ -25,7 +25,7 @@ import urllib.request
 
 import yaml
 
-from a4b import paper_search, playbooks
+from a4b import paper_search, playbooks, quests
 from a4b._common import read_regular_file
 from a4b.paper_search import _RefuseRedirect
 
@@ -889,6 +889,7 @@ def _fallback_lease(
     fallback,
     *,
     requested_set: str,
+    requested_quest: str | None = None,
     backlog_count: int,
     threshold: int,
     reason: str,
@@ -907,6 +908,7 @@ def _fallback_lease(
         "max_until": None,
         "beat_every": None,
         "set": requested_set,
+        "quest": requested_quest,
         "sponsored": False,
         "auto_balanced": False,
         "topic_matched": False,
@@ -933,6 +935,7 @@ def next_lease(
     want_rerun = bool(getattr(args, "rerun", False))
     no_auto_review = bool(getattr(args, "no_auto_review", False))
     paper_arg = getattr(args, "paper", None)
+    quest_arg = getattr(args, "quest", None)
     threshold_arg = getattr(args, "auto_review_threshold", None)
     threshold = backlog_threshold if backlog_threshold is not None else (
         threshold_arg if threshold_arg is not None else AUTO_REVIEW_BACKLOG_THRESHOLD
@@ -964,11 +967,34 @@ def next_lease(
     if args.set not in sets:
         return _invalid(f"next: no priority set named {args.set!r}; known sets: {sorted(sets)}")
 
+    quest_doc: dict | None = None
+    quest_open_pmcids: list[str] = []
+    if quest_arg is not None:
+        if not isinstance(quest_arg, str) or not quest_arg.strip():
+            return _invalid("next: --quest takes a non-empty quest slug")
+        try:
+            quest_doc = quests.get_quest(quest_arg)
+        except quests.QuestError as exc:
+            return _invalid(f"next: {exc}")
+        if quest_doc["status"] == "archived":
+            return _invalid(f"next: quest {quest_arg!r} is archived")
+        if explicit_task:
+            return _invalid("next: --quest cannot be used together with --review or --rerun")
+        if paper_arg and paper_arg not in quest_doc["pmcids"]:
+            return _invalid(f"next: paper {paper_arg} is not in quest {quest_arg!r}")
+        try:
+            entered_set = paper_search.entered_ids(args.papers_root)
+        except paper_search.SearchError as exc:
+            return _invalid(f"next: {exc}")
+        quest_open_pmcids = [
+            pmcid for pmcid in quest_doc["pmcids"] if ("pmcid", pmcid) not in entered_set
+        ]
+
     actor_login = getattr(args, "login", None)
     actor_id = getattr(args, "contributor_id", None)
     json_mode = bool(getattr(args, "json", False))
     notice_stream = sys.stderr if json_mode else sys.stdout
-    auto_mode = not explicit_task and paper_arg is None and not no_auto_review
+    auto_mode = not explicit_task and paper_arg is None and quest_doc is None and not no_auto_review
 
     effective_login = actor_login
     actor_key = _actor_key(effective_login, actor_id)
@@ -1026,7 +1052,7 @@ def next_lease(
             if not DESK_ORIGIN:
                 print(f"{state_broken_msg}, using find-papers", file=sys.stderr)
                 return _fallback_lease(
-                    fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
+                    fallback, requested_set=args.set, requested_quest=quest_arg, backlog_count=backlog_count, threshold=threshold,
                     reason="state_error", playbook_prov=_active_playbook_provenance("curate", args),
                 )
             print(f"{state_broken_msg}; requesting desk lease without auto-balance state", file=sys.stderr)
@@ -1056,7 +1082,7 @@ def next_lease(
                 }
             print(f"{NOT_CONFIGURED}, using find-papers", file=notice_stream)
             out = _fallback_lease(
-                fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
+                fallback, requested_set=args.set, requested_quest=quest_arg, backlog_count=backlog_count, threshold=threshold,
                 reason="desk_not_configured", playbook_prov=_active_playbook_provenance("curate", args),
             )
             if out["exit_code"] != 0:
@@ -1067,6 +1093,16 @@ def next_lease(
         explicit_prov = _active_playbook_provenance(wanted, args) if explicit_task else None
         if explicit_task:
             body = {"kind": wanted}
+        elif quest_doc is not None:
+            if paper_arg:
+                body = {"set": args.set, "paper": paper_arg}
+            elif quest_open_pmcids:
+                body = {"set": args.set, "paper": quest_open_pmcids[0]}
+            else:
+                return _fallback_lease(
+                    fallback, requested_set=args.set, requested_quest=quest_arg, backlog_count=backlog_count, threshold=threshold,
+                    reason="quest_no_open_targets", playbook_prov=_active_playbook_provenance("curate", args),
+                )
         elif paper_arg:
             body = {"set": args.set, "paper": paper_arg}
         elif paper_arg == "" or no_auto_review:
@@ -1128,16 +1164,18 @@ def next_lease(
                 _rollback_claimed_seq(claimed_seq)
                 print(f"desk suggested {suggestion['paper']} but {problem}, using find-papers", file=notice_stream)
                 return _fallback_lease(
-                    fallback, requested_set=args.set, backlog_count=backlog_count, threshold=threshold,
+                    fallback, requested_set=args.set, requested_quest=quest_arg, backlog_count=backlog_count, threshold=threshold,
                     reason="local_check_blocked", playbook_prov=_active_playbook_provenance("curate", args),
                 )
 
             reason = fallback_reason or (
-                "explicit_paper" if paper_arg is not None else (
-                    "opt_out" if no_auto_review else (
-                        "state_error" if state_broken_msg else (
-                            "below_threshold" if backlog_count < threshold else (
-                                "no_eligible_review" if not candidates else "cadence_curate"
+                "quest_paper" if quest_doc is not None else (
+                    "explicit_paper" if paper_arg is not None else (
+                        "opt_out" if no_auto_review else (
+                            "state_error" if state_broken_msg else (
+                                "below_threshold" if backlog_count < threshold else (
+                                    "no_eligible_review" if not candidates else "cadence_curate"
+                                )
                             )
                         )
                     )
@@ -1154,6 +1192,7 @@ def next_lease(
                 "max_until": suggestion["max_until"],
                 "beat_every": suggestion["beat_every"],
                 "set": suggestion["set"],
+                **({"quest": quest_arg} if quest_arg is not None else {}),
                 "sponsored": suggestion["sponsored"],
                 "auto_balanced": False,
                 "topic_matched": False,
@@ -1184,7 +1223,7 @@ def next_lease(
             return {"exit_code": 1}
         print(f"{UNAVAILABLE if e.reason == QUEUE_EMPTY else e.reason}, using find-papers", file=notice_stream)
         return _fallback_lease(
-            fallback, requested_set=args.set, backlog_count=0, threshold=threshold,
+            fallback, requested_set=args.set, requested_quest=quest_arg, backlog_count=0, threshold=threshold,
             reason="state_error" if "state" in e.reason else "desk_unavailable",
             playbook_prov=_active_playbook_provenance("curate", args),
         )

@@ -7,16 +7,28 @@ from __future__ import annotations
 import hashlib as _hashlib
 import pathlib as _pathlib
 import re as _re
-from typing import Iterable as _Iterable
+from typing import Any as _Any, Iterable as _Iterable
 import numpy as _np
 import pandas as _pd
 
 from a4b.registry import Registry as _Registry
 
+def _init_tenx_baseline() -> None:
+    from a4b import _tenx  # noqa: F401
+
+
+_init_tenx_baseline()
+del _init_tenx_baseline
+
 __all__ = [
     "read_tsv",
     "read_csv",
     "read_excel",
+    "read_10x_mtx_pseudobulk",
+    "read_10x_h5_pseudobulk",
+    "read_10x_mtx_sparse",
+    "read_10x_h5_sparse",
+    "estimate_10x_memory_mb",
     "coerce_numeric",
     "map_features",
     "pseudobulk",
@@ -128,6 +140,133 @@ def read_excel(
     if duplicated:
         raise ValueError(f"Duplicate column names {duplicated} in the first row of the block in sheet {sheet!r}")
     return _pd.DataFrame(block[1:], columns=columns)
+
+
+def estimate_10x_memory_mb(n_features: int, n_cells: int, nnz: int, dtype_bytes: int = 8) -> dict[str, float]:
+    """Estimate working memory (MiB) for streaming pseudobulk, per-cell sparse CSC, and dense 10x matrices."""
+    from a4b import _tenx
+
+    return _tenx.estimate_10x_memory_mb(n_features=n_features, n_cells=n_cells, nnz=nnz, dtype_bytes=dtype_bytes)
+
+
+def read_10x_mtx_pseudobulk(
+    input_dir: str,
+    matrix_file: str,
+    features_file: str,
+    barcodes_file: str,
+    *,
+    feature_type: str | None = "Gene Expression",
+    feature_col: int = 0,
+    cell_barcodes: _Iterable[str] | None = None,
+    allow_missing_barcodes: bool = False,
+    max_memory_mb: float | None = None,
+    return_report: bool = False,
+) -> _pd.Series | tuple[_pd.Series, dict[str, _Any]]:
+    """Stream a 10x MatrixMarket triplet into a pseudobulk count Series without densifying the cell matrix.
+    Pass `return_report=True` to receive `(series, report)` with explicit exclusion counts and dropped feature IDs."""
+    from a4b import _tenx
+
+    return _tenx.read_10x_mtx_pseudobulk(
+        input_dir,
+        matrix_file,
+        features_file,
+        barcodes_file,
+        feature_type=feature_type,
+        feature_col=feature_col,
+        cell_barcodes=cell_barcodes,
+        allow_missing_barcodes=allow_missing_barcodes,
+        max_memory_mb=max_memory_mb,
+        return_report=return_report,
+    )
+
+
+def read_10x_mtx_sparse(
+    input_dir: str,
+    matrix_file: str,
+    features_file: str,
+    barcodes_file: str,
+    *,
+    feature_type: str | None = "Gene Expression",
+    feature_col: int = 0,
+    cell_barcodes: _Iterable[str] | None = None,
+    allow_missing_barcodes: bool = False,
+    max_memory_mb: float | None = None,
+) -> dict[str, _Any]:
+    """Read a 10x MatrixMarket triplet into a canonical `scipy.sparse.csc_matrix` (features x kept cells)
+    for bounded-memory sparse inspection or custom replicate aggregation."""
+    from a4b import _tenx
+
+    return _tenx.read_10x_mtx_sparse(
+        input_dir,
+        matrix_file,
+        features_file,
+        barcodes_file,
+        feature_type=feature_type,
+        feature_col=feature_col,
+        cell_barcodes=cell_barcodes,
+        allow_missing_barcodes=allow_missing_barcodes,
+        max_memory_mb=max_memory_mb,
+    )
+
+
+def read_10x_h5_pseudobulk(
+    input_dir: str,
+    filename: str,
+    *,
+    genome: str | None = None,
+    feature_type: str | None = "Gene Expression",
+    feature_id_field: str = "id",
+    cell_barcodes: _Iterable[str] | None = None,
+    allow_missing_barcodes: bool = False,
+    max_memory_mb: float | None = None,
+    chunk_size: int = 500_000,
+    return_report: bool = False,
+) -> _pd.Series | tuple[_pd.Series, dict[str, _Any]]:
+    """Read a 10x CellRanger v3 or v2 HDF5 matrix in bounded chunks and aggregate to pseudobulk.
+    Pass `return_report=True` to receive `(series, report)` with explicit exclusions."""
+    from a4b import _tenx
+
+    return _tenx.read_10x_h5_pseudobulk(
+        input_dir,
+        filename,
+        genome=genome,
+        feature_type=feature_type,
+        feature_id_field=feature_id_field,
+        cell_barcodes=cell_barcodes,
+        allow_missing_barcodes=allow_missing_barcodes,
+        max_memory_mb=max_memory_mb,
+        chunk_size=chunk_size,
+        return_report=return_report,
+    )
+
+
+def read_10x_h5_sparse(
+    input_dir: str,
+    filename: str,
+    *,
+    genome: str | None = None,
+    feature_type: str | None = "Gene Expression",
+    feature_id_field: str = "id",
+    cell_barcodes: _Iterable[str] | None = None,
+    allow_missing_barcodes: bool = False,
+    max_memory_mb: float | None = None,
+    chunk_size: int = 500_000,
+) -> dict[str, _Any]:
+    """Read a 10x CellRanger v3 or v2 HDF5 matrix into a canonical `scipy.sparse.csc_matrix`
+    (features x kept cells) for bounded-memory sparse inspection or custom replicate aggregation."""
+    from a4b import _tenx
+
+    return _tenx.read_10x_h5_sparse(
+        input_dir,
+        filename,
+        genome=genome,
+        feature_type=feature_type,
+        feature_id_field=feature_id_field,
+        cell_barcodes=cell_barcodes,
+        allow_missing_barcodes=allow_missing_barcodes,
+        max_memory_mb=max_memory_mb,
+        chunk_size=chunk_size,
+    )
 
 
 def coerce_numeric(values: _pd.Series) -> tuple[_pd.Series, _pd.DataFrame]:

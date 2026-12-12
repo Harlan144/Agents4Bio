@@ -157,7 +157,7 @@ FORBIDDEN_NON_OPEN_CORE_SOURCES = frozenset(
     }
 )
 
-DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels"})
+DATASETS_PACKAGES = frozenset({"numpy", "scipy", "pandas", "openpyxl", "pyarrow", "statsmodels", "pydeseq2"})
 INSTALL_DATASETS_HINT = 'pip install -e ".[datasets]"'
 
 INDEPENDENCE = {
@@ -661,3 +661,141 @@ def classify_credible_set_study(row: dict) -> tuple[bool, str, dict[str, str]]:
         }
 
     return False, "excluded_non_open_core_study", {"project_id": project_raw, "study_id": study_id}
+
+
+CHEMBL_ID_RE = re.compile(r"^CHEMBL[:_]?([0-9]+)$", re.IGNORECASE)
+CHEBI_ID_RE = re.compile(r"^CHEBI[:_]([0-9]+)$", re.IGNORECASE)
+QUARTERLY_RELEASE_RE = re.compile(r"^([0-9]{4}|[0-9]{2})[.-](0[1-9]|1[0-2])(?:\.([0-9]+))?$")
+
+
+def normalise_chembl_id(raw: Any) -> str | None:
+    """Normalize canonical numeric ChEMBL IDs (e.g. CHEMBL:537, chembl537) to CHEMBL537."""
+    if not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    if not s:
+        return None
+    m = CHEMBL_ID_RE.fullmatch(s)
+    if m:
+        return f"CHEMBL{m.group(1)}"
+    return s
+
+
+def normalise_chebi_id(raw: Any) -> str | None:
+    """Normalize ChEBI IDs (e.g. CHEBI_9168, chebi:9168) to CHEBI:9168, or None if invalid."""
+    if not isinstance(raw, str):
+        return None
+    s = raw.strip()
+    m = CHEBI_ID_RE.fullmatch(s)
+    if m:
+        return f"CHEBI:{m.group(1)}"
+    return None
+
+
+def validate_quarterly_release(release: Any) -> str:
+    """Validate quarterly release tag such as '2026-03', '2026.06', or '26.09'."""
+    if not isinstance(release, str):
+        raise ValueError(f"release must be a string, got {type(release).__name__}")
+    s = release.strip()
+    if s != release or not QUARTERLY_RELEASE_RE.fullmatch(s):
+        raise ValueError(
+            f"release must match 20YY-MM, 20YY.MM, or YY.MM[.patch] (e.g. '2026-03', '2026.06', '26.09'), got {release!r}"
+        )
+    m = QUARTERLY_RELEASE_RE.fullmatch(s)
+    assert m is not None
+    if len(m.group(1)) == 4 and not m.group(1).startswith("20"):
+        raise ValueError(f"release year must be 20YY (or 2-digit YY), got {release!r}")
+    return s
+
+
+def releases_equivalent(a: str, b: str) -> bool:
+    """Return True if two validated release strings name the same (year2, month, patch) release."""
+    ma = QUARTERLY_RELEASE_RE.fullmatch(a)
+    mb = QUARTERLY_RELEASE_RE.fullmatch(b)
+    if not ma or not mb:
+        return a == b
+    if (len(ma.group(1)) == 4 and not ma.group(1).startswith("20")) or (
+        len(mb.group(1)) == 4 and not mb.group(1).startswith("20")
+    ):
+        return False
+    return (ma.group(1)[-2:], ma.group(2), ma.group(3) or "") == (mb.group(1)[-2:], mb.group(2), mb.group(3) or "")
+
+
+def quarterly_release_sort_key(release: str) -> tuple[int, int, int]:
+    """Return comparable (year4, month, patch) tuple for a validated quarterly release string."""
+    clean = validate_quarterly_release(release)
+    m = QUARTERLY_RELEASE_RE.fullmatch(clean)
+    assert m is not None
+    year4 = int(m.group(1)) if len(m.group(1)) == 4 else 2000 + int(m.group(1))
+    month = int(m.group(2))
+    patch = int(m.group(3)) if m.group(3) else 0
+    return (year4, month, patch)
+
+
+def extract_ot_meta_release(meta_doc: Any, label: str = "meta.json") -> str:
+    """Extract and validate Open Targets meta.dataVersion as a canonical quarterly release string."""
+    try:
+        dv = meta_doc["data"]["meta"]["dataVersion"]
+        raw_year = dv["year"]
+        raw_month = dv["month"]
+        iteration = dv.get("iteration")
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"{label}: missing or malformed meta.dataVersion ({exc})") from exc
+    if raw_year is None or isinstance(raw_year, bool) or raw_month is None or isinstance(raw_month, bool):
+        raise ValueError(f"{label}: invalid meta.dataVersion year={raw_year!r}, month={raw_month!r}")
+    year_s = str(raw_year).strip()
+    month_s = str(raw_month).strip()
+    if not re.fullmatch(r"[0-9]{2}|[0-9]{4}", year_s) or not re.fullmatch(r"[0-9]{1,2}", month_s):
+        raise ValueError(f"{label}: invalid meta.dataVersion year={raw_year!r}, month={raw_month!r}")
+    if len(year_s) == 4 and not year_s.startswith("20"):
+        raise ValueError(f"{label}: meta.dataVersion.year must be 20YY (or 2-digit YY), got {raw_year!r}")
+    rel = f"{year_s.zfill(2)}.{month_s.zfill(2)}"
+    if iteration not in (None, "", 0, "0"):
+        iter_s = str(iteration).strip()
+        if not re.fullmatch(r"[0-9]+", iter_s):
+            raise ValueError(f"{label}: invalid meta.dataVersion.iteration {iteration!r}")
+        rel = f"{rel}.{iter_s}"
+    return validate_quarterly_release(rel)
+
+
+def load_chembl_to_chebi_crosswalk(path: str | Path) -> dict[str, str]:
+    """Load an offline ChEMBL->ChEBI crosswalk TSV/TSV.GZ or JSON mapping, failing loudly on invalid or conflicting rows."""
+    import gzip
+    import json
+
+    p = Path(path)
+    raw = read_regular_file(p)
+    if p.name.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    text = raw.decode("utf-8")
+
+    def _reject_const(const: str) -> Any:
+        raise ValueError(f"{p}: non-finite JSON constant {const!r} is not allowed")
+
+    mapping: dict[str, str] = {}
+    if p.name.endswith(".json") or p.name.endswith(".json.gz"):
+        doc = json.loads(text, parse_constant=_reject_const)
+        if not isinstance(doc, dict):
+            raise ValueError(f"{p}: JSON crosswalk must be an object mapping ChEMBL IDs to ChEBI IDs")
+        items = list(doc.items())
+    else:
+        lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        if not lines:
+            raise ValueError(f"{p}: crosswalk TSV is empty")
+        reader = csv.DictReader(io.StringIO("\n".join(lines)), delimiter="\t")
+        if not reader.fieldnames or "chembl_id" not in reader.fieldnames or "chebi_id" not in reader.fieldnames:
+            raise ValueError(f"{p}: crosswalk TSV must have 'chembl_id' and 'chebi_id' columns")
+        items = [(row["chembl_id"], row["chebi_id"]) for row in reader]
+
+    for idx, (raw_chembl, raw_chebi) in enumerate(items):
+        chembl = normalise_chembl_id(raw_chembl)
+        if not chembl or not CHEMBL_ID_RE.fullmatch(chembl):
+            raise ValueError(f"{p}[{idx}]: invalid ChEMBL ID {raw_chembl!r}")
+        chebi = normalise_chebi_id(raw_chebi)
+        if not chebi:
+            raise ValueError(f"{p}[{idx}]: invalid ChEBI ID {raw_chebi!r}")
+        prev = mapping.get(chembl)
+        if prev is not None and prev != chebi:
+            raise ValueError(f"{p}: conflicting ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}")
+        mapping[chembl] = chebi
+    return mapping

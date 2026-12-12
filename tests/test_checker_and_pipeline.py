@@ -18,9 +18,8 @@ DEMO_ROOT = REPO_ROOT / "examples"
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b.ast_guard import lint_adapter_ast
-from a4b.checker import check_dataset_dir, check_paper_dir
+from a4b.checker import check_dataset_dir
 from a4b.compiler import classify_model_comparison, compile_map, render_question_view
-from a4b.grounding import check_stat_consistency, sentence_sha256
 from a4b.models import _run_panel_model, run_dataset_models
 from a4b.paper_check_v02 import check_entry as check_v02_entry
 from a4b.registry import find_repo_root
@@ -76,71 +75,10 @@ def test_1_ast_probes_and_host_execution_gate() -> None:
 
 
 def test_2_self_gating_loopholes_closed() -> None:
-    """Verify contributors cannot self-pass schemas, source_text, rubric_confirmed links, or public decoys."""
+    """Verify contributors cannot self-pass schemas or public decoys."""
     v02_demo = DEMO_ROOT / "papers" / "PMC_DEMO" / "PMC0000001"
     v02_res = check_v02_entry(v02_demo, text_file=DEMO_ROOT / "trusted_corpus" / "PMC0000001.txt")
     assert v02_res["result"] == "passed" and v02_res["errors"] == [], v02_res
-
-    demo_paper = REPO_ROOT / "tests" / "fixtures" / "kan144" / "v0_1_demo"
-    res = check_paper_dir(demo_paper, repo_root=DEMO_ROOT)
-    assert res.passed, f"Clean demo paper failed: {res.hard_errors}"
-
-    # 2A: JSON Schema enforcement catches out-of-vocabulary predicate & extra unknown keys
-    with tempfile.TemporaryDirectory() as tmp:
-        pdir = Path(tmp) / "PMC0000001"
-        shutil.copytree(demo_paper, pdir)
-        cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-        cdoc["claims"][0]["predicate"] = "teleports_into"
-        (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-        res_pred = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-        assert not res_pred.passed and any("SCHEMA[claims.yaml]" in e for e in res_pred.hard_errors)
-
-    # 2B: Placing source_text.txt inside papers/ is Hard-Blocked, AND missing trusted_corpus text Hard-Blocks!
-    with tempfile.TemporaryDirectory() as tmp:
-        pdir = Path(tmp) / "PMC0000001"
-        shutil.copytree(demo_paper, pdir)
-        (pdir / "source_text.txt").write_text("Fake self-committed quote text.")
-        res_self_txt = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-        assert not res_self_txt.passed and any("Disallowed file 'source_text.txt'" in e for e in res_self_txt.hard_errors)
-
-        (pdir / "source_text.txt").unlink()
-        empty_corpus = Path(tmp) / "empty_trusted_corpus"
-        empty_corpus.mkdir()
-        res_missing_txt = check_paper_dir(pdir, repo_root=DEMO_ROOT, trusted_text_dir=empty_corpus)
-        assert not res_missing_txt.passed and any("Missing trusted reference text" in e for e in res_missing_txt.hard_errors)
-
-    # 2C: Closed-access sentence_sha256 verification against trusted local copy
-    with tempfile.TemporaryDirectory() as tmp:
-        pdir = Path(tmp) / "PMC0000001"
-        shutil.copytree(demo_paper, pdir)
-        (pdir / "links.yaml").unlink()
-        pdoc = yaml.safe_load((pdir / "paper.yaml").read_text())
-        pdoc["access_status"] = "closed_access"
-        (pdir / "paper.yaml").write_text(yaml.safe_dump(pdoc, sort_keys=False))
-        assert not check_paper_dir(pdir, repo_root=DEMO_ROOT).passed
-
-        cdoc = yaml.safe_load((pdir / "claims.yaml").read_text())
-        for cl in cdoc["claims"]:
-            q = cl["locator"].pop("quote")
-            cl["locator"]["sentence_sha256"] = sentence_sha256(q)
-            cl["locator"]["short_anchor"] = " ".join(q.split()[:5])
-        (pdir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False))
-        res_ca = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-        assert res_ca.passed, f"Closed-access hash check failed: {res_ca.hard_errors}"
-
-    # 2D: Contributors cannot self-confirm links or mark bulk RNA as exact match for sorted-cell Western claim!
-    with tempfile.TemporaryDirectory() as tmp:
-        pdir = Path(tmp) / "PMC0000001"
-        shutil.copytree(demo_paper, pdir)
-        ldoc = yaml.safe_load((pdir / "links.yaml").read_text())
-        # Attempt to mark c03 (sorted hepatocyte Western) as rubric_confirmed / exact match against bulk RNA-seq
-        ldoc["links"][2]["link_status"] = "rubric_confirmed"
-        ldoc["links"][2]["context_match"] = "exact"
-        ldoc["links"][2]["modality_match"] = "same"
-        (pdir / "links.yaml").write_text(yaml.safe_dump(ldoc, sort_keys=False))
-        res_bad_link = check_paper_dir(pdir, repo_root=DEMO_ROOT)
-        assert not res_bad_link.passed
-        assert len(res_bad_link.hard_errors) >= 3
 
     # 2E: Generating verification pack directly from already-public papers/ is blocked by default
     try:
@@ -151,14 +89,10 @@ def test_2_self_gating_loopholes_closed() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         staged = Path(tmp) / "staging_sub_01"
-        shutil.copytree(demo_paper, staged)
+        shutil.copytree(v02_demo, staged)
         bundle, key = generate_verification_pack(staged, seed=11, repo_root=DEMO_ROOT)
         perfect = [{"candidate_id": k, "status": "CONFIRMED" if v == "REAL" else "REJECTED_NOT_ASSERTED"} for k, v in key.items()]
         assert score_verification_submission(perfect, key)["passed"]
-
-    # 2F: statcheck & GRIM consistency checks
-    assert any("statcheck" in x for x in check_stat_consistency({"test": "t-test", "statistic": 1.05, "df": 10, "p": 0.001}))
-    assert any("grim_inconsistency" in x for x in check_stat_consistency({"integer_scale": True, "mean": 3.45, "n": 7, "mean_decimals": 2}))
 
 
 @pytest.mark.slow

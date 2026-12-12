@@ -19,11 +19,11 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+from pydeseq2.preprocessing import deseq2_norm
 from scipy import linalg, stats
 import statsmodels.api as sm
 from statsmodels.duration.hazard_regression import PHReg
 from statsmodels.duration.survfunc import SurvfuncRight, survdiff
-from statsmodels.stats.multitest import multipletests
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
 import yaml
 
@@ -60,10 +60,11 @@ TOTALS_DIFFER_FLAG = "totals_differ_between_arms"
 
 def _size_factors(counts: pd.DataFrame, method: str) -> pd.Series:
     if method == "median_of_ratios":
-        log_counts = np.log(counts.loc[(counts > 0).all(axis=1)])
-        return np.exp(log_counts.subtract(log_counts.mean(axis=1), axis=0).median(axis=0))
+        clean = counts.loc[counts.notna().all(axis=1)] if counts.isna().any().any() else counts
+        _, sf = deseq2_norm(clean.T)
+        return pd.Series(sf, index=counts.columns, dtype=float)
     lib_sizes = counts.sum(axis=0)
-    return lib_sizes / np.exp(np.log(lib_sizes).mean())
+    return lib_sizes / stats.gmean(lib_sizes)
 
 
 def _normalize_counts(counts: pd.DataFrame, method: str) -> pd.DataFrame:
@@ -157,6 +158,10 @@ def _contrast_normalization(
        the comparison in step 5 shows the size of that bias.
        Library-size factors are scaled to geometric mean 1 (not CPM) so that both methods share the same
        pseudocount and differ only in their size factors.
+       Falling back to library-size normalization below 1,000 shared non-zero features is a deliberate departure
+       from DESeq2's iterative poscounts fallback: small or sparse curated panels violate the unchanged-bulk
+       assumption and make per-contrast mode checks unreliable, whereas iterative poscounts would continue
+       absorbing a shared panel shift into the size factors.
     4. When median-of-ratios is primary: the "most features unchanged" assumption is tested on the
        fitted effects. If it holds, the densest point of the per-feature effect distribution (Gaussian KDE mode,
        over features non-zero in every sample of the contrast, so unexpressed rows fitted as exactly 0 cannot
@@ -330,10 +335,11 @@ def _densest_effect(beta: pd.Series) -> float:
 
 
 def _bh(p: pd.Series) -> pd.Series:
-    q = pd.Series(np.nan, index=p.index)
-    ok = p.notna()
+    q = pd.Series(np.nan, index=p.index, dtype=float)
+    vals = p.to_numpy(dtype=float)
+    ok = np.isfinite(vals)
     if ok.any():
-        q[ok] = multipletests(p[ok].to_numpy(dtype=float), method="fdr_bh")[1]
+        q.iloc[ok] = stats.false_discovery_control(vals[ok], method="bh")
     return q
 
 
@@ -623,10 +629,7 @@ def _run_panel_model(
     out_df = pd.DataFrame(rows)
 
     # Benjamini-Hochberg FDR across all measured molecular/trait features in this contrast & model
-    valid_p = out_df["p_value"].notna()
-    if valid_p.sum() >= 1:
-        _, qvals, _, _ = multipletests(out_df.loc[valid_p, "p_value"].to_numpy(dtype=float), method="fdr_bh")
-        out_df.loc[valid_p, "q_value"] = qvals.astype(np.float32)
+    out_df["q_value"] = _bh(out_df["p_value"]).astype(np.float32)
 
     # Replicate-level signature & concept scoring (preserves inter-gene correlation across replicates!)
     active_covs = covariates if covariates_included is None else covariates_included
@@ -846,14 +849,6 @@ def run_models_from_tables(
         rep_ids = list(rep_meta_df.loc[rep_meta_df[gcol].isin([cval, rval]), "sample_id"])
         rep_expr_df = _normalize_for_contrast(rep_raw_df[rep_ids], scale, norm)
 
-        author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
-        if author_unit == "sample":
-            sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
-            sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
-            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
-        else:
-            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
-
         sample_dropped = sample_covs_by_cid.get(cid, {}).get("dropped", {})
         merged_drops = {**sample_dropped, **(cdoc.get("dropped_covariates") or {})}
         covs, dropped_covs, _ = resolve_contrast_covariates(
@@ -877,6 +872,41 @@ def run_models_from_tables(
             unmapped_fids,
             dropped_covariates=dropped_covs,
         )
+
+        author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
+        if author_unit == "cell" and cdoc.get("unit_of_replication") != "cell":
+            model_flags.append(
+                f"{cid}: author_model_not_reproduced (author_model_spec.unit='cell'; per-cell model is not run on replicate-level pseudobulk counts)"
+            )
+            m0_df = m1_df.copy()
+            m0_df["model_id"] = "m0_author"
+            m0_df["model_status"] = "not_reproduced_per_cell"
+            for col in (
+                "effect",
+                "std_error",
+                "p_value",
+                "q_value",
+                "z_stat",
+                "n_eff",
+                "mean_abundance",
+                "fraction_detected_case",
+                "fraction_detected_ref",
+                "hurdle_p_value",
+            ):
+                m0_df[col] = np.float32(np.nan)
+            for col in ("n_units_case", "n_units_ref"):
+                m0_df[col] = pd.array([pd.NA] * len(m0_df), dtype="Int32")
+            m0_df["measured"] = pd.array([pd.NA] * len(m0_df), dtype="boolean")
+            m0_df["covariates_included"] = json.dumps([])
+            m0_df["covariates_dropped"] = json.dumps({}, sort_keys=True)
+            for col in ("effect_metric", "normalization_method", "normalization_flag", "normalization_detail"):
+                m0_df[col] = None
+        elif author_unit == "sample":
+            sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
+            sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
+            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
+        else:
+            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
 
         comp_col = cdoc.get("composition_marker_column")
         if comp_col and comp_col in rep_expr_df.index:

@@ -62,15 +62,13 @@ from typing import Any
 
 from a4b.compiler import disease_query  # must precede pyarrow
 from a4b.imports import LAYERS, STRICTNESS, normalise_curie, strictest
-from a4b.normaliser import CURRENT_VERSIONS, MODEL_WIDE_DELIVERY, check_unique_paper_ids, entry_version, report, view_entry
+from a4b.normaliser import MODEL_WIDE_DELIVERY, check_unique_paper_ids, entry_version, report, view_entry
 from a4b.registry import Registry, find_repo_root, is_non_disease_state_label
 from a4b.schema_v02 import GENE_KINDS, MIGRATION_MARKER, fixed_list, qualified_id
-from a4b.schema_validator import load_and_validate
 from a4b.verification import DEFAULT_VERIFICATION_STATUS, resolve_papers_verification_statuses
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-import yaml
 
 CLAIM_LAYER = "open_core"
 CLAIM_VERIFICATION = "unverified"
@@ -95,8 +93,6 @@ DISEASE_MATCHING = ("exact MONDO ID, unambiguous exact MONDO/seed disease synony
                     "MONDO disease whose is_a ancestors include the disease (parent_match)")
 TISSUE_TARGETING = ("not recorded: no structured field says whether the perturbation was confined to this tissue or "
                     "cell type by the experimenter")
-ENTRY_FILES = (("paper.yaml", "paper.schema.json"), ("experiments.yaml", "experiments.schema.json"),
-               ("claims.yaml", "claims.schema.json"))
 PRIMARY_MODEL = "m1_replicate_adjusted"
 MODEL_IDS = ("m0_author", "m1_replicate_adjusted", "m2_composition_adjusted")
 # Only large_one_way_shift / no_defensible_method trigger "normalisation flagged uncertain" -> not testable.
@@ -144,66 +140,9 @@ EXTREME_RANK_RE = re.compile(
 )
 
 
-def load_v01_entry(
-    paper_dir: str | Path,
-    repo_root: Path | None = None,
-    *,
-    skip_validation: bool = False,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Load and schema-validate one format 0.1 entry; return ``(view_entry, paper_doc)``."""
-    pdir = Path(paper_dir)
-    repo = repo_root or find_repo_root()
-    docs = {}
-    for name, schema in ENTRY_FILES:
-        path = pdir / name
-        if path.is_symlink():
-            raise ValueError(f"{path} is a symbolic link, not a regular file")
-        if not path.is_file():
-            raise FileNotFoundError(f"{path} is missing")
-        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if not isinstance(doc, dict):
-            raise ValueError(f"{path} does not hold a YAML mapping")
-        if not skip_validation:
-            errors = load_and_validate(doc, schema, repo)
-            if errors:
-                raise ValueError(f"{path} does not match {schema}: " + "; ".join(errors[:5]))
-        docs[name] = doc
-    paper_id = docs["paper.yaml"]["paper_id"]
-    if {docs["experiments.yaml"]["paper_id"], docs["claims.yaml"]["paper_id"]} != {paper_id}:
-        raise ValueError(f"{pdir}: paper_id differs across paper.yaml, experiments.yaml and claims.yaml")
-    for key, items in (("context_id", docs["experiments.yaml"]["contexts"]),
-                       ("experiment_id", docs["experiments.yaml"]["experiments"])):
-        ids = [i[key] for i in items]
-        if len(ids) != len(set(ids)):
-            raise ValueError(f"{pdir / 'experiments.yaml'}: {key} used twice")
-    links_path = pdir / "links.yaml"
-    paper_links: list[dict[str, Any]] = []
-    if links_path.is_symlink():
-        raise ValueError(f"{links_path} is a symbolic link, not a regular file")
-    if links_path.is_file():
-        links_doc = yaml.safe_load(links_path.read_text(encoding="utf-8"))
-        if not isinstance(links_doc, dict):
-            raise ValueError(f"{links_path} does not hold a YAML mapping")
-        if not skip_validation:
-            link_errors = load_and_validate(links_doc, "links.schema.json", repo)
-            if link_errors:
-                raise ValueError(f"{links_path} does not match links.schema.json: " + "; ".join(link_errors[:5]))
-        if links_doc["paper_id"] != paper_id:
-            raise ValueError(f"{links_path}: paper_id {links_doc['paper_id']!r} differs from paper.yaml {paper_id!r}")
-        paper_links = links_doc["links"]
-    view_doc = {
-        "paper_id": paper_id, "dir": str(pdir),
-        "contexts": {c["context_id"]: c for c in docs["experiments.yaml"]["contexts"]},
-        "experiments": {x["experiment_id"]: x for x in docs["experiments.yaml"]["experiments"]},
-        "claims": docs["claims.yaml"]["claims"],
-        "links": paper_links,
-    }
-    return view_doc, docs["paper.yaml"]
-
-
 def load_entries(papers_root: str | Path, reg: Registry | None = None) -> list[dict[str, Any]]:
     """Every paper entry under papers_root, each file checked against its schema; raise on any missing or invalid
-    file, on a schema_version that is neither 0.1 nor 0.2, and on a paper_id carried by two entry folders."""
+    file, on an unsupported schema_version, and on a paper_id carried by two entry folders."""
     root = Path(papers_root)
     paper_files = sorted(root.rglob("paper.yaml"))
     if not paper_files:
@@ -211,11 +150,8 @@ def load_entries(papers_root: str | Path, reg: Registry | None = None) -> list[d
     repo = find_repo_root()
     entries = []
     for p in paper_files:
-        if entry_version(p.parent) in CURRENT_VERSIONS:
-            entries.append(view_entry(p.parent, reg, repo))
-            continue
-        view_doc, _ = load_v01_entry(p.parent, repo)
-        entries.append(view_doc)
+        entry_version(p.parent)
+        entries.append(view_entry(p.parent, reg, repo))
     check_unique_paper_ids([e["paper_id"] for e in entries], root)
     return entries
 
@@ -1377,8 +1313,17 @@ def disease_view(
     genes.sort(key=lambda g: (g["order_score"] is None, -(g["order_score"] or 0.0), g["gene_id"]))
 
     drugs = [d for d in q["drugs"] if d["targets"]]
-    drugs_without_target = [{"drug_id": d["drug_id"], "name": d["name"], "disease_links": d["disease_links"]}
-                            for d in q["drugs"] if not d["targets"]]
+    drugs_without_target = [
+        {
+            "drug_id": d["drug_id"],
+            **({"source_id": d["source_id"]} if d.get("source_id") else {}),
+            **({"source_ids": d["source_ids"]} if d.get("source_ids") else {}),
+            "name": d["name"],
+            "disease_links": d["disease_links"],
+        }
+        for d in q["drugs"]
+        if not d["targets"]
+    ]
 
     other_views = {}
     for other in LAYERS + ("combined",):
@@ -1682,10 +1627,21 @@ def render_disease_view(result: dict[str, Any], n_genes: int = 10) -> str:
                        + ("" if t["target_associated_in_view"] else ", gene not associated in this view") + ")"
                        for t in d["targets"])
         dl = ", ".join(sorted({l["source"] for l in d["disease_links"]})) or "none in this view"
-        lines.append(f"  - {d['name'] or 'no name given'} ({d['drug_id']}): targets [{tg}]; disease links [{dl}]")
+        src_ids = d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])
+        extra_ids = [sid for sid in src_ids if sid != d["drug_id"]]
+        id_label = (
+            f"{d['drug_id']}, source {', '.join(extra_ids)}"
+            if extra_ids
+            else d["drug_id"]
+        )
+        lines.append(f"  - {d['name'] or 'no name given'} ({id_label}): targets [{tg}]; disease links [{dl}]")
     if result["drugs_linked_without_target"]:
+        def _nolink_id_label(d: dict[str, Any]) -> str:
+            sids = [sid for sid in (d.get("source_ids") or ([d["source_id"]] if d.get("source_id") else [])) if sid != d["drug_id"]]
+            return f"{d['drug_id']}, source {', '.join(sids)}" if sids else d["drug_id"]
+
         lines.append(f"  Linked to the disease with no target row in this view: "
-                     + ", ".join(f"{d['name']} ({d['drug_id']}; disease links "
+                     + ", ".join(f"{d['name']} ({_nolink_id_label(d)}; disease links "
                                  f"{', '.join(sorted({l['source'] for l in d['disease_links']}))})"
                                  for d in result["drugs_linked_without_target"]))
 

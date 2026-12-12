@@ -29,6 +29,13 @@ import json
 import math
 import os
 from pathlib import Path
+from a4b._common import (
+    CHEBI_ID_RE,
+    CHEMBL_ID_RE,
+    load_chembl_to_chebi_crosswalk,
+    normalise_chebi_id,
+    normalise_chembl_id,
+)
 from a4b._sqlite import sqlite3
 import re
 import stat
@@ -37,6 +44,7 @@ import tempfile
 from typing import Any
 import yaml
 
+V1_SNAPSHOT = "registry_v1_terms.jsonl.gz"
 V1_MANIFEST = "registry_v1_sources.yaml"
 MONDO_EXACT_SYNONYMS = "mondo_exact_synonyms.tsv.gz"
 MONDO_EXACT_SYNONYMS_SHA256 = "936d43ef43930c15afc55c60b14fbdd1c01983fc528bc41902ceb0f681211302"
@@ -48,7 +56,13 @@ INDEX_ENV = "A4B_REGISTRY_INDEX"
 TAXONOMY_DIR_ENV = "A4B_TAXONOMY_DIR"
 _SQLITE_SUFFIXES = {".sqlite", ".sqlite3", ".db"}
 TAXON_PREFIX = "NCBITaxon:"
-INDEX_FORMAT = "7"
+DEFAULT_REF_TAXON = "NCBITaxon:9606"
+VALID_LICENCE_LAYERS = ("open_core", "share_alike", "restricted", "unreviewed")
+SET_MEMBER_COLS = ["set_id", "gene_id", "member_role", "stoichiometry", "source", "release", "licence", "licence_layer"]
+INDEX_FORMAT = "8"
+_LAYER_RANK = {k: i for i, k in enumerate(VALID_LICENCE_LAYERS)}
+_SET_TERM_TYPES = frozenset({"complex", "protein_family", "pathway_or_process", "cellular_component"})
+_LINK_KINDS = frozenset({"equivalence", "go_annotation"})
 PARENT_RELATIONS = frozenset({"is_a", "part_of"})
 DEFAULT_ANCESTOR_MAX_DEPTH = 64
 TAXON_ID_RE = re.compile(r"NCBITaxon:[0-9]+")
@@ -364,6 +378,59 @@ def _load_parents(conn: sqlite3.Connection, registry_dir: Path, block: dict) -> 
     )
 
 
+def _load_set_members(conn: sqlite3.Connection, registry_dir: Path, block: dict | None) -> str:
+    conn.execute(
+        "CREATE TABLE set_members(set_id TEXT, gene_id TEXT, member_role TEXT, stoichiometry TEXT, "
+        "source TEXT, release TEXT, licence TEXT, licence_layer TEXT)"
+    )
+    ref_taxon = DEFAULT_REF_TAXON
+    if block is not None:
+        ref_taxon = block.get("reference_taxon", DEFAULT_REF_TAXON)
+        path = registry_dir / block["file"]
+        if path.is_symlink():
+            raise RuntimeError(f"{path} is a symlink; refusing to read it")
+        _require_plain_file(path)
+        total = 0
+        batch: list[tuple[str, ...]] = []
+        valid_layers = set(VALID_LICENCE_LAYERS)
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            header = f.readline().rstrip("\n").split("\t")
+            if header != SET_MEMBER_COLS:
+                raise RuntimeError(f"{path.name} has an unexpected header {header}")
+            for lineno, line in enumerate(f, start=2):
+                cols = tuple(line.rstrip("\n").split("\t"))
+                if len(cols) != len(SET_MEMBER_COLS) or not cols[0] or not cols[1] or not cols[2]:
+                    raise RuntimeError(f"{path.name}:{lineno} has malformed row {cols!r}")
+                if cols[7] not in valid_layers:
+                    raise RuntimeError(f"{path.name}:{lineno} has unknown licence_layer {cols[7]!r}")
+                batch.append(cols)
+                total += 1
+                if len(batch) >= 50_000:
+                    conn.executemany("INSERT INTO set_members VALUES (?,?,?,?,?,?,?,?)", batch)
+                    batch.clear()
+        if batch:
+            conn.executemany("INSERT INTO set_members VALUES (?,?,?,?,?,?,?,?)", batch)
+        if total != block["relations"]:
+            raise RuntimeError(f"{path.name} has {total} relations, the manifest says {block['relations']}")
+        bad_refs = conn.execute(
+            "SELECT sm.set_id, sm.gene_id FROM set_members sm "
+            "LEFT JOIN terms s ON s.id = sm.set_id "
+            "LEFT JOIN terms g ON g.id = sm.gene_id "
+            "WHERE s.id IS NULL OR g.id IS NULL OR g.type != 'gene' "
+            "OR s.type NOT IN ('complex', 'protein_family', 'pathway_or_process', 'cellular_component') "
+            "LIMIT 5"
+        ).fetchall()
+        if bad_refs:
+            raise RuntimeError(
+                f"{path.name} has member rows referencing an unknown set or non-gene term: {bad_refs}"
+            )
+    conn.executescript(
+        "CREATE INDEX sm_set ON set_members(set_id, member_role, gene_id, source, licence_layer); "
+        "CREATE INDEX sm_gene ON set_members(gene_id);"
+    )
+    return ref_taxon
+
+
 def _load_taxa(conn: sqlite3.Connection, path: Path, skip: set[str], listed: bool) -> dict[str, bool]:
     """Insert the taxon records of a file, except the IDs in skip; for the listed species' file returns
     ID -> is an alias, in file order (empty otherwise).
@@ -421,16 +488,24 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
             CREATE TABLE keys(key TEXT, seq INTEGER, rank INTEGER);
             CREATE TABLE taxa(id TEXT PRIMARY KEY, record TEXT);
             CREATE TABLE taxon_keys(key TEXT, id TEXT, rank INTEGER, tier INTEGER);
+            CREATE TABLE term_equivalences(term_id TEXT, target_id TEXT, link_kind TEXT,
+                                           PRIMARY KEY(term_id, target_id, link_kind));
+            CREATE TABLE non_open_layers(id TEXT PRIMARY KEY, licence_layer TEXT);
             """
         )
 
         term_rows: list[tuple[int, str, str, str | None, str]] = []
         key_rows: list[tuple[str, int, int]] = []
+        non_open_rows: list[tuple[str, str]] = []
+        pending_links: list[tuple[str, str, list[str], list[str]]] = []
         gene_taxa: set[str] = set()
 
         def flush() -> None:
             conn.executemany("INSERT INTO terms VALUES (?,?,?,?,?)", term_rows)
             conn.executemany("INSERT INTO keys VALUES (?,?,?)", key_rows)
+            if non_open_rows:
+                conn.executemany("INSERT OR REPLACE INTO non_open_layers VALUES (?,?)", non_open_rows)
+                non_open_rows.clear()
             term_rows.clear()
             key_rows.clear()
 
@@ -474,6 +549,20 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
                     for s in amb:
                         keys.setdefault(s.lower(), EXACT_AMBIGUOUS_SYNONYM)
                     key_rows.extend((k, seq, r) for k, r in keys.items())
+                    xrefs = t.get("xrefs")
+                    go_anns = t.get("go_annotations")
+                    if xrefs is not None or go_anns is not None:
+                        if xrefs is not None and (not isinstance(xrefs, list) or not all(isinstance(x, str) and x for x in xrefs)):
+                            raise RuntimeError(f"{t['id']}: xrefs must be a list of non-empty term IDs")
+                        if go_anns is not None and (not isinstance(go_anns, list) or not all(isinstance(x, str) and x for x in go_anns)):
+                            raise RuntimeError(f"{t['id']}: go_annotations must be a list of non-empty term IDs")
+                        if (xrefs or go_anns) and t["type"] not in _SET_TERM_TYPES:
+                            raise RuntimeError(f"{t['id']} has type {t['type']!r}; only set terms may carry xrefs or go_annotations")
+                        if xrefs or go_anns:
+                            pending_links.append((t["id"], t["type"], list(xrefs or ()), list(go_anns or ())))
+                    lyr = t.get("licence_layer") or "open_core"
+                    if lyr != "open_core":
+                        non_open_rows.append((t["id"], lyr))
                     term_rows.append((seq, t["id"], t["type"], t.get("taxon"), json.dumps(t, ensure_ascii=False)))
                     if t["type"] == "gene":
                         gene_taxa.add(t["taxon"])
@@ -488,11 +577,47 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
             )
         conn.executescript(
             """
+            CREATE INDEX terms_type ON terms(type);
             CREATE INDEX keys_key ON keys(key);
+            CREATE INDEX te_term ON term_equivalences(term_id);
             CREATE VIRTUAL TABLE keys_tri USING fts5(key, content='keys', tokenize='trigram');
             INSERT INTO keys_tri(rowid, key) SELECT rowid, key FROM keys;
             """
         )
+        if pending_links:
+            target_ids = sorted({
+                target_id
+                for _, _, xrefs, go_anns in pending_links
+                for target_id in (*xrefs, *go_anns)
+            })
+            target_types: dict[str, str] = {}
+            for i in range(0, len(target_ids), 400):
+                chunk = target_ids[i : i + 400]
+                marks = ",".join("?" * len(chunk))
+                for tid, ttype in conn.execute(f"SELECT id, type FROM terms WHERE id IN ({marks})", chunk):
+                    target_types[tid] = ttype
+            eq_rows: list[tuple[str, str, str]] = []
+            for src_id, _src_type, xrefs, go_anns in pending_links:
+                for xid in xrefs:
+                    if xid == src_id:
+                        raise RuntimeError(f"{src_id}: self-reference in xrefs is not allowed")
+                    ttype = target_types.get(xid)
+                    if ttype is None:
+                        raise RuntimeError(f"{src_id}: xref target {xid!r} is not in terms")
+                    if ttype not in _SET_TERM_TYPES:
+                        raise RuntimeError(f"{src_id}: xref target {xid!r} has non-set type {ttype!r}")
+                    eq_rows.append((src_id, xid, "equivalence"))
+                    eq_rows.append((xid, src_id, "equivalence"))
+                for gid in go_anns:
+                    if gid == src_id:
+                        raise RuntimeError(f"{src_id}: self-reference in go_annotations is not allowed")
+                    ttype = target_types.get(gid)
+                    if ttype is None:
+                        raise RuntimeError(f"{src_id}: go_annotation target {gid!r} is not in terms")
+                    if ttype not in _SET_TERM_TYPES:
+                        raise RuntimeError(f"{src_id}: go_annotation target {gid!r} has non-set type {ttype!r}")
+                    eq_rows.append((src_id, gid, "go_annotation"))
+            conn.executemany("INSERT OR IGNORE INTO term_equivalences VALUES (?,?,?)", eq_rows)
         species_taxa = _load_taxa(conn, registry_dir / files["species_taxa"], set(), listed=True)
         if files["taxonomy"]:
             _load_taxa(conn, files["taxonomy"], species_taxa, listed=False)
@@ -505,7 +630,9 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
         gene_taxa = [tid for tid in order if tid in gene_taxa]
         _load_orthologs(conn, registry_dir, files["orthologs"])
         _load_parents(conn, registry_dir, files["parents"])
+        ref_taxon = _load_set_members(conn, registry_dir, files["set_members"])
         conn.execute("INSERT INTO meta VALUES ('gene_taxa', ?)", (json.dumps(gene_taxa),))
+        conn.execute("INSERT INTO meta VALUES ('reference_taxon', ?)", (ref_taxon,))
         conn.execute("INSERT INTO meta VALUES ('taxonomy_loaded', ?)", ("1" if files["taxonomy"] else "0",))
         conn.execute("INSERT INTO meta VALUES ('snapshot_sha256_format', ?)", (digest,))
         conn.commit()
@@ -518,12 +645,14 @@ def _build_index(registry_dir: Path, files: dict[str, Any], index: Path, digest:
 
 
 def _v1_files(manifest: dict[str, Any]) -> dict[str, Any]:
-    """Files named by the manifest: the snapshot, the species gene files, the ortholog files, the taxonomy."""
+    """Files named by the manifest: set terms (before core genes), snapshot, species files, orthologs, parents."""
     species = manifest.get("species_files", {}).values()
+    set_terms = [manifest["set_terms"]["file"]] if manifest.get("set_terms") else []
     return {
-        "terms": [manifest["snapshot"]["file"], *(e["terms"]["file"] for e in species if e.get("terms"))],
+        "terms": [*set_terms, manifest["snapshot"]["file"], *(e["terms"]["file"] for e in species if e.get("terms"))],
         "orthologs": [manifest["orthologs"], *(e["orthologs"] for e in species if e.get("orthologs"))],
         "parents": manifest["parents"],
+        "set_members": manifest.get("set_members"),
         "taxonomy": manifest["taxonomy"]["file"] if manifest.get("taxonomy") else None,
         "species_taxa": manifest["species_taxa"]["file"],
     }
@@ -601,7 +730,19 @@ def _check_index_trust(index: Path) -> None:
 
 
 REQUIRED_INDEX_TABLES = frozenset(
-    {"meta", "terms", "keys", "taxa", "taxon_keys", "orthologs", "ortholog_files", "term_parents"}
+    {
+        "meta",
+        "terms",
+        "keys",
+        "taxa",
+        "taxon_keys",
+        "orthologs",
+        "ortholog_files",
+        "term_parents",
+        "set_members",
+        "term_equivalences",
+        "non_open_layers",
+    }
 )
 
 
@@ -644,6 +785,9 @@ def compute_v1_index_plan(
     if not isinstance(pblock, dict) or not pblock.get("file") or not pblock.get("sha256"):
         raise RuntimeError(f"{manifest_path.name} has an invalid parents block")
     expected[pblock["file"]] = pblock["sha256"]
+    for opt_block in (manifest.get("set_terms"), manifest.get("set_members")):
+        if opt_block:
+            expected[opt_block["file"]] = opt_block["sha256"]
     for e in manifest.get("species_files", {}).values():
         for block in (e.get("terms"), e.get("orthologs")):
             if block:
@@ -833,6 +977,8 @@ class Registry:
         self._taxonomy_db = taxonomy_db
         self._registry_dir: Path | None = registry_dir
         self._mondo_exact_synonyms_cache: dict[str, frozenset[str]] | None = None
+        self._db_chembl_to_chebi_cache: dict[str, set[str]] | None = None
+        self._crosswalk_chembl_to_chebi_cache: dict[str, str] | None = None
         self._db_get_cache: collections.OrderedDict[tuple[str, bool], str | None] = collections.OrderedDict()
         self._get_cache: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
         self._gene_table_taxa_cache: tuple[str, ...] | None = None
@@ -868,6 +1014,8 @@ class Registry:
         self._taxonomy_loaded_cache = None
         self._has_term_parents_table_cache = None
         self._mondo_exact_synonyms_cache = None
+        self._db_chembl_to_chebi_cache = None
+        self._crosswalk_chembl_to_chebi_cache = None
         self._db.close()
         if self._taxonomy_db is not None:
             self._taxonomy_db.close()
@@ -1144,27 +1292,68 @@ class Registry:
         return sorted(({r[0] for r in self._db.execute("SELECT DISTINCT type FROM terms")}
                        | {t["type"] for t in self._seed.values()}) - {"taxon"})
 
+    def _normalise_lookup_kinds(self, kind: str | Iterable[str] | None) -> tuple[str, ...] | None:
+        if kind is None:
+            return None
+        valid = self.term_types()
+        if isinstance(kind, str):
+            if kind == "taxon":
+                raise ValueError("kind cannot be taxon; organisms are found with lookup-taxon")
+            if kind not in valid:
+                raise ValueError(f"kind must be one of {', '.join(valid)}, got {kind!r}")
+            return (kind,)
+        kinds = tuple(sorted(set(kind)))
+        if not kinds:
+            raise ValueError("kind must not be empty")
+        if "taxon" in kinds:
+            raise ValueError("kind cannot be taxon; organisms are found with lookup-taxon")
+        bad = [k for k in kinds if k not in valid]
+        if bad:
+            raise ValueError(f"kind must be one of {', '.join(valid)}, got {bad[0]!r}")
+        return kinds
+
+    def _type_tier(self, term_id: str) -> int:
+        seed = self._seed.get(term_id)
+        if seed is not None:
+            ttype = seed["type"]
+        else:
+            row = self._db.execute("SELECT type FROM terms WHERE id = ?", (term_id,)).fetchone()
+            ttype = row[0] if row else ""
+        if ttype == "cell_line":
+            return 2
+        if ttype in _SET_TERM_TYPES:
+            return 1
+        return 0
+
     def _db_rank(self, rank: int, q: str, taxon: str | None, limit: int,
-                 kind: str | None = None) -> list[tuple[str, int, str | None]]:
-        """The best `limit` terms of each taxon (ontology terms form one group) at one match level, as
-        (id, length of the shortest matching name, taxon)."""
+                 kinds: tuple[str, ...] | None = None) -> list[tuple[str, int, str | None]]:
+        """The best `limit` terms of each species gene group (non-gene terms form one `None` group) at one match
+        level, ordered by shortest matching name, term-type tier (existing terms before sets and cell lines),
+        and ID."""
         clause = self._rank_clause(rank, q)
         if clause is None:
             return []
         src, where, args = clause
         taxon_sql = " AND (t.taxon IS NULL OR t.taxon = ?)" if taxon else ""
-        kind_sql = " AND t.type = ?" if kind else ""
-        sql = (f"SELECT id, n, taxon FROM (SELECT id, n, taxon, row_number() OVER "
-               f"(PARTITION BY taxon ORDER BY n, id) AS r FROM (SELECT t.id AS id, t.taxon AS taxon, "
-               f"min(length(k.key)) AS n FROM {src} JOIN terms t ON t.seq = k.seq "
+        kind_sql = f" AND t.type IN ({','.join('?' * len(kinds))})" if kinds else ""
+        tier_expr = (
+            "CASE WHEN t.type IN ('complex','protein_family','pathway_or_process','cellular_component') THEN 1 "
+            "WHEN t.type = 'cell_line' THEN 2 ELSE 0 END"
+        )
+        grp_expr = "CASE WHEN t.type = 'gene' THEN t.taxon ELSE NULL END"
+        sql = (f"SELECT id, n, grp FROM (SELECT id, n, grp, row_number() OVER "
+               f"(PARTITION BY grp ORDER BY n, tr, id) AS r FROM (SELECT t.id AS id, {grp_expr} AS grp, "
+               f"{tier_expr} AS tr, min(length(k.key)) AS n FROM {src} JOIN terms t ON t.seq = k.seq "
                f"WHERE {where}{taxon_sql}{kind_sql} GROUP BY t.id)) WHERE r <= ?")
-        params = [*args, *([taxon] if taxon else []), *([kind] if kind else []), limit]
+        params = [*args, *([taxon] if taxon else []), *(kinds or ()), limit]
         return [(r[0], r[1], r[2]) for r in self._db.execute(sql, params)]
 
-    def _has_other(self, rank: int, q: str, taxon: str | None, known: set[str], kind: str | None = None) -> bool:
+    def _has_other(self, rank: int, q: str, taxon: str | None, known: set[str],
+                   kinds: tuple[str, ...] | None = None) -> bool:
         """Is there a term at this match level (of this type, when kind is given) that is not in known?"""
-        for term in ((self.get(tid) for tid in self._seed) if kind else self._seed.values()):
-            if kind and term["type"] != kind:
+        kind_set = set(kinds) if kinds else None
+        for term in ((self.get(tid) for tid in self._seed) if kind_set else self._seed.values()):
+            if kind_set and term["type"] not in kind_set:
                 continue
             if term["id"] not in known and not (taxon and term.get("taxon") and term["taxon"] != taxon):
                 sr = self._seed_rank(term, q)
@@ -1175,39 +1364,44 @@ class Registry:
             return False
         src, where, args = clause
         taxon_sql = " AND (t.taxon IS NULL OR t.taxon = ?)" if taxon else ""
-        kind_sql = " AND t.type = ?" if kind else ""
+        kind_sql = f" AND t.type IN ({','.join('?' * len(kinds))})" if kinds else ""
         excluded = known
-        if kind:
-            excluded = known | self._label_conflicts | {tid for tid, t in self._seed.items() if t["type"] != kind}
+        if kind_set:
+            excluded = known | self._label_conflicts | {tid for tid, t in self._seed.items() if t["type"] not in kind_set}
         marks = ",".join("?" * len(excluded))
         sql = (f"SELECT 1 FROM {src} JOIN terms t ON t.seq = k.seq WHERE {where}{taxon_sql}{kind_sql} "
                f"AND t.id NOT IN ({marks}) LIMIT 1")
-        params = [*args, *([taxon] if taxon else []), *([kind] if kind else []), *excluded]
+        params = [*args, *([taxon] if taxon else []), *(kinds or ()), *excluded]
         return self._db.execute(sql, params).fetchone() is not None
 
-    def lookup(self, query: str, taxon: str | None = None, limit: int = 10, kind: str | None = None) -> LookupResult:
+    def lookup(
+        self,
+        query: str,
+        taxon: str | None = None,
+        limit: int = 10,
+        kind: str | Iterable[str] | None = None,
+    ) -> LookupResult:
         """Exact ID or name, then exact synonym, then a synonym several genes share (or another gene's
         symbol), then prefix, then substring. Within a level the shortest matching name or synonym comes
-        first, then the ID. Terms without a taxon (ontology terms) pass any taxon filter. The three exact levels are
-        always searched; prefix and substring only while fewer than limit candidates were found, and the notice
-        says when they hold further candidates.
+        first, then term-type tier (genes and core ontologies before set terms and cell lines), then the ID.
+        Terms without a taxon pass any taxon filter. The three exact levels are always searched; prefix and
+        substring only while fewer than limit candidates were found, and the notice says when they hold further
+        candidates.
 
         With a taxon the best limit candidates are returned in that order. Without one they are taken in
-        rounds: each species' best candidate (species in the order of the species list, human and mouse first),
-        then each species' second best, and so on; ontology terms form a last group in every round.
+        rounds: each species' best gene candidate (species in the order of the species list, human and mouse
+        first), then each species' second best, and so on; non-gene terms form a last group in every round.
 
         The result is a list that also carries .notices, the messages printed to stderr: the taxon has no gene
         table (whatever else matched), a taxon alias was read as its species, candidates were cut at limit or weaker
         match levels were not searched (naming the species with a candidate that is not shown), nothing matched, the
         query is empty. A taxon that is not NCBITaxon:<digits> raises ValueError.
 
-        With a kind only terms of that type are searched, so limit counts terms of that type alone. A kind that is
-        not one of term_types() raises ValueError."""
+        With a kind (a single type string or non-empty collection of type strings) only terms of those types are
+        searched, so limit counts matching types alone. Any unknown kind or 'taxon' raises ValueError."""
         notices: list[str] = []
-        if kind == "taxon":
-            raise ValueError("kind cannot be taxon; organisms are found with lookup-taxon")
-        if kind is not None and kind not in self.term_types():
-            raise ValueError(f"kind must be one of {', '.join(self.term_types())}, got {kind!r}")
+        kinds = self._normalise_lookup_kinds(kind)
+        kind_set = set(kinds) if kinds else None
         if taxon is not None:
             if not isinstance(taxon, str) or not TAXON_ID_RE.fullmatch(taxon):
                 raise ValueError(f"taxon must be an NCBI Taxonomy ID written NCBITaxon:<digits>, got {taxon!r}")
@@ -1239,18 +1433,19 @@ class Registry:
         levels = (EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM, PREFIX, SUBSTRING)
         for i, rank in enumerate(levels):
             hits: dict[str, tuple[int, str | None]] = {}
-            for tid, n, tx in self._db_rank(rank, q, taxon, pool, kind):
-                if tid in self._label_conflicts or (kind and self._seed.get(tid, {"type": kind})["type"] != kind):
+            for tid, n, tx in self._db_rank(rank, q, taxon, pool, kinds):
+                if tid in self._label_conflicts or (kind_set and tid in self._seed and self._seed[tid]["type"] not in kind_set):
                     continue
                 hits[tid] = (n, tx)
-            for term in ((self.get(tid) for tid in self._seed) if kind else self._seed.values()):
+            for term in ((self.get(tid) for tid in self._seed) if kind_set else self._seed.values()):
                 if taxon and term.get("taxon") and term["taxon"] != taxon:
                     continue
-                if kind and term["type"] != kind:
+                if kind_set and term["type"] not in kind_set:
                     continue
                 sr = self._seed_rank(term, q)
                 if sr and sr[0] == rank:
-                    hits[term["id"]] = (min(sr[1], hits.get(term["id"], (sr[1], None))[0]), term.get("taxon"))
+                    seed_tx = term.get("taxon") if term["type"] == "gene" else None
+                    hits[term["id"]] = (min(sr[1], hits.get(term["id"], (sr[1], None))[0]), seed_tx)
             per_group = collections.Counter(tx for _, tx in hits.values())
             overflow = overflow or any(c > limit for c in per_group.values())
             for tid, (n, tx) in hits.items():
@@ -1258,9 +1453,9 @@ class Registry:
                     found[tid] = (rank, n)
                     group[tid] = tx
             if len(found) >= limit and rank >= EXACT_AMBIGUOUS_SYNONYM:
-                unsearched = [r for r in levels[i + 1:] if self._has_other(r, q, taxon, set(found), kind)]
+                unsearched = [r for r in levels[i + 1:] if self._has_other(r, q, taxon, set(found), kinds)]
                 break
-        ranked = sorted(found, key=lambda t: (*found[t], t))
+        ranked = sorted(found, key=lambda t: (*found[t], self._type_tier(t), t))
         if taxon:
             out_ids = ranked[:limit]
         else:
@@ -1279,8 +1474,8 @@ class Registry:
         out = LookupResult([self.get(tid) for tid in out_ids], notices)
         if not out:
             scope = f" with taxon {taxon} or no taxon" if taxon else ""
-            of_kind = f" of type {kind}" if kind else ""
-            others = " Terms of other types were not searched." if kind else ""
+            of_kind = f" of type {', '.join(kinds)}" if kinds else ""
+            others = " Terms of other types were not searched." if kinds else ""
             out.notices.append(f"No registry term{of_kind} matches '{query}'. Searched {len(self.terms)} terms{scope} "
                                f"by ID, name and synonym.{others} Write it as UNRESOLVED:<text> if it is genuinely "
                                "absent.")
@@ -1445,13 +1640,35 @@ class Registry:
         ]
         return seed + compara
 
+    def _has_table(self, name: str) -> bool:
+        if name == "term_parents" and self._has_term_parents_table_cache is not None:
+            return self._has_term_parents_table_cache
+        row = self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()
+        present = row is not None
+        if name == "term_parents":
+            self._has_term_parents_table_cache = present
+        return present
+
     def _has_term_parents_table(self) -> bool:
-        if self._has_term_parents_table_cache is None:
-            row = self._db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='term_parents'"
-            ).fetchone()
-            self._has_term_parents_table_cache = row is not None
-        return self._has_term_parents_table_cache
+        return self._has_table("term_parents")
+
+    @staticmethod
+    def _validate_layers(allowed_layers: Iterable[str] | None) -> tuple[str, ...] | None:
+        if allowed_layers is None:
+            return None
+        layers = tuple(dict.fromkeys(allowed_layers))
+        if not layers:
+            raise ValueError("allowed_layers must not be empty")
+        bad = set(layers) - set(VALID_LICENCE_LAYERS)
+        if bad:
+            raise ValueError(f"unknown licence_layer values: {sorted(bad)}; expected {VALID_LICENCE_LAYERS}")
+        return layers
+
+    def _term_allowed(self, term_id: str, layers: tuple[str, ...] | None) -> dict[str, Any] | None:
+        term = self.get(term_id)
+        if layers is not None and term is not None and (term.get("licence_layer") or "open_core") not in layers:
+            return None
+        return term
 
     @staticmethod
     def _normalise_parent_relations(relations: Iterable[str] | str | None) -> tuple[str, ...]:
@@ -1468,13 +1685,18 @@ class Registry:
         self,
         term_id: str,
         relations: Iterable[str] | str | None = None,
+        allowed_layers: Iterable[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """Direct ontology parent edges for ``term_id`` (excluding self), sorted by ``(id, relation)``.
+        """Direct ontology or set parent edges for ``term_id`` (excluding self), sorted by ``(id, relation)``.
 
         ``relations`` filters to a non-empty subset of ``{'is_a', 'part_of'}`` (default: both).
         """
         rel_tuple = self._normalise_parent_relations(relations)
+        layers = self._validate_layers(allowed_layers)
         if not isinstance(term_id, str) or not term_id:
+            return []
+        root = self.get(term_id)
+        if layers is not None and root is not None and (root.get("licence_layer") or "open_core") not in layers:
             return []
         rel_set = set(rel_tuple)
         pairs: set[tuple[str, str]] = set()
@@ -1490,11 +1712,54 @@ class Registry:
             pred = rel.get("predicate")
             obj = rel.get("object")
             if pred in rel_set and rel.get("subject") == term_id and isinstance(obj, str) and obj and obj != term_id:
+                if layers is not None and rel.get("licence_layer", "open_core") not in layers:
+                    continue
                 pairs.add((obj, pred))
         out: list[dict[str, Any]] = []
         for pid, rel_name in sorted(pairs):
             term = self.get(pid)
+            if layers is not None and term is not None and (term.get("licence_layer") or "open_core") not in layers:
+                continue
             out.append({"id": pid, "relation": rel_name, "name": term["name"] if term else None})
+        return out
+
+    def children_of(
+        self,
+        term_id: str,
+        relations: Iterable[str] | str | None = None,
+        allowed_layers: Iterable[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Direct ontology or set child edges for ``term_id`` (excluding self), sorted by ``(id, relation)``."""
+        rel_tuple = self._normalise_parent_relations(relations)
+        layers = self._validate_layers(allowed_layers)
+        if not isinstance(term_id, str) or not term_id:
+            return []
+        root = self.get(term_id)
+        if layers is not None and root is not None and (root.get("licence_layer") or "open_core") not in layers:
+            return []
+        rel_set = set(rel_tuple)
+        pairs: set[tuple[str, str]] = set()
+        if self._has_term_parents_table():
+            marks = ",".join("?" * len(rel_tuple))
+            for cid, rel in self._db.execute(
+                f"SELECT child_id, relation FROM term_parents WHERE parent_id = ? AND relation IN ({marks})",
+                (term_id, *rel_tuple),
+            ):
+                if cid and cid != term_id:
+                    pairs.add((cid, rel))
+        for rel in self.relations:
+            pred = rel.get("predicate")
+            subj = rel.get("subject")
+            if pred in rel_set and rel.get("object") == term_id and isinstance(subj, str) and subj and subj != term_id:
+                if layers is not None and rel.get("licence_layer", "open_core") not in layers:
+                    continue
+                pairs.add((subj, pred))
+        out: list[dict[str, Any]] = []
+        for cid, rel_name in sorted(pairs):
+            term = self.get(cid)
+            if layers is not None and term is not None and (term.get("licence_layer") or "open_core") not in layers:
+                continue
+            out.append({"id": cid, "relation": rel_name, "name": term["name"] if term else None})
         return out
 
     def ancestors_of(
@@ -1502,6 +1767,7 @@ class Registry:
         term_id: str,
         relations: Iterable[str] | str | None = None,
         max_depth: int | None = DEFAULT_ANCESTOR_MAX_DEPTH,
+        allowed_layers: Iterable[str] | None = None,
     ) -> list[dict[str, Any]]:
         """Cycle-safe BFS ancestors of ``term_id`` (excluding self), ordered child -> ... -> root by ``depth``.
 
@@ -1509,12 +1775,16 @@ class Registry:
         minimum distance), and ``name``. ``max_depth`` caps traversal depth (``None`` for unbounded cycle-safe BFS).
         """
         rel_tuple = self._normalise_parent_relations(relations)
+        layers = self._validate_layers(allowed_layers)
         if max_depth is not None:
             if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0:
                 raise ValueError(f"max_depth must be a non-negative integer or None, got {max_depth!r}")
             if max_depth == 0:
                 return []
         if not isinstance(term_id, str) or not term_id:
+            return []
+        root = self.get(term_id)
+        if layers is not None and root is not None and (root.get("licence_layer") or "open_core") not in layers:
             return []
         visited: set[str] = {term_id}
         frontier: list[str] = [term_id]
@@ -1524,7 +1794,7 @@ class Registry:
             depth += 1
             next_rels: dict[str, set[str]] = {}
             for cur in frontier:
-                for edge in self.parents_of(cur, relations=rel_tuple):
+                for edge in self.parents_of(cur, relations=rel_tuple, allowed_layers=layers):
                     pid = edge["id"]
                     if pid in visited:
                         continue
@@ -1571,7 +1841,7 @@ class Registry:
 
         for term in self._seed.values():
             term_taxon = term.get("taxon")
-            if not term_taxon:
+            if not term_taxon or term.get("type") != "gene":
                 continue
             tid = term["id"]
             for cand in (tid, term["name"], *term.get("synonyms", ())):
@@ -1585,7 +1855,7 @@ class Registry:
             marks = ",".join("?" * len(chunk))
             for key_lower, tid, term_taxon in self._db.execute(
                 f"SELECT k.key, t.id, t.taxon FROM keys k JOIN terms t ON t.seq = k.seq "
-                f"WHERE k.key IN ({marks}) AND k.rank <= ? AND t.taxon IS NOT NULL",
+                f"WHERE k.key IN ({marks}) AND k.rank <= ? AND t.type = 'gene' AND t.taxon IS NOT NULL",
                 (*chunk, EXACT_SYNONYM),
             ):
                 _record(key_lower, tid, term_taxon)
@@ -1610,3 +1880,631 @@ class Registry:
                 elif rel["object"] == term_id:
                     out.append({"target": rel["subject"], **rel})
         return out
+
+    def reference_taxon(self) -> str:
+        if not self._has_table("meta"):
+            return DEFAULT_REF_TAXON
+        row = self._db.execute("SELECT v FROM meta WHERE k='reference_taxon'").fetchone()
+        return row[0] if row else DEFAULT_REF_TAXON
+
+    @staticmethod
+    def _layer_rank_sql(expr: str) -> str:
+        return (
+            f"CASE COALESCE({expr}, 'open_core') "
+            "WHEN 'open_core' THEN 0 WHEN 'share_alike' THEN 1 "
+            "WHEN 'restricted' THEN 2 WHEN 'unreviewed' THEN 3 ELSE 99 END"
+        )
+
+    @staticmethod
+    def _strictest_layer(a: str, b: str) -> str:
+        return a if _LAYER_RANK.get(a, 99) >= _LAYER_RANK.get(b, 99) else b
+
+    def _human_members_of(
+        self,
+        set_id: str,
+        set_layer: str,
+        layers: tuple[str, ...] | None,
+    ) -> dict[tuple[str, str], tuple[str, str, str, str, str, str, str, str, str]]:
+        """Direct and (for GO terms) true-path propagated human gene members keyed by (gene_id, source)."""
+        if not self._has_table("set_members"):
+            return {}
+        layer_sql = f" AND sm.licence_layer IN ({','.join('?' * len(layers))})" if layers else ""
+        layer_args = list(layers) if layers else []
+        direct_rows = self._db.execute(
+            f"SELECT sm.gene_id, json_extract(g.record, '$.name'), g.taxon, sm.member_role, sm.stoichiometry, "
+            f"sm.source, sm.release, sm.licence, sm.licence_layer "
+            f"FROM set_members sm JOIN terms g ON g.id = sm.gene_id "
+            f"WHERE sm.set_id = ?{layer_sql} ORDER BY sm.gene_id, sm.source",
+            [set_id, *layer_args],
+        ).fetchall()
+
+        by_key: dict[tuple[str, str], tuple[str, str, str, str, str, str, str, str, str]] = {}
+        for row in direct_rows:
+            key = (row[0], row[5])
+            if key not in by_key or (by_key[key][3] == "paralog_subunit" and row[3] == "subunit"):
+                by_key[key] = row
+
+        if set_id.startswith("GO:") and self._has_term_parents_table():
+            root_rank = _LAYER_RANK.get(set_layer, 99)
+            if self._has_table("non_open_layers"):
+                c_join = "LEFT JOIN non_open_layers nl ON nl.id = tp.child_id"
+                c_lyr_expr = "COALESCE(nl.licence_layer, 'open_core')"
+            else:
+                c_join = "JOIN terms c ON c.id = tp.child_id"
+                c_lyr_expr = "COALESCE(json_extract(c.record, '$.licence_layer'), 'open_core')"
+            c_rank_sql = self._layer_rank_sql(c_lyr_expr)
+            sm_rank_sql = self._layer_rank_sql("sm.licence_layer")
+            c_filter = f" AND {c_lyr_expr} IN ({','.join('?' * len(layers))})" if layers else ""
+            sm_filter = f" AND sm.licence_layer IN ({','.join('?' * len(layers))})" if layers else ""
+            prop_rows = self._db.execute(
+                f"WITH RECURSIVE go_desc(id, path_rank) AS ("
+                f"  SELECT ?, ? "
+                f"  UNION "
+                f"  SELECT tp.child_id, MAX(d.path_rank, {c_rank_sql}) "
+                f"  FROM term_parents tp "
+                f"  JOIN go_desc d ON tp.parent_id = d.id "
+                f"  {c_join} "
+                f"  WHERE tp.child_id LIKE 'GO:%' AND tp.relation IN ('is_a', 'part_of'){c_filter}"
+                f") "
+                f"SELECT agg.gene_id, json_extract(g.record, '$.name'), g.taxon, "
+                f"agg.source, agg.release, agg.licence, agg.eff_rank "
+                f"FROM ("
+                f"  SELECT sm.gene_id, sm.source, sm.release, sm.licence, "
+                f"  MIN(MAX(d.path_rank, {sm_rank_sql})) AS eff_rank "
+                f"  FROM go_desc d "
+                f"  JOIN set_members sm ON sm.set_id = d.id "
+                f"  WHERE d.id != ? AND sm.member_role = 'annotated_gene'{sm_filter} "
+                f"  GROUP BY sm.gene_id, sm.source"
+                f") agg "
+                f"JOIN terms g ON g.id = agg.gene_id "
+                f"ORDER BY agg.gene_id, agg.source",
+                [set_id, root_rank, *layer_args, set_id, *layer_args],
+            ).fetchall()
+            for gid, sym, gtax, src, rel, lic, eff_rank in prop_rows:
+                key = (gid, src)
+                if key in by_key:
+                    continue
+                eff_lyr = VALID_LICENCE_LAYERS[eff_rank] if eff_rank < len(VALID_LICENCE_LAYERS) else "unreviewed"
+                by_key[key] = (gid, sym, gtax, "transitive_annotated_gene", "", src, rel, lic, eff_lyr)
+
+        return by_key
+
+    def members_of(
+        self,
+        set_id: str,
+        taxon: str | None = None,
+        allowed_layers: Iterable[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Canonical gene members of a set term (`complex`, `protein_family`, `pathway_or_process`,
+        `cellular_component`). Without `taxon` (or when `taxon` is the ortholog reference species, human), returns
+        the reference Ensembl gene members directly. With another listed species `taxon`, joins through Ensembl
+        Compara orthologs in `registry_v1.sqlite` to return that species' orthologous member genes alongside their
+        canonical human counterpart and ortholog confidence grade."""
+        layers = self._validate_layers(allowed_layers)
+        set_term = self.get(set_id)
+        if set_term is None or set_term.get("type") not in _SET_TERM_TYPES:
+            return []
+        set_layer = set_term.get("licence_layer") or "open_core"
+        if layers is not None and set_layer not in layers:
+            return []
+        ref_taxon = self.reference_taxon()
+        resolved_taxon = taxon
+        if resolved_taxon is not None:
+            if not isinstance(resolved_taxon, str) or not TAXON_ID_RE.fullmatch(resolved_taxon):
+                raise ValueError(f"taxon must be an NCBI Taxonomy ID written NCBITaxon:<digits>, got {resolved_taxon!r}")
+            alias = self.get(resolved_taxon)
+            if alias and alias.get("alias_of"):
+                resolved_taxon = alias["alias_of"]
+
+        by_key = self._human_members_of(set_id, set_layer, layers)
+        if not by_key:
+            return []
+
+        if resolved_taxon is None or resolved_taxon == ref_taxon:
+            return [
+                {
+                    "set_id": set_id,
+                    "gene_id": gid,
+                    "symbol": sym,
+                    "taxon": gtax,
+                    "human_gene_id": gid,
+                    "human_symbol": sym,
+                    "member_role": role,
+                    "stoichiometry": stoich or None,
+                    "source": src,
+                    "release": rel,
+                    "licence": lic,
+                    "licence_layer": lyr,
+                    "gene_match": "same_gene",
+                }
+                for _, (gid, sym, gtax, role, stoich, src, rel, lic, lyr) in sorted(by_key.items())
+            ]
+
+        by_hgid: dict[str, list[tuple[str, str, str, str, str, str, str, str, str]]] = collections.defaultdict(list)
+        for row in by_key.values():
+            by_hgid[row[0]].append(row)
+
+        if len(by_hgid) <= 200:
+            hgids = sorted(by_hgid)
+            marks = ",".join("?" * len(hgids))
+            ort_rows = self._db.execute(
+                f"SELECT m.id, json_extract(m.record, '$.name'), m.taxon, o.human_gene, "
+                f"o.relation_type, o.is_high_confidence, f.source, f.release "
+                f"FROM orthologs o "
+                f"JOIN ortholog_files f ON f.id = o.file_id "
+                f"JOIN terms m ON m.id = o.gene "
+                f"WHERE f.taxon = ? AND o.human_gene IN ({marks})",
+                [resolved_taxon, *hgids],
+            ).fetchall()
+        else:
+            ort_rows = self._db.execute(
+                "SELECT m.id, json_extract(m.record, '$.name'), m.taxon, o.human_gene, "
+                "o.relation_type, o.is_high_confidence, f.source, f.release "
+                "FROM orthologs o "
+                "JOIN ortholog_files f ON f.id = o.file_id "
+                "JOIN terms m ON m.id = o.gene "
+                "WHERE f.taxon = ?",
+                (resolved_taxon,),
+            ).fetchall()
+
+        matched: list[tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, int, str, str]] = []
+        for mgid, msym, mtax, hgid, ort_rel, hc, ort_src, ort_ver in ort_rows:
+            for _g, hsym, _htax, role, stoich, src, rel, lic, lyr in by_hgid.get(hgid, ()):
+                matched.append((mgid, msym, mtax, hgid, hsym, role, stoich, src, rel, lic, lyr,
+                                ort_rel, hc, ort_src, ort_ver))
+        matched.sort(key=lambda r: (r[0], r[3], r[7]))
+        out: list[dict[str, Any]] = []
+        for (mgid, msym, mtax, hgid, hsym, role, stoich, src, rel, lic, lyr,
+             ort_rel, hc, ort_src, ort_ver) in matched:
+            one, many = ort_rel.split("2")
+            out.append(
+                {
+                    "set_id": set_id,
+                    "gene_id": mgid,
+                    "symbol": msym,
+                    "taxon": mtax,
+                    "human_gene_id": hgid,
+                    "human_symbol": hsym,
+                    "member_role": role,
+                    "stoichiometry": stoich or None,
+                    "source": src,
+                    "release": rel,
+                    "licence": lic,
+                    "licence_layer": lyr,
+                    "gene_match": "ortholog",
+                    "relation_type": ort_rel,
+                    "cardinality": f"{'1' if one == 'one' else 'n'}:{'1' if many == 'one' else 'n'}",
+                    "is_high_confidence": bool(hc),
+                    "ortholog_source": ort_src,
+                    "ortholog_release": ort_ver,
+                }
+            )
+        return out
+
+    def sets_containing(
+        self,
+        gene_id: str,
+        set_types: Iterable[str] | None = None,
+        allowed_layers: Iterable[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Sets containing `gene_id` directly (if reference human gene) or via Compara ortholog mapping."""
+        layers = self._validate_layers(allowed_layers)
+        type_tuple = tuple(sorted(set(set_types))) if set_types is not None else None
+        if type_tuple is not None and not type_tuple:
+            raise ValueError("set_types must not be empty")
+        if not self._has_table("set_members"):
+            return []
+        gene = self.get(gene_id)
+        if gene is None or gene.get("type") != "gene":
+            return []
+        if layers is not None and (gene.get("licence_layer") or "open_core") not in layers:
+            return []
+        ref_taxon = self.reference_taxon()
+        targets: list[tuple[str, str, dict[str, Any] | None]] = []
+        if gene.get("taxon") == ref_taxon:
+            targets.append((gene_id, "same_gene", None))
+        else:
+            by_hgid: dict[str, tuple[str, str, dict[str, Any] | None]] = {}
+            for ort in self.orthologs_of(gene_id):
+                if ort.get("predicate") == "ortholog_of":
+                    hgid = ort["target"]
+                    t_term = self.get(hgid)
+                    if t_term and t_term.get("taxon") == ref_taxon:
+                        if layers is not None and (t_term.get("licence_layer") or "open_core") not in layers:
+                            continue
+                        prev = by_hgid.get(hgid)
+                        if prev is None or (
+                            prev[2] is not None
+                            and prev[2].get("relation_type") is None
+                            and ort.get("relation_type") is not None
+                        ):
+                            by_hgid[hgid] = (hgid, "ortholog", ort)
+            targets.extend(by_hgid[k] for k in sorted(by_hgid))
+        if not targets:
+            return []
+
+        layer_sql = f" AND sm.licence_layer IN ({','.join('?' * len(layers))})" if layers else ""
+        p_type_sql = f" AND p.type IN ({','.join('?' * len(type_tuple))})" if type_tuple else ""
+        has_tp = self._has_term_parents_table()
+        if self._has_table("non_open_layers"):
+            p_join = "LEFT JOIN non_open_layers nl ON nl.id = tp.parent_id"
+            p_lyr_expr = "COALESCE(nl.licence_layer, 'open_core')"
+        else:
+            p_join = "JOIN terms p ON p.id = tp.parent_id"
+            p_lyr_expr = "COALESCE(json_extract(p.record, '$.licence_layer'), 'open_core')"
+        p_rank_sql = self._layer_rank_sql(p_lyr_expr)
+        p_filter = f" AND {p_lyr_expr} IN ({','.join('?' * len(layers))})" if layers else ""
+        out: list[dict[str, Any]] = []
+        seen_idx: dict[tuple[str, str], int] = {}
+
+        def _record(sid: str, sname: str, stype: str, role: str, stoich: str, src: str, rel: str,
+                    lic: str, lyr: str, hgid: str, match_kind: str, ort: dict[str, Any] | None) -> None:
+            rec: dict[str, Any] = {
+                "set_id": sid,
+                "set_name": sname,
+                "set_type": stype,
+                "gene_id": gene_id,
+                "human_gene_id": hgid,
+                "member_role": role,
+                "stoichiometry": stoich or None,
+                "source": src,
+                "release": rel,
+                "licence": lic,
+                "licence_layer": lyr,
+                "gene_match": match_kind,
+            }
+            if ort is not None:
+                rec["relation_type"] = ort.get("relation_type")
+                rec["cardinality"] = ort.get("cardinality")
+                rec["is_high_confidence"] = ort.get("is_high_confidence")
+            key = (sid, src)
+            if key not in seen_idx:
+                seen_idx[key] = len(out)
+                out.append(rec)
+            else:
+                prev_rec = out[seen_idx[key]]
+                if bool(rec.get("is_high_confidence")) and not bool(prev_rec.get("is_high_confidence")):
+                    out[seen_idx[key]] = rec
+
+        for hgid, match_kind, ort in targets:
+            params: list[Any] = [hgid, *(layers or ())]
+            rows = self._db.execute(
+                f"SELECT sm.set_id, json_extract(s.record, '$.name'), s.type, sm.member_role, sm.stoichiometry, "
+                f"sm.source, sm.release, sm.licence, sm.licence_layer, json_extract(s.record, '$.licence_layer') "
+                f"FROM set_members sm JOIN terms s ON s.id = sm.set_id "
+                f"WHERE sm.gene_id = ?{layer_sql} ORDER BY sm.set_id, sm.source",
+                params,
+            ).fetchall()
+            direct_keys_for_hgid: set[tuple[str, str]] = set()
+            go_seeds: list[tuple[str, str, str, str, str]] = []
+            for sid, sname, stype, role, stoich, src, rel, lic, lyr, s_lyr in rows:
+                eff_s_lyr = s_lyr or "open_core"
+                if layers is not None and eff_s_lyr not in layers:
+                    continue
+                direct_keys_for_hgid.add((sid, src))
+                if sid.startswith("GO:") and role == "annotated_gene":
+                    go_seeds.append((sid, src, rel, lic, self._strictest_layer(lyr or "open_core", eff_s_lyr)))
+                if type_tuple is None or stype in type_tuple:
+                    _record(sid, sname, stype, role, stoich, src, rel, lic, lyr, hgid, match_kind, ort)
+
+            if has_tp and go_seeds:
+                best_anc: dict[tuple[str, str], tuple[str, str, str, str, str, int]] = {}
+                for seed_id, src, rel, lic, seed_lyr in go_seeds:
+                    seed_rank = _LAYER_RANK.get(seed_lyr, 99)
+                    anc_rows = self._db.execute(
+                        f"WITH RECURSIVE go_anc(id, path_rank) AS ("
+                        f"  SELECT ?, ? "
+                        f"  UNION "
+                        f"  SELECT tp.parent_id, MAX(a.path_rank, {p_rank_sql}) "
+                        f"  FROM term_parents tp "
+                        f"  JOIN go_anc a ON tp.child_id = a.id "
+                        f"  {p_join} "
+                        f"  WHERE tp.parent_id LIKE 'GO:%' AND tp.relation IN ('is_a', 'part_of'){p_filter}"
+                        f") "
+                        f"SELECT a.id, json_extract(p.record, '$.name'), p.type, MIN(a.path_rank) "
+                        f"FROM go_anc a JOIN terms p ON p.id = a.id "
+                        f"WHERE a.id != ?{p_type_sql} "
+                        f"GROUP BY a.id",
+                        [seed_id, seed_rank, *(layers or ()), seed_id, *(type_tuple or ())],
+                    ).fetchall()
+                    for anc_id, anc_name, anc_type, eff_rank in anc_rows:
+                        key = (anc_id, src)
+                        if key in direct_keys_for_hgid:
+                            continue
+                        prev = best_anc.get(key)
+                        if prev is None or eff_rank < prev[5]:
+                            best_anc[key] = (anc_name, anc_type, src, rel, lic, eff_rank)
+                for (anc_id, src), (anc_name, anc_type, _, rel, lic, eff_rank) in sorted(best_anc.items()):
+                    eff_lyr = VALID_LICENCE_LAYERS[eff_rank] if eff_rank < len(VALID_LICENCE_LAYERS) else "unreviewed"
+                    _record(anc_id, anc_name, anc_type, "transitive_annotated_gene", "", src, rel, lic, eff_lyr,
+                            hgid, match_kind, ort)
+
+        out.sort(key=lambda r: (r["set_id"], r["source"]))
+        return out
+
+    def equivalents_of(
+        self,
+        term_id: str,
+        *,
+        transitive: bool = True,
+        allowed_layers: Iterable[str] | None = None,
+        include_annotations: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Cross-source equivalent set terms linked to `term_id`.
+
+        Walks transitively only over declared identity links (`link_kind = 'equivalence'`, e.g. FamPlex
+        equivalences), never transitively across Complex Portal GO annotations (`link_kind = 'go_annotation'`).
+        When `include_annotations=True`, direct outgoing `go_annotation` targets of the root or its equivalents
+        are included without further traversal.
+        """
+        layers = self._validate_layers(allowed_layers)
+        if not self._has_table("term_equivalences"):
+            return []
+        root = self.get(term_id)
+        if root is None or root.get("type") not in _SET_TERM_TYPES:
+            return []
+        if layers is not None and (root.get("licence_layer") or "open_core") not in layers:
+            return []
+        visited: dict[str, int] = {term_id: 0}
+        queue: collections.deque[tuple[str, int]] = collections.deque([(term_id, 0)])
+        while queue:
+            cur, dist = queue.popleft()
+            if not transitive and dist >= 1:
+                continue
+            for (nxt,) in self._db.execute(
+                "SELECT target_id FROM term_equivalences "
+                "WHERE term_id = ? AND link_kind = 'equivalence' ORDER BY target_id",
+                (cur,),
+            ):
+                if nxt in visited:
+                    continue
+                nterm = self.get(nxt)
+                if nterm is None or nterm.get("type") not in _SET_TERM_TYPES:
+                    continue
+                n_lyr = nterm.get("licence_layer") or "open_core"
+                if layers is not None and n_lyr not in layers:
+                    continue
+                visited[nxt] = dist + 1
+                queue.append((nxt, dist + 1))
+
+        results: dict[str, tuple[int, str]] = {
+            tid: (dist, "equivalence") for tid, dist in visited.items() if tid != term_id
+        }
+        if include_annotations:
+            for src_id, src_dist in list(visited.items()):
+                if not transitive and src_dist >= 1:
+                    continue
+                for (nxt,) in self._db.execute(
+                    "SELECT target_id FROM term_equivalences "
+                    "WHERE term_id = ? AND link_kind = 'go_annotation' ORDER BY target_id",
+                    (src_id,),
+                ):
+                    if nxt == term_id or nxt in results:
+                        continue
+                    nterm = self.get(nxt)
+                    if nterm is None or nterm.get("type") not in _SET_TERM_TYPES:
+                        continue
+                    n_lyr = nterm.get("licence_layer") or "open_core"
+                    if layers is not None and n_lyr not in layers:
+                        continue
+                    results[nxt] = (src_dist + 1, "go_annotation")
+
+        out: list[dict[str, Any]] = []
+        for tid in sorted(results):
+            t = self.get(tid)
+            if t is None:
+                continue
+            dist, lkind = results[tid]
+            out.append(
+                {
+                    "id": tid,
+                    "name": t["name"],
+                    "type": t["type"],
+                    "source": t.get("source"),
+                    "licence_layer": t.get("licence_layer", "open_core"),
+                    "distance": dist,
+                    "link_kind": lkind,
+                }
+            )
+        return out
+
+    def _extract_chembl_refs(self, term: dict[str, Any]) -> list[str]:
+        refs: list[str] = []
+        raw_values: list[Any] = [
+            *term.get("synonyms", ()),
+            term.get("chembl_id"),
+            *(term.get("chembl_ids") or ()),
+            *(term.get("xrefs") or ()),
+        ]
+        for raw in raw_values:
+            if not isinstance(raw, str):
+                continue
+            s = raw.strip()
+            if s.lower().startswith("chembl:chembl"):
+                s = s.split(":", 1)[1]
+            norm = normalise_chembl_id(s)
+            if norm and CHEMBL_ID_RE.fullmatch(norm):
+                refs.append(norm)
+        return refs
+
+    def _db_chembl_to_chebi_candidates(self) -> dict[str, set[str]]:
+        if self._db_chembl_to_chebi_cache is not None:
+            return self._db_chembl_to_chebi_cache
+        candidates: dict[str, set[str]] = collections.defaultdict(set)
+        for key, tid in self._db.execute(
+            "SELECT k.key, t.id FROM keys k JOIN terms t ON t.seq = k.seq "
+            "WHERE k.key >= 'chembl' AND k.key < 'chembm' AND k.rank IN (?,?,?) "
+            "AND t.type = 'chemical' AND t.id LIKE 'CHEBI:%'",
+            (EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM),
+        ):
+            if tid in self._label_conflicts:
+                continue
+            if tid in self._seed and self._seed[tid].get("type") != "chemical":
+                continue
+            chebi_id = normalise_chebi_id(tid)
+            chembl_id = normalise_chembl_id(key)
+            if chebi_id and chembl_id and CHEMBL_ID_RE.fullmatch(chembl_id):
+                candidates[chembl_id].add(chebi_id)
+        self._db_chembl_to_chebi_cache = {k: set(v) for k, v in candidates.items()}
+        return self._db_chembl_to_chebi_cache
+
+    def _dir_chembl_crosswalk(self) -> dict[str, str]:
+        if self._crosswalk_chembl_to_chebi_cache is not None:
+            return self._crosswalk_chembl_to_chebi_cache
+        merged: dict[str, str] = {}
+        reg_dir = self._registry_dir
+        if reg_dir is not None:
+            for fname in ("chembl_chebi_crosswalk.tsv", "chembl_chebi_crosswalk.tsv.gz", "chembl_chebi_crosswalk.json"):
+                cand = reg_dir / fname
+                if cand.is_symlink():
+                    raise RuntimeError(f"{cand} is a symlink; refusing to read it")
+                if cand.exists():
+                    cw = load_chembl_to_chebi_crosswalk(cand)
+                    for chembl, chebi in cw.items():
+                        prev = merged.get(chembl)
+                        if prev is not None and prev != chebi:
+                            raise RuntimeError(f"conflicting ChEMBL->ChEBI crosswalk entries for {chembl}: {prev} vs {chebi}")
+                        merged[chembl] = chebi
+        self._crosswalk_chembl_to_chebi_cache = merged
+        return self._crosswalk_chembl_to_chebi_cache
+
+    def chembl_to_chebi_map(self) -> dict[str, str]:
+        """Return deterministic 1-to-1 CHEMBL<n> -> CHEBI:<n> mappings from seed, v1 terms, and registry crosswalks."""
+        candidates: dict[str, set[str]] = {k: set(v) for k, v in self._db_chembl_to_chebi_candidates().items()}
+        for tid, term in self._seed.items():
+            if term.get("type") != "chemical":
+                continue
+            chebi_id = normalise_chebi_id(tid)
+            if not chebi_id:
+                continue
+            for chembl_id in self._extract_chembl_refs(term):
+                candidates.setdefault(chembl_id, set()).add(chebi_id)
+        for chembl_id, chebi_id in self._dir_chembl_crosswalk().items():
+            candidates.setdefault(chembl_id, set()).add(chebi_id)
+        return {
+            chembl_id: next(iter(chebis))
+            for chembl_id, chebis in sorted(candidates.items())
+            if len(chebis) == 1
+        }
+
+    def resolve_chembl_to_chebi(self, drug_id: str) -> str | None:
+        """Map a ChEMBL drug ID to a canonical CHEBI:<n> ID when a unique mapping exists in the registry."""
+        norm = normalise_chembl_id(drug_id)
+        if not norm or not CHEMBL_ID_RE.fullmatch(norm):
+            return None
+        return self.chembl_to_chebi_map().get(norm)
+
+    def chebi_to_chembl_ids(self, chebi_id: str) -> list[str]:
+        """Return sorted ChEMBL IDs deterministically mapped to ``chebi_id`` in the registry."""
+        norm = normalise_chebi_id(chebi_id)
+        if not norm:
+            return []
+        return sorted(chembl for chembl, chebi in self.chembl_to_chebi_map().items() if chebi == norm)
+
+
+_CHEMBL_MAP_CACHE: dict[tuple[str, ...], dict[str, str]] = {}
+
+
+def load_chembl_to_chebi_from_registry_dir(
+    registry_dir: str | Path | None = None,
+    *,
+    repo_root: Path | None = None,
+) -> dict[str, str]:
+    """Load deterministic ChEMBL->ChEBI mappings from a registry directory without building a SQLite index if absent."""
+    if registry_dir is not None:
+        reg_dir = Path(registry_dir)
+        seed_path = reg_dir / "seed_terms.yaml"
+    else:
+        root = find_repo_root(repo_root or Path(__file__).resolve())
+        reg_dir = root / "registry"
+        seed_path = reg_dir / "seed_terms.yaml"
+
+    if seed_path.is_symlink():
+        raise RuntimeError(f"{seed_path} is a symlink; refusing to read it")
+    _require_plain_file(seed_path)
+
+    seed_sha = _sha256(seed_path)
+    curated_path = reg_dir / CURATED_SYNONYMS
+    if curated_path.is_symlink():
+        raise RuntimeError(f"{curated_path} is a symlink; refusing to read it")
+    curated_sha = _sha256(curated_path) if curated_path.is_file() else ""
+    snap_path = reg_dir / V1_SNAPSHOT
+    if snap_path.is_symlink():
+        raise RuntimeError(f"{snap_path} is a symlink; refusing to read it")
+    snap_sha = _sha256(snap_path) if snap_path.is_file() else ""
+    cw_paths = [
+        reg_dir / fn for fn in ("chembl_chebi_crosswalk.tsv", "chembl_chebi_crosswalk.tsv.gz", "chembl_chebi_crosswalk.json")
+    ]
+    cw_shas: list[str] = []
+    for cp in cw_paths:
+        if cp.is_symlink():
+            raise RuntimeError(f"{cp} is a symlink; refusing to read it")
+        cw_shas.append(_sha256(cp) if cp.is_file() else "")
+    cache_key = (str(reg_dir.resolve()), seed_sha, curated_sha, snap_sha, *cw_shas)
+    if cache_key in _CHEMBL_MAP_CACHE:
+        return dict(_CHEMBL_MAP_CACHE[cache_key])
+
+    manifest_path = reg_dir / V1_MANIFEST
+    if manifest_path.is_file() and not manifest_path.is_symlink():
+        plan = compute_v1_index_plan(reg_dir, seed_path)
+        if verify_index_file(plan["index_path"], plan["digest"]):
+            reg = Registry.load(repo_root=reg_dir.parent if registry_dir is None else None, data_dir=reg_dir)
+            try:
+                out = reg.chembl_to_chebi_map()
+                _CHEMBL_MAP_CACHE[cache_key] = out
+                return dict(out)
+            finally:
+                reg.close()
+
+    candidates: dict[str, set[str]] = collections.defaultdict(set)
+    seed_doc = yaml.safe_load(seed_path.read_text(encoding="utf-8")) or {}
+    seed_terms = {t["id"]: t for t in seed_doc.get("terms", []) if isinstance(t, dict) and "id" in t}
+    curated_map = load_curated_synonyms(curated_path) if curated_path.is_file() else {}
+
+    def _collect(tid: str, term: dict[str, Any]) -> None:
+        if term.get("type") != "chemical":
+            return
+        chebi = normalise_chebi_id(tid)
+        if not chebi:
+            return
+        vals: list[Any] = [
+            *term.get("synonyms", ()),
+            term.get("chembl_id"),
+            *(term.get("chembl_ids") or ()),
+            *(term.get("xrefs") or ()),
+        ]
+        if tid in curated_map and curated_map[tid].get("type") == "chemical":
+            vals.extend(curated_map[tid].get("add_synonyms", ()))
+        for raw in vals:
+            if not isinstance(raw, str):
+                continue
+            s = raw.strip()
+            if s.lower().startswith("chembl:chembl"):
+                s = s.split(":", 1)[1]
+            norm = normalise_chembl_id(s)
+            if norm and CHEMBL_ID_RE.fullmatch(norm):
+                candidates[norm].add(chebi)
+
+    for tid, term in seed_terms.items():
+        _collect(tid, term)
+    if snap_path.is_file():
+        with gzip.open(snap_path, "rt", encoding="utf-8") as f:
+            for line in f:
+                if '"CHEBI:' not in line:
+                    continue
+                t = json.loads(line)
+                tid = t.get("id")
+                if not tid:
+                    continue
+                seed_t = seed_terms.get(tid)
+                if seed_t is not None and seed_t.get("name", "").lower() != t.get("name", "").lower():
+                    continue
+                _collect(tid, t)
+    for cp in cw_paths:
+        if cp.is_file():
+            for chembl, chebi in load_chembl_to_chebi_crosswalk(cp).items():
+                candidates[chembl].add(chebi)
+
+    out = {k: next(iter(v)) for k, v in sorted(candidates.items()) if len(v) == 1}
+    _CHEMBL_MAP_CACHE[cache_key] = out
+    return dict(out)

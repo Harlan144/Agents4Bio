@@ -16,7 +16,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from a4b.checker import check_dataset_dir, check_paper_dir  # noqa: E402
+from a4b.checker import check_dataset_dir  # noqa: E402
 from a4b.cli import main  # noqa: E402  (loads sqlite3 before pyarrow)
 import a4b.disease_view as dv_mod  # noqa: E402
 from a4b.disease_view import (  # noqa: E402
@@ -47,7 +47,6 @@ from ot_synth_fixture import (  # noqa: E402
 )
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-KAN129_PAPERS = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 PID = "PMC9900129"
 DISEASE = SYNTH_DISEASE
 OTHER_DISEASE = "MONDO:0004691"
@@ -197,22 +196,37 @@ def _claim(
     backed_by: list[str] | None = None,
     qualifiers: dict | None = None,
 ) -> dict:
-    return {
+    entity = (
+        {"kind": "gene", "label": target.removeprefix("UNRESOLVED:")}
+        if target.startswith("UNRESOLVED:") or not target.startswith(("ENSG", "ENSMUSG"))
+        else {"kind": "gene", "id": target, "label": target}
+    )
+    obj = (
+        {"kind": "gene", "label": feature_id.removeprefix("UNRESOLVED:")}
+        if feature_id.startswith("UNRESOLVED:") or not feature_id.startswith(("ENSG", "ENSMUSG"))
+        else {"kind": "gene", "id": feature_id, "label": feature_id}
+    )
+    out = {
         "claim_id": claim_id,
-        "subject": {"type": "perturbation", "kind": "knockout", "target": target},
+        "subject": {"action": "knockout", "entity": entity},
         "predicate": "decreases" if direction == "decrease" else "increases",
-        "object": {"type": "gene", "id": feature_id},
+        "object": obj,
         "direction": direction,
         "magnitude": None,
         "context_id": context_id,
-        "qualifiers": qualifiers or {},
+        "comparison": {"type": "two_group", "comparator": {"label": "wild-type control"}},
+        "significance": "significant",
         "claim_type": "quantitative_result",
         "asserted_strength": "causal",
         "author_certainty": "demonstrated",
         "backed_by": backed_by or ["PMC9900129.e01"],
-        "reported_stats": None,
+        "reported_stats": {"p_value": 0.002},
+        "rests_on": "text",
         "locator": {"section": "Results", "figure_or_table": "Figure 1", "quote": quote},
     }
+    if qualifiers:
+        out["qualifiers"] = qualifiers
+    return out
 
 
 def _link(
@@ -558,14 +572,24 @@ def _build_paper_dir(
     disease_state: str | None,
     assay: str | None = None,
 ) -> Path:
-    papers_root = stage_synth_kan129_papers(tmp_path, claims=claims, context={"disease_state": disease_state})
+    ctx_override: dict = {"disease_state": disease_state}
+    if any(
+        isinstance(c.get("subject"), dict)
+        and isinstance(c["subject"].get("entity"), dict)
+        and str(c["subject"]["entity"].get("id", "")).startswith("ENSG")
+        for c in claims
+    ):
+        ctx_override.update({"taxon": "NCBITaxon:9606", "model_system": "human_cell_line", "strain_or_population": "HEK293"})
+    papers_root = stage_synth_kan129_papers(
+        tmp_path, licence="CC-BY-4.0", claims=claims, context=ctx_override,
+    )
     dest = papers_root / PID
     if assay is not None:
         exp_doc = yaml.safe_load((dest / "experiments.yaml").read_text(encoding="utf-8"))
         exp_doc["experiments"][0]["assay"] = assay
         (dest / "experiments.yaml").write_text(yaml.safe_dump(exp_doc), encoding="utf-8")
 
-    links_doc = {"schema_version": "0.1", "paper_id": PID, "links": links}
+    links_doc = {"schema_version": "0.4", "paper_id": PID, "links": links}
     (dest / "links.yaml").write_text(yaml.safe_dump(links_doc), encoding="utf-8")
     return papers_root
 
@@ -872,7 +896,7 @@ def test_load_entries_validates_links_schema_and_paper_id(tmp_path):
         [_link(f"{PID}.c01", FAKE_G001, link_status="not_a_valid_status")],
         disease_state=None,
     )
-    with pytest.raises(ValueError, match="does not match links.schema.json"):
+    with pytest.raises(ValueError, match="not a valid version 0.4 entry"):
         dv_mod.load_entries(bad_schema_papers)
 
     bad_pid_papers = _build_paper_dir(
@@ -885,7 +909,7 @@ def test_load_entries_validates_links_schema_and_paper_id(tmp_path):
     links_doc = yaml.safe_load(links_path.read_text(encoding="utf-8"))
     links_doc["paper_id"] = "DOI_FAKE_OTHER"
     links_path.write_text(yaml.safe_dump(links_doc), encoding="utf-8")
-    with pytest.raises(ValueError, match="differs from paper.yaml"):
+    with pytest.raises(ValueError, match="does not match paper.yaml paper_id"):
         dv_mod.load_entries(bad_pid_papers)
 
 
@@ -1132,8 +1156,9 @@ def test_sex_caveat_reported_inferred_covariate_left_out_and_edge_cases(reg, vie
 
 
 def test_missing_vectors_dir_fails_loudly(reg, views, tmp_path):
+    papers = stage_synth_kan129_papers(tmp_path / "papers_dir")
     with pytest.raises(FileNotFoundError, match="vectors_dir"):
-        disease_view(DISEASE, KAN129_PAPERS, views, layer="open_core", reg=reg, vectors_dir=tmp_path / "missing")
+        disease_view(DISEASE, papers, views, layer="open_core", reg=reg, vectors_dir=tmp_path / "missing")
 
 
 # 3. Real GSE229552 adapter static check, sex inference unit check, and PMC10724693 links.yaml validation
@@ -1187,288 +1212,6 @@ def test_gse229552_infer_sex_deterministic(monkeypatch):
         mod._infer_sex(mat.iloc[:-1], ["SYNTH_M1"])
 
 
-def test_checker_link_modality_cell_type_and_model_system_rules_isolated(tmp_path):
-    """Isolated synthetic tests (fake IDs only) exercising each link consistency rule in checker.py on its own."""
-    fake_root = tmp_path / "fake_repo"
-    fake_root.mkdir()
-    (fake_root / "registry").symlink_to((REPO_ROOT / "registry").resolve())
-    (fake_root / "schema").symlink_to((REPO_ROOT / "schema").resolve())
-
-    fake_pid = "DOI_FAKE_140"
-    fake_ds = "GSE_SYNTH_140"
-    fake_cid = f"{fake_ds}.knockout_vs_ctrl"
-    quote = "Synthetic target knockout decreased fake readout in synthetic cells."
-
-    tdir = fake_root / "trusted_corpus"
-    tdir.mkdir()
-    (tdir / f"{fake_pid}.txt").write_text(quote + "\n", encoding="utf-8")
-
-    pdir = fake_root / "papers" / fake_pid
-    pdir.mkdir(parents=True)
-    ds_dir = fake_root / "datasets" / fake_ds
-    (ds_dir / "contrasts").mkdir(parents=True)
-
-    (pdir / "paper.yaml").write_text(
-        yaml.safe_dump(
-            {
-                "schema_version": "0.1",
-                "registry_version": "v1",
-                "paper_id": fake_pid,
-                "pmid": None,
-                "pmcid": None,
-                "doi": None,
-                "title": "Synthetic link checker validation fixture",
-                "year": 2026,
-                "journal": "Synthetic Test Journal",
-                "access_status": "open_access_reuse",
-                "license": "CC-BY-4.0",
-                "retracted": False,
-                "provenance": {"contributor": "test_fixture", "agent": "a4b", "model": "hand-written"},
-            },
-            sort_keys=False,
-        ),
-        encoding="utf-8",
-    )
-    (pdir / "claims.yaml").write_text(
-        yaml.safe_dump(
-            {
-                "schema_version": "0.1",
-                "paper_id": fake_pid,
-                "claims": [
-                    {
-                        "claim_id": f"{fake_pid}.c01",
-                        "subject": {"type": "perturbation", "kind": "knockout", "target": "UNRESOLVED:FAKE_TARGET"},
-                        "predicate": "decreases",
-                        "object": {"type": "gene", "id": "UNRESOLVED:FAKE_G001"},
-                        "direction": "decrease",
-                        "magnitude": None,
-                        "context_id": "ctx_synth",
-                        "qualifiers": {},
-                        "claim_type": "quantitative_result",
-                        "asserted_strength": "causal",
-                        "author_certainty": "demonstrated",
-                        "backed_by": [f"{fake_pid}.e01"],
-                        "reported_stats": None,
-                        "locator": {"section": "Results", "figure_or_table": "Figure 1", "quote": quote},
-                    }
-                ],
-            },
-            sort_keys=False,
-        ),
-        encoding="utf-8",
-    )
-
-    def run_case(
-        *,
-        claim_assay: str = "UNRESOLVED:FAKE_ASSAY_A",
-        ds_modality: str = "UNRESOLVED:FAKE_ASSAY_A",
-        claim_cell: str | None = None,
-        contrast_cell: str | None = None,
-        claim_ms: str = "animal_in_vivo",
-        contrast_ms: str = "animal_in_vivo",
-        link_status: str = "proposed",
-        link_type: str = "same_experiment",
-        context_match: str = "exact",
-        modality_match: str = "same",
-    ):
-        (pdir / "experiments.yaml").write_text(
-            yaml.safe_dump(
-                {
-                    "schema_version": "0.1",
-                    "paper_id": fake_pid,
-                    "contexts": [
-                        {
-                            "context_id": "ctx_synth",
-                            "taxon": "UNRESOLVED:FAKE_TAXON",
-                            "anatomy": "UNRESOLVED:FAKE_ANATOMY",
-                            "cell_type": claim_cell,
-                            "model_system": claim_ms,
-                            "sex": "mixed",
-                            "age_or_stage": "adult",
-                            "disease_state": None,
-                        }
-                    ],
-                    "experiments": [
-                        {
-                            "experiment_id": f"{fake_pid}.e01",
-                            "locator": "Figure 1",
-                            "assay": claim_assay,
-                            "design": "controlled_laboratory_experiment",
-                            "context_id": "ctx_synth",
-                            "variable": {"kind": "knockout", "target": "UNRESOLVED:FAKE_TARGET"},
-                            "reported_n": 6,
-                            "reported_unit": "independent_culture",
-                            "data_availability": {"kind": "not_deposited", "accession_or_file": None},
-                        }
-                    ],
-                },
-                sort_keys=False,
-            ),
-            encoding="utf-8",
-        )
-        (ds_dir / "manifest.yaml").write_text(
-            yaml.safe_dump(
-                {
-                    "schema_version": "0.1",
-                    "registry_version": "v1",
-                    "dataset_id": fake_ds,
-                    "taxon": "UNRESOLVED:FAKE_TAXON",
-                    "modality": ds_modality,
-                    "declared_scale": "raw_counts",
-                    "unit_of_replication": "independent_culture",
-                    "replicate_unit_evidence": "paper_text",
-                    "sources": [{"local_name": "synth.tsv", "sha256": "0" * 64, "bytes": 10}],
-                    "parser": {"entrypoint": "parse.py:load_dataset"},
-                },
-                sort_keys=False,
-            ),
-            encoding="utf-8",
-        )
-        (ds_dir / "contrasts" / "knockout_vs_ctrl.yaml").write_text(
-            yaml.safe_dump(
-                {
-                    "schema_version": "0.1",
-                    "contrast_id": fake_cid,
-                    "dataset_id": fake_ds,
-                    "question_title": "Synthetic link check contrast",
-                    "variable": {"kind": "knockout", "target": "UNRESOLVED:FAKE_TARGET"},
-                    "variable_type": "two_group",
-                    "group_column": "group",
-                    "case_value": "ko",
-                    "reference_value": "wt",
-                    "unit_of_replication": "independent_culture",
-                    "context": {
-                        "taxon": "UNRESOLVED:FAKE_TAXON",
-                        "anatomy": "UNRESOLVED:FAKE_ANATOMY",
-                        "cell_type": contrast_cell,
-                        "model_system": contrast_ms,
-                        "sex": "mixed",
-                        "age_or_stage": "adult",
-                    },
-                },
-                sort_keys=False,
-            ),
-            encoding="utf-8",
-        )
-        (pdir / "links.yaml").write_text(
-            yaml.safe_dump(
-                {
-                    "schema_version": "0.1",
-                    "paper_id": fake_pid,
-                    "links": [
-                        {
-                            "claim_id": f"{fake_pid}.c01",
-                            "contrast_id": fake_cid,
-                            "link_status": link_status,
-                            "link_type": link_type,
-                            "variable_match": "exact",
-                            "context_match": context_match,
-                            "modality_match": modality_match,
-                            "feature_id": "UNRESOLVED:FAKE_G001",
-                            "notes": None,
-                        }
-                    ],
-                },
-                sort_keys=False,
-            ),
-            encoding="utf-8",
-        )
-        return check_paper_dir(pdir, repo_root=fake_root, trusted_text_dir=tdir)
-
-    # Valid direct link and valid proxy link pass cleanly
-    ok_direct = run_case()
-    assert ok_direct.passed, ok_direct.hard_errors
-    ok_proxy = run_case(
-        ds_modality="UNRESOLVED:FAKE_ASSAY_B",
-        contrast_cell="UNRESOLVED:FAKE_CELL_TYPE",
-        contrast_ms="animal_primary_ex_vivo",
-        link_status="proxy_only",
-        link_type="same_paper_other_assay",
-        context_match="sibling",
-        modality_match="different",
-    )
-    assert ok_proxy.passed, ok_proxy.hard_errors
-
-    # 1. Cross-modality link cannot claim link_type='same_experiment' (even when modality_match='different' and proxy_only)
-    r_cm_same_exp = run_case(
-        ds_modality="UNRESOLVED:FAKE_ASSAY_B",
-        modality_match="different",
-        link_status="proxy_only",
-        link_type="same_experiment",
-    )
-    assert not r_cm_same_exp.passed
-    assert len(r_cm_same_exp.hard_errors) == 1
-    assert "claims link_type='same_experiment', but claim assay" in r_cm_same_exp.hard_errors[0]
-
-    # 2. Cross-modality link cannot use non-proxy status (even when modality_match='different' and same_paper_other_assay)
-    r_cm_status = run_case(
-        ds_modality="UNRESOLVED:FAKE_ASSAY_B",
-        modality_match="different",
-        link_type="same_paper_other_assay",
-        link_status="proposed",
-    )
-    assert not r_cm_status.passed
-    assert len(r_cm_status.hard_errors) == 1
-    assert "Cross-modality link" in r_cm_status.hard_errors[0]
-
-    # 3. Cell-type mismatch when ONLY contrast has a cell_type (claim cell_type is None)
-    r_cell_exact = run_case(
-        claim_cell=None,
-        contrast_cell="UNRESOLVED:FAKE_CELL_TYPE",
-        context_match="exact",
-        link_status="proxy_only",
-    )
-    assert not r_cell_exact.passed
-    assert len(r_cell_exact.hard_errors) == 1
-    assert "claims context_match='exact', but claim cell_type='None'" in r_cell_exact.hard_errors[0]
-
-    r_cell_status = run_case(
-        claim_cell=None,
-        contrast_cell="UNRESOLVED:FAKE_CELL_TYPE",
-        context_match="parent_anatomy_or_bulk",
-        link_status="proposed",
-    )
-    assert not r_cell_status.passed
-    assert len(r_cell_status.hard_errors) == 1
-    assert "mismatches cell_type ('None' vs 'UNRESOLVED:FAKE_CELL_TYPE')" in r_cell_status.hard_errors[0]
-
-    # 4. model_system mismatch cannot claim context_match='exact' (isolated from link_type and link_status)
-    r_ms_exact = run_case(
-        claim_ms="animal_in_vivo",
-        contrast_ms="animal_primary_ex_vivo",
-        link_status="proxy_only",
-        link_type="same_paper_other_assay",
-        context_match="exact",
-    )
-    assert not r_ms_exact.passed
-    assert len(r_ms_exact.hard_errors) == 1
-    assert "claims context_match='exact', but claim model_system" in r_ms_exact.hard_errors[0]
-
-    # 5. model_system mismatch cannot claim link_type='same_experiment' (isolated from context_match and link_status)
-    r_ms_same_exp = run_case(
-        claim_ms="animal_in_vivo",
-        contrast_ms="animal_primary_ex_vivo",
-        link_status="proxy_only",
-        context_match="sibling",
-        link_type="same_experiment",
-    )
-    assert not r_ms_same_exp.passed
-    assert len(r_ms_same_exp.hard_errors) == 1
-    assert "claims link_type='same_experiment', but claim model_system" in r_ms_same_exp.hard_errors[0]
-
-    # 6. model_system mismatch cannot use non-proxy status (isolated from context_match and link_type)
-    r_ms_status = run_case(
-        claim_ms="animal_in_vivo",
-        contrast_ms="animal_primary_ex_vivo",
-        context_match="sibling",
-        link_type="same_paper_other_assay",
-        link_status="proposed",
-    )
-    assert not r_ms_status.passed
-    assert len(r_ms_status.hard_errors) == 1
-    assert "mismatches model_system" in r_ms_status.hard_errors[0]
-
-
 def test_pmc10724693_links_yaml_schema_and_cross_checks(tmp_path, reg):
     pdir = REPO_ROOT / "papers" / "PMC1072" / "PMC10724693"
     links_doc = yaml.safe_load((pdir / "links.yaml").read_text(encoding="utf-8"))
@@ -1501,25 +1244,3 @@ def test_pmc10724693_links_yaml_schema_and_cross_checks(tmp_path, reg):
     tfile.write_text("\n".join(quotes), encoding="utf-8")
     v02_res = check_v02_entry(pdir, text_file=tfile)
     assert v02_res["result"] == "passed" and v02_res["errors"] == [], v02_res
-
-    v01_pdir = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "papers" / "PMC1072" / "PMC10724693"
-    v01_tdir = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1" / "trusted_corpus"
-    v01_links = yaml.safe_load((v01_pdir / "links.yaml").read_text(encoding="utf-8"))
-    res = check_paper_dir(v01_pdir, repo_root=REPO_ROOT, trusted_text_dir=v01_tdir)
-    assert res.passed, res.hard_errors
-    assert res.hard_errors == []
-
-    for label, mutation in (
-        ("c10_context_exact", {"context_match": "exact"}),
-        ("c10_proposed_same_exp", {"link_status": "proposed", "link_type": "same_experiment", "context_match": "exact"}),
-    ):
-        mut_dir = tmp_path / label
-        shutil.copytree(v01_pdir, mut_dir)
-        mut_doc = copy.deepcopy(v01_links)
-        for lk in mut_doc["links"]:
-            if lk["claim_id"] == "PMC10724693.c10":
-                lk.update(mutation)
-        (mut_dir / "links.yaml").write_text(yaml.safe_dump(mut_doc, sort_keys=False), encoding="utf-8")
-        mut_res = check_paper_dir(mut_dir, repo_root=REPO_ROOT, trusted_text_dir=v01_tdir)
-        assert not mut_res.passed, f"check_paper_dir unexpectedly passed mutation {label}"
-        assert any("PMC10724693.c10" in err for err in mut_res.hard_errors)

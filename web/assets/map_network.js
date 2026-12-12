@@ -197,7 +197,8 @@
     /^WBPhenotype:[0-9]+$/,
     /^UniProt:[A-Za-z0-9_-]{4,16}$/,
     /^(?:CONCEPT|DEF|SIG):[A-Za-z0-9_.-]{1,40}$/,
-    /^(?:HGNC|MGI|RGD|ZFIN|SGD|WB|FB):[A-Za-z0-9_.-]{1,40}$/
+    /^(?:HGNC|MGI|RGD|ZFIN|SGD|WB|FB):[A-Za-z0-9_.-]{1,40}$/,
+    /^FPLX:[A-Za-z0-9_.-]{1,80}$/
   ];
   var BARE_ENTITY_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*(?:\([A-Za-z0-9_.-]+\)[A-Za-z0-9_.-]*)*$/;
 

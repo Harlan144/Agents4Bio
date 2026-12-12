@@ -41,12 +41,24 @@ def _add_ot_build_tables(sub: argparse._SubParsersAction) -> argparse.ArgumentPa
     p_ot = sub.add_parser("ot-build-tables", help="Build assertions/evidence/levels Parquet tables from a fetched Open Targets slice")
     p_ot.add_argument("raw_dir")
     p_ot.add_argument("--out-dir", required=True)
+    p_ot.add_argument("--release", default=None, help="Optional quarterly release string to validate/record")
+    p_ot.add_argument("--chembl-crosswalk", default=None, help="Optional ChEMBL->ChEBI TSV/JSON crosswalk")
+    p_ot.add_argument("--exclude-sources", nargs="*", default=None, help="Disallowed sources to exclude and record")
     return p_ot
 
 
 def _run_ot_build_tables(args: argparse.Namespace) -> int:
     imports = import_datasets_module("a4b.imports", "a4b ot-build-tables")
-    print(json.dumps(imports.build_open_targets_tables(args.raw_dir, args.out_dir), indent=2))
+    print(json.dumps(
+        imports.build_open_targets_tables(
+            args.raw_dir,
+            args.out_dir,
+            chembl_to_chebi=args.chembl_crosswalk,
+            disallowed_sources=args.exclude_sources,
+            release_override=args.release,
+        ),
+        indent=2,
+    ))
     return 0
 
 
@@ -114,6 +126,7 @@ def _add_disease_query(sub: argparse._SubParsersAction) -> argparse.ArgumentPars
     p_dq.add_argument("disease_id")
     p_dq.add_argument("--views-dir", required=True)
     p_dq.add_argument("--layer", default="open_core", choices=LAYERS + ("combined",))
+    p_dq.add_argument("--drug", default=None, help="Filter drugs by ChEBI or ChEMBL ID")
     p_dq.add_argument("--top", type=int, default=10, help="genes to print")
     p_dq.add_argument("--json", action="store_true")
     return p_dq
@@ -121,7 +134,7 @@ def _add_disease_query(sub: argparse._SubParsersAction) -> argparse.ArgumentPars
 
 def _run_disease_query(args: argparse.Namespace) -> int:
     compiler = import_datasets_module("a4b.compiler", "a4b disease-query")
-    result = compiler.disease_query(args.views_dir, args.disease_id, layer=args.layer)
+    result = compiler.disease_query(args.views_dir, args.disease_id, layer=args.layer, drug_id=args.drug)
     print(json.dumps(result, indent=2) if args.json else compiler.render_disease_query(result, n_genes=args.top))
     return 0
 

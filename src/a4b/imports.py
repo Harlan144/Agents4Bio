@@ -8,6 +8,7 @@ The tables are checked in code against fixed pyarrow schemas (docs/schema_design
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 import collections
 import csv
 import hashlib
@@ -25,6 +26,7 @@ from typing import Any
 from a4b._common import (  # noqa: F401
     BACKBONE_LICENCE_TABLE,
     BACKBONE_SOURCE_LAYERS,
+    CHEMBL_ID_RE,
     EVIDENCE_CHANNELS,
     EXCLUDED_SOURCE_LAYERS,
     FORBIDDEN_OPEN_CORE_CHANNELS,
@@ -47,17 +49,24 @@ from a4b._common import (  # noqa: F401
     LAYERS,
     STRICTNESS,
     VARIANT_ONLY_SOURCES,
+    extract_ot_meta_release,
     is_forbidden_backbone_filename,
     load_backbone_sources,
+    load_chembl_to_chebi_crosswalk,
     load_open_core_source_table,
+    normalise_chebi_id,
+    normalise_chembl_id,
     normalise_ot_drug_provider,
     prepare_out_dir,
     read_regular_file,
+    releases_equivalent,
     require_open_core_source,
     strictest,
+    validate_quarterly_release,
     write_bytes_new,
 )
 from a4b._sqlite import sqlite3  # noqa: F401  (must precede pyarrow)
+from a4b.registry import Registry, find_repo_root, load_chembl_to_chebi_from_registry_dir
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -618,10 +627,19 @@ class _Licences:
         return row["licence_as_read"], row["licence_layer"]
 
 
+_ORIG_REGISTRY_LOAD = Registry.load.__func__
+
+
+def _reject_nonfinite(constant: str) -> Any:
+    raise ValueError(f"non-finite JSON constant {constant!r} is not allowed")
+
+
 def _load_raw(raw_dir: Path) -> tuple[dict, dict[str, list[tuple[dict, dict]]]]:
     if raw_dir.is_symlink():
         raise ValueError(f"{raw_dir} is a symlink; refused")
-    manifest = json.loads(read_regular_file(raw_dir / "manifest.json"))
+    manifest = json.loads(read_regular_file(raw_dir / "manifest.json"), parse_constant=_reject_nonfinite)
+    if not isinstance(manifest, dict):
+        raise ValueError(f"{raw_dir / 'manifest.json'} must contain a JSON object")
     by_kind: dict[str, list[tuple[dict, dict]]] = collections.defaultdict(list)
     for req in manifest["requests"]:
         name = req["file"]
@@ -630,7 +648,7 @@ def _load_raw(raw_dir: Path) -> tuple[dict, dict[str, list[tuple[dict, dict]]]]:
         data = read_regular_file(raw_dir / name)
         if hashlib.sha256(data).hexdigest() != manifest["sha256"][name]:
             raise ValueError(f"{raw_dir / name} does not match the sha256 in the manifest")
-        by_kind[req["kind"]].append((req, json.loads(data)["response"]))
+        by_kind[req["kind"]].append((req, json.loads(data, parse_constant=_reject_nonfinite)["response"]))
     for kind in ("meta", "associations", "drugs"):
         if not by_kind.get(kind):
             raise ValueError(f"{raw_dir} has no {kind} response")
@@ -640,18 +658,133 @@ def _load_raw(raw_dir: Path) -> tuple[dict, dict[str, list[tuple[dict, dict]]]]:
     return manifest, by_kind
 
 
+def _resolve_drug_crosswalk(
+    registry: Any | None,
+    chembl_to_chebi: Mapping[str, str] | str | Path | None,
+) -> dict[str, str]:
+    base: dict[str, str] = {}
+    if registry is not None:
+        if not hasattr(registry, "chembl_to_chebi_map"):
+            raise TypeError(f"registry must expose chembl_to_chebi_map(), got {type(registry).__name__}")
+        base = dict(registry.chembl_to_chebi_map())
+    else:
+        if Registry.load.__func__ is not _ORIG_REGISTRY_LOAD:
+            reg = Registry.load()
+            try:
+                base = dict(reg.chembl_to_chebi_map())
+            finally:
+                reg.close()
+        else:
+            try:
+                root = find_repo_root(Path(__file__).resolve())
+            except FileNotFoundError:
+                base = {}
+            else:
+                base = load_chembl_to_chebi_from_registry_dir(repo_root=root)
+
+    if chembl_to_chebi is not None:
+        if isinstance(chembl_to_chebi, (str, Path)):
+            explicit = load_chembl_to_chebi_crosswalk(chembl_to_chebi)
+        elif isinstance(chembl_to_chebi, Mapping):
+            explicit = {}
+            for raw_k, raw_v in chembl_to_chebi.items():
+                chembl = normalise_chembl_id(raw_k)
+                if not chembl or not CHEMBL_ID_RE.fullmatch(chembl):
+                    raise ValueError(f"invalid ChEMBL ID in chembl_to_chebi: {raw_k!r}")
+                chebi = normalise_chebi_id(raw_v)
+                if not chebi:
+                    raise ValueError(f"invalid ChEBI ID in chembl_to_chebi for {chembl}: {raw_v!r}")
+                prev = explicit.get(chembl)
+                if prev is not None and prev != chebi:
+                    raise ValueError(f"conflicting ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}")
+                explicit[chembl] = chebi
+        else:
+            raise TypeError(f"chembl_to_chebi must be a mapping or file path, got {type(chembl_to_chebi).__name__}")
+        for chembl, chebi in explicit.items():
+            prev = base.get(chembl)
+            if prev is not None and prev != chebi:
+                raise ValueError(
+                    f"conflicting ChEMBL->ChEBI mappings for {chembl}: {prev!r} vs {chebi!r}"
+                )
+            base[chembl] = chebi
+    return base
+
+
+def _extract_drug_id(drug: dict[str, Any], idx: int) -> tuple[str, str]:
+    if "id" in drug:
+        raw_id = drug["id"]
+    elif "chemblId" in drug:
+        raw_id = drug["chemblId"]
+    elif "moleculeId" in drug:
+        raw_id = drug["moleculeId"]
+    else:
+        raise ValueError(f"drugAndClinicalCandidates.rows[{idx}].drug missing id/chemblId/moleculeId")
+    if not isinstance(raw_id, str) or not raw_id or raw_id != raw_id.strip():
+        raise ValueError(f"drugAndClinicalCandidates.rows[{idx}].drug has invalid id {raw_id!r}")
+    norm_id = normalise_chembl_id(raw_id)
+    if not norm_id:
+        raise ValueError(f"drugAndClinicalCandidates.rows[{idx}].drug has empty id {raw_id!r}")
+    return raw_id, norm_id
+
+
 def build_open_targets_tables(
-    raw_dir: str | Path, out_dir: str | Path, licence_table: str | Path = LICENCE_TABLE
+    raw_dir: str | Path,
+    out_dir: str | Path,
+    licence_table: str | Path = LICENCE_TABLE,
+    *,
+    registry: Any | None = None,
+    chembl_to_chebi: Mapping[str, str] | str | Path | None = None,
+    disallowed_sources: Iterable[str] | None = None,
+    release_override: str | None = None,
 ) -> dict[str, Any]:
     """Turn one fetched slice into assertions/evidence/levels Parquet tables; return and write a summary."""
     raw = Path(raw_dir)
     manifest, by_kind = _load_raw(raw)
+    raw_release = manifest["release"]
+    if not isinstance(raw_release, str) or not raw_release.strip():
+        raise ValueError(f"{raw / 'manifest.json'}: missing valid release string")
+    meta_req, meta_resp = by_kind["meta"][0]
+    meta_rel = extract_ot_meta_release(meta_resp, label=f"{raw / meta_req['file']}")
+    norm_raw_match = re.fullmatch(r"([0-9]{4}|[0-9]{2})[.-]([0-9]{1,2})(?:\.([0-9]+))?", raw_release.strip())
+    if not norm_raw_match:
+        raise ValueError(f"{raw / 'manifest.json'}: invalid release string {raw_release!r}")
+    norm_raw_rel = (
+        f"{norm_raw_match.group(1)}.{norm_raw_match.group(2).zfill(2)}"
+        + (f".{norm_raw_match.group(3)}" if norm_raw_match.group(3) else "")
+    )
+    validate_quarterly_release(norm_raw_rel)
+    if not releases_equivalent(norm_raw_rel, meta_rel):
+        raise ValueError(
+            f"{raw}: manifest release {raw_release!r} does not match meta.json dataVersion {meta_rel!r}"
+        )
+    if release_override is not None:
+        clean_release = validate_quarterly_release(release_override)
+        if not releases_equivalent(clean_release, raw_release):
+            raise ValueError(
+                f"release mismatch: requested release {clean_release!r} != raw manifest release {raw_release!r}"
+            )
+        release = clean_release
+    else:
+        release = raw_release
+
+    drug_crosswalk = _resolve_drug_crosswalk(registry, chembl_to_chebi)
+    disallowed_lower = {str(s).strip().lower() for s in (disallowed_sources or ()) if str(s).strip()}
+
     out = prepare_out_dir(out_dir, ["assertions.parquet", "evidence.parquet", "levels.parquet",
                                     "build_summary.json", "exclusions.csv"])
     lic = _Licences(load_licence_table(licence_table))
-    release = manifest["release"]
     disease_id = normalise_curie(manifest["disease_id"])
     exclusions: list[dict[str, Any]] = []
+    disallowed_counts: collections.Counter[tuple[str, str, str]] = collections.Counter()
+    disallowed_examples: dict[tuple[str, str, str], list[str]] = collections.defaultdict(list)
+    excluded_by_disallowed_source: collections.Counter[str] = collections.Counter()
+
+    def record_disallowed(table: str, source: str, reason: str, example: str) -> None:
+        key = (table, source, reason)
+        disallowed_counts[key] += 1
+        excluded_by_disallowed_source[source] += 1
+        if len(disallowed_examples[key]) < 10:
+            disallowed_examples[key].append(example)
 
     def exclude(table: str, reason: str, items: list[str], count: int | None = None) -> None:
         if items:
@@ -686,67 +819,128 @@ def build_open_targets_tables(
     for r in assoc_rows:
         gene, symbol = r["target"]["id"], r["target"]["approvedSymbol"]
         gene_names[gene] = symbol
+        if not isinstance(r.get("datasourceScores"), list) or not r["datasourceScores"]:
+            raise ValueError(f"associations: target {gene} ({symbol}) has empty datasourceScores")
         common = dict(subject_id=gene, subject_type="gene", subject_name=symbol,
                       object_id=disease_id, object_type="disease", object_name=disease_name)
         layers = []
+        kept_sources: list[str] = []
+        dropped_disallowed_inputs: list[str] = []
         for s in r["datasourceScores"]:
-            licence, layer = lic(s["id"], "assertions")
+            sid = s["id"]
+            if sid.lower() in disallowed_lower:
+                record_disallowed("assertions", sid, f"disallowed source {sid!r} excluded", f"{gene} ({symbol})")
+                dropped_disallowed_inputs.append(sid)
+                continue
+            licence, layer = lic(sid, "assertions")
             layers.append(layer)
+            kept_sources.append(sid)
             row = assertion(**common, relationship_source="associatedTargets.datasourceScores",
-                            original_source=s["id"], score=float(s["score"]), evidence_type=datatype_of.get(s["id"]),
+                            original_source=sid, score=float(s["score"]), evidence_type=datatype_of.get(sid),
                             licence=licence, licence_layer=layer)
-            source_assertion[(gene, s["id"])] = row["assertion_id"]
+            source_assertion[(gene, sid)] = row["assertion_id"]
             assertions.append(row)
-        sources = sorted(s["id"] for s in r["datasourceScores"])
-        assertions.append(assertion(
-            **common, relationship_source="associatedTargets.score", original_source="open_targets",
-            score=float(r["score"]), evidence_type="overall",
-            source_detail=json.dumps({"combines_datasources": sources}),
-            licence=(
-                "Open Targets overall association score, released by Open Targets under CC0 1.0. "
-                "Computed from all Open Targets sources, including some whose own terms differ."
-            ),
-            licence_layer=strictest(layers),
-        ))
+        sources = sorted(kept_sources)
+        if "open_targets" in disallowed_lower:
+            record_disallowed("assertions", "open_targets", "disallowed source 'open_targets' excluded", f"{gene} ({symbol})")
+        elif dropped_disallowed_inputs:
+            record_disallowed(
+                "assertions",
+                "open_targets",
+                f"overall score excluded because input source(s) {sorted(set(dropped_disallowed_inputs))} are disallowed",
+                f"{gene} ({symbol})",
+            )
+        elif sources:
+            assertions.append(assertion(
+                **common, relationship_source="associatedTargets.score", original_source="open_targets",
+                score=float(r["score"]), evidence_type="overall",
+                source_detail=json.dumps({"combines_datasources": sources}),
+                licence=(
+                    "Open Targets overall association score, released by Open Targets under CC0 1.0. "
+                    "Computed from all Open Targets sources, including some whose own terms differ."
+                ),
+                licence_layer=strictest(layers),
+            ))
         n_datatype_scores += len(r["datatypeScores"])
     exclude("assertions", "association datatype scores not imported (aggregates of the per-source rows)",
             ["datatypeScores of every associated target"] if n_datatype_scores else [], count=n_datatype_scores)
 
     drug_doc = by_kind["drugs"][0][1]["data"]["disease"]["drugAndClinicalCandidates"]
     no_target, no_report = [], []
-    for cand in drug_doc["rows"]:
+    drug_id_mapping: dict[str, str] = {}
+    seen_drug_ids: set[str] = set()
+    for idx, cand in enumerate(drug_doc["rows"]):
         drug = cand["drug"]
-        dcommon = dict(subject_id=drug["id"], subject_type="drug", subject_name=drug["name"])
+        raw_drug_id, chembl_id = _extract_drug_id(drug, idx)
+        chebi_id = drug_crosswalk.get(chembl_id) if CHEMBL_ID_RE.fullmatch(chembl_id) else None
+        canonical_drug_id = chebi_id or chembl_id
+        mapped_provenance = {"source_id": chembl_id} if (chebi_id is not None or raw_drug_id != canonical_drug_id) else {}
+        candidate_emitted = False
+
+        dcommon = dict(subject_id=canonical_drug_id, subject_type="drug", subject_name=drug["name"])
         by_provider: dict[str, list[dict]] = collections.defaultdict(list)
         for rep in cand["clinicalReports"]:
             by_provider[normalise_ot_drug_provider(rep.get("provider"))].append(rep)
         if not by_provider:
-            no_report.append(drug["id"])
+            no_report.append(canonical_drug_id)
         for provider, reps in sorted(by_provider.items()):
+            if provider.lower() in disallowed_lower:
+                record_disallowed(
+                    "assertions",
+                    provider,
+                    f"disallowed source {provider!r} excluded",
+                    f"{canonical_drug_id} ({chembl_id})",
+                )
+                continue
             licence, layer = lic(provider, "assertions")
-            detail = {"clinicalStages": sorted({r["clinicalStage"] for r in reps}),
-                      "reportIds": sorted(r["id"] for r in reps),
-                      "reportSources": sorted({r["source"] for r in reps})}
+            detail: dict[str, Any] = {
+                "clinicalStages": sorted({r["clinicalStage"] for r in reps}),
+                "reportIds": sorted(r["id"] for r in reps),
+                "reportSources": sorted({r["source"] for r in reps}),
+                **mapped_provenance,
+            }
             assertions.append(assertion(
                 **dcommon, object_id=disease_id, object_type="disease", object_name=disease_name,
                 relationship_source="drugAndClinicalCandidates.clinicalReports", original_source=provider,
                 evidence_type="clinical", source_detail=json.dumps(detail), licence=licence, licence_layer=layer,
             ))
+            candidate_emitted = True
         moa_rows = (drug.get("mechanismsOfAction") or {}).get("rows") or []
         if not any(m["targets"] for m in moa_rows):
-            no_target.append(f"{drug['id']} {drug['name']}")
+            no_target.append(f"{canonical_drug_id} {drug['name']}")
         for m in moa_rows:
+            if "chembl" in disallowed_lower:
+                if m["targets"]:
+                    record_disallowed(
+                        "assertions",
+                        "chembl",
+                        "disallowed source 'chembl' excluded",
+                        f"{canonical_drug_id} ({chembl_id})",
+                    )
+                continue
             pmids = sorted({i for ref in (m["references"] or []) if ref["source"] == "PubMed" for i in ref["ids"] if i})
             licence, layer = lic("chembl", "assertions")
+            moa_detail = {
+                "mechanismOfAction": m["mechanismOfAction"],
+                "actionType": m["actionType"],
+                **mapped_provenance,
+            }
             for t in m["targets"]:
                 gene_names.setdefault(t["id"], t["approvedSymbol"])
                 assertions.append(assertion(
                     **dcommon, object_id=t["id"], object_type="gene", object_name=t["approvedSymbol"],
                     relationship_source=m["actionType"] or "mechanismOfAction", original_source="chembl",
                     evidence_type="mechanism_of_action", publication_ids=pmids,
-                    source_detail=json.dumps({"mechanismOfAction": m["mechanismOfAction"], "actionType": m["actionType"]}),
+                    source_detail=json.dumps(moa_detail),
                     licence=licence, licence_layer=layer,
                 ))
+                candidate_emitted = True
+        if candidate_emitted:
+            seen_drug_ids.add(canonical_drug_id)
+            if chebi_id is not None:
+                drug_id_mapping[chembl_id] = chebi_id
+    mapped_drug_ids = seen_drug_ids & set(drug_id_mapping.values())
+    unmapped_drug_ids = seen_drug_ids - mapped_drug_ids
     exclude("assertions", "drug candidate has no mechanism-of-action target, so no drug-to-gene row", no_target)
     exclude("assertions", "drug candidate has no clinical report, so no drug-to-disease row", no_report)
 
@@ -754,9 +948,12 @@ def build_open_targets_tables(
     empty_pmids = []
     for req, doc in evidence_docs:
         gene, ds = req["variables"]["gene"], req["variables"]["ds"]
+        ev = doc["data"]["disease"]["evidences"]
+        if ds.lower() in disallowed_lower:
+            record_disallowed("evidence", ds, f"disallowed source {ds!r} excluded", f"{gene}/{ds}")
+            continue
         if (gene, ds) not in source_assertion:
             raise ValueError(f"evidence for {gene}/{ds} has no matching association row")
-        ev = doc["data"]["disease"]["evidences"]
         licence, layer = lic(ds, "evidence")
         for e in ev["rows"]:
             if e["datasourceId"] != ds:
@@ -786,13 +983,17 @@ def build_open_targets_tables(
             raise ValueError(f"expression {gene}: {len(rows)} rows for count {pages[0][1]['baselineExpression']['count']}")
         symbol = pages[0][1]["approvedSymbol"]
         for f, i, x in rows:
+            ds_id = x["datasourceId"]
+            if ds_id.lower() in disallowed_lower:
+                record_disallowed("levels", ds_id, f"disallowed source {ds_id!r} excluded", f"{gene} {ds_id}")
+                continue
             if x["median"] is None:
-                no_median.append(f"{gene} {x['datasourceId']} {x['tissueBiosampleFromSource']}")
+                no_median.append(f"{gene} {ds_id} {x['tissueBiosampleFromSource']}")
                 continue
             tissue, cell = x["tissueBiosample"] or {}, x["celltypeBiosample"] or {}
             if not tissue and not cell:
                 no_ontology_id += 1
-            licence, layer = lic(x["datasourceId"], "levels")
+            licence, layer = lic(ds_id, "levels")
             levels.append({
                 "level_id": _id("ot-l-", release, f, i), "feature_id": gene, "feature_name": symbol,
                 "tissue_id": normalise_curie(tissue.get("biosampleId")), "tissue_name": tissue.get("biosampleName"),
@@ -800,10 +1001,18 @@ def build_open_targets_tables(
                 "cell_type_id": normalise_curie(cell.get("biosampleId")), "cell_type_name": cell.get("biosampleName"),
                 "cell_type_from_source": x["celltypeBiosampleFromSource"],
                 "value": float(x["median"]), "statistic": "median", "unit": x["unit"], "datatype_id": x["datatypeId"],
-                "original_source": x["datasourceId"], "aggregator": AGGREGATOR, "release": release,
+                "original_source": ds_id, "aggregator": AGGREGATOR, "release": release,
                 "source_tier": "T0", "licence": licence, "licence_layer": layer,
             })
     exclude("levels", "expression row has no median value", no_median)
+    for (tbl, _src, reason), cnt in sorted(disallowed_counts.items()):
+        exclusions.append({
+            "table": tbl,
+            "source": _src,
+            "reason": reason,
+            "count": cnt,
+            "examples": disallowed_examples[(tbl, _src, reason)],
+        })
 
     tables = {
         "assertions": pa.Table.from_pylist(assertions, schema=SCHEMAS["assertions"]),
@@ -833,6 +1042,11 @@ def build_open_targets_tables(
         "open_targets_overall_rows_by_layer": dict(collections.Counter(
             r["licence_layer"] for r in assertions if r["original_source"] == "open_targets")),
         "sources_not_in_licence_table": {k: dict(v) for k, v in sorted(lic.unlisted.items())},
+        "excluded_disallowed_sources": {k: excluded_by_disallowed_source[k] for k in sorted(excluded_by_disallowed_source)},
+        "drugs_total": len(seen_drug_ids),
+        "drugs_mapped_to_chebi": len(mapped_drug_ids),
+        "drugs_unmapped_kept_as_chembl": len(unmapped_drug_ids),
+        "drug_id_mapping": {k: drug_id_mapping[k] for k in sorted(drug_id_mapping)},
         "levels_without_tissue_or_cell_type_id": no_ontology_id,
         "exclusions": exclusions,
     }

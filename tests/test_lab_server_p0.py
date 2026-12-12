@@ -60,10 +60,68 @@ def no_external_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
 
 
+def _free_ports(count: int) -> list[int]:
+    sockets: list[socket.socket] = []
+    try:
+        ports: list[int] = []
+        for _ in range(count):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.bind(("127.0.0.1", 0))
+            sockets.append(sock)
+            ports.append(int(sock.getsockname()[1]))
+        return ports
+    finally:
+        for sock in sockets:
+            sock.close()
+
+
 def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind(("127.0.0.1", 0))
-        return int(sock.getsockname()[1])
+    return _free_ports(1)[0]
+
+
+def _make_install_python_wrapper(
+    dest_dir: Path,
+    *,
+    name: str = "install_py_wrap.sh",
+    port_map: dict[int, int] | None = None,
+) -> Path:
+    """Wrap sys.executable so install.sh preflight probes ephemeral ports instead of shared 8090-8092."""
+    fixed_json = json.dumps({str(k): int(v) for k, v in (port_map or {}).items()})
+    wrapper = dest_dir / name
+    wrapper.write_text(
+        "#!/bin/bash\n"
+        'if [[ "${1:-}" == "-I" && "${2:-}" == "-c" && "${3:-}" == *"is_listening"* ]]; then\n'
+        f'  exec "{sys.executable}" -I - "$3" "$4" "$5" <<\'PY\'\n'
+        "import json, socket, sys\n"
+        f"fixed = json.loads({fixed_json!r})\n"
+        "code = sys.argv[1]\n"
+        "raw_ports = [int(sys.argv[2]), int(sys.argv[3])]\n"
+        "held = []\n"
+        "mapped = []\n"
+        "try:\n"
+        "    for p in raw_ports:\n"
+        "        key = str(p)\n"
+        "        if key in fixed:\n"
+        "            mapped.append(fixed[key])\n"
+        "        elif p in (8090, 8091, 8092):\n"
+        "            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n"
+        "            s.bind(('127.0.0.1', 0))\n"
+        "            held.append(s)\n"
+        "            mapped.append(int(s.getsockname()[1]))\n"
+        "        else:\n"
+        "            mapped.append(p)\n"
+        "finally:\n"
+        "    for s in held:\n"
+        "        s.close()\n"
+        "sys.argv = ['-c', str(mapped[0]), str(mapped[1])]\n"
+        "exec(compile(code, '<preflight>', 'exec'), {'__name__': '__main__'})\n"
+        "PY\n"
+        "fi\n"
+        f'exec "{sys.executable}" "$@"\n',
+        encoding="utf-8",
+    )
+    wrapper.chmod(0o755)
+    return wrapper
 
 
 def _create_min_map_sqlite(
@@ -943,7 +1001,6 @@ def test_deploy_site_real_venv_wheel_failure_8091_smoke_and_8090_rollback(
     # 3. Real 8090 live server restart + 30s health poll + automatic rollback on mismatch/timeout
     monkeypatch.setattr(deploy_site, "_install_release_venv", lambda stg, *, python_bin: _fake_venv_dir(stg))
 
-    serve_port = _free_port()
     live_commit_holder = {"commit": COMMIT_A[:7]}
     restart_calls: list[str] = []
 
@@ -963,7 +1020,8 @@ def test_deploy_site_real_venv_wheel_failure_8091_smoke_and_8090_rollback(
             self.send_response(404)
             self.end_headers()
 
-    live_srv = ThreadingHTTPServer(("127.0.0.1", serve_port), FakeLiveHealth)
+    live_srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeLiveHealth)
+    serve_port = int(live_srv.server_address[1])
     live_thread = threading.Thread(target=live_srv.serve_forever, daemon=True)
     live_thread.start()
     try:
@@ -1148,27 +1206,32 @@ def test_deploy_site_http_download_redirect_errors_and_timeouts(
 
 @contextmanager
 def _running_uvicorn_subprocess(bundle_dir: Path, *, status_file: Path | None = None) -> Iterator[tuple[str, int]]:
-    port = _free_port()
-    cmd = [
-        sys.executable,
-        "-m",
-        "a4b.server",
-        "--bundle",
-        str(bundle_dir),
-        "--host",
-        "127.0.0.1",
-        "--port",
-        str(port),
-    ]
-    if status_file is not None:
-        cmd.extend(["--status-file", str(status_file)])
     env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")}
-    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    try:
+    proc: subprocess.Popen[str] | None = None
+    port = 0
+    last_err = ""
+    for attempt in range(5):
+        port = _free_port()
+        cmd = [
+            sys.executable,
+            "-m",
+            "a4b.server",
+            "--bundle",
+            str(bundle_dir),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+        ]
+        if status_file is not None:
+            cmd.extend(["--status-file", str(status_file)])
+        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        ready = False
         deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
             if proc.poll() is not None:
-                raise RuntimeError(f"uvicorn exited prematurely: {proc.stderr.read() if proc.stderr else ''}")
+                last_err = proc.stderr.read() if proc.stderr else ""
+                break
             try:
                 conn = http.client.HTTPConnection("127.0.0.1", port, timeout=1)
                 conn.request("GET", "/health")
@@ -1176,11 +1239,25 @@ def _running_uvicorn_subprocess(bundle_dir: Path, *, status_file: Path | None = 
                 resp.read()
                 conn.close()
                 if resp.status == 200:
+                    ready = True
                     break
             except OSError:
                 time.sleep(0.1)
-        else:
+        if ready:
+            break
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
             raise TimeoutError("uvicorn did not become ready in time")
+        if "address already in use" in last_err.lower() and attempt < 4:
+            continue
+        raise RuntimeError(f"uvicorn exited prematurely: {last_err}")
+    assert proc is not None
+    try:
         yield "127.0.0.1", port
     finally:
         if proc.poll() is None:
@@ -1628,6 +1705,7 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     fake_home.mkdir()
     inst_root = fake_home / "site"
     inst_srv = fake_home / "srv"
+    inst_py = _make_install_python_wrapper(tmp_path)
     subprocess.run(
         [
             "bash",
@@ -1639,7 +1717,7 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
             "--server-dir",
             str(inst_srv),
             "--python",
-            sys.executable,
+            str(inst_py),
             "--skip-systemd",
         ],
         env={**os.environ, "HOME": str(fake_home), "XDG_CONFIG_HOME": str(fake_home / ".config")},
@@ -2064,6 +2142,8 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     for p in stubs_dir.iterdir():
         p.chmod(0o755)
 
+    inst_py = _make_install_python_wrapper(inst_tmp)
+
     def run_inst(home_dir: Path, extra_env: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
         home_dir.mkdir(exist_ok=True)
         env = {
@@ -2080,7 +2160,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     r_env = run_inst(
         h_env,
         {"A4B_REPO": "evil/repo", "A4B_COMMIT": COMMIT_A},
-        ["--python", sys.executable, "--skip-systemd"],
+        ["--python", str(inst_py), "--skip-systemd"],
     )
     assert r_env.returncode != 0
     assert not (h_env / ".config" / "a4b" / "deploy.env").exists()
@@ -2098,7 +2178,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
         r_missing = run_inst(
             inst_tmp / f"h_miss_{omit_key.strip('-')}",
             {},
-            ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd", *partial_flags],
+            ["--commit", COMMIT_A, "--python", str(inst_py), "--skip-systemd", *partial_flags],
         )
         assert r_missing.returncode != 0
         assert "Remote install requires 64-hex SHA-256 flag" in r_missing.stderr
@@ -2113,7 +2193,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     r_badsha = run_inst(
         h_badsha,
         {},
-        ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd", *bad_flags],
+        ["--commit", COMMIT_A, "--python", str(inst_py), "--skip-systemd", *bad_flags],
     )
     assert r_badsha.returncode != 0
     assert not list((h_badsha / "a4b-server").rglob("*.tmp.*"))
@@ -2132,7 +2212,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     r_rem_ok = run_inst(
         h_remote_ok,
         {"A4B_REPO": "evil/repo"},
-        ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd", *all_sha_args],
+        ["--commit", COMMIT_A, "--python", str(inst_py), "--skip-systemd", *all_sha_args],
     )
     assert r_rem_ok.returncode == 0, r_rem_ok.stderr
     assert (h_remote_ok / "a4b-server" / "server-lock.txt").is_file()
@@ -2168,7 +2248,7 @@ def test_lab_server_p0_hardening_and_mutant_coverage(
     r_order = run_inst(
         h_order,
         {},
-        ["--source-dir", str(fake_repo), "--root", str(h_order / "new_root"), "--python", sys.executable],
+        ["--source-dir", str(fake_repo), "--root", str(h_order / "new_root"), "--python", str(inst_py)],
     )
     assert r_order.returncode == 0, r_order.stderr
     assert f"A4B_DEPLOY_ROOT={h_order / 'new_root'}" in (h_order / ".config" / "a4b" / "deploy.env").read_text(
@@ -2231,6 +2311,8 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
     for u in ("a4b-server.service", "a4b-deploy.service", "a4b-deploy.timer"):
         shutil.copy(REPO_ROOT / "server" / "systemd" / u, fake_repo / "server" / "systemd" / u)
 
+    inst_py = _make_install_python_wrapper(inst_dir)
+
     def run_inst(home_dir: Path, extra_env: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
         home_dir.mkdir(exist_ok=True)
         env = {
@@ -2249,7 +2331,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         r_bad = run_inst(
             h_bad,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", bad_port],
+            ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", bad_port],
         )
         assert r_bad.returncode != 0, f"--port {bad_port} unexpectedly succeeded"
         assert not (h_bad / ".config" / "a4b" / "deploy.env").exists()
@@ -2261,7 +2343,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
     r_amb = run_inst(
         h_amb,
         {"A4B_PORT": "9999"},
-        ["--source-dir", str(fake_repo), "--python", sys.executable, "--skip-systemd"],
+        ["--source-dir", str(fake_repo), "--python", str(inst_py), "--skip-systemd"],
     )
     assert r_amb.returncode == 0, r_amb.stderr
     assert "A4B_PORT=8090\n" in (h_amb / ".config" / "a4b" / "deploy.env").read_text(encoding="utf-8")
@@ -2272,7 +2354,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
     r_8092 = run_inst(
         h_8092,
         {"A4B_PORT": "9999"},
-        ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", "8092"],
+        ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", "8092"],
     )
     assert r_8092.returncode == 0, r_8092.stderr
     assert "A4B_PORT=8092\n" in (h_8092 / ".config" / "a4b" / "deploy.env").read_text(encoding="utf-8")
@@ -2281,9 +2363,9 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
     assert "--serve-port 8092 --smoke-port 8091" in logged_8092
 
     # 2d. Foreign plain TCP listener on serve port fails BEFORE systemctl enable / deploy.env
-    busy_port = _free_port()
     tcp_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    tcp_sock.bind(("127.0.0.1", busy_port))
+    tcp_sock.bind(("127.0.0.1", 0))
+    busy_port = int(tcp_sock.getsockname()[1])
     tcp_sock.listen(1)
     try:
         call_log.write_text("", encoding="utf-8")
@@ -2291,7 +2373,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         r_tcp = run_inst(
             h_tcp,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", str(busy_port)],
+            ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", str(busy_port)],
         )
         assert r_tcp.returncode != 0
         assert not (h_tcp / ".config" / "a4b" / "deploy.env").exists()
@@ -2323,7 +2405,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         r_foreign = run_inst(
             h_foreign,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", str(foreign_srv.server_address[1])],
+            ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", str(foreign_srv.server_address[1])],
         )
         assert r_foreign.returncode != 0
         assert "enable" not in call_log.read_text(encoding="utf-8")
@@ -2333,28 +2415,25 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         foreign_srv.server_close()
         foreign_thread.join(timeout=5)
 
-    # 2f. Foreign listener on smoke port 8091 fails BEFORE systemctl enable
+    # 2f. Foreign listener on smoke port fails BEFORE systemctl enable
     smoke_holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    smoke_bound = False
-    try:
-        smoke_holder.bind(("127.0.0.1", 8091))
-        smoke_holder.listen(1)
-        smoke_bound = True
-    except OSError:
-        smoke_bound = False
+    smoke_holder.bind(("127.0.0.1", 0))
+    smoke_holder.listen(1)
+    busy_smoke_port = int(smoke_holder.getsockname()[1])
+    smoke_busy_py = _make_install_python_wrapper(inst_dir, name="smoke_busy_py.sh", port_map={8091: busy_smoke_port})
     try:
         call_log.write_text("", encoding="utf-8")
         h_smoke_busy = inst_dir / "h_smoke_busy"
         r_smoke = run_inst(
             h_smoke_busy,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", str(_free_port())],
+            ["--source-dir", str(fake_repo), "--python", str(smoke_busy_py), "--port", str(_free_port())],
         )
         assert r_smoke.returncode != 0
+        assert "smoke_busy:" in r_smoke.stderr
         assert "enable" not in call_log.read_text(encoding="utf-8")
     finally:
-        if smoke_bound:
-            smoke_holder.close()
+        smoke_holder.close()
 
     # 2g. Running a4b.server on serve port: succeeds ONLY when systemctl is-active is 0, fails when inactive
     with _running_uvicorn_subprocess(app_bundle) as (_host, active_port):
@@ -2364,7 +2443,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         r_inact = run_inst(
             h_inactive,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", str(active_port)],
+            ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", str(active_port)],
         )
         assert r_inact.returncode != 0
         assert "enable" not in call_log.read_text(encoding="utf-8")
@@ -2375,7 +2454,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         r_act = run_inst(
             h_active,
             {},
-            ["--source-dir", str(fake_repo), "--python", sys.executable, "--port", str(active_port)],
+            ["--source-dir", str(fake_repo), "--python", str(inst_py), "--port", str(active_port)],
         )
         assert r_act.returncode == 0, r_act.stderr
         assert f"A4B_PORT={active_port}\n" in (h_active / ".config" / "a4b" / "deploy.env").read_text(encoding="utf-8")
@@ -2428,6 +2507,7 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
         "os.kill(os.getppid(), signal.SIGTERM)\n",
         encoding="utf-8",
     )
+    sig_serve_port, sig_smoke_port = _free_ports(2)
     proc_sig = subprocess.run(
         [
             sys.executable,
@@ -2441,9 +2521,9 @@ def test_lab_server_p0_port_preflight_and_sigterm_rollback(
             "--restart-cmd",
             f"{sys.executable} {sig_killer}",
             "--serve-port",
-            str(_free_port()),
+            str(sig_serve_port),
             "--smoke-port",
-            str(_free_port()),
+            str(sig_smoke_port),
             "--pinned-lock",
             str(REPO_ROOT / "requirements" / "server-lock.txt"),
         ],
@@ -2563,6 +2643,8 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
     for p in stubs.iterdir():
         p.chmod(0o755)
 
+    inst_py = _make_install_python_wrapper(inst_dir)
+
     def run_inst(home_dir: Path, extra_env: dict[str, str], args: list[str]) -> subprocess.CompletedProcess[str]:
         home_dir.mkdir(exist_ok=True)
         env = {
@@ -2583,7 +2665,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
             "A4B_DEPLOY_TIMER_SHA256": payload_sha,
             "A4B_SERVER_LOCK_SHA256": payload_sha,
         },
-        ["--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd"],
+        ["--commit", COMMIT_A, "--python", str(inst_py), "--skip-systemd"],
     )
     assert r_env_shas.returncode != 0
 
@@ -2591,7 +2673,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
     r_combo = run_inst(
         inst_dir / "h_combo",
         {},
-        ["--source-dir", str(REPO_ROOT), "--commit", COMMIT_A, "--python", sys.executable, "--skip-systemd"],
+        ["--source-dir", str(REPO_ROOT), "--commit", COMMIT_A, "--python", str(inst_py), "--skip-systemd"],
     )
     assert r_combo.returncode != 0 and "combine" in r_combo.stderr.lower()
 
@@ -2602,7 +2684,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
     r_xdg = run_inst(
         h_xdg,
         {"XDG_CONFIG_HOME": str(h_xdg / "alt_config")},
-        ["--source-dir", str(REPO_ROOT), "--python", sys.executable, "--skip-systemd"],
+        ["--source-dir", str(REPO_ROOT), "--python", str(inst_py), "--skip-systemd"],
     )
     assert r_xdg.returncode == 0, r_xdg.stderr
     assert "Harlan144/Agents4Bio" in (h_xdg / ".config" / "a4b" / "deploy.env").read_text(encoding="utf-8")
@@ -2617,7 +2699,7 @@ def test_lab_server_p0_r5_fixes_and_mutant_coverage(
     r_sym = run_inst(
         h_sym,
         {},
-        ["--source-dir", str(REPO_ROOT), "--python", sys.executable, "--skip-systemd"],
+        ["--source-dir", str(REPO_ROOT), "--python", str(inst_py), "--skip-systemd"],
     )
     assert r_sym.returncode != 0 and "symlink" in r_sym.stderr.lower()
     assert sym_target.read_text(encoding="utf-8") == "KEEP_ME\n"
@@ -3812,12 +3894,13 @@ def test_p1_hardening_b1_lockfile_parser_and_canonical_pip_install(
     (old_bundle_dir / "site-bundle.json").write_text(json.dumps(old_manifest), encoding="utf-8")
 
     f4_root = tmp_path / "f4_root"
+    f4_smoke_1, f4_serve_1 = _free_ports(2)
     rc_f4_1, res_f4_1 = deploy_site.deploy_site(
         f4_root,
         source_dir=old_bundle_dir,
         python_bin=sys.executable,
-        smoke_port=_free_port(),
-        serve_port=_free_port(),
+        smoke_port=f4_smoke_1,
+        serve_port=f4_serve_1,
         skip_restart=True,
         pinned_lock=req_clean,
     )
@@ -3825,12 +3908,13 @@ def test_p1_hardening_b1_lockfile_parser_and_canonical_pip_install(
     f4_state = json.loads((f4_root / "state.json").read_text(encoding="utf-8"))
     assert old_manifest["bundle_sha256"] in f4_state["failed_shas"]
     assert f"sha:{old_manifest['bundle_sha256']}" in f4_state["failure_records"]
+    f4_smoke_2, f4_serve_2 = _free_ports(2)
     rc_f4_2, res_f4_2 = deploy_site.deploy_site(
         f4_root,
         source_dir=old_bundle_dir,
         python_bin=sys.executable,
-        smoke_port=_free_port(),
-        serve_port=_free_port(),
+        smoke_port=f4_smoke_2,
+        serve_port=f4_serve_2,
         skip_restart=True,
         pinned_lock=req_clean,
     )
@@ -3859,12 +3943,13 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
     deploy_site._unpack_bundle_safely(bundle_extra / "site-bundle.tar.gz", stg_extra)
     with pytest.raises(deploy_site.DeployError, match="not pinned in host"):
         deploy_site._verify_wheelhouse_lock(stg_extra, pinned_lock=host_lock)
+    ext_smoke, ext_serve = _free_ports(2)
     rc_ext, res_ext = deploy_site.deploy_site(
         tmp_path / "root_ext",
         source_dir=bundle_extra,
         python_bin=sys.executable,
-        smoke_port=_free_port(),
-        serve_port=_free_port(),
+        smoke_port=ext_smoke,
+        serve_port=ext_serve,
         skip_restart=True,
         pinned_lock=host_lock,
     )
@@ -3909,6 +3994,7 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
     missing_lock = tmp_path / "does_not_exist.txt"
     with pytest.raises(deploy_site.DeployError, match="missing or unreadable"):
         deploy_site._verify_wheelhouse_lock(stg_good, pinned_lock=missing_lock)
+    cli_smoke, cli_serve = _free_ports(2)
     assert (
         deploy_site.main(
             [
@@ -3919,9 +4005,9 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
                 "--python",
                 sys.executable,
                 "--smoke-port",
-                str(_free_port()),
+                str(cli_smoke),
                 "--serve-port",
-                str(_free_port()),
+                str(cli_serve),
                 "--skip-restart",
                 "--pinned-lock",
                 str(missing_lock),
@@ -3965,6 +4051,7 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
     # 5. install.sh validates --server-lock-sha256 on --source-dir installs too
     inst_home = tmp_path / "inst_srv_lock_home"
     inst_home.mkdir()
+    inst_py = _make_install_python_wrapper(inst_home)
     bad_sha_res = subprocess.run(
         [
             "bash",
@@ -3976,7 +4063,7 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
             "--server-dir",
             str(inst_home / "srv"),
             "--python",
-            sys.executable,
+            str(inst_py),
             "--server-lock-sha256",
             "0" * 64,
             "--skip-systemd",
@@ -4000,7 +4087,7 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
             "--server-dir",
             str(inst_home / "srv"),
             "--python",
-            sys.executable,
+            str(inst_py),
             "--server-lock-sha256",
             good_lock_sha,
             "--skip-systemd",

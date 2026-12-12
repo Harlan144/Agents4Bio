@@ -1,4 +1,4 @@
-"""Layers 0-6 deterministic checker for Paper entries, Links, and Dataset adapters."""
+"""Layers 0-6 deterministic checker for Stage 3b datasets and Dataset adapters."""
 
 from __future__ import annotations
 
@@ -23,30 +23,24 @@ import pyarrow.parquet as pq
 import yaml
 
 from a4b.ast_guard import lint_adapter_ast
-from a4b.grounding import (
-    check_closed_access_grounding,
-    check_quote_grounding,
-    check_stat_consistency,
-    recompute_p_value,
-)
 from a4b.registry import Registry, find_repo_root
-from a4b.relay import load_relay_file
 from a4b.schema_validator import load_and_validate
 
 
-CAUSAL_PREDICATES = {"increases", "decreases", "required_for", "sufficient_for", "no_effect_on"}
-INTERVENTIONAL_DESIGNS = {
-    "randomised_controlled_trial",
-    "non_randomised_intervention",
-    "controlled_laboratory_experiment",
-}
-ALLOWED_PAPER_FILES = {"paper.yaml", "experiments.yaml", "claims.yaml", "links.yaml", "scout.yaml", "relay.jsonl"}
 TECH_SUFFIX_RE = re.compile(r"([_.-](?:l|lane|rep|tech|run|lib)[0-9]+)$", re.IGNORECASE)
 PERTURBATION_DIRECTIONS = {"knockout": "decrease", "knockdown": "decrease", "crispri": "decrease", "overexpression": "increase"}
 SDK_READER_PARAMS = {
     "read_tsv": ("input_dir", "filename", "encoding"),
     "read_csv": ("input_dir", "filename", "encoding"),
     "read_excel": ("input_dir", "filename", "sheet", "cell_range", "header"),
+    "read_10x_mtx_pseudobulk": ("input_dir", "matrix_file", "features_file", "barcodes_file"),
+    "read_10x_mtx_sparse": ("input_dir", "matrix_file", "features_file", "barcodes_file"),
+    "read_10x_h5_pseudobulk": ("input_dir", "filename"),
+    "read_10x_h5_sparse": ("input_dir", "filename"),
+}
+SDK_READER_FILE_KEYS = {
+    "read_10x_mtx_pseudobulk": ("matrix_file", "features_file", "barcodes_file"),
+    "read_10x_mtx_sparse": ("matrix_file", "features_file", "barcodes_file"),
 }
 
 
@@ -417,37 +411,6 @@ def _read_yaml(path: Path, label: str) -> tuple[Any, str | None]:
         return None, f"{label} is not readable YAML: {exc}"
 
 
-def _stat_recomputation_gap(rs: dict[str, Any]) -> str | None:
-    """Why neither the p-value recomputation nor the GRIM check can run on `rs`, or None when at least one can. Raises
-    on values the checks cannot read, including a mean_decimals outside 0 to 12."""
-    p_why = None
-    p_calc, why = recompute_p_value(rs)
-    if rs.get("statistic") is None:
-        p_why = "no statistic is reported"
-    elif why == "missing_df":
-        p_why = f"test {rs['test']!r} has no degrees of freedom"
-    elif p_calc is None:
-        p_why = f"test {rs['test']!r} is not one the p-value can be recomputed for" if rs.get("test") else "no test is named"
-    elif math.isnan(p_calc):
-        p_why = "the recomputed p-value is not a number"
-    elif rs.get("p") is None:
-        p_why = "no reported p to compare with"
-    grim_why = None
-    if not rs.get("integer_scale"):
-        grim_why = "integer_scale is not set"
-    elif "mean" not in rs or "n" not in rs:
-        grim_why = "integer_scale needs both mean and n"
-    else:
-        n, decimals = int(rs["n"]), int(rs.get("mean_decimals", 2))
-        if not 0 <= decimals <= 12:
-            raise ValueError(f"mean_decimals {decimals} is outside 0 to 12")
-        if n > 10 ** decimals:
-            grim_why = f"n={n} exceeds 10**{decimals}, so every mean is possible"
-    if p_why is not None and grim_why is not None:
-        return f"nothing was recomputed (p-value: {p_why}; GRIM: {grim_why})"
-    return None
-
-
 def _report_unresolved(unresolved: list[str], not_run: list[str], flags: list[str]) -> None:
     if unresolved:
         _not_run(
@@ -474,302 +437,16 @@ def _check_id_or_unresolved(
         errors.append(f"Unknown or wrong-type Registry ID '{val}' in {field_label}")
 
 
-def check_paper_dir(
-    paper_dir: str | Path,
-    repo_root: Path | None = None,
-    trusted_text_dir: str | Path | None = None,
-) -> CheckResult:
-    """Validate paper.yaml, experiments.yaml, claims.yaml, and links.yaml (Layers 0-2 + Link Rubric)."""
-    pdir = Path(paper_dir).resolve()
-    root = find_repo_root(repo_root or pdir)
-    reg = Registry.load(root)
-    t_corpus = Path(trusted_text_dir).resolve() if trusted_text_dir else (root / "trusted_corpus")
-    t_verif = root / "trusted_verifications"
-
-    errors: list[str] = []
-    flags: list[str] = []
-    not_run: list[str] = []
-    unresolved: list[str] = []
-    ungrounded: list[str] = []
-
-    # Anti-self-gating: forbid contributors from placing source_text.txt or extra files inside paper_dir
-    for child in pdir.iterdir():
-        if child.is_file() and child.name not in ALLOWED_PAPER_FILES:
-            errors.append(
-                f"Disallowed file '{child.name}' in paper directory "
-                "(reference text must live in read-only trusted_corpus/, never inside papers/)"
-            )
-
-    for req in ("paper.yaml", "experiments.yaml", "claims.yaml"):
-        if not (pdir / req).exists():
-            errors.append(f"Missing required file: {req}")
-    if errors:
-        return CheckResult(False, errors, flags)
-
-    docs: dict[str, Any] = {}
-    for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
-        docs[fname], yaml_error = _read_yaml(pdir / fname, fname)
-        if yaml_error:
-            errors.append(yaml_error)
-    if errors:
-        return CheckResult(False, errors, flags)
-    paper, exp_doc, claims_doc = docs["paper.yaml"], docs["experiments.yaml"], docs["claims.yaml"]
-
-    # Layer 0: Enforce JSON Schemas strictly
-    for doc, schema_name, label in [
-        (paper, "paper.schema.json", "paper.yaml"),
-        (exp_doc, "experiments.schema.json", "experiments.yaml"),
-        (claims_doc, "claims.schema.json", "claims.yaml"),
-    ]:
-        for serr in load_and_validate(doc, schema_name, root):
-            errors.append(f"SCHEMA[{label}]: {serr}")
-    if errors:
-        return CheckResult(False, errors, flags)
-
-    paper_id = paper["paper_id"]
-    if exp_doc.get("paper_id") != paper_id or claims_doc.get("paper_id") != paper_id:
-        errors.append("paper_id mismatch across paper.yaml, experiments.yaml, and claims.yaml")
-
-    # Trusted source text lookup (never from contributor directory!)
-    trusted_txt_file = t_corpus / f"{paper_id}.txt"
-    source_text = trusted_txt_file.read_text(encoding="utf-8") if trusted_txt_file.exists() else None
-    access_status = paper["access_status"]
-    if access_status == "open_access_reuse" and source_text is None:
-        errors.append(
-            f"Missing trusted reference text '{trusted_txt_file}' required to ground open_access_reuse paper '{paper_id}'"
-        )
-
-    contexts: dict[str, dict[str, Any]] = {}
-    for ctx in exp_doc.get("contexts", []):
-        cid = ctx["context_id"]
-        contexts[cid] = ctx
-        _check_id_or_unresolved(reg, ctx["taxon"], f"context[{cid}].taxon", errors, unresolved, {"taxon"})
-        _check_id_or_unresolved(reg, ctx["anatomy"], f"context[{cid}].anatomy", errors, unresolved, {"anatomy"})
-        if ctx.get("cell_type"):
-            _check_id_or_unresolved(reg, ctx["cell_type"], f"context[{cid}].cell_type", errors, unresolved, {"cell_type"})
-        if ctx.get("disease_state") and ctx["disease_state"] != "healthy":
-            _check_id_or_unresolved(reg, ctx["disease_state"], f"context[{cid}].disease_state", errors, unresolved, {"disease"})
-
-    experiments: dict[str, dict[str, Any]] = {}
-    for exp in exp_doc.get("experiments", []):
-        eid = exp["experiment_id"]
-        experiments[eid] = exp
-        if exp["context_id"] not in contexts:
-            errors.append(f"Experiment '{eid}' references undefined context_id '{exp['context_id']}'")
-        _check_id_or_unresolved(reg, exp["assay"], f"experiment[{eid}].assay", errors, unresolved, {"assay"})
-
-    claims_by_id: dict[str, dict[str, Any]] = {}
-    for claim in claims_doc.get("claims", []):
-        clid = claim["claim_id"]
-        claims_by_id[clid] = claim
-        if claim["context_id"] not in contexts:
-            errors.append(f"Claim '{clid}' references undefined context_id '{claim['context_id']}'")
-
-        subj = claim["subject"]
-        if subj["type"] == "perturbation":
-            if "target" not in subj:
-                errors.append(f"Claim '{clid}' perturbation subject missing 'target'")
-            else:
-                _check_id_or_unresolved(reg, subj["target"], f"claim[{clid}].subject.target", errors, unresolved)
-        elif "id" in subj:
-            _check_id_or_unresolved(reg, subj["id"], f"claim[{clid}].subject.id", errors, unresolved)
-        else:
-            errors.append(f"Claim '{clid}' subject must include 'id' or perturbation 'target'")
-
-        obj = claim["object"]
-        _check_id_or_unresolved(reg, obj["id"], f"claim[{clid}].object.id", errors, unresolved)
-
-        for eid in claim.get("backed_by", []):
-            if eid not in experiments:
-                errors.append(f"Claim '{clid}' cites unknown experiment_id '{eid}'")
-            else:
-                design = experiments[eid]["design"]
-                if claim["predicate"] in CAUSAL_PREDICATES and design not in INTERVENTIONAL_DESIGNS:
-                    flags.append(
-                        f"claim[{clid}]: causal predicate '{claim['predicate']}' asserted on non-interventional design '{design}'"
-                    )
-
-        # Layer 1: Grounding against trusted corpus
-        loc = claim["locator"]
-        if access_status == "open_access_reuse":
-            quote = loc.get("quote")
-            if not quote:
-                errors.append(f"Claim '{clid}' on open_access_reuse paper requires locator.quote")
-            elif source_text is not None and not check_quote_grounding(quote, source_text):
-                errors.append(f"Claim '{clid}' failed quote grounding against trusted_corpus/{paper_id}.txt")
-        else:
-            if loc.get("quote") and len(loc["quote"].split()) > 15:
-                errors.append(f"Claim '{clid}' on {access_status} paper must not store quotes >15 words; use sentence_sha256")
-            shash = loc.get("sentence_sha256")
-            if not shash:
-                errors.append(f"Claim '{clid}' on {access_status} paper requires locator.sentence_sha256")
-            elif source_text is None:
-                ungrounded.append(clid)
-            elif not check_closed_access_grounding(shash, loc.get("short_anchor"), source_text):
-                errors.append(f"Claim '{clid}' failed sentence_sha256 grounding against trusted local text")
-
-        # Layer 2: Paper-internal statistical consistency (statcheck + GRIM)
-        if claim.get("reported_stats"):
-            try:
-                gap = _stat_recomputation_gap(claim["reported_stats"])
-                issues = check_stat_consistency(claim["reported_stats"])
-            except (TypeError, ValueError, ZeroDivisionError, OverflowError) as exc:
-                _not_run(not_run, errors, f"stat_consistency[{clid}]", f"reported_stats could not be read: {exc!r}")
-                gap, issues = None, []
-            if gap:
-                _not_run(not_run, flags, f"stat_consistency[{clid}]", gap)
-            for issue in issues:
-                flags.append(f"claim[{clid}]: {issue}")
-
-    # Validate links.yaml (Schema + Self-Confirmation Block + Modality/Context Rubric!)
-    links_path = pdir / "links.yaml"
-    links_doc, links_yaml_error = _read_yaml(links_path, "links.yaml") if links_path.exists() else (None, None)
-    if links_yaml_error:
-        errors.append(links_yaml_error)
-    link_schema_errors = load_and_validate(links_doc, "links.schema.json", root) if links_path.exists() and not links_yaml_error else []
-    errors.extend(f"SCHEMA[links.yaml]: {serr}" for serr in link_schema_errors)
-    if links_path.exists() and not links_yaml_error and not link_schema_errors:
-        if links_doc.get("paper_id") != paper_id:
-            errors.append("paper_id mismatch in links.yaml")
-
-        # Load trusted link confirmations if any exist outside contributor's directory
-        confirmed_pairs: set[tuple[str, str]] = set()
-        verif_file = t_verif / f"{paper_id}.links.json"
-        if verif_file.exists():
-            vdata = json.loads(verif_file.read_text(encoding="utf-8"))
-            confirmed_pairs = {(x["claim_id"], x["contrast_id"]) for x in vdata.get("confirmed_links", [])}
-
-        for lk in links_doc.get("links", []):
-            clid = lk.get("claim_id")
-            ctid = lk.get("contrast_id")
-            status = lk.get("link_status")
-            if clid not in claims_by_id:
-                errors.append(f"Link references unknown claim_id '{clid}'")
-                continue
-            _check_id_or_unresolved(reg, lk.get("feature_id", ""), f"link[{clid}].feature_id", errors, unresolved)
-
-            # Contributors cannot mark links rubric_confirmed themselves!
-            if status == "rubric_confirmed" and (clid, ctid) not in confirmed_pairs:
-                errors.append(
-                    f"Link '{clid} <-> {ctid}' has link_status='rubric_confirmed' without a signed receipt in "
-                    f"trusted_verifications/{paper_id}.links.json (submit 'proposed' or 'proxy_only')"
-                )
-
-            # Cross-check against dataset manifest & contrast context
-            ds_id = str(ctid).split(".")[0]
-            c_name = str(ctid).split(".", 1)[1] if "." in str(ctid) else str(ctid)
-            if not all(part and "/" not in part and "\\" not in part and ".." not in part and part != "." for part in (ds_id, c_name)):
-                errors.append(
-                    f"Link '{clid}' has contrast_id {ctid!r}, which must be '<dataset_id>.<contrast name>' with each part "
-                    "a plain name (no '/', '\\' or '..')"
-                )
-                continue
-            ds_man_path = root / "datasets" / ds_id / "manifest.yaml"
-            c_yaml_path = root / "datasets" / ds_id / "contrasts" / f"{c_name}.yaml"
-            if not ds_man_path.exists() or not c_yaml_path.exists():
-                errors.append(f"Link '{clid}' references missing dataset contrast '{ctid}'")
-                continue
-
-            linked: list[Any] = []
-            linked_errors: list[str] = []
-            for path, schema_name in ((ds_man_path, "dataset_manifest.schema.json"), (c_yaml_path, "contrast.schema.json")):
-                rel = path.relative_to(root)
-                try:
-                    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-                except (yaml.YAMLError, UnicodeDecodeError) as exc:
-                    linked_errors.append(f"Link '{clid} <-> {ctid}': {rel} is not readable YAML: {exc}")
-                    continue
-                linked.append(doc)
-                for serr in load_and_validate(doc, schema_name, root):
-                    linked_errors.append(f"Link '{clid} <-> {ctid}': SCHEMA[{rel}]: {serr}")
-            if linked_errors:
-                errors.extend(linked_errors)
-                continue
-            ds_man, c_doc = linked
-
-            cl_obj = claims_by_id[clid]
-            cl_ctx = contexts.get(cl_obj["context_id"], {})
-            c_ctx = c_doc.get("context", {})
-            backed_assays = {experiments[eid]["assay"] for eid in cl_obj["backed_by"] if eid in experiments}
-
-            # Modality consistency check
-            same_mod = ds_man.get("modality") in backed_assays
-            if lk.get("modality_match") == "same" and not same_mod:
-                errors.append(
-                    f"Link '{clid} <-> {ctid}' claims modality_match='same', but claim assay {sorted(backed_assays)} "
-                    f"!= dataset modality '{ds_man.get('modality')}'"
-                )
-            if not same_mod:
-                if lk.get("link_type") == "same_experiment":
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' claims link_type='same_experiment', but claim assay "
-                        f"{sorted(backed_assays)} != dataset modality '{ds_man.get('modality')}'"
-                    )
-                if status not in {"proxy_only", "disputed"}:
-                    errors.append(
-                        f"Cross-modality link '{clid} <-> {ctid}' must use link_status='proxy_only' or 'disputed', "
-                        f"not '{status}'"
-                    )
-
-            # Cell-type and model-system context consistency checks
-            claim_cell = cl_ctx.get("cell_type")
-            contrast_cell = c_ctx.get("cell_type")
-            if (claim_cell or contrast_cell) and claim_cell != contrast_cell:
-                if lk.get("context_match") == "exact":
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' claims context_match='exact', but claim cell_type='{claim_cell}' "
-                        f"!= contrast cell_type='{contrast_cell}'"
-                    )
-                if status not in {"proxy_only", "disputed"}:
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' mismatches cell_type ('{claim_cell}' vs '{contrast_cell}') "
-                        "and must use link_status='proxy_only'"
-                    )
-
-            claim_ms = cl_ctx.get("model_system")
-            contrast_ms = c_ctx.get("model_system")
-            if claim_ms and contrast_ms and claim_ms != contrast_ms:
-                if lk.get("context_match") == "exact":
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' claims context_match='exact', but claim model_system='{claim_ms}' "
-                        f"!= contrast model_system='{contrast_ms}'"
-                    )
-                if lk.get("link_type") == "same_experiment":
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' claims link_type='same_experiment', but claim model_system='{claim_ms}' "
-                        f"!= contrast model_system='{contrast_ms}'"
-                    )
-                if status not in {"proxy_only", "disputed"}:
-                    errors.append(
-                        f"Link '{clid} <-> {ctid}' mismatches model_system ('{claim_ms}' vs '{contrast_ms}') "
-                        "and must use link_status='proxy_only'"
-                    )
-
-    relay_path = pdir / "relay.jsonl"
-    if os.path.lexists(relay_path):
-        try:
-            _, relay_errors = load_relay_file(relay_path, repo_root=root)
-        except (OSError, ValueError) as exc:
-            errors.append(f"relay.jsonl: {exc}")
-        else:
-            errors.extend(relay_errors)
-
-    if ungrounded:
-        _not_run(
-            not_run, flags, "sentence_sha256_grounding",
-            f"no trusted text at {trusted_txt_file}; {len(ungrounded)} claims not grounded: {', '.join(ungrounded)}",
-        )
-    _report_unresolved(unresolved, not_run, flags)
-    return CheckResult(len(errors) == 0, errors, flags, {"n_claims": len(claims_doc.get("claims", []))}, not_run)
-
-
 def _execute_adapter(parse_py: Path, input_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    from a4b import _tenx
+
     spec = importlib.util.spec_from_file_location("a4b_user_adapter", parse_py)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Could not load adapter module from {parse_py}")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    samples_df, matrix_df = mod.load_dataset(str(input_dir))
+    with _tenx._adapter_execution_guard():
+        spec.loader.exec_module(mod)
+        samples_df, matrix_df = mod.load_dataset(str(input_dir))
     return samples_df, matrix_df
 
 
@@ -866,22 +543,63 @@ def _is_rebound(fn: ast.FunctionDef, name: str) -> bool:
 
 
 def _undeclared_reads(parse_py: Path, manifest: dict[str, Any]) -> list[str]:
-    """Every sdk reader (read_tsv, read_csv, read_excel) call in parse.py is direct, without * or **, passes load_dataset's
-    own first parameter unchanged as the folder, and names as a string literal a file listed in manifest sources, so each
-    file the adapter reads through the sdk is pinned by sha256 and checked to exist without running parse.py. A read_excel
-    call also gives its sheet and cell range literally, matching a `sheets` entry of that source, and `header`, when
-    given, as the literal True or False. Other ways of reading a file are the AST lint's job, not this check's."""
+    """Every sdk reader (read_tsv, read_csv, read_excel, read_10x_*) call in parse.py is direct, without * or **, passes
+    load_dataset's own first parameter unchanged as the folder, and names as a string literal every file listed in
+    manifest sources, so each file the adapter reads through the sdk is pinned by sha256 and checked to exist without
+    running parse.py. A read_excel call also gives its sheet and cell range literally, matching a `sheets` entry of that
+    source, and `header`, when given, as the literal True or False. Other ways of reading a file are the AST lint's job,
+    not this check's."""
     sources = {src["local_name"]: src for src in manifest.get("sources", [])}
     tree = ast.parse(parse_py.read_text(encoding="utf-8"))
-    aliases = {
-        a.asname: a.name
-        for n in ast.walk(tree)
-        if isinstance(n, ast.ImportFrom)
-        for a in n.names
-        if a.name in SDK_READER_PARAMS and a.asname
-    }
-    calls = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    top_level_ids = {id(stmt) for stmt in tree.body}
+    alias_targets: dict[str, set[str]] = {}
+    alias_lines: dict[str, list[int]] = {}
+    other_bindings: dict[str, int] = {}
     errors: list[str] = []
+
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom):
+            for a in n.names:
+                local = a.asname or a.name
+                if a.name in SDK_READER_PARAMS:
+                    alias_targets.setdefault(local, set()).add(a.name)
+                    alias_lines.setdefault(local, []).append(n.lineno)
+                    if id(n) not in top_level_ids:
+                        errors.append(
+                            f"Line {n.lineno}: import of a4b.sdk reader '{a.name}' must be at module top level"
+                        )
+                else:
+                    other_bindings.setdefault(local, n.lineno)
+        elif isinstance(n, ast.Import):
+            for a in n.names:
+                local = a.asname or a.name.split(".")[0]
+                other_bindings.setdefault(local, n.lineno)
+
+    rebound_names: set[str] = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            rebound_names.add(n.id)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.ExceptHandler)) and n.name:
+            rebound_names.add(n.name)
+        elif isinstance(n, ast.arg):
+            rebound_names.add(n.arg)
+
+    aliases: dict[str, str] = {}
+    for local, targets in sorted(alias_targets.items()):
+        lines = alias_lines[local]
+        if len(targets) > 1 or len(lines) > 1 or local in other_bindings:
+            errors.append(
+                f"Line {lines[-1]}: conflicting or duplicate alias '{local}' for a4b.sdk reader ({sorted(targets)})"
+            )
+            continue
+        if local in rebound_names:
+            errors.append(f"Line {lines[0]}: a4b.sdk reader alias '{local}' must not be reassigned or shadowed")
+            continue
+        target = next(iter(targets))
+        if local != target:
+            aliases[local] = target
+
+    calls = {id(n.func): n for n in ast.walk(tree) if isinstance(n, ast.Call)}
     load_fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "load_dataset"), None)
     folder = None
     in_load_fn: set[int] = set()
@@ -910,6 +628,16 @@ def _undeclared_reads(parse_py: Path, manifest: dict[str, Any]) -> list[str]:
             errors.append(f"Line {node.lineno}: {reader} takes ({', '.join(params)}) without * or **")
             continue
         args: dict[str, ast.expr] = dict(zip(params, call.args))
+        seen_kw: set[str] = set()
+        dup_kw: list[str] = []
+        for kw in call.keywords:
+            if kw.arg in args or kw.arg in seen_kw:
+                dup_kw.append(kw.arg)
+            elif kw.arg is not None:
+                seen_kw.add(kw.arg)
+        if dup_kw:
+            errors.append(f"Line {node.lineno}: {reader} received duplicate argument(s) {dup_kw}")
+            continue
         args.update({kw.arg: kw.value for kw in call.keywords})
         folder_arg = args.get("input_dir")
         if folder is not None and not (isinstance(folder_arg, ast.Name) and folder_arg.id == folder and id(call) in in_load_fn):
@@ -918,7 +646,9 @@ def _undeclared_reads(parse_py: Path, manifest: dict[str, Any]) -> list[str]:
                 "unchanged, so the file read is the one pinned in manifest.yaml"
             )
         literal: dict[str, str | None] = {}
-        for key in ("filename", "sheet", "cell_range") if reader == "read_excel" else ("filename",):
+        file_keys = SDK_READER_FILE_KEYS.get(reader, ("filename",))
+        literal_keys = (*file_keys, "sheet", "cell_range") if reader == "read_excel" else file_keys
+        for key in literal_keys:
             val = args.get(key)
             if key == "cell_range" and (val is None or (isinstance(val, ast.Constant) and val.value is None)):
                 literal[key] = None
@@ -928,21 +658,22 @@ def _undeclared_reads(parse_py: Path, manifest: dict[str, Any]) -> list[str]:
                 errors.append(f"Line {node.lineno}: {reader} {key} must be a string literal so it can be checked against manifest.yaml")
         if "header" in args and not (isinstance(args["header"], ast.Constant) and isinstance(args["header"].value, bool)):
             errors.append(f"Line {node.lineno}: {reader} header must be the literal True or False")
-        if "filename" not in literal:
-            continue
-        src = sources.get(literal["filename"])
-        if src is None:
-            errors.append(
-                f"Line {node.lineno}: parse.py reads '{literal['filename']}', which is not listed in manifest.yaml sources, "
-                "so it is neither pinned by sha256 nor checked to exist"
-            )
-        elif reader == "read_excel" and len(literal) == 3:
-            declared = {(s["sheet"], s.get("cell_range")) for s in src.get("sheets", [])}
-            if (literal["sheet"], literal["cell_range"]) not in declared:
+        for key in file_keys:
+            if key not in literal:
+                continue
+            src = sources.get(literal[key])
+            if src is None:
                 errors.append(
-                    f"Line {node.lineno}: read_excel of file {literal['filename']!r}, sheet {literal['sheet']!r}, "
-                    f"cell_range {literal['cell_range']!r} is not declared under that source's 'sheets' in manifest.yaml"
+                    f"Line {node.lineno}: parse.py reads '{literal[key]}', which is not listed in manifest.yaml sources, "
+                    "so it is neither pinned by sha256 nor checked to exist"
                 )
+            elif reader == "read_excel" and len(literal) == 3:
+                declared = {(s["sheet"], s.get("cell_range")) for s in src.get("sheets", [])}
+                if (literal["sheet"], literal["cell_range"]) not in declared:
+                    errors.append(
+                        f"Line {node.lineno}: read_excel of file {literal['filename']!r}, sheet {literal['sheet']!r}, "
+                        f"cell_range {literal['cell_range']!r} is not declared under that source's 'sheets' in manifest.yaml"
+                    )
     return errors
 
 

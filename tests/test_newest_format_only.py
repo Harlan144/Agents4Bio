@@ -1,5 +1,5 @@
 """`a4b check-paper` accepts a new entry only in the newest format. An entry in format 0.1, or with no schema_version,
-is refused with exit 1, and the format 0.1 check runs only with the option kept for the entries already stored."""
+is refused unconditionally with exit 1."""
 
 from __future__ import annotations
 
@@ -18,8 +18,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from a4b import check_paper, paper_check_v02  # noqa: E402
-from a4b.check_paper import STORED_V01_FLAG  # noqa: E402
-from a4b.checker import check_paper_dir  # noqa: E402
 from a4b.cli import main  # noqa: E402
 from a4b.normaliser import VERSIONS  # noqa: E402
 
@@ -27,16 +25,14 @@ DEMO_ID, FAKE_ID = "PMC0000001", "PMC0000999"
 EXAMPLES = REPO_ROOT / "examples"
 V02_ENTRY = REPO_ROOT / "tests" / "fixtures" / "kan152" / "valid_entry"
 V03_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.3" / "papers" / "PMC0000" / "PMC0000003"
-REFUSAL = 'format 0.1 is no longer accepted for new entries; write schema_version: "0.4"'
-STATED = f"FORMAT  paper.yaml: states format 0.1; {REFUSAL}"
-NOT_STATED = f"FORMAT  paper.yaml: states no schema_version, which is format 0.1; {REFUSAL}"
+V04_ENTRY = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.4" / "papers" / "PMC0000" / "PMC0000004"
+STATED = "FORMAT  paper.yaml: schema_version is '0.1'; a new entry states schema_version: \"0.4\""
+NOT_STATED = 'FORMAT  paper.yaml: states no schema_version; a new entry states schema_version: "0.4"'
 ONE_PROBLEM = "RESULT: refused (1 problem(s))"
 
 
 def invented_v01_entry(tmp_path: Path, schema_version: Any = "0.1") -> Path:
-    """An invented format 0.1 entry in a tree laid out like examples/, with links to the registry and the schemas:
-    closed access, each quote replaced by a made-up sentence_sha256, and no reference text anywhere. With
-    schema_version None, paper.yaml states none."""
+    """An invented format 0.1 entry built from the format 0.4 fixture with schema_version overridden (or deleted)."""
     root = tmp_path / "repo"
     folder = root / "papers" / FAKE_ID[:7] / FAKE_ID
     folder.mkdir(parents=True)
@@ -45,8 +41,8 @@ def invented_v01_entry(tmp_path: Path, schema_version: Any = "0.1") -> Path:
             (root / linked.name).symlink_to(linked.resolve(strict=True), target_is_directory=True)
     shutil.copytree(EXAMPLES / "datasets", root / "datasets")
     for name in ("paper", "experiments", "claims"):
-        text = (REPO_ROOT / "tests" / "fixtures" / "kan144" / "v0_1_demo" / f"{name}.yaml").read_text(encoding="utf-8")
-        (folder / f"{name}.yaml").write_text(text.replace(DEMO_ID, FAKE_ID), encoding="utf-8")
+        text = (V04_ENTRY / f"{name}.yaml").read_text(encoding="utf-8")
+        (folder / f"{name}.yaml").write_text(text.replace("PMC0000004", FAKE_ID), encoding="utf-8")
     paper = yaml.safe_load((folder / "paper.yaml").read_text(encoding="utf-8"))
     paper.update(access_status="closed_access", title="FAKE_TITLE of an invented paper", schema_version=schema_version)
     paper.pop("license", None)
@@ -55,7 +51,7 @@ def invented_v01_entry(tmp_path: Path, schema_version: Any = "0.1") -> Path:
     (folder / "paper.yaml").write_text(yaml.safe_dump(paper, sort_keys=False), encoding="utf-8")
     claims = yaml.safe_load((folder / "claims.yaml").read_text(encoding="utf-8"))
     for claim in claims["claims"]:
-        del claim["locator"]["quote"]
+        claim["locator"].pop("quote", None)
         claim["locator"].update(sentence_sha256="a" * 64, short_anchor="FAKE_ANCHOR words never written")
     (folder / "claims.yaml").write_text(yaml.safe_dump(claims, sort_keys=False), encoding="utf-8")
     return folder
@@ -66,26 +62,12 @@ def run(capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, list[str]]
     return code, capsys.readouterr().out.splitlines()
 
 
-@pytest.fixture
-def old_check_must_not_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    def must_not_run(*args: object, **kwargs: object) -> None:
-        raise AssertionError("the format 0.1 check ran")
-
-    monkeypatch.setattr(check_paper, "check_paper_dir", must_not_run)
-
-
 def test_the_newest_version_is_the_one_the_refusal_names() -> None:
     assert check_paper.NEWEST == VERSIONS[-1] == "0.4"
 
 
-def test_the_invented_closed_access_entry_still_passes_the_format_0_1_check_itself(tmp_path: Path) -> None:
-    """The attack: nothing in the format 0.1 check reads a text for a closed-access entry."""
-    result = check_paper_dir(invented_v01_entry(tmp_path))
-    assert result.passed, result.hard_errors
-
-
 def test_the_invented_format_0_1_entry_is_refused(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert run(capsys, str(invented_v01_entry(tmp_path))) == (1, [STATED, ONE_PROBLEM])
 
@@ -101,7 +83,7 @@ def test_the_invented_entry_is_refused_as_ci_runs_it(tmp_path: Path) -> None:
 
 
 def test_an_entry_with_no_schema_version_is_refused(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert run(capsys, str(invented_v01_entry(tmp_path, None))) == (1, [NOT_STATED, ONE_PROBLEM])
 
@@ -123,22 +105,20 @@ def test_an_entry_with_no_schema_version_is_refused(
         ('schema_version: "0.5"', "FORMAT  paper.yaml: schema_version is '0.5'; a new entry states schema_version: \"0.4\""),
     ],
 )
-@pytest.mark.parametrize("opt_in", [[], [STORED_V01_FLAG]], ids=["default", "opt_in"])
 def test_an_odd_schema_version_is_refused(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None, line: str, message: str,
-    opt_in: list[str],
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], line: str, message: str
 ) -> None:
     folder = invented_v01_entry(tmp_path)
     paper = folder / "paper.yaml"
     text = paper.read_text(encoding="utf-8")
     assert "schema_version: '0.1'\n" in text
     paper.write_text(text.replace("schema_version: '0.1'\n", line + "\n"), encoding="utf-8")
-    assert run(capsys, str(folder), *opt_in) == (1, [message, ONE_PROBLEM])
+    assert run(capsys, str(folder)) == (1, [message, ONE_PROBLEM])
 
 
 @pytest.mark.parametrize("line", ["schema_version: null", "schema_version: ~", "schema_version:"])
 def test_an_empty_schema_version_is_refused_as_none(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None, line: str
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], line: str
 ) -> None:
     folder = invented_v01_entry(tmp_path)
     paper = folder / "paper.yaml"
@@ -148,10 +128,10 @@ def test_an_empty_schema_version_is_refused_as_none(
     assert run(capsys, str(folder)) == (1, [NOT_STATED, ONE_PROBLEM])
 
 
-@pytest.mark.parametrize("options", [["--json"], ["--no-fetch"], ["--text", "t.txt"], ["--trusted-text-dir", "corpus"]])
+@pytest.mark.parametrize("options", [["--json"], ["--no-fetch"], ["--text", "t.txt"]])
 @pytest.mark.parametrize("schema_version", ["0.1", None])
-def test_no_option_but_the_opt_in_brings_the_old_check_back(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None, options: list[str],
+def test_no_option_brings_back_v01(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], options: list[str],
     schema_version: str | None,
 ) -> None:
     code = main(["check-paper", str(invented_v01_entry(tmp_path, schema_version)), *options])
@@ -169,7 +149,7 @@ def test_the_version_0_2_check_run_alone_refuses_the_invented_entry(tmp_path: Pa
     code = paper_check_v02.main([str(invented_v01_entry(tmp_path)), "--no-fetch"])
     lines = capsys.readouterr().out.splitlines()
     assert code == 1
-    assert lines[0] == "FORMAT  schema_version is '0.1', not '0.4'; an older format is no longer accepted for new entries"
+    assert lines[0] == 'FORMAT  schema_version is \'0.1\', not \'0.4\'; an older format is no longer accepted for new entries'
     assert lines[-1].startswith("RESULT: refused")
 
 
@@ -212,7 +192,7 @@ def test_the_version_0_2_check_refuses_other_versions_truthfully(
 
 
 def test_unknown_version_refusal_uses_newest_constant(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, old_check_must_not_run: None
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     folder = invented_v01_entry(tmp_path)
     paper = folder / "paper.yaml"
@@ -224,13 +204,13 @@ def test_unknown_version_refusal_uses_newest_constant(
     )
 
 
-@pytest.mark.parametrize("abbrev", ["--s", "--st", "--stored", "--stored-format"])
-def test_abbreviations_of_the_opt_in_are_refused(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], old_check_must_not_run: None, abbrev: str
+@pytest.mark.parametrize("flag", ["--stored-format-0.1", "--trusted-text-dir", "--s", "--st", "--stored", "--stored-format"])
+def test_retired_v01_flags_are_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], flag: str
 ) -> None:
     folder = invented_v01_entry(tmp_path)
     with pytest.raises(SystemExit) as exc:
-        main(["check-paper", str(folder), abbrev])
+        main(["check-paper", str(folder), flag])
     assert exc.value.code == 3
     assert "unrecognized arguments" in capsys.readouterr().err
 
@@ -242,33 +222,8 @@ def test_abbreviations_of_v02_flags_are_refused(tmp_path: Path, capsys: pytest.C
     assert "unrecognized arguments" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("schema_version", ["0.1", None])
-def test_the_opt_in_still_runs_the_format_0_1_check(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], schema_version: str | None
-) -> None:
-    folder = invented_v01_entry(tmp_path, schema_version)
-    expected = check_paper_dir(folder)
-    code = main(["check-paper", str(folder), STORED_V01_FLAG])
-    assert json.loads(capsys.readouterr().out) == expected.__dict__
-    assert code == (0 if expected.passed else 1)
-    assert expected.passed is (schema_version == "0.1")
-
-
-def test_the_opt_in_runs_the_format_0_1_check_on_the_stored_example(capsys: pytest.CaptureFixture[str]) -> None:
-    v01_fixture = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.1"
-    code = main([
-        "check-paper",
-        str(v01_fixture / "papers" / "PMC1072" / "PMC10724693"),
-        STORED_V01_FLAG,
-        "--trusted-text-dir",
-        str(v01_fixture / "trusted_corpus"),
-    ])
-    assert code == 0 and json.loads(capsys.readouterr().out)["passed"] is True
-
-
-@pytest.mark.parametrize("opt_in", [[], [STORED_V01_FLAG]], ids=["default", "opt_in"])
 def test_a_format_0_2_entry_goes_to_the_version_0_2_check_as_before(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, old_check_must_not_run: None, opt_in: list[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seen: list[list[str]] = []
 
@@ -279,18 +234,17 @@ def test_a_format_0_2_entry_goes_to_the_version_0_2_check_as_before(
     monkeypatch.setattr(paper_check_v02, "main", spy)
     folder = tmp_path / "entry"
     shutil.copytree(V02_ENTRY, folder)
-    assert main(["check-paper", str(folder), "--no-fetch", *opt_in]) == 0
+    assert main(["check-paper", str(folder), "--no-fetch"]) == 0
     assert seen == [["--no-fetch", "--", str(folder)]]
 
 
-def test_the_help_says_what_the_opt_in_is_for(capsys: pytest.CaptureFixture[str]) -> None:
+def test_the_help_has_no_v01_flags(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         main(["check-paper", "--help"])
     text = " ".join(capsys.readouterr().out.split())
     assert f"the check of a new paper entry, which is in format {check_paper.NEWEST}" in text
-    assert STORED_V01_FLAG in text
-    assert "already stores in format 0.1; not for a new entry" in text
-    assert f"unless it is in format {check_paper.NEWEST}" in text
+    assert "--stored-format-0.1" not in text
+    assert "--trusted-text-dir" not in text
 
 
 def test_cli_help_describes_check_paper_as_format_0_2(capsys: pytest.CaptureFixture[str]) -> None:
@@ -298,6 +252,9 @@ def test_cli_help_describes_check_paper_as_format_0_2(capsys: pytest.CaptureFixt
         main(["--help"])
     text = " ".join(capsys.readouterr().out.split())
     assert f"Check a paper entry in format {check_paper.NEWEST}" in text
+
+
+STORED_V01_FLAG = "--stored-format-0.1"
 
 
 def opt_in_uses(text: str) -> list[str]:

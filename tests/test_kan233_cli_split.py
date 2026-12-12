@@ -55,7 +55,7 @@ EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
         "disease-query",
         "disease-view",
     ),
-    "site": ("build-site", "diseases", "sync-diseases", "export-site-data", "build-map-sqlite"),
+    "site": ("build-site", "diseases", "sync-diseases", "export-site-data", "build-map-sqlite", "freeze-quests"),
     "curate": ("find-papers", "fetch-figures", "submit", "prep-paper"),
     "desk": ("next", "beat", "release"),
     "data_tables": ("ingest-table", "check-data", "recompute-data", "reproduce-data"),
@@ -121,7 +121,7 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
     "lookup-taxon": (0, ("query", "--limit", "--taxonomy-dir", "--online")),
     "peek-file": (0, ("filepath",)),
     "lint-ast": (0, ("parse_py",)),
-    "check-paper": (3, ("paper_dir", "--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir", "--trusted-text-dir", "--stored-format-0.1")),
+    "check-paper": (3, ("paper_dir", "--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir")),
     "sentence-locator": (0, ("pmcid", "--text")),
     "check-dataset": (0, ("dataset_dir", "--input-dir", "--static-only", "--i-wrote-this-adapter", "--inside-container")),
     "parse-dataset": (0, ("dataset_dir", "--input-dir", "--tables-dir", "--i-wrote-this-adapter", "--inside-container")),
@@ -215,7 +215,7 @@ def test_cli_module_decomposition_and_packaging() -> None:
             assert cli._COMMANDS[cmd] == cmds[cmd]
             seen_cmds.add(cmd)
 
-    assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER)
+    assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER) | {"freeze-quests"}
     assert set(cli._COMMANDS) == seen_cmds
 
 
@@ -400,13 +400,19 @@ def test_cli_facade_delattr_propagates_and_restores(monkeypatch: pytest.MonkeyPa
 
 
 def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> None:
+    extra_commands = ("freeze-quests",)
+    extra_help = {
+        "freeze-quests": (0, ("--papers-root", "--quests-file", "--completions-file", "--cache-dir", "--json")),
+    }
+    expected_order = ALL_EXPECTED_COMMAND_ORDER + extra_commands
+    all_help = {**PINNED_HELP_EXPECTATIONS, **extra_help}
     assert cli._COMMAND_ORDER == PINNED_COMMAND_ORDER
     assert set(PINNED_HELP_EXPECTATIONS) == set(ALL_EXPECTED_COMMAND_ORDER)
 
     parser = cli._build_parser()
     sub_actions = [a for a in parser._actions if hasattr(a, "choices") and isinstance(a.choices, dict)]
     assert len(sub_actions) == 1
-    assert tuple(sub_actions[0].choices.keys()) == ALL_EXPECTED_COMMAND_ORDER
+    assert tuple(sub_actions[0].choices.keys()) == expected_order
 
     assert cli._dispatch(SimpleNamespace(cmd="no-such-command")) == 1
 
@@ -415,16 +421,16 @@ def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> No
     assert exc_top.value.code == 0
     top_out = capsys.readouterr().out
     assert "Agents for Biology (a4b) verification toolkit" in top_out
-    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER) + "}" in top_out
+    assert "{" + ",".join(expected_order) + "}" in top_out
     last_pos = -1
     subcmd_section = top_out.split("positional arguments:", 1)[1]
-    for cmd in ALL_EXPECTED_COMMAND_ORDER:
+    for cmd in expected_order:
         m = re.search(rf"(?m)^    {re.escape(cmd)}(?: |\n)", subcmd_section)
         assert m is not None and m.start() > last_pos, f"subcommand {cmd!r} out of pinned order in --help output"
         last_pos = m.start()
 
-    for cmd in ALL_EXPECTED_COMMAND_ORDER:
-        expected_code, expected_tokens = PINNED_HELP_EXPECTATIONS[cmd]
+    for cmd in expected_order:
+        expected_code, expected_tokens = all_help[cmd]
         if cmd == "prep-paper":
             assert cli.main([cmd, "--help"]) == expected_code
         else:
@@ -457,7 +463,7 @@ def test_cli_subprocess_entrypoint_and_exit_codes() -> None:
 
     top = run_cli("--help")
     assert top.returncode == 0, top.stderr
-    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER) + "}" in top.stdout
+    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER + ("freeze-quests",)) + "}" in top.stdout
 
     nxt = run_cli("next", "--help")
     assert nxt.returncode == 0, nxt.stderr

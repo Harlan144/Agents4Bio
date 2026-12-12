@@ -1,7 +1,7 @@
 # Format versions
 
 Each entry states its format in `paper.yaml` as `schema_version`. The released versions are those in `VERSIONS` in
-`src/a4b/normaliser.py`: "0.1", "0.2", "0.3" and "0.4". The Python files named below are in `src/a4b/`.
+`src/a4b/normaliser.py`: "0.2", "0.3" and "0.4". The Python files named below are in `src/a4b/`.
 
 ## The rule
 
@@ -18,7 +18,7 @@ version into the new one, in memory and losing nothing, each time the entry is r
   entries can be upgraded in memory via `upgrade_v02_to_v03` and `upgrade_v03_to_v04` when `allow_older_v02=True`. Check-paper does not call the normaliser.
 - **0.2, 0.3 and 0.4 in the compile, the disease view and the claims map:** read through `load_entry` in `normaliser.py`,
   which chains `upgrade_v02_to_v03` and `upgrade_v03_to_v04` in memory on uniform `0.2`/`0.3` entries before `validate_entry_docs`.
-- **0.1, not upgraded (kept for the frozen 0.1 test fixture and any legacy 0.1 folder):** Check-paper refuses a 0.1 entry as a new entry, and sends it to `check_paper_dir` in `checker.py` only when given `--stored-format-0.1`. The compile and the disease view read its files as they are, and the claims map counts its claims as left out (`V01_LEFT_OUT`). No stored entry under `papers/` uses version 0.1 any longer.
+- **0.1 (retired):** Format 0.1 paper schemas and reader paths are retired; any 0.1 or unversioned paper entry is refused by `check-paper`, `normaliser.py`, `compiler.py`, `disease_view.py`, and `site.claims_map_input`, and excluded (counted under `excluded_entries`) by `site.export_site_data` (raising when no entry remains). No stored entry under `papers/` uses version 0.1.
 
 Both current read paths check the parsed files with `validate_entry_docs` in `schema_v02.py` against `schema/v0.4/`.
 `upgrade_v02_to_v03` and `upgrade_v03_to_v04` work on the parsed files and are called before that check: in `check_entry` of

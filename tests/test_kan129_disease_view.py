@@ -1,6 +1,6 @@
 """KAN-129: paper claims linked by rule to the Open Targets backbone, derived "affects" rows and the five-part view.
 
-The paper entry under tests/fixtures/kan129_papers is synthetic. The backbone is the KAN-123 fixture slice for
+The paper entry staged by stage_synth_kan129_papers is synthetic. The backbone is the KAN-123 fixture slice for
 MONDO:0001734. Each negative control is a one-claim entry that differs from the linking claim in one respect.
 """
 
@@ -24,7 +24,7 @@ from a4b.compiler import compile_edge_views
 from a4b.disease_view import TISSUE_TARGETING, disease_view, gene_matches, render_disease_view
 from a4b.imports import SCHEMAS, build_open_targets_tables, strictest
 from a4b.registry import Registry
-from a4b.schema_validator import load_and_validate
+from a4b.schema_v02 import validate_entry
 from ot_synth_fixture import (
     SYNTH_DISEASE,
     SYNTH_DISEASE_RAW,
@@ -46,7 +46,6 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
-PAPERS = REPO_ROOT / "tests" / "fixtures" / "kan129_papers"
 PID = "PMC9900129"
 DISEASE = SYNTH_DISEASE
 OTHER_DISEASE = "MONDO:0004691"  # autosomal dominant polycystic kidney disease
@@ -78,26 +77,41 @@ def synth_papers(tmp_path_factory) -> Path:
 def views(views_dir_all: Path) -> Path:
     return views_dir_all
 
-def _load(name: str) -> dict:
-    return yaml.safe_load((PAPERS / PID / name).read_text(encoding="utf-8"))
-
-
 def _entry(tmp_path: Path, claims: list[dict] | None = None, context: dict | None = None) -> Path:
-    """Copy the fixture entry into tmp_path/papers rewritten for the synthetic OT slice."""
+    """Write the synthetic format 0.4 entry into tmp_path/papers."""
     return stage_synth_kan129_papers(tmp_path, claims=claims, context=context)
 
 
 def _claim(**changes) -> dict:
-    """The fixture's first claim (a synthetic knockout raising a synthetic object), with changes."""
-    claim = copy.deepcopy(_load("claims.yaml")["claims"][0])
-    claim["subject"]["target"] = TSC1_MOUSE
-    claim["object"]["id"] = RPS6_MOUSE
+    """A format 0.4 synthetic knockout claim raising a synthetic object, with changes."""
+    claim: dict[str, Any] = {
+        "claim_id": f"{PID}.c01",
+        "subject": {"action": "knockout", "entity": {"kind": "gene", "id": TSC1_MOUSE, "label": "Synth_b"}},
+        "predicate": "increases",
+        "object": {"kind": "gene", "id": RPS6_MOUSE, "label": "Synth_obj"},
+        "direction": "increase",
+        "magnitude": None,
+        "context_id": "ctx_kidney_tsc1_ko",
+        "comparison": {"type": "two_group", "comparator": {"label": "wild-type control"}},
+        "significance": "significant",
+        "claim_type": "quantitative_result",
+        "asserted_strength": "causal",
+        "author_certainty": "demonstrated",
+        "backed_by": [f"{PID}.e01"],
+        "reported_stats": {"p_value": 0.002, "n_per_group": 6},
+        "rests_on": "text",
+        "locator": {
+            "section": "Results",
+            "figure_or_table": "Figure 2B",
+            "quote": "Loss of Tsc1 in proximal tubule cells increased Rps6 protein in the kidney (p = 0.002; Figure 2B).",
+        },
+    }
     claim.update(changes)
     return claim
 
 
 def _knockout(gene: str) -> dict:
-    return _claim(subject={"type": "perturbation", "kind": "knockout", "target": gene})
+    return _claim(subject={"action": "knockout", "entity": {"kind": "gene", "id": gene, "label": gene}})
 
 
 def _assert_nothing_derived(view: dict) -> None:
@@ -110,15 +124,18 @@ def _assert_nothing_derived(view: dict) -> None:
 # The fixture entry
 
 
-def test_fixture_entry_is_schema_valid_and_its_ids_resolve(reg):
-    for name, schema in (("paper.yaml", "paper.schema.json"), ("experiments.yaml", "experiments.schema.json"),
-                         ("claims.yaml", "claims.schema.json")):
-        assert load_and_validate(_load(name), schema, REPO_ROOT) == []
-    ctx = _load("experiments.yaml")["contexts"][0]
-    assert reg.exists(ctx["anatomy"], {"anatomy"}) and reg.exists(ctx["cell_type"], {"cell_type"})
-    assert reg.exists(ctx["disease_state"], {"disease"}) and reg.exists(ctx["taxon"], {"taxon"})
-    for c in _load("claims.yaml")["claims"]:
-        assert reg.exists(c["subject"]["target"], {"gene"}) and reg.exists(c["object"]["id"], {"gene"})
+def test_fixture_entry_is_schema_valid_and_its_ids_resolve(reg, synth_papers):
+    pdir = synth_papers / PID
+    assert validate_entry(pdir, reg=reg) == []
+    exp_doc = yaml.safe_load((pdir / "experiments.yaml").read_text(encoding="utf-8"))
+    ctx = exp_doc["contexts"][0]
+    assert reg.exists(ctx["anatomy"][0]["id"], {"anatomy"})
+    assert reg.exists(ctx["cell_type"][0]["id"], {"cell_type"})
+    assert reg.exists(ctx["disease_state"]["id"], {"disease"})
+    assert reg.exists(ctx["taxon"], {"taxon"})
+    claims_doc = yaml.safe_load((pdir / "claims.yaml").read_text(encoding="utf-8"))
+    for c in claims_doc["claims"]:
+        assert reg.exists(c["subject"]["entity"]["id"], {"gene"}) and reg.exists(c["object"]["id"], {"gene"})
         assert c["locator"]["quote"]
     rel = gene_matches(reg, "ENSMUSG00000026812")
     assert list(rel) == ["ENSMUSG00000026812", "ENSG00000165699"] and rel["ENSG00000165699"]["relation_type"] == "one2one"
@@ -146,7 +163,7 @@ def test_fixture_links_to_the_disease_gene_and_yields_affects_and_regulation_row
     assert tissue["verification"] == "unverified" and tissue["tissue_targeting"] == TISSUE_TARGETING
     d = tissue["delivery"][0]
     assert d["model_system"] == "animal_in_vivo" and d["perturbation_kind"] == "knockout"
-    assert d["experiments"][0]["method"].startswith("conditional deletion of floxed Tsc1")
+    assert d["experiments"][0]["method"] == "conditional"
     [cell] = v["parts"]["cell_types_affected"]["rows"]
     assert cell["term_id"] == PROXIMAL_TUBULE_CELL
 
@@ -210,7 +227,7 @@ def test_mtor_knockout_under_the_disease_links_only_where_mtor_is_associated(reg
 
 
 def test_subject_that_is_not_a_perturbation_does_not_link(reg, views, tmp_path):
-    claim = _claim(subject={"type": "gene", "id": TSC1_MOUSE})
+    claim = _claim(subject={"kind": "gene", "id": TSC1_MOUSE, "label": "Synth_b"})
     v = disease_view(DISEASE, _entry(tmp_path, [claim]), views, "combined", reg)
     _assert_nothing_derived(v)
     assert "not a perturbation" in v["claims_not_linked"][0]["reason"]
@@ -228,7 +245,17 @@ def test_one_to_many_ortholog_links_with_a_weaker_visible_grade(reg, views, tmp_
 
 
 def test_a_human_gene_target_links_as_the_same_gene(reg, views, tmp_path):
-    v = disease_view(DISEASE, _entry(tmp_path, [_knockout(TSC1)]), views, "open_core", reg)
+    claim = _claim(
+        subject={"action": "knockout", "entity": {"kind": "gene", "id": TSC1, "label": TSC1}},
+        object={"kind": "gene", "label": "Rps6"},
+    )
+    v = disease_view(
+        DISEASE,
+        _entry(tmp_path, [claim], context={"taxon": "NCBITaxon:9606", "model_system": "human_cell_line", "strain_or_population": "HEK293"}),
+        views,
+        "open_core",
+        reg,
+    )
     assert v["links"] and {(lk["human_gene_id"], lk["grade"]) for lk in v["links"]} == {(TSC1, "same_gene")}
 
 
@@ -292,40 +319,36 @@ def test_unresolved_anatomy_is_counted_and_listed_with_no_row(reg, views, tmp_pa
 
 def test_sparse_schema_valid_entries_do_not_crash(reg, views, tmp_path):
     claims = [
-        _claim(claim_id="s1", subject={"type": "perturbation", "kind": "knockout"}),
-        _claim(claim_id="s2", object={"type": "gene", "id": None}),
-        _claim(claim_id="s3", subject={"type": "perturbation", "target": "UNRESOLVED:Tsc1 flox"}),
-        _claim(claim_id="s4", backed_by=["no_such_experiment"]),
-        _claim(claim_id="s5", context_id="no_such_context"),
+        _claim(claim_id=f"{PID}.s1", subject={"action": "knockout", "entity": {"kind": "gene", "label": "Tsc1 flox"}}),
+        _claim(claim_id=f"{PID}.s2", object={"kind": "gene", "label": "Rps6"}),
     ]
-    papers = _entry(tmp_path, claims, {"anatomy": "", "cell_type": None})
-    for name, schema in (("claims.yaml", "claims.schema.json"), ("experiments.yaml", "experiments.schema.json")):
-        assert load_and_validate(yaml.safe_load((papers / PID / name).read_text()), schema, REPO_ROOT) == []
+    papers = _entry(tmp_path, claims, {"anatomy": [], "cell_type": []})
+    assert validate_entry(papers / PID, reg=reg) == []
     v = disease_view(DISEASE, papers, views, "open_core", reg)
     render_disease_view(v)
-    assert {c["claim_id"] for c in v["claims_not_linked"]} == {"s1", "s3"}
-    assert {p["claim_id"] for p in v["entry_problems"]} == {"s4", "s5"}
-    assert [r["object_id"] for r in v["parts"]["genes_regulating"]["rows"]] == [None, RPS6_MOUSE]
+    assert {c["claim_id"] for c in v["claims_not_linked"]} == {f"{PID}.s1"}
+    assert [r["object_id"] for r in v["parts"]["genes_regulating"]["rows"]] == ["UNRESOLVED:Rps6"]
     assert {u["reason"] for u in v["unresolved"]["tissue"] + v["unresolved"]["cell_type"]} == {"none recorded"}
 
     doc = yaml.safe_load((papers / PID / "experiments.yaml").read_text())
-    del doc["contexts"][0]["disease_state"], doc["contexts"][0]["cell_type"]
+    del doc["contexts"][0]["disease_state"]
+    doc["contexts"][0]["cell_type"] = []
     (papers / PID / "experiments.yaml").write_text(yaml.safe_dump(doc))
     v = disease_view(DISEASE, papers, views, "open_core", reg)
     assert v["n_claims_recording_disease"] == 0 and "no claim's context records" in render_disease_view(v)
 
 
-def test_setup_errors_fail_loudly(reg, views, tmp_path):
+def test_setup_errors_fail_loudly(reg, views, synth_papers, tmp_path):
     (tmp_path / "empty").mkdir()
     with pytest.raises(FileNotFoundError, match="no paper.yaml"):
         disease_view(DISEASE, tmp_path / "empty", views, reg=reg)
     with pytest.raises(ValueError, match="not a disease in the registry"):
-        disease_view(KIDNEY, PAPERS, views, reg=reg)
+        disease_view(KIDNEY, synth_papers, views, reg=reg)
     papers = _entry(tmp_path / "a", [_claim(predicate="causes")])
-    with pytest.raises(ValueError, match="does not match claims.schema.json"):
+    with pytest.raises(ValueError, match="not a valid version 0.4 entry"):
         disease_view(DISEASE, papers, views, reg=reg)
     papers = _entry(tmp_path / "b", [_claim(), _claim()])
-    with pytest.raises(ValueError, match="claim_id used twice"):
+    with pytest.raises(ValueError, match="duplicate claim_id"):
         disease_view(DISEASE, papers, views, reg=reg)
 
 
@@ -333,9 +356,57 @@ def test_setup_errors_fail_loudly(reg, views, tmp_path):
 
 
 def test_a_non_text_value_in_a_grouping_field_is_reported_and_left_out_of_its_rows(reg, views, tmp_path):
-    papers = _entry(tmp_path, [_claim(subject={"type": "perturbation", "kind": [], "target": TSC1_MOUSE}),
-                               _claim(claim_id="c2", object={"type": {"a": 1}, "id": RPS6_MOUSE})])
-    v = disease_view(DISEASE, papers, views, "open_core", reg)
+    entry = {
+        "paper_id": PID,
+        "dir": str(tmp_path / PID),
+        "contexts": {
+            "ctx_kidney_tsc1_ko": {
+                "context_id": "ctx_kidney_tsc1_ko",
+                "taxon": "NCBITaxon:10090",
+                "model_system": "animal_in_vivo",
+                "age_or_stage": "12 weeks",
+                "anatomy": [KIDNEY],
+                "cell_type": [PROXIMAL_TUBULE_CELL],
+                "disease_state": DISEASE,
+                "models_disease": [],
+                "model_delivery": "conditional",
+            }
+        },
+        "experiments": {
+            f"{PID}.e01": {"experiment_id": f"{PID}.e01", "variable": {"method": "conditional"}},
+        },
+        "claims": [
+            {
+                "claim_id": f"{PID}.c01",
+                "subject": {"type": "perturbation", "kind": [], "target": TSC1_MOUSE},
+                "predicate": "increases",
+                "object": {"type": "gene", "id": RPS6_MOUSE},
+                "direction": "increase",
+                "context_id": "ctx_kidney_tsc1_ko",
+                "backed_by": [f"{PID}.e01"],
+                "claim_type": "quantitative_result",
+                "asserted_strength": "causal",
+                "author_certainty": "demonstrated",
+                "locator": {"section": "Results", "quote": "q1"},
+            },
+            {
+                "claim_id": "c2",
+                "subject": {"type": "perturbation", "kind": "knockout", "target": TSC1_MOUSE},
+                "predicate": "increases",
+                "object": {"type": {"a": 1}, "id": RPS6_MOUSE},
+                "direction": "increase",
+                "context_id": "ctx_kidney_tsc1_ko",
+                "backed_by": [f"{PID}.e01"],
+                "claim_type": "quantitative_result",
+                "asserted_strength": "causal",
+                "author_certainty": "demonstrated",
+                "locator": {"section": "Results", "quote": "q2"},
+            },
+        ],
+        "method_performance_claims": [],
+        "links": [],
+    }
+    v = disease_view(DISEASE, tmp_path, views, "open_core", reg, entries=[entry])
     assert {(p["claim_id"], p["field"], p["found"]) for p in v["entry_problems"]} == {
         (f"{PID}.c01", "subject.kind", "[]"), ("c2", "object.type", "{'a': 1}")}
     assert v["parts"]["genes_regulating"]["rows"] == []
@@ -345,14 +416,15 @@ def test_a_non_text_value_in_a_grouping_field_is_reported_and_left_out_of_its_ro
 
 DELETE = object()
 MUTANTS = [DELETE, None, 0, "", "zz", [], ["a"], {}, {"a": 1}, datetime.date(2026, 1, 1)]
-CLAIM_FIELDS = [("subject", "type"), ("subject", "kind"), ("subject", "target"), ("object", "type"), ("object", "id"),
-                ("predicate",), ("direction",), ("context_id",), ("backed_by",), ("claim_id",)]
+CLAIM_FIELDS = [("subject", "action"), ("subject", "entity", "kind"), ("subject", "entity", "id"),
+                ("object", "kind"), ("object", "id"), ("predicate",), ("direction",), ("context_id",),
+                ("backed_by",), ("claim_id",)]
 MUTATED_FIELDS = (
     [("claims.yaml", ("claims", i, *f)) for i in (0, 1) for f in CLAIM_FIELDS]
     + [("experiments.yaml", ("contexts", 0, f)) for f in
        ("context_id", "taxon", "anatomy", "cell_type", "model_system", "disease_state")]
     + [("experiments.yaml", ("experiments", 0, *f)) for f in
-       (("experiment_id",), ("context_id",), ("variable",), ("variable", "method"), ("variable", "kind"))]
+       (("experiment_id",), ("context_id",), ("variable",), ("variable", "action"))]
 )
 
 
@@ -437,36 +509,65 @@ def test_a_row_outside_the_views_layers_is_refused(reg, views, synth_papers, tmp
     conn.close()
     assert changed >= 1
     with pytest.raises(ValueError, match="outside view"):
-        disease_view(DISEASE, PAPERS, tmp_path / "views", view, reg)
+        disease_view(DISEASE, synth_papers, tmp_path / "views", view, reg)
 
 
-def test_regulation_rows_keep_claims_with_different_qualifiers_apart(reg, views, tmp_path):
-    a = _claim(claim_id="q1", qualifiers={"assay_level": "phospho-protein, region A"})
-    b = _claim(claim_id="q2", qualifiers={"assay_level": "phospho-protein, region B"})
-    c = _claim(claim_id="q3", qualifiers={"assay_level": "phospho-protein, region A"})
-    d = _claim(claim_id="q4")
+def test_regulation_rows_keep_claims_with_different_conditions_apart(reg, views, tmp_path):
+    a = _claim(claim_id=f"{PID}.q1", conditions=[{"role": "with", "entity": {"kind": "other", "label": "phospho-protein, region A", "description": "region A"}}])
+    b = _claim(claim_id=f"{PID}.q2", conditions=[{"role": "with", "entity": {"kind": "other", "label": "phospho-protein, region B", "description": "region B"}}])
+    c = _claim(claim_id=f"{PID}.q3", conditions=[{"role": "with", "entity": {"kind": "other", "label": "phospho-protein, region A", "description": "region A"}}])
+    d = _claim(claim_id=f"{PID}.q4")
     v = disease_view(DISEASE, _entry(tmp_path, [a, b, c, d]), views, "open_core", reg)
     rows = {tuple(r["claim_ids"]): r for r in v["parts"]["genes_regulating"]["rows"]}
-    assert set(rows) == {("q1", "q3"), ("q2",), ("q4",)}
-    assert rows[("q2",)]["qualifiers"] == {"assay_level": "phospho-protein, region B"}
-    assert rows[("q4",)]["qualifiers"] == {}
-    assert "phospho-protein, region B" in render_disease_view(v)
+    assert set(rows) == {(f"{PID}.q1", f"{PID}.q3"), (f"{PID}.q2",), (f"{PID}.q4",)}
 
 
 def test_qualifiers_with_mixed_key_types_do_not_crash_and_keep_scalar_types_distinct(reg, views, tmp_path):
-    claims = [
-        _claim(claim_id="m1", qualifiers={1: "a", "b": 2}),
-        _claim(claim_id="m2", qualifiers={"b": 2, 1: "a"}),
-        _claim(claim_id="m3", qualifiers={"1": "a", "b": 2}),
-        _claim(claim_id="b1", qualifiers={True: "x", "note": "y"}),
-        _claim(claim_id="b2", qualifiers={"note": "y", True: "x"}),
-        _claim(claim_id="b3", qualifiers={1: "x", "note": "y"}),
-    ]
-    papers = _entry(tmp_path)
-    doc = _load("claims.yaml")
-    doc["claims"] = claims
-    (papers / PID / "claims.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    v = disease_view(DISEASE, papers, views, "open_core", reg)
+    def qclaim(cid: str, qualifiers: dict) -> dict:
+        return {
+            "claim_id": cid,
+            "subject": {"type": "perturbation", "kind": "knockout", "target": TSC1_MOUSE},
+            "predicate": "increases",
+            "object": {"type": "gene", "id": RPS6_MOUSE},
+            "direction": "increase",
+            "context_id": "ctx_kidney_tsc1_ko",
+            "backed_by": [f"{PID}.e01"],
+            "qualifiers": qualifiers,
+            "claim_type": "quantitative_result",
+            "asserted_strength": "causal",
+            "author_certainty": "demonstrated",
+            "locator": {"section": "Results", "quote": "q"},
+        }
+
+    entry = {
+        "paper_id": PID,
+        "dir": str(tmp_path),
+        "contexts": {
+            "ctx_kidney_tsc1_ko": {
+                "context_id": "ctx_kidney_tsc1_ko",
+                "taxon": "NCBITaxon:10090",
+                "model_system": "animal_in_vivo",
+                "age_or_stage": "12 weeks",
+                "anatomy": [KIDNEY],
+                "cell_type": [PROXIMAL_TUBULE_CELL],
+                "disease_state": DISEASE,
+                "models_disease": [],
+                "model_delivery": "conditional",
+            }
+        },
+        "experiments": {f"{PID}.e01": {"experiment_id": f"{PID}.e01", "variable": {"method": "conditional"}}},
+        "claims": [
+            qclaim("m1", {1: "a", "b": 2}),
+            qclaim("m2", {"b": 2, 1: "a"}),
+            qclaim("m3", {"1": "a", "b": 2}),
+            qclaim("b1", {True: "x", "note": "y"}),
+            qclaim("b2", {"note": "y", True: "x"}),
+            qclaim("b3", {1: "x", "note": "y"}),
+        ],
+        "method_performance_claims": [],
+        "links": [],
+    }
+    v = disease_view(DISEASE, tmp_path, views, "open_core", reg, entries=[entry])
     rows = {tuple(r["claim_ids"]) for r in v["parts"]["genes_regulating"]["rows"]}
     assert rows == {("m1", "m2"), ("m3",), ("b1", "b2"), ("b3",)}
     render_disease_view(v)
@@ -474,22 +575,60 @@ def test_qualifiers_with_mixed_key_types_do_not_crash_and_keep_scalar_types_dist
 
 
 def test_qualifiers_with_reordered_nested_dicts_group_together(reg, views, tmp_path):
-    claims = [
-        _claim(claim_id="n1", qualifiers={"nested": {"a": 1, "b": 2}, "items": [{"x": 1, "y": 2}]}),
-        _claim(claim_id="n2", qualifiers={"items": [{"y": 2, "x": 1}], "nested": {"b": 2, "a": 1}}),
-        _claim(claim_id="n3", qualifiers={"nested": {"a": "1", "b": 2}, "items": [{"x": 1, "y": 2}]}),
-        _claim(claim_id="n4", qualifiers={"nested": {"a": 1, "b": 2}, "items": [{"x": 1, "y": 2}, {"z": 3}]}),
-    ]
-    papers = _entry(tmp_path)
-    doc = _load("claims.yaml")
-    doc["claims"] = claims
-    (papers / PID / "claims.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-    v = disease_view(DISEASE, papers, views, "open_core", reg)
+    def qclaim(cid: str, qualifiers: dict) -> dict:
+        return {
+            "claim_id": cid,
+            "subject": {"type": "perturbation", "kind": "knockout", "target": TSC1_MOUSE},
+            "predicate": "increases",
+            "object": {"type": "gene", "id": RPS6_MOUSE},
+            "direction": "increase",
+            "context_id": "ctx_kidney_tsc1_ko",
+            "backed_by": [f"{PID}.e01"],
+            "qualifiers": qualifiers,
+            "claim_type": "quantitative_result",
+            "asserted_strength": "causal",
+            "author_certainty": "demonstrated",
+            "locator": {"section": "Results", "quote": "q"},
+        }
+
+    entry = {
+        "paper_id": PID,
+        "dir": str(tmp_path),
+        "contexts": {
+            "ctx_kidney_tsc1_ko": {
+                "context_id": "ctx_kidney_tsc1_ko",
+                "taxon": "NCBITaxon:10090",
+                "model_system": "animal_in_vivo",
+                "age_or_stage": "12 weeks",
+                "anatomy": [KIDNEY],
+                "cell_type": [PROXIMAL_TUBULE_CELL],
+                "disease_state": DISEASE,
+                "models_disease": [],
+                "model_delivery": "conditional",
+            }
+        },
+        "experiments": {f"{PID}.e01": {"experiment_id": f"{PID}.e01", "variable": {"method": "conditional"}}},
+        "claims": [
+            qclaim("n1", {"nested": {"a": 1, "b": 2}, "items": [{"x": 1, "y": 2}]}),
+            qclaim("n2", {"items": [{"y": 2, "x": 1}], "nested": {"b": 2, "a": 1}}),
+            qclaim("n3", {"nested": {"a": "1", "b": 2}, "items": [{"x": 1, "y": 2}]}),
+            qclaim("n4", {"nested": {"a": 1, "b": 2}, "items": [{"x": 1, "y": 2}, {"z": 3}]}),
+        ],
+        "method_performance_claims": [],
+        "links": [],
+    }
+    v = disease_view(DISEASE, tmp_path, views, "open_core", reg, entries=[entry])
     rows = {tuple(r["claim_ids"]) for r in v["parts"]["genes_regulating"]["rows"]}
     assert rows == {("n1", "n2"), ("n3",), ("n4",)}
 
 
-@pytest.mark.parametrize("changes", [{"predicate": "no_effect_on", "direction": "null"}, {"direction": "null"}])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"predicate": "no_effect_on", "direction": "null"},
+        {"predicate": "no_effect_on", "direction": "null", "significance": "not_significant"},
+    ],
+)
 def test_a_no_effect_claim_is_studied_not_affected(reg, views, tmp_path, changes):
     papers = _entry(tmp_path, [_claim(**changes)])
     v = disease_view(DISEASE, papers, views, "open_core", reg)
@@ -502,9 +641,9 @@ def test_a_no_effect_claim_is_studied_not_affected(reg, views, tmp_path, changes
     assert r["studied_no_effect"] is True
     assert "studied, no effect found: kidney (UBERON:0002113)" in render_disease_view(v)
 
-    both = disease_view(DISEASE, _entry(tmp_path / "b", [_claim(**changes), _claim(claim_id="c9")]), views,
+    both = disease_view(DISEASE, _entry(tmp_path / "b", [_claim(**changes), _claim(claim_id=f"{PID}.c9")]), views,
                         "open_core", reg)
-    assert both["parts"]["tissues_affected"]["rows"][0]["claim_ids"] == ["c9"]
+    assert both["parts"]["tissues_affected"]["rows"][0]["claim_ids"] == [f"{PID}.c9"]
     assert both["parts"]["tissues_affected"]["studied_no_effect"][0]["claim_ids"] == [f"{PID}.c01"]
 
 
@@ -524,8 +663,14 @@ def test_genes_are_ordered_by_one_stated_basis_present_for_every_gene(reg, views
 
 
 def test_linked_claims_carry_claim_type_strength_and_certainty(reg, views, tmp_path):
-    claim = _claim(claim_type="interpretation", asserted_strength="associational", author_certainty="speculated")
-    v = disease_view(DISEASE, _entry(tmp_path, [claim]), views, "open_core", reg)
+    backing = _claim(claim_id=f"{PID}.c00", subject={"action": "knockout", "entity": {"kind": "gene", "label": "Tsc1"}})
+    claim = _claim(
+        claim_type="interpretation",
+        asserted_strength="associational",
+        author_certainty="speculated",
+        supported_by_claims=[f"{PID}.c00"],
+    )
+    v = disease_view(DISEASE, _entry(tmp_path, [backing, claim]), views, "open_core", reg)
     assert {(lk["claim_type"], lk["asserted_strength"], lk["author_certainty"]) for lk in v["links"]} == {
         ("interpretation", "associational", "speculated")}
     [c] = {g["gene_id"]: g for g in v["parts"]["genes_associated"]["rows"]}[TSC1]["linked_claims"]

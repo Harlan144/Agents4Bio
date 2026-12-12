@@ -196,6 +196,7 @@ def test_built_site_is_indexable_with_valid_robots_canonical_and_sitemap(
         "https://agents4bio.com/about/",
         "https://agents4bio.com/desk/",
         "https://agents4bio.com/points/",
+        "https://agents4bio.com/quests/",
         "https://agents4bio.com/join/",
         "https://agents4bio.com/support/",
         "https://agents4bio.com/contributors/fake_alice/",

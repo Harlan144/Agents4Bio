@@ -7,6 +7,7 @@ From: python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7a
     BaseImage python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     BaseImageDigest sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     Lockfile requirements/ci-datasets-lock.txt
+    Pydeseq2Version 0.7.0
     Description Network-isolated rootless Apptainer sandbox for running untrusted dataset adapters safely on HPC.
 
 %files
@@ -28,6 +29,7 @@ From: python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7a
         --extras datasets \
         --include-build-system
 
+    # Pinned via ci-datasets-lock.txt: pydeseq2==0.7.0 (Nov 2026 fixes #538, #535, #528)
     pip install --no-cache-dir --only-binary=:all: --require-hashes \
         -r /opt/a4b/requirements/ci-datasets-lock.txt
     pip install --no-cache-dir --no-deps --no-build-isolation -e /opt/a4b

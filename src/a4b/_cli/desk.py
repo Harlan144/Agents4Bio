@@ -10,6 +10,8 @@ from a4b._cli._common import CommandSpec
 def _add_next(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
     p_nx = sub.add_parser("next", help="Ask the desk for a paper to work on; falls back to find-papers")
     p_nx.add_argument("--set", default="starter", metavar="NAME", help="priority set to draw from (default starter)")
+    p_nx.add_argument("--quest", default=None, metavar="SLUG",
+                      help="draw from a curated mission/quest by slug")
     p_nx.add_argument("--paper", nargs="?", const="", default=None, metavar="PMCID",
                       help="ask for this PMCID, or with no value ask for a new paper (never a review)")
     p_nx.add_argument("--review", action="store_true", help="ask for a review of a merged paper (never a new paper)")
@@ -43,7 +45,11 @@ def _run_desk(args: argparse.Namespace) -> int:
     from a4b import desk_client
 
     if args.cmd == "next":
-        fb_argv = ["find-papers", "--set", args.set, "--papers-root", args.papers_root]
+        quest_slug = getattr(args, "quest", None)
+        if quest_slug is not None:
+            fb_argv = ["find-papers", "--quest", quest_slug, "--papers-root", args.papers_root]
+        else:
+            fb_argv = ["find-papers", "--set", args.set, "--papers-root", args.papers_root]
         if getattr(args, "json", False):
             fb_argv.append("--json")
         return desk_client.next_paper(args, lambda: _cli.main(fb_argv))
