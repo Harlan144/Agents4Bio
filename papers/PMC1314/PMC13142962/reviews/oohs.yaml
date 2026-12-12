@@ -1,0 +1,124 @@
+schema_version: review-0.1
+paper_id: PMC13142962
+claims_sha256: 517425f0204c2bccf02c72ea03b948f2bea61b79d20efe8604933f5ddb136591
+claims_content_sha256: 3f5f6030a9fedb7245ac6fad90a864e2db44d86cc1caff749cbe7350a67448b0
+provenance:
+  reviewer: oohs
+  reviewer_id: 8434147
+  model: GPT-6 Astra Pro
+  reviewed_at: '2026-12-11'
+verdicts:
+- claim_id: G29.c075
+  verdict: agrees
+  quote: Alongside this, AA biosynthesis and ribosome-related pathways were also downregulated, suggesting
+    a broader suppression of anabolic activity and translation.
+  where: Results, Transcriptomic Response to dATF4 Overexpression and Knockdown; SI Appendix, Figure S4C-D
+  note: The source explicitly describes downregulation of ribosome-related pathways after dATF4 knockdown.
+    The entry records a qualitative enrichment direction and does not claim FDR-significant enrichment.
+    The inspected supplement shows suppression of the related cytoplasmic-translation category; no pathway
+    P value or physical translation rate was inferred.
+- claim_id: G29.c004
+  verdict: agrees
+  quote: Knockdown of dGCN2 resulted in a nonsignificant lifespan extension (P = 0.06, N ≥ 391; Fig. 1C
+    and SI Appendix, Table S1 A and B).
+  where: Results, Suppression, Not Activation, of the GCN2–ATF4 Pathway Extends Lifespan; Figure 1B; SI
+    Appendix, Table S1B, page 5
+  note: Table S1B prints log-hazard estimate -0.238, hazard ratio 0.788, SE 0.128 and P=0.0628 for dGCN2
+    knockdown. These match the entry. The increase denotes the direction of the nonsignificant estimate;
+    significance is correctly not_significant. The main-text panel reference says 1C, while the inspected
+    figure places dGCN2 knockdown in panel B.
+- claim_id: PMC13142962.c38df
+  verdict: conflicts
+  quote: Ubiquitous overexpression of dGCN2 during adult lifespan drastically reduced lifespan (P < 0.0001,
+    N ≥ 354; Fig. 1A and SI Appendix, Table S1).
+  where: Results, Suppression, Not Activation, of the GCN2–ATF4 Pathway Extends Lifespan; Figure 1A; SI
+    Appendix, Table S1B, page 5
+  note: The sampled direction field says increase for adult lifespan, but the source and Figure 1A show
+    a decrease. Table S1B reports a positive log-hazard estimate of 5.590 and hazard ratio 267.752, consistent
+    with increased mortality and shortened lifespan. The decreases predicate and numeric statistics do
+    not correct the contradictory direction field.
+- claim_id: G29.c103
+  verdict: agrees
+  quote: When we combine all three experiments in a single statistical model, we find no evidence for
+    an interaction between knockdown of dATF4 and diet (logHR = −0.19 ± 0.13, P = 0.13), but some evidence
+    for an increase in mortality through dATF4 overexpression on DR (logHR= 0.44 ± 0.22, P = 0.046).
+  where: Results, dATF4 Lifespan Effect Is Consistent across Three Replicates; SI Appendix, Figure S5
+    and Table S7
+  note: 'The entry correctly selects the pooled knockdown-by-diet interaction: log hazard-ratio contrast
+    -0.19, SE 0.13, P=0.13. It does not substitute the overexpression interaction or any single-replicate
+    result. The reported null is lack of a statistically detected interaction, not proof that the effects
+    on both diets are equivalent.'
+- claim_id: G29.c032
+  verdict: agrees
+  quote: All sample sizes and statistics in SI Appendix, Table S4.
+  where: Figure 4 caption; SI Appendix, Table S4C, DR main-effect row in the model combining diets, pages
+    7-8
+  note: The inspected Table S4C prints DR estimate -1.35, exp(estimate) 0.260, SE 0.238 and P<0.0001.
+    A negative log-hazard coefficient supports decreased mortality hazard. The entry identifies the reference
+    comparison as fully fed, uninduced flies without borrelidin; the model contains interaction terms,
+    so this coefficient is not a universal diet effect in every treatment arm. The quote is the canonical-text
+    pointer to the table; the exact values were checked in the rendered SI PDF.
+- claim_id: G29.c070
+  verdict: agrees
+  quote: In addition, we observe an upregulation of glutathione metabolism, a pathway involved in detoxification
+    processes, often associated with oxidative stress, and aminoacyl-tRNA biosynthesis and Glycine, serine
+    and threonine metabolism, possibly reflecting stress-related changes in protein homeostasis.
+  where: Results, Transcriptomic Response to dATF4 Overexpression and Knockdown; SI Appendix, Figure S4A,
+    page 3
+  note: The text names aminoacyl-tRNA biosynthesis as upregulated after dATF4 overexpression, and the
+    inspected enrichment plot places this pathway in the activated column. The entry correctly records
+    a qualitative enrichment direction with significance not_reported; it does not treat the top-ranked
+    pathways as necessarily FDR-significant or claim a directly measured biosynthetic flux.
+- claim_id: G29.c046
+  verdict: agrees
+  quote: All sample sizes and statistics in SI Appendix, Table S4.
+  where: Figure 4 caption; SI Appendix, Table S4D, Borrelidin:DR interaction row in the model combining
+    diets, page 8
+  note: The inspected Table S4D prints Borrelidin:DR estimate 0.584, exp(estimate) 1.794, SE 0.181 and
+    P=0.001. These match the entry. The positive interaction indicates a larger borrelidin effect on log
+    mortality hazard under DR relative to full feeding; 1.794 is a ratio of hazard ratios, not the standalone
+    mortality hazard ratio for either treatment. The quote points to the supplement, whose exact row was
+    checked visually.
+- claim_id: G29.c012
+  verdict: agrees
+  quote: Strikingly, when we knocked down dATF4, this significantly extended lifespan (P < 0.0001, N ≥
+    363; Fig. 1D and SI Appendix, Table S2 A and B) irrespective of diet (P > 0.05, SI Appendix, Table
+    S1D).
+  where: Results, Suppression, Not Activation, of the GCN2–ATF4 Pathway Extends Lifespan; SI Appendix,
+    Table S1D, dATF4 knockdown interaction row, page 5
+  note: The inspected interaction row prints estimate 0.07, exp(estimate) 1.082, SE 0.161 and P=0.624,
+    matching the entry. The source itself has a small arithmetic inconsistency between the rounded coefficient
+    and its exponentiated value; the claim explicitly preserves the printed pair. The null denotes an
+    undetected diet-by-induction interaction and does not imply that dietary restriction has no main effect
+    on lifespan.
+- claim_id: G29.c088
+  verdict: agrees
+  quote: Furthermore, when we selected genes that changed significantly in expression (P < 0.01, not FDR
+    corrected), we found 18 genes that changed in both conditions, and of these, 13 changed in opposite
+    directions.
+  where: Results, Transcriptomic Response to dATF4 Overexpression and Knockdown; SI Appendix, Table S8,
+    FBgn0033446/CG1648 row, page 12
+  note: The visually inspected CG1648 row under dATF4 overexpression prints logFC 1.25, nominal P 0.000
+    and FDR 0.008. Figure 6 identifies the fold-change scale as log2, and Methods specify an additive
+    diet-and-induction model. The claim correctly records increased RNA abundance, adjusted P=0.008, and
+    the nominal P as a printed string rather than a literal zero probability. This is not evidence of
+    direct ATF4 binding.
+- claim_id: G29.c013
+  verdict: agrees
+  quote: Induction of dATF4 overexpression increased reporter activity (P < 0.001, ANOVA, microscopy,
+    Fig. 2D; P < 0.05, Welch t test, plate reader, Fig. 2F).
+  where: Results, Conditional Changes in dATF4 Transcript Levels Correspond with Reporter Activity; Figure
+    2D; Methods, Imaging and Quantification of dATF4 Activity
+  note: The sampled claim uses whole-fly microscopy at 48 hours, whose reported ANOVA P<0.001 is distinct
+    from the plate-reader result. Figure 2D shows the overexpression-induction group above its matched
+    control. Methods confirm two days of induction and fully fed conditions for this imaging assay.
+- claim_id: G29.c002
+  verdict: agrees
+  quote: However, we interpret this as individuals dying rapidly irrespective of diet, with this effect
+    appearing bigger on DR, as controls live longer on DR (P < 0.0001, SI Appendix, Table S1C).
+  where: Results, Suppression, Not Activation, of the GCN2–ATF4 Pathway Extends Lifespan; Figure 1A; SI
+    Appendix, Table S1C, dGCN2 overexpression diet row, page 5
+  note: Table S1C prints DR-versus-fully-fed estimate -1.647, hazard ratio 0.193, SE 0.195 and P<0.0001
+    for the dGCN2-overexpression genetic background. The negative diet coefficient indicates lower mortality
+    hazard and supports the stated lifespan direction. This is the model diet term, not the induction
+    effect; dGCN2 overexpression itself sharply shortens lifespan.
