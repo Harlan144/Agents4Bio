@@ -1,0 +1,2049 @@
+schema_version: '0.4'
+paper_id: PMC13574155
+models:
+- model_id: m_gan
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol diet)
+    time:
+      value: 24
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+      id: MONDO:0013209
+    quote: However, RNF10 was upregulated in different mouse models of MASLD, including GAN diet–induced, high-fat diet–induced (HFD-induced), and ob/ob mouse models (Figure 1, A–C).
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis (MASH)
+      id: MONDO:0007027
+    quote: Moreover, a GAN diet based on high fat, high fructose, and high cholesterol levels recapitulates features of metabolic syndrome and MASH with progressive fibrosis, representing an animal model that follows the natural course of human MASH development (59, 60).
+- model_id: m_hfd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (HFD)
+    time:
+      value: 24
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+      id: MONDO:0013209
+    quote: However, RNF10 was upregulated in different mouse models of MASLD, including GAN diet–induced, high-fat diet–induced (HFD-induced), and ob/ob mouse models (Figure 1, A–C).
+- model_id: m_obob
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lep
+      id: ENSMUSG00000059201
+    detail: ob/ob leptin-deficient mice, compared with lean controls
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+      id: MONDO:0013209
+    quote: However, RNF10 was upregulated in different mouse models of MASLD, including GAN diet–induced, high-fat diet–induced (HFD-induced), and ob/ob mouse models (Figure 1, A–C).
+- model_id: m_hko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 knockout (Alb-Cre crossed with Rnf10fl/fl, exon 2 flanked by loxP)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre transgene
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+- model_id: m_aav_rnf10
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV type 8 expressing RNF10 under the hepatocyte-specific TBG promoter, injected via the tail vein
+  delivery:
+    mode: conditional
+    driver:
+      label: TBG promoter in an AAV8 vector
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_gan_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; fed a GAN diet for 24 weeks
+  model_id: m_gan
+  strain_or_population: wild-type mice fed a GAN diet or a normal chow diet
+- context_id: ctx_hfd_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; fed a high-fat diet for 24 weeks
+  model_id: m_hfd
+  strain_or_population: wild-type mice fed an HFD or a normal chow diet
+- context_id: ctx_obob_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  model_id: m_obob
+  strain_or_population: ob/ob mice and lean controls
+- context_id: ctx_prog_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; 12-week NCD, 12-week HFD or 24-week GAN diet feeding
+  strain_or_population: wild-type mice without steatosis, with simple steatosis or with MASH
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    id: MONDO:0013209
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: individuals with normal liver, with steatosis or with MASH
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    id: MONDO:0013209
+- context_id: ctx_mphep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: primary hepatocytes isolated from adult mice
+- context_id: ctx_aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: immortalised cell line
+  cell_line:
+    kind: cell_line
+    label: AML12
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: immortalised cell line
+  cell_line:
+    kind: cell_line
+    label: HepG2
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: immortalised cell line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+- context_id: ctx_cellfree
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: in vitro GST pull-down with purified proteins
+- context_id: ctx_hko_gan
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; GAN diet from 8 to 32 weeks of age (24 weeks of GAN diet)
+  model_id: m_hko
+  strain_or_population: Rnf10-HKO mice and Rnf10-Flox littermate controls
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatohepatitis (MASH)
+    id: MONDO:0007027
+- context_id: ctx_hko_gan_aav
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; GAN diet from 8 to 32 weeks of age, AAV injected after 16 weeks of GAN diet
+  model_id: m_hko
+  strain_or_population: Rnf10-Flox and Rnf10-HKO mice injected with AAV-shCtrl or AAV-shCpt1a
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatohepatitis (MASH)
+    id: MONDO:0007027
+- context_id: ctx_aav_gan
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; AAV injected at 6 weeks of age, GAN diet from 8 to 32 weeks of age
+  model_id: m_aav_rnf10
+  strain_or_population: wild-type mice injected with AAV-Rnf10 or AAV-GFP
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatohepatitis (MASH)
+    id: MONDO:0007027
+- context_id: ctx_galnac_gan
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; GAN diet from 8 to 32 weeks of age, injections at 23, 26 and 29 weeks
+  model_id: m_gan
+  strain_or_population: GAN diet-fed wild-type mice treated with GalNAc-siNC or GalNAc-siRnf10-2
+experiments:
+- experiment_id: e1a
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_gan_liver
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol diet)
+    time:
+      value: 24
+      unit: weeks
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1b
+  locator: Figure 1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hfd_liver
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (HFD)
+    time:
+      value: 24
+      unit: weeks
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1c
+  locator: Figure 1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_obob_liver
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Lep
+      id: ENSMUSG00000059201
+    detail: ob/ob leptin-deficient mice
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1d
+  locator: Figure 1D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_prog_liver
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e1e
+  locator: Figure 1E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OA&PA (oleic acid and palmitic acid, 2:1)
+    dose:
+      value: 1.0
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1f
+  locator: Figure 1F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OA&PA (oleic acid and palmitic acid, 2:1)
+    dose:
+      value: 1.0
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1g
+  locator: Figure 1G
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1h
+  locator: Figure 1H
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e1i
+  locator: Figure 1I
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_human_liver
+  reported_n: 31
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e1j
+  locator: Figure 1J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OA&PA (oleic acid and palmitic acid, 2:1)
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2b
+  locator: Figure 2B
+  assay: UNRESOLVED:gross liver morphology photography
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e2c
+  locator: Figure 2C
+  assay: UNRESOLVED:body weight and body composition measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2d
+  locator: Figure 2D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2e
+  locator: Figure 2E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2f
+  locator: Figure 2F
+  assay: UNRESOLVED:hepatic lipid content assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2g
+  locator: Figure 2G
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2h
+  locator: Figure 2H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2i
+  locator: Figure 2I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e2j
+  locator: Figure 2J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3a
+  locator: Figure 3A
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3b
+  locator: Figure 3B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3c
+  locator: Figure 3C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3d
+  locator: Figure 3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3e
+  locator: Figure 3E
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3f
+  locator: Figure 3F
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e3g
+  locator: Figure 3G
+  assay: UNRESOLVED:insulin tolerance test
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: hepatocyte-specific Rnf10 deletion
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e4b
+  locator: Figure 4, A and B
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e4c
+  locator: Figure 4C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e4d
+  locator: Figure 4D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e4e
+  locator: Figure 4E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e4f_mp
+  locator: Figure 4F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e4f_am
+  locator: Figure 4F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e4f_hg
+  locator: Figure 4F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e5a
+  locator: Figure 5A
+  assay: UNRESOLVED:GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e5b
+  locator: Figure 5B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e5c
+  locator: Figure 5C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6a
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e6b
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e6c
+  locator: Figure 6C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e6d
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e6e
+  locator: Figure 6E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mphep
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: adenoviral Ad-Rnf10-Flag
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6f
+  locator: Figure 6F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6g
+  locator: Figure 6G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6h
+  locator: Figure 6H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: RNF10 lacking the RING finger domain (RNF10-delta-RING)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6i
+  locator: Figure 6I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e6j
+  locator: Figure 6J
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RNF10
+      id: ENSG00000022840
+    detail: transfected RNF10-Flag or RNF10-HA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e7b
+  locator: Figure 7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e7c
+  locator: Figure 7C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e7d
+  locator: Figure 7D
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e7e
+  locator: Figure 7E
+  assay: UNRESOLVED:gross liver morphology photography
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e7f
+  locator: Figure 7F
+  assay: UNRESOLVED:body weight and body composition measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e7g
+  locator: Figure 7G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e7h
+  locator: Figure 7H
+  assay: UNRESOLVED:hepatic lipid content assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e7i
+  locator: Figure 7I
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e8a
+  locator: Figure 8A
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e8b
+  locator: Figure 8B
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e8c
+  locator: Figure 8C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e8d
+  locator: Figure 8D
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e8e
+  locator: Figure 8E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hko_gan_aav
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cpt1a
+      id: ENSMUSG00000024900
+    detail: AAV8-TBG-shCpt1a injected via the tail vein
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter in an AAV8 vector
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9b
+  locator: Figure 9B
+  assay: UNRESOLVED:gross liver morphology photography
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e9c
+  locator: Figure 9C
+  assay: UNRESOLVED:body weight and body composition measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9d
+  locator: Figure 9D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9e
+  locator: Figure 9E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9f
+  locator: Figure 9F
+  assay: UNRESOLVED:hepatic lipid content assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9g
+  locator: Figure 9G
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9h
+  locator: Figure 9H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9i
+  locator: Figure 9I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e9j
+  locator: Figure 9J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10a
+  locator: Figure 10A
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10b
+  locator: Figure 10B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10c
+  locator: Figure 10C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10d
+  locator: Figure 10D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10e
+  locator: Figure 10E
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10f
+  locator: Figure 10F
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e10g
+  locator: Figure 10G
+  assay: UNRESOLVED:insulin tolerance test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: AAV8-TBG-Rnf10 hepatocyte-specific overexpression
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11b
+  locator: Figure 11B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11c
+  locator: Figure 11C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11d
+  locator: Figure 11D
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11e
+  locator: Figure 11E
+  assay: UNRESOLVED:body weight and body composition measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11f
+  locator: Figure 11F
+  assay: UNRESOLVED:gross liver morphology photography
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11g
+  locator: Figure 11G
+  assay: UNRESOLVED:body weight and body composition measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11h
+  locator: Figure 11H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11i
+  locator: Figure 11I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11j
+  locator: Figure 11J
+  assay: UNRESOLVED:hepatic lipid content assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e11k
+  locator: Figure 11K
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12a
+  locator: Figure 12A
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12b
+  locator: Figure 12B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12c
+  locator: Figure 12C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12d
+  locator: Figure 12D
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12e
+  locator: Figure 12E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12f
+  locator: Figure 12F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12g
+  locator: Figure 12G
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12h
+  locator: Figure 12H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12i
+  locator: Figure 12I
+  assay: UNRESOLVED:serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12j
+  locator: Figure 12J
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
+- experiment_id: e12k
+  locator: Figure 12K
+  assay: UNRESOLVED:insulin tolerance test
+  design: controlled_laboratory_experiment
+  context_id: ctx_galnac_gan
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf10
+      id: ENSMUSG00000041740
+    detail: GalNAc-conjugated siRnf10-2 given by subcutaneous injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values file
