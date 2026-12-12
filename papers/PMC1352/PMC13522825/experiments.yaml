@@ -1,0 +1,2030 @@
+schema_version: '0.4'
+paper_id: PMC13522825
+models:
+- model_id: m_stz_dn
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: DN mouse model was constructed by injecting with streptozotocin (STZ).
+- model_id: m_nsun4_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+  delivery:
+    mode: conditional
+    driver:
+      label: Cre line excising exon 4 of the floxed NSUN4 allele in proximal tubular cells, with Cre-negative littermates as NSUN4-WT controls
+      cell_type:
+      - kind: cell_type
+        label: epithelial cell of proximal tubule
+        id: CL:0002306
+  models_disease: []
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: db
+    detail: homozygous db/db mice, a spontaneous genetic model of type 2 diabetes
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: To enhance the generalizability of the conclusions, male C57BL/6 db/db mice and db/m mice (6–8 weeks, 25–30 g, SJA Laboratory Animal Co., Ltd.) were used as a genetic model of type 2 diabetes.
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: db/db mice spontaneously develop hyperglycaemia, insulin resistance, and progressive DN, closely mimicking the human disease course.
+contexts:
+- context_id: ctx_patient
+  taxon: NCBITaxon:9606
+  strain_or_population: kidney tissue from 10 patients with diabetic nephropathy diagnosed by renal biopsy and 10 patients with mild glomerular lesions
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adults
+  disease_state:
+    kind: disease
+    label: diabetic kidney disease
+    id: MONDO:0005016
+- context_id: ctx_hk2
+  taxon: NCBITaxon:9606
+  strain_or_population: HK-2 cells cultured in MEM with 10% fetal bovine serum
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  putative_source_organ: kidney
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HK-2
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: immortalised human renal tubular epithelial cell line
+  disease_state: null
+- context_id: ctx_ms_stz
+  taxon: NCBITaxon:10090
+  strain_or_population: STZ-induced diabetic nephropathy mice and citrate-buffer-injected controls, with lentiviral sh-NSUN4 and sh-CAMK1 injected into the kidneys
+  model_id: m_stz_dn
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male C57BL/6 mice, 6-8 weeks old and 20-24 g at the start
+  disease_state: null
+- context_id: ctx_ms_cko
+  taxon: NCBITaxon:10090
+  strain_or_population: NSUN4 conditional knockout (NSUN4-cKO) mice and Cre-negative littermate wild-type (NSUN4-WT) controls, with or without streptozotocin
+  model_id: m_nsun4_cko
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: proximal tubule
+    id: UBERON:0004134
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell of proximal tubule
+    id: CL:0002306
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male C57BL/6 mice, 6-8 weeks old and 20-24 g at the start
+  disease_state: null
+- context_id: ctx_ms_dbdb
+  taxon: NCBITaxon:10090
+  strain_or_population: db/db mice and db/m littermate controls
+  model_id: m_dbdb
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male C57BL/6 db/db and db/m mice, 6-8 weeks old and 25-30 g
+  disease_state: null
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  strain_or_population: RPISeq protein-RNA interaction prediction and UbiBrowser 2.0 E3 ligase substrate prediction
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+experiments:
+- experiment_id: PMC13522825.e001
+  locator: Figure 1A, LC-MS/MS of m5C in kidney tissue of DN patients and patients with mild glomerular lesions
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e002
+  locator: Figure 1B, m5C dot blot of kidney mRNA from DN patients and patients with mild glomerular lesions
+  assay: OBI:0002171
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e003
+  locator: Figure 1C, LC-MS/MS of m5C in kidney tissue of STZ-induced DN mice
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e004
+  locator: Figure 1D, m5C dot blot of kidney mRNA from STZ-induced DN mice
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e005
+  locator: Figure 1E, LC-MS/MS of m5C in HG-induced HK-2 cells
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: 30 mM D-glucose for 48 h to mimic high glucose
+    dose:
+      value: 30
+      unit: mM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e006
+  locator: Figure 1F, m5C dot blot of mRNA from HG-induced HK-2 cells
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: 30 mM D-glucose for 48 h to mimic high glucose
+    dose:
+      value: 30
+      unit: mM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e007
+  locator: Figure 1G, qRT-PCR of seven m5C writers in kidney tissue of DN patients
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e008
+  locator: Figure 1H, qRT-PCR of seven m5C writers in kidney tissue of STZ-induced DN mice
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e009
+  locator: Figure 1I, qRT-PCR of seven m5C writers in HG-induced HK-2 cells
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: 30 mM D-glucose for 48 h to mimic high glucose
+    dose:
+      value: 30
+      unit: mM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e010
+  locator: Figure 1J, western blot of NSUN4 in kidney tissue of DN patients
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e011
+  locator: Figure 1K, western blot of NSUN4 in kidney tissue of STZ-induced DN mice
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e012
+  locator: Figure 1L, western blot of NSUN4 in HG-induced HK-2 cells
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: 30 mM D-glucose for 48 h to mimic high glucose
+    dose:
+      value: 30
+      unit: mM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e013
+  locator: Figure 1M, m5C dot blot of HG-induced HK-2 cells transfected with pc-NSUN4
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: pcDNA3.1 NSUN4 vector (pc-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e014
+  locator: Figure 1N, m5C dot blot of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e015
+  locator: Figure S1A,B, qRT-PCR and western blot of NSUN4 in kidney tissue of db/db and db/m mice
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_dbdb
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e016
+  locator: Figure S2, immunofluorescence of NSUN4 in HK-2 cells under normal and high glucose
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: 30 mM D-glucose for 48 h to mimic high glucose
+    dose:
+      value: 30
+      unit: mM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e017
+  locator: Figure 2B, immunohistochemistry of NSUN4 in the proximal tubule of NSUN4-WT, NSUN4-cKO, STZ+NSUN4-WT and STZ+NSUN4-cKO mice
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e018
+  locator: Figure 2C, body weight of the four NSUN4-WT/cKO groups over 12 weeks
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e019
+  locator: Figure 2D, blood glucose of the four NSUN4-WT/cKO groups over 12 weeks
+  assay: UNRESOLVED:blood glucose measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e020
+  locator: Figure 2E, serum blood urea nitrogen of the four NSUN4-WT/cKO groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e021
+  locator: Figure 2F, serum creatinine of the four NSUN4-WT/cKO groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e022
+  locator: Figure 2G, urine N-acetyl-beta-D-glucosaminidase of the four NSUN4-WT/cKO groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e023
+  locator: Figure 2H, urinary albumin-to-creatinine ratio of the four NSUN4-WT/cKO groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e024
+  locator: Figure 2I,K, haematoxylin and eosin staining and renal tubular damage score of the four NSUN4-WT/cKO groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e025
+  locator: Figure 2J,L, periodic acid-Schiff staining and glomerular damage score of the four NSUN4-WT/cKO groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e026
+  locator: Figure 2M, TUNEL staining of kidney sections of the four NSUN4-WT/cKO groups
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e027
+  locator: Figure 2N, dihydroethidium staining of kidney sections of the four NSUN4-WT/cKO groups
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e028
+  locator: Figure 2O, transmission electron microscopy of kidney mitochondria of the four NSUN4-WT/cKO groups
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e029
+  locator: Figure 2P, western blot of Mfn1, Mfn2, Fis1, p-Drp1 Ser616 and Drp1 in kidney tissue of the four NSUN4-WT/cKO groups
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e030
+  locator: Figure S3A, MitoSOX Red staining of kidney sections of the four NSUN4-WT/cKO groups
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e031
+  locator: Figure S3B, ATP assay of kidney tissue of the four NSUN4-WT/cKO groups
+  assay: OBI:0002175
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e032
+  locator: Figure S3C, mitochondrial aspect ratio of the four NSUN4-WT/cKO groups
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_cko
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: Cre-LoxP conditional knockout of NSUN4 in proximal tubular cells (NSUN4-cKO)
+- experiment_id: PMC13522825.e033
+  locator: Figure 3A, qRT-PCR of NSUN4 in HK-2 cells transfected with sh-NSUN4
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e034
+  locator: Figure 3B, western blot of NSUN4 in HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e035
+  locator: Figure 3C, qRT-PCR of NSUN4 in HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e036
+  locator: Figure 3D, western blot of NSUN4 in HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e037
+  locator: Figure 3E, western blot of Mfn1, Mfn2, Fis1, p-Drp1 Ser616 and Drp1 in HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e038
+  locator: Figure 3F, JC-1 staining of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e039
+  locator: Figure 3G, MitoSOX Red staining of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e040
+  locator: Figure 3H, ATP assay of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0002175
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e041
+  locator: Figure 3I, EdU assay of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e042
+  locator: Figure 3J, TUNEL staining of HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e043
+  locator: Figure 4A, m5C MeRIP of SMURF1 mRNA in HG-induced HK-2 cells transfected with sh-NSUN4
+  assay: UNRESOLVED:methylated RNA immunoprecipitation with an m5C antibody
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e044
+  locator: Figure 4B, RNA pull-down of ALYREF with unmethylated (oligo-C) and m5C-modified (oligo-m5C) SMURF1 RNA fragments
+  assay: UNRESOLVED:biotinylated RNA pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e045
+  locator: Figure 4C, RPISeq prediction of the ALYREF-SMURF1 interaction
+  assay: UNRESOLVED:in silico interaction prediction with RPISeq and UbiBrowser
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e046
+  locator: Figure 4D, RIP of SMURF1 mRNA with anti-ALYREF and anti-IgG in HK-2 cells
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e047
+  locator: Figure 4E, qRT-PCR of SMURF1 in HG-induced HK-2 cells transfected with sh-ALYREF, pc-ALYREF-WT or pc-ALYREF-MUT
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ALYREF
+      id: ENSG00000183684
+    detail: shRNA against ALYREF (sh-ALYREF) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e048
+  locator: Figure 4F, western blot of SMURF1 and ALYREF in HG-induced HK-2 cells transfected with sh-ALYREF, pc-ALYREF-WT or pc-ALYREF-MUT
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ALYREF
+      id: ENSG00000183684
+    detail: shRNA against ALYREF (sh-ALYREF) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e049
+  locator: Figure 4G, RIP of SMURF1 mRNA with anti-ALYREF and anti-IgG in HK-2 cells transfected with sh-NSUN4
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: shRNA against NSUN4 (sh-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e050
+  locator: Figure 4G, RIP of SMURF1 mRNA with anti-ALYREF and anti-IgG in HK-2 cells transfected with pc-NSUN4
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSUN4
+      id: ENSG00000117481
+    detail: pcDNA3.1 NSUN4 vector (pc-NSUN4) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e051
+  locator: Figure 4H, actinomycin D chase of SMURF1 mRNA in HG-induced HK-2 cells transfected with sh-NSUN4 and pc-ALYREF-WT or pc-ALYREF-MUT
+  assay: UNRESOLVED:actinomycin D mRNA stability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: actinomycin D
+      id: CHEBI:27666
+    detail: actinomycin D to block transcription in the mRNA stability assay
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e052
+  locator: Figure 4I, qRT-PCR of SMURF1 in kidney tissue of DN patients
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e053
+  locator: Figure 4J, western blot of SMURF1 in kidney tissue of DN patients
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e054
+  locator: Figure 4K, qRT-PCR of SMURF1 in kidney tissue of STZ-induced DN mice
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e055
+  locator: Figure 4L, western blot of SMURF1 in kidney tissue of STZ-induced DN mice
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e056
+  locator: Figure 4M, correlation of NSUN4 and SMURF1 expression in kidney tissue of DN patients
+  assay: UNRESOLVED:Pearson correlation analysis
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e057
+  locator: Figure S1C,D, qRT-PCR and western blot of SMURF1 in kidney tissue of db/db and db/m mice
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_dbdb
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e058
+  locator: Figure 5A, qRT-PCR of SMURF1 in HK-2 cells transfected with pc-SMURF1
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e059
+  locator: Figure 5B, western blot of SMURF1 in HK-2 cells transfected with pc-SMURF1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e060
+  locator: Figure 5C, qRT-PCR of SMURF1 in HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e061
+  locator: Figure 5D, western blot of SMURF1 in HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e062
+  locator: Figure 5E, western blot of Mfn1, Mfn2, Fis1, p-Drp1 Ser616 and Drp1 in HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e063
+  locator: Figure 5F, JC-1 staining of HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e064
+  locator: Figure 5G, MitoSOX Red staining of HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e065
+  locator: Figure 5H, ATP assay of HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0002175
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e066
+  locator: Figure 5I, EdU assay of HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e067
+  locator: Figure 5J, TUNEL staining of HG-induced HK-2 cells co-transfected with sh-NSUN4 and pc-SMURF1
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e068
+  locator: Figure 6A, UbiBrowser 2.0 prediction of E3 ubiquitin ligases of CAMK1
+  assay: UNRESOLVED:in silico interaction prediction with RPISeq and UbiBrowser
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e069
+  locator: Figure 6B, co-immunoprecipitation of SMURF1 and CAMK1 in HK-2 cells
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e070
+  locator: Figure 6C, western blot of SMURF1 and CAMK1 in HK-2 cells transfected with pc-SMURF1 or sh-SMURF1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e071
+  locator: Figure 6D, qRT-PCR of CAMK1 in HK-2 cells transfected with pc-SMURF1 or sh-SMURF1
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e072
+  locator: Figure 6E, ubiquitination assay of endogenous CAMK1 in HK-2 cells transfected with HA-Ub and pc-SMURF1
+  assay: UNRESOLVED:ubiquitination assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: pcDNA3.1 SMURF1 vector (pc-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e073
+  locator: Figure 6F, western blot of CAMK1 in HG-induced HK-2 cells transfected with sh-SMURF1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SMURF1
+      id: ENSG00000198742
+    detail: shRNA against SMURF1 (sh-SMURF1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e074
+  locator: Figure 6G, cycloheximide chase of CAMK1 in HG-induced HK-2 cells transfected with sh-SMURF1
+  assay: UNRESOLVED:cycloheximide chase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cycloheximide
+      id: CHEBI:27641
+    detail: cycloheximide chase to block protein synthesis
+    dose:
+      value: 25
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e075
+  locator: Figure 6H, western blot of CAMK1 in kidney tissue of DN patients
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e076
+  locator: Figure 6I, western blot of CAMK1 in kidney tissue of STZ-induced DN mice
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozocin
+      id: CHEBI:9288
+    detail: intraperitoneal streptozotocin on five consecutive days to induce diabetic nephropathy
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+- experiment_id: PMC13522825.e077
+  locator: Figure 6J, correlation of SMURF1 and CAMK1 protein levels in kidney tissue of DN patients
+  assay: UNRESOLVED:Pearson correlation analysis
+  design: case_control
+  context_id: ctx_patient
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e078
+  locator: Figure S1E, western blot of CAMK1 in kidney tissue of db/db and db/m mice
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_dbdb
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13522825.e079
+  locator: Figure 7A, western blot of CAMK1 in HK-2 cells transfected with sh-CAMK1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e080
+  locator: Figure 7B, western blot of CAMK1 in HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e081
+  locator: Figure 7C, western blot of Mfn1, Mfn2, Fis1, p-Drp1 Ser616 and Drp1 in HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e082
+  locator: Figure 7D, JC-1 staining of HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e083
+  locator: Figure 7E, MitoSOX Red staining of HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e084
+  locator: Figure 7F, ATP assay of HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0002175
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e085
+  locator: Figure 7G, EdU assay of HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e086
+  locator: Figure 7H, TUNEL staining of HG-induced HK-2 cells co-transfected with sh-SMURF1 and sh-CAMK1
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CAMK1
+      id: ENSG00000134072
+    detail: shRNA against CAMK1 (sh-CAMK1) transfected into HK-2 cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13522825.e087
+  locator: Figure 8B, western blot of NSUN4, SMURF1 and CAMK1 in kidney tissue of control, STZ, STZ+sh-NSUN4 and STZ+sh-NSUN4+sh-CAMK1 mice
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e088
+  locator: Figure 8C, body weight of the four STZ/lentivirus groups over 12 weeks
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e089
+  locator: Figure 8D, blood glucose of the four STZ/lentivirus groups over 12 weeks
+  assay: UNRESOLVED:blood glucose measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e090
+  locator: Figure 8E, serum blood urea nitrogen of the four STZ/lentivirus groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e091
+  locator: Figure 8F, serum creatinine of the four STZ/lentivirus groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e092
+  locator: Figure 8G, urine N-acetyl-beta-D-glucosaminidase of the four STZ/lentivirus groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e093
+  locator: Figure 8H, urinary albumin-to-creatinine ratio of the four STZ/lentivirus groups
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e094
+  locator: Figure 8I,J, haematoxylin and eosin staining and renal tubular damage score of the four STZ/lentivirus groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e095
+  locator: Figure 8I,K, periodic acid-Schiff staining and glomerular damage score of the four STZ/lentivirus groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e096
+  locator: Figure 8L, TUNEL staining of kidney sections of the four STZ/lentivirus groups
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e097
+  locator: Figure 8M, dihydroethidium staining of kidney sections of the four STZ/lentivirus groups
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e098
+  locator: Figure 8N, transmission electron microscopy of kidney mitochondria of the four STZ/lentivirus groups
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e099
+  locator: Figure 8O, western blot of Mfn1, Mfn2, Fis1, p-Drp1 Ser616 and Drp1 in kidney tissue of the four STZ/lentivirus groups
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e100
+  locator: Figure S4A, MitoSOX Red staining of kidney sections of the four STZ/lentivirus groups
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e101
+  locator: Figure S4B, ATP assay of kidney tissue of the four STZ/lentivirus groups
+  assay: OBI:0002175
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+- experiment_id: PMC13522825.e102
+  locator: Figure S4C, mitochondrial aspect ratio of the four STZ/lentivirus groups
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_stz
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nsun4
+      id: ENSMUSG00000028706
+    detail: lentiviral shRNA against NSUN4 injected into the kidneys
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
