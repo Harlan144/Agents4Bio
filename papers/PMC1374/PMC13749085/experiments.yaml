@@ -1,0 +1,384 @@
+schema_version: '0.4'
+paper_id: PMC13749085
+models:
+- model_id: lepr_db_het_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: Age-matched heterozygous db/+ controls, carrying one native Lepr db mutant
+      allele. The article does not specify the underlying sequence lesion; these animals
+      are not presented as the diabetic model.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: lepr_db_hom_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: Homozygous Lepr db/db diabetic mice, B6.BKS(D)-Leprdb/J. The article identifies
+      the db allele but does not specify a sequence lesion or a whole-gene deletion.
+      Hyperglycemia of at least 350 mg/dL confirmed the diabetic profile.
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: Given that females are generally protected from cardiovascular disease
+      for much of their lives but may lose this advantage in T2D, and HSP70 might
+      be a possible therapeutic target (de Oliveira et al., 2019), we examined the
+      contribution of HSP70 to vascular dysfunction in a T2D diabetic female (db/db)
+      model.
+contexts:
+- context_id: aorta_control
+  model_id: lepr_db_het_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Age-matched heterozygous db/+ controls from The Jackson Laboratory
+  anatomy:
+  - kind: anatomy
+    label: thoracic aorta
+    id: UBERON:0001515
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Harvested at 16 weeks; thoracic aorta used as isolated 2 mm rings
+    for force measurement or as bulk tissue lysate for immunoblotting. Endothelial
+    status is not specified.
+- context_id: serum_control
+  model_id: lepr_db_het_model
+  taxon: NCBITaxon:10090
+  strain_or_population: Age-matched heterozygous db/+ controls from The Jackson Laboratory
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Blood collected from the abdominal aorta at 16 weeks, then separated
+    into serum, snap-frozen, and later immunoblotted.
+- context_id: aorta_dbdb
+  model_id: lepr_db_hom_model
+  taxon: NCBITaxon:10090
+  strain_or_population: B6.BKS(D)-Leprdb/J homozygous db/db mice from The Jackson
+    Laboratory
+  anatomy:
+  - kind: anatomy
+    label: thoracic aorta
+    id: UBERON:0001515
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Harvested at 16 weeks; thoracic aorta used as isolated 2 mm rings
+    for force measurement or as bulk tissue lysate for immunoblotting. Endothelial
+    status is not specified.
+- context_id: serum_dbdb
+  model_id: lepr_db_hom_model
+  taxon: NCBITaxon:10090
+  strain_or_population: B6.BKS(D)-Leprdb/J homozygous db/db mice from The Jackson
+    Laboratory
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Blood collected from the abdominal aorta at 16 weeks, then separated
+    into serum, snap-frozen, and later immunoblotted.
+experiments:
+- experiment_id: pe_curve_control_vehicle
+  locator: Figure 1A-C; DMT620M isometric wire myography of 2 mm thoracic aortic rings
+    in PSS at 37 °C, carbogen aeration, approximately 5 mN resting tension. Cumulative
+    PE response, AUC and maximal force; exact concentration steps are not listed.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_control
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    detail: DMSO vehicle was applied to the ring for 30 min before phenylephrine.
+      The final DMSO concentration was not reported. Cumulative phenylephrine (CHEBI:8093),
+      1 nM to 100 µM, followed preincubation; force AUC used the trapezoidal rule.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_curve_control_ver
+  locator: Figure 1A-C; DMT620M isometric wire myography of 2 mm thoracic aortic rings
+    in PSS at 37 °C, carbogen aeration, approximately 5 mN resting tension. Cumulative
+    PE response, AUC and maximal force; exact concentration steps are not listed.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_control
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: VER155008
+    detail: VER155008 in DMSO was applied to the ring for 30 min before phenylephrine,
+      with DMSO vehicle as the matched treatment comparator. The final DMSO concentration
+      was not reported. Cumulative phenylephrine (CHEBI:8093), 1 nM to 100 µM, followed
+      preincubation; force AUC used the trapezoidal rule.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+    dose:
+      value: 10
+      unit: µM
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_time_control_vehicle
+  locator: Figure 1D-F; DMT620M isometric wire myography at 37 °C after single-dose
+    PE. Methods records 15 min at 1 s intervals; the representative trace displays
+    0-600 s. Bi-exponential fits describe phasic transition force and tonic force
+    at 15 min, relative to baseline.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_control
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    detail: DMSO vehicle was applied to the ring for 30 min before phenylephrine.
+      The final DMSO concentration was not reported. A single 1 µM phenylephrine (CHEBI:8093)
+      challenge followed preincubation; force was recorded for 900 s at 1 s intervals.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_time_control_ver
+  locator: Figure 1D-F; DMT620M isometric wire myography at 37 °C after single-dose
+    PE. Methods records 15 min at 1 s intervals; the representative trace displays
+    0-600 s. Bi-exponential fits describe phasic transition force and tonic force
+    at 15 min, relative to baseline.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_control
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: VER155008
+    detail: VER155008 in DMSO was applied to the ring for 30 min before phenylephrine,
+      with DMSO vehicle as the matched treatment comparator. The final DMSO concentration
+      was not reported. A single 1 µM phenylephrine (CHEBI:8093) challenge followed
+      preincubation; force was recorded for 900 s at 1 s intervals.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+    dose:
+      value: 10
+      unit: µM
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: hsp70_aorta_control
+  locator: Figure 1G,I,K-L; Western blot of bulk thoracic aorta, 10 µg protein per
+    lane, normalized to beta-actin. Total HSP70 signal includes cytosolic and membrane-bound
+    protein and is not isoform resolved. K-L derive a serum-to-aorta ratio and H index
+    from the associated blot measurements.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: aorta_control
+  reported_n: 4-5 mice per genotype group; exact panel allocation and overlap with
+    functional assays are unstated. Total study n is 20 mice.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: hsp70_serum_control
+  locator: Figure 1H,J,K-L; Western blot of 10 µL serum per lane, normalized to total
+    protein load. HSP70 is measured as the whole family without isoform resolution.
+    K-L derive a serum-to-aorta ratio and H index from the associated blot measurements.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: serum_control
+  reported_n: 4-5 mice per genotype group; exact panel allocation and overlap with
+    functional assays are unstated. Total study n is 20 mice.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_curve_dbdb_vehicle
+  locator: Figure 1A-C; DMT620M isometric wire myography of 2 mm thoracic aortic rings
+    in PSS at 37 °C, carbogen aeration, approximately 5 mN resting tension. Cumulative
+    PE response, AUC and maximal force; exact concentration steps are not listed.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_dbdb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    detail: DMSO vehicle was applied to the ring for 30 min before phenylephrine.
+      The final DMSO concentration was not reported. Cumulative phenylephrine (CHEBI:8093),
+      1 nM to 100 µM, followed preincubation; force AUC used the trapezoidal rule.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_curve_dbdb_ver
+  locator: Figure 1A-C; DMT620M isometric wire myography of 2 mm thoracic aortic rings
+    in PSS at 37 °C, carbogen aeration, approximately 5 mN resting tension. Cumulative
+    PE response, AUC and maximal force; exact concentration steps are not listed.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_dbdb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: VER155008
+    detail: VER155008 in DMSO was applied to the ring for 30 min before phenylephrine,
+      with DMSO vehicle as the matched treatment comparator. The final DMSO concentration
+      was not reported. Cumulative phenylephrine (CHEBI:8093), 1 nM to 100 µM, followed
+      preincubation; force AUC used the trapezoidal rule.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+    dose:
+      value: 10
+      unit: µM
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_time_dbdb_vehicle
+  locator: Figure 1D-F; DMT620M isometric wire myography at 37 °C after single-dose
+    PE. Methods records 15 min at 1 s intervals; the representative trace displays
+    0-600 s. Bi-exponential fits describe phasic transition force and tonic force
+    at 15 min, relative to baseline.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_dbdb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    detail: DMSO vehicle was applied to the ring for 30 min before phenylephrine.
+      The final DMSO concentration was not reported. A single 1 µM phenylephrine (CHEBI:8093)
+      challenge followed preincubation; force was recorded for 900 s at 1 s intervals.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pe_time_dbdb_ver
+  locator: Figure 1D-F; DMT620M isometric wire myography at 37 °C after single-dose
+    PE. Methods records 15 min at 1 s intervals; the representative trace displays
+    0-600 s. Bi-exponential fits describe phasic transition force and tonic force
+    at 15 min, relative to baseline.
+  assay: UNRESOLVED:isometric wire myography
+  design: controlled_laboratory_experiment
+  context_id: aorta_dbdb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: VER155008
+    detail: VER155008 in DMSO was applied to the ring for 30 min before phenylephrine,
+      with DMSO vehicle as the matched treatment comparator. The final DMSO concentration
+      was not reported. A single 1 µM phenylephrine (CHEBI:8093) challenge followed
+      preincubation; force was recorded for 900 s at 1 s intervals.
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+    dose:
+      value: 10
+      unit: µM
+  reported_n: 6-7 mice per group; exact arm allocation and within-mouse ring pairing
+    are unstated. Total study n is 20 mice, with overlap across assays unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: hsp70_aorta_dbdb
+  locator: Figure 1G,I,K-L; Western blot of bulk thoracic aorta, 10 µg protein per
+    lane, normalized to beta-actin. Total HSP70 signal includes cytosolic and membrane-bound
+    protein and is not isoform resolved. K-L derive a serum-to-aorta ratio and H index
+    from the associated blot measurements.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: aorta_dbdb
+  reported_n: 4-5 mice per genotype group; exact panel allocation and overlap with
+    functional assays are unstated. Total study n is 20 mice.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: hsp70_serum_dbdb
+  locator: Figure 1H,J,K-L; Western blot of 10 µL serum per lane, normalized to total
+    protein load. HSP70 is measured as the whole family without isoform resolution.
+    K-L derive a serum-to-aorta ratio and H index from the associated blot measurements.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: serum_dbdb
+  reported_n: 4-5 mice per genotype group; exact panel allocation and overlap with
+    functional assays are unstated. Total study n is 20 mice.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
