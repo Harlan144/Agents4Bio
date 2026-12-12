@@ -297,7 +297,9 @@ def _fit_all_features(
         se_ols = np.sqrt(rss / df_resid * var_factor)
         is_const = np.std(Yb, axis=0) < 1e-12
         with np.errstate(divide="ignore", invalid="ignore"):
-            pval = 2.0 * stats.t.sf(np.abs(coef[1] / se_ols), df_resid)
+            zero_resid_zero_eff = (~is_const) & (se_ols < 1e-12) & (np.abs(coef[1]) < 1e-12)
+            t_stat = np.where(zero_resid_zero_eff, 0.0, coef[1] / se_ols)
+            pval = 2.0 * stats.t.sf(np.abs(t_stat), df_resid)
         if metric_name == "hedges_g":
             is_case = X[:, 1] > 0.5
             y1 = Yb[is_case]
@@ -308,14 +310,20 @@ def _fit_all_features(
             j_corr = 1.0 - 3.0 / (4.0 * df - 1.0)
             n_denom = n
             with np.errstate(divide="ignore", invalid="ignore"):
-                d = coef[1] / sigma
+                d = np.where(zero_resid_zero_eff, 0.0, coef[1] / sigma)
                 g = j_corr * d
-                se = j_corr * np.sqrt((se_ols / sigma) ** 2 + (d ** 2) / (2.0 * n_denom))
+                se = np.where(
+                    zero_resid_zero_eff,
+                    0.0,
+                    j_corr * np.sqrt((se_ols / sigma) ** 2 + (d ** 2) / (2.0 * n_denom)),
+                )
             res = np.column_stack([g, se, pval])
             res[zero_sigma] = [np.nan, np.nan, np.nan]
             res[is_const] = [0.0, np.nan, 1.0]
         else:
-            res = np.column_stack([coef[1], se_ols, pval])
+            beta_ols = np.where(zero_resid_zero_eff, 0.0, coef[1])
+            se_out = np.where(zero_resid_zero_eff, 0.0, se_ols)
+            res = np.column_stack([beta_ols, se_out, pval])
             res[is_const] = [0.0, np.nan, 1.0]
         out[batch] = res
     row_fitter = _fit_feature_hedges_g if metric_name == "hedges_g" else _fit_feature_ols
@@ -400,6 +408,8 @@ def _fit_feature_ols(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]
     if np.nanstd(ym) < 1e-12:
         return 0.0, np.nan, 1.0
     res = sm.OLS(ym, Xm).fit()
+    if float(res.bse[1]) < 1e-12 and abs(float(res.params[1])) < 1e-12:
+        return 0.0, 0.0, 1.0
     return float(res.params[1]), float(res.bse[1]), float(res.pvalues[1])
 
 
@@ -458,6 +468,8 @@ def _fit_feature_hedges_g(y: np.ndarray, X: np.ndarray) -> tuple[float, float, f
         if sigma < 1e-12:
             return np.nan, np.nan, np.nan
         res = sm.OLS(ym, Xm).fit()
+        if float(res.bse[1]) < 1e-12 and abs(float(res.params[1])) < 1e-12:
+            return 0.0, 0.0, 1.0
         d = float(res.params[1]) / sigma
         var_factor = (float(res.bse[1]) / sigma) ** 2
         n_denom = len(ym)
@@ -1649,6 +1661,12 @@ def _run_survival_contrast_models(
     ties = cdoc.get("ties", "breslow")
     feature_id = cdoc.get("outcome_feature_id", "survival")
     author_spec = cdoc.get("author_model_spec") or {}
+    requested_metric = author_spec.get("effect_metric")
+    if requested_metric is not None:
+        raise ValueError(
+            f"Survival contrast '{cid}': author_model_spec.effect_metric={requested_metric!r} "
+            "is not allowed for survival contrasts (survival contrasts always report 'log_HR')"
+        )
     author_unit = author_spec.get("unit", "replicate")
     author_test = author_spec.get("test")
 

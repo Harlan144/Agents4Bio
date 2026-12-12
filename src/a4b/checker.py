@@ -1419,6 +1419,12 @@ def _validate_survival_contrasts(
         if cdoc.get("variable_type") != "survival":
             continue
         cid = cdoc["contrast_id"]
+        requested_metric = (cdoc.get("author_model_spec") or {}).get("effect_metric")
+        if requested_metric is not None:
+            errors.append(
+                f"Survival contrast '{cid}': author_model_spec.effect_metric={requested_metric!r} "
+                "is not allowed for survival contrasts (survival contrasts always report 'log_HR')"
+            )
         gcol = cdoc["group_column"]
         if gcol not in samples_df.columns:
             continue

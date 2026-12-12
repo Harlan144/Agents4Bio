@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_DS = REPO_ROOT / "examples" / "datasets" / "GSE_DEMO_01"
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from a4b.checker import check_dataset_tables  # noqa: E402
 from a4b.compiler import classify_claim_reproduction, classify_model_comparison  # noqa: E402
 from a4b.disease_view import classify_recomputed_link  # noqa: E402
 from a4b.models import (  # noqa: E402
@@ -29,10 +30,12 @@ from a4b.models import (  # noqa: E402
     _fit_feature_ols,
     _normalize_for_contrast,
     _run_panel_model,
+    _run_survival_contrast_models,
     run_dataset_models,
 )
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_validator import load_and_validate  # noqa: E402
+from a4b.sdk import survival_matrix  # noqa: E402
 
 CONTRAST_ID = "SYN_69.c"
 SYN_PARSE = """from a4b import sdk
@@ -439,6 +442,165 @@ def test_hedges_g_and_mean_difference_edge_cases(tmp_path: Path) -> None:
     for bad_metric in ("log2FC", "SMD_or_diff", "log_HR"):
         with pytest.raises(ValueError, match="unsupported author_model_spec.effect_metric"):
             _contrast_effect_metric("phenotype_measurements", {"contrast_id": "c", "author_model_spec": {"effect_metric": bad_metric}})
+
+
+def test_constant_and_zero_variance_batch_vs_row_parity(tmp_path: Path) -> None:
+    sids = ["C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4"]
+    meta_complete = pd.DataFrame(
+        {
+            "sample_id": sids,
+            "replicate_unit_id": sids,
+            "group": ["case"] * 4 + ["ref"] * 4,
+            "batch": [1, 2, 1, 2, 1, 2, 1, 2],
+        }
+    )
+    meta_nan_cov = meta_complete.copy()
+    meta_nan_cov["batch"] = [1.0, 2.0, 1.0, np.nan, 1.0, 2.0, 1.0, 2.0]
+
+    # Constant everywhere, zero within-group SD with differing means, and covariate-only (zero residual SD, zero group effect)
+    expr = pd.DataFrame(
+        [
+            [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+            [10.0, 10.0, 10.0, 10.0, 5.0, 5.0, 5.0, 5.0],
+            [1.0, 2.0, 1.0, 2.0, 1.0, 2.0, 1.0, 2.0],
+            [11.0, 12.0, 10.5, 13.0, 4.0, 6.0, 5.5, 7.0],
+        ],
+        index=["const_all", "zero_sd_diff", "cov_only_zero_resid", "normal"],
+        columns=sids,
+    )
+    info = _contrast_normalization(expr, meta_complete, "group", "case", "ref", "phenotype_measurements")
+    norm_expr = _normalize_for_contrast(expr, "phenotype_measurements", info)
+
+    # Row-path fixture drops C4 in covariates (or via NaN in C4) while preserving identical finite subset
+    expr_row = expr.copy()
+    expr_row.loc[:, "C4"] = np.nan
+    norm_row = _normalize_for_contrast(expr_row, "phenotype_measurements", info)
+
+    for metric in ("hedges_g", "mean_difference"):
+        for covs in ([], ["batch"]):
+            res_batch = _run_panel_model(
+                norm_expr.drop(columns=["C4"]),
+                expr.drop(columns=["C4"]),
+                meta_complete[meta_complete["sample_id"] != "C4"].reset_index(drop=True),
+                "sim",
+                "m1_replicate_adjusted",
+                "group",
+                "case",
+                "ref",
+                covs,
+                metric,
+                tmp_path,
+            ).set_index("feature_id")
+            res_row = _run_panel_model(
+                norm_row,
+                expr_row,
+                meta_complete if not covs else meta_nan_cov,
+                "sim",
+                "m1_replicate_adjusted",
+                "group",
+                "case",
+                "ref",
+                covs,
+                metric,
+                tmp_path,
+            ).set_index("feature_id")
+
+            for fid in ("const_all", "zero_sd_diff", "cov_only_zero_resid"):
+                assert res_batch.loc[fid, "effect_metric"] == res_row.loc[fid, "effect_metric"] == metric
+                assert res_batch.loc[fid, "model_status"] == res_row.loc[fid, "model_status"]
+                for col in ("effect", "std_error", "p_value", "q_value"):
+                    b_val = float(res_batch.loc[fid, col])
+                    r_val = float(res_row.loc[fid, col])
+                    if np.isnan(b_val):
+                        assert np.isnan(r_val), f"{metric} {covs} {fid} {col}: batch=NaN vs row={r_val}"
+                    else:
+                        assert r_val == pytest.approx(b_val, rel=1e-6, abs=1e-6)
+
+            assert res_batch.loc["const_all", "model_status"] == "estimable"
+            assert float(res_batch.loc["const_all", "effect"]) == 0.0
+            assert float(res_batch.loc["const_all", "p_value"]) == 1.0
+            assert float(res_batch.loc["const_all", "q_value"]) == pytest.approx(1.0)
+            if metric == "hedges_g":
+                assert res_batch.loc["zero_sd_diff", "model_status"] == "not_estimable_zero_variance"
+                assert np.isnan(res_batch.loc["zero_sd_diff", "effect"])
+                assert np.isnan(res_batch.loc["zero_sd_diff", "p_value"])
+                assert np.isnan(res_batch.loc["zero_sd_diff", "q_value"])
+
+    # Direct fitter parity check on constant & zero-residual-variance rows with covariates
+    X3 = np.column_stack([np.ones(6), [1, 1, 1, 0, 0, 0], [0, 1, 0, 1, 0, 1]])
+    y_df = pd.DataFrame(
+        [[5.0] * 6, [10.0, 10.0, 10.0, 5.0, 5.0, 5.0], [1.0, 2.0, 1.0, 2.0, 1.0, 2.0]],
+        index=["const", "zero_sd", "cov_only"],
+        columns=[f"s{i}" for i in range(6)],
+    )
+    for metric in ("hedges_g", "mean_difference"):
+        batch_df = _fit_all_features(y_df, list(y_df.columns), X3, metric_name=metric)
+        row_fn = _fit_feature_hedges_g if metric == "hedges_g" else _fit_feature_ols
+        for fid in y_df.index:
+            r_vals = row_fn(y_df.loc[fid].to_numpy(dtype=float), X3)
+            b_vals = tuple(batch_df.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float))
+            for bv, rv in zip(b_vals, r_vals):
+                if np.isnan(bv):
+                    assert np.isnan(rv)
+                else:
+                    assert rv == pytest.approx(bv, rel=1e-12, abs=1e-12)
+
+
+def test_survival_contrast_refuses_effect_metric_and_schema_rejects_log_hr(session_reg: Registry) -> None:
+    base_contrast = {
+        "schema_version": "0.1",
+        "contrast_id": "SYN_SURV.c1",
+        "dataset_id": "SYN_SURV",
+        "question_title": "Survival?",
+        "variable": {"kind": "drug"},
+        "variable_type": "survival",
+        "group_column": "treatment",
+        "case_value": "treated",
+        "reference_value": "control",
+        "unit_of_replication": "animal",
+        "context": {"taxon": "NCBITaxon:10090"},
+    }
+    # Schema rejects log_HR in author_model_spec.effect_metric for both survival and non-survival contrasts.
+    assert load_and_validate({**base_contrast, "author_model_spec": {"effect_metric": "log_HR"}}, "contrast.schema.json", REPO_ROOT) != []
+    non_surv = {**base_contrast, "variable_type": "two_group", "author_model_spec": {"effect_metric": "log_HR"}}
+    assert load_and_validate(non_surv, "contrast.schema.json", REPO_ROOT) != []
+
+    manifest = {
+        "schema_version": "0.1",
+        "registry_version": "2026.12.ensembl-verified-v0.2",
+        "dataset_id": "SYN_SURV",
+        "taxon": "NCBITaxon:10090",
+        "modality": "OBI:0002186",
+        "declared_scale": "time_to_event",
+        "unit_of_replication": "animal",
+        "replicate_unit_evidence": "paper_text",
+        "expected_sample_count": 6,
+        "sources": [{"url": None, "local_name": "a.tsv", "sha256": "0" * 64, "bytes": 1}],
+        "exclusions": [],
+        "positive_controls": [],
+        "parser": {"entrypoint": "parse.py:load_dataset"},
+    }
+    samples = pd.DataFrame(
+        {
+            "sample_id": ["S1", "S2", "S3", "S4", "S5", "S6"],
+            "replicate_unit_id": ["S1", "S2", "S3", "S4", "S5", "S6"],
+            "treatment": ["treated", "treated", "treated", "control", "control", "control"],
+            "time": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "event": [1, 1, 0, 1, 0, 0],
+        }
+    )
+    matrix = survival_matrix(samples)
+
+    for disallowed in ("hedges_g", "mean_difference", "log2FC"):
+        bad_surv = {**base_contrast, "author_model_spec": {"unit": "replicate", "effect_metric": disallowed}}
+        res, _ = check_dataset_tables(manifest, [bad_surv], samples, matrix, session_reg)
+        assert not res.passed
+        assert any("effect_metric" in err and "survival" in err for err in res.hard_errors)
+
+        ok_res, _ = check_dataset_tables(manifest, [base_contrast], samples, matrix, session_reg)
+        assert ok_res.passed
+        with pytest.raises(ValueError, match="not allowed for survival contrasts"):
+            _run_survival_contrast_models(bad_surv, samples, matrix, ok_res)
 
 
 def test_compiler_and_disease_view_support_hedges_g_and_mean_difference(session_reg: Registry) -> None:

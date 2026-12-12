@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import inspect
 import shutil
 import sqlite3
 import sys
@@ -18,6 +19,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from a4b.compiler import (  # noqa: E402
     DEFAULT_PLACEHOLDER_PRIOR,
     MIN_EMPIRICAL_PRIOR_CONTRASTS,
+    _normalise_stratum_label,
     _score_observations_specificity,
     compile_map,
     compute_specificity_score,
@@ -148,7 +150,8 @@ def test_seed_terms_marks_specificity_priors_as_placeholder() -> None:
     assert reg.specificity_priors == {}
     assert reg.specificity_priors_is_placeholder is True
 
-    # Seed priors are ALWAYS placeholder regardless of YAML is_placeholder flags.
+    # Seed priors are ALWAYS placeholder regardless of YAML is_placeholder flags, and dead kwarg is removed.
+    assert "seed_is_placeholder" not in inspect.signature(_score_observations_specificity).parameters
     for data in (
         {"registry_version": "x", "terms": [], "specificity_priors": {"values": {"G": 0.48}, "is_placeholder": False}},
         {
@@ -165,10 +168,18 @@ def test_seed_terms_marks_specificity_priors_as_placeholder() -> None:
             obs,
             {"DS0.c": ("OBI:0001271", "NCBITaxon:10090")},
             dict(custom_reg.specificity_priors),
-            seed_is_placeholder=False,
         )
         assert scored.loc[0, "prior_source"] == "seed_placeholder"
         assert bool(scored.loc[0, "specificity_is_placeholder"]) is True
+
+    # Direct _score_observations_specificity also validates seed_priors values loudly.
+    for bad in (True, False, -0.1, 1.1, float("nan")):
+        with pytest.raises(ValueError, match="seed_priors"):
+            _score_observations_specificity(
+                pd.DataFrame([_obs_row("DS0.c", "G", q_value=0.001, z_stat=4.0)]),
+                {"DS0.c": ("OBI:0001271", "NCBITaxon:10090")},
+                {"G": bad},
+            )
 
     # Booleans and out-of-range numbers fail validation loudly in Registry.
     for bad in (True, False, -0.1, 1.1, float("nan")):
@@ -580,10 +591,77 @@ def test_non_independent_contrasts_do_not_pool_as_empirical(tmp_path: Path) -> N
     # From DS_IND_0's view: DS_MULTI contributes 0.50 as 1 group + four 0.0 groups -> 0.50 / 5 = 0.10.
     assert obs_mix.loc["DS_IND_0.c", "specificity_prior"] == pytest.approx(0.10)
 
+    # Case D: 6 distinct dataset_ids sharing shared_control_group_id only (no donor_pool_id) -> 1 group.
+    repo_ctrl = _make_repo(tmp_path / "ctrl_only")
+    vdir_ctrl = tmp_path / "v_ctrl_only"
+    vdir_ctrl.mkdir()
+    for i in range(6):
+        cid = f"DS_CTRL_{i}.c"
+        _add_contrast(
+            repo_ctrl,
+            vdir_ctrl,
+            dataset_id=f"DS_CTRL_{i}",
+            contrast_id=cid,
+            modality="OBI:0001271",
+            species="NCBITaxon:10090",
+            shared_control_group_id="CTRL_SHARED_ONLY",
+            rows=[_obs_row(cid, "G", q_value=0.001, z_stat=4.0)],
+        )
+    db_ctrl = tmp_path / "ctrl_only.sqlite"
+    compile_map(vdir_ctrl, db_ctrl, repo_root=repo_ctrl)
+    conn = sqlite3.connect(db_ctrl)
+    try:
+        obs_ctrl = pd.read_sql_query("SELECT * FROM observations", conn)
+        strata_ctrl = pd.read_sql_query("SELECT * FROM specificity_strata", conn)
+    finally:
+        conn.close()
+    assert (obs_ctrl["prior_source"] == "placeholder").all()
+    assert obs_ctrl["specificity_is_placeholder"].astype(bool).all()
+    assert int(strata_ctrl.loc[0, "n_independent_groups"]) == 1
 
-def test_unknown_stratum_never_pools_as_empirical_and_labels_normalise(tmp_path: Path) -> None:
-    # Unknown modality or species must never form an empirical_contrasts pool.
-    for mod, sp in (("", ""), ("unknown", "NCBITaxon:10090"), ("OBI:0001271", "unknown")):
+    # Case E: 6 distinct dataset_ids sharing donor_pool_id with surrounding whitespace collapse to 1 group.
+    repo_ws = _make_repo(tmp_path / "pool_ws")
+    vdir_ws = tmp_path / "v_pool_ws"
+    vdir_ws.mkdir()
+    ws_ids = ["POOL_WS", " POOL_WS", "POOL_WS ", "  POOL_WS  ", "\tPOOL_WS", "POOL_WS\n"]
+    for i, pool_id in enumerate(ws_ids):
+        cid = f"DS_WS_{i}.c"
+        _add_contrast(
+            repo_ws,
+            vdir_ws,
+            dataset_id=f"DS_WS_{i}",
+            contrast_id=cid,
+            modality="OBI:0001271",
+            species="NCBITaxon:10090",
+            donor_pool_id=pool_id,
+            rows=[_obs_row(cid, "G", q_value=0.001, z_stat=4.0)],
+        )
+    db_ws = tmp_path / "pool_ws.sqlite"
+    compile_map(vdir_ws, db_ws, repo_root=repo_ws)
+    conn = sqlite3.connect(db_ws)
+    try:
+        obs_ws = pd.read_sql_query("SELECT * FROM observations", conn)
+        strata_ws = pd.read_sql_query("SELECT * FROM specificity_strata", conn)
+    finally:
+        conn.close()
+    assert (obs_ws["prior_source"] == "placeholder").all()
+    assert obs_ws["specificity_is_placeholder"].astype(bool).all()
+    assert int(strata_ws.loc[0, "n_independent_groups"]) == 1
+
+
+def test_unknown_stratum_never_pools_as_empirical_and_labels_normalise(tmp_path: Path, session_reg: Registry) -> None:
+    # Unknown-like modality or species (blank, whitespace, case-insensitive unknown/NA/n/a) never pool or count as valid.
+    for mod, sp in (
+        ("", ""),
+        ("", "NCBITaxon:10090"),
+        ("  ", "NCBITaxon:10090"),
+        ("unknown", "NCBITaxon:10090"),
+        ("Unknown", "NCBITaxon:10090"),
+        ("NA", "NCBITaxon:10090"),
+        ("n/a", "NCBITaxon:10090"),
+        ("OBI:0001271", "unknown"),
+        ("OBI:0001271", " N/A "),
+    ):
         rows = [
             _obs_row(f"DS{i}.c", "G", q_value=0.001, z_stat=4.0)
             for i in range(6)
@@ -593,6 +671,26 @@ def test_unknown_stratum_never_pools_as_empirical_and_labels_normalise(tmp_path:
         assert (scored["prior_source"] == "placeholder").all()
         assert scored["specificity_is_placeholder"].astype(bool).all()
         assert st[0]["is_placeholder"] is True
+        assert st[0]["n_valid_m1_contrasts"] == 0
+        assert st[0]["n_independent_groups"] == 0
+        if mod.strip().lower() in ("", "unknown", "na", "n/a"):
+            assert st[0]["modality"] == "unknown"
+
+    # Lowercase/underscore CURIE prefixes normalize to canonical CURIEs, and ambiguous labels remain as written.
+    assert _normalise_stratum_label("obi_0001271", kind="assay") == "OBI:0001271"
+    assert _normalise_stratum_label("ncbitaxon_10090", kind="taxon") == "NCBITaxon:10090"
+    ambig_reg = Registry(
+        {
+            "registry_version": "x",
+            "terms": [
+                {"id": "TEST:0000001", "type": "assay", "name": "Assay One", "synonyms": ["shared_assay_label"]},
+                {"id": "TEST:0000002", "type": "assay", "name": "Assay Two", "synonyms": ["shared_assay_label"]},
+            ],
+        },
+        session_reg._db,
+        session_reg.v1_snapshot_sha256,
+    )
+    assert _normalise_stratum_label("shared_assay_label", kind="assay", reg=ambig_reg) == "shared_assay_label"
 
     # Labels like "Mus musculus" and "RNA-seq assay" normalize to NCBITaxon:10090 and OBI:0001271.
     repo = _make_repo(tmp_path)

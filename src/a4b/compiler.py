@@ -704,10 +704,13 @@ _CANONICAL_CURIE_PREFIXES = {
 }
 
 
+_UNKNOWN_STRATUM_TOKENS = frozenset({"unknown", "na", "n/a"})
+
+
 def _clean_stratum_value(val: Any) -> str:
     if isinstance(val, str):
         cleaned = val.strip()
-        if cleaned:
+        if cleaned and cleaned.lower() not in _UNKNOWN_STRATUM_TOKENS:
             return cleaned
     return "unknown"
 
@@ -806,12 +809,10 @@ def _score_observations_specificity(
     contrast_strata: dict[str, tuple[str, str]],
     seed_priors: dict[str, float],
     *,
-    seed_is_placeholder: bool = True,
     prior_overrides: dict[str, float] | None = None,
     contrast_meta: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[pd.DataFrame, int, list[dict[str, Any]]]:
     """Stratify leave-one-group-out empirical background DE rates by (modality, species) and score observations."""
-    del seed_is_placeholder  # Seed priors are always placeholder regardless of caller/YAML flags.
     validated_seed: dict[str, float] = {
         str(fid): validate_prior_value(val, f"seed_priors[{fid!r}]")
         for fid, val in seed_priors.items()
