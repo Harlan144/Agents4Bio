@@ -1,0 +1,1180 @@
+schema_version: '0.4'
+paper_id: PMC13811799
+models:
+- model_id: m_imq_psoriasis
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:36704
+      label: imiquimod (IMQ)
+    detail: 5% imiquimod cream applied daily to ear and back skin for 8 days
+    dose:
+      value: 62.5
+      unit: mg of 5% cream per day
+    time:
+      value: 8
+      unit: days
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      id: UBERON:0001459
+      label: skin of external ear
+    - kind: anatomy
+      id: UBERON:0001068
+      label: skin of back
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0005083
+      label: psoriasis
+    quote: Imiquimod (IMQ) cream was applied for 8 days to induce psoriatic dermatitis in both Pfdn2WT mice and Pfdn2−/− mice (Figure 2A).
+- model_id: m_pfdn2_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+  delivery:
+    mode: conditional
+    driver:
+      label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+      cell_type:
+      - kind: cell_type
+        id: CL:0000312
+        label: keratinocyte
+  models_disease: []
+contexts:
+- context_id: ctx_microarray
+  taxon: NCBITaxon:9606
+  strain_or_population: HuProt 20K human proteome microarray probed with CS-biotin and Biotin-PEG-NH2
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  strain_or_population: AlphaFold model Q9UHV9 of human PFDN2 docked with celastrol in AutoDock4
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+- context_id: ctx_recomb
+  taxon: NCBITaxon:9606
+  strain_or_population: recombinant human PFDN2 and S100A7 proteins on a Biacore CM5 chip, and purified GST-PFDN2 fusion protein
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+- context_id: ctx_lysate
+  taxon: NCBITaxon:9606
+  strain_or_population: HaCaT whole-cell lysate used for the DARTS assay
+  anatomy: []
+  putative_source_organ: skin
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+- context_id: ctx_hacat
+  taxon: NCBITaxon:9606
+  strain_or_population: HaCaT (FuHeng BioLogy, FH0186)
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002097
+    label: skin of body
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  cell_line:
+    kind: cell_line
+    label: HaCaT
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: immortalised adult human keratinocyte line
+  disease_state: null
+- context_id: ctx_patient_skin
+  taxon: NCBITaxon:9606
+  strain_or_population: paraffin-embedded skin sections from patients with psoriasis and from healthy individuals
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002097
+    label: skin of body
+  - kind: anatomy
+    id: UBERON:0002025
+    label: epidermis (stratum basale)
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adults
+  disease_state:
+    kind: disease
+    id: MONDO:0005083
+    label: psoriasis
+- context_id: ctx_ms_skin
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6JGpt Pfdn2fl/fl; Krt14-CreERT2 (Pfdn2-/-) mice and wild-type littermate controls, bred with CRISPR/Cas9 and induced with tamoxifen
+  model_id: m_imq_psoriasis
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001459
+    label: skin of external ear
+  - kind: anatomy
+    id: UBERON:0001068
+    label: skin of back
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male mice aged 6-8 weeks, weighing 23 +/- 2 g
+  disease_state: null
+- context_id: ctx_ms_ear
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6JGpt Pfdn2fl/fl; Krt14-CreERT2 (Pfdn2-/-) mice and wild-type littermate controls, bred with CRISPR/Cas9 and induced with tamoxifen
+  model_id: m_imq_psoriasis
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001459
+    label: skin of external ear
+  - kind: anatomy
+    id: UBERON:0002025
+    label: epidermis (stratum basale)
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  - kind: cell_type
+    id: CL:0000084
+    label: T cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male mice aged 6-8 weeks, weighing 23 +/- 2 g
+  disease_state: null
+- context_id: ctx_ms_back
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6JGpt Pfdn2fl/fl; Krt14-CreERT2 (Pfdn2-/-) mice and wild-type littermate controls, bred with CRISPR/Cas9 and induced with tamoxifen
+  model_id: m_imq_psoriasis
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001068
+    label: skin of back
+  - kind: anatomy
+    id: UBERON:0002025
+    label: epidermis (stratum basale)
+  cell_type:
+  - kind: cell_type
+    id: CL:0000312
+    label: keratinocyte
+  - kind: cell_type
+    id: CL:0000084
+    label: T cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: male mice aged 6-8 weeks, weighing 23 +/- 2 g
+  disease_state: null
+- context_id: ctx_trial_mild
+  taxon: NCBITaxon:9606
+  strain_or_population: patients with mild-to-moderate psoriasis (BSA < 10%) randomised 1:1 to topical celastrol (n = 16) or calcipotriol (n = 16)
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002097
+    label: skin of body
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: 18 to 65 years
+  disease_state:
+    kind: disease
+    id: MONDO:0005083
+    label: psoriasis
+- context_id: ctx_trial_severe
+  taxon: NCBITaxon:9606
+  strain_or_population: patients with severe psoriasis (BSA 10%-15%) randomised 1:1 to celastrol plus ixekizumab (n = 16) or calcipotriol plus ixekizumab (n = 16)
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002097
+    label: skin of body
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: 18 to 65 years
+  disease_state:
+    kind: disease
+    id: MONDO:0005083
+    label: psoriasis
+experiments:
+- experiment_id: PMC13811799.e01
+  locator: Figure 1B, HuProt human proteome microarray probed with CS-biotin
+  assay: UNRESOLVED:HuProt human proteome microarray binding screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_microarray
+  reported_n: two replicate microarrays
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: biotin-labelled celastrol incubated with the microarray
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e02
+  locator: Figure 1C, CCK-8 proliferation of HaCaT cells after PFDN2 knockdown
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: lentiviral shRNA against PFDN2 (sh PFDN2) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e03
+  locator: Figure 1C, CCK-8 proliferation of HaCaT cells after PFDN2 overexpression
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: PFDN2 overexpression lentivirus (PFDN2 OE) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e04
+  locator: Figure 1C, qPCR of IL-1beta, CXCL8 and S100A7 after PFDN2 knockdown
+  assay: UNRESOLVED:quantitative real-time reverse transcriptase PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: lentiviral shRNA against PFDN2 (sh PFDN2) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e05
+  locator: Figure 1C, qPCR of IL-1beta, CXCL8 and S100A7 after PFDN2 overexpression
+  assay: UNRESOLVED:quantitative real-time reverse transcriptase PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: PFDN2 overexpression lentivirus (PFDN2 OE) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e06
+  locator: Figure 1D, molecular docking of celastrol onto the AlphaFold model of PFDN2
+  assay: UNRESOLVED:molecular docking with AutoDock4 and PLIP
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13811799.e07
+  locator: Figure 1E, surface plasmon resonance of celastrol over immobilised recombinant PFDN2
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_recomb
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to the surface plasmon resonance running buffer
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e08
+  locator: Figure 1F,G, DARTS assay of PFDN2 in HaCaT lysate digested with proteinase K
+  assay: UNRESOLVED:drug affinity responsive target stability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_lysate
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol incubated with HaCaT cell lysate for 1 h before proteinase K digestion
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e09
+  locator: Figure 1H, western blot of PFDN2 in psoriatic mouse skin on day 8
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_back
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e10
+  locator: Figure 1H, western blot of PFDN2 in M5-stimulated HaCaT cells at 48 h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to cultured HaCaT cells for 48 h
+    dose:
+      value: 0.33
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e11
+  locator: Figure 1I, immunohistochemistry of PFDN2 in normal and psoriatic skin
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_patient_skin
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13811799.e12
+  locator: Figure 2B, representative ear and back appearance on day 8
+  assay: UNRESOLVED:macroscopic photographic assessment of skin lesions
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_skin
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e13
+  locator: Figure 2C, ear thickness of IMQ-treated Pfdn2WT and Pfdn2-/- mice
+  assay: UNRESOLVED:ear thickness measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e14
+  locator: Figure 2D, PASI score of IMQ-treated Pfdn2WT and Pfdn2-/- mice
+  assay: UNRESOLVED:Psoriasis Area and Severity Index scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_skin
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e15
+  locator: Figure 2E,F, haematoxylin and eosin staining of ear skin
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e16
+  locator: Figure 2E,F, haematoxylin and eosin staining of back skin
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_back
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e17
+  locator: Figure 2G,H, immunohistochemistry of PCNA, NF-kappaB p50 and CD3 in ear lesions
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e18
+  locator: Figure 2I, ELISA of IL-17A and IL-23 in back lesions
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_back
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000006412
+      label: Pfdn2
+    detail: keratinocyte-conditional Pfdn2fl/fl; Krt14-CreERT2 mice (Pfdn2-/-) induced by intraperitoneal tamoxifen
+    delivery:
+      mode: conditional
+      driver:
+        label: Krt14-CreERT2, induced by intraperitoneal tamoxifen injection
+- experiment_id: PMC13811799.e19
+  locator: Figure 3B, representative ear and back appearance of the four treatment groups on day 8
+  assay: UNRESOLVED:macroscopic photographic assessment of skin lesions
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_skin
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e20
+  locator: Figure 3C, ear thickness of control, IMQ, IMQ+CS and Pfdn2-/-+IMQ+CS mice
+  assay: UNRESOLVED:ear thickness measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e21
+  locator: Figure 3C, PASI score of control, IMQ, IMQ+CS and Pfdn2-/-+IMQ+CS mice
+  assay: UNRESOLVED:Psoriasis Area and Severity Index scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_skin
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e22
+  locator: Figure 3D, haematoxylin and eosin staining of ear skin in the four treatment groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e23
+  locator: Figure 3D, haematoxylin and eosin staining of back skin in the four treatment groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_back
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e24
+  locator: Figure 3E,F, immunohistochemistry of PCNA, NF-kappaB p50 and CD3 in ear lesions of the four treatment groups
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_ear
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e25
+  locator: Figure 3G, ELISA of IL-17A and IL-23 in back lesions of the four treatment groups
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_ms_back
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: 0.02% nanometer-sized celastrol gel applied daily to the lesions, 4 mg kg-1
+    dose:
+      value: 0.02
+      unit: '% (w/w) nanometer-sized CS gel'
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0001459
+        label: skin of external ear
+      - kind: anatomy
+        id: UBERON:0001068
+        label: skin of back
+- experiment_id: PMC13811799.e26
+  locator: Figure 4A, RNA sequencing of Sh-PFDN2 versus control HaCaT cells
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA921932
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: lentiviral shRNA against PFDN2 (sh PFDN2) in HaCaT cells
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: PRJNA921932
+    repository: SRA
+    use: deposited
+    described_as: raw RNA-seq reads of Sh-PFDN2 and normal control HaCaT cells
+    source_kind: repository
+    locatable: true
+- experiment_id: PMC13811799.e27
+  locator: Figure 4B, KEGG pathway enrichment of the Sh-PFDN2 versus control differentially expressed genes
+  assay: UNRESOLVED:KEGG pathway enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA921932
+  datasets:
+  - dataset_id: PRJNA921932
+    repository: SRA
+    use: deposited
+    described_as: raw RNA-seq reads of Sh-PFDN2 and normal control HaCaT cells
+    source_kind: repository
+    locatable: true
+- experiment_id: PMC13811799.e28
+  locator: Figure 4C, co-immunoprecipitation of S100A7 with PFDN2 in HaCaT cells
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13811799.e29
+  locator: Figure 4C, GST pull-down of S100A7 with GST-PFDN2
+  assay: UNRESOLVED:GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_recomb
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13811799.e30
+  locator: Figure 4D, surface plasmon resonance of S100A7 over immobilised PFDN2
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_recomb
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13811799.e31
+  locator: Figure 4E, cycloheximide chase of S100A7 in control and sh PFDN2 HaCaT cells
+  assay: UNRESOLVED:cycloheximide chase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: lentiviral shRNA against PFDN2 (sh PFDN2) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e32
+  locator: Figure 4F, western blot of S100A7 in sh PFDN2 HaCaT cells treated with chloroquine, 3-MA or MG132
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:75142
+      label: MG132
+    detail: proteasome inhibitor MG132 added to HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e33
+  locator: Figure 4G, ELISA of S100A7, IL-6 and TNF-alpha in M5-stimulated HaCaT cells after PFDN2 knockdown
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000143256
+      label: PFDN2
+    detail: lentiviral shRNA against PFDN2 (sh PFDN2) in HaCaT cells
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e34
+  locator: Figure 4H, western blot of PFDN2 in HaCaT cells stimulated with IL-17A for 0, 12, 24 and 48 h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      id: ENSG00000112115
+      label: IL-17A
+    detail: exogenous IL-17A added to HaCaT cells for 0, 12, 24 and 48 h
+    dose:
+      value: 100
+      unit: ng ml-1
+    time:
+      min: 0
+      max: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e35
+  locator: Figure 5A, surface plasmon resonance of PFDN2 and S100A7 in the presence of celastrol
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_recomb
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to the surface plasmon resonance running buffer
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e36
+  locator: Figure 5B, co-immunoprecipitation of PFDN2 and S100A7 with or without celastrol
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to cultured HaCaT cells for 48 h
+    dose:
+      value: 0.33
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e37
+  locator: Figure 5C-E, fluorescence colocalization of PFDN2 and S100A7 with or without celastrol
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to cultured HaCaT cells for 48 h
+    dose:
+      value: 0.33
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e38
+  locator: Figure 5F, western blot of S100A7 in HaCaT cells pretreated with MG132 and treated with celastrol
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to cultured HaCaT cells for 48 h
+    dose:
+      value: 0.33
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e39
+  locator: Figure 5G, ELISA of S100A7, IL-6 and TNF-alpha in M5-stimulated HaCaT cells treated with celastrol
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hacat
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: celastrol added to cultured HaCaT cells for 48 h
+    dose:
+      value: 0.33
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13811799.e40
+  locator: Figure 6B, photographs of a patient with moderate psoriasis before and after 8 and 16 weeks of topical celastrol
+  assay: UNRESOLVED:macroscopic photographic assessment of skin lesions
+  design: randomised_controlled_trial
+  context_id: ctx_trial_mild
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel applied thinly to the lesions twice daily
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
+- experiment_id: PMC13811799.e41
+  locator: Figure 6B, photographs of a patient with severe psoriasis before and after 16 and 40 weeks of celastrol plus ixekizumab
+  assay: UNRESOLVED:macroscopic photographic assessment of skin lesions
+  design: randomised_controlled_trial
+  context_id: ctx_trial_severe
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel twice daily on top of subcutaneous ixekizumab
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
+- experiment_id: PMC13811799.e42
+  locator: Figure 6C, PASI scores of the celastrol and calcipotriol groups at weeks 0 and 8
+  assay: UNRESOLVED:Psoriasis Area and Severity Index scoring
+  design: randomised_controlled_trial
+  context_id: ctx_trial_mild
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel applied thinly to the lesions twice daily
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
+- experiment_id: PMC13811799.e43
+  locator: Figure 6C, Kaplan-Meier relapse-free follow-up of the celastrol and calcipotriol groups over 8 weeks
+  assay: UNRESOLVED:relapse follow-up with Kaplan-Meier analysis
+  design: randomised_controlled_trial
+  context_id: ctx_trial_mild
+  reported_n: 13 celastrol and 14 calcipotriol patients
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel applied thinly to the lesions twice daily
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
+- experiment_id: PMC13811799.e44
+  locator: Figure 6D, PASI scores of the celastrol plus ixekizumab and calcipotriol plus ixekizumab groups at weeks 0 and 16
+  assay: UNRESOLVED:Psoriasis Area and Severity Index scoring
+  design: randomised_controlled_trial
+  context_id: ctx_trial_severe
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel twice daily on top of subcutaneous ixekizumab
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
+- experiment_id: PMC13811799.e45
+  locator: Figure 6D, Kaplan-Meier relapse-free follow-up of the celastrol plus ixekizumab and calcipotriol plus ixekizumab groups over 24 weeks
+  assay: UNRESOLVED:relapse follow-up with Kaplan-Meier analysis
+  design: randomised_controlled_trial
+  context_id: ctx_trial_severe
+  reported_n: 15 celastrol plus ixekizumab and 14 calcipotriol plus ixekizumab patients
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:63959
+      label: celastrol (CS)
+    detail: nanometer-sized celastrol gel twice daily on top of subcutaneous ixekizumab
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002097
+        label: skin of body
