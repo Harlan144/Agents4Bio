@@ -36,6 +36,8 @@ from _paper_gate.validation import (
     _amendment_main_side,
     _check_data_provenance_matches_author,
     _claims_hash_problem,
+    _confirmation_identity_problems,
+    _confirmation_main_side,
     _cross_check_data_provenance,
     _extract_paper_ids_yaml_safe,
     _is_approver,
@@ -50,6 +52,7 @@ from _paper_gate.validation import (
     check_soft_limits,
     claims_content_sha256,
     classify_pr_files,
+    extract_confirmation_identity_stdlib,
     extract_paper_ids_regex,
     extract_review_identity_stdlib,
     fetch_and_verify_blobs,
@@ -134,6 +137,7 @@ def _stage_and_check_entry(
     docs: dict[str, Any] = {}
     repro_docs: dict[str, Any] = {}
     review_docs: dict[str, Any] = {}
+    conf_docs: dict[str, Any] = {}
     for rel, raw in sorted(raw_blobs.items()):
         try:
             doc = yaml.load(raw.decode("utf-8"), Loader=_NoAliasLoader)
@@ -153,10 +157,14 @@ def _stage_and_check_entry(
             repro_docs[rel] = doc
         elif rel.startswith("reviews/"):
             review_docs[rel] = doc
+        elif rel.startswith("confirmations/"):
+            conf_docs[rel] = doc
     if repro_docs:
         docs["reproductions"] = repro_docs
     if review_docs:
         docs["reviews"] = review_docs
+    if conf_docs:
+        docs["confirmations"] = conf_docs
 
     paper_doc = docs.get("paper")
     if not isinstance(paper_doc, dict):
@@ -165,14 +173,17 @@ def _stage_and_check_entry(
     target_dir = repo_root / classification.folder
     backup_dir: Path | None = None
     main_invalid: set[str] = set()
+    main_invalid_conf: set[str] = set()
     main_disputed: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="a4b_stage_") as stage_tmp:
         try:
             if target_dir.exists():
+                from a4b.confirmations import paper_confirmation_verdicts
                 from a4b.reviews import contributor_claim_agreement, review_tally
                 from a4b.verification import resolve_papers_verification_statuses
 
                 main_invalid_items: list[dict[str, str]] = []
+                main_invalid_conf_items: list[dict[str, str]] = []
                 main_history: dict[Path, Any] = {}
                 contributor_claim_agreement(
                     repo_root / "papers", only_dirs={target_dir.resolve()}, invalid_reviews=main_invalid_items,
@@ -182,7 +193,13 @@ def _stage_and_check_entry(
                     repo_root / "papers", only_dirs={target_dir.resolve()}, invalid_reviews=main_invalid_items,
                     history_cache=main_history,
                 )
+                paper_confirmation_verdicts(
+                    repo_root / "papers",
+                    only_dirs={target_dir.resolve()},
+                    invalid_confirmations=main_invalid_conf_items,
+                )
                 main_invalid = {item["path"] for item in main_invalid_items}
+                main_invalid_conf = {item["path"] for item in main_invalid_conf_items}
                 if classification.kind == "edit":
                     main_statuses = resolve_papers_verification_statuses(
                         repo_root / "papers",
@@ -246,11 +263,11 @@ def _stage_and_check_entry(
                 if cp_out.get("licence") not in ("checked against Europe PMC", "checked against the PMC mirror"):
                     return None, [f"paper licence was not verified: {cp_out.get('licence')!r}"]
 
-            # Stage data.yaml, reproductions/*.yaml and reviews/*.yaml after check-paper
+            # Stage data.yaml, reproductions/*.yaml, reviews/*.yaml and confirmations/*.yaml after check-paper
             if "data.yaml" in raw_blobs:
                 (target_dir / "data.yaml").write_bytes(raw_blobs["data.yaml"])
             for rel, raw in sorted(raw_blobs.items()):
-                if rel.startswith(("reproductions/", "reviews/")):
+                if rel.startswith(("reproductions/", "reviews/", "confirmations/")):
                     dest = target_dir / rel
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(raw)
@@ -331,8 +348,11 @@ def _stage_and_check_entry(
 
             # 4. Dry-run site export: view_entry + export_site_data + SQLite map release build
             export_invalid: list[dict[str, str]] = []
+            staged_invalid_conf: list[dict[str, str]] = []
 
             def _run_site_export_dry_run() -> None:
+                from a4b.confirmations import paper_confirmation_verdicts
+
                 reg = Registry.load(repo_root)
                 view_entry(target_dir, reg=reg, repo_root=repo_root)
                 from a4b.compiler import materialize_open_core_views
@@ -361,6 +381,11 @@ def _stage_and_check_entry(
                     repo_root=repo_root,
                     only_dirs={target_dir.resolve()},
                     allow_untracked_reviews=allow_untracked,
+                )
+                paper_confirmation_verdicts(
+                    repo_root / "papers",
+                    only_dirs={target_dir.resolve()},
+                    invalid_confirmations=staged_invalid_conf,
                 )
                 _run_site_build_dry_run(repo_root, export_dir, dist_dir, release_dir)
                 invalid = (export_summary.get("invalid_reviews") if isinstance(export_summary, dict) else None) or []
@@ -411,6 +436,9 @@ def _stage_and_check_entry(
             new_invalid = [item for item in export_invalid if item["path"] not in main_invalid]
             if new_invalid:
                 return None, [f"{Path(item['path']).name}: {item['reason']}" for item in new_invalid]
+            new_invalid_conf = [item for item in staged_invalid_conf if item["path"] not in main_invalid_conf]
+            if new_invalid_conf:
+                return None, [f"{Path(item['path']).name}: {item['reason']}" for item in new_invalid_conf]
             existing_invalid = [
                 f"{Path(item['path']).name}: {item['reason']}" for item in export_invalid if item["path"] in main_invalid
             ]
@@ -458,8 +486,10 @@ def _main_data_is_replaceable_junk(repo_root: Path, folder: str) -> bool:
 
 
 
-def _cross_check_review_identity(raw_bytes: bytes, parsed_doc: Any, *, label: str) -> list[str]:
-    """Fail closed if PyYAML (_NoAliasLoader) and the stdlib parser disagree on a review's identity fields."""
+def _cross_check_reader_identity(
+    raw_bytes: bytes, parsed_doc: Any, *, label: str, extractor: Any
+) -> list[str]:
+    """Fail closed if PyYAML (_NoAliasLoader) and the stdlib parser disagree on identity fields."""
     if not isinstance(parsed_doc, dict):
         return [f"{label} must be a YAML mapping"]
     prov = parsed_doc.get("provenance")
@@ -478,12 +508,16 @@ def _cross_check_review_identity(raw_bytes: bytes, parsed_doc: Any, *, label: st
         if type(py[key]) is not want:
             return [f"{label} {key} must be a {want.__name__}, got {type(py[key]).__name__}"]
     try:
-        std = extract_review_identity_stdlib(raw_bytes.decode("utf-8"))
+        std = extractor(raw_bytes.decode("utf-8"))
     except (UnicodeDecodeError, GateError) as exc:
         return [f"{label} stdlib parser refused YAML: {exc}"]
     if std != py:
         return [f"{label} identity parser mismatch between PyYAML and stdlib parser (PyYAML={py!r}, stdlib={std!r})"]
     return []
+
+
+def _cross_check_review_identity(raw_bytes: bytes, parsed_doc: Any, *, label: str) -> list[str]:
+    return _cross_check_reader_identity(raw_bytes, parsed_doc, label=label, extractor=extract_review_identity_stdlib)
 
 
 
@@ -533,6 +567,72 @@ def _amendment_content_problems(
     if problems:
         return problems, False
     return _check_review_on_staged_copy(cls, raw_blobs, bound_id)
+
+
+def _cross_check_confirmation_identity(raw_bytes: bytes, parsed_doc: Any, *, label: str) -> list[str]:
+    return _cross_check_reader_identity(
+        raw_bytes, parsed_doc, label=label, extractor=extract_confirmation_identity_stdlib
+    )
+
+
+def _check_confirmation_on_staged_copy(
+    cls: FileClassification, raw_blobs: dict[str, bytes], contributor_id: int | None,
+) -> tuple[list[str], bool]:
+    """Run check_confirmation (plus KAN-268 copy check when non-reuse text can be fetched). Returns (problems, not_checked)."""
+    import yaml
+    from a4b.confirmations import check_confirmation
+    from a4b.paper_check_v02 import _NoAliasLoader, check_entry
+
+    conf_rel = next(iter(cls.files_by_name))
+    with tempfile.TemporaryDirectory(prefix="a4b_conf_") as tmp:
+        folder = Path(tmp) / "papers" / cls.shard / cls.pmcid
+        for rel, raw in raw_blobs.items():
+            dest = folder / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+        problems = check_confirmation(
+            folder, folder / conf_rel, contributor_id=contributor_id, require_task_coverage=True
+        )
+        if problems:
+            return problems, False
+        paper_doc = yaml.load(raw_blobs["paper.yaml"].decode("utf-8"), Loader=_NoAliasLoader)
+        access = paper_doc.get("access_status") if isinstance(paper_doc, dict) else None
+        if access == "free_to_read_no_reuse":
+            cp_out = check_entry(folder, fetch=True)
+            if cp_out.get("result") == "not checked":
+                reason = cp_out.get("reason") or "the paper text could not be fetched"
+                return [f"not checked: {reason}"], True
+            if cp_out.get("result") == "refused":
+                return [
+                    f"{e.get('kind', 'ERR')}: {e.get('message', '')}"
+                    for e in (cp_out.get("errors") or [])
+                ], False
+    return [], False
+
+
+def _confirmation_content_problems(
+    cls: FileClassification, raw_blobs: dict[str, bytes], author_login: str, author_id: int, bound_id: int | None,
+) -> tuple[list[str], bool]:
+    """Parse the confirmation safely, bind its identity to the event, then validate confirmation + KAN-268 bounds."""
+    import yaml
+    from a4b.paper_check_v02 import _NoAliasLoader
+
+    conf_rel = next(iter(cls.files_by_name))
+    raw = raw_blobs[conf_rel]
+    try:
+        doc = yaml.load(raw.decode("utf-8"), Loader=_NoAliasLoader)
+    except Exception as exc:
+        return [f"{conf_rel}: YAML parse error ({type(exc).__name__}: {exc})"], False
+    if yaml_max_depth(doc) > MAX_YAML_DEPTH:
+        return [f"{conf_rel}: YAML nesting depth exceeds {MAX_YAML_DEPTH}"], False
+    problems = _cross_check_confirmation_identity(raw, doc, label=conf_rel)
+    problems += _confirmation_identity_problems(
+        raw.decode("utf-8"), label=conf_rel, pmcid=cls.pmcid, author_login=author_login,
+        author_id=author_id, claims_raw=raw_blobs["claims.yaml"],
+    )
+    if problems:
+        return problems, False
+    return _check_confirmation_on_staged_copy(cls, raw_blobs, bound_id)
 
 
 def _check_review_on_staged_copy(
@@ -717,7 +817,7 @@ def run_check(
                 return None
             approved_by_comment = True
     elif event == "issue_comment":
-        # new, new_with_data, data_add, reproduction_add, and review_add are never approved via issue_comment.
+        # new, new_with_data, data_add, reproduction_add, review_add, and confirmation_add are never approved via issue_comment.
         return None
 
     if cls.kind == "data_add":
@@ -755,6 +855,22 @@ def run_check(
         if main_verdict == "fail":
             return result(main_verdict, cls.pmcid, main_reasons, mode=cls.kind)
         main_review_flags = main_reasons if main_verdict == "flag" else []
+
+    conf_bound_id: int | None = None
+    main_confirm_flags: list[str] = []
+    if cls.kind == "confirmation_add":
+        conf_rel = next(iter(cls.files_by_name))
+        if Path(conf_rel).stem != author_login.lower():
+            return result(
+                "fail",
+                cls.pmcid,
+                [f"confirmation filename {conf_rel!r} must match pull request author {author_login.lower()!r}"],
+                mode=cls.kind,
+            )
+        main_verdict, main_reasons, conf_bound_id = _confirmation_main_side(api, repo_root, cls, author_login, author_id)
+        if main_verdict == "fail":
+            return result(main_verdict, cls.pmcid, main_reasons, mode=cls.kind)
+        main_confirm_flags = main_reasons if main_verdict == "flag" else []
 
     if cls.kind == "review_amend":
         amend_verdict, amend_reasons = _amendment_main_side(repo_root, cls, author_id)
@@ -812,6 +928,15 @@ def run_check(
         review_problems, review_not_checked = _amendment_content_problems(cls, raw_blobs, repo_root, author_id, review_bound_id)
         if review_problems:
             return result("fail", cls.pmcid, review_problems, mode=cls.kind, not_checked=review_not_checked)
+        claims_blob = raw_blobs["claims.yaml"]
+        checked_claims.append(f"{hashlib.sha256(claims_blob).hexdigest()}:{claims_content_sha256(claims_blob)}")
+
+    if cls.kind == "confirmation_add":
+        conf_problems, conf_not_checked = _confirmation_content_problems(
+            cls, raw_blobs, author_login, author_id, conf_bound_id
+        )
+        if conf_problems:
+            return result("fail", cls.pmcid, conf_problems, mode=cls.kind, not_checked=conf_not_checked)
         claims_blob = raw_blobs["claims.yaml"]
         checked_claims.append(f"{hashlib.sha256(claims_blob).hexdigest()}:{claims_content_sha256(claims_blob)}")
 
@@ -1011,6 +1136,12 @@ def run_check(
                 f"access_status is {paper_doc.get('access_status')!r}; only open_access_reuse papers take reviews"
             )
 
+    if cls.kind == "confirmation_add":
+        if paper_doc.get("access_status") not in ("free_to_read_no_reuse", "closed_access") and not any("access_status" in r for r in main_confirm_flags):
+            review_flag_reasons.append(
+                f"access_status is {paper_doc.get('access_status')!r}; confirmations are for paywalled or non-reuse papers; owner review"
+            )
+
     if meta_problems:
         return result("fail", cls.pmcid, meta_problems, mode="suggestion" if is_suggestion else cls.kind)
 
@@ -1052,6 +1183,7 @@ def run_check(
         + check_body_rules(pr.get("body"), cls.pmcid)
         + replaceable_junk_reasons
         + main_review_flags
+        + main_confirm_flags
         + review_flag_reasons
     )
     if cls.kind == "edit" and "claims.yaml" in cls.files_by_name and "data.yaml" in raw_blobs:

@@ -62,6 +62,29 @@ _NON_ASCII_BRACKET_MAP = str.maketrans({
 _HOMOGLYPH_TABLE = CONFUSABLE_TABLE
 
 
+_LINEBREAK_HYPHEN_RE = re.compile(r"[-\u00ad\u2010\u2011][ \t]*[\r\n]+[ \t]*(?=\w)")
+
+
+def _collapse_linebreak_hyphens(text: str) -> str:
+    """Remove word-breaking hyphens across line breaks, including after combining marks (Mn/Me)."""
+    def _replace(m: re.Match[str]) -> str:
+        i = m.start() - 1
+        while i >= 0 and unicodedata.category(text[i]) in ("Mn", "Me"):
+            i -= 1
+        if i >= 0 and (text[i].isalnum() or text[i] == "_"):
+            return ""
+        return m.group(0)
+
+    return _LINEBREAK_HYPHEN_RE.sub(_replace, text)
+_CANONICAL_PUNCT_MAP = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'", "\u2032": "'", "\u2035": "'",
+    "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u201f": '"', "\u2033": '"', "\u2036": '"',
+    "\u00ab": '"', "\u00bb": '"',
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2015": "-",
+    "\u2212": "-", "\ufe58": "-", "\ufe63": "-", "\uff0d": "-",
+})
+
+
 def normalize_text(text: str) -> str:
     """Collapse whitespace and normalize unicode dashes/quotes for grounding."""
     replaced = (
@@ -77,9 +100,44 @@ def normalize_text(text: str) -> str:
     return re.sub(r"\s+", " ", replaced).strip()
 
 
-def sentence_sha256(sentence: str) -> str:
-    norm = normalize_text(sentence).lower()
-    return hashlib.sha256(norm.encode("utf-8")).hexdigest()
+def canonicalize_sentence(text: str) -> str:
+    """Canonical PDF-vs-HTML sentence normalization for cross-reader hash matching (KAN-104).
+
+    Applies five deterministic steps in order so the same sentence copied from a PDF
+    or HTML article yields an identical canonical string before hashing:
+    1. Line-break & soft hyphenation removal: joins word-breaking ``-``/``\\u00ad``/``\\u2010``/``\\u2011``
+       across line breaks and removes remaining soft hyphens (``\\u00ad``).
+    2. Typographic quotes & dashes: maps curly/prime/guillemet quotes to ASCII ``'``/``"``
+       and Unicode hyphens/dashes/minus signs to ASCII ``-``.
+    3. Unicode normalization, ligatures, diacritics & confusables: applies ``fold_lookalikes``
+       (``NFKD`` compatibility decomposition expanding ligatures such as ``fi``/``fl``/``ff``/``ffi``/``ffl``,
+       stripping format/invisible characters and combining diacritical marks ``Mn``/``Me``,
+       and folding non-ASCII homoglyphs via ``CONFUSABLE_TABLE`` while keeping scientific Greek
+       ``alpha``, ``beta``, ``gamma``, ``delta``, ``mu`` distinct).
+    4. Post-NFKD quote/dash cleanup.
+    5. Whitespace collapse: collapses all Unicode whitespace runs (including NBSP/tabs/newlines)
+       to single ASCII spaces and strips leading/trailing whitespace.
+    """
+    cleaned = _collapse_linebreak_hyphens(text).replace("\u00ad", "")
+    cleaned = cleaned.translate(_CANONICAL_PUNCT_MAP)
+    cleaned = fold_lookalikes(cleaned).translate(_CANONICAL_PUNCT_MAP)
+    return normalize_text(cleaned)
+
+
+def sentence_sha256(sentence: str, *, canonical: bool = False) -> str:
+    """Return lowercase hex SHA-256 of a sentence (pass ``canonical=True`` for PDF-vs-HTML normalization)."""
+    base = canonicalize_sentence(sentence) if canonical else normalize_text(sentence)
+    return hashlib.sha256(base.lower().encode("utf-8")).hexdigest()
+
+
+def canonical_sentence_sha256(sentence: str) -> str:
+    """Return lowercase hex SHA-256 under the canonical PDF-vs-HTML normalization rule."""
+    return sentence_sha256(sentence, canonical=True)
+
+
+def canonical_short_anchor(sentence: str, max_words: int = LOCATOR_ANCHOR_WORDS) -> str:
+    """First `max_words` whitespace-separated words of a canonically normalized sentence."""
+    return " ".join(canonicalize_sentence(sentence).split()[:max_words])
 
 
 MIN_QUOTE_CHARS = 12
@@ -116,12 +174,14 @@ def _blocks(text: str) -> Iterator[str]:
     yield " ".join(block)
 
 
-def split_sentences(paper_text: str) -> list[str]:
+def split_sentences(paper_text: str, *, canonical: bool = False) -> list[str]:
     """Split paper text into the normalized sentences hashed by closed-access grounding."""
+    source = _collapse_linebreak_hyphens(paper_text) if canonical else paper_text
+    norm_fn = canonicalize_sentence if canonical else normalize_text
     return [
         sent
-        for line in _blocks(paper_text)
-        if (norm := normalize_text(line))
+        for line in _blocks(source)
+        if (norm := norm_fn(line))
         for sent in _SENTENCE_SPLIT_RE.split(norm)
     ]
 
@@ -131,11 +191,18 @@ def sentence_short_anchor(sentence: str) -> str:
     return " ".join(normalize_text(sentence).split()[:LOCATOR_ANCHOR_WORDS])
 
 
-def check_closed_access_grounding(target_hash: str, anchor: str | None, local_paper_text: str) -> bool:
+def check_closed_access_grounding(
+    target_hash: str,
+    anchor: str | None,
+    local_paper_text: str,
+    *,
+    canonical: bool = False,
+) -> bool:
     """Verify a closed-access sentence hash against a contributor's local text."""
-    for sent in split_sentences(local_paper_text):
-        if sentence_sha256(sent) == target_hash:
-            if anchor and normalize_text(anchor).lower() not in sent.lower():
+    norm_fn = canonicalize_sentence if canonical else normalize_text
+    for sent in split_sentences(local_paper_text, canonical=canonical):
+        if sentence_sha256(sent, canonical=canonical) == target_hash:
+            if anchor and norm_fn(anchor).lower() not in sent.lower():
                 return False
             return True
     return False
@@ -1176,9 +1243,10 @@ def covered_passage_sources(
     sha_to_expected: dict[str, list[str]] = {}
     for block in _blocks(paper_text):
         for sent, _ in _block_sentences(block):
-            sha = sentence_sha256(sent)
-            if sha not in sha_to_expected:
-                sha_to_expected[sha] = _tokens(" ".join(sent.split()[:LOCATOR_ANCHOR_WORDS]))
+            expected_tokens = _tokens(" ".join(sent.split()[:LOCATOR_ANCHOR_WORDS]))
+            for sha in (sentence_sha256(sent), canonical_sentence_sha256(sent)):
+                if sha not in sha_to_expected:
+                    sha_to_expected[sha] = expected_tokens
 
     other_run_map: dict[tuple[str, ...], set[str]] = {}
     for path, value in other_fields:
@@ -1212,12 +1280,14 @@ def covered_passage_sources(
             continue
         words: list[str] = []
         word_sent_id: list[int] = []
-        sent_spans: list[tuple[int, int, str, list[str]]] = []
+        sent_spans: list[tuple[int, int, frozenset[str], list[str]]] = []
         for s_idx, (sent, s_tokens) in enumerate(sents):
             s_start = len(words)
             words.extend(s_tokens)
             word_sent_id.extend([s_idx] * len(s_tokens))
-            sent_spans.append((s_start, len(s_tokens), sentence_sha256(sent), s_tokens))
+            sent_spans.append(
+                (s_start, len(s_tokens), frozenset((sentence_sha256(sent), canonical_sentence_sha256(sent))), s_tokens)
+            )
         total = len(words)
         if total < target:
             continue
@@ -1236,13 +1306,13 @@ def covered_passage_sources(
                 for j in range(i, i + min_run):
                     non_honest_sources[j].update(srcs)
 
-        for s_start, s_len, s_sha, s_tokens in sent_spans:
+        for s_start, s_len, s_shas, s_tokens in sent_spans:
             for path, sha, a_tokens in honest_anchors:
-                if sha == s_sha:
+                if sha in s_shas:
                     for j in range(s_start, min(s_start + len(a_tokens), s_start + s_len)):
                         honest_sources[j].add(path)
             for path, sha, a_tokens in short_non_honest_anchors:
-                if sha == s_sha:
+                if sha in s_shas:
                     k = len(a_tokens)
                     for off in range(s_len - k + 1):
                         if s_tokens[off : off + k] == a_tokens:
@@ -1271,10 +1341,10 @@ def covered_passage_sources(
     return violations
 
 
-def sentence_locator(sentence: str, paper_text: str) -> dict[str, str] | None:
+def sentence_locator(sentence: str, paper_text: str, *, canonical: bool = False) -> dict[str, str] | None:
     """The sentence_sha256 and short_anchor of `sentence` when it is one sentence of the text, else None."""
-    sha = sentence_sha256(sentence)
-    anchor = sentence_short_anchor(sentence)
-    if not anchor or not check_closed_access_grounding(sha, anchor, paper_text):
+    sha = sentence_sha256(sentence, canonical=canonical)
+    anchor = canonical_short_anchor(sentence) if canonical else sentence_short_anchor(sentence)
+    if not anchor or not check_closed_access_grounding(sha, anchor, paper_text, canonical=canonical):
         return None
     return {"sentence_sha256": sha, "short_anchor": anchor}

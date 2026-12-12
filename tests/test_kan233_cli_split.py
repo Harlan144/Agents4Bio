@@ -43,8 +43,16 @@ EXPECTED_SUBMODULES: tuple[str, ...] = (
 
 EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
     "lookup": ("lookup", "lookup-taxon"),
-    "datasets": ("peek-file", "lint-ast", "check-dataset", "parse-dataset", "model-dataset", "run-dataset"),
-    "check": ("check-paper", "sentence-locator", "make-verify", "compare-blind", "handback-summary"),
+    "datasets": (
+        "peek-file",
+        "lint-ast",
+        "check-dataset",
+        "parse-dataset",
+        "model-dataset",
+        "run-dataset",
+        "fetch-dataset-member",
+    ),
+    "check": ("check-paper", "sentence-locator", "sentence-hash", "make-verify", "compare-blind", "handback-summary"),
     "compiler": (
         "compile",
         "question-view",
@@ -59,7 +67,15 @@ EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
     "curate": ("find-papers", "fetch-figures", "submit", "prep-paper"),
     "desk": ("next", "beat", "release"),
     "data_tables": ("ingest-table", "check-data", "recompute-data", "reproduce-data"),
-    "review": ("review-sample", "check-review", "review-template"),
+    "review": (
+        "review-sample",
+        "check-review",
+        "review-template",
+        "confirm-sample",
+        "confirm-template",
+        "check-confirmation",
+        "confirm-claim",
+    ),
     "registry": ("fetch-registry-index", "build-registry-release", "fetch-taxonomy"),
     "playbook": ("playbook",),
     "term_proposals": ("suggest-term",),
@@ -113,7 +129,7 @@ PINNED_COMMAND_ORDER: tuple[str, ...] = (
     "suggest-term",
 )
 
-APPENDED_MODULE_COMMANDS: tuple[str, ...] = ("handback-summary",)
+APPENDED_MODULE_COMMANDS: tuple[str, ...] = ("fetch-dataset-member", "sentence-hash", "handback-summary")
 ALL_EXPECTED_COMMAND_ORDER: tuple[str, ...] = PINNED_COMMAND_ORDER + APPENDED_MODULE_COMMANDS
 
 PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
@@ -122,7 +138,8 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
     "peek-file": (0, ("filepath",)),
     "lint-ast": (0, ("parse_py",)),
     "check-paper": (3, ("paper_dir", "--text", "--no-fetch", "--verify-licence", "--json", "--verifications-dir")),
-    "sentence-locator": (0, ("pmcid", "--text")),
+    "sentence-locator": (0, ("pmcid", "--text", "--canonical", "--no-canonical")),
+    "sentence-hash": (0, ()),
     "check-dataset": (0, ("dataset_dir", "--input-dir", "--static-only", "--i-wrote-this-adapter", "--inside-container")),
     "parse-dataset": (0, ("dataset_dir", "--input-dir", "--tables-dir", "--i-wrote-this-adapter", "--inside-container")),
     "model-dataset": (0, ("dataset_dir", "--tables-dir", "--out-dir")),
@@ -188,6 +205,10 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
         ),
     ),
     "handback-summary": (0, ("--papers-root", "--json")),
+    "fetch-dataset-member": (
+        0,
+        ("--dataset-dir", "--input-dir", "--local-name", "--url", "--member", "--out", "--sha256", "--max-bytes"),
+    ),
 }
 
 
@@ -215,7 +236,13 @@ def test_cli_module_decomposition_and_packaging() -> None:
             assert cli._COMMANDS[cmd] == cmds[cmd]
             seen_cmds.add(cmd)
 
-    assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER) | {"freeze-quests"}
+    assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER) | {
+        "freeze-quests",
+        "confirm-sample",
+        "confirm-template",
+        "check-confirmation",
+        "confirm-claim",
+    }
     assert set(cli._COMMANDS) == seen_cmds
 
 
@@ -400,9 +427,19 @@ def test_cli_facade_delattr_propagates_and_restores(monkeypatch: pytest.MonkeyPa
 
 
 def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> None:
-    extra_commands = ("freeze-quests",)
+    extra_commands = (
+        "freeze-quests",
+        "confirm-sample",
+        "confirm-template",
+        "check-confirmation",
+        "confirm-claim",
+    )
     extra_help = {
         "freeze-quests": (0, ("--papers-root", "--quests-file", "--completions-file", "--cache-dir", "--json")),
+        "confirm-sample": (0, ("paper", "--reviewer-id", "--papers-root")),
+        "confirm-template": (0, ("paper", "--reviewer", "--reviewer-id", "--model", "--papers-root")),
+        "check-confirmation": (0, ("confirmation_file", "--contributor-id", "--json")),
+        "confirm-claim": (0, ("paper", "--claim-id", "--reviewer", "--reviewer-id", "--model", "--sentence", "--sentence-stdin", "--sentence-sha256", "--short-anchor", "--status", "--note", "--section", "--contributor-id", "--papers-root", "--json")),
     }
     expected_order = ALL_EXPECTED_COMMAND_ORDER + extra_commands
     all_help = {**PINNED_HELP_EXPECTATIONS, **extra_help}
@@ -463,7 +500,10 @@ def test_cli_subprocess_entrypoint_and_exit_codes() -> None:
 
     top = run_cli("--help")
     assert top.returncode == 0, top.stderr
-    assert "{" + ",".join(ALL_EXPECTED_COMMAND_ORDER + ("freeze-quests",)) + "}" in top.stdout
+    assert "{" + ",".join(
+        ALL_EXPECTED_COMMAND_ORDER
+        + ("freeze-quests", "confirm-sample", "confirm-template", "check-confirmation", "confirm-claim")
+    ) + "}" in top.stdout
 
     nxt = run_cli("next", "--help")
     assert nxt.returncode == 0, nxt.stderr

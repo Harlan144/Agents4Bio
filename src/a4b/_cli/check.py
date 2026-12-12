@@ -1,4 +1,4 @@
-"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `make-verify`, `compare-blind`, `handback-summary`)."""
+"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `sentence-hash`, `make-verify`, `compare-blind`, `handback-summary`)."""
 
 from __future__ import annotations
 
@@ -34,11 +34,35 @@ def _add_sentence_locator(sub: argparse._SubParsersAction) -> argparse.ArgumentP
     )
     p_sl.add_argument("pmcid")
     p_sl.add_argument("--text", type=Path, default=None, help="the paper's text, as a file; used instead of a fetch")
+    p_sl.add_argument(
+        "--canonical",
+        dest="canonical",
+        action="store_true",
+        default=True,
+        help="apply canonical PDF-vs-HTML normalization (default: on)",
+    )
+    p_sl.add_argument(
+        "--no-canonical",
+        dest="canonical",
+        action="store_false",
+        help="disable canonical PDF-vs-HTML normalization and use legacy normalize_text hashing",
+    )
     return p_sl
 
 
 def _run_sentence_locator(args: argparse.Namespace) -> int:
-    return paper_check_v02.print_sentence_locator(args.pmcid, args.text)
+    return paper_check_v02.print_sentence_locator(args.pmcid, args.text, canonical=args.canonical)
+
+
+def _add_sentence_hash(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    return sub.add_parser(
+        "sentence-hash",
+        help="Print canonical PDF/HTML-normalized sentence_sha256 and short_anchor of a sentence on standard input",
+    )
+
+
+def _run_sentence_hash(_args: argparse.Namespace) -> int:
+    return paper_check_v02.print_sentence_hash()
 
 
 def _add_make_verify(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
@@ -103,6 +127,7 @@ def _run_handback_summary(args: argparse.Namespace) -> int:
 COMMANDS: dict[str, CommandSpec] = {
     "check-paper": (_add_check_paper, _run_check_paper),
     "sentence-locator": (_add_sentence_locator, _run_sentence_locator),
+    "sentence-hash": (_add_sentence_hash, _run_sentence_hash),
     "make-verify": (_add_make_verify, _run_make_verify),
     "compare-blind": (_add_compare_blind, _run_compare_blind),
     "handback-summary": (_add_handback_summary, _run_handback_summary),

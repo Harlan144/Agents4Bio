@@ -14,6 +14,11 @@ from typing import Any
 from _paper_gate.common import (
     APPROVE_RE,
     CHECKED_CLAIMS_RE,
+    CONFIRMATION_AUTO_MERGE,
+    CONFIRMATION_MAX_FILES,
+    CONFIRMATION_PATH_RE,
+    CONFIRMATION_REL_RE,
+    CONFIRMATION_SLOTS,
     DATA_AUTO_MERGE,
     DATA_PATH_RE,
     DATA_RECEIPT_CAP_PER_DAY,
@@ -24,6 +29,7 @@ from _paper_gate.common import (
     GitHubAPI,
     MAX_CITATIONS,
     MAX_CLAIMS,
+    MAX_CONFIRMATION_YAML_BYTES,
     MAX_DATA_YAML_BYTES,
     MAX_FETCH_BLOB_BYTES,
     MAX_FILE_BYTES,
@@ -105,7 +111,7 @@ def yaml_max_depth(obj: Any, current: int = 0) -> int:
 
 
 def _match_entry_path(path: str) -> tuple[str, str, str] | None:
-    """Match a PR path against core entry files, data.yaml, reproductions/<login>.yaml or reviews/<login>.yaml."""
+    """Match a PR path against core entry files, data.yaml, reproductions/<login>.yaml, reviews/<login>.yaml or confirmations/<login>.yaml."""
     if m := PAPER_PATH_RE.fullmatch(path):
         return m.group(1), m.group(2), f"{m.group(3)}.yaml"
     if m := DATA_PATH_RE.fullmatch(path):
@@ -114,6 +120,8 @@ def _match_entry_path(path: str) -> tuple[str, str, str] | None:
         return m.group(1), m.group(2), f"reproductions/{m.group(3)}.yaml"
     if m := REVIEW_PATH_RE.fullmatch(path):
         return m.group(1), m.group(2), f"reviews/{m.group(3)}.yaml"
+    if m := CONFIRMATION_PATH_RE.fullmatch(path):
+        return m.group(1), m.group(2), f"confirmations/{m.group(3)}.yaml"
     return None
 
 
@@ -245,33 +253,43 @@ def _review_text_is_fresh(raw_text: str, raw_sha: str, content_sha: str) -> bool
     return got == raw_sha or not (isinstance(got, str) and _HEX64_RE.match(got))
 
 
-def _fresh_review_count(folder_dir: Path) -> int:
-    """Review files on main that count toward REVIEW_SLOTS (see `_review_text_is_fresh`).
+def _fresh_login_dir_count(folder_dir: Path, dirname: str, max_bytes: int, label: str) -> int:
+    """Files in `<folder_dir>/<dirname>` on main that count toward slots (see `_review_text_is_fresh`).
 
-    A review file that cannot be read counts as fresh, and so does every file when main's claims.yaml cannot be read or
-    parsed, so a bad file never frees a slot.
+    A file that cannot be read counts as fresh, and so does every file when main's claims.yaml cannot be
+    read or parsed, so a bad file never frees a slot.
     """
-    review_dir = folder_dir / "reviews"
-    if not review_dir.is_dir() or review_dir.is_symlink():
+    sub_dir = folder_dir / dirname
+    if not sub_dir.is_dir() or sub_dir.is_symlink():
         return 0
-    files = [p for p in review_dir.iterdir() if p.name.endswith(".yaml")]
+    files = [p for p in sub_dir.iterdir() if p.name.endswith(".yaml")]
     try:
         claims_raw = (folder_dir / "claims.yaml").read_bytes()
         raw_sha = hashlib.sha256(claims_raw).hexdigest()
         content_sha = _main_content_sha(claims_raw)
     except (OSError, GateError) as exc:
-        print(f"note: cannot hash the content of {folder_dir.name}/claims.yaml, so every review counts as fresh: {exc}", file=sys.stderr)
+        print(f"note: cannot hash the content of {folder_dir.name}/claims.yaml, so every {label} counts as fresh: {exc}", file=sys.stderr)
         return len(files)
     fresh = 0
     for path in files:
         try:
-            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_REVIEW_YAML_BYTES:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > max_bytes:
                 raise OSError
             text = path.read_text(encoding="utf-8")
             fresh += _review_text_is_fresh(text, raw_sha, content_sha)
         except (OSError, UnicodeDecodeError, GateError):
             fresh += 1
     return fresh
+
+
+def _fresh_review_count(folder_dir: Path) -> int:
+    """Review files on main that count toward REVIEW_SLOTS (see `_review_text_is_fresh`)."""
+    return _fresh_login_dir_count(folder_dir, "reviews", MAX_REVIEW_YAML_BYTES, "review")
+
+
+def _fresh_confirmation_count(folder_dir: Path) -> int:
+    """Confirmation files on main that count toward CONFIRMATION_SLOTS (see `_review_text_is_fresh`)."""
+    return _fresh_login_dir_count(folder_dir, "confirmations", MAX_CONFIRMATION_YAML_BYTES, "confirmation")
 
 
 def classify_pr_files(
@@ -328,7 +346,7 @@ def classify_pr_files(
         statuses.add(status)
 
         if isinstance(prev, str) and prev:
-            if "/reproductions/" in prev or _match_entry_path(prev) is None:
+            if "/reproductions/" in prev or "/confirmations/" in prev or _match_entry_path(prev) is None:
                 return FileClassification(
                     "fail",
                     reasons=[f"disallowed rename source path {prev!r}"],
@@ -345,7 +363,8 @@ def classify_pr_files(
                 "fail",
                 reasons=[
                     f"invalid paper entry path {path!r}; expected papers/<PMCID[:7]>/<PMCID>/"
-                    "{paper,experiments,claims,data}.yaml, reproductions/<lowercase_login>.yaml or reviews/<lowercase_login>.yaml"
+                    "{paper,experiments,claims,data}.yaml, reproductions/<lowercase_login>.yaml, "
+                    "reviews/<lowercase_login>.yaml or confirmations/<lowercase_login>.yaml"
                 ],
             )
         shard, pmcid, rel_name = matched
@@ -365,6 +384,8 @@ def classify_pr_files(
             flag_reasons.append(f"file {path} has status {status!r}; deletions and renames need owner")
         elif rel_name.startswith("reviews/") and status not in ("added", "modified"):
             flag_reasons.append(f"review file {path} has status {status!r}; a change of that kind needs owner")
+        elif rel_name.startswith("confirmations/") and status != "added":
+            flag_reasons.append(f"confirmation file {path} has status {status!r}; a change of that kind needs owner")
         folders.add((shard, pmcid))
         by_name[rel_name] = f
 
@@ -392,6 +413,11 @@ def classify_pr_files(
         return FileClassification(
             "flag", pmcid=pmcid, shard=shard, folder=rel_folder,
             reasons=["claim reviews need owner review"],
+        )
+    if any(name.startswith("confirmations/") for name in by_name) and not CONFIRMATION_AUTO_MERGE:
+        return FileClassification(
+            "flag", pmcid=pmcid, shard=shard, folder=rel_folder,
+            reasons=["second-reader confirmations need owner review"],
         )
     if not DATA_AUTO_MERGE and "data.yaml" in by_name:
         return FileClassification(
@@ -477,6 +503,36 @@ def classify_pr_files(
                         reasons=[f"{rel_folder}/reviews/{new_fname} collides with an existing review file"],
                     )
             return FileClassification("review_add", pmcid=pmcid, shard=shard, folder=rel_folder, files_by_name=by_name)
+
+        if len(keys) == 1 and next(iter(keys)).startswith("confirmations/"):
+            if not core_on_main:
+                return FileClassification(
+                    "fail", pmcid=pmcid, shard=shard, folder=rel_folder,
+                    reasons=[f"{rel_folder} core files do not exist on main; a confirmation needs a merged paper"],
+                )
+            conf_dir = folder_dir / "confirmations"
+            if conf_dir.is_symlink() or (conf_dir.exists() and not conf_dir.is_dir()):
+                return FileClassification("fail", pmcid=pmcid, shard=shard, folder=rel_folder, reasons=["confirmations on main must be a regular directory"])
+            if conf_dir.is_dir():
+                existing = [p for p in conf_dir.iterdir() if p.name.endswith(".yaml")]
+                if len(existing) >= CONFIRMATION_MAX_FILES:
+                    return FileClassification(
+                        "fail", pmcid=pmcid, shard=shard, folder=rel_folder,
+                        reasons=[f"{rel_folder}/confirmations already has {len(existing)} confirmation files; no paper takes more than {CONFIRMATION_MAX_FILES}"],
+                    )
+                fresh = _fresh_confirmation_count(folder_dir)
+                if fresh >= CONFIRMATION_SLOTS:
+                    return FileClassification(
+                        "fail", pmcid=pmcid, shard=shard, folder=rel_folder,
+                        reasons=[f"{rel_folder}/confirmations already has {fresh} confirmations of the current claims; all {CONFIRMATION_SLOTS} confirmation slots are taken"],
+                    )
+                new_fname = Path(next(iter(keys))).name
+                if any(p.name.lower() == new_fname for p in existing):
+                    return FileClassification(
+                        "fail", pmcid=pmcid, shard=shard, folder=rel_folder,
+                        reasons=[f"{rel_folder}/confirmations/{new_fname} collides with an existing confirmation file"],
+                    )
+            return FileClassification("confirmation_add", pmcid=pmcid, shard=shard, folder=rel_folder, files_by_name=by_name)
 
         return FileClassification(
             "fail",
@@ -1145,6 +1201,18 @@ def check_soft_limits(
             reasons.append(
                 f"{review_rel} has a string or key of {max_len} chars, above the {MAX_STRING_CHARS}-char limit"
             )
+    if kind == "confirmation_add":
+        if classification is None or not classification.files_by_name:
+            raise GateError("missing confirmation file classification in check_soft_limits")
+        conf_rel = next(iter(classification.files_by_name))
+        conf_doc = (docs.get("confirmations") or {}).get(conf_rel)
+        if conf_doc is None:
+            raise GateError(f"missing parsed {conf_rel} document for {kind}")
+        max_len = _max_string_len(conf_doc)
+        if max_len > MAX_STRING_CHARS:
+            reasons.append(
+                f"{conf_rel} has a string or key of {max_len} chars, above the {MAX_STRING_CHARS}-char limit"
+            )
     return reasons
 
 
@@ -1159,6 +1227,8 @@ def _validate_rel_in_folder(rel: str) -> int | None:
         return MAX_REPRO_YAML_BYTES
     if REVIEW_REL_RE.fullmatch(rel):
         return MAX_REVIEW_YAML_BYTES
+    if CONFIRMATION_REL_RE.fullmatch(rel):
+        return MAX_CONFIRMATION_YAML_BYTES
     return None
 
 
@@ -1322,6 +1392,11 @@ def fetch_and_verify_blobs(
                 if any(r.lower() == new_review_rel for r in base_tree) or any(r.lower() == new_review_rel for r in main_tree):
                     return None, [f"{new_review_rel}: already exists at merge-base or main; update your branch from main"]
 
+            if classification.kind == "confirmation_add":
+                new_conf_rel = next(iter(api_rel_names))
+                if any(r.lower() == new_conf_rel for r in base_tree) or any(r.lower() == new_conf_rel for r in main_tree):
+                    return None, [f"{new_conf_rel}: already exists at merge-base or main; update your branch from main"]
+
             for rel, main_meta in main_tree.items():
                 base_meta = base_tree.get(rel)
                 if base_meta is None or base_meta[2] != main_meta[2]:
@@ -1390,6 +1465,16 @@ def fetch_and_verify_blobs(
                 return None, [f"{classification.folder}: has {fresh_on_main} reviews of the current claims, exceeding the {REVIEW_SLOTS} review slots"]
         if len({r.lower() for r in review_entries}) != len(review_entries):
             return None, [f"{classification.folder}: case-colliding filenames in reviews/"]
+
+        conf_entries = [rel for rel in entries if rel.startswith("confirmations/")]
+        if len(conf_entries) > CONFIRMATION_MAX_FILES:
+            return None, [f"{classification.folder}: has {len(conf_entries)} confirmation files, exceeding the cap of {CONFIRMATION_MAX_FILES}"]
+        if classification.kind == "confirmation_add":
+            fresh_on_main = _fresh_confirmation_count(repo_root / classification.folder)
+            if fresh_on_main + 1 > CONFIRMATION_SLOTS:
+                return None, [f"{classification.folder}: has {fresh_on_main} confirmations of the current claims, exceeding the {CONFIRMATION_SLOTS} confirmation slots"]
+        if len({r.lower() for r in conf_entries}) != len(conf_entries):
+            return None, [f"{classification.folder}: case-colliding filenames in confirmations/"]
 
         # Verify API blob SHAs for changed files and main/merge-base SHAs for every unchanged file
         for rel, (_, _, blob_sha, _) in sorted(entries.items()):
@@ -1558,9 +1643,9 @@ def _top_level_scalar(raw_text: str, key: str) -> str | None:
     return None
 
 
-def extract_review_identity_stdlib(raw_text: str) -> dict[str, Any]:
-    """paper_id, provenance.reviewer, provenance.reviewer_id, claims_sha256 and claims_content_sha256 of a review file, stdlib only."""
-    ident = extract_data_provenance_stdlib(raw_text, name_key="reviewer", id_key="reviewer_id", skip_blocks=("verdicts",))
+def _extract_reader_identity_stdlib(raw_text: str, *, skip_block: str) -> dict[str, Any]:
+    """paper_id, provenance.reviewer, provenance.reviewer_id, claims_sha256 and claims_content_sha256, stdlib only."""
+    ident = extract_data_provenance_stdlib(raw_text, name_key="reviewer", id_key="reviewer_id", skip_blocks=(skip_block,))
     return {
         "paper_id": ident["paper_id"],
         "reviewer": ident["contributor"],
@@ -1570,12 +1655,30 @@ def extract_review_identity_stdlib(raw_text: str) -> dict[str, Any]:
     }
 
 
-def _review_identity_problems(
-    raw_text: str, *, label: str, pmcid: str, author_login: str, author_id: int, claims_raw: bytes,
+def extract_review_identity_stdlib(raw_text: str) -> dict[str, Any]:
+    """paper_id, provenance.reviewer, provenance.reviewer_id, claims_sha256 and claims_content_sha256 of a review file, stdlib only."""
+    return _extract_reader_identity_stdlib(raw_text, skip_block="verdicts")
+
+
+def extract_confirmation_identity_stdlib(raw_text: str) -> dict[str, Any]:
+    """paper_id, provenance.reviewer, provenance.reviewer_id, claims_sha256 and claims_content_sha256 of a confirmation file, stdlib only."""
+    return _extract_reader_identity_stdlib(raw_text, skip_block="confirmations")
+
+
+def _reader_identity_problems(
+    raw_text: str,
+    *,
+    label: str,
+    pmcid: str,
+    author_login: str,
+    author_id: int,
+    claims_raw: bytes,
+    skip_block: str,
+    stale_hint: str,
 ) -> list[str]:
-    """Check a review's identity fields against the pull request event, never the other way round."""
+    """Check a review/confirmation file's identity fields against the pull request event, never the other way round."""
     try:
-        ident = extract_review_identity_stdlib(raw_text)
+        ident = _extract_reader_identity_stdlib(raw_text, skip_block=skip_block)
     except GateError as exc:
         return [f"{label} stdlib parser refused YAML: {exc}"]
     problems: list[str] = []
@@ -1597,11 +1700,119 @@ def _review_identity_problems(
     else:
         if ident["claims_content_sha256"] != content:
             problems.append(
-                f"{label} claims_content_sha256 does not match the content of the claims.yaml on main; "
-                "run a4b review-template again and redo the review"
+                f"{label} claims_content_sha256 does not match the content of the claims.yaml on main; {stale_hint}"
             )
     return problems
 
+
+def _review_identity_problems(
+    raw_text: str, *, label: str, pmcid: str, author_login: str, author_id: int, claims_raw: bytes,
+) -> list[str]:
+    return _reader_identity_problems(
+        raw_text,
+        label=label,
+        pmcid=pmcid,
+        author_login=author_login,
+        author_id=author_id,
+        claims_raw=claims_raw,
+        skip_block="verdicts",
+        stale_hint="run a4b review-template again and redo the review",
+    )
+
+
+def _confirmation_identity_problems(
+    raw_text: str, *, label: str, pmcid: str, author_login: str, author_id: int, claims_raw: bytes,
+) -> list[str]:
+    return _reader_identity_problems(
+        raw_text,
+        label=label,
+        pmcid=pmcid,
+        author_login=author_login,
+        author_id=author_id,
+        claims_raw=claims_raw,
+        skip_block="confirmations",
+        stale_hint="run a4b confirm-template again and redo the confirmation",
+    )
+
+
+
+def _confirmation_main_side(
+    api: GitHubAPI, repo_root: Path, cls: FileClassification, author_login: str, author_id: int,
+) -> tuple[str, list[str], int | None]:
+    """Main-side checks for confirmations: access_status, no self-confirmation, slots, and one per account."""
+    folder_dir = repo_root / cls.folder
+    paper_text = (folder_dir / "paper.yaml").read_text(encoding="utf-8", errors="replace")
+    fails: list[str] = []
+    flags: list[str] = []
+
+    access = _top_level_scalar(paper_text, "access_status")
+    if access not in ("free_to_read_no_reuse", "closed_access"):
+        flags.append(
+            f"access_status is {access!r}; confirmations are for paywalled or non-reuse papers; owner review"
+        )
+
+    contributor = extract_paper_ids_regex(paper_text).get("contributor")
+    if not contributor:
+        fails.append(f"{cls.folder}/paper.yaml names no provenance.contributor")
+    elif contributor.lower() == author_login.lower():
+        fails.append(f"self-confirmation refused: {author_login!r} is the paper's contributor")
+
+    owner_id = lookup_original_contributor_id(api, repo_root, cls.folder)
+    if owner_id is None:
+        flags.append("the account that added this paper could not be identified, so self-confirmation cannot be ruled out; owner review")
+    elif owner_id == author_id:
+        fails.append(f"self-confirmation refused: contributor id {author_id} added this paper")
+
+    data_path = folder_dir / "data.yaml"
+    if data_path.is_symlink() or (data_path.exists() and not data_path.is_file()):
+        fails.append(f"{cls.folder}/data.yaml must be a regular file")
+    elif data_path.exists():
+        try:
+            d_prov = extract_data_provenance_stdlib(data_path.read_text(encoding="utf-8"))
+        except (GateError, UnicodeDecodeError) as exc:
+            fails.append(f"main {cls.folder}/data.yaml cannot be read: {exc}")
+        else:
+            if d_prov["contributor_id"] == author_id:
+                fails.append(f"self-confirmation refused: contributor id {author_id} matches data.yaml provenance.contributor_id")
+            if isinstance(d_prov["contributor"], str) and d_prov["contributor"].lower() == author_login.lower():
+                fails.append(f"self-confirmation refused: {author_login!r} matches data.yaml provenance.contributor")
+
+    conf_dir = folder_dir / "confirmations"
+    if conf_dir.is_symlink() or (conf_dir.exists() and not conf_dir.is_dir()):
+        fails.append("confirmations on main must be a regular directory")
+    elif conf_dir.is_dir():
+        existing = sorted(p for p in conf_dir.iterdir() if p.name.endswith(".yaml"))
+        if len(existing) >= CONFIRMATION_MAX_FILES:
+            fails.append(f"{cls.folder}/confirmations already has {len(existing)} confirmation files; no paper takes more than {CONFIRMATION_MAX_FILES}")
+        fresh = _fresh_confirmation_count(folder_dir)
+        if fresh >= CONFIRMATION_SLOTS:
+            fails.append(f"{cls.folder}/confirmations already has {fresh} confirmations of the current claims; all {CONFIRMATION_SLOTS} confirmation slots are taken")
+        for path in existing:
+            rel = f"confirmations/{path.name}"
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_CONFIRMATION_YAML_BYTES:
+                fails.append(f"main {cls.folder}/{rel} must be a regular file of at most {MAX_CONFIRMATION_YAML_BYTES} bytes")
+                continue
+            try:
+                ident = extract_confirmation_identity_stdlib(path.read_text(encoding="utf-8"))
+            except (GateError, UnicodeDecodeError) as exc:
+                fails.append(f"main {cls.folder}/{rel} cannot be read: {exc}")
+                continue
+            if ident["reviewer_id"] == author_id or (
+                isinstance(ident["reviewer"], str) and ident["reviewer"].lower() == author_login.lower()
+            ):
+                fails.append(f"one confirmation per account: {rel} was already added by this account")
+                continue
+            adder_id = lookup_original_contributor_id(api, repo_root, f"{cls.folder}/{rel}")
+            if adder_id == author_id:
+                fails.append(f"one confirmation per account: {rel} was already added by contributor id {author_id}")
+            elif adder_id is None:
+                flags.append(f"the account that added {rel} could not be identified; owner review")
+
+    if fails:
+        return "fail", fails, owner_id
+    if flags:
+        return "flag", flags, owner_id
+    return "ok", [], owner_id
 
 
 def _review_main_side(

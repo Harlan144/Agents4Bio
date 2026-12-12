@@ -91,25 +91,25 @@ def _reproductions_problems(folder: Path, repro_dir: Path) -> list[str]:
     return problems
 
 
-def _reviews_problems(review_dir: Path) -> list[str]:
-    """Validate optional `reviews/` subfolder: regular `<lowercase login>.yaml` files only."""
+def _login_yaml_dir_problems(subdir: Path, label: str) -> list[str]:
+    """Validate optional `reviews/` or `confirmations/` subfolder: regular `<lowercase login>.yaml` files only."""
     problems: list[str] = []
-    children = sorted(os.listdir(review_dir))
+    children = sorted(os.listdir(subdir))
     for child_name in children:
-        cmode = os.lstat(review_dir / child_name).st_mode
+        cmode = os.lstat(subdir / child_name).st_mode
         if stat.S_ISLNK(cmode):
-            problems.append(f"reviews/{child_name}: is a symbolic link, not a regular .yaml file")
+            problems.append(f"{label}/{child_name}: is a symbolic link, not a regular .yaml file")
         elif stat.S_ISDIR(cmode):
-            problems.append(f"reviews/{child_name}: is a folder, not a regular .yaml file")
+            problems.append(f"{label}/{child_name}: is a folder, not a regular .yaml file")
         elif not stat.S_ISREG(cmode):
-            problems.append(f"reviews/{child_name}: is not a regular .yaml file")
+            problems.append(f"{label}/{child_name}: is not a regular .yaml file")
         elif not REVIEW_FILE_NAME_RE.fullmatch(child_name):
-            problems.append(f"reviews/{child_name}: must be a plain <lowercase login>.yaml file")
+            problems.append(f"{label}/{child_name}: must be a plain <lowercase login>.yaml file")
     return problems
 
 
 def _extra_entries(folder: Path) -> list[str]:
-    """One refusal for each file, folder or link in a version 0.2/0.3 entry folder that is not an entry file, Stage-1 data artifact or review."""
+    """One refusal for each file, folder or link in an entry folder that is not an entry file, Stage-1 data artifact, review, or confirmation."""
     problems = []
     for name in sorted(os.listdir(folder)):
         if name in ENTRY_FILE_NAMES:
@@ -120,8 +120,8 @@ def _extra_entries(folder: Path) -> list[str]:
         if name == "reproductions" and not stat.S_ISLNK(mode) and stat.S_ISDIR(mode):
             problems.extend(_reproductions_problems(folder, folder / name))
             continue
-        if name == "reviews" and not stat.S_ISLNK(mode) and stat.S_ISDIR(mode):
-            problems.extend(_reviews_problems(folder / name))
+        if name in ("reviews", "confirmations") and not stat.S_ISLNK(mode) and stat.S_ISDIR(mode):
+            problems.extend(_login_yaml_dir_problems(folder / name, name))
             continue
         kind = "a symbolic link" if stat.S_ISLNK(mode) else "a folder" if stat.S_ISDIR(mode) else "a file"
         problems.append(f"{name}: {kind} that is not an entry file; an entry folder holds only {ENTRY_FILES_TEXT}")
@@ -173,6 +173,8 @@ def _refuse_payload(problems: list[str]) -> dict[str, Any]:
         "reason": None, "counts": {"text": 0, "figure": 0, "both": 0}, "text_source": "none", "paper_source": "none",
         "identity": "not checked: no text", "licence": "not checked", "statements_read_from_figure": 0,
         "verification_status": {},
+        "unverified_count": 0,
+        "unverified_claim_ids": [],
         "completeness": {"status": "not_checked"},
     }
 

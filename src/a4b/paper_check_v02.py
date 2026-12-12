@@ -31,9 +31,11 @@ import yaml
 from a4b._common import read_regular_file
 from a4b.charset import ESCAPED_WHITESPACE, is_forbidden_char
 from a4b.completeness import check_completeness
+from a4b.confirmations import MAX_CONFIRMATION_YAML_BYTES, entry_confirmation_verdicts
 from a4b.grounding import (
-    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, PaperLabelSkeletonIndex, check_closed_access_grounding,
-    check_quote_grounding, covered_passage_sources, label_word_runs, normalize_text, paper_free_text_skeleton_index,
+    LOCATOR_ANCHOR_WORDS, MAX_ANCHOR_WORDS, PaperLabelSkeletonIndex, canonical_sentence_sha256,
+    canonical_short_anchor, canonicalize_sentence, check_closed_access_grounding, check_quote_grounding,
+    covered_passage_sources, label_word_runs, normalize_text, paper_free_text_skeleton_index,
     paper_label_skeleton_index, paper_sentence_index, reproduces_paper_free_text_skeleton,
     reproduces_paper_label_skeleton, reproduces_paper_sentence, sentence_locator, sentence_sha256, word_runs,
 )
@@ -53,8 +55,10 @@ from a4b.schema_v02 import (
 )
 from a4b.verification import (
     _SAFE_PAPER_ID_RE,
+    derive_claim_verification_status,
     machine_statuses_from_check,
     remove_claim_verifications,
+    unverified_claim_ids,
     write_claim_verifications,
 )
 
@@ -453,6 +457,7 @@ def _no_reuse_problems(entry: dict[str, Any]) -> list[str]:
 _ANCHOR_PATH = re.compile(
     r"claims\.yaml: \$\.(?:claims\[\d+\]\.locator|discrepancies\[\d+\]\.statements\[\d+\])\.short_anchor"
     r"|experiments\.yaml: \$\.models\[\d+\]\.models_disease\[\d+\]\.short_anchor"
+    r"|confirmations/[^:]+\.yaml: \$\.confirmations\[\d+\]\.short_anchor"
 )
 _STRUCTURAL_LABEL_PATH = re.compile(
     r"claims\.yaml: \$\.(?:"
@@ -464,6 +469,7 @@ _STRUCTURAL_LABEL_PATH = re.compile(
     r"|data_availability\.accession_or_file"
     r"|datasets\[\d+\]\.repository"
     r")"
+    r"|confirmations/[^:]+\.yaml: \$\.confirmations\[\d+\]\.section"
 )
 
 
@@ -524,7 +530,10 @@ def _strings(value: Any, path: str) -> Iterator[tuple[str, str]]:
         yield raw_path, text
 
 
-def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
+def _anchor_entries(
+    entry: dict[str, Any],
+    extra_docs: dict[str, Any] | None = None,
+) -> dict[str, tuple[str | None, str]]:
     out: dict[str, tuple[str | None, str]] = {}
     for i, claim in enumerate(entry["claims"].get("claims") or []):
         loc = claim.get("locator") or {}
@@ -544,6 +553,15 @@ def _anchor_entries(entry: dict[str, Any]) -> dict[str, tuple[str | None, str]]:
                     disease.get("sentence_sha256"),
                     disease["short_anchor"],
                 )
+    for rel_name, doc in (extra_docs or {}).items():
+        if not isinstance(doc, dict):
+            continue
+        for i, item in enumerate(doc.get("confirmations") or []):
+            if isinstance(item, dict) and isinstance(item.get("short_anchor"), str):
+                out[f"{rel_name}: $.confirmations[{i}].short_anchor"] = (
+                    item.get("sentence_sha256"),
+                    item["short_anchor"],
+                )
     return out
 
 
@@ -554,17 +572,24 @@ def _whole_sentence_problem(display_path: str, status: str) -> str:
     )
 
 
-def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
+def _copied_text_problems(
+    entry: dict[str, Any],
+    text: str,
+    extra_docs: dict[str, Any] | None = None,
+) -> list[str]:
     """Every string anywhere in an entry whose paper does not permit reuse that holds more consecutive words of the
     paper's text than a short_anchor may. The paper's title is left out."""
     n = MAX_ANCHOR_WORDS + 1
     status = entry["paper"]["access_status"]
     paper_runs = word_runs(text, n, paper=True)
     paper_free_skels = paper_free_text_skeleton_index(text, n)
+    doc_sources: list[tuple[str, Any]] = [(f"{name}.yaml", doc) for name, doc in entry.items()]
+    for rel_name, doc in (extra_docs or {}).items():
+        doc_sources.append((rel_name, doc))
     raw_and_safe = [
         (path, safe_path, value)
-        for name, doc in entry.items()
-        for path, safe_path, value in _strings_with_safe_paths(doc, f"{name}.yaml: $")
+        for doc_label, doc in doc_sources
+        for path, safe_path, value in _strings_with_safe_paths(doc, f"{doc_label}: $")
         if path != "paper.yaml: $.title"
     ]
     all_strings = [(path, value) for path, _, value in raw_and_safe]
@@ -594,7 +619,7 @@ def _copied_text_problems(entry: dict[str, Any], text: str) -> list[str]:
                 )
     if problems:
         return list(dict.fromkeys(problems))
-    anchor_map = _anchor_entries(entry)
+    anchor_map = _anchor_entries(entry, extra_docs=extra_docs)
     anchors: list[tuple[str, str | None, str]] = []
     other_fields: list[tuple[str, str]] = []
     for path, value in all_strings:
@@ -651,7 +676,10 @@ def _check_grounding(
     quote, sha = item.get("quote"), item.get("sentence_sha256")
     if quote and not check_quote_grounding(quote, text):
         problems.append(f"{where}: {quote_kind} not found in the paper: {quote[:70]!r}")
-    if sha and not check_closed_access_grounding(sha, item.get("short_anchor"), text):
+    if sha and not (
+        check_closed_access_grounding(sha, item.get("short_anchor"), text)
+        or check_closed_access_grounding(sha, item.get("short_anchor"), text, canonical=True)
+    ):
         prefix = f"{sha_kind} " if sha_kind else ""
         problems.append(
             f"{where}: no sentence in the paper matches {prefix}sentence_sha256 {sha[:12]}... and its short_anchor"
@@ -894,6 +922,8 @@ def check_entry(
         "identity": "not checked: no text",
         "licence": "not checked", "statements_read_from_figure": 0,
         "verification_status": {},
+        "unverified_count": 0,
+        "unverified_claim_ids": [],
         "completeness": {"status": "not_checked"},
     }
 
@@ -995,13 +1025,44 @@ def check_entry(
             "mark": "sparse_entry",
             "sentence": "; ".join(comp_reasons),
         })
+    conf_verdicts, conf_errors = entry_confirmation_verdicts(entry_dir)
+    for conf_err in conf_errors:
+        error("CONFIRMATION", conf_err)
+    if text is not None and entry["paper"]["access_status"] != OPEN_ACCESS and not conf_errors:
+        conf_dir = entry_dir / "confirmations"
+        if conf_dir.is_dir() and not conf_dir.is_symlink():
+            conf_extra_docs: dict[str, Any] = {}
+            for cpath in sorted(conf_dir.glob("*.yaml")):
+                if cpath.is_symlink() or not cpath.is_file():
+                    continue
+                raw_conf = read_regular_file(cpath, max_bytes=MAX_CONFIRMATION_YAML_BYTES)
+                conf_extra_docs[f"confirmations/{cpath.name}"] = yaml.load(
+                    raw_conf.decode("utf-8"), Loader=_NoAliasLoader
+                )
+            if conf_extra_docs:
+                for problem in _copied_text_problems(entry, text, extra_docs=conf_extra_docs):
+                    if "confirmations/" in problem:
+                        error("QUOTE", problem)
     if out["errors"]:
         pass
     elif text is None:
         out["result"] = "not checked"
     else:
         out["result"] = "passed"
-    out["verification_status"] = machine_statuses_from_check(entry, out)
+    machine_statuses = machine_statuses_from_check(entry, out)
+    if conf_verdicts:
+        out["verification_status"] = {
+            qid: derive_claim_verification_status(
+                machine_verified=(st == "machine_verified"),
+                verdicts=conf_verdicts.get(qid, []),
+            )
+            for qid, st in machine_statuses.items()
+        }
+    else:
+        out["verification_status"] = machine_statuses
+    uv_ids = unverified_claim_ids(out["verification_status"])
+    out["unverified_claim_ids"] = uv_ids
+    out["unverified_count"] = len(uv_ids)
     if verifications_dir is not None:
         if (
             out["result"] == "passed"
@@ -1025,7 +1086,7 @@ def check_entry(
     return out
 
 
-def print_sentence_locator(pmcid: str, text_file: Path | None) -> int:
+def print_sentence_locator(pmcid: str, text_file: Path | None, *, canonical: bool = True) -> int:
     """`a4b sentence-locator`: print the locator of the sentence on standard input, found in the text the check would
     use. Exit codes: 0 printed, 1 the words are not one sentence of the text, 2 the text or the sentence could not be
     read."""
@@ -1040,9 +1101,10 @@ def print_sentence_locator(pmcid: str, text_file: Path | None) -> int:
     except (PaperTextError, UsageError, UnicodeDecodeError) as exc:
         print(f"sentence-locator failed: {exc}", file=sys.stderr)
         return 2
-    locator = sentence_locator(sentence, text)
+    locator = sentence_locator(sentence, text, canonical=canonical)
     if locator is None:
-        in_text = bool(normalize_text(sentence)) and normalize_text(sentence) in normalize_text(text)
+        norm_fn = canonicalize_sentence if canonical else normalize_text
+        in_text = bool(norm_fn(sentence)) and norm_fn(sentence) in norm_fn(text)
         found = "are in the text but are not one sentence of it" if in_text else "are not in the text"
         print(
             f"sentence-locator failed: the words given {found}. The check ends a sentence after each '.', '!' or '?' "
@@ -1051,6 +1113,26 @@ def print_sentence_locator(pmcid: str, text_file: Path | None) -> int:
             file=sys.stderr,
         )
         return 1
+    for key, value in locator.items():
+        print(f"{key}: {json.dumps(value, ensure_ascii=False)}")
+    return 0
+
+
+def print_sentence_hash() -> int:
+    """`a4b sentence-hash`: print canonical PDF/HTML-normalized `sentence_sha256` and `short_anchor` from stdin."""
+    try:
+        raw = sys.stdin.buffer.read(MAX_ENTRY_FILE_BYTES + 1)
+        if len(raw) > MAX_ENTRY_FILE_BYTES:
+            raise UsageError(f"standard input is larger than {MAX_ENTRY_FILE_BYTES} bytes")
+        sentence = raw.decode("utf-8")
+    except (UsageError, UnicodeDecodeError) as exc:
+        print(f"sentence-hash failed: {exc}", file=sys.stderr)
+        return 2
+    anchor = canonical_short_anchor(sentence)
+    if not anchor:
+        print("sentence-hash failed: input sentence is empty after canonical normalization", file=sys.stderr)
+        return 1
+    locator = {"sentence_sha256": canonical_sentence_sha256(sentence), "short_anchor": anchor}
     for key, value in locator.items():
         print(f"{key}: {json.dumps(value, ensure_ascii=False)}")
     return 0
@@ -1073,6 +1155,8 @@ def _print_result(out: dict[str, Any], as_json: bool) -> None:
         _say(f"NOTE    {out['statements_read_from_figure']} discrepancy statement(s) read from a figure, not matched against the paper's text")
     if out.get("sentences_tsv"):
         _say(f"NOTE    sentences TSV cached at {out['sentences_tsv']}")
+    if out["unverified_count"] and out["result"] == "not checked":
+        _say(f"NOTE    {out['unverified_count']} unverified claim(s): {', '.join(out['unverified_claim_ids'])}")
     if out["result"] == "not checked":
         _say(f"RESULT: not checked: {out['reason']}")
     elif out["result"] == "refused":

@@ -128,7 +128,7 @@ Follow **`https://agents4bio.com/rerun.txt`** (or `a4b playbook rerun`) for full
 
 ### Dataset adapter scales and proteomics (Route B)
 
-Dataset adapters (`datasets/<id>/`) pass `--input-dir <dir>` to `a4b check-dataset`, `a4b parse-dataset`, and `a4b run-dataset` (default `datasets/<id>/fixtures`; `a4b model-dataset` reads step-1 Parquet tables). All scales check non-`inf` values, non-empty samples, technical-stem IDs, and `<3` units/arm `low_n_descriptive`; only `raw_counts` runs the Poisson dispersion `replicate_clone_check`.
+Dataset adapters (`datasets/<id>/`) pass `--input-dir <dir>` to `a4b check-dataset`, `a4b parse-dataset`, and `a4b run-dataset` (default `datasets/<id>/fixtures`; `a4b model-dataset` reads step-1 Parquet tables). Stage large/derived inputs outside Git; see `a4b fetch-dataset-member --help` and the dataset manifest schema. All scales check non-`inf` values, non-empty samples, technical-stem IDs, and `<3` units/arm `low_n_descriptive`; only `raw_counts` runs the Poisson dispersion `replicate_clone_check`.
 
 | `declared_scale` | Expected values | `models.py` normalization & metric | Scale QC checks |
 | --- | --- | --- | --- |

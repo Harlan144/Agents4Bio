@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from contextlib import contextmanager
 import csv
 from dataclasses import dataclass, field
 import hashlib
@@ -13,9 +14,10 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import tempfile
-from typing import Any
+from typing import Any, Iterator
 import numpy as np
 import pandas as pd
 import pyarrow as pa
@@ -23,6 +25,14 @@ import pyarrow.parquet as pq
 import yaml
 
 from a4b.ast_guard import lint_adapter_ast
+from a4b.data_fetch import (
+    DataFetchError,
+    MAX_COMMITTED_SAMPLE_SHEET_BYTES,
+    MAX_REMOTE_ARCHIVE_MEMBER_BYTES,
+    MAX_STAGED_FILE_BYTES,
+    validate_remote_url,
+    validate_safe_relative_name,
+)
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_validator import load_and_validate
 
@@ -677,6 +687,284 @@ def _undeclared_reads(parse_py: Path, manifest: dict[str, Any]) -> list[str]:
     return errors
 
 
+_LOCAL_ABS_PATH_RE = re.compile(
+    r"(?:^|[\s\"'=])(?:~/|/(?:home|Users|tmp|var|n|scratch)/|[A-Za-z]:[/\\])"
+)
+_DERIVED_KEYS = ("derived_from", "derived_script", "derived_script_sha256", "derived_command")
+_ARCHIVE_KEYS = ("archive_member", "archive_sha256", "archive_bytes")
+
+
+def _validate_legacy_source_url(url: Any) -> None:
+    """Allow informational ftp:// links in legacy manifests omitting `kind` while still checking URL/host hygiene."""
+    if isinstance(url, str) and url[:6].lower() == "ftp://":
+        validate_remote_url("https://" + url[6:])
+        return
+    validate_remote_url(url)
+
+
+def _validate_manifest_sources(manifest: dict[str, Any]) -> list[str]:
+    """Validate source kinds, size policy tiers, remote URLs, and deterministic derived-file provenance."""
+    errors: list[str] = []
+    sources = manifest.get("sources", [])
+    by_name: dict[str, dict[str, Any]] = {}
+    for idx, src in enumerate(sources):
+        lname = src.get("local_name", "")
+        try:
+            validate_safe_relative_name(lname, f"sources[{idx}].local_name")
+        except DataFetchError as exc:
+            errors.append(f"manifest.sources[{idx}]: {exc}")
+            continue
+        if lname in by_name:
+            errors.append(f"manifest.sources[{idx}]: duplicate local_name {lname!r}")
+            continue
+        by_name[lname] = src
+
+    if errors:
+        return errors
+
+    derived_deps: dict[str, list[str]] = {}
+    for idx, src in enumerate(sources):
+        lname = src["local_name"]
+        kind = src.get("kind")
+        url = src.get("url")
+        nbytes = src.get("bytes")
+        has_archive = any(k in src for k in _ARCHIVE_KEYS)
+        has_derived = any(k in src for k in _DERIVED_KEYS)
+
+        if kind is None:
+            if url is not None:
+                try:
+                    _validate_legacy_source_url(url)
+                except DataFetchError as exc:
+                    errors.append(f"manifest.sources[{lname}]: {exc}")
+            if has_archive:
+                errors.append(f"manifest.sources[{lname}]: kind='remote_archive_member' is required with archive_* fields")
+            if has_derived:
+                errors.append(f"manifest.sources[{lname}]: kind='derived' is required with derived_* fields")
+            if isinstance(nbytes, int) and nbytes > MAX_STAGED_FILE_BYTES:
+                errors.append(
+                    f"manifest.sources[{lname}]: declared bytes={nbytes} exceeds staged file cap ({MAX_STAGED_FILE_BYTES})"
+                )
+            continue
+
+        if kind == "remote_file":
+            if not isinstance(url, str) or not url:
+                errors.append(f"manifest.sources[{lname}]: kind='remote_file' requires a non-empty https:// url")
+            else:
+                try:
+                    validate_remote_url(url)
+                except DataFetchError as exc:
+                    errors.append(f"manifest.sources[{lname}]: {exc}")
+            if has_archive or has_derived:
+                errors.append(f"manifest.sources[{lname}]: kind='remote_file' must not set archive_* or derived_* fields")
+            if isinstance(nbytes, int) and nbytes > MAX_STAGED_FILE_BYTES:
+                errors.append(
+                    f"manifest.sources[{lname}]: declared bytes={nbytes} exceeds staged file cap ({MAX_STAGED_FILE_BYTES})"
+                )
+
+        elif kind == "remote_archive_member":
+            if not isinstance(url, str) or not url:
+                errors.append(f"manifest.sources[{lname}]: kind='remote_archive_member' requires a non-empty https:// url")
+            else:
+                try:
+                    validate_remote_url(url)
+                except DataFetchError as exc:
+                    errors.append(f"manifest.sources[{lname}]: {exc}")
+            archive_member = src.get("archive_member")
+            try:
+                validate_safe_relative_name(archive_member, f"sources[{lname}].archive_member")
+            except DataFetchError as exc:
+                errors.append(f"manifest.sources[{lname}]: {exc}")
+            if has_derived:
+                errors.append(f"manifest.sources[{lname}]: kind='remote_archive_member' must not set derived_* fields")
+            if isinstance(nbytes, int) and nbytes > MAX_REMOTE_ARCHIVE_MEMBER_BYTES:
+                errors.append(
+                    f"manifest.sources[{lname}]: declared bytes={nbytes} exceeds remote archive member cap "
+                    f"({MAX_REMOTE_ARCHIVE_MEMBER_BYTES})"
+                )
+
+        elif kind == "contributor_sample_sheet":
+            if url is not None:
+                errors.append(f"manifest.sources[{lname}]: kind='contributor_sample_sheet' must omit url or set url: null")
+            if has_archive or has_derived:
+                errors.append(
+                    f"manifest.sources[{lname}]: kind='contributor_sample_sheet' must not set archive_* or derived_* fields"
+                )
+            if isinstance(nbytes, int) and nbytes > MAX_COMMITTED_SAMPLE_SHEET_BYTES:
+                errors.append(
+                    f"manifest.sources[{lname}]: contributor sample sheet bytes={nbytes} exceeds committed cap "
+                    f"({MAX_COMMITTED_SAMPLE_SHEET_BYTES})"
+                )
+
+        elif kind == "derived":
+            if url is not None:
+                errors.append(f"manifest.sources[{lname}]: kind='derived' must omit url or set url: null")
+            if has_archive:
+                errors.append(f"manifest.sources[{lname}]: kind='derived' must not set archive_* fields")
+            for req_key in _DERIVED_KEYS:
+                if req_key not in src:
+                    errors.append(f"manifest.sources[{lname}]: kind='derived' requires '{req_key}'")
+            d_script = src.get("derived_script")
+            if isinstance(d_script, str):
+                try:
+                    validate_safe_relative_name(d_script, f"sources[{lname}].derived_script")
+                except DataFetchError as exc:
+                    errors.append(f"manifest.sources[{lname}]: {exc}")
+                    d_script = None
+            d_cmd = src.get("derived_command")
+            if isinstance(d_cmd, str):
+                if not d_cmd.strip():
+                    errors.append(f"manifest.sources[{lname}]: derived_command must be non-empty")
+                elif _LOCAL_ABS_PATH_RE.search(d_cmd):
+                    errors.append(f"manifest.sources[{lname}]: derived_command must not contain local/home absolute paths")
+                elif d_script and d_script not in d_cmd and Path(d_script).name not in d_cmd:
+                    errors.append(
+                        f"manifest.sources[{lname}]: derived_command must invoke committed derived_script {d_script!r}"
+                    )
+            deps = src.get("derived_from")
+            dep_names: list[str] = []
+            if isinstance(deps, list):
+                for dep in deps:
+                    dep_name = dep.get("local_name")
+                    dep_sha = dep.get("sha256")
+                    if dep_name == lname:
+                        errors.append(f"manifest.sources[{lname}]: derived_from cannot reference itself")
+                        continue
+                    upstream = by_name.get(dep_name)
+                    if upstream is None:
+                        errors.append(
+                            f"manifest.sources[{lname}]: derived_from references undeclared source {dep_name!r}"
+                        )
+                    elif upstream["sha256"] != dep_sha:
+                        errors.append(
+                            f"manifest.sources[{lname}]: derived_from[{dep_name!r}].sha256 {dep_sha} != pinned "
+                            f"source sha256 {upstream['sha256']}"
+                        )
+                    else:
+                        dep_names.append(dep_name)
+            derived_deps[lname] = dep_names
+            if isinstance(nbytes, int) and nbytes > MAX_STAGED_FILE_BYTES:
+                errors.append(
+                    f"manifest.sources[{lname}]: declared bytes={nbytes} exceeds staged file cap ({MAX_STAGED_FILE_BYTES})"
+                )
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def _has_cycle(node: str) -> bool:
+        if node in visiting:
+            return True
+        if node in visited:
+            return False
+        visiting.add(node)
+        for dep in derived_deps.get(node, []):
+            if _has_cycle(dep):
+                return True
+        visiting.remove(node)
+        visited.add(node)
+        return False
+
+    for node in derived_deps:
+        if _has_cycle(node):
+            errors.append(f"manifest.sources[{node}]: cyclic derived_from dependency chain")
+            break
+
+    return errors
+
+
+def _size_tier_cap(kind: str | None) -> int:
+    if kind == "contributor_sample_sheet":
+        return MAX_COMMITTED_SAMPLE_SHEET_BYTES
+    if kind == "remote_archive_member":
+        return MAX_REMOTE_ARCHIVE_MEMBER_BYTES
+    return MAX_STAGED_FILE_BYTES
+
+
+def _verify_regular_source_file(
+    base_dir: Path,
+    rel_path: str,
+    *,
+    expected_sha256: str,
+    expected_bytes: int | None,
+    max_bytes: int,
+    label: str,
+    errors: list[str],
+) -> bool:
+    """Verify a regular non-symlink file inside `base_dir` matches its byte cap, size, and SHA-256."""
+    cur = base_dir
+    for part in rel_path.split("/"):
+        cur = cur / part
+        if cur.is_symlink():
+            errors.append(f"Refusing symlink for {label}: {rel_path}")
+            return False
+    base_resolved = base_dir.resolve()
+    target_resolved = cur.resolve()
+    if base_resolved not in target_resolved.parents and target_resolved != base_resolved:
+        errors.append(f"Path traversal blocked for {label}: {rel_path}")
+        return False
+    try:
+        fd = os.open(cur, os.O_RDONLY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        if cur.is_symlink():
+            errors.append(f"Refusing symlink for {label}: {rel_path}")
+        else:
+            errors.append(f"Cannot read {label} ({rel_path}): {exc}")
+        return False
+    with os.fdopen(fd, "rb") as fh:
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode):
+            errors.append(f"Refusing non-regular file for {label}: {rel_path}")
+            return False
+        if st.st_size > max_bytes:
+            errors.append(f"Size policy exceeded on {label}: {st.st_size} bytes > {max_bytes} byte cap")
+            return False
+        h = hashlib.sha256()
+        total = 0
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            total += len(chunk)
+            if total > max_bytes:
+                errors.append(f"Size policy exceeded on {label}: exceeds {max_bytes} byte cap")
+                return False
+            h.update(chunk)
+    actual_sha = h.hexdigest()
+    if expected_bytes is not None and total != expected_bytes:
+        errors.append(f"Byte size mismatch on {label}: expected {expected_bytes}, got {total}")
+        return False
+    if actual_sha != expected_sha256:
+        errors.append(f"SHA256 mismatch on {label}: expected {expected_sha256}, got {actual_sha}")
+        return False
+    return True
+
+
+def _link_or_copy_file(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copyfile(src, dst)
+
+
+@contextmanager
+def _prepared_execution_input_dir(ddir: Path, in_dir: Path, manifest: dict[str, Any]) -> Iterator[Path]:
+    """Ensure committed `contributor_sample_sheet` files are visible in the adapter's `input_dir` without mutating `--input-dir`."""
+    sources = manifest.get("sources", [])
+    sheets = [s for s in sources if s.get("kind") == "contributor_sample_sheet"]
+    if not sheets or all((in_dir / s["local_name"]).is_file() for s in sheets):
+        yield in_dir
+        return
+    with tempfile.TemporaryDirectory(prefix="a4b_exec_input_") as tmp:
+        staged = Path(tmp)
+        for s in sources:
+            lname = s["local_name"]
+            if s.get("kind") == "contributor_sample_sheet":
+                _link_or_copy_file(ddir / lname, staged / lname)
+            elif (in_dir / lname).is_file():
+                _link_or_copy_file(in_dir / lname, staged / lname)
+        yield staged
+
+
 def load_dataset_docs(ddir: Path, root: Path) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
     """Load and schema-validate manifest.yaml and contrasts/*.yaml, and check that each contrast's dataset_id is the
     manifest's and its contrast_id is '<dataset_id>.<file name>' (the paper link check finds a contrast by splitting
@@ -688,6 +976,8 @@ def load_dataset_docs(ddir: Path, root: Path) -> tuple[dict[str, Any], list[dict
     else:
         for serr in load_and_validate(manifest, "dataset_manifest.schema.json", root):
             errors.append(f"SCHEMA[manifest.yaml]: {serr}")
+        if not errors:
+            errors.extend(_validate_manifest_sources(manifest))
     manifest_ok = not errors
 
     contrasts_dir = ddir / "contrasts"
@@ -766,22 +1056,82 @@ def check_dataset_dir(
     _check_id_or_unresolved(reg, manifest["taxon"], "manifest.taxon", errors, unresolved, {"taxon"})
     _check_id_or_unresolved(reg, manifest["modality"], "manifest.modality", errors, unresolved, {"assay"})
 
-    # Layer 3: Pinned file SHA-256 checksums
+    # Layer 3: Pinned file SHA-256 checksums and staging tiers
     for src in manifest.get("sources", []):
-        fpath = in_dir / src["local_name"]
+        lname = src["local_name"]
+        kind = src.get("kind")
+
+        if kind == "contributor_sample_sheet":
+            errs_before = len(errors)
+            ok = _verify_regular_source_file(
+                ddir,
+                lname,
+                expected_sha256=src["sha256"],
+                expected_bytes=src["bytes"],
+                max_bytes=MAX_COMMITTED_SAMPLE_SHEET_BYTES,
+                label=lname,
+                errors=errors,
+            )
+            if not ok and len(errors) == errs_before:
+                errors.append(f"Missing committed contributor_sample_sheet: {lname}")
+            if in_dir != ddir and ((in_dir / lname).exists() or (in_dir / lname).is_symlink()):
+                _verify_regular_source_file(
+                    in_dir,
+                    lname,
+                    expected_sha256=src["sha256"],
+                    expected_bytes=src["bytes"],
+                    max_bytes=MAX_COMMITTED_SAMPLE_SHEET_BYTES,
+                    label=f"staged {lname}",
+                    errors=errors,
+                )
+            continue
+
+        if kind == "derived":
+            d_script = src["derived_script"]
+            errs_before = len(errors)
+            ok_script = _verify_regular_source_file(
+                ddir,
+                d_script,
+                expected_sha256=src["derived_script_sha256"],
+                expected_bytes=None,
+                max_bytes=MAX_COMMITTED_SAMPLE_SHEET_BYTES,
+                label=f"derived_script {d_script}",
+                errors=errors,
+            )
+            if not ok_script and len(errors) == errs_before:
+                errors.append(f"Missing committed derived_script: {d_script}")
+
+        fpath = in_dir / lname
         if not fpath.exists():
-            if static_only and not execute_untrusted and input_dir is None:
+            if kind is None and static_only and not execute_untrusted and input_dir is None:
                 _not_run(
-                    not_run, flags, f"source_sha256[{src['local_name']}]",
+                    not_run,
+                    flags,
+                    f"source_sha256[{lname}]",
+                    "file not present or not readable, checksum not verified",
+                )
+            elif fpath.is_symlink():
+                errors.append(f"Refusing symlink for source '{lname}': {fpath}")
+            elif static_only and not execute_untrusted and input_dir is None:
+                _not_run(
+                    not_run,
+                    flags,
+                    f"source_sha256[{lname}]",
                     "file not present or not readable, checksum not verified",
                 )
             else:
                 errors.append(f"Missing source input file: {fpath.name}")
             continue
-        actual_bytes = fpath.read_bytes()
-        actual_sha = hashlib.sha256(actual_bytes).hexdigest()
-        if actual_sha != src["sha256"]:
-            errors.append(f"SHA256 mismatch on {src['local_name']}: expected {src['sha256']}, got {actual_sha}")
+
+        _verify_regular_source_file(
+            in_dir,
+            lname,
+            expected_sha256=src["sha256"],
+            expected_bytes=src["bytes"] if kind is not None else None,
+            max_bytes=_size_tier_cap(kind),
+            label=lname,
+            errors=errors,
+        )
 
     if errors or not execute_untrusted:
         mode = "static_only" if not execute_untrusted else "failed_pre_exec"
@@ -796,7 +1146,8 @@ def check_dataset_dir(
 
     # Stage 2: Sandboxed / explicitly authorized execution of parse.py
     try:
-        samples_df, matrix_df = _execute_adapter(parse_py, in_dir)
+        with _prepared_execution_input_dir(ddir, in_dir, manifest) as exec_in_dir:
+            samples_df, matrix_df = _execute_adapter(parse_py, exec_in_dir)
     except Exception as exc:
         return CheckResult(False, [f"Adapter execution failed: {exc}"]), None
     if not isinstance(samples_df, pd.DataFrame) or not isinstance(matrix_df, pd.DataFrame):
@@ -1719,8 +2070,10 @@ def parse_dataset_to_tables(
     if not static_res.passed:
         raise ValueError(f"Dataset failed static checks: {static_res.hard_errors}")
 
+    manifest_pre = yaml.safe_load((ddir / "manifest.yaml").read_text(encoding="utf-8"))
     try:
-        samples_df, matrix_df = _execute_adapter(ddir / "parse.py", in_dir)
+        with _prepared_execution_input_dir(ddir, in_dir, manifest_pre) as exec_in_dir:
+            samples_df, matrix_df = _execute_adapter(ddir / "parse.py", exec_in_dir)
     except Exception as exc:
         raise ValueError(f"Adapter execution failed: {exc}") from exc
     if not isinstance(samples_df, pd.DataFrame) or not isinstance(matrix_df, pd.DataFrame):

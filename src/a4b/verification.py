@@ -436,6 +436,27 @@ def _entry_access_status(
     return ""
 
 
+def _merge_verdicts_by_paper(
+    base: dict[str, dict[str, list[dict[str, Any]]]],
+    extra: dict[str, dict[str, list[dict[str, Any]]]],
+) -> dict[str, dict[str, list[dict[str, Any]]]]:
+    if not extra:
+        return base
+    merged: dict[str, dict[str, list[dict[str, Any]]]] = {
+        pid: {qid: list(vs) for qid, vs in cmap.items()} for pid, cmap in base.items()
+    }
+    for pid, cmap in extra.items():
+        target = merged.setdefault(pid, {})
+        for qid, vs in cmap.items():
+            target.setdefault(qid, []).extend(vs)
+    return merged
+
+
+def unverified_claim_ids(statuses: dict[str, str]) -> list[str]:
+    """Return claim IDs whose verification status is explicitly `unverified`."""
+    return [qid for qid, status in statuses.items() if status == DEFAULT_VERIFICATION_STATUS]
+
+
 def resolve_papers_verification_statuses(
     papers_root: str | Path | None,
     entries: list[dict[str, Any]] | None = None,
@@ -445,9 +466,12 @@ def resolve_papers_verification_statuses(
     only_dirs: set[Path] | None = None,
     history_cache: dict[Path, Any] | None = None,
     verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+    confirmations_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
     access_statuses: dict[str, str] | None = None,
 ) -> dict[str, str]:
-    """Compute `{qualified_claim_id: verification_status}` from system artifacts and validated reviews."""
+    """Compute `{qualified_claim_id: verification_status}` from system artifacts, reviews, and hash confirmations."""
+    from a4b.confirmations import paper_confirmation_verdicts
+
     statuses: dict[str, str] = {}
     root_path = Path(papers_root) if papers_root is not None else None
     if root_path is not None and root_path.is_dir():
@@ -459,11 +483,20 @@ def resolve_papers_verification_statuses(
                 invalid_reviews=[],
                 history_cache=history_cache,
             )
+        if confirmations_by_paper is None:
+            confirmations_by_paper = paper_confirmation_verdicts(
+                root_path,
+                only_dirs=only_dirs,
+                invalid_confirmations=[],
+            )
     else:
         vdir = Path(verifications_dir) if verifications_dir is not None else (
             Path(repo_root) / TRUSTED_VERIFICATIONS_DIRNAME if repo_root is not None else None
         )
         verdicts_by_paper = verdicts_by_paper or {}
+        confirmations_by_paper = confirmations_by_paper or {}
+
+    combined_verdicts = _merge_verdicts_by_paper(verdicts_by_paper, confirmations_by_paper)
 
     if entries is not None:
         for entry in entries:
@@ -483,7 +516,7 @@ def resolve_papers_verification_statuses(
                 if vdir is not None
                 else set()
             )
-            paper_verdicts = verdicts_by_paper.get(paper_id, {})
+            paper_verdicts = combined_verdicts.get(paper_id, {})
             for qid in qids:
                 statuses[qid] = derive_claim_verification_status(
                     machine_verified=qid in machine_set,
@@ -515,7 +548,7 @@ def resolve_papers_verification_statuses(
             if vdir is not None
             else set()
         )
-        paper_verdicts = verdicts_by_paper.get(paper_id, {})
+        paper_verdicts = combined_verdicts.get(paper_id, {})
         for cl in cdoc.get("claims") or []:
             if not isinstance(cl, dict) or not isinstance(cl.get("claim_id"), str) or not cl["claim_id"]:
                 continue

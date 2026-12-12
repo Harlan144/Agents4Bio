@@ -31,6 +31,8 @@ from _paper_gate.validation import (
     _amendment_identity_problems,
     _amendment_main_side,
     _check_data_provenance_matches_author,
+    _confirmation_identity_problems,
+    _confirmation_main_side,
     _is_approver,
     _receipt_cap_problem,
     _review_identity_problems,
@@ -106,9 +108,9 @@ def _verify_for_merge(
     changed_files_count = int(pr.get("changed_files") or 0)
     files = api.list_pr_files(pr_number)
     cls = classify_pr_files(files, changed_files_count, repo_root)
-    if cls.kind not in ("new", "edit", "new_with_data", "data_add", "data_edit", "reproduction_add", "review_add", "review_amend"):
+    if cls.kind not in ("new", "edit", "new_with_data", "data_add", "data_edit", "reproduction_add", "review_add", "review_amend", "confirmation_add"):
         raise GateError(f"merge refused: classification is {cls.kind!r} ({'; '.join(cls.reasons)})")
-    if event == "issue_comment" and cls.kind in ("new_with_data", "data_add", "reproduction_add", "review_add", "review_amend"):
+    if event == "issue_comment" and cls.kind in ("new_with_data", "data_add", "reproduction_add", "review_add", "review_amend", "confirmation_add"):
         raise GateError(f"merge refused: {cls.kind} is never merged from an issue_comment event")
     body_problems = check_body_rules(pr.get("body"), cls.pmcid)
     if body_problems:
@@ -294,6 +296,21 @@ def _verify_for_merge(
             raise GateError(f"merge refused: {'; '.join(r_probs)}")
         title = f"Amend claim review for {cls.pmcid} by {author_login.lower()} (#{pr_number})"
         message = f"Automated trusted paper gate merge for {cls.pmcid} claim review amendment (PR #{pr_number})."
+    elif cls.kind == "confirmation_add":
+        conf_rel = next(iter(cls.files_by_name))
+        if Path(conf_rel).stem != author_login.lower():
+            raise GateError(f"merge refused: confirmation filename {conf_rel!r} does not match {author_login.lower()!r}")
+        main_verdict, main_reasons, _ = _confirmation_main_side(api, repo_root, cls, author_login, author_id)
+        if main_verdict != "ok":
+            raise GateError(f"merge refused: {'; '.join(main_reasons)}")
+        c_probs = _confirmation_identity_problems(
+            raw_blobs[conf_rel].decode("utf-8"), label=conf_rel, pmcid=cls.pmcid,
+            author_login=author_login, author_id=author_id, claims_raw=raw_blobs["claims.yaml"],
+        )
+        if c_probs:
+            raise GateError(f"merge refused: {'; '.join(c_probs)}")
+        title = f"Add second-reader confirmation for {cls.pmcid} by {author_login.lower()} (#{pr_number})"
+        message = f"Automated trusted paper gate merge for {cls.pmcid} second-reader confirmation (PR #{pr_number})."
     else:  # cls.kind == "review_add"
         review_rel = next(iter(cls.files_by_name))
         if Path(review_rel).stem != author_login.lower():

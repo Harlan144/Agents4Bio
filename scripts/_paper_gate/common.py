@@ -35,6 +35,9 @@ MAX_REVIEW_YAML_BYTES = 32_768
 REVIEW_SLOTS = 2
 REVIEW_MAX_FILES = 20
 REVIEW_MAX_AMENDMENTS = 2
+MAX_CONFIRMATION_YAML_BYTES = 65_536
+CONFIRMATION_SLOTS = 2
+CONFIRMATION_MAX_FILES = 20
 MAX_PAPER_YAML_LINE_CHARS = 1_000
 MAX_PR_BODY_CHARS = 65_536
 MAX_YAML_DEPTH = 12
@@ -53,6 +56,7 @@ ACTIVE_RUN_STATUSES = frozenset({"queued", "in_progress", "waiting", "requested"
 DATA_AUTO_MERGE = True
 REPRODUCTION_AUTO_MERGE = True
 REVIEW_AUTO_MERGE = True
+CONFIRMATION_AUTO_MERGE = True
 DATA_RECEIPT_CAP_PER_DAY = 5
 DATA_RECEIPT_WINDOW_HOURS = 24
 MAX_RECEIPTS_SCANNED = 500
@@ -95,6 +99,10 @@ REPRO_PATH_RE = re.compile(r"^papers/([^/]+)/(PMC[0-9]{1,12})/reproductions/([a-
 REPRO_REL_RE = re.compile(r"^reproductions/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\.yaml$")
 REVIEW_PATH_RE = re.compile(r"^papers/([^/]+)/(PMC[0-9]{1,12})/reviews/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\.yaml$")
 REVIEW_REL_RE = re.compile(r"^reviews/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\.yaml$")
+CONFIRMATION_PATH_RE = re.compile(
+    r"^papers/([^/]+)/(PMC[0-9]{1,12})/confirmations/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\.yaml$"
+)
+CONFIRMATION_REL_RE = re.compile(r"^confirmations/([a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?)\.yaml$")
 APPROVE_RE = re.compile(r"^a4b-approve ([0-9a-f]{40})$")
 BODY_PAPER_RE = re.compile(r"(?i)^[ \t]*Paper:[ \t]*(PMC[0-9]{1,12})[ \t]*$")
 BODY_BLOCKED_RE = re.compile(r"(?i)^[ \t]*Blocked(?:[ \t]*\([^)]*\))?:(.*)$")
@@ -135,7 +143,7 @@ def compute_body_hash(body: str | None) -> str:
 
 @dataclass
 class FileClassification:
-    kind: str  # "new" | "edit" | "new_with_data" | "data_add" | "data_edit" | "reproduction_add" | "review_add" | "review_amend" | "tooling" | "flag" | "fail"
+    kind: str  # "new" | "edit" | "new_with_data" | "data_add" | "data_edit" | "reproduction_add" | "review_add" | "review_amend" | "confirmation_add" | "tooling" | "flag" | "fail"
     pmcid: str = ""
     shard: str = ""
     folder: str = ""
