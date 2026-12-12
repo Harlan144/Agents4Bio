@@ -1,0 +1,554 @@
+schema_version: '0.4'
+paper_id: PMC13695841
+models:
+- model_id: q24_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: synthetic Q24::YFP body-wall-muscle reporter
+      description: A transgenic 24-glutamine stretch fused to YFP, expressed under the unc-54
+        promoter.
+    detail: AM138 (Q24); the reagent table lists rmls130 [unc-54p::Q24::YFP]. This is a synthetic
+      polyglutamine reporter, not a human HTT transgene or a native unc-54 perturbation. Exact
+      background, integration-site coordinates and zygosity are not supplied. The source primarily
+      uses Q24 as another control strain.
+  delivery:
+    mode: conditional
+    driver:
+      label: unc-54 promoter, body-wall muscle expression
+  models_disease: []
+- model_id: q40_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: synthetic Q40::YFP pan-neuronal reporter
+      description: A transgenic 40-glutamine stretch fused to YFP, expressed under the F25B3.3
+        promoter.
+    detail: AM101 (Q40); the reagent table lists rmls110 [F25B3.3p::Q40::YFP]. The authors
+      use this synthetic polyglutamine system as a Huntington disease model; no human HTT
+      gene, endogenous worm huntingtin or native promoter-gene mutation is present. Background,
+      exact integration site and zygosity are not supplied.
+  delivery:
+    mode: conditional
+    driver:
+      label: F25B3.3 promoter, pan-neuronal expression
+  models_disease:
+  - disease:
+      kind: disease
+      label: Huntington disease
+      id: MONDO:0007739
+    quote: To investigate the effects of exposure to glucose on early-life stress resistance
+      in a C. elegans model of HD
+contexts:
+- context_id: n2_glucose
+  taxon: NCBITaxon:6239
+  strain_or_population: Wild-type N2; glucose-versus-sorbitol survival experiment. Glucose
+    and vitamin D3 series have separate comparator cohorts and are not pooled.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: hermaphrodite
+  age_or_stage: Treatment begins at L4, called day 0 of adulthood, one day before 7 h at 35
+    °C on adult day 1. Standard culture is 20 °C on live OP50-seeded NGM. Post-stress follow-up
+    is every other day; plot axes are day of adulthood. Continued treatment during later survival
+    is not explicitly defined.
+- context_id: q40_glucose
+  model_id: q40_model
+  taxon: NCBITaxon:6239
+  strain_or_population: AM101, Q40::YFP pan-neuronally; glucose-versus-sorbitol survival experiment.
+    Glucose and vitamin D3 series have separate comparator cohorts and are not pooled.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: hermaphrodite
+  age_or_stage: Treatment begins at L4, called day 0 of adulthood, one day before 7 h at 35
+    °C on adult day 1. Standard culture is 20 °C on live OP50-seeded NGM. Post-stress follow-up
+    is every other day; plot axes are day of adulthood. Continued treatment during later survival
+    is not explicitly defined.
+- context_id: n2_vd
+  taxon: NCBITaxon:6239
+  strain_or_population: Wild-type N2; vitamin D3-versus-ethanol survival experiment. Glucose
+    and vitamin D3 series have separate comparator cohorts and are not pooled.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: hermaphrodite
+  age_or_stage: Treatment begins at L4, called day 0 of adulthood, one day before 7 h at 35
+    °C on adult day 1. Standard culture is 20 °C on live OP50-seeded NGM. Post-stress follow-up
+    is every other day; plot axes are day of adulthood. Continued treatment during later survival
+    is not explicitly defined.
+- context_id: q24_vd
+  model_id: q24_model
+  taxon: NCBITaxon:6239
+  strain_or_population: AM138, Q24::YFP in body-wall muscle; vitamin D3-versus-ethanol survival
+    experiment. Glucose and vitamin D3 series have separate comparator cohorts and are not
+    pooled.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: hermaphrodite
+  age_or_stage: Treatment begins at L4, called day 0 of adulthood, one day before 7 h at 35
+    °C on adult day 1. Standard culture is 20 °C on live OP50-seeded NGM. Post-stress follow-up
+    is every other day; plot axes are day of adulthood. Continued treatment during later survival
+    is not explicitly defined.
+- context_id: q40_vd
+  model_id: q40_model
+  taxon: NCBITaxon:6239
+  strain_or_population: AM101, Q40::YFP pan-neuronally; vitamin D3-versus-ethanol survival
+    experiment. Glucose and vitamin D3 series have separate comparator cohorts and are not
+    pooled.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: hermaphrodite
+  age_or_stage: Treatment begins at L4, called day 0 of adulthood, one day before 7 h at 35
+    °C on adult day 1. Standard culture is 20 °C on live OP50-seeded NGM. Post-stress follow-up
+    is every other day; plot axes are day of adulthood. Continued treatment during later survival
+    is not explicitly defined.
+experiments:
+- experiment_id: glucose_n2_sorbitol
+  locator: Figure 1A and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: n2_glucose
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sorbitol
+      id: CHEBI:30911
+    detail: 250 mM sorbitol is the osmotic comparator for glucose. Treatment is supplied on
+      6 cm NGM plates seeded with 250 µL live OP50, beginning one day before the common 35
+      °C, 7 h heat challenge. No FUdR is used. Continuation after the challenge is not explicitly
+      described.
+    dose:
+      value: 250
+      unit: millimolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 114 natural-death events and 31 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: glucose_n2_glucose
+  locator: Figure 1A and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: n2_glucose
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: glucose
+      id: CHEBI:17234
+    detail: 250 mM glucose is compared with the same strain on 250 mM sorbitol, not with an
+      untreated baseline. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live
+      OP50, beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used.
+      Continuation after the challenge is not explicitly described.
+    dose:
+      value: 250
+      unit: millimolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 113 natural-death events and 38 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: glucose_q40_sorbitol
+  locator: Figure 1A and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q40_glucose
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sorbitol
+      id: CHEBI:30911
+    detail: 250 mM sorbitol is the osmotic comparator for glucose. Treatment is supplied on
+      6 cm NGM plates seeded with 250 µL live OP50, beginning one day before the common 35
+      °C, 7 h heat challenge. No FUdR is used. Continuation after the challenge is not explicitly
+      described.
+    dose:
+      value: 250
+      unit: millimolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 111 natural-death events and 45 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: glucose_q40_glucose
+  locator: Figure 1A and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q40_glucose
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: glucose
+      id: CHEBI:17234
+    detail: 250 mM glucose is compared with the same strain on 250 mM sorbitol, not with an
+      untreated baseline. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live
+      OP50, beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used.
+      Continuation after the challenge is not explicitly described.
+    dose:
+      value: 250
+      unit: millimolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 115 natural-death events and 21 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_n2_control
+  locator: Figure 1B and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: n2_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol vehicle
+      id: CHEBI:16236
+    detail: Methods and figure describe ethanol vehicle; the table footnote calls the comparator
+      untreated. Ethanol concentration and precise vehicle matching are not supplied. Treatment
+      is supplied on 6 cm NGM plates seeded with 250 µL live OP50, beginning one day before
+      the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation after the challenge
+      is not explicitly described.
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 46 natural-death events and 42 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_n2_400
+  locator: Figure 1B and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: n2_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 400
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 16 natural-death events and 34 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_n2_800
+  locator: Figure 1B and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: n2_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 800
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 17 natural-death events and 20 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q24_control
+  locator: Figure 1C and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q24_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol vehicle
+      id: CHEBI:16236
+    detail: Methods and figure describe ethanol vehicle; the table footnote calls the comparator
+      untreated. Ethanol concentration and precise vehicle matching are not supplied. Treatment
+      is supplied on 6 cm NGM plates seeded with 250 µL live OP50, beginning one day before
+      the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation after the challenge
+      is not explicitly described.
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 42 natural-death events and 56 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q24_400
+  locator: Figure 1C and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q24_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 400
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 19 natural-death events and 30 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q24_800
+  locator: Figure 1C and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q24_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 800
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 16 natural-death events and 24 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q40_control
+  locator: Figure 1D and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q40_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol vehicle
+      id: CHEBI:16236
+    detail: Methods and figure describe ethanol vehicle; the table footnote calls the comparator
+      untreated. Ethanol concentration and precise vehicle matching are not supplied. Treatment
+      is supplied on 6 cm NGM plates seeded with 250 µL live OP50, beginning one day before
+      the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation after the challenge
+      is not explicitly described.
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 47 natural-death events and 42 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q40_400
+  locator: Figure 1D and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q40_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 400
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 34 natural-death events and 18 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vd_q40_800
+  locator: Figure 1D and survival summary table; response-to-touch survival scoring every
+    other day, with transfers away from progeny. Non-natural deaths, including internal hatching,
+    are censored when found and remain at risk before censoring. Mean/median and Kaplan-Meier
+    curve describe this same arm. The source calls the outcome post-heat-stress lifespan,
+    while graph axes use day of adulthood; no time-origin shift is imposed.
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: q40_vd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin D3
+      id: CHEBI:28940
+    detail: Vitamin D3 supplementation is compared with the same strain's source-described
+      ethanol control; the table footnote calls that control untreated. Vehicle concentration
+      is not supplied. Treatment is supplied on 6 cm NGM plates seeded with 250 µL live OP50,
+      beginning one day before the common 35 °C, 7 h heat challenge. No FUdR is used. Continuation
+      after the challenge is not explicitly described.
+    dose:
+      value: 800
+      unit: micromolar
+    time:
+      label: Begins at L4/adult day 0, approximately one day before heat stress at 35 °C for
+        7 h on day 1. Subsequent treatment continuation and exact total exposure duration
+        are not explicitly supplied.
+    delivery:
+      mode: systemic
+  reported_n: 16 natural-death events and 24 censored animals. Initially 25 worms per plate;
+    minimum two biological replicates. Exact arm-specific plate/replicate counts are not reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
