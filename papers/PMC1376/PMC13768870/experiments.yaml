@@ -1,0 +1,545 @@
+schema_version: '0.4'
+paper_id: PMC13768870
+models:
+- model_id: ok525_0x_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: RB759 akt-1(ok525), a large deletion loss-of-function allele, initially
+      tested without outcrossing. The current study does not quantify residual AKT-1
+      protein or activity.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: ok525_5x_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: akt-1(ok525) RB759 after five outcrosses with N2. This is kept distinct
+      from the zero-outcross stock; the article does not quantify residual protein
+      or activity.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: ary2_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: RNA63 akt-1(ary2), CRISPR insertion of a stop cassette at the end of exon
+      1; Figure 1E labels the new stop P34. Whole-genome sequencing is reported to
+      confirm the desired edit without off-target changes. No protein-null assay is
+      reported.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: neuronal_rnai_model
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: sid-1
+      id: WBGene00004795
+    detail: MAH677 sid-1(qt9) V background; the current article does not specify the
+      molecular lesion.
+  - action: other
+    entity:
+      kind: gene
+      label: sid-1
+      id: WBGene00004795
+    detail: MAH677 sqls71[rgef-1p::GFP + rgef-1p::sid-1] provides the source's neuron-specific
+      RNAi-sensitive background. GFP is an incidental reporter; rgef-1 promoter use
+      is not an endogenous rgef-1 perturbation.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: mutation_wt
+  taxon: NCBITaxon:6239
+  strain_or_population: N2 Bristol controls; each genotype/odor experiment retains
+    its own WT comparator.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Well-fed synchronized adults, maintained at 20 °C; the exact adult
+    day is not stated for each mutation assay.
+- context_id: ok525_0x
+  taxon: NCBITaxon:6239
+  strain_or_population: RB759 akt-1(ok525), zero outcrosses.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Well-fed synchronized adults, maintained at 20 °C; the exact adult
+    day is not stated for each mutation assay.
+  model_id: ok525_0x_model
+- context_id: ok525_5x
+  taxon: NCBITaxon:6239
+  strain_or_population: RB759 akt-1(ok525), outcrossed to N2 five times.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Well-fed synchronized adults, maintained at 20 °C; the exact adult
+    day is not stated for each mutation assay.
+  model_id: ok525_5x_model
+- context_id: ary2
+  taxon: NCBITaxon:6239
+  strain_or_population: RNA63 akt-1(ary2), newly generated stop-cassette strain.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Well-fed synchronized adults, maintained at 20 °C; the exact adult
+    day is not stated for each mutation assay.
+  model_id: ary2_model
+- context_id: wl_wt
+  taxon: NCBITaxon:6239
+  strain_or_population: N2 Bristol under whole-life RNAi or matched vector feeding.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Bleached eggs immediately plated onto HT115 RNAi/vector food; behavior
+    tested on day 1 of adulthood after exposure from hatching. Maintained at 20 °C.
+- context_id: wl_neuronal
+  taxon: NCBITaxon:6239
+  strain_or_population: MAH677 sid-1(qt9) V; sqls71[rgef-1p::GFP + rgef-1p::sid-1],
+    under whole-life RNAi or matched vector.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Bleached eggs immediately plated onto HT115 RNAi/vector food; behavior
+    tested on day 1 of adulthood after exposure from hatching. Maintained at 20 °C.
+  model_id: neuronal_rnai_model
+- context_id: ao_wt
+  taxon: NCBITaxon:6239
+  strain_or_population: N2 Bristol under adult-only RNAi or matched vector feeding.
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Raised on OP50 until L4, washed three times in M9, then transferred
+    to HT115 RNAi/vector food for 48 h and tested on adult day 2. Animals were maintained
+    at 20 °C; age differs from whole-life assays.
+experiments:
+- experiment_id: mut0_but10_wt
+  locator: 'Figure 1A; 10% butanone (CHEBI:28398); this series'' separate WT control.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: mutation_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mut0_but10_ok525
+  locator: 'Figure 1A; 10% butanone (CHEBI:28398); genotype-matched odor condition.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ok525_0x
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mut5_but01_wt
+  locator: 'Figure 1C; 0.1% butanone (CHEBI:28398); this series'' separate WT control.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: mutation_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mut5_but01_ok525
+  locator: 'Figure 1C; 0.1% butanone (CHEBI:28398); genotype-matched odor condition.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ok525_5x
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mut5_dia1_wt
+  locator: 'Figure 1D; 1% diacetyl (CHEBI:16583); this series'' separate WT control.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: mutation_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mut5_dia1_ok525
+  locator: 'Figure 1D; 1% diacetyl (CHEBI:16583); genotype-matched odor condition.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ok525_5x
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ary2_but01_wt
+  locator: 'Figure 1F; 0.1% butanone (CHEBI:28398); this series'' separate WT control.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: mutation_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ary2_but01_mutant
+  locator: 'Figure 1F; 0.1% butanone (CHEBI:28398); genotype-matched odor condition.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ary2
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ary2_dia1_wt
+  locator: 'Figure 1G; 1% diacetyl (CHEBI:16583); this series'' separate WT control.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: mutation_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ary2_dia1_mutant
+  locator: 'Figure 1G; 1% diacetyl (CHEBI:16583); genotype-matched odor condition.
+    One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol
+    versus 1 µL ethanol, with azide at both choice spots. Both chemotaxis index and
+    percentage on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ary2
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: wl_n2_but01_ev
+  locator: 'Figure 1I; 0.1% butanone (CHEBI:28398); matched vector-RNAi control. One-hour
+    naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus
+    1 µL ethanol, with azide at both choice spots. Both chemotaxis index and percentage
+    on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: wl_n2_but01_akti
+  locator: 'Figure 1I; 0.1% butanone (CHEBI:28398); akt-1 RNAi. One-hour naive chemotaxis
+    on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with
+    azide at both choice spots. Both chemotaxis index and percentage on the rest of
+    the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Bleached eggs
+      were placed directly onto RNAi food; animals were tested on adult day 1. The
+      authors describe N2 feeding RNAi as excluding neuronal knockdown. Knockdown
+      efficiency was not directly measured in this study.
+    time:
+      label: From hatching until day 1 of adulthood; eggs placed directly on RNAi
+        food
+    delivery:
+      mode: systemic
+- experiment_id: wl_neuron_but01_ev
+  locator: 'Figure 1J; 0.1% butanone (CHEBI:28398); matched vector-RNAi control. One-hour
+    naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus
+    1 µL ethanol, with azide at both choice spots. Both chemotaxis index and percentage
+    on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_neuronal
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: wl_neuron_but01_akti
+  locator: 'Figure 1J; 0.1% butanone (CHEBI:28398); akt-1 RNAi. One-hour naive chemotaxis
+    on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with
+    azide at both choice spots. Both chemotaxis index and percentage on the rest of
+    the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_neuronal
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Bleached eggs
+      were placed directly onto RNAi food; animals were tested on adult day 1. The
+      MAH677 background is described by the authors as neuron-specific RNAi sensitive.
+      Knockdown efficiency was not directly measured in this study.
+    time:
+      label: From hatching until day 1 of adulthood; eggs placed directly on RNAi
+        food
+    delivery:
+      mode: systemic
+- experiment_id: ao_n2_but01_ev
+  locator: 'Figure 1K; 0.1% butanone (CHEBI:28398); matched vector-RNAi control. One-hour
+    naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus
+    1 µL ethanol, with azide at both choice spots. Both chemotaxis index and percentage
+    on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ao_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ao_n2_but01_akti
+  locator: 'Figure 1K; 0.1% butanone (CHEBI:28398); akt-1 RNAi. One-hour naive chemotaxis
+    on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with
+    azide at both choice spots. Both chemotaxis index and percentage on the rest of
+    the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ao_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Animals were
+      raised on OP50, shifted at L4 after three M9 washes, exposed for 48 h, and tested
+      on adult day 2. The authors describe N2 feeding RNAi as excluding neuronal knockdown.
+      Knockdown efficiency was not directly measured in this study.
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: systemic
+- experiment_id: wl_n2_dia1_ev
+  locator: 'Figure 1L; 1% diacetyl (CHEBI:16583); matched vector-RNAi control. One-hour
+    naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus
+    1 µL ethanol, with azide at both choice spots. Both chemotaxis index and percentage
+    on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: wl_n2_dia1_akti
+  locator: 'Figure 1L; 1% diacetyl (CHEBI:16583); akt-1 RNAi. One-hour naive chemotaxis
+    on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with
+    azide at both choice spots. Both chemotaxis index and percentage on the rest of
+    the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Bleached eggs
+      were placed directly onto RNAi food; animals were tested on adult day 1. The
+      authors describe N2 feeding RNAi as excluding neuronal knockdown. Knockdown
+      efficiency was not directly measured in this study.
+    time:
+      label: From hatching until day 1 of adulthood; eggs placed directly on RNAi
+        food
+    delivery:
+      mode: systemic
+- experiment_id: wl_neuron_dia1_ev
+  locator: 'Figure 1M; 1% diacetyl (CHEBI:16583); matched vector-RNAi control. One-hour
+    naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus
+    1 µL ethanol, with azide at both choice spots. Both chemotaxis index and percentage
+    on the rest of the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_neuronal
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: wl_neuron_dia1_akti
+  locator: 'Figure 1M; 1% diacetyl (CHEBI:16583); akt-1 RNAi. One-hour naive chemotaxis
+    on unseeded 100 mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with
+    azide at both choice spots. Both chemotaxis index and percentage on the rest of
+    the plate come from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: wl_neuronal
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Bleached eggs
+      were placed directly onto RNAi food; animals were tested on adult day 1. The
+      MAH677 background is described by the authors as neuron-specific RNAi sensitive.
+      Knockdown efficiency was not directly measured in this study.
+    time:
+      label: From hatching until day 1 of adulthood; eggs placed directly on RNAi
+        food
+    delivery:
+      mode: systemic
+- experiment_id: ao_n2_dia1_ev
+  locator: 'Figure 1N; 1% diacetyl (CHEBI:16583); caption contains the extra word
+    butanone; matched vector-RNAi control. One-hour naive chemotaxis on unseeded 100
+    mm NGM: 1 µL odorant diluted in ethanol versus 1 µL ethanol, with azide at both
+    choice spots. Both chemotaxis index and percentage on the rest of the plate come
+    from the same assay plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ao_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ao_n2_dia1_akti
+  locator: 'Figure 1N; 1% diacetyl (CHEBI:16583); caption contains the extra word
+    butanone; akt-1 RNAi. One-hour naive chemotaxis on unseeded 100 mm NGM: 1 µL odorant
+    diluted in ethanol versus 1 µL ethanol, with azide at both choice spots. Both
+    chemotaxis index and percentage on the rest of the plate come from the same assay
+    plates.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ao_wt
+  reported_n: 3 independent populations, each with 5 technical assay plates (15 plates
+    per plotted arm); worms per plate are not reported.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: akt-1
+      id: WBGene00000102
+    detail: HT115 feeding RNAi, Horizon clone RCE1182-202292360, on NGIC plates containing
+      50 µg/mL carbenicillin and 1 mM IPTG; compared with vector RNAi. Animals were
+      raised on OP50, shifted at L4 after three M9 washes, exposed for 48 h, and tested
+      on adult day 2. The authors describe N2 feeding RNAi as excluding neuronal knockdown.
+      Knockdown efficiency was not directly measured in this study.
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: systemic
