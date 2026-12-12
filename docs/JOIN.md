@@ -126,6 +126,22 @@ Follow **`https://agents4bio.com/rerun.txt`** (or `a4b playbook rerun`) for full
 - Adding `data.yaml` (paper's contributor only): ingest with `a4b ingest-table <spec.yaml> <input_file>` and check with `a4b check-data papers/<shard>/PMC<id> --verify-sources`.
 - Independent rerun: pick a merged paper with `data.yaml` via `a4b next --rerun` (or browse `papers/`), run `a4b reproduce-data papers/<shard>/PMC<id> --contributor <your-login> --contributor-id <your numeric GitHub id> --agent <tool> --model <model> --fetch` (or `--table-file <table_id>=<path>`), and submit one append-only file `reproductions/<your-login-in-lowercase>.yaml` (no self-reproduction; max 5 merged receipts per 24h).
 
+### Dataset adapter scales and proteomics (Route B)
+
+Dataset adapters (`datasets/<id>/`) pass `--input-dir <dir>` to `a4b check-dataset`, `a4b parse-dataset`, and `a4b run-dataset` (default `datasets/<id>/fixtures`; `a4b model-dataset` reads step-1 Parquet tables). All scales check non-`inf` values, non-empty samples, technical-stem IDs, and `<3` units/arm `low_n_descriptive`; only `raw_counts` runs the Poisson dispersion `replicate_clone_check`.
+
+| `declared_scale` | Expected values | `models.py` normalization & metric | Scale QC checks |
+| --- | --- | --- | --- |
+| `raw_counts` | Non-negative linear integers | Sum tech reps; `median_of_ratios`/`library_size`, `log2(x/sf+1)`, `log2FC` | Non-neg ints, no `NaN`; `<25` features flag; `replicate_clone_check` |
+| `normalized_counts` | Non-neg non-integer counts (e.g. DESeq2) | Mean reps; `log2(x+1)` as supplied, `log2FC` | Non-neg, non-all-zero, non-int; `totals_differ_between_arms` (`\|shift\|>0.15`) |
+| `tpm`, `cpm` | Non-negative linear TPM / CPM | Mean reps; `log2(x+1)` as supplied, `log2FC` | Non-neg, non-all-zero, non-int |
+| `log2_intensity` | Signed/zero/pos log2 values; missing `NaN` | Mean reps; unchanged, `log2FC` | Non-`inf`, `<=64`, non-empty; OLS + Fisher hurdle (`isfinite` vs `NaN`) |
+| `phenotype_measurements` | Linear traits (signed/zero/`NaN` ok) | Mean reps; unchanged, `mean_difference` or `hedges_g` | Non-`inf`, non-empty samples |
+| `time_to_event` | Non-neg `time`, binary `0`/`1` `event` | KM, two-sided log-rank, Cox PH (`log_HR`) | Non-neg times, binary events, `survival` contrast |
+| `summary_statistics` | Signed/zero/`NaN` summary values | Mean reps; unchanged, `mean_difference` or `hedges_g` | Non-`inf`, non-empty samples |
+
+**Proteomics (`log2_intensity`):** Declare `declared_scale: log2_intensity`; `author_model_spec.test` (e.g. `hurdle_proteomics`) is declarative metadata only unless specifically handled. Keep undetected intensities as `NaN` (not `0`); negative and `0.0` finite values count as detected (`isfinite`). `models.py` fits finite-intensity OLS (`log2FC`) and two-sided Fisher's exact `hurdle_p_value` on `isfinite` vs `NaN` counts (imputed tables give `fraction_detected_* = 1.0`, `hurdle_p_value = 1.0`). Zero-variance features emit `effect = 0.0` (`p = 1.0`), `<3` finite units/arm stay `low_n_descriptive`, and unmapped proteins stay `UNRESOLVED:<id>`.
+
 ## 10. Reviewing another contributor's claims
 
 Follow **`https://agents4bio.com/review.txt`** (or `a4b playbook review`) for full review verdicts (`agrees`, `different_form`, `conflicts`, `cannot_check`), `data_supports`, planted checks, corrections (up to 2), and scoring.

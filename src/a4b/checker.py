@@ -484,7 +484,7 @@ def _detect_undeclared_technical_replicates(
     # Normalize by column totals to compare Poisson vs biological dispersion
     totals = mat.sum(axis=0)
     mean_tot = np.mean(totals)
-    if not (mean_tot > 0 and (totals > 0).all()):
+    if not (np.isfinite(mean_tot) and mean_tot > 0 and np.isfinite(totals).all() and (totals > 0).all()):
         return errs, "a sample has a zero or missing total count"
     norm_mat = mat * (mean_tot / totals[None, :])
     well_expr = norm_mat.mean(axis=1) >= 25.0
@@ -890,32 +890,36 @@ def check_dataset_tables(
             )
         return CheckResult(False, errors, flags, not_run=not_run), None
     scale = manifest["declared_scale"]
+    finite_vals = mat_vals[np.isfinite(mat_vals)]
+    empty_samples = [sid for sid, col in zip(samples_df["sample_id"], mat_vals.T) if not np.isfinite(col).any()]
+    zero_samples = [
+        sid
+        for sid, col in zip(samples_df["sample_id"], mat_vals.T)
+        if np.isfinite(col).any() and (col[np.isfinite(col)] == 0).all()
+    ]
+    if np.isinf(mat_vals).any():
+        errors.append(f"Scale check failed: {scale} contains infinite values")
+
     if scale == "raw_counts":
-        finite_vals = mat_vals[np.isfinite(mat_vals)]
+        if np.isnan(mat_vals).any():
+            errors.append("Scale check failed: raw_counts contains missing (NaN) values")
         if (finite_vals < 0).any():
             errors.append("Scale check failed: raw_counts contains negative values")
-        if not np.allclose(finite_vals, np.round(finite_vals), atol=1e-6):
+        if empty_samples:
+            errors.append(f"Scale check failed: raw_counts samples with no finite values: {empty_samples}")
+        if finite_vals.size and not np.allclose(finite_vals, np.round(finite_vals), rtol=0.0, atol=1e-6):
             errors.append("Scale check failed: declared raw_counts contains non-integer floats (likely log/TPM mix-up)")
         if len(matrix_df) < 25:
             flags.append(
                 f"small_feature_panel: only {len(matrix_df)} features in raw_counts; median-of-ratios assumes most features are invariant"
             )
-    elif scale == "normalized_counts":
-        finite_vals = mat_vals[np.isfinite(mat_vals)]
-        if np.isinf(mat_vals).any():
-            errors.append("Scale check failed: normalized_counts contains infinite values")
+    elif scale in {"normalized_counts", "tpm", "cpm"}:
         if (finite_vals < 0).any():
-            errors.append("Scale check failed: normalized_counts contains negative values")
-        empty_samples = [sid for sid, col in zip(samples_df["sample_id"], mat_vals.T) if not np.isfinite(col).any()]
+            errors.append(f"Scale check failed: {scale} contains negative values")
         if empty_samples:
-            errors.append(f"Scale check failed: normalized_counts samples with no finite values: {empty_samples}")
-        zero_samples = [
-            sid
-            for sid, col in zip(samples_df["sample_id"], mat_vals.T)
-            if np.isfinite(col).any() and (col[np.isfinite(col)] == 0).all()
-        ]
+            errors.append(f"Scale check failed: {scale} samples with no finite values: {empty_samples}")
         if zero_samples:
-            errors.append(f"Scale check failed: normalized_counts samples with all values zero: {zero_samples}")
+            errors.append(f"Scale check failed: {scale} samples with all values zero: {zero_samples}")
         nonzero = finite_vals[finite_vals != 0]
         if nonzero.size and np.allclose(nonzero, np.round(nonzero), rtol=0.0, atol=1e-6):
             errors.append(
@@ -923,13 +927,31 @@ def check_dataset_tables(
                 "If the depositor rounded a normalised table, say so in the manifest comment and ask the maintainers, "
                 "because this check cannot tell that case from raw counts"
             )
+        if len(matrix_df) >= 1000 and finite_vals.size and float(np.max(finite_vals)) < 30.0:
+            flags.append(
+                f"suspected_log_scale: {scale} has max finite value {float(np.max(finite_vals)):.2f} (< 30) across "
+                f"{len(matrix_df)} features (likely already log-transformed; models.py takes log2(x+1))"
+            )
+    elif scale == "log2_intensity":
+        if empty_samples:
+            errors.append(f"Scale check failed: log2_intensity samples with no finite values: {empty_samples}")
+        if finite_vals.size and (finite_vals > 64.0).any():
+            errors.append(
+                f"Scale check failed: log2_intensity contains values > 64 (max {float(np.max(finite_vals)):.2f}; "
+                "looks like linear intensities rather than log2-transformed values)"
+            )
+        if finite_vals.size:
+            zero_frac = float(np.mean(finite_vals == 0.0))
+            if zero_frac > 0.05:
+                flags.append(
+                    f"suspected_zero_for_missing: {zero_frac:.1%} of finite log2_intensity values are exact 0.0 "
+                    "(keep undetected intensities as NaN, not 0)"
+                )
+    elif scale in {"phenotype_measurements", "summary_statistics", "time_to_event"}:
+        if empty_samples:
+            errors.append(f"Scale check failed: {scale} samples with no finite values: {empty_samples}")
     else:
-        _not_run(
-            not_run,
-            flags,
-            "scale_check",
-            f"declared_scale is '{scale}'; values are checked only for raw_counts and normalized_counts",
-        )
+        errors.append(f"Scale check failed: unsupported declared_scale {scale!r}")
 
     taxon = manifest["taxon"]
     mapped_features: list[str] = []

@@ -45,6 +45,7 @@ from a4b.schema_validator import load_and_validate
 from a4b.sdk import pseudobulk
 
 
+LINEAR_COUNT_SCALES = frozenset({"raw_counts", "normalized_counts", "tpm", "cpm"})
 LOG2FC_SCALES = frozenset({"raw_counts", "normalized_counts", "tpm", "cpm", "log2_intensity"})
 EFFECT_METRICS = frozenset({"log2FC", "mean_difference", "hedges_g"})
 MOR_MIN_FEATURES = 1000
@@ -519,6 +520,7 @@ def _run_panel_model(
     *,
     covariates_included: list[str] | None = None,
     dropped_covariates: dict[str, str] | None = None,
+    declared_scale: str | None = None,
 ) -> pd.DataFrame:
     if metric_name not in EFFECT_METRICS:
         raise ValueError(f"Unsupported effect_metric {metric_name!r}; expected one of {sorted(EFFECT_METRICS)}")
@@ -553,6 +555,17 @@ def _run_panel_model(
             err_reason = info["status"]
     row_metric = "mean_difference" if (is_low_n and err_reason == LOW_N_STATUS and metric_name == "hedges_g") else metric_name
     norm_info = {k: info[k] for k in ("normalization_method", "normalization_flag", "normalization_detail")}
+    use_positive_detection = (
+        declared_scale in LINEAR_COUNT_SCALES
+        if declared_scale is not None
+        else (metric_name == "log2FC" and info.get("normalization_method") != "declared_scale_unchanged")
+    )
+    if "replicate_unit_id" in sub_meta.columns:
+        case_units = sub_meta.loc[sub_meta[group_col] == case_val, "replicate_unit_id"].to_numpy()
+        ref_units = sub_meta.loc[sub_meta[group_col] == ref_val, "replicate_unit_id"].to_numpy()
+    else:
+        case_units = None
+        ref_units = None
     rows: list[dict[str, Any]] = []
 
     for fid in expr_df.index:
@@ -560,7 +573,7 @@ def _run_panel_model(
         c_raw = raw_df.loc[fid, case_ids].to_numpy(dtype=float)
         r_raw = raw_df.loc[fid, ref_ids].to_numpy(dtype=float)
 
-        if metric_name == "log2FC":
+        if use_positive_detection:
             det_c = float(np.mean(np.isfinite(c_raw) & (c_raw > 0)))
             det_r = float(np.mean(np.isfinite(r_raw) & (r_raw > 0)))
             measured = bool(np.any(np.isfinite(raw_row)))
@@ -570,6 +583,7 @@ def _run_panel_model(
             measured = bool((det_c + det_r) > 0)
 
         row_status = err_reason or "estimable"
+        feature_low_n = False
         if is_low_n:
             hurdle_p = np.nan
             if not measured or err_reason != LOW_N_STATUS:
@@ -588,12 +602,30 @@ def _run_panel_model(
             if X is None or not measured:
                 beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
             else:
-                beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
-                z_cal = _pvalue_to_calibrated_z(beta, pval)
-                if err_reason is None and not np.isfinite(beta):
-                    row_status = _feature_non_estimable_status(
-                        expr_df.loc[fid, s_ids].to_numpy(dtype=float), X, row_metric
-                    )
+                c_expr = expr_df.loc[fid, case_ids].to_numpy(dtype=float)
+                r_expr = expr_df.loc[fid, ref_ids].to_numpy(dtype=float)
+                c_fin = np.isfinite(c_expr)
+                r_fin = np.isfinite(r_expr)
+                n_fin_case = len(set(case_units[c_fin])) if case_units is not None else int(c_fin.sum())
+                n_fin_ref = len(set(ref_units[r_fin])) if ref_units is not None else int(r_fin.sum())
+                if (
+                    err_reason is None
+                    and metric_name != "hedges_g"
+                    and n_fin_case >= 1
+                    and n_fin_ref >= 1
+                    and (n_fin_case < MIN_REPLICATES_PER_GROUP or n_fin_ref < MIN_REPLICATES_PER_GROUP)
+                ):
+                    feature_low_n = True
+                    row_status = LOW_N_STATUS
+                    beta = _descriptive_diff(c_expr, r_expr)
+                    se, pval, z_cal = np.nan, np.nan, np.nan
+                else:
+                    beta, se, pval = fits.loc[fid, ["beta", "se", "p"]].to_numpy(dtype=float)
+                    z_cal = _pvalue_to_calibrated_z(beta, pval)
+                    if err_reason is None and not np.isfinite(beta):
+                        row_status = _feature_non_estimable_status(
+                            expr_df.loc[fid, s_ids].to_numpy(dtype=float), X, row_metric
+                        )
 
         fid_str = str(fid)
         rows.append(
@@ -623,7 +655,7 @@ def _run_panel_model(
                 **norm_info,
             }
         )
-        if is_low_n or X is None or not measured or not np.isfinite(beta):
+        if is_low_n or feature_low_n or X is None or not measured or not np.isfinite(beta):
             rows[-1]["covariates_included"] = json.dumps([])
 
     out_df = pd.DataFrame(rows)
@@ -871,6 +903,7 @@ def run_models_from_tables(
             root,
             unmapped_fids,
             dropped_covariates=dropped_covs,
+            declared_scale=scale,
         )
 
         author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
@@ -904,9 +937,9 @@ def run_models_from_tables(
         elif author_unit == "sample":
             sample_ids = list(samples_df.loc[samples_df[gcol].isin([cval, rval]), "sample_id"])
             sample_expr_df = _normalize_for_contrast(non_surv_matrix_df[sample_ids], scale, norm)
-            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
+            m0_df = _run_panel_model(sample_expr_df, non_surv_matrix_df, samples_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids, declared_scale=scale)
         else:
-            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids)
+            m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids, declared_scale=scale)
 
         comp_col = cdoc.get("composition_marker_column")
         if comp_col and comp_col in rep_expr_df.index:
@@ -927,6 +960,7 @@ def run_models_from_tables(
                 unmapped_fids,
                 covariates_included=[*covs, comp_col],
                 dropped_covariates=dropped_covs,
+                declared_scale=scale,
             )
         elif comp_col and comp_col in rep_meta_df.columns:
             m2_df = _run_panel_model(
@@ -943,6 +977,7 @@ def run_models_from_tables(
                 root,
                 unmapped_fids,
                 dropped_covariates=dropped_covs,
+                declared_scale=scale,
             )
         else:
             m2_df = m1_df.copy()

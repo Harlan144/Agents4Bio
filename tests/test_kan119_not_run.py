@@ -168,11 +168,13 @@ def test_declared_positive_control_that_cannot_run_blocks(demo: dict, change: di
     assert not res.passed and entry in res.hard_errors and entry in res.not_run
 
 
-def test_non_count_scale_reports_scale_and_clone_checks_not_run(demo: dict) -> None:
+def test_non_count_scale_reports_clone_check_not_run_while_scale_check_runs(demo: dict) -> None:
     manifest = copy.deepcopy(demo["manifest"])
     manifest["declared_scale"] = "cpm"
-    res = _check(demo, manifest)
-    assert "not_run: scale_check: declared_scale is 'cpm'; values are checked only for raw_counts and normalized_counts" in res.not_run
+    cpm_matrix = demo["matrix"].astype(float).div(demo["matrix"].sum(axis=0), axis=1) * 1e6
+    res = _check(demo, manifest, matrix=cpm_matrix)
+    assert res.passed, res.hard_errors
+    assert not any(e.startswith("not_run: scale_check") for e in res.not_run), res.not_run
     assert (
         f"not_run: replicate_clone_check[{CONTRAST}]: declared_scale is 'cpm'; the dispersion test runs only on raw_counts"
         in res.not_run
