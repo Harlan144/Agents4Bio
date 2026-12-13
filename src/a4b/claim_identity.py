@@ -475,6 +475,10 @@ def claim_end(
             )
         if ent_rest.get("form") is not None:
             ent_rest["form"] = _canonicalize_form(ent_rest["form"])
+        if reg is not None and isinstance(ent_rest.get("taxon"), str):
+            alias_rec = reg.get(ent_rest["taxon"])
+            if alias_rec and alias_rec.get("alias_of"):
+                ent_rest["taxon"] = alias_rec["alias_of"]
         rest["entity"] = ent_rest
     else:
         drop = (*of_the_thing, "unit", *extra_drop) if participant.get("kind") == "phenotype" else (*of_the_thing, *extra_drop)
@@ -486,6 +490,10 @@ def claim_end(
             )
         if rest.get("form") is not None:
             rest["form"] = _canonicalize_form(rest["form"])
+        if reg is not None and isinstance(rest.get("taxon"), str):
+            alias_rec = reg.get(rest["taxon"])
+            if alias_rec and alias_rec.get("alias_of"):
+                rest["taxon"] = alias_rec["alias_of"]
     return json.dumps({**rest, "node": node_id}, sort_keys=True)
 
 
@@ -1767,6 +1775,7 @@ def summarize_recomputed_support(records: Sequence[Mapping[str, Any]]) -> dict[s
     paper_ids: set[str] = set()
     stage1_statuses: set[str] = set()
     evidence_sources: set[str] = set()
+    source_provenances: set[str] = set()
     for rec in records:
         pid = rec.get("paper_id")
         if isinstance(pid, str) and pid:
@@ -1774,6 +1783,9 @@ def summarize_recomputed_support(records: Sequence[Mapping[str, Any]]) -> dict[s
         src = rec.get("source")
         if isinstance(src, str) and src:
             evidence_sources.add(src)
+        sprov = rec.get("source_provenance")
+        if isinstance(sprov, str) and sprov.strip():
+            source_provenances.add(sprov.strip())
         vstat = rec.get("verification_status")
         s1_stat = rec.get("stage1_verification_status") or vstat
         if src == "stage1_data_table" and isinstance(s1_stat, str) and s1_stat:
@@ -1819,7 +1831,7 @@ def summarize_recomputed_support(records: Sequence[Mapping[str, Any]]) -> dict[s
         status = "not_comparable"
         supported = False
 
-    return {
+    out = {
         "supported": supported,
         "status": status,
         "n_records": len(records),
@@ -1832,6 +1844,9 @@ def summarize_recomputed_support(records: Sequence[Mapping[str, Any]]) -> dict[s
         "stage1_verification_statuses": sorted(stage1_statuses),
         "evidence_sources": sorted(evidence_sources),
     }
+    if source_provenances:
+        out["source_provenances"] = sorted(source_provenances)
+    return out
 
 
 def _max_independent_paper_clique(adj: dict[str, set[str]]) -> int:
@@ -2355,13 +2370,15 @@ def format_recomputed_support_summary(recomp: Mapping[str, Any] | None, *, inclu
             else "author table: not yet reproduced"
         )
     has_unrepro = "not_yet_reproduced" in s1_stats
+    provs = [str(p) for p in (recomp.get("source_provenances") or ()) if p]
+    prov_note = f" [{'; '.join(provs)}]" if provs else ""
     if include_counts:
         prefix = "Author table support" if is_stage1_only else "Recomputed data support"
         extra = "; includes unreproduced author table (not_yet_reproduced)" if has_unrepro else ""
         return (
-            f"{prefix}: {status} "
+            f"{prefix}: {status}{prov_note} "
             f"({int(recomp.get('n_agrees') or 0)} agrees, {int(recomp.get('n_disagrees') or 0)} disagrees{extra})"
         )
     prefix = "author table" if is_stage1_only else "recomputed"
     extra = " (includes not yet reproduced)" if has_unrepro else ""
-    return f"{prefix}: {status}{extra}"
+    return f"{prefix}: {status}{prov_note}{extra}"

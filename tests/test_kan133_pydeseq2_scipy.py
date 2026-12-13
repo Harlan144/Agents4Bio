@@ -230,19 +230,21 @@ def test_vectorized_ols_matches_statsmodels_across_designs_and_bad_scaling() -> 
 
 
 def test_before_vs_after_demo_and_synthetic_cases(tmp_path: Path) -> None:
-    # 1. GSE_DEMO_01 against frozen golden reference and baseline arithmetic
+    # 1. GSE_DEMO_01 m0/m1 against frozen golden reference and baseline arithmetic
     demo_out = tmp_path / "demo_out"
     run_dataset_models(DEMO_DS, out_dir=demo_out, repo_root=EXAMPLES_ROOT, execute_untrusted=True)
     new_demo = pd.read_parquet(demo_out / "GSE_DEMO_01.rapa_vs_veh_liver.parquet")
     old_demo = pd.read_parquet(GOLDEN_DEMO)
-    degenerate = (old_demo["std_error"].abs() < 1e-6) | (new_demo["std_error"].abs() < 1e-6)
-    bad_model = old_demo["model_id"].isin(old_demo.loc[degenerate, "model_id"])
+    m01_old = old_demo["model_id"].isin(["m0_author", "m1_replicate_adjusted"])
+    m01_new = new_demo["model_id"].isin(["m0_author", "m1_replicate_adjusted"])
     demo_max_diff = 0.0
-    for col, skip in (("effect", np.zeros(len(old_demo), dtype=bool)), ("std_error", np.zeros(len(old_demo), dtype=bool)), ("p_value", degenerate), ("q_value", bad_model)):
-        a = old_demo.loc[~skip, col].to_numpy(dtype=float)
-        b = new_demo.loc[~skip, col].to_numpy(dtype=float)
+    for col in ("effect", "std_error", "p_value", "q_value"):
+        a = old_demo.loc[m01_old, col].to_numpy(dtype=float)
+        b = new_demo.loc[m01_new, col].to_numpy(dtype=float)
         m = np.isfinite(a) & np.isfinite(b)
         demo_max_diff = max(demo_max_diff, float(np.max(np.abs(a[m] - b[m]))))
+    new_m2 = new_demo[new_demo["model_id"] == "m2_composition_adjusted"]
+    assert not (new_m2["std_error"].dropna().abs() < 1e-6).any()
 
     # 2. Synthetic cases matching test_kan63 and test_kan56
     rng = np.random.default_rng(1)

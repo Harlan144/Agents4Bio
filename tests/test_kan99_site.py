@@ -51,7 +51,7 @@ def reg(synth_reg: Registry) -> Registry:
 @pytest.fixture(scope="module")
 def tables(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("kan99") / "tables"
-    build_open_targets_tables(OT_FIXTURE, out)
+    build_open_targets_tables(OT_FIXTURE, out, include_restricted_sources=True)
     return out
 
 

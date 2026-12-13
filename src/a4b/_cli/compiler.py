@@ -44,6 +44,11 @@ def _add_ot_build_tables(sub: argparse._SubParsersAction) -> argparse.ArgumentPa
     p_ot.add_argument("--release", default=None, help="Optional quarterly release string to validate/record")
     p_ot.add_argument("--chembl-crosswalk", default=None, help="Optional ChEMBL->ChEBI TSV/JSON crosswalk")
     p_ot.add_argument("--exclude-sources", nargs="*", default=None, help="Disallowed sources to exclude and record")
+    p_ot.add_argument(
+        "--include-restricted-sources",
+        action="store_true",
+        help="Include sources in the restricted licence layer (excluded by default)",
+    )
     return p_ot
 
 
@@ -55,6 +60,7 @@ def _run_ot_build_tables(args: argparse.Namespace) -> int:
             args.out_dir,
             chembl_to_chebi=args.chembl_crosswalk,
             disallowed_sources=args.exclude_sources,
+            include_restricted_sources=args.include_restricted_sources,
             release_override=args.release,
         ),
         indent=2,

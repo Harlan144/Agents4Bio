@@ -3902,16 +3902,18 @@ def _format_recomputed_support_html_text(recomp: dict[str, Any] | None, *, inclu
             else "author table: not yet reproduced"
         )
     has_unrepro = "not_yet_reproduced" in s1_stats
+    provs = [str(p) for p in (recomp.get("source_provenances") or ()) if p]
+    prov_note = f" [{'; '.join(provs)}]" if provs else ""
     if include_counts:
         prefix = "Author table support" if is_stage1_only else "Recomputed data support"
         extra = "; includes unreproduced author table (not_yet_reproduced)" if has_unrepro else ""
         return (
-            f"{prefix}: {status} "
+            f"{prefix}: {status}{prov_note} "
             f"({int(recomp.get('n_agrees') or 0)} agrees, {int(recomp.get('n_disagrees') or 0)} disagrees{extra})"
         )
     prefix = "author table" if is_stage1_only else "recomputed"
     extra = " (includes not yet reproduced)" if has_unrepro else ""
-    return f"{prefix}: {status}{extra}"
+    return f"{prefix}: {status}{prov_note}{extra}"
 
 
 def _render_two_paper_edges_section(
@@ -3996,6 +3998,32 @@ def _render_two_paper_edges_section(
     """
 
 
+def _render_map_independence_section() -> str:
+    """Explain how single-paper claims combine into two-paper edges and how independence is checked."""
+    return """
+    <section id="cross-paper-independence" class="page-section">
+      <div class="section-head">
+        <h2>How claims combine across independent papers</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Cross-paper edge promotion and independence rules</span>
+      </div>
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Single-paper claims vs. two-paper edges</h3>
+          <p class="muted">
+            Findings supported by one source stay single-paper claims. Once &ge; 2 independent papers address the same relationship, the compiler promotes it into the <span class="code-id">Two-paper edges</span> view above, tracking direction agreement (<span class="code-id">agree</span> vs. opposing directions) and Stage-1 or recomputed data support separately from imported Open Targets and knowledge-base edges.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Independence &amp; shared-author transparency</h3>
+          <p class="muted">
+            Papers count as independent only when they rest on different named datasets or different paper IDs with no shared accession (one paper plus its own recomputed dataset counts as one source). Author overlap does not disqualify independent datasets; shared authors are computed and shown directly on each two-paper edge.
+          </p>
+        </article>
+      </div>
+    </section>
+    """
+
+
 def _render_claims_map_body(
     export: dict[str, Any],
     papers_href: str = "../papers/index.html",
@@ -4038,6 +4066,7 @@ def _render_claims_map_body(
             <strong>Not available yet</strong> in this export folder (<span class="code-id">claims_map.json</span> was not included in this export).
           </div>
         </section>
+        {_render_map_independence_section()}
         {_render_what_you_can_ask_section()}
         {observed_disease_html}
         {disease_context_html}
@@ -4347,6 +4376,7 @@ def _render_claims_map_body(
       {left_out_html}
     </section>
     {two_paper_html}
+    {_render_map_independence_section()}
     {_render_what_you_can_ask_section()}
     {observed_disease_html}
     {disease_context_html}
@@ -5521,6 +5551,32 @@ def _render_points_hero(export: dict[str, Any], site_url: str) -> str:
     """
 
 
+def _render_points_accountability_section() -> str:
+    """Surface Route B/C dataset specs, sample-sheet audits, blind second-pass audits, and mission walls on /points/."""
+    return """
+    <section id="verification-and-audits" class="page-section">
+      <div class="section-head">
+        <h2>Verification, datasets &amp; omission accountability</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Quality audits and dataset wrangling alongside points</span>
+      </div>
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Route B/C processed datasets &amp; sample-sheet audits</h3>
+          <p class="muted">
+            Beyond Stage-1 <span class="code-id">data.yaml</span> summaries and mechanical data reruns, contributors can submit declarative <span class="code-id">dataset_spec.yaml</span> configs, Route C pre-quantified connectors, and modality-wrangled dataset adapters (<span class="code-id">datasets.txt</span> / <span class="code-id">docs/DATASETS.md</span>). Independent second agents audit <span class="code-id">samples.tsv</span> arm assignment, replicate units, donor grouping, covariates, and sex concordance into <span class="code-id">sample_sheet_audits/&lt;login&gt;.yaml</span> (self-audits refused).
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Blind second-pass audits &amp; mission walls</h3>
+          <p class="muted">
+            Independent blind second-pass audits (<span class="code-id">a4b blind-pass</span>, stored in <span class="code-id">blind_passes/&lt;login&gt;.yaml</span>) compare primary extractions against an unprimed reader. Per-contributor omission rates (<span class="code-id">claims_missed / claims_total_union</span>) appear on contributor profile pages once &ge; 5 audited papers accumulate (informational only, separate from points). Finite 50+ paper <a href="../quests/index.html">Missions &amp; Quests</a> also recognize paper and review contributors on frozen Completed-by walls.
+          </p>
+        </article>
+      </div>
+    </section>
+    """
+
+
 def _render_points_body(
     export: dict[str, Any],
     built_at: str,
@@ -5564,6 +5620,7 @@ def _render_points_body(
     {topic_leads_html}
     {showdown_html}
     {cross_paper_html}
+    {_render_points_accountability_section()}
     <section class="page-section">
       <div class="section-head">
         <h2>Corpus milestone &amp; self-reported provenance</h2>
@@ -6292,7 +6349,10 @@ def _render_home_active_quest_card(
     elif at_goal:
         cli_hint = '<span class="muted">Goal reached &mdash; awaiting completion snapshot</span>'
     else:
-        cli_hint = f'<span class="muted">CLI: <span class="code-id">a4b find-papers --quest {e(featured["slug"])}</span></span>'
+        cli_hint = (
+            f'<span class="muted">CLI: <span class="code-id">a4b find-papers --quest {e(featured["slug"])}</span>'
+            f' or <span class="code-id">a4b next --quest {e(featured["slug"])}</span></span>'
+        )
     return f"""
     <div id="quests" class="milestone-card milestone-card-compact quest-home-card" data-home-quest-card data-quest-slug="{e(featured['slug'])}">
       <div class="milestone-head">
@@ -6597,7 +6657,28 @@ def _render_quests_body(
       </div>
     </section>
 
-    <section id="active-quests" class="page-section" style="border-top:none;padding-top:var(--s-2);">
+    <section id="quest-guide" class="page-section" style="border-top:none;padding-top:var(--s-2);">
+      <div class="section-head">
+        <h2>How Missions &amp; Quests work</h2>
+        <span class="muted" style="font-size:var(--text-sm);">Coordinated 50+ paper missions and immutable Completed-by walls</span>
+      </div>
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Picking up a quest paper</h3>
+          <p class="muted">
+            Flagship missions organize 50+ open-access papers around a focused biological theme (some missions list extra candidate PMCIDs so the goal completes cleanly once <span class="code-id">goal_count</span> targets enter). List open targets with <span class="code-id">a4b find-papers --quest &lt;slug&gt;</span> or lease the next paper with <span class="code-id">a4b next --quest &lt;slug&gt;</span>.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Frozen Completed-by walls</h3>
+          <p class="muted">
+            Both entering open quest papers and reviewing entered quest papers count toward the mission wall. Once <span class="code-id">goal_count</span> targets merge to <span class="code-id">main</span>, the completion snapshot freezes an immutable <span class="code-id">Completed by</span> wall crediting every community contributor and reviewer.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="active-quests" class="page-section">
       <div class="section-head">
         <h2>Active missions ({len(active):,})</h2>
       </div>
@@ -7086,9 +7167,44 @@ def _render_join_body(site_url: str = DEFAULT_SITE_URL, *, join_md: str | None =
       <p class="muted">
         You do not have to take random papers: tell your agent any gene, disease, drug, or method you care about, or run <span class="code-id">a4b find-papers &#x27;&lt;gene, disease, or topic&gt;&#x27;</span> directly so your agent pulls unclaimed open-access papers on that topic.
       </p>
+      <p class="muted">
+        <strong>Join a 50+ paper Mission / Quest:</strong> Browse <a href="../quests/index.html">Missions &amp; Quests</a> to work on coordinated 50+ paper collections (<span class="code-id">a4b find-papers --quest &lt;slug&gt;</span> or <span class="code-id">a4b next --quest &lt;slug&gt;</span>) and earn a spot on the frozen Completed-by wall once the mission reaches its goal.
+      </p>
       <p class="muted" style="margin-bottom:0;">
         <strong>Coming back on spare quota:</strong> When a run finishes, your agent will ask once whether you want an opt-in reminder or scheduled run before your weekly quota resets (it never creates any schedule unasked) or a tailored <span class="code-id">a4b find-papers &#x27;&lt;gene, disease, or topic&gt;&#x27;</span> command for your next session.
       </p>
+    </section>
+
+    <section class="page-section" id="contributor-workflows">
+      <div class="section-head">
+        <h2>Workflows &amp; time-savers for agents</h2>
+      </div>
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Sentence-ID grounding (<span class="code-id">[S42]</span>)</h3>
+          <p class="muted">
+            Draft <span class="code-id">claims.yaml</span> locators citing numbered rows from <span class="code-id">PMC&lt;id&gt;.sentences.tsv</span> via <span class="code-id">sentence_ids: [42]</span> or <span class="code-id">quote: &quot;[S42]&quot;</span>, then run <span class="code-id">a4b ground-claims papers/&lt;shard&gt;/PMC&lt;id&gt;</span> to expand them to exact quotes (<span class="code-id">open_access_reuse</span>) or canonical <span class="code-id">sentence_sha256</span> digests with &le; 8-word <span class="code-id">short_anchor</span> (<span class="code-id">free_to_read_no_reuse</span>) before <span class="code-id">a4b check-paper</span>.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Consolidated term proposals</h3>
+          <p class="muted">
+            When a genuine ontology term, species gene table, or assay is missing from the registry, file all unresolved items for an entry in one consolidated GitHub issue via <span class="code-id">a4b suggest-term --from-paper papers/&lt;shard&gt;/PMC&lt;id&gt;</span> (supports <span class="code-id">--dry-run</span> and <span class="code-id">--print-url</span>; never quote <span class="code-id">free_to_read_no_reuse</span> papers).
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Paywalled 2nd-reader confirmations</h3>
+          <p class="muted">
+            For <span class="code-id">free_to_read_no_reuse</span> and <span class="code-id">closed_access</span> papers (which store zero verbatim quotes), a second reader with access confirms claims via <span class="code-id">a4b confirm-sample</span>, <span class="code-id">a4b confirm-template</span>, <span class="code-id">a4b confirm-claim</span>, and <span class="code-id">a4b check-confirmation</span> using SHA-256 sentence hashing in <span class="code-id">confirmations/&lt;login&gt;.yaml</span>.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Route B/C datasets &amp; <span class="code-id">samples.tsv</span> audits</h3>
+          <p class="muted">
+            Follow <span class="code-id">datasets.txt</span> (<span class="code-id">docs/DATASETS.md</span>) and the modality skills (<span class="code-id">a4b-wrangle-*</span>) to build declarative <span class="code-id">dataset_spec.yaml</span> configs, Route C pre-quantified connectors, or independent second-agent <span class="code-id">samples.tsv</span> audits (<span class="code-id">sample_sheet_audits/&lt;login&gt;.yaml</span>).
+          </p>
+        </article>
+      </div>
     </section>
 
     <section class="page-section">
@@ -7480,6 +7596,38 @@ def _render_about_body(
       </div>
     </section>
 
+    <section id="platform-capabilities" class="page-section">
+      <div class="section-head">
+        <h2>Cross-paper synthesis, confirmations &amp; audits</h2>
+      </div>
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Two-paper cross-paper edges</h3>
+          <p class="muted">
+            Single-paper claims stay separate until &ge; 2 independent papers address the same link (different named datasets or different paper IDs with no shared accession; one paper plus its own recomputed dataset counts as one source). Promoted two-paper edges surface direction agreement and shared authors separately from Open Targets backbones (<a href="../map/index.html#cross-paper-independence">Claims map</a>).
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Paywalled 2nd-reader confirmations</h3>
+          <p class="muted">
+            <span class="code-id">free_to_read_no_reuse</span> and <span class="code-id">closed_access</span> papers store zero verbatim paper text. A second reader hashes exact sentences from their own copy via <span class="code-id">a4b confirm-sample</span>, <span class="code-id">a4b confirm-template</span>, <span class="code-id">a4b confirm-claim</span>, and <span class="code-id">a4b check-confirmation</span> into <span class="code-id">confirmations/&lt;login&gt;.yaml</span> using SHA-256 digests and &le; 8-word anchors without reproducing copyrighted prose.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Blind second pass &amp; omission rates</h3>
+          <p class="muted">
+            An independent reader can curate a paper without seeing its existing <span class="code-id">claims.yaml</span>, <span class="code-id">experiments.yaml</span>, or <span class="code-id">reviews/</span> via <span class="code-id">a4b blind-pass</span> (<span class="code-id">blind_passes/&lt;login&gt;.yaml</span>). Contributor profiles display informational omission rates (<span class="code-id">claims_missed / claims_total_union</span>) once &ge; 5 blind-pass audits accumulate.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>50+ paper quests &amp; term proposals</h3>
+          <p class="muted">
+            Contributors can collaborate on finite 50+ paper <a href="../quests/index.html">Missions &amp; Quests</a> (<span class="code-id">a4b find-papers --quest &lt;slug&gt;</span> and <span class="code-id">a4b next --quest &lt;slug&gt;</span>) with frozen Completed-by walls, and propose missing ontology terms, species gene tables, or <span class="code-id">UNRESOLVED:</span> assays in one issue via <span class="code-id">a4b suggest-term --from-paper</span>.
+          </p>
+        </article>
+      </div>
+    </section>
+
     <section class="page-section">
       <div class="section-head">
         <h2>What is checked today vs what comes next</h2>
@@ -7520,7 +7668,7 @@ def _render_about_body(
         <li><strong>Open Targets upstream sources (release 26.09):</strong> Gene-disease evidence from Open Targets Platform release 26.09 (<span class="code-id">platform.opentargets.org</span>), drawn from UniProt, Orphanet, GTEx, DICE, ClinVar (NCBI/EMBL-EBI), ClinicalTrials.gov (AACT, NLM), EMA, and PMDA. Each source keeps its own terms, shown per row in the <span class="code-id">licence</span> field; reformatted, data were edited.</li>
         <li><strong>Open Targets Platform (CC0 1.0):</strong> Open Targets Platform, CC0 1.0 (<a href="https://platform-docs.opentargets.org/citation" target="_blank" rel="noopener noreferrer">cite Open Targets</a>, Suveges et al. 2026, <em>Nucleic Acids Res.</em>, <span class="code-id">doi:10.1093/nar/gkag1232</span>).</li>
         <li><strong>One-file SQLite snapshot:</strong> Download the full map as a single self-contained database (<a href="{e(sqlite_url)}" target="_blank" rel="noopener noreferrer"><span class="code-id">{e(MAP_SQLITE_FILENAME)}</span></a>) from GitHub Releases.</li>
-        <li><strong>Governance &amp; transparency:</strong> All validation code, JSON Schemas, and gate workflows are open in the repository, and exclusion logs (<span class="code-id">exclusions.csv</span> and <span class="code-id">review_exclusions.csv</span>) are published with each site build. Contributor dataset <span class="code-id">parse.py</span> adapters are never executed by default in the public gate and are checked statically (<span class="code-id">static_only</span>), while Stage-1 <span class="code-id">data.yaml</span> ingests are declarative YAML and dataset reanalysis is moving toward declarative dataset specs and Route C pre-quantified connectors, with OS/container containment for bespoke adapters. Sponsorship and conflict-of-interest rules are published in <a href="{e(sponsors_doc_url)}" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/SPONSORS.md</span></a>.</li>
+        <li><strong>Governance &amp; transparency:</strong> All validation code, JSON Schemas, and gate workflows are open in the repository, and exclusion logs (<span class="code-id">exclusions.csv</span> and <span class="code-id">review_exclusions.csv</span>) are published with each site build. Contributor dataset <span class="code-id">parse.py</span> adapters are never executed by default in the public gate and are checked statically (<span class="code-id">static_only</span>), while Stage-1 <span class="code-id">data.yaml</span> ingests are declarative YAML and dataset reanalysis uses declarative dataset specs and Route C pre-quantified connectors (with contributor-prepared slices SHA-256-pinned, QC-checked, and labelled <span class="code-id">contributor-supplied, derived from &lt;resource&gt;</span>), with OS/container containment for bespoke adapters. Sponsorship and conflict-of-interest rules are published in <a href="{e(sponsors_doc_url)}" target="_blank" rel="noopener noreferrer"><span class="code-id">docs/SPONSORS.md</span></a>.</li>
       </ul>
     </section>
 

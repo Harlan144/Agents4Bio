@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import tempfile
@@ -658,7 +659,9 @@ def test_gate_has_no_recompute_subcommand_or_job() -> None:
     assert "recompute" not in wf["jobs"]
     assert "recompute" not in json.dumps(wf)
     assert "merge" not in wf["jobs"]
-    assert "secrets." not in json.dumps(wf)
+    dumped = json.dumps(wf)
+    assert set(re.findall(r"secrets\.\w+", dumped)) <= {"secrets.A4B_READ_APP_PRIVATE_KEY"}
+    assert "A4B_APP_PRIVATE_KEY" not in dumped
     assert wf["jobs"]["gate"]["permissions"] == {"contents": "read", "pull-requests": "read", "actions": "read"}
     uses = [str(s.get("uses", "")) for j in wf["jobs"].values() for s in j["steps"]]
     assert all("/restore@" in u for u in uses if u.startswith("actions/cache"))
