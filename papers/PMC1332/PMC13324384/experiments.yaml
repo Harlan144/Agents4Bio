@@ -1,0 +1,1236 @@
+schema_version: '0.4'
+paper_id: PMC13324384
+models:
+- model_id: m_fgr
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: maternal low-protein diet
+    detail: 8% protein diet fed to dams from E0.5 until delivery; controls received a 20% protein diet
+    dose:
+      label: 8% protein diet
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: fetal growth restriction
+      id: MONDO:0005030
+    quote: '## Results ## FGR decreases SIRT6 in hippocampal glutamatergic neurons Using a validated prenatal low-protein diet model (Fig. 1a), we established FGR as demonstrated by significantly lower body weight and body length in neonatal mice at postnatal day 1 (PD1) (Fig. 1b,c).'
+- model_id: m_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: Sirt6 flox/flox crossed to CaMKIIa-Cre; deletion restricted to excitatory neurons
+  delivery:
+    mode: conditional
+    driver:
+      label: CaMKIIa-Cre
+      cell_type:
+      - kind: cell_type
+        label: glutamatergic neuron
+        id: CL:0000679
+  models_disease: []
+contexts:
+- context_id: ctx_fgr_pup
+  model_id: m_fgr
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal day 1
+  strain_or_population: C57BL/6
+- context_id: ctx_fgr_adult
+  model_id: m_fgr
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal 8 weeks (adult)
+  strain_or_population: C57BL/6
+- context_id: ctx_fgr_hipp
+  model_id: m_fgr
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: hippocampal CA1 region
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal 3-12 weeks
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_hipp
+  model_id: m_cko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: hippocampal CA1 region
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  - kind: cell_type
+    label: pyramidal neuron
+    id: CL:0000598
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_adult
+  model_id: m_cko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_regions
+  model_id: m_cko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_periphery
+  model_id: m_cko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_slice
+  model_id: m_cko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal CA1 region
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: acute 400 um slices from adult mice
+  strain_or_population: C57BL/6
+- context_id: ctx_neuron
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type:
+  - kind: cell_type
+    label: hippocampal neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: primary culture from postnatal day 1 pups
+  strain_or_population: C57BL/6
+- context_id: ctx_ht22
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_applicable (immortalised cell line)
+  cell_line:
+    kind: cell_line
+    label: HT22
+  strain_or_population: C57BL/6
+experiments:
+- experiment_id: e01
+  locator: Figure 1c
+  assay: UNRESOLVED:body weight and body length measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_pup
+  reported_n: Ctrl n = 13 from 3 litters; FGR n = 14 from 4 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e02
+  locator: Figure 1d
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e03
+  locator: Figure 1e
+  assay: UNRESOLVED:novel location recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e04
+  locator: Figure 1f
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e05
+  locator: Figure 1g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e06
+  locator: Figure 1h
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_fgr_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e07
+  locator: Figure 1i,j
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_cko_hipp
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e08
+  locator: Figure 1k,l
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 3 per group, eight slices
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e09
+  locator: Supplementary Figure 1b
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_regions
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e10
+  locator: Figure 2b and Supplementary Figure 1c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_regions
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e11
+  locator: Figure 2c
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e12
+  locator: Figure 2d
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e13
+  locator: Figure 2e
+  assay: UNRESOLVED:novel location recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e14
+  locator: Figure 2f
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e15
+  locator: Figure 2g
+  assay: UNRESOLVED:open field test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e16
+  locator: Figure 2h
+  assay: UNRESOLVED:elevated plus maze test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e17
+  locator: Figure 3a-c
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e18
+  locator: Figure 3d,e,g
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e19
+  locator: Figure 3h-j
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 60 synapses from 3 mice per group
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e20
+  locator: Figure 3k,l
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_slice
+  reported_n: 7 slices from 3 mice per group
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e21
+  locator: Supplementary Figure 1e-i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: at least 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Supplementary Figure 2a,b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: at least 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Supplementary Figure 2c-g
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: 20 neurons per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 4b
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e25
+  locator: Figure 4d-f
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e26
+  locator: Figure 4g-i
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e27
+  locator: Figure 4j
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 6 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e28
+  locator: Figure 4k
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 6 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e29
+  locator: Figure 4d-i (AAV-R65A arm)
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: R65A point mutant (mono-ADP-ribosyltransferase activity retained, deacetylase activity lost), delivered by AAV2/9 CaMKIIa
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e64
+  locator: Figure 4j,k (AAV-R65A arm)
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 6 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: R65A point mutant (mono-ADP-ribosyltransferase activity retained, deacetylase activity lost), delivered by AAV2/9 CaMKIIa
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e30
+  locator: Figure 5a-d
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE298372
+  datasets:
+  - dataset_id: GSE298372
+    repository: GEO
+    use: deposited
+    described_as: RNA-sequencing of hippocampus from Sirt6 conditional knockout and wild-type mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e31
+  locator: Figure 5d
+  assay: UNRESOLVED:gene set enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_cko_hipp
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE298372
+- experiment_id: e32
+  locator: Figure 5e
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e33
+  locator: Figure 5f,g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e34
+  locator: Figure 5h
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e35
+  locator: Supplementary Figure 3b,c
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  reported_n: 3-4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: Figure 5i-n
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 680C91 (TDO2 inhibitor)
+      id: CHEBI:131851
+    detail: brain-penetrant TDO2 inhibitor, intragastric
+    dose:
+      value: 7.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e37
+  locator: Figure 5o,p
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 680C91 (TDO2 inhibitor)
+      id: CHEBI:131851
+    detail: brain-penetrant TDO2 inhibitor, intragastric
+    dose:
+      value: 7.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e38
+  locator: Figure 6a
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 680C91 (TDO2 inhibitor)
+      id: CHEBI:131851
+    detail: brain-penetrant TDO2 inhibitor, intragastric
+    dose:
+      value: 7.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e39
+  locator: Figure 6b,c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 680C91 (TDO2 inhibitor)
+      id: CHEBI:131851
+    detail: brain-penetrant TDO2 inhibitor, intragastric
+    dose:
+      value: 7.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e40
+  locator: Supplementary Figure 4a
+  assay: UNRESOLVED:gene set enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_cko_hipp
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE298372
+- experiment_id: e41
+  locator: Figure 6d-f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: 20 neurons from 6-8 mice
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: kynurenic acid
+      id: CHEBI:18344
+    dose:
+      value: 1
+      unit: mM
+    delivery:
+      mode: in_culture
+- experiment_id: e42
+  locator: Figure 6h,i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MHY1485 (mTOR agonist)
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e43
+  locator: Figure 6j-o
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MHY1485 (mTOR agonist)
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e44
+  locator: Figure 6p,q
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MHY1485 (mTOR agonist)
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e45
+  locator: Figure 7a,b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 3 per group, eight slices
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e46
+  locator: Figure 7c
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: at least 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e47
+  locator: Figure 7d-f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: 20 neurons from 6-8 mice
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e48
+  locator: Figure 7h and Supplementary Figure 5c
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tdo2
+      id: ENSMUSG00000028011
+    detail: AAV2/9 CaMKIIa-shTDO2 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e49
+  locator: Figure 7i,j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tdo2
+      id: ENSMUSG00000028011
+    detail: AAV2/9 CaMKIIa-shTDO2 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e50
+  locator: Figure 7k,l
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tdo2
+      id: ENSMUSG00000028011
+    detail: AAV2/9 CaMKIIa-shTDO2 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e51
+  locator: Supplementary Figure 5d,e
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_periphery
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tdo2
+      id: ENSMUSG00000028011
+    detail: AAV2/9 CaMKIIa-shTDO2 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e52
+  locator: Supplementary Figure 6a
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e53
+  locator: Supplementary Figure 6b
+  assay: UNRESOLVED:polysome profiling
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  reported_n: 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: kynurenic acid
+      id: CHEBI:18344
+    dose:
+      value: 1
+      unit: mM
+    delivery:
+      mode: in_culture
+- experiment_id: e54
+  locator: Supplementary Figure 6c,d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  reported_n: 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: kynurenic acid
+      id: CHEBI:18344
+    dose:
+      value: 1
+      unit: mM
+    delivery:
+      mode: in_culture
+- experiment_id: e55
+  locator: Supplementary Figure 6e-k
+  assay: UNRESOLVED:live-cell calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: 20-25 neurons per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: kynurenic acid
+      id: CHEBI:18344
+    dose:
+      value: 1
+      unit: mM
+    delivery:
+      mode: in_culture
+- experiment_id: e56
+  locator: Supplementary Figure 6l-r
+  assay: UNRESOLVED:live-cell calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuron
+  reported_n: 20-30 neurons per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: lentiviral short hairpin RNA (shSIRT6)
+    delivery:
+      mode: in_culture
+- experiment_id: e57
+  locator: Supplementary Figure 7a
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 5 per group at E18.5; 4 per group at postnatal 3 weeks
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+- experiment_id: e58
+  locator: Figure 8c,d and Supplementary Figure 7b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e59
+  locator: Figure 8e
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e60
+  locator: Figure 8f,q
+  assay: OBI:0000661
+  design: cross_sectional
+  context_id: ctx_fgr_hipp
+  reported_n: 4 per group (Figure 8f); 6 per group (Figure 8q)
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e61
+  locator: Figure 8g,h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e62
+  locator: Figure 8i-n
+  assay: UNRESOLVED:Golgi staining dendritic morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_hipp
+  reported_n: 15 neurons from 3 mice per group
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
+- experiment_id: e63
+  locator: Figure 8o,p
+  assay: UNRESOLVED:novel object recognition test
+  design: controlled_laboratory_experiment
+  context_id: ctx_fgr_adult
+  reported_n: 8 per group from 5 litters
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file (12276_2026_1739_MOESM2_ESM.xlsx)
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sirt6
+      id: ENSMUSG00000034748
+    detail: AAV2/9 CaMKIIa-SIRT6 injected into dorsal hippocampal CA1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampal CA1 region
+        id: UBERON:0003881
