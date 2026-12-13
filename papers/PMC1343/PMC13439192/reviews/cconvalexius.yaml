@@ -1,0 +1,70 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13439192
+claims_sha256: 8f25d0a2ef211858e4127b3f007651bce3b00c74aa914c10e67e3f31be62e7aa
+claims_content_sha256: 3e34f71c1cae0f4e0cfe358840678e451c688e8d1fd18f744fc85908ab6affd7
+provenance:
+  reviewer: cconvalexius
+  reviewer_id: 161522450
+  model: claude-opus-5
+  reviewed_at: '2026-12-12'
+verdicts:
+- claim_id: PMC13439192.c03
+  verdict: agrees
+  quote: "Moreover, IL15 stimulation reduces the conversion rates from LC3-I to LC3-II and enhances the activating phosphorylation of mTOR, an inhibitory factor of autophagy induction [16] (Fig. 2b, c)."
+  where: "Figure 2c (p-mTOR/mTOR, NK vs NK IL15)"
+  note: "Panel 2c shows a higher p-mTOR/mTOR ratio in IL15-stimulated cells with ** over the bracket, so direction, comparator and significance all match."
+- claim_id: PMC13439192.c06
+  verdict: different_form
+  quote: "Quantitative analysis revealed that receptor engagement induced a rapid and transient reduction in autophagic vacuoles, consistent with an acute suppression of autophagic activity during the effector phase of NK cell activation."
+  where: "Figure 3c (CYTO-ID MFI time course after plate-bound anti-NKG2D)"
+  note: "Direction and significance hold, but the comparator does not: Fig. 3c plots only NKG2D-stimulated cells at 0, 1, 3, 6 and 24 h and brackets each time point against the 0 h baseline (1 h *, 24 h **), not against unstimulated cells at the same time point. The entry's note that the signal returns to baseline at the later time points is also only half true: 3 h and 6 h are back at baseline, but 24 h falls again and is the panel's strongest comparison."
+- claim_id: PMC13439192.c20
+  verdict: conflicts
+  quote: "These findings suggest that autophagy plays a role in the production of lytic granules during steady-states, which may provide an advantage during cytotoxic activity."
+  where: "Results, closing sentence of the lytic-granule section (Figure 5a, Figure 5g)"
+  note: "The claim carries predicate increases but direction decrease, and the paper supports an increase, not a decrease. Autophagy-overexpressing NK cells hold MORE lytic granule content than control NK cells: higher granzyme B and perforin protein (Fig. 5a, * for NK vs NK-BECN1 on both blots) and higher LysoTracker intensity at rest and during degranulation (Fig. 5g). The title itself is 'Autophagy supports the storage of lytic granules in human NK cells'. No sentence or panel reports reduced granule storage with raised autophagy."
+- claim_id: PMC13439192.c16
+  verdict: conflicts
+  quote: "We observed similar levels of GZM B and PRF transcripts, except for GZM B in NK cells overexpressing BECN1 (Fig. 5b)."
+  where: "Figure 5b (relative mRNA, NK vs NK-BECN1)"
+  note: "The subject is BECN1 overexpression, and BECN1 is exactly the exception the paper names. Fig. 5b marks the NK vs NK-BECN1 GZM B comparison with an asterisk at about 1.3-fold, so for this perturbation the transcript result is a significant increase, not a null. Only the perforin half of the composite outcome is unchanged. The entry's own note records the exception, but the recorded predicate (no_effect_on), direction (null) and significance (not_significant) still contradict the starred comparison in the panel."
+- claim_id: PMC13439192.c13
+  verdict: agrees
+  quote: "Although NK and ATG-NK cells showed similar mitochondrial mass, TMRM levels were higher in ATG-NK cells, indicating increased mitochondrial membrane potential (Fig. 4g)."
+  where: "Figure 4g (TMRM, fold change over control)"
+  note: "Checked the panel because the entry downgrades the result to nominal: the TMRM bars read about 1.75-fold for NK-BECN1, and the labels are '0,05' over NK-TFEB and NK-BECN1 with an asterisk only over NK-ATG5. The entry's note describes the panel correctly."
+- claim_id: PMC13439192.c15
+  verdict: agrees
+  quote: "According to their enhanced cytotoxic activity, ATG-NK cells exhibited higher levels of granzyme B (GZMB) and perforin (PRF) compared to control NK cells (Fig. 5a)."
+  where: "Figure 5a (PRF and GZM B over beta-actin)"
+  note: "Both blots carry an asterisk on the NK vs NK-BECN1 bracket, so the composite outcome holds for the BECN1 arm specifically. Measurement after 24 h of IL15 starvation matches the legend, and the no-increase result under IL15 is Fig. S10 as the entry's note says."
+- claim_id: PMC13439192.c10
+  verdict: agrees
+  quote: "Subsequently, ATG-NK cells showed improved cytolytic activity against the acute lymphoblastic leukemia cell line Nalm-18 under cytokine-deprived conditions (Fig. 4e)."
+  where: "Figure 4e (middle panel, NK vs NK-BECN1)"
+  note: "The NK-BECN1 lysis curve sits above the control NK curve across the whole E:T series with **** on the panel. The y axis is '% of Lysis' computed from propidium iodide-positive target cells in Methods, so the recorded unit is the panel's measure."
+- claim_id: PMC13439192.c14
+  verdict: agrees
+  quote: "The BECN1-overexpressing NK cells (BECN1-NK) exhibited higher basal and maximal OCR, spare respiratory capacity, and ATP production-linked respiration compared to untransduced NK cells (Fig. S9)."
+  where: "Results, oxidative phosphorylation paragraph (Figure 4h, Figure S9)"
+  note: "Direction, comparator and the four respiration measures are stated verbatim. Fig. 4h is a one-donor representative curve with no test, as the entry's note says. Fig. S9 holds the quantification but sits inside the supplementary .docx, which is not staged, so the not_tested significance could not be positively confirmed; nothing in the main text reports a test for it."
+- claim_id: PMC13439192.c09
+  verdict: agrees
+  quote: "The increased presence of LC3 puncta and CYTO-ID staining confirmed higher autophagy levels in ATG-NK cells compared to NK cells (Fig. 4c and d)."
+  where: "Figure 4d (CYTO-ID MFI, NK vs NK-BECN1)"
+  note: "Suspected the significance might not hold for the BECN1 arm, since the paper pools the three transgenes as ATG-NK cells. Fig. 4d settles it: the NK vs NK-BECN1 bracket carries an asterisk (the NK vs NK-ATG5 bracket is the one labelled '0,05'), so significant is right for the named perturbation."
+- claim_id: PMC13439192.c05
+  verdict: agrees
+  quote: "Similarly, we observed that IL-15 stimulation increases expression of Bcl-2 in NK cells (Fig. 2a and Fig. S3)."
+  where: "Figure 2a (BCL2 row, log2 fold change column)"
+  note: "The BCL2 row of the log2(FC) strip is green, i.e. positive in IL15-stimulated versus unstimulated cells, and the legend states that only comparisons at p <= 0.05 are shown, which supports the significant entry on the array's transcript readout."
+- claim_id: PMC13439192.c17
+  verdict: different_form
+  quote: "However, Lamp1 and LysoTracker staining revealed a significant increase in lysosomal mass during the first 8 h of IL15 starvation (Fig. 5d, e), with no changes in pH or lysosomal activity as shown by Lysosensor staining and the colorimetric DQ-BSA assay."
+  where: "Figure 5e (LysoTracker fold change of IL15-starved over IL15-stimulated NK cells)"
+  note: "Substance supported: Fig. 5e plots starved over stimulated cells and marks 4 h and 8 h with an asterisk at about 1.2-fold, so IL15-maintained cells do carry less LysoTracker signal than cells starved for 8 h. The shape is the paper's finding inverted, though: the experiment manipulates IL15 withdrawal and the authors state the increase on starvation, whereas the entry makes IL15 the causal perturbation and the starved arm the comparator. The entry's note flags the inversion itself. One detail in that note overreaches: the 24 h Lysosensor bar does carry an asterisk in Fig. 5e, so pH is unchanged only over the first 8 h."
