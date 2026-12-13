@@ -76,6 +76,7 @@ def _subset_demo_dataset(
         cdoc["dropped_covariates"] = dropped_covariates
     if drop_marker:
         cdoc["composition_marker_column"] = None
+        cdoc["context"]["anatomy"] = "UBERON:0000468"
     cpath.write_text(yaml.safe_dump(cdoc, sort_keys=False), encoding="utf-8")
     return root, ds
 
@@ -312,7 +313,16 @@ def test_3v3_and_full_demo_remain_estimable_with_inference(tmp_path: Path) -> No
     full_receipt = run_dataset_models(DEMO_DS, out_full, repo_root=EXAMPLES_ROOT, execute_untrusted=True)
     assert not any("low_n" in f for f in full_receipt["soft_flags"]), full_receipt["soft_flags"]
     full_obs = pd.read_parquet(out_full / f"{CONTRAST_ID}.parquet")
-    assert set(full_obs["model_status"]) == {"estimable"}
-    assert full_obs["p_value"].notna().all()
-    assert full_obs["q_value"].notna().all()
-    assert full_obs["z_stat"].notna().all()
+    full_m01 = full_obs[full_obs["model_id"].isin(["m0_author", "m1_replicate_adjusted"])]
+    assert set(full_m01["model_status"]) == {"estimable"}
+    assert full_m01["p_value"].notna().all()
+    assert full_m01["q_value"].notna().all()
+    assert full_m01["z_stat"].notna().all()
+    full_m2 = full_obs[full_obs["model_id"] == "m2_composition_adjusted"]
+    panel_markers = {"ENSMUSG00000029368", "ENSMUSG00000024621", "ENSMUSG00000025902"}
+    assert set(full_m2.loc[full_m2["feature_id"].isin(panel_markers), "model_status"]) == {"not_estimable_adjusted_marker"}
+    non_markers = full_m2[~full_m2["feature_id"].isin(panel_markers)]
+    assert set(non_markers["model_status"]) == {"estimable"}
+    assert non_markers["p_value"].notna().all()
+    assert non_markers["q_value"].notna().all()
+    assert non_markers["z_stat"].notna().all()

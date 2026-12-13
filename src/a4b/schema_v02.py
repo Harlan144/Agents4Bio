@@ -22,7 +22,7 @@ import math
 import os
 from pathlib import Path
 import re
-from typing import Any, Iterator
+from typing import Any, Iterator, Mapping
 import unicodedata
 import warnings
 import weakref
@@ -34,7 +34,7 @@ from referencing.jsonschema import DRAFT202012
 import yaml
 
 from a4b.grounding import fold_lookalikes
-from a4b.registry import find_repo_root, normalize_primary_label
+from a4b.registry import PLANT_LINEAGE_TAXON, find_repo_root, is_plant_taxon, normalize_primary_label
 
 _YAML_LOADER = getattr(yaml, "CSafeLoader", None)
 if _YAML_LOADER is None:
@@ -660,7 +660,7 @@ def _iter_experiment_entities(exp_doc: Any) -> Iterator[tuple[list[Any], dict[st
             if isinstance(sites, list):
                 for j, site in enumerate(sites):
                     for p, ent in _iter_entity_tree(site, ["models", i, "delivery", "site", j]):
-                        yield p, ent, None
+                        yield p, ent, m_taxon
             driver = delivery.get("driver")
             if isinstance(driver, dict) and isinstance(driver.get("cell_type"), list):
                 for j, ct in enumerate(driver["cell_type"]):
@@ -675,12 +675,23 @@ def _iter_experiment_entities(exp_doc: Any) -> Iterator[tuple[list[Any], dict[st
     for i, ctx in enumerate(contexts_list):
         if not isinstance(ctx, dict):
             continue
+        ctx_site_taxon = None
+        if "host_taxon" in ctx:
+            raw_host = ctx.get("host_taxon")
+            ctx_site_taxon = raw_host if isinstance(raw_host, str) else None
+        else:
+            raw_ctx_taxon = ctx.get("taxon")
+            ctx_site_taxon = raw_ctx_taxon if isinstance(raw_ctx_taxon, str) else None
+            ctx_mid = ctx.get("model_id")
+            if ctx_site_taxon is None and isinstance(ctx_mid, str) and ctx_mid in models:
+                raw_mod_taxon = models[ctx_mid].get("taxon")
+                ctx_site_taxon = raw_mod_taxon if isinstance(raw_mod_taxon, str) else None
         for field in ("anatomy", "cell_type"):
             items = ctx.get(field)
             if isinstance(items, list):
                 for j, item in enumerate(items):
                     for p, ent in _iter_entity_tree(item, ["contexts", i, field, j]):
-                        yield p, ent, None
+                        yield p, ent, (ctx_site_taxon if field == "anatomy" else None)
         for field in ("cell_line", "disease_state"):
             if isinstance(ctx.get(field), dict):
                 for p, ent in _iter_entity_tree(ctx[field], ["contexts", i, field]):
@@ -694,13 +705,19 @@ def _iter_experiment_entities(exp_doc: Any) -> Iterator[tuple[list[Any], dict[st
         exp_cid = exp.get("context_id")
         ctx = contexts.get(exp_cid) if isinstance(exp_cid, str) else None
         ctx_taxon = None
-        if ctx is not None and "host_taxon" not in ctx:
-            raw_ctx_taxon = ctx.get("taxon")
-            ctx_taxon = raw_ctx_taxon if isinstance(raw_ctx_taxon, str) else None
-            ctx_mid = ctx.get("model_id")
-            if ctx_taxon is None and isinstance(ctx_mid, str) and ctx_mid in models:
-                raw_mod_taxon = models[ctx_mid].get("taxon")
-                ctx_taxon = raw_mod_taxon if isinstance(raw_mod_taxon, str) else None
+        ctx_site_taxon = None
+        if ctx is not None:
+            if "host_taxon" in ctx:
+                raw_host = ctx.get("host_taxon")
+                ctx_site_taxon = raw_host if isinstance(raw_host, str) else None
+            else:
+                raw_ctx_taxon = ctx.get("taxon")
+                ctx_taxon = raw_ctx_taxon if isinstance(raw_ctx_taxon, str) else None
+                ctx_mid = ctx.get("model_id")
+                if ctx_taxon is None and isinstance(ctx_mid, str) and ctx_mid in models:
+                    raw_mod_taxon = models[ctx_mid].get("taxon")
+                    ctx_taxon = raw_mod_taxon if isinstance(raw_mod_taxon, str) else None
+                ctx_site_taxon = ctx_taxon
         for p, ent in _iter_entity_tree(var, ["experiments", i, "variable"]):
             yield p, ent, ctx_taxon
         delivery = var.get("delivery")
@@ -709,7 +726,7 @@ def _iter_experiment_entities(exp_doc: Any) -> Iterator[tuple[list[Any], dict[st
             if isinstance(sites, list):
                 for j, site in enumerate(sites):
                     for p, ent in _iter_entity_tree(site, ["experiments", i, "variable", "delivery", "site", j]):
-                        yield p, ent, None
+                        yield p, ent, ctx_site_taxon
             driver = delivery.get("driver")
             if isinstance(driver, dict) and isinstance(driver.get("cell_type"), list):
                 for j, ct in enumerate(driver["cell_type"]):
@@ -1478,6 +1495,105 @@ def _is_placeholder_value(val: Any) -> bool:
     return False
 
 
+def _canonical_taxon(taxon: str | None, reg: Any) -> str | None:
+    if not isinstance(taxon, str) or taxon == MIGRATION_MARKER:
+        return taxon
+    alias_rec = reg.get(taxon) if hasattr(reg, "get") else None
+    if alias_rec and alias_rec.get("alias_of"):
+        return alias_rec["alias_of"]
+    return taxon
+
+
+def _entity_transgene_key(entity: dict[str, Any]) -> tuple[str, str] | None:
+    tid = entity.get("id")
+    if isinstance(tid, str) and tid.strip() and not _is_placeholder_value(tid):
+        return ("id", tid)
+    label = entity.get("label")
+    if isinstance(label, str) and label.strip():
+        return ("label", " ".join(label.split()).casefold())
+    return None
+
+
+def _collect_transgenes(
+    exp_doc: dict[str, Any] | None,
+) -> tuple[dict[str, set[tuple[str, str]]], dict[str, set[tuple[str, str]]]]:
+    """Collect model and context transgene keys introduced via `overexpression` with an explicit `entity.taxon`."""
+    if not isinstance(exp_doc, dict):
+        return {}, {}
+    model_transgenes: dict[str, set[tuple[str, str]]] = {}
+    for model in exp_doc.get("models", []):
+        if not isinstance(model, dict) or not isinstance(model.get("model_id"), str):
+            continue
+        mid = model["model_id"]
+        keys: set[tuple[str, str]] = set()
+        for pert in model.get("perturbations", []):
+            if not isinstance(pert, dict) or pert.get("action") != "overexpression":
+                continue
+            ent = pert.get("entity")
+            if isinstance(ent, dict) and ent.get("kind") in GENE_KINDS and ent.get("taxon") is not None:
+                tkey = _entity_transgene_key(ent)
+                if tkey is not None:
+                    keys.add(tkey)
+        if keys:
+            model_transgenes[mid] = keys
+    context_transgenes: dict[str, set[tuple[str, str]]] = {}
+    for ctx in exp_doc.get("contexts", []):
+        if not isinstance(ctx, dict) or not isinstance(ctx.get("context_id"), str):
+            continue
+        cid = ctx["context_id"]
+        mid = ctx.get("model_id")
+        if isinstance(mid, str) and mid in model_transgenes:
+            context_transgenes[cid] = set(model_transgenes[mid])
+    for exp in exp_doc.get("experiments", []):
+        if not isinstance(exp, dict):
+            continue
+        cid = exp.get("context_id")
+        var = exp.get("variable")
+        if not isinstance(cid, str) or not isinstance(var, dict) or var.get("action") != "overexpression":
+            continue
+        ent = var.get("entity")
+        if isinstance(ent, dict) and ent.get("kind") in GENE_KINDS and ent.get("taxon") is not None:
+            tkey = _entity_transgene_key(ent)
+            if tkey is not None:
+                context_transgenes.setdefault(cid, set()).add(tkey)
+    return model_transgenes, context_transgenes
+
+
+def _resolve_entity_taxon(
+    entity: dict[str, Any],
+    path_str: str,
+    reg: Any,
+    default_taxon: str | None,
+    *,
+    require_resolved_end: bool,
+    allow_taxon_override: bool = False,
+) -> tuple[str | None, list[str], str | None]:
+    """Return `(effective_taxon, blocking_taxon_errors, unallowed_override_error)`."""
+    eff_default = _canonical_taxon(default_taxon, reg)
+    explicit_taxon = entity.get("taxon")
+    if explicit_taxon is not None and explicit_taxon != MIGRATION_MARKER:
+        if not isinstance(explicit_taxon, str) or not re.fullmatch(r"NCBITaxon:[0-9]+", explicit_taxon):
+            note = reg.taxon_note(explicit_taxon) if isinstance(explicit_taxon, str) else None
+            return None, [f"{path_str}.taxon: {note or f'{explicit_taxon!r} is not a resolved organism taxon identifier'}"], None
+        alias_rec = reg.get(explicit_taxon)
+        is_alias = bool(alias_rec and alias_rec.get("alias_of"))
+        if not is_alias and ((hasattr(reg, "taxonomy_loaded") and reg.taxonomy_loaded()) or require_resolved_end):
+            note = reg.taxon_note(explicit_taxon)
+            if note is not None or not reg.exists(explicit_taxon, {"taxon"}):
+                return None, [f"{path_str}.taxon: {note or f'{explicit_taxon!r} is not a resolved organism taxon identifier'}"], None
+        eff_explicit = alias_rec["alias_of"] if is_alias else explicit_taxon
+        if eff_default is None or eff_default == MIGRATION_MARKER or allow_taxon_override:
+            return eff_explicit, [], None
+        mismatch_err = (
+            f"{path_str}.taxon: participant taxon {explicit_taxon!r} does not match context taxon {default_taxon!r} "
+            f"(only a host_taxon context or an introduced overexpression transgene may carry another species' taxon)"
+            if eff_explicit != eff_default
+            else None
+        )
+        return eff_default, [], mismatch_err
+    return eff_default, [], None
+
+
 def _has_multi_target_sep_perturbation(clean: str, kind: str) -> bool:
     for m in _MULTI_TARGET_SEP_PERTURBATION_RE.finditer(clean):
         if m.group("t_space"):
@@ -1640,6 +1756,16 @@ def _unresolved_label_error(text: str, kind: str, path_str: str) -> str | None:
     return None
 
 
+def _term_matches_taxon(term: Mapping[str, Any], taxon: str | None, reg: Any) -> bool:
+    """Return True when a registry term's taxon matches an entity's resolved taxon."""
+    term_taxon = term.get("taxon")
+    if not term_taxon or taxon is None or taxon == MIGRATION_MARKER:
+        return True
+    if term.get("type") == "anatomy" and term_taxon == PLANT_LINEAGE_TAXON:
+        return is_plant_taxon(taxon, reg)
+    return term_taxon == taxon
+
+
 def _primary_registry_matches(
     reg: Any,
     kind: str,
@@ -1650,6 +1776,7 @@ def _primary_registry_matches(
     clean = normalize_primary_label(label)
     if not clean:
         return []
+    taxon = _canonical_taxon(taxon, reg)
     known_taxon = taxon is not None and taxon != MIGRATION_MARKER
     if kind == "other":
         include_genes = known_taxon and has_gene_table(reg, taxon)
@@ -1682,6 +1809,7 @@ def _primary_registry_matches(
         if not t.get("obsolete")
         and (pat := patterns.get(str(t.get("type", "")))) is not None
         and pat.match(str(t.get("id", "")))
+        and _term_matches_taxon(t, taxon, reg)
     ]
 
 
@@ -1733,24 +1861,75 @@ def _check_entity_in_registry(
     require_resolved_end: bool = False,
     strict_unresolved: bool = False,
     repo_root: Path | None = None,
+    allow_taxon_override: bool = False,
 ) -> list[str]:
     """An organism's NCBI Taxonomy identifier is accepted whether or not the registry knows it. A gene, RNA or protein
     of a species with no gene table has no id. Any other id must be in the registry with the type its kind expects,
-    and a gene identifier must belong to the participant's species: default_taxon, the species of a context without
-    a host, or else the participant's own taxon."""
+    and a taxon-scoped identifier (gene or scoped anatomy such as PO/WBbt) must belong to the participant's species:
+    an explicit participant taxon overrides default_taxon only in a host_taxon context or for an introduced
+    overexpression transgene; otherwise default_taxon applies."""
     tid = entity.get("id")
     kind = entity.get("kind")
     if kind == "method":
         return [f"{path_str}.kind: 'method' is allowed only on method_performance claim method/comparator fields"]
+    if kind == "gene_set":
+        if tid is None:
+            if not strict_unresolved:
+                return []
+            label = entity.get("label")
+            if isinstance(label, str) and (msg := _unresolved_label_error(label, str(kind), f"{path_str}.label")):
+                return [msg]
+            return []
+        if require_resolved_end and _is_placeholder_value(tid):
+            return [f"{path_str}.id: {tid!r} is a placeholder, not an identified entity"]
+        if require_resolved_end and _is_placeholder_value(entity.get("source")):
+            return [f"{path_str}.source: {entity.get('source')!r} is missing or a placeholder for gene_set"]
+        return []
+    if kind == "organism":
+        if tid is None:
+            if not strict_unresolved:
+                return []
+            errs: list[str] = []
+            label = entity.get("label")
+            if isinstance(label, str):
+                if msg := _unresolved_label_error(label, str(kind), f"{path_str}.label"):
+                    errs.append(msg)
+                matches = _primary_registry_matches(reg, str(kind), label, repo_root=repo_root)
+                if matches:
+                    ids_text = ", ".join(repr(t["id"]) for t in matches[:5])
+                    errs.append(
+                        f"{path_str}: omitted id on {kind} {label!r} exactly matches primary registry name "
+                        f"({ids_text}); supply id explicitly"
+                    )
+            return errs
+        if require_resolved_end and _is_placeholder_value(tid):
+            return [f"{path_str}.id: {tid!r} is a placeholder, not an identified entity"]
+        if require_resolved_end:
+            note = reg.taxon_note(tid) if isinstance(tid, str) and tid.startswith("NCBITaxon:") else None
+            if note is not None or not (isinstance(tid, str) and reg.exists(tid, {"taxon"})):
+                msg = note or f"{tid!r} is not a resolved organism taxon identifier"
+                return [f"{path_str}.id: {msg}"]
+        return []
+    taxon, taxon_errors, override_err = _resolve_entity_taxon(
+        entity,
+        path_str,
+        reg,
+        default_taxon,
+        require_resolved_end=require_resolved_end,
+        allow_taxon_override=allow_taxon_override,
+    )
+    if taxon_errors:
+        return taxon_errors
     if tid is None:
+        if override_err:
+            return [override_err]
         if not strict_unresolved:
             return []
-        errs: list[str] = []
+        errs = []
         label = entity.get("label")
         if isinstance(label, str):
             if msg := _unresolved_label_error(label, str(kind), f"{path_str}.label"):
                 errs.append(msg)
-            taxon = default_taxon or entity.get("taxon")
             known_taxon = taxon is not None and taxon != MIGRATION_MARKER
             if not (kind in GENE_KINDS and (not known_taxon or not has_gene_table(reg, taxon))):
                 matches = _primary_registry_matches(reg, str(kind), label, taxon=taxon, repo_root=repo_root)
@@ -1804,18 +1983,6 @@ def _check_entity_in_registry(
         return errs
     if require_resolved_end and _is_placeholder_value(tid):
         return [f"{path_str}.id: {tid!r} is a placeholder, not an identified entity"]
-    if kind == "gene_set":
-        if require_resolved_end and _is_placeholder_value(entity.get("source")):
-            return [f"{path_str}.source: {entity.get('source')!r} is missing or a placeholder for gene_set"]
-        return []
-    if kind == "organism":
-        if require_resolved_end:
-            note = reg.taxon_note(tid) if isinstance(tid, str) and tid.startswith("NCBITaxon:") else None
-            if note is not None or not (isinstance(tid, str) and reg.exists(tid, {"taxon"})):
-                msg = note or f"{tid!r} is not a resolved organism taxon identifier"
-                return [f"{path_str}.id: {msg}"]
-        return []
-    taxon = default_taxon or entity.get("taxon")
     known_taxon = taxon is not None and taxon != MIGRATION_MARKER
     if kind in GENE_KINDS and known_taxon and not has_gene_table(reg, taxon):
         return [
@@ -1829,10 +1996,12 @@ def _check_entity_in_registry(
         return [
             f"{path_str}.id: {tid!r} has registry type {term['type']!r}, expected {' or '.join(sorted(expected))} for kind {kind!r}"
         ]
-    if term["type"] == "gene" and term.get("taxon") and known_taxon and term["taxon"] != taxon:
+    if not _term_matches_taxon(term, taxon, reg):
         return [
-            f"{path_str}.id: {tid!r} belongs to taxon {term['taxon']!r}, which does not match expected taxon {taxon!r}"
+            f"{path_str}.id: {tid!r} belongs to taxon {term.get('taxon')!r}, which does not match expected taxon {taxon!r}"
         ]
+    if override_err:
+        return [override_err]
     return []
 
 
@@ -1845,14 +2014,36 @@ def _check_experiments_registry(
     repo_root: Path | None = None,
 ) -> list[str]:
     errors: list[str] = []
-    for i, exp in enumerate(exp_doc.get("experiments", [])):
-        errors += _check_assay_value(
-            exp.get("assay"),
-            f"{prefix}$.experiments[{i}].assay",
-            reg,
-            strict_unresolved=strict_unresolved,
-        )
+    model_transgenes, context_transgenes = _collect_transgenes(exp_doc)
+    models_list = exp_doc.get("models") if isinstance(exp_doc.get("models"), list) else []
+    exps_list = exp_doc.get("experiments") if isinstance(exp_doc.get("experiments"), list) else []
+    for i, exp in enumerate(exps_list):
+        if isinstance(exp, dict):
+            errors += _check_assay_value(
+                exp.get("assay"),
+                f"{prefix}$.experiments[{i}].assay",
+                reg,
+                strict_unresolved=strict_unresolved,
+            )
     for path, ent, default_taxon in _iter_experiment_entities(exp_doc):
+        allow_override = False
+        if ent.get("kind") in GENE_KINDS:
+            if len(path) >= 5 and path[0] == "models" and path[2] == "perturbations" and path[4] == "entity":
+                model = models_list[path[1]]
+                pert = model["perturbations"][path[3]]
+                mid = model.get("model_id")
+                tkey = _entity_transgene_key(ent)
+                allow_override = pert.get("action") == "overexpression" or (
+                    tkey is not None and isinstance(mid, str) and tkey in model_transgenes.get(mid, ())
+                )
+            elif len(path) >= 4 and path[0] == "experiments" and path[2] == "variable" and path[3] == "entity":
+                exp = exps_list[path[1]]
+                var = exp["variable"]
+                cid = exp.get("context_id")
+                tkey = _entity_transgene_key(ent)
+                allow_override = var.get("action") == "overexpression" or (
+                    tkey is not None and isinstance(cid, str) and tkey in context_transgenes.get(cid, ())
+                )
         errors += _check_entity_in_registry(
             ent,
             f"{prefix}{_path(path)}",
@@ -1860,6 +2051,7 @@ def _check_experiments_registry(
             default_taxon,
             strict_unresolved=strict_unresolved,
             repo_root=repo_root,
+            allow_taxon_override=allow_override,
         )
     return errors
 
@@ -1891,12 +2083,17 @@ def _check_claims_registry(
     prefix: str = "",
     *,
     models: dict[str, dict[str, Any]] | None = None,
+    transgenes_by_context: dict[str, set[tuple[str, str]]] | None = None,
     strict_unresolved: bool = False,
     repo_root: Path | None = None,
 ) -> list[str]:
     errors: list[str] = []
     for i, claim in enumerate(claims_doc.get("claims", [])):
         default_taxon = _claim_default_taxon(claim, contexts, models)
+        cid = claim.get("context_id") if isinstance(claim, dict) else None
+        ctx = contexts.get(cid) if (contexts is not None and isinstance(cid, str)) else None
+        host_taxon = ctx.get("host_taxon") if (ctx is not None and isinstance(ctx.get("host_taxon"), str)) else None
+        ctx_transgenes = transgenes_by_context.get(cid, ()) if (transgenes_by_context and isinstance(cid, str)) else ()
         if is_method_performance_claim(claim):
             assay_ref = (claim.get("task") or {}).get("assay_ref")
             errors += _check_assay_value(
@@ -1907,14 +2104,21 @@ def _check_claims_registry(
             )
         is_oq = claim.get("claim_type") == "open_question"
         for path, ent in _iter_claim_entities(claim, i):
+            kind = ent.get("kind")
+            ent_default_taxon = default_taxon if kind in GENE_KINDS else (default_taxon or host_taxon)
+            allow_override = False
+            if kind in GENE_KINDS and ctx_transgenes:
+                tkey = _entity_transgene_key(ent)
+                allow_override = tkey is not None and tkey in ctx_transgenes
             errors += _check_entity_in_registry(
                 ent,
                 f"{prefix}{_path(path)}",
                 reg,
-                default_taxon,
+                ent_default_taxon,
                 require_resolved_end=is_oq,
                 strict_unresolved=strict_unresolved,
                 repo_root=repo_root,
+                allow_taxon_override=allow_override,
             )
     return errors
 
@@ -1936,6 +2140,7 @@ def check_registry_ids(
         exp_doc = doc_or_entry["experiments"]
         contexts = {c["context_id"]: c for c in exp_doc["contexts"]}
         models = {m["model_id"]: m for m in exp_doc.get("models", [])}
+        _, transgenes_by_context = _collect_transgenes(exp_doc)
         return _check_experiments_registry(
             exp_doc, reg, "experiments.yaml: ", strict_unresolved=strict_unresolved, repo_root=repo_root
         ) + _check_claims_registry(
@@ -1944,6 +2149,7 @@ def check_registry_ids(
             contexts,
             "claims.yaml: ",
             models=models,
+            transgenes_by_context=transgenes_by_context,
             strict_unresolved=strict_unresolved,
             repo_root=repo_root,
         )

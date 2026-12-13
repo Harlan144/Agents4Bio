@@ -562,7 +562,8 @@ def test_moved_base_checks_clean_paper_vs_stale_checker_and_diverged() -> None:
     assert res_div["skipped"][0]["reason"] == "stale_base"
 
 
-def test_draft_conflict_behind_blocked_unknown_and_trusted_review_checks() -> None:
+def test_draft_conflict_behind_blocked_unknown_and_trusted_review_checks(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mw, "MERGEABLE_POLL_DELAYS_S", (0.0, 0.0))
     prs = {
         1: _make_pr(1, HEAD_1, draft=True),
         2: _make_pr(2, HEAD_2, mergeable=False, mergeable_state="dirty"),
@@ -608,7 +609,7 @@ def test_draft_conflict_behind_blocked_unknown_and_trusted_review_checks() -> No
         7: "changes_requested",
         8: "changes_requested",
     }
-    assert api.poll_counts[4] == 2
+    assert api.poll_counts[4] == 3
 
 
 def test_external_405_retries_bounded_and_403_409_do_not_retry_and_f3_recorded() -> None:
@@ -1237,7 +1238,8 @@ def test_merge_worker_and_paper_gate_workflow_yaml_security_and_b1_cutover() -> 
     raw = WORKFLOW_YML.read_text(encoding="utf-8")
     wf = yaml.safe_load(raw)
     assert wf["permissions"] == {}
-    assert "secrets." not in raw
+    assert set(re.findall(r"secrets\.\w+", raw)) == {"secrets.A4B_APP_PRIVATE_KEY"}
+    assert "A4B_READ_APP" not in raw
 
     triggers = wf.get("on") or wf.get(True)
     assert set(triggers) == {"schedule", "workflow_dispatch", "workflow_run"}

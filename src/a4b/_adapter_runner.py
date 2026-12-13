@@ -122,12 +122,13 @@ def main(argv: list[str]) -> int:
         sys.modules["a4b_user_adapter"] = mod
         import contextlib
 
-        if os.environ.get("A4B_MAX_MEMORY_MB", "").strip():
+        if os.environ.get("A4B_MAX_MEMORY_MB", "").strip() or "a4b" in source:
             from a4b import _tenx
 
             outer_guard: Any = _tenx._adapter_execution_guard()
         else:
             outer_guard = contextlib.nullcontext()
+        reader_reports: list[dict[str, Any]] = []
         with outer_guard:
             exec(code, mod.__dict__)
             load_fn = getattr(mod, "load_dataset", None)
@@ -145,6 +146,9 @@ def main(argv: list[str]) -> int:
             )
             with inner_guard:
                 result = load_fn(str(input_dir))
+                tenx_after = sys.modules.get("a4b._tenx")
+                if tenx_after is not None:
+                    reader_reports = tenx_after._get_recorded_reader_reports()
         if not isinstance(result, tuple) or len(result) != 2:
             _write_meta(
                 ipc_dir,
@@ -172,7 +176,11 @@ def main(argv: list[str]) -> int:
         if isinstance(surv_meta, dict):
             samples_info["survival_metadata"] = surv_meta
         matrix_info = _serialize_frame(matrix_df, ipc_dir / "matrix.parquet", "__a4b_matrix_idx__", pq, pa, pd)
-        _write_meta(ipc_dir, {"ok": True, "samples": samples_info, "matrix": matrix_info})
+        meta_payload: dict[str, Any] = {"ok": True, "samples": samples_info, "matrix": matrix_info}
+        if reader_reports:
+            (ipc_dir / "reader_reports.json").write_text(json.dumps(reader_reports), encoding="utf-8")
+            meta_payload["reader_reports_file"] = "reader_reports.json"
+        _write_meta(ipc_dir, meta_payload)
         return 0
     except MemoryError as exc:
         try:
