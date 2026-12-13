@@ -1,0 +1,388 @@
+schema_version: '0.4'
+paper_id: PMC13559824
+models:
+- model_id: m_mdck_cdc42kd
+  taxon: NCBITaxon:9615
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSCAFG00845000796
+    detail: stable short hairpin RNA sh197 against canine Cdc42 (MDCK Cdc42KD line)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_cdc42ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cdc42
+      id: ENSMUSG00000006699
+    detail: Atoh1-Cre+/-;Cdc42flox/flox hair-cell-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Atoh1-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: sensorineural hearing loss
+      id: MONDO:0020678
+    quote: Although morphological development was normal at postnatal day 8 (P8), Cdc42-KO mice developed progressive sensorineural hearing loss (SNHL) because of HC loss accompanied by abnormalities in stereocilia and apical junctional complexes (AJCs) (4).
+- model_id: m_rhoqko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+    detail: hair-cell-specific RhoQ knockout (RhoQflox/flox with Atoh1-Cre)
+  delivery:
+    mode: conditional
+    driver:
+      label: Atoh1-Cre
+  models_disease: []
+- model_id: m_dko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cdc42
+      id: ENSMUSG00000006699
+    detail: Atoh1-Cre+/-;Cdc42flox/flox hair-cell-specific knockout
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+    detail: RhoQflox/flox hair-cell-specific knockout on the Cdc42-KO background
+  delivery:
+    mode: conditional
+    driver:
+      label: Atoh1-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: sensorineural hearing loss
+      id: MONDO:0020678
+    quote: In contrast, Cdc42;RhoQ-DKO mice (Atoh1-Cre+/−;Cdc42flox/flox;RhoQflox/flox) showed more severe hearing impairment compared with Cdc42-KO mice at 3 weeks of age, especially at low frequencies (click and 8 kHz) (Fig. 3B).
+contexts:
+- context_id: ctx_hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HeLa
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (cell line)
+  disease_state: null
+- context_id: ctx_mdck_cdc42kd
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:9615
+  model_id: m_mdck_cdc42kd
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: MDCK Cdc42KD
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (cell line)
+  disease_state: null
+- context_id: ctx_mdck_wt
+  taxon: NCBITaxon:9615
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: MDCK
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not applicable (cell line)
+  disease_state: null
+- context_id: ctx_mouse_rhoqko
+  taxon: NCBITaxon:10090
+  model_id: m_rhoqko
+  anatomy:
+  - kind: anatomy
+    label: cochlea
+    id: UBERON:0001844
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6 and 8 weeks of age
+  disease_state: null
+- context_id: ctx_mouse_dko_abr
+  taxon: NCBITaxon:10090
+  model_id: m_dko
+  anatomy:
+  - kind: anatomy
+    label: cochlea
+    id: UBERON:0001844
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3 to 6 weeks of age
+  disease_state: null
+- context_id: ctx_mouse_dko_survival
+  taxon: NCBITaxon:10090
+  model_id: m_dko
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: birth to postnatal day 60
+  disease_state: null
+- context_id: ctx_mouse_dko_cochlea
+  taxon: NCBITaxon:10090
+  model_id: m_dko
+  anatomy:
+  - kind: anatomy
+    label: cochlea
+    id: UBERON:0001844
+  cell_type:
+  - kind: cell_type
+    label: outer hair cell
+    id: CL:0000601
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal day 18
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSG00000070831
+    detail: EGFP-CDC42(WT), EGFP-CDC42(Y64C), EGFP-CDC42(R66G) or EGFP-CDC42(R68Q), transient transfection
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure S2
+  assay: UNRESOLVED:CDC42 activation pulldown assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSG00000070831
+    detail: EGFP-CDC42(WT), EGFP-CDC42(Y64C), EGFP-CDC42(R66G) or EGFP-CDC42(R68Q), electroporation
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3-4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: mmc1.docx
+- experiment_id: e03
+  locator: Figure 2
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_cdc42kd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSG00000070831
+      taxon: NCBITaxon:9606
+    detail: doxycycline-inducible tetEGFP-CDC42 WT, Y23C, Y64C, R66G or R68Q
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: more than 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3A
+  assay: UNRESOLVED:auditory brainstem response
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_rhoqko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+  reported_n: 6 to 23
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 3B
+  assay: UNRESOLVED:auditory brainstem response
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dko_abr
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+  reported_n: 6 to 29
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3, C and D
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dko_survival
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+  reported_n: 18 to 50
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 4
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dko_cochlea
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rhoq
+      id: ENSMUSG00000024143
+  reported_n: more than 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 5
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_cdc42kd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RHOQ
+      id: ENSG00000119729
+      taxon: NCBITaxon:9606
+    detail: doxycycline-inducible EGFP-RHOQ WT, Q67L or Y70C
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSCAFG00845000796
+    detail: siCdc42 at 0.1, 0.5 or 2.5 nM for 48 h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RHOQ
+      id: ENSCAFG00845027887
+    detail: siRhoQ-2 at 1.25, 2.5 or 5.0 nM for 48 h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 6, C and D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CDC42
+      id: ENSCAFG00845000796
+    detail: siCdc42 0.1 nM alone, siRhoQ-2 1.25 nM alone, or both together for 48 h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure S3
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdck_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RHOQ
+      id: ENSCAFG00845027887
+    detail: siCdc42 0.5 nM, siRhoQ-1 5 nM or siRhoQ-2 5 nM for 48 h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: mmc1.docx
