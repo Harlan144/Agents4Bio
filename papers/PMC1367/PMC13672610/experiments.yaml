@@ -1,0 +1,386 @@
+schema_version: '0.4'
+paper_id: PMC13672610
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: axilla
+      id: UBERON:0009472
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: For the xenograft model, 100 µl suspensions comprising 5×106 stable cells (MHCC-97H) were subcutaneously injected into the axilla.
+- model_id: m2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: For the lung metastasis model, 5×106 stable cells (MHCC-97H) suspended in 100 µl PBS were inoculated into the nude mice via the tail vein.
+contexts:
+- context_id: ctx_geo
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_hcc_patients
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_mhcc97h
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: MHCC-97H
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_hcclm3
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HCC-LM3
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK-293T
+- context_id: ctx_mouse_subq
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 4 weeks
+  model_id: m1
+  strain_or_population: nude mice
+  cell_line:
+    kind: cell_line
+    label: MHCC-97H
+- context_id: ctx_mouse_met
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 4 weeks
+  model_id: m2
+  strain_or_population: nude mice
+  cell_line:
+    kind: cell_line
+    label: MHCC-97H
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: UNRESOLVED:circRNA microarray differential expression reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_geo
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE121714
+  datasets:
+  - use: deposited
+    described_as: deposited dataset
+    source_kind: repository
+    locatable: false
+  - use: deposited
+    described_as: deposited dataset
+    source_kind: repository
+    locatable: false
+- experiment_id: e02
+  locator: Figure 1C, Table 1
+  assay: UNRESOLVED:qRT-PCR and clinicopathological correlation
+  design: case_control
+  context_id: ctx_hcc_patients
+  reported_n: 53
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1G-I
+  assay: UNRESOLVED:RNase R actinomycin D stability and FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2A-H
+  assay: UNRESOLVED:CCK8 EdU colony formation transwell wound healing flow cytometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 2A-H
+  assay: UNRESOLVED:CCK8 EdU colony formation transwell wound healing flow cytometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcclm3
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 3A-H
+  assay: UNRESOLVED:CCK8 EdU colony formation transwell wound healing flow cytometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circUGP2
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 3A-H
+  assay: UNRESOLVED:CCK8 EdU colony formation transwell wound healing flow cytometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcclm3
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circUGP2
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 4A-G
+  assay: UNRESOLVED:subcutaneous xenograft tumor growth and Ki-67 IHC
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_subq
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+- experiment_id: e09
+  locator: Figure 4H-J
+  assay: UNRESOLVED:bioluminescence imaging and HE staining of lung and liver metastases
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_met
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+- experiment_id: e10
+  locator: Figure 5F
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_hcc_patients
+  reported_n: 53
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5G-J
+  assay: UNRESOLVED:RIP dual-luciferase reporter assay and FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 6A-F
+  assay: UNRESOLVED:CCK8 EdU colony formation transwell wound healing rescue assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-137-3p
+    detail: miR-137-3p mimics
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 7A
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_hcc_patients
+  reported_n: 53
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 7B-J
+  assay: UNRESOLVED:dual-luciferase reporter CCK8 EdU colony formation transwell wound healing
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KLF4
+      id: ENSG00000136826
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 7H-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcclm3
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circUGP2
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 8A-C
+  assay: UNRESOLVED:MS2-tag RNA pull-down silver staining mass spectrometry Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 8D-J
+  assay: UNRESOLVED:RIP FISH immunofluorescence qRT-PCR Western blot Co-IP
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
