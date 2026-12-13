@@ -1,0 +1,2567 @@
+schema_version: '0.4'
+paper_id: PMC13336452
+models:
+- model_id: m_mptp
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson's disease
+      id: MONDO:0005180
+    quote: Mitochondrial dysfunction is strongly implicated in the etiology of idiopathic and genetic PD [24], and MPTP‐treated mice or MPP+‐intoxicated SH‐SY5Y cells are commonly used as PD models [25].
+- model_id: m_mpp
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson's disease
+      id: MONDO:0005180
+    quote: Mitochondrial dysfunction is strongly implicated in the etiology of idiopathic and genetic PD [24], and MPTP‐treated mice or MPP+‐intoxicated SH‐SY5Y cells are commonly used as PD models [25].
+- model_id: m_prmt9cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Prmt9
+      id: ENSMUSG00000037134
+    detail: Prmt9flox/flox crossed to DAT-Cre, deleting PRMT9 in dopaminergic neurons
+  delivery:
+    mode: conditional
+    driver:
+      label: DAT-Cre transgene
+      cell_type:
+      - kind: cell_type
+        label: dopaminergic neuron
+        id: CL:0000700
+  models_disease: []
+- model_id: m_aav_prmt9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Prmt9
+      id: ENSMUSG00000037134
+    detail: AAV9-hSyn-PRMT9-3xFlag-P2A-GFP injected into the substantia nigra
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: substantia nigra
+      id: UBERON:0002038
+  models_disease: []
+contexts:
+- context_id: c_hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK 293T
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_shsy
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: SH-SY5Y
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_shsy_pd
+  model_id: m_mpp
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: SH-SY5Y
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_cellfree
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_mouse_wt
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6 wild-type mice
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult, 8-10 weeks old
+  disease_state: null
+- context_id: c_mouse_mptp
+  model_id: m_mptp
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6 wild-type mice
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  - kind: anatomy
+    label: striatum
+    id: UBERON:0002435
+  cell_type:
+  - kind: cell_type
+    label: dopaminergic neuron
+    id: CL:0000700
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult, 8-10 weeks old
+  disease_state: null
+- context_id: c_cko
+  model_id: m_prmt9cko
+  taxon: NCBITaxon:10090
+  strain_or_population: Prmt9flox/flox/Cre+ (Prmt9CKO) mice and littermate Prmt9flox/flox/Cre- controls
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  - kind: anatomy
+    label: striatum
+    id: UBERON:0002435
+  cell_type:
+  - kind: cell_type
+    label: dopaminergic neuron
+    id: CL:0000700
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult, 9 weeks old
+  disease_state: null
+- context_id: c_aav
+  model_id: m_aav_prmt9
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6 wild-type mice injected with AAV-PRMT9 or AAV-Vector
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  - kind: anatomy
+    label: striatum
+    id: UBERON:0002435
+  cell_type:
+  - kind: cell_type
+    label: dopaminergic neuron
+    id: CL:0000700
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: c_primary
+  taxon: NCBITaxon:10090
+  strain_or_population: primary midbrain neurons from E13.5 mouse embryos
+  anatomy:
+  - kind: anatomy
+    label: midbrain
+    id: UBERON:0001891
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: E13.5 embryo
+  disease_state: null
+- context_id: c_human_brain
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: substantia nigra pars compacta
+    id: UBERON:0001965
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: c_human_mr
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e_f1a
+  locator: Figure 1A; Figure S1A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f1b
+  locator: Figure 1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f1c
+  locator: Figure 1C
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f1d
+  locator: Figure 1D
+  assay: UNRESOLVED:ATP content assay
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f1e
+  locator: Figure 1E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f1f
+  locator: Figure 1F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s1bc
+  locator: Figure S1B; Figure S1C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s2a
+  locator: Figure S2A
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s2b
+  locator: Figure S2B
+  assay: UNRESOLVED:ATP content assay
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s2c
+  locator: Figure S2C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s2d
+  locator: Figure S2D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2a
+  locator: Figure 2A
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2b
+  locator: Figure 2B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2c
+  locator: Figure 2C
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2d
+  locator: Figure 2D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2e
+  locator: Figure 2E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f2f
+  locator: Figure 2F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3a
+  locator: Figure S3A
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3b
+  locator: Figure S3B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3c
+  locator: Figure S3C
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3d
+  locator: Figure S3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3e
+  locator: Figure S3E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s3f
+  locator: Figure S3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3c
+  locator: Figure 3C
+  assay: UNRESOLVED:rotarod test
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3d
+  locator: Figure 3D
+  assay: UNRESOLVED:pole test
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3e
+  locator: Figure 3E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3f
+  locator: Figure 3F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3g
+  locator: Figure 3G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3h
+  locator: Figure 3H
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3i
+  locator: Figure 3I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3j
+  locator: Figure 3J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f3k
+  locator: Figure 3K
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s4a
+  locator: Figure S4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s4b
+  locator: Figure S4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s4c
+  locator: Figure S4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4b
+  locator: Figure 4B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4c
+  locator: Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4d
+  locator: Figure 4D
+  assay: UNRESOLVED:rotarod test
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4e
+  locator: Figure 4E
+  assay: UNRESOLVED:pole test
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4f
+  locator: Figure 4F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s5
+  locator: Figure S5
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4g
+  locator: Figure 4G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4h
+  locator: Figure 4H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4i
+  locator: Figure 4I
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4j
+  locator: Figure 4J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f4k
+  locator: Figure 4K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s6
+  locator: Figure S6B
+  assay: UNRESOLVED:two-sample Mendelian randomisation
+  design: mendelian_randomisation
+  context_id: c_human_mr
+  reported_n: 7 instrumental variable SNPs
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    source_kind: repository
+    locatable: false
+    described_as: cis-eQTL summary statistics for PRMT9 in human brain tissue from the GTEx portal, used as genetic instruments
+  - use: reused
+    source_kind: consortium
+    locatable: false
+    described_as: large-scale Parkinson's disease GWAS summary statistics from the Psychiatric Genomics Consortium database
+- experiment_id: e_f5a
+  locator: Figure 5A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5b
+  locator: Figure 5B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5c
+  locator: Figure 5C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5d
+  locator: Figure 5D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5e
+  locator: Figure 5E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5f
+  locator: Figure 5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5g
+  locator: Figure 5G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: increasing amounts of Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f5h
+  locator: Figure 5H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s7a
+  locator: Figure S7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_primary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s7b
+  locator: Figure S7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s7c
+  locator: Figure S7C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s8a
+  locator: Figure S8A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: a-Syn PFFs
+      description: preformed fibrils of alpha-synuclein
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s8b
+  locator: Figure S8B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_wt
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: a-Syn PFFs
+      description: preformed fibrils of alpha-synuclein
+    detail: immunoblot of substantia nigra 3 months after injection
+    delivery:
+      mode: not_stated
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s9a
+  locator: Figure S9A
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s9b
+  locator: Figure S9B
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_mouse_mptp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s9c
+  locator: Figure S9C
+  assay: OBI:0000424
+  design: in_silico_reanalysis
+  context_id: c_human_brain
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE168496
+    repository: Gene Expression Omnibus
+    use: reused
+    source_kind: repository
+    locatable: true
+    described_as: transcriptomic data of the substantia nigra pars compacta of Parkinson's disease patients and healthy controls
+- experiment_id: e_s9d
+  locator: Figure S9D
+  assay: OBI:0000424
+  design: in_silico_reanalysis
+  context_id: c_human_brain
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE285831
+    repository: Gene Expression Omnibus
+    use: reused
+    source_kind: repository
+    locatable: true
+    described_as: brain transcriptomic data of Alzheimer's disease patients and controls
+- experiment_id: e_s9e
+  locator: Figure S9E
+  assay: OBI:0000424
+  design: in_silico_reanalysis
+  context_id: c_human_brain
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE220847
+    repository: Gene Expression Omnibus
+    use: reused
+    source_kind: repository
+    locatable: true
+    described_as: brain transcriptomic data of Huntington's disease patients and controls
+- experiment_id: e_s10
+  locator: Figure S10
+  assay: OBI:0000424
+  design: in_silico_reanalysis
+  context_id: c_human_brain
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE205450
+    repository: Gene Expression Omnibus
+    use: reused
+    source_kind: repository
+    locatable: true
+    described_as: brain transcriptomic data of Parkinson's disease patients and control donors
+- experiment_id: e_s11
+  locator: Figure S11
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      min: 0
+      max: 24
+      unit: h
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s12a
+  locator: Figure S12A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: increasing amounts of GFP-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s12b
+  locator: Figure S12B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: increasing amounts of siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s13a
+  locator: Figure S13A
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s13b
+  locator: Figure S13B
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s13c
+  locator: Figure S13C
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s13d
+  locator: Figure S13D
+  assay: UNRESOLVED:quantitative real-time PCR
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6a
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6b
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6c
+  locator: Figure 6C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+      id: CHEBI:75142
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 8
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6d
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 wild type or the G260E mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6e
+  locator: Figure 6E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 wild type or the G260E mutant, with Myc-DUSP26 and HA-Ub
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6f
+  locator: Figure 6F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6g
+  locator: Figure 6G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 with Myc-DUSP26 and K48-only or K63-only HA-ubiquitin
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6h
+  locator: Figure 6H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6i
+  locator: Figure 6I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 co-transfected with Flag-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f6j
+  locator: Figure 6J
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 co-transfected with Flag-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s14a
+  locator: Figure S14A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: Flag-PRMT9 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s14b
+  locator: Figure S14B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: siPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s15a
+  locator: Figure S15A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_cko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s15b
+  locator: Figure S15B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_aav
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPTP
+      id: CHEBI:17963
+    dose:
+      value: 20
+      unit: mg kg-1
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s16a
+  locator: Figure S16A
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 co-transfected with Flag-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s16b
+  locator: Figure S16B
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 co-transfected with Flag-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s16c
+  locator: Figure S16C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 co-transfected with Flag-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7ab
+  locator: Figure 7A,B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 co-transfected with Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7c
+  locator: Figure 7C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 co-transfected with Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7d
+  locator: Figure 7D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7e
+  locator: Figure 7E
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s17
+  locator: Figure S17
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_primary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MPP+
+      id: CHEBI:641
+    dose:
+      value: 300
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s18a
+  locator: Figure S18A
+  assay: UNRESOLVED:in vitro pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: c_cellfree
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7f
+  locator: Figure 7F
+  assay: UNRESOLVED:HADDOCK protein-protein molecular docking
+  design: simulation
+  context_id: c_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7g
+  locator: Figure 7G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26(61-211) truncation lacking the N-terminal domain
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7h
+  locator: Figure 7H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 wild type or the G260E mutant, with Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s18b
+  locator: Figure S18B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: Myc-DUSP26 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7i
+  locator: Figure 7I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s18c
+  locator: Figure S18C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 or GFP-PRMT5 co-transfected with Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7j
+  locator: Figure 7J
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: R29K, R50K, R112K or R158K substitution in Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s19c
+  locator: Figure S19C
+  assay: UNRESOLVED:sequence-based methylation site prediction
+  design: in_silico_reanalysis
+  context_id: c_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f7k
+  locator: Figure 7K
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: R29K or R50K substitution in Myc-DUSP26, with GFP-PRMT9 and HA-Ub
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s20a
+  locator: Figure S20A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 (G260E) co-transfected with Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s20b
+  locator: Figure S20B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: R29K substitution in Myc-DUSP26, with GFP-PRMT9
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8a
+  locator: Figure 8A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: Flag-Trim32 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s21b
+  locator: Figure S21B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: LTN1
+      id: ENSG00000198862
+    detail: Flag-LTN1 plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s22a
+  locator: Figure S22A
+  assay: UNRESOLVED:HADDOCK protein-protein molecular docking
+  design: simulation
+  context_id: c_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8b
+  locator: Figure 8B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: Flag-Trim32 co-transfected with GFP-PRMT9 and Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8c
+  locator: Figure 8C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: Flag-Trim32 co-transfected with GFP-PRMT9 and Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8d
+  locator: Figure 8D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: GFP-PRMT9 wild type or the G260E mutant, with Flag-Trim32 and Myc-DUSP26
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8e
+  locator: Figure 8E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8f
+  locator: Figure 8F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: c_shsy
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s22b
+  locator: Figure S22B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_shsy_pd
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s22c
+  locator: Figure S22C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: R29K substitution in Myc-DUSP26, with Flag-Trim32
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8g
+  locator: Figure 8G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: Flag-Trim32 with or without GFP-PRMT9, plus Myc-DUSP26 and HA-Ub
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8h
+  locator: Figure 8H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PRMT9
+      id: ENSG00000164169
+    detail: shPRMT9
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_s22d
+  locator: Figure S22D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: DUSP26
+      id: ENSG00000133878
+    detail: R29K substitution in Myc-DUSP26, with Flag-Trim32 and HA-Ub
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8i
+  locator: Figure 8I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: siTrim32
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_f8j
+  locator: Figure 8J
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: c_hek
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Trim32
+      id: ENSG00000119401
+    detail: siTrim32
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
