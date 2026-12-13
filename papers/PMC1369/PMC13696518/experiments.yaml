@@ -1,0 +1,407 @@
+schema_version: '0.4'
+paper_id: PMC13696518
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: cell_line
+      label: Pan02-luciferase
+    detail: orthotopic pancreatic injection of 5e4 Pan02-luciferase cells
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: pancreas
+      id: UBERON:0001264
+  models_disease:
+  - disease:
+      kind: disease
+      label: pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    quote: Orthotopic pancreatic tumors were established by injecting 5×104 Pan02- luciferase-expressing cells in 50 µL of sterile PBS directly into the pancreas, following a modified
+      procedure based on the protocol described by Erstad et al.
+contexts:
+- context_id: ctx_human_pdac
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_gse109110
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_pdac_lines
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_thp1_mac
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: THP-1
+- context_id: ctx_panc1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: PANC1
+- context_id: ctx_cfpac
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: CFPAC
+- context_id: ctx_timer
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_mouse_pdac
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 5 weeks
+  model_id: m1
+  strain_or_population: C57BL/6
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_pdac
+  reported_n: 50
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C
+  assay: UNRESOLVED:Kaplan-Meier survival analysis
+  design: retrospective_cohort
+  context_id: ctx_human_pdac
+  reported_n: 50
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D
+  assay: UNRESOLVED:KEGG pathway enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_gse109110
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE109110
+- experiment_id: e04
+  locator: Figure 1E
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_pdac_lines
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: erastin
+      id: CHEBI:94287
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 1F-I
+  assay: UNRESOLVED:qRT-PCR flow cytometry and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_thp1_mac
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: pancreatic cancer cell
+    detail: coculture of M0 macrophages with PANC1 or CFPAC cells for 48 h
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2A-I
+  assay: UNRESOLVED:CCK-8 lipid ROS GSH/GSSG MDA Fe2+ assays and electron microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2A-I
+  assay: UNRESOLVED:CCK-8 lipid ROS GSH/GSSG MDA Fe2+ assays and electron microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_cfpac
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 3A-J
+  assay: UNRESOLVED:Western blot CCK-8 DCFH-DA fluorescence microscopy biochemical assays and
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: exosome-depleted TEM-conditioned medium
+      description: TEM-CM depleted of exosomes by ultracentrifugation
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 4A-B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_thp1_mac
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: tumor-educated macrophage
+    detail: cytokine and growth factor levels in TEM-CM
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 4C-H
+  assay: UNRESOLVED:CCK-8 biochemical assays DCFH-DA fluorescence microscopy and electron
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: anti-VEGF neutralizing antibody
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 5A-B
+  assay: UNRESOLVED:RNA sequencing and GSEA
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 5C
+  assay: UNRESOLVED:TIMER database co-expression correlation analysis
+  design: in_silico_reanalysis
+  context_id: ctx_timer
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5D-J
+  assay: UNRESOLVED:qRT-PCR and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 6A-J
+  assay: UNRESOLVED:co-immunoprecipitation ubiquitination assay cycloheximide chase assay and
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 7A-C
+  assay: UNRESOLVED:qRT-PCR and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TEM-conditioned medium
+      description: conditioned medium from tumor-educated macrophages
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 7D-M
+  assay: UNRESOLVED:qRT-PCR Western blot GSH MDA iron lipid ROS assays TEM and CCK-8
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: VEGF
+      id: ENSG00000112715
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 8B-H
+  assay: UNRESOLVED:in vivo bioluminescence imaging tumor weight serum ALT/BUN H E and
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_pdac
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clodronate liposomes
+    dose:
+      value: 1
+      unit: mg
+    delivery:
+      mode: systemic
