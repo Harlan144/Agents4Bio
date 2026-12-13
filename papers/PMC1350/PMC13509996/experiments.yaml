@@ -1,0 +1,885 @@
+schema_version: '0.4'
+paper_id: PMC13509996
+models:
+- model_id: m_hn
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: adenine
+      id: CHEBI:16708
+    dose:
+      value: 0.14
+      unit: g/kg
+    time:
+      value: 3
+      unit: weeks
+  - action: treatment
+    entity:
+      kind: chemical
+      label: potassium oxonate
+    dose:
+      value: 2.1
+      unit: g/kg
+    time:
+      value: 3
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: chronic kidney disease
+      id: MONDO:0005300
+    quote: The CKD model of hyperuricemic nephropathy (HN) was established by oral administration of a mixture of adenine (0.14 g/kg) and potassium oxonate (2.1 g/kg) for mice daily consistently for three weeks.
+- model_id: m_usp11_cko_hn
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+  - action: treatment
+    entity:
+      kind: chemical
+      label: adenine
+      id: CHEBI:16708
+    dose:
+      value: 0.14
+      unit: g/kg
+    time:
+      value: 3
+      unit: weeks
+  - action: treatment
+    entity:
+      kind: chemical
+      label: potassium oxonate
+    dose:
+      value: 2.1
+      unit: g/kg
+    time:
+      value: 3
+      unit: weeks
+  delivery:
+    mode: conditional
+    driver:
+      label: Cdh16-Cre (Tg(Cdh16-cre)91Igr/J)
+      cell_type:
+      - kind: cell_type
+        label: nephron tubule epithelial cell
+        id: CL:1000494
+  models_disease:
+  - disease:
+      kind: disease
+      label: chronic kidney disease
+      id: MONDO:0005300
+    quote: Both USP11-cKO mice and USP11-WT mice received a daily oral administration of a mixture of adenine (0.14 g/kg) and potassium oxonate (2.1 g/kg) for three weeks to establish HN model.
+contexts:
+- context_id: ctx_hk2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: human proximal tubular epithelial cells
+    id: CL:0002306
+  cell_line:
+    kind: cell_line
+    label: HK-2
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hn_wt
+  model_id: m_hn
+  taxon: NCBITaxon:10090
+  strain_or_population: male C57/black mice, 20-25 g
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult, 20-25 g at the start of the experiment
+- context_id: ctx_hn_cko
+  model_id: m_usp11_cko_hn
+  taxon: NCBITaxon:10090
+  strain_or_population: USP11fl/flCdh16-Cre+/- (USP11-cKO) mice and USP11-WT littermates
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+experiments:
+- experiment_id: PMC13509996.e01
+  locator: Supplementary Figure S1A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: uric acid
+      id: CHEBI:27226
+    dose:
+      min: 0
+      max: 800
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e02
+  locator: Supplementary Figure S1C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: uric acid
+      id: CHEBI:27226
+    time:
+      min: 0
+      max: 36
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e03
+  locator: Supplementary Figure S1E,F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: uric acid
+      id: CHEBI:27226
+    dose:
+      min: 0
+      max: 800
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e04
+  locator: Supplementary Figure S1G,H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: uric acid
+      id: CHEBI:27226
+    time:
+      min: 0
+      max: 36
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e05
+  locator: Supplementary Figure S2A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'transfection with USP11 siRNA #1 or USP11 siRNA #2'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e06
+  locator: Supplementary Figure S2C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'transfection with USP11 siRNA #1 or USP11 siRNA #2'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e07
+  locator: Figure 1A,B
+  assay: UNRESOLVED:cell counting from phase-contrast micrographs
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e08
+  locator: Figure 1C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e09
+  locator: Figure 1E,F
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e10
+  locator: Figure 1G,H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      min: 0
+      max: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e11
+  locator: Figure 1I,J
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e12
+  locator: Figure 2A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13509996.e13
+  locator: Figure 2B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13509996.e14
+  locator: Figure 2C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e15
+  locator: Figure 2D,E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e16
+  locator: Figure 2F,G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      min: 0
+      max: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e17
+  locator: Figure 2H-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+    dose:
+      value: 5
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e18
+  locator: Figure 2K,L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cycloheximide
+      id: CHEBI:27641
+    dose:
+      value: 10
+      unit: µg/mL
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e19
+  locator: Supplementary Figure S3A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e20
+  locator: Figure 3A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e21
+  locator: Figure 3C
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e22
+  locator: Figure 3D-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e23
+  locator: Figure 3G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: 'USP11 siRNA #2 transfection (60 pmol, Lipofectamine 3000)'
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e24
+  locator: Figure 4A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      min: 0
+      max: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e25
+  locator: Figure 4C-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      min: 0
+      max: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e26
+  locator: Figure 4F,G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: p53
+      id: ENSG00000141510
+    detail: p53 siRNA transfection (60 pmol)
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e27
+  locator: Figure 4H,I
+  assay: UNRESOLVED:TUNEL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: p53
+      id: ENSG00000141510
+    detail: p53 siRNA transfection (60 pmol)
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e28
+  locator: Figure 4J,K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: p53
+      id: ENSG00000141510
+    detail: p53 siRNA transfection (60 pmol)
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e29
+  locator: Figure 4L,M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: p53
+      id: ENSG00000141510
+    detail: p53-pcDNA3.1 plasmid transfection
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e30
+  locator: Supplementary Figure S4A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: USP11-pcDNA3.0 plasmid transfection
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e31
+  locator: Supplementary Figure S4C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: biomedicines-14-01852-s001.zip
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSG00000102226
+    detail: USP11-pcDNA3.0 plasmid transfection
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13509996.e32
+  locator: Figure 5A,B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13509996.e33
+  locator: Figure 5A,B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_cko
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+- experiment_id: PMC13509996.e34
+  locator: Figure 5C-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_cko
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+- experiment_id: PMC13509996.e35
+  locator: Figure 5F,G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13509996.e36
+  locator: Figure 5F,G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_cko
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+- experiment_id: PMC13509996.e37
+  locator: Figure 6A-C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_cko
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+- experiment_id: PMC13509996.e38
+  locator: Figure 6D,E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13509996.e39
+  locator: Figure 6D,E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_cko
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: USP11
+      id: ENSMUSG00000031066
+    detail: USP11fl/flCdh16-Cre+/- conditional knockout in renal tubular epithelial cells
+- experiment_id: PMC13509996.e40
+  locator: Figure 7A-C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      min: 0.04375
+      max: 0.0875
+      unit: mg/kg
+    time:
+      value: 3
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: PMC13509996.e41
+  locator: Figure 7D-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hn_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mitoxantrone
+      id: CHEBI:50729
+    dose:
+      value: 0.0875
+      unit: mg/kg
+    time:
+      value: 3
+      unit: weeks
+    delivery:
+      mode: systemic
