@@ -398,7 +398,7 @@
           "type": "string",
           "maxLength": 100,
           "pattern": "^NCBITaxon:[0-9]+$",
-          "description": "The species of a gene, RNA or protein, given when its context has a host_taxon. Any NCBI Taxonomy identifier is accepted.",
+          "description": "The species of a gene, RNA or protein, given when its context has a host_taxon or when expressing a foreign-species transgene/gene outside its context species. Any NCBI Taxonomy identifier is accepted.",
           "$ref": "#/$defs/one_line"
         }
       },
@@ -455,7 +455,7 @@
           "then": {
             "properties": {
               "id": {
-                "pattern": "^(?!(CHEBI|MONDO|UBERON|CL|MP|OBI|EFO|NCBITaxon):)",
+                "pattern": "^(?!(CHEBI|MONDO|UBERON|PO|WBbt|CL|MP|OBI|EFO|NCBITaxon):)",
                 "x-reason": "gene, rna and protein take a registry gene identifier (the kind says which was read)"
               }
             }
@@ -515,8 +515,8 @@
           "then": {
             "properties": {
               "id": {
-                "pattern": "^UBERON:[0-9]{7}$",
-                "x-reason": "an anatomy participant takes an UBERON identifier"
+                "pattern": "^(?:UBERON|PO|WBbt):[0-9]{7}$",
+                "x-reason": "an anatomy participant takes an UBERON, PO or WBbt identifier"
               }
             }
           }

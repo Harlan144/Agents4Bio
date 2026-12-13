@@ -118,7 +118,10 @@ def check_one_way_shift(seed: int, frac_up: float) -> tuple[float, float, float,
     print(f"{frac_up:.0%} up: detail={detail}")
     assert single_value(res, "normalization_method") == "median_of_ratios"
     assert single_value(res, "normalization_flag") == "large_one_way_shift"
-    assert single_value(res, "model_status") == "estimable_normalization_uncertain"
+    assert single_value(res.loc[counts.index], "model_status") == "estimable_normalization_uncertain"
+    assert single_value(res.loc[zeros.index], "model_status") == "not_measured"
+    assert not res.loc[zeros.index, "measured"].any()
+    assert res.loc[zeros.index, "p_value"].isna().all() and res.loc[zeros.index, "q_value"].isna().all()
     modes = re.search(r"densest effect median_of_ratios ([-+.\d]+), library_size ([-+.\d]+)", detail)
     mor_mode, lib_mode = float(modes.group(1)), float(modes.group(2))
     assert abs(mor_mode) > 0.15 and abs(lib_mode) > 0.15 and abs(mor_mode) <= abs(lib_mode)
@@ -210,8 +213,9 @@ def test_one_sample_per_group_is_not_compared() -> None:
     res = fit_contrast(counts, meta)
     assert single_value(res, "normalization_method") == "median_of_ratios"
     assert single_value(res, "normalization_flag") == "not_compared"
-    assert single_value(res, "model_status") == "low_n_descriptive"
-    assert res["effect"].notna().all()
+    assert single_value(res.loc[res["measured"]], "model_status") == "low_n_descriptive"
+    assert (res.loc[~res["measured"], "model_status"] == "not_measured").all()
+    assert res.loc[res["measured"], "effect"].notna().all()
     assert res["std_error"].isna().all()
     assert res["p_value"].isna().all() and res["q_value"].isna().all() and res["z_stat"].isna().all()
 
@@ -371,9 +375,13 @@ def test_m2_marker_comes_from_the_contrast_normalization(tmp_path: Path) -> None
     obs = run_synthetic_dataset(tmp_path, counts, samples, {"composition_marker_column": "G00000"})
     m1 = obs[obs["model_id"] == "m1_replicate_adjusted"].set_index("feature_id")
     m2 = obs[obs["model_id"] == "m2_composition_adjusted"].set_index("feature_id")
-    marker_beta = float(m2.loc["G00000", "effect"])
-    print(f"m2 marker on itself: beta={marker_beta:.2e}; methods m1={m1['normalization_method'].iloc[0]}, m2={m2['normalization_method'].iloc[0]}")
-    assert abs(marker_beta) < 1e-4
+    assert m2.loc["G00000", "model_status"] == "not_estimable_adjusted_marker"
+    assert np.isnan(m2.loc["G00000", "effect"]) and np.isnan(m2.loc["G00000", "q_value"])
+    from a4b.models import _normalize_counts
+    expr_lib = _normalize_counts(counts, "library_size")
+    X_lib = np.column_stack([np.ones(10), np.r_[np.ones(5), np.zeros(5)], expr_lib.loc["G00000"].to_numpy()])
+    fit_lib = sm.OLS(expr_lib.loc["G00001"].to_numpy(), X_lib).fit()
+    assert float(m2.loc["G00001", "effect"]) == pytest.approx(float(fit_lib.params[1]), rel=1e-5, abs=1e-5)
     assert set(obs["normalization_method"]) == {"library_size"}
 
 

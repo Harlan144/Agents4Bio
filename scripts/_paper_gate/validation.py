@@ -12,6 +12,8 @@ import unicodedata
 from typing import Any
 
 from _paper_gate.common import (
+    APP_BOT_ID,
+    APP_BOT_LOGIN,
     APPROVE_RE,
     CHECKED_CLAIMS_RE,
     CONFIRMATION_AUTO_MERGE,
@@ -25,8 +27,13 @@ from _paper_gate.common import (
     DATA_RECEIPT_WINDOW_HOURS,
     ENTRY_FILES,
     FileClassification,
+    GHOST_USER_ID,
+    GHOST_USER_LOGIN,
+    GITHUB_ACTIONS_BOT_ID,
+    GITHUB_ACTIONS_BOT_LOGIN,
     GateError,
     GitHubAPI,
+    GitHubHTTPError,
     MAX_CITATIONS,
     MAX_CLAIMS,
     MAX_CONFIRMATION_YAML_BYTES,
@@ -45,6 +52,8 @@ from _paper_gate.common import (
     MAX_STRING_CHARS,
     MAX_YAML_DEPTH,
     PAPER_PATH_RE,
+    READ_APP_BOT_ID,
+    READ_APP_BOT_LOGIN,
     REPRO_PATH_RE,
     REPRO_REL_RE,
     REPRODUCTION_AUTO_MERGE,
@@ -1533,15 +1542,117 @@ def fetch_and_verify_blobs(
 
 
 
+_BATCH_BRANCH_PREFIX = "bot/batch-merge-"
+_TRAILER_CONTRIB_DETECT_RE = re.compile(r"^[ \t]*A4B-Contributor-Id[ \t]*:", re.IGNORECASE)
+_TRAILER_SOURCE_PR_DETECT_RE = re.compile(r"^[ \t]*A4B-Source-PR[ \t]*:", re.IGNORECASE)
+_TRAILER_CONTRIB_VALID_RE = re.compile(r"^A4B-Contributor-Id:[ \t]*([1-9][0-9]{0,19})[ \t]*$")
+_TRAILER_SOURCE_PR_VALID_RE = re.compile(r"^A4B-Source-PR:[ \t]*#([1-9][0-9]{0,19})[ \t]*$")
+_DISALLOWED_TRAILER_ACTOR_IDS = frozenset({
+    GHOST_USER_ID,
+    APP_BOT_ID,
+    GITHUB_ACTIONS_BOT_ID,
+    READ_APP_BOT_ID,
+})
+_BOT_LOGINS = frozenset({
+    APP_BOT_LOGIN,
+    GITHUB_ACTIONS_BOT_LOGIN,
+    READ_APP_BOT_LOGIN,
+})
+
+
+def _read_commit_message(repo_root: Path, commit_sha: str) -> str | None:
+    proc = _git(repo_root, "log", "-1", "--format=%B", commit_sha, "--", check=False)
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.decode("utf-8", errors="replace")
+
+
+def _has_batch_attribution_trailers(commit_msg: str) -> bool:
+    for line in commit_msg.replace("\r\n", "\n").split("\n"):
+        if _TRAILER_CONTRIB_DETECT_RE.match(line) or _TRAILER_SOURCE_PR_DETECT_RE.match(line):
+            return True
+    return False
+
+
+def _parse_batch_attribution_trailers(commit_msg: str) -> tuple[int, int] | None:
+    paragraphs: list[list[str]] = []
+    current: list[str] = []
+    for line in commit_msg.replace("\r\n", "\n").split("\n"):
+        if line.strip(" \t") == "":
+            if current:
+                paragraphs.append(current)
+                current = []
+        else:
+            current.append(line)
+    if current:
+        paragraphs.append(current)
+    if not paragraphs:
+        return None
+    lines = paragraphs[-1]
+    contrib_indices: list[int] = []
+    source_pr_indices: list[int] = []
+    for idx, line in enumerate(lines):
+        if _TRAILER_CONTRIB_DETECT_RE.match(line):
+            contrib_indices.append(idx)
+        if _TRAILER_SOURCE_PR_DETECT_RE.match(line):
+            source_pr_indices.append(idx)
+    if len(contrib_indices) != 1 or len(source_pr_indices) != 1:
+        return None
+    for idx in (contrib_indices[0], source_pr_indices[0]):
+        if idx + 1 < len(lines) and lines[idx + 1].startswith((" ", "\t")) and lines[idx + 1].strip():
+            return None
+    c_match = _TRAILER_CONTRIB_VALID_RE.fullmatch(lines[contrib_indices[0]])
+    p_match = _TRAILER_SOURCE_PR_VALID_RE.fullmatch(lines[source_pr_indices[0]])
+    if not c_match or not p_match:
+        return None
+    contributor_id = int(c_match.group(1))
+    orig_pr = int(p_match.group(1))
+    if contributor_id <= 0 or contributor_id in _DISALLOWED_TRAILER_ACTOR_IDS or orig_pr <= 0:
+        return None
+    return contributor_id, orig_pr
+
+
+def _is_known_bot_or_ghost_user(user: Any) -> bool:
+    if not isinstance(user, dict) or _is_ghost_user(user):
+        return True
+    if user.get("type") == "Bot":
+        return True
+    uid = user.get("id")
+    if isinstance(uid, bool) or not isinstance(uid, int) or uid <= 0:
+        return True
+    if uid in _DISALLOWED_TRAILER_ACTOR_IDS:
+        return True
+    login = user.get("login")
+    if isinstance(login, str) and (login.lower() == GHOST_USER_LOGIN or login.lower() in _BOT_LOGINS):
+        return True
+    return False
+
+
 def lookup_original_contributor_id(api: GitHubAPI, repo_root: Path, path_or_folder: str) -> int | None:
     """Find the numeric GitHub user.id of the merged PR whose merge_commit_sha added target YAML on main.
 
-    The history is followed across exact renames only (`-M100%`), so a folder move is not read as the file's first add
-    and a new file that merely resembles an existing one is not read as its copy. A file added more than
-    once (deleted and re-added) is ambiguous and returns None.
+    The history is followed across exact renames only (`-M100%`) along first-parent `main`, so a folder move
+    is not read as the file's first add, non-first-parent branch commits are skipped, and a new file that merely
+    resembles an existing one is not read as its copy. A file added more than once (deleted and re-added) is
+    ambiguous and returns None.
+
+    When the adding commit came from a trusted batch-merge PR authored by `APP_BOT_ID` on `bot/batch-merge-*`,
+    resolve the original contributor from the unique `A4B-Contributor-Id` and `A4B-Source-PR` trailers,
+    cross-checked against `api.get_pr(orig_pr)["user"]["id"]`.
     """
     rel_path = path_or_folder if path_or_folder.endswith(".yaml") else f"{path_or_folder}/paper.yaml"
-    proc = _git(repo_root, "log", "--follow", "-M100%", "--diff-filter=A", "--format=%H", "--", rel_path, check=False)
+    proc = _git(
+        repo_root,
+        "log",
+        "--first-parent",
+        "--follow",
+        "-M100%",
+        "--diff-filter=A",
+        "--format=%H",
+        "--",
+        rel_path,
+        check=False,
+    )
     if proc.returncode != 0:
         return None
     adds = proc.stdout.decode("ascii", errors="replace").split()
@@ -1553,15 +1664,79 @@ def lookup_original_contributor_id(api: GitHubAPI, repo_root: Path, path_or_fold
         p for p in pulls
         if isinstance(p, dict) and p.get("merged_at") and p.get("merge_commit_sha") == commit_sha
     ]
-    if not merged_prs:
+    if len(merged_prs) != 1:
         return None
-    user = merged_prs[0].get("user")
-    if _is_ghost_user(user):
+    pr = merged_prs[0]
+    user = pr.get("user")
+    if not isinstance(user, dict) or _is_ghost_user(user):
         return None
-    uid = user.get("id") if isinstance(user, dict) else None
-    if isinstance(uid, int) and not isinstance(uid, bool):
-        return uid
-    return None
+    uid = user.get("id")
+    if isinstance(uid, bool) or not isinstance(uid, int) or uid <= 0:
+        return None
+
+    head = pr.get("head")
+    head_ref = head.get("ref") if isinstance(head, dict) else None
+    login = user.get("login")
+    is_bot_actor = (
+        uid in (APP_BOT_ID, GITHUB_ACTIONS_BOT_ID, READ_APP_BOT_ID)
+        or user.get("type") == "Bot"
+        or (isinstance(login, str) and login.lower() in _BOT_LOGINS)
+    )
+
+    if is_bot_actor:
+        if uid != APP_BOT_ID or user.get("type") != "Bot":
+            return None
+        if not isinstance(login, str) or login.lower() != APP_BOT_LOGIN:
+            return None
+        base = pr.get("base")
+        if not isinstance(base, dict) or base.get("ref") != "main":
+            return None
+        if not isinstance(head, dict):
+            return None
+        head_repo = head.get("repo")
+        if not isinstance(head_repo, dict) or head_repo.get("full_name") != api.repo:
+            return None
+        if not isinstance(head_ref, str) or not head_ref.startswith(_BATCH_BRANCH_PREFIX):
+            return None
+
+        commit_msg = _read_commit_message(repo_root, commit_sha)
+        if commit_msg is None:
+            return None
+        parsed = _parse_batch_attribution_trailers(commit_msg)
+        if parsed is None:
+            return None
+        contributor_id, orig_pr = parsed
+        if pr.get("number") is not None and orig_pr == pr.get("number"):
+            return None
+        try:
+            orig_pr_obj = api.get_pr(orig_pr)
+        except GitHubHTTPError as exc:
+            if exc.status_code in (404, 410, 422):
+                return None
+            raise
+        if not isinstance(orig_pr_obj, dict):
+            return None
+        if orig_pr_obj.get("number") not in (None, orig_pr):
+            return None
+        orig_user = orig_pr_obj.get("user")
+        if _is_known_bot_or_ghost_user(orig_user):
+            return None
+        if orig_user.get("id") != contributor_id:
+            return None
+        return contributor_id
+
+    head_repo = head.get("repo") if isinstance(head, dict) else None
+    if (
+        isinstance(head_repo, dict)
+        and head_repo.get("full_name") == api.repo
+        and isinstance(head_ref, str)
+        and (head_ref.startswith(_BATCH_BRANCH_PREFIX) or head_ref == "trusted-verifications/update")
+    ):
+        return None
+    commit_msg = _read_commit_message(repo_root, commit_sha)
+    if commit_msg is None or _has_batch_attribution_trailers(commit_msg):
+        return None
+    return uid
 
 
 

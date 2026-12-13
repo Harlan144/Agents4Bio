@@ -40,7 +40,7 @@ pytestmark = pytest.mark.usefixtures("no_network")
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("kan123")
-    summary = build_open_targets_tables(FIXTURE, out / "tables")
+    summary = build_open_targets_tables(FIXTURE, out / "tables", include_restricted_sources=True)
     views = compile_edge_views(out / "tables", out / "views")
     return out, summary, views
 

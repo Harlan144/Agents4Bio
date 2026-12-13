@@ -163,10 +163,10 @@ A participant has a `kind`, a `label` as the paper wrote it, and an `id` when on
 
 | Kind | Identifier | Extra fields |
 | --- | --- | --- |
-| `gene`, `rna`, `protein` | A registry gene identifier of the participant's species. A gene, its RNA and its protein share one; the kind says which was read. | `form`; `taxon` when the context has a `host_taxon` |
+| `gene`, `rna`, `protein` | A registry gene identifier of the participant's species. A gene, its RNA and its protein share one; the kind says which was read. | `form`; `taxon` when the context has a `host_taxon` or when naming a foreign-species transgene/gene |
 | `chemical` | ChEBI | |
 | `disease` | MONDO | |
-| `anatomy` | UBERON | |
+| `anatomy` | UBERON, PO (plant anatomy), or WBbt (*C. elegans*) | |
 | `cell_type` | CL | |
 | `phenotype` | MP, or seeded `EFO` (`EFO:0000246` age, `EFO:0022597` aging), `OBA` (`OBA:VT0005372`), or `WBPhenotype` (`WBPhenotype:0000061`) | `unit` (optional, e.g. `years`, `months`, `weeks`, `days`, `hours`) |
 | `organism` | NCBI Taxonomy, any species | |
@@ -178,7 +178,7 @@ A participant has a `kind`, a `label` as the paper wrote it, and an `id` when on
 
 A participant that fits no kind is entered as `other` with a short description. A kind joins the list once three or more papers have needed it. Adding a kind is a minor version, and old entries stay valid.
 
-The species of a gene, RNA or protein is its context's `taxon`, or the participant's own `taxon` when the context has a `host_taxon`. Its `id` must be one the registry holds for that species. The registry holds the genes of only some species. A gene, RNA or protein of any other species is written with its label and no `id`, and an `id` there is refused.
+The species of a gene, RNA or protein is its context's `taxon`, or the participant's own `taxon` when the context has a `host_taxon` or introduces that gene as a foreign-species `overexpression` transgene (in the context's model or experiment `variable`). Its `id` must be one the registry holds for that species. The registry holds the genes of only some species. A gene, RNA or protein of any other species is written with its label and no `id`, and an `id` there is refused.
 
 A `form` holds `modifications`, an optional `isoform` label, and `relative_to_total: true` for a ratio of the modified form to the total protein (left out otherwise; it needs `modifications`). Each modification has a `type` and, when the paper gives them, a `residue` (one letter) and a `position`. Types: phosphorylation, ubiquitination, sumoylation, hydroxylation, acetylation, glycosylation, methylation, cleavage, other. A total readout has no form. Only a `measured_outcome` has `measures`, and only a `measured_outcome` or `phenotype` has a `unit`.
 

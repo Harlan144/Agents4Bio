@@ -145,7 +145,8 @@ _GREEK_REPLACEMENTS: tuple[tuple[str, str], ...] = (
 )
 
 _ID_SUFFIX_RE = re.compile(
-    r"^(?:ENS[A-Z]*G[0-9]+|AT[0-9A-Z]+G[0-9]+|FBgn[0-9]+|(?:MONDO|UBERON|CL|MP|CHEBI|NCBITaxon|OBI|EFO|GO|HP|DOID|UniProt):[A-Za-z0-9_.:-]+)$"
+    r"^(?:ENS[A-Z]*G[0-9]+|AT[0-9A-Z]+G[0-9]+|Os[0-9]{2}g[0-9]+|ENSRNA[0-9]+|EPlORYSAT[0-9]+|FBgn[0-9]+|"
+    r"(?:MONDO|UBERON|PO|WBbt|CL|MP|CHEBI|NCBITaxon|OBI|EFO|GO|HP|DOID|UniProt):[A-Za-z0-9_.:-]+)$"
 )
 _COMMON_TAXON_NAMES: dict[str, str] = {
     "NCBITaxon:9606": "Human",

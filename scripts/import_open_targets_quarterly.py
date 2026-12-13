@@ -29,6 +29,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--contributed", nargs="*", type=Path, default=None, help="Contributed assertions Parquet files")
     ap.add_argument("--combine", nargs="+", choices=LAYERS, default=None, help="Optional layers to combine into edges_combined.sqlite")
     ap.add_argument("--exclude-sources", nargs="*", default=None, help="Disallowed sources to exclude and record")
+    ap.add_argument(
+        "--include-restricted-sources",
+        action="store_true",
+        help="Include sources in the restricted licence layer (excluded by default)",
+    )
     ap.add_argument("--chembl-crosswalk", type=Path, default=None, help="Optional ChEMBL->ChEBI crosswalk TSV/JSON")
     ap.add_argument("--force", action="store_true", help="Replace an existing release snapshot if inputs changed")
     ap.add_argument("--verify", action="store_true", help="Verify an existing quarterly release root without modifying it")
@@ -47,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
                 contributed=args.contributed,
                 combine=args.combine,
                 disallowed_sources=args.exclude_sources,
+                include_restricted_sources=args.include_restricted_sources,
                 chembl_to_chebi=args.chembl_crosswalk,
                 force=args.force,
             )
