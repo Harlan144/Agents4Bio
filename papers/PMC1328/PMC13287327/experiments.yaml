@@ -1,0 +1,1028 @@
+schema_version: '0.4'
+paper_id: PMC13287327
+models:
+- model_id: m_apoe
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000002985
+      label: Apoe
+    detail: germline apolipoprotein E deficiency on the C57BL/6J background, fed a high-fat diet (21% fat, 0.15% cholesterol) for 12 weeks
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0005311
+      label: atherosclerosis
+    quote: To define the contribution of MEX3A to diabetic atherogenesis, ApoE −/− mice were crossed with Mex3a heterozygous knockout mice to generate ApoE −/− Mex3a +/− offspring and were subjected to streptozotocin (STZ)‐induced diabetes followed by a 12‐week high‐fat diet (HFD) challenge (Figure 1A).
+- model_id: m_bmdm_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_bmdm_rescue
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+  - action: overexpression
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: sgRNA-resistant mouse MEX3A lentiviral expression vector delivered to Mex3a-knockout macrophages 48 h before HG/oxLDL stimulation
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_vivo_tissue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000947
+    label: aorta
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: young adult males, diabetes induced at 8 weeks of age followed by 12 weeks of high-fat diet
+  model_id: m_apoe
+  strain_or_population: 'three arms compared: non-diabetic ApoE-/- controls, streptozotocin-diabetic ApoE-/- mice, and streptozotocin-diabetic ApoE-/- Mex3a+/- mice, all on a 12-week high-fat diet'
+  disease_state:
+    kind: disease
+    id: MONDO:0005311
+    label: atherosclerosis
+- context_id: ctx_vivo_mac
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000947
+    label: aorta
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: young adult males, diabetes induced at 8 weeks of age followed by 12 weeks of high-fat diet
+  model_id: m_apoe
+  strain_or_population: 'macrophages within aortic root plaques; three arms compared: non-diabetic ApoE-/- controls, streptozotocin-diabetic ApoE-/- mice, and streptozotocin-diabetic ApoE-/- Mex3a+/- mice, all on a 12-week high-fat diet'
+  disease_state:
+    kind: disease
+    id: MONDO:0005311
+    label: atherosclerosis
+- context_id: ctx_fer_tissue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000947
+    label: aorta
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: young adult males at the end of 12 weeks of high-fat diet feeding
+  model_id: m_apoe
+  strain_or_population: 'four arms compared: non-diabetic ApoE-/- controls, diabetic ApoE-/- mice, diabetic ApoE-/- Mex3a+/- mice, and diabetic ApoE-/- Mex3a+/- mice given ferrostatin-1 for the final 4 weeks of high-fat diet feeding'
+  disease_state:
+    kind: disease
+    id: MONDO:0005311
+    label: atherosclerosis
+- context_id: ctx_fer_mac
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000947
+    label: aorta
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: young adult males at the end of 12 weeks of high-fat diet feeding
+  model_id: m_apoe
+  strain_or_population: 'macrophages within aortic root plaques; four arms compared: non-diabetic ApoE-/- controls, diabetic ApoE-/- mice, diabetic ApoE-/- Mex3a+/- mice, and diabetic ApoE-/- Mex3a+/- mice given ferrostatin-1 for the final 4 weeks of high-fat diet feeding'
+  disease_state:
+    kind: disease
+    id: MONDO:0005311
+    label: atherosclerosis
+- context_id: ctx_bmdm_osm
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages from 8-week-old mice, differentiated 7 days, assayed after 24 h of stimulation
+  strain_or_population: 'three arms compared: untreated control, mannitol osmotic control, and HG/oxLDL-stimulated macrophages'
+  disease_state: null
+- context_id: ctx_bmdm_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages from 8-week-old mice, assayed after 24 h of HG/oxLDL stimulation
+  strain_or_population: 'four arms compared: control, HG/oxLDL-stimulated (diabetic), HG/oxLDL-stimulated Mex3a-knockout, and HG/oxLDL-stimulated Mex3a-knockout macrophages re-expressing MEX3A'
+  disease_state: null
+- context_id: ctx_bmdm_rip
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: lysates of primary bone marrow-derived macrophages from 8-week-old mice
+  strain_or_population: anti-MEX3A immunoprecipitates compared with normal rabbit IgG immunoprecipitates from the same lysates
+  disease_state: null
+- context_id: ctx_bmdm_sg
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages sampled 0, 2, 4 and 6 h after actinomycin D addition following HG/oxLDL stimulation
+  strain_or_population: 'three arms compared: diabetic sgCtrl, diabetic Mex3a-knockout, and diabetic Mex3a-knockout macrophages re-expressing MEX3A'
+  disease_state: null
+- context_id: ctx_bmdm_oe
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages assayed after 24 h of HG/oxLDL stimulation
+  model_id: m_bmdm_ko
+  strain_or_population: Mex3a-knockout macrophages transduced with GPX4 or SLC7A11 overexpression vectors, compared with diabetic sgCtrl and with empty-vector Mex3a-knockout macrophages
+  disease_state: null
+- context_id: ctx_bmdm_kd
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages assayed after 24 h of HG/oxLDL stimulation
+  model_id: m_bmdm_rescue
+  strain_or_population: MEX3A-rescued Mex3a-knockout macrophages transfected with siGpx4, siSlc7a11 or control siRNA, with Mex3a-knockout plus control siRNA as the unrescued arm
+  disease_state: null
+- context_id: ctx_bmdm_fer1
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000235
+    label: macrophage
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: primary bone marrow-derived macrophages assayed after 24 h of HG/oxLDL stimulation
+  strain_or_population: 'four arms compared: control ApoE-/-, diabetic ApoE-/-, diabetic MEX3A-deficient, and diabetic MEX3A-deficient macrophages pretreated with 1 uM ferrostatin-1'
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B, body weight, fasting glucose, total cholesterol and triglycerides in the three in vivo groups
+  assay: UNRESOLVED:body weight, fasting glucose, plasma cholesterol and triglyceride measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e02
+  locator: Figure 1D, Western blot of MEX3A in aortic tissue normalised to beta-actin
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e03
+  locator: Figure 1E, immunofluorescence of DAPI, CD68 and MEX3A in aortic root plaques with Pearson correlation quantification
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_mac
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e04
+  locator: Figure 2A, en face Oil Red O staining of whole aortas and lesion-area quantification
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e05
+  locator: Figure 2B, Oil Red O staining of aortic root cross-sections and lesion-area quantification
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e06
+  locator: Figure 2C, Masson's trichrome staining and collagen volume fraction quantification
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e07
+  locator: Figure 2D, CD68 immunohistochemistry of aortic root plaques with integrated optical density quantification
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e08
+  locator: Figure 2E, fibrous cap thickness measured at the thinnest cap region
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e09
+  locator: Figure 3A, BODIPY-C11 fluorescence in aortic root plaques with intensity quantification
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_mac
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e10
+  locator: Figure 3B, aortic malondialdehyde concentration normalised to total protein
+  assay: UNRESOLVED:thiobarbituric acid malondialdehyde colorimetric assay normalised to total protein
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e11
+  locator: Figure 3C, Western blot of GPX4, SLC7A11 and ACSL4 in aortic tissue normalised to beta-actin
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e12
+  locator: Figure 3D, transmission electron microscopy of plaque mitochondria with abnormal-mitochondria quantification
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_mac
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e13
+  locator: Figure 3E, GPX4 and CD68 immunofluorescence with Pearson correlation quantification
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_mac
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e14
+  locator: Figure S1F, Masson's trichrome images and fibrous cap thickness quantification in the supplementary morphometry
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e15
+  locator: Figure S1G, haematoxylin and eosin images and necrotic core area quantification
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_vivo_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: heterozygous germline Mex3a knockout (Mex3a+/-) carried on the ApoE-/- background
+    delivery:
+      mode: germline
+- experiment_id: e16
+  locator: Figure S1A, CCK-8 cell viability of control, mannitol osmotic control and HG/oxLDL-stimulated macrophages
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_osm
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high glucose plus oxidised low-density lipoprotein
+    time:
+      value: 24
+      unit: h
+    detail: 30 mM D-glucose plus 50 ug/mL oxidised LDL for 24 h as the diabetic-like stimulus
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure S1B, BODIPY-C11 fluorescence of control, mannitol osmotic control and HG/oxLDL-stimulated macrophages
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_osm
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high glucose plus oxidised low-density lipoprotein
+    time:
+      value: 24
+      unit: h
+    detail: 30 mM D-glucose plus 50 ug/mL oxidised LDL for 24 h as the diabetic-like stimulus
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 4B left, qPCR of Mex3a normalised to Actb across the four macrophage arms
+  assay: UNRESOLVED:reverse transcription quantitative PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 4B right, Western blot of MEX3A normalised to beta-actin across the four macrophage arms
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Figure 4C, BODIPY-C11 fluorescence in macrophages with intensity quantification
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 4D, malondialdehyde level in macrophages
+  assay: UNRESOLVED:thiobarbituric acid malondialdehyde colorimetric assay normalised to total protein
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Figure 4E, Western blot of GPX4, SLC7A11 and ACSL4 in macrophages normalised to beta-actin
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Figure 4F, CCK-8 cell viability of macrophages expressed as percent of control
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure S1C, FerroOrange labile Fe2+ fluorescence in macrophages with intensity quantification
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure S1D, reduced to oxidised glutathione ratio in macrophages
+  assay: UNRESOLVED:glutathione to glutathione disulphide ratio assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure S1E, 4-hydroxynonenal immunofluorescence in macrophages with intensity quantification
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: CTM2-16-e70725-s001.jpg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Figure 5A, RIP-qPCR of Slc7a11 and Gpx4 in anti-MEX3A versus IgG immunoprecipitates
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_rip
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 5B, actinomycin D chase of Slc7a11 and Gpx4 mRNA at 0, 2, 4 and 6 h
+  assay: UNRESOLVED:actinomycin D mRNA decay assay read out by quantitative PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_sg
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000074480
+      label: Mex3a
+    detail: lentiviral CRISPR/Cas9 sgMex3a in primary bone marrow-derived macrophages, puromycin-selected, compared with non-targeting sgCtrl
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 5C, Western blot of GPX4 and SLC7A11 after overexpression in Mex3a-knockout macrophages
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_oe
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      id: ENSMUSG00000075706
+      label: Gpx4
+    detail: lentiviral GPX4 or SLC7A11 overexpression in Mex3a-knockout macrophages; empty vector served as control
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 5D, malondialdehyde, 4-hydroxynonenal and intracellular Fe2+ after GPX4 or SLC7A11 overexpression
+  assay: UNRESOLVED:malondialdehyde, 4-hydroxynonenal and intracellular labile Fe2+ measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_oe
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      id: ENSMUSG00000075706
+      label: Gpx4
+    detail: lentiviral GPX4 or SLC7A11 overexpression in Mex3a-knockout macrophages; empty vector served as control
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 5E, BODIPY-C11 fluorescence after GPX4 or SLC7A11 overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_oe
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      id: ENSMUSG00000075706
+      label: Gpx4
+    detail: lentiviral GPX4 or SLC7A11 overexpression in Mex3a-knockout macrophages; empty vector served as control
+    delivery:
+      mode: in_culture
+- experiment_id: e32
+  locator: Figure 5F left, Western blot verification of Gpx4 or Slc7a11 knockdown in MEX3A-rescued macrophages
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_kd
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSMUSG00000075706
+      label: Gpx4
+    detail: siGpx4 or siSlc7a11 in MEX3A-rescued Mex3a-knockout macrophages; non-targeting siCtrl served as control
+    delivery:
+      mode: in_culture
+- experiment_id: e33
+  locator: Figure 5F right, malondialdehyde after Gpx4 or Slc7a11 knockdown in MEX3A-rescued macrophages
+  assay: UNRESOLVED:thiobarbituric acid malondialdehyde colorimetric assay normalised to total protein
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_kd
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSMUSG00000075706
+      label: Gpx4
+    detail: siGpx4 or siSlc7a11 in MEX3A-rescued Mex3a-knockout macrophages; non-targeting siCtrl served as control
+    delivery:
+      mode: in_culture
+- experiment_id: e34
+  locator: Figure 6A, BODIPY-C11 fluorescence in macrophages with and without ferrostatin-1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_fer1
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 1
+      unit: uM
+    detail: 1 uM pretreatment for 1 h before HG/oxLDL stimulation
+    delivery:
+      mode: in_culture
+- experiment_id: e35
+  locator: Figure 6B, Western blot of GPX4, SLC7A11 and ACSL4 with and without ferrostatin-1
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_fer1
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 1
+      unit: uM
+    detail: 1 uM pretreatment for 1 h before HG/oxLDL stimulation
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: Figure 6C, GPX4 and CD68 immunofluorescence with Pearson correlation quantification
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_fer1
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 1
+      unit: uM
+    detail: 1 uM pretreatment for 1 h before HG/oxLDL stimulation
+    delivery:
+      mode: in_culture
+- experiment_id: e37
+  locator: Figure 6D, malondialdehyde concentration in macrophages with and without ferrostatin-1
+  assay: UNRESOLVED:thiobarbituric acid malondialdehyde colorimetric assay normalised to total protein
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_fer1
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 1
+      unit: uM
+    detail: 1 uM pretreatment for 1 h before HG/oxLDL stimulation
+    delivery:
+      mode: in_culture
+- experiment_id: e38
+  locator: Figure 7B and 7D, Oil Red O staining of aortic root sections and lesion area quantification after in vivo ferrostatin-1
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_fer_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 2
+      unit: mg/kg
+    detail: intraperitoneal injection once daily for the final 4 weeks of high-fat diet feeding
+    delivery:
+      mode: systemic
+- experiment_id: e39
+  locator: Figure 7C and 7E, Masson's trichrome staining and collagen volume fraction after in vivo ferrostatin-1
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_fer_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 2
+      unit: mg/kg
+    detail: intraperitoneal injection once daily for the final 4 weeks of high-fat diet feeding
+    delivery:
+      mode: systemic
+- experiment_id: e40
+  locator: Figure 7F and 7H, CD68 immunohistochemistry and quantification after in vivo ferrostatin-1
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_fer_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 2
+      unit: mg/kg
+    detail: intraperitoneal injection once daily for the final 4 weeks of high-fat diet feeding
+    delivery:
+      mode: systemic
+- experiment_id: e41
+  locator: Figure 7G, 7I and 7J, GPX4 and CD68 immunofluorescence with intensity and Pearson correlation quantification
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_fer_mac
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 2
+      unit: mg/kg
+    detail: intraperitoneal injection once daily for the final 4 weeks of high-fat diet feeding
+    delivery:
+      mode: systemic
+- experiment_id: e42
+  locator: Figure 7K, aortic malondialdehyde concentration after in vivo ferrostatin-1
+  assay: UNRESOLVED:thiobarbituric acid malondialdehyde colorimetric assay normalised to total protein
+  design: controlled_laboratory_experiment
+  context_id: ctx_fer_tissue
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:173086
+      label: ferrostatin-1
+    dose:
+      value: 2
+      unit: mg/kg
+    detail: intraperitoneal injection once daily for the final 4 weeks of high-fat diet feeding
+    delivery:
+      mode: systemic
