@@ -51,6 +51,8 @@ WORKFLOW_FILE = "paper_gate.yml"
 STICKY_MARKER = "<!-- a4b-paper-gate -->"
 GITHUB_ACTIONS_BOT_ID = 41898282
 GITHUB_ACTIONS_BOT_LOGIN = "github-actions[bot]"
+APP_BOT_ID = 368426817
+APP_BOT_LOGIN = "a4b-gate-merger[bot]"
 MERGE_STATUS_403 = "behind_main_403"
 MERGE_STATUS_STALE = "stale_checker"
 RETRY_STATUS_REASONS = {
@@ -149,12 +151,16 @@ def parse_iso8601(ts: Any) -> datetime | None:
 
 
 def _is_trusted_bot(user: Any) -> bool:
-    if not isinstance(user, dict):
+    if not isinstance(user, dict) or user.get("type") != "Bot":
         return False
     uid = user.get("id")
-    if isinstance(uid, bool) or uid != GITHUB_ACTIONS_BOT_ID:
+    login = user.get("login")
+    if isinstance(uid, bool) or not isinstance(uid, int):
         return False
-    return user.get("type") == "Bot" and user.get("login") == GITHUB_ACTIONS_BOT_LOGIN
+    return (
+        (uid == GITHUB_ACTIONS_BOT_ID and login == GITHUB_ACTIONS_BOT_LOGIN)
+        or (uid == APP_BOT_ID and login == APP_BOT_LOGIN)
+    )
 
 
 def find_sticky_comment(comments: list[dict[str, Any]]) -> dict[str, Any] | None:

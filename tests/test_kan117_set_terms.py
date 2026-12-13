@@ -1409,6 +1409,8 @@ def mini_built_inputs(tmp_path_factory):
     obo = "format-version: 1.2\ndata-version: test\n\n[Term]\nid: {id}\nname: {name}\n{extra}\n"
     for fname, (tid, lbl, extra) in {
         "uberon-basic.obo": ("UBERON:0000001", "test organ", ""),
+        "po.obo": ("PO:0025131", "plant anatomical entity", ""),
+        "wbbt.obo": ("WBbt:0005745", "pseudocoelom", ""),
         "cl-basic.obo": ("CL:0000001", "test cell", ""),
         "mondo.obo": ("MONDO:0000001", "test disease", ""),
         "mp.obo": ("MP:0000001", "test phenotype", ""),
@@ -1416,7 +1418,14 @@ def mini_built_inputs(tmp_path_factory):
         "efo.obo": ("EFO:0000001", "test efo assay", "is_a: OBI:0000070"),
     }.items():
         plain(fname, [obo.format(id=tid, name=lbl, extra=extra)])
-    gz("chebi.obo.gz", [obo.format(id="CHEBI:1", name="test chemical", extra="subset: 3:STAR")])
+    gz(
+        "chebi.obo.gz",
+        [
+            obo.format(id="CHEBI:1", name="test chemical", extra="subset: 3:STAR"),
+            "[Term]\nid: CHEBI:5298\nname: genipin\nsubset: 2:STAR\n",
+            "[Term]\nid: CHEBI:95010\nname: VER155008\nsubset: 2:STAR\n",
+        ],
+    )
 
     plain("famplex/0.0.5/entities.csv", ["mTORC1", "MISSING_FAM"])
     plain(

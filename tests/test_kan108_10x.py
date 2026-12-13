@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import builtins
+import csv
 import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import subprocess
 import sys
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -27,19 +30,30 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from a4b import _tenx, sdk
 from a4b.ast_guard import ALLOWED_SDK_EXPORTS, lint_adapter_ast
 from a4b.checker import (
+    MAX_READER_EXCLUSIONS_ROWS,
     MATRIX_INDEX_COLUMN,
+    MATRIX_TABLE_NAME,
+    READER_EXCLUSIONS_COLUMNS,
+    READER_EXCLUSIONS_FILE,
+    SAMPLES_TABLE_NAME,
+    TABLES_RECORD_NAME,
     AdapterExecutionError,
     _execute_adapter,
     _undeclared_reads,
+    _validate_reader_reports,
+    _write_sanitized_csv,
     check_dataset_dir,
     check_dataset_tables,
     hash_tables,
     load_dataset_docs,
+    load_dataset_tables,
     parse_dataset_to_tables,
+    write_reader_exclusions_csv,
 )
-from a4b.compiler import render_question_view
-from a4b.models import run_models_from_tables
+from a4b.compiler import _link_model_comparison, compile_map, render_question_view
+from a4b.models import run_dataset_models, run_models_from_tables
 from a4b.registry import Registry
+from a4b.verification import write_claim_verifications
 
 
 def _sha256(path: Path) -> str:
@@ -1527,3 +1541,1361 @@ def test_real_gse229549_adapter_passes_static_checks() -> None:
     res, _ = check_dataset_dir(gse_dir, repo_root=REPO_ROOT, execute_untrusted=False, static_only=True)
     assert res.passed, res.hard_errors
     assert any("adapter_execution" in nr for nr in res.not_run)
+
+
+# --- 9. KAN-309 follow-ups: FU1-FU8 & F1-F3 ---
+
+
+def test_fu1_bounded_text_lines_decompressed_budget_and_h5_metadata_limits(tmp_path: Path) -> None:
+    # Barcode string/set overhead (~180 B/cell) is reflected in estimate_10x_memory_mb
+    est_100k = sdk.estimate_10x_memory_mb(n_features=5, n_cells=100_000, nnz=10)
+    assert est_100k["pseudobulk_mb"] > 15.0
+    assert est_100k["sparse_mb"] > 15.0
+
+    (tmp_path / "f.tsv.gz").write_bytes(gzip.compress(b"FAKE_G1\tFAKE_G1\tGene Expression\nFAKE_G2\tFAKE_G2\tGene Expression\n"))
+    (tmp_path / "b.tsv.gz").write_bytes(gzip.compress(b"FAKE_C1\nFAKE_C2\n"))
+    (tmp_path / "ok.mtx.gz").write_bytes(gzip.compress(b"%%MatrixMarket matrix coordinate integer general\n2 2 1\n1 1 4\n"))
+
+    # 2 MiB single line in matrix.mtx.gz under max_memory_mb=4.0 is refused by line-length cap
+    comp = zlib.compressobj(6, zlib.DEFLATED, 31)
+    with (tmp_path / "long_body.mtx.gz").open("wb") as fh:
+        fh.write(comp.compress(b"%%MatrixMarket matrix coordinate integer general\n2 2 1\n"))
+        fh.write(comp.compress(b" " * (2 * 1024 * 1024)))
+        fh.write(comp.compress(b"\n"))
+        fh.write(comp.flush())
+    with pytest.raises(MemoryError, match="bounded line length"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "long_body.mtx.gz", "f.tsv.gz", "b.tsv.gz", max_memory_mb=4.0)
+
+    # 2 MiB barcode line and 2 MiB feature line under max_memory_mb=4.0 are refused immediately
+    (tmp_path / "long_bc.tsv.gz").write_bytes(gzip.compress(b"FAKE_C1\n" + b"A" * (2 * 1024 * 1024) + b"\n"))
+    with pytest.raises(MemoryError, match="bounded line length"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "ok.mtx.gz", "f.tsv.gz", "long_bc.tsv.gz", max_memory_mb=4.0)
+
+    (tmp_path / "long_feat.tsv.gz").write_bytes(
+        gzip.compress(b"FAKE_G1\t" + b"X" * (2 * 1024 * 1024) + b"\tGene Expression\nFAKE_G2\tN2\tGene Expression\n")
+    )
+    with pytest.raises(MemoryError, match="bounded line length"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "ok.mtx.gz", "long_feat.tsv.gz", "b.tsv.gz", max_memory_mb=4.0)
+
+    # Multi-line % comment flood exceeding max_memory_mb before dimension line is refused
+    comp_hdr = zlib.compressobj(6, zlib.DEFLATED, 31)
+    comment_block = (b"% " + b"c" * 4000 + b"\n") * 1024  # ~4 MiB comments
+    with (tmp_path / "comment_flood.mtx.gz").open("wb") as fh:
+        fh.write(comp_hdr.compress(b"%%MatrixMarket matrix coordinate integer general\n"))
+        fh.write(comp_hdr.compress(comment_block))
+        fh.write(comp_hdr.compress(b"2 2 0\n"))
+        fh.write(comp_hdr.flush())
+    with pytest.raises(MemoryError, match="Decompressed text size"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "comment_flood.mtx.gz", "f.tsv.gz", "b.tsv.gz", max_memory_mb=1.0)
+
+    # Multi-line blank-line gzip bomb in MTX body with declared_nnz=1 under max_memory_mb=1.0 is refused
+    comp_blank = zlib.compressobj(6, zlib.DEFLATED, 31)
+    with (tmp_path / "blank_bomb.mtx.gz").open("wb") as fh:
+        fh.write(comp_blank.compress(b"%%MatrixMarket matrix coordinate integer general\n2 2 1\n"))
+        blank_chunk = (b" " * 1023 + b"\n") * 1500
+        fh.write(comp_blank.compress(blank_chunk))
+        fh.write(comp_blank.compress(b"1 1 5\n"))
+        fh.write(comp_blank.flush())
+    with pytest.raises(MemoryError, match="Decompressed MatrixMarket body size"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "blank_bomb.mtx.gz", "f.tsv.gz", "b.tsv.gz", max_memory_mb=1.0)
+
+    # H5 oversized shape and string dataset metadata are refused before full slicing
+    h5py = pytest.importorskip("h5py")
+    bad_shape = tmp_path / "bad_shape.h5"
+    with h5py.File(bad_shape, "w") as fh:
+        g = fh.create_group("matrix")
+        g.create_dataset("data", data=np.array([1], dtype=np.int32))
+        g.create_dataset("indices", data=np.array([0], dtype=np.int32))
+        g.create_dataset("indptr", data=np.array([0, 1], dtype=np.int64))
+        g.create_dataset("shape", data=np.ones(100, dtype=np.int32))
+        g.create_dataset("barcodes", data=np.array([b"FAKE_C1"]))
+        fg = g.create_group("features")
+        fg.create_dataset("id", data=np.array([b"FAKE_G1"]))
+        fg.create_dataset("feature_type", data=np.array([b"Gene Expression"]))
+    with pytest.raises(ValueError, match="Expected 2-element 'shape'"):
+        sdk.read_10x_h5_pseudobulk(str(tmp_path), "bad_shape.h5")
+
+    wide_str = tmp_path / "wide_str.h5"
+    with h5py.File(wide_str, "w") as fh:
+        g = fh.create_group("matrix")
+        g.create_dataset("data", data=np.array([1], dtype=np.int32))
+        g.create_dataset("indices", data=np.array([0], dtype=np.int32))
+        g.create_dataset("indptr", data=np.array([0, 1], dtype=np.int64))
+        g.create_dataset("shape", data=np.array([2, 1], dtype=np.int32))
+        g.create_dataset("barcodes", data=np.array([b"FAKE_C1"]))
+        fg = g.create_group("features")
+        fg.create_dataset("id", shape=(2,), dtype="S1048576")
+        fg.create_dataset("feature_type", data=np.array([b"Gene Expression", b"Gene Expression"]))
+    with pytest.raises(MemoryError, match="HDF5 metadata datasets"):
+        sdk.read_10x_h5_pseudobulk(str(tmp_path), "wide_str.h5", max_memory_mb=1.0)
+
+
+def test_fu2_nan_m0_gives_na_model_comparison_in_compile_map(tmp_path: Path) -> None:
+    obs_df = pd.DataFrame(
+        [
+            {
+                "contrast_id": "GSE_SYNTH_NA.c1",
+                "model_id": "m0_author",
+                "feature_id": "ENSMUSG00000029752",
+                "effect": np.nan,
+                "std_error": np.nan,
+            },
+            {
+                "contrast_id": "GSE_SYNTH_NA.c1",
+                "model_id": "m1_replicate_adjusted",
+                "feature_id": "ENSMUSG00000029752",
+                "effect": -1.5,
+                "std_error": 0.2,
+            },
+        ]
+    )
+    assert _link_model_comparison(obs_df, "GSE_SYNTH_NA.c1", "ENSMUSG00000029752") == "n/a"
+
+    # End-to-end compile_map with m0_author=not_reproduced_per_cell (NaN effect) & finite m1
+    iso_repo = tmp_path / "repo"
+    iso_repo.mkdir()
+    for shared in ("concepts", "registry", "schema", "signatures"):
+        (iso_repo / shared).symlink_to(REPO_ROOT / shared, target_is_directory=True)
+    paper_dir = iso_repo / "papers" / "PMC8888" / "PMC8888888"
+    shutil.copytree(DEMO_ROOT / "papers" / "PMC_DEMO" / "PMC0000001", paper_dir)
+    pdoc = yaml.safe_load((paper_dir / "paper.yaml").read_text(encoding="utf-8"))
+    pdoc["paper_id"] = "PMC8888888"
+    pdoc["pmcid"] = "PMC8888888"
+    (paper_dir / "paper.yaml").write_text(yaml.safe_dump(pdoc, sort_keys=False), encoding="utf-8")
+    edoc = yaml.safe_load((paper_dir / "experiments.yaml").read_text(encoding="utf-8"))
+    edoc["paper_id"] = "PMC8888888"
+    edoc["experiments"] = [
+        {
+            **edoc["experiments"][0],
+            "experiment_id": "PMC8888888.e01",
+            "data_availability": {"kind": "deposited_accession", "accession_or_file": "GSE_SYNTH_NA"},
+            "datasets": [
+                {
+                    "dataset_id": "GSE_SYNTH_NA",
+                    "repository": "GEO",
+                    "use": "deposited",
+                    "described_as": "synthetic 10x contrast with per-cell m0",
+                    "source_kind": "repository",
+                    "locatable": True,
+                }
+            ],
+        }
+    ]
+    (paper_dir / "experiments.yaml").write_text(yaml.safe_dump(edoc, sort_keys=False), encoding="utf-8")
+    cdoc = yaml.safe_load((paper_dir / "claims.yaml").read_text(encoding="utf-8"))
+    cdoc["paper_id"] = "PMC8888888"
+    cdoc["claims"] = [{**cdoc["claims"][0], "claim_id": "PMC8888888.c01", "backed_by": ["PMC8888888.e01"]}]
+    (paper_dir / "claims.yaml").write_text(yaml.safe_dump(cdoc, sort_keys=False), encoding="utf-8")
+    (paper_dir / "links.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.4",
+                "paper_id": "PMC8888888",
+                "links": [
+                    {
+                        "claim_id": "PMC8888888.c01",
+                        "contrast_id": "GSE_SYNTH_NA.rapa_vs_veh",
+                        "link_status": "rubric_confirmed",
+                        "link_type": "same_experiment",
+                        "variable_match": "exact",
+                        "context_match": "exact",
+                        "modality_match": "same",
+                        "feature_id": "ENSMUSG00000029752",
+                        "notes": "Synthetic link for per-cell m0 model comparison test.",
+                    }
+                ],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    tv_dir = iso_repo / "trusted_verifications"
+    tv_dir.mkdir(parents=True, exist_ok=True)
+    write_claim_verifications(
+        paper_dir,
+        tv_dir,
+        {"PMC8888888.c01": "machine_verified"},
+        text_source="fetched",
+        paper_source="pmc_mirror",
+        identity="ok",
+    )
+
+    ds_dir = iso_repo / "datasets" / "GSE_SYNTH_NA"
+    (ds_dir / "contrasts").mkdir(parents=True)
+    contrast = {
+        "schema_version": "0.1",
+        "contrast_id": "GSE_SYNTH_NA.rapa_vs_veh",
+        "dataset_id": "GSE_SYNTH_NA",
+        "question_title": "Synthetic rapamycin contrast",
+        "variable": {"kind": "chemical", "target": "CHEBI:9168"},
+        "variable_type": "two_group",
+        "group_column": "treatment",
+        "case_value": "rapamycin",
+        "reference_value": "vehicle",
+        "donor_pool_id": "GSE_SYNTH_NA_cohort",
+        "shared_control_group_id": "GSE_SYNTH_NA_ctrl",
+        "unit_of_replication": "animal",
+        "author_model_spec": {"unit": "cell"},
+        "context": {
+            "taxon": "NCBITaxon:10090",
+            "anatomy": "UBERON:0002107",
+            "model_system": "animal_in_vivo",
+            "sex": "mixed",
+            "age_or_stage": "16 weeks",
+        },
+    }
+    (ds_dir / "contrasts" / "rapa_vs_veh.yaml").write_text(yaml.safe_dump(contrast, sort_keys=False), encoding="utf-8")
+    (ds_dir / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "registry_version": "2026.12.ensembl-verified-v0.2",
+                "dataset_id": "GSE_SYNTH_NA",
+                "taxon": "NCBITaxon:10090",
+                "modality": "EFO:0008913",
+                "declared_scale": "raw_counts",
+                "unit_of_replication": "animal",
+                "replicate_unit_evidence": "repository_metadata",
+                "expected_sample_count": 6,
+                "sources": [],
+                "exclusions": [],
+                "positive_controls": [],
+                "parser": {"entrypoint": "parse.py:load_dataset"},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    vdir = tmp_path / "vectors"
+    vdir.mkdir()
+    obs_rows = pd.DataFrame(
+        [
+            {
+                "contrast_id": "GSE_SYNTH_NA.rapa_vs_veh",
+                "dataset_id": "GSE_SYNTH_NA",
+                "model_id": "m0_author",
+                "model_status": "not_reproduced_per_cell",
+                "feature_id": "ENSMUSG00000029752",
+                "feature_type": "molecular_or_trait",
+                "effect": np.float32(np.nan),
+                "std_error": np.float32(np.nan),
+                "p_value": np.float32(np.nan),
+                "q_value": np.float32(np.nan),
+                "z_stat": np.float32(np.nan),
+                "n_eff": np.float32(np.nan),
+                "mean_abundance": np.float32(np.nan),
+                "fraction_detected_case": np.float32(np.nan),
+                "fraction_detected_ref": np.float32(np.nan),
+                "hurdle_p_value": np.float32(np.nan),
+                "mapped": True,
+                "effect_metric": None,
+                "normalization_method": None,
+                "normalization_flag": None,
+                "normalization_detail": None,
+                "covariates_included": "[]",
+                "covariates_dropped": "{}",
+            },
+            {
+                "contrast_id": "GSE_SYNTH_NA.rapa_vs_veh",
+                "dataset_id": "GSE_SYNTH_NA",
+                "model_id": "m1_replicate_adjusted",
+                "model_status": "estimable",
+                "feature_id": "ENSMUSG00000029752",
+                "feature_type": "molecular_or_trait",
+                "effect": np.float32(-1.4),
+                "std_error": np.float32(0.2),
+                "p_value": np.float32(0.001),
+                "q_value": np.float32(0.005),
+                "z_stat": np.float32(-7.0),
+                "n_eff": np.float32(6.0),
+                "mean_abundance": np.float32(8.0),
+                "fraction_detected_case": np.float32(1.0),
+                "fraction_detected_ref": np.float32(1.0),
+                "hurdle_p_value": np.float32(1.0),
+                "mapped": True,
+                "effect_metric": "log2FC",
+                "normalization_method": "library_size",
+                "normalization_flag": "ok",
+                "normalization_detail": None,
+                "covariates_included": "[]",
+                "covariates_dropped": "{}",
+            },
+        ]
+    )
+    obs_rows["n_units_case"] = pd.array([pd.NA, 3], dtype="Int32")
+    obs_rows["n_units_ref"] = pd.array([pd.NA, 3], dtype="Int32")
+    obs_rows["measured"] = pd.array([pd.NA, True], dtype="boolean")
+    obs_rows.to_parquet(vdir / "GSE_SYNTH_NA.rapa_vs_veh.parquet", index=False)
+
+    db_file = tmp_path / "map_na.sqlite"
+    summary = compile_map(vdir, db_file, repo_root=iso_repo, include_examples=False)
+    assert summary["verified_headline"]["model_comparison_counts"] == {"n/a": 1}
+
+
+def test_fu3_zero_matched_barcodes_raises_even_with_allow_missing_barcodes(tmp_path: Path) -> None:
+    dense = np.array([[2, 1], [0, 3]], dtype=np.int32)
+    features = [("FAKE_G1", "N1", "Gene Expression"), ("FAKE_G2", "N2", "Gene Expression")]
+    barcodes = ["FAKE_C1", "FAKE_C2"]
+    mtx, feat, bc = _write_10x_mtx(tmp_path, dense, features, barcodes)
+    for allow in (False, True):
+        with pytest.raises(ValueError, match="matched 0"):
+            sdk.read_10x_mtx_pseudobulk(
+                str(tmp_path), mtx, feat, bc, cell_barcodes=["FAKE_ABSENT"], allow_missing_barcodes=allow
+            )
+        with pytest.raises(ValueError, match="matched 0"):
+            sdk.read_10x_mtx_sparse(
+                str(tmp_path), mtx, feat, bc, cell_barcodes=["FAKE_ABSENT"], allow_missing_barcodes=allow
+            )
+    if _has_h5py():
+        _write_10x_h5_v3(
+            tmp_path / "z.h5", dense, ["FAKE_G1", "FAKE_G2"], ["N1", "N2"], ["Gene Expression", "Gene Expression"], barcodes
+        )
+        for allow in (False, True):
+            with pytest.raises(ValueError, match="matched 0"):
+                sdk.read_10x_h5_pseudobulk(
+                    str(tmp_path), "z.h5", cell_barcodes=["FAKE_ABSENT"], allow_missing_barcodes=allow
+                )
+            with pytest.raises(ValueError, match="matched 0"):
+                sdk.read_10x_h5_sparse(
+                    str(tmp_path), "z.h5", cell_barcodes=["FAKE_ABSENT"], allow_missing_barcodes=allow
+                )
+
+
+def test_fu4_checker_writes_reader_exclusions_csv_and_cleans_stale(tmp_path: Path) -> None:
+    ddir = tmp_path / "datasets" / "GSE_SYNTH_EX"
+    fdir = ddir / "fixtures"
+    cdir = ddir / "contrasts"
+    fdir.mkdir(parents=True)
+    cdir.mkdir(parents=True)
+
+    reg = Registry.load(DEMO_ROOT)
+    mouse_genes = sorted(
+        tid for tid, term in reg.terms.items() if term.get("type") == "gene" and term.get("taxon") == "NCBITaxon:10090"
+    )[:30]
+    features = [(gid, f"SYM_{i}", "Gene Expression") for i, gid in enumerate(mouse_genes)]
+    features.append(("FAKE_AB_EX", "PROT_EX", "Antibody Capture"))
+
+    rng = np.random.default_rng(309)
+    sources: list[dict] = []
+    sample_rows: list[dict] = []
+    lib_lines: list[str] = []
+    for idx in range(1, 7):
+        grp = "ctrl" if idx <= 3 else "treated"
+        dense = rng.integers(10, 50, size=(len(features), 3), dtype=np.int64)
+        barcodes = [f"L{idx}_C1", f"L{idx}_C2", f"L{idx}_DROP"]
+        mtx, feat, bc = _write_10x_mtx(fdir, dense, features, barcodes, prefix=f"s{idx}_", gzipped=True)
+        for fn in (mtx, feat, bc):
+            fp = fdir / fn
+            sources.append(
+                {
+                    "url": f"https://example.org/GSE_SYNTH_EX/{fn}",
+                    "local_name": fn,
+                    "sha256": _sha256(fp),
+                    "bytes": fp.stat().st_size,
+                }
+            )
+        sample_rows.append({"sample_id": f"S{idx}", "replicate_unit_id": f"A{idx}", "treatment": grp})
+        if idx == 1:
+            bc_arg = f'["L{idx}_C1", "L{idx}_C2", "FAKE_MISSING_BC"]'
+            extra = ", allow_missing_barcodes=True"
+        else:
+            bc_arg = f'["L{idx}_C1", "L{idx}_C2"]'
+            extra = ""
+        lib_lines.append(
+            f'    raw["S{idx}"] = sdk.read_10x_mtx_pseudobulk(input_dir, "{mtx}", "{feat}", "{bc}", cell_barcodes={bc_arg}{extra})'
+        )
+
+    ss_path = fdir / "sample_sheet.tsv"
+    pd.DataFrame(sample_rows).to_csv(ss_path, sep="\t", index=False)
+    sources.insert(
+        0,
+        {
+            "url": "https://example.org/GSE_SYNTH_EX/sample_sheet.tsv",
+            "local_name": "sample_sheet.tsv",
+            "sha256": _sha256(ss_path),
+            "bytes": ss_path.stat().st_size,
+        },
+    )
+    (ddir / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "registry_version": "2026.12.ensembl-verified-v0.2",
+                "dataset_id": "GSE_SYNTH_EX",
+                "taxon": "NCBITaxon:10090",
+                "modality": "EFO:0008913",
+                "declared_scale": "raw_counts",
+                "unit_of_replication": "animal",
+                "replicate_unit_evidence": "repository_metadata",
+                "expected_sample_count": 6,
+                "sources": sources,
+                "exclusions": [],
+                "positive_controls": [],
+                "parser": {"entrypoint": "parse.py:load_dataset"},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (cdir / "c1.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "contrast_id": "GSE_SYNTH_EX.c1",
+                "dataset_id": "GSE_SYNTH_EX",
+                "question_title": "Synthetic exclusions test",
+                "variable": {"kind": "drug", "target": "UNRESOLVED:FAKE_DRUG"},
+                "variable_type": "two_group",
+                "group_column": "treatment",
+                "case_value": "treated",
+                "reference_value": "ctrl",
+                "donor_pool_id": "GSE_SYNTH_EX_cohort",
+                "shared_control_group_id": "GSE_SYNTH_EX_ctrl",
+                "unit_of_replication": "animal",
+                "context": {
+                    "taxon": "NCBITaxon:10090",
+                    "anatomy": "UBERON:0002107",
+                    "model_system": "animal_in_vivo",
+                    "sex": "not_reported",
+                    "age_or_stage": "adult",
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (ddir / "parse.py").write_text(
+        "import pandas as pd\nfrom a4b import sdk\ndef load_dataset(input_dir):\n"
+        '    samples_df = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n    raw = {}\n'
+        + "\n".join(lib_lines)
+        + "\n    return samples_df, pd.DataFrame(raw)\n",
+        encoding="utf-8",
+    )
+
+    chk_out = tmp_path / "chk_out"
+    res, _ = check_dataset_dir(ddir, repo_root=DEMO_ROOT, execute_untrusted=True, out_dir=chk_out)
+    assert res.passed, res.hard_errors
+    assert res.info.get("exclusions_file") == READER_EXCLUSIONS_FILE
+    ex_csv = chk_out / READER_EXCLUSIONS_FILE
+    assert ex_csv.is_file()
+    with ex_csv.open(newline="", encoding="utf-8") as fh:
+        ex_rows = list(csv.DictReader(fh))
+    kinds = {r["kind"] for r in ex_rows}
+    assert kinds == {"feature", "requested_barcode", "cells"}
+    assert any(r["kind"] == "feature" and r["item_id"] == "FAKE_AB_EX" for r in ex_rows)
+    assert any(r["kind"] == "requested_barcode" and r["item_id"] == "FAKE_MISSING_BC" for r in ex_rows)
+    assert any(r["kind"] == "cells" and r["count"] == "1" for r in ex_rows)
+
+    tables_dir = tmp_path / "tables"
+    rec = parse_dataset_to_tables(ddir, tables_dir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert rec["exclusions_file"] == READER_EXCLUSIONS_FILE
+    assert (tables_dir / READER_EXCLUSIONS_FILE).is_file()
+
+    vec_dir = tmp_path / "vectors"
+    receipt = run_models_from_tables(ddir, tables_dir, vec_dir, hash_tables(tables_dir), repo_root=DEMO_ROOT)
+    assert receipt["info"]["exclusions_file"] == READER_EXCLUSIONS_FILE
+    assert (vec_dir / READER_EXCLUSIONS_FILE).is_file()
+
+    # Re-running check_dataset_dir on clean GSE_DEMO_01 into chk_out removes stale exclusions.csv
+    res_clean, _ = check_dataset_dir(
+        DEMO_ROOT / "datasets" / "GSE_DEMO_01", repo_root=DEMO_ROOT, execute_untrusted=True, out_dir=chk_out
+    )
+    assert res_clean.passed
+    assert not (chk_out / READER_EXCLUSIONS_FILE).exists()
+
+
+def test_fu5_unguarded_baseline_does_not_leak_into_guarded_adapter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dense = np.array([[2, 1], [0, 3]], dtype=np.int32)
+    features = [("FAKE_G1", "N1", "Gene Expression"), ("FAKE_G2", "N2", "Gene Expression")]
+    barcodes = ["FAKE_C1", "FAKE_C2"]
+    mtx, feat, bc = _write_10x_mtx(tmp_path, dense, features, barcodes, gzipped=False)
+
+    rss_vals = [100.0]
+    monkeypatch.setattr(_tenx, "_BASELINE_RSS_MB", None)
+    monkeypatch.setattr(_tenx, "_current_rss_mb", lambda: rss_vals[0])
+    monkeypatch.setattr(_tenx, "_peak_rss_mb", lambda: rss_vals[0])
+    monkeypatch.delenv("A4B_MAX_MEMORY_MB", raising=False)
+
+    # Earlier unguarded read captures _BASELINE_RSS_MB = 100.0
+    sdk.read_10x_mtx_pseudobulk(str(tmp_path), mtx, feat, bc, max_memory_mb=32.0)
+    assert _tenx._BASELINE_RSS_MB == 100.0
+
+    # Later host memory rises to 500 MB before entering guard with 50 MB limit
+    rss_vals[0] = 500.0
+    monkeypatch.setenv("A4B_MAX_MEMORY_MB", "50")
+    with _tenx._adapter_execution_guard():
+        rss_vals[0] = 505.0
+        pb = sdk.read_10x_mtx_pseudobulk(str(tmp_path), mtx, feat, bc, max_memory_mb=32.0)
+        assert pb.to_dict() == {"FAKE_G1": 3, "FAKE_G2": 3}
+    assert _tenx._BASELINE_RSS_MB == 100.0
+
+
+def test_fu6_f1_zero_nnz_whitespace_only_mtx_succeeds(tmp_path: Path) -> None:
+    (tmp_path / "f.tsv").write_text("FAKE_G1\tN1\tGene Expression\nFAKE_G2\tN2\tGene Expression\n", encoding="utf-8")
+    (tmp_path / "b.tsv").write_text("FAKE_C1\nFAKE_C2\n", encoding="utf-8")
+
+    for idx, body in enumerate(
+        (
+            b"%%MatrixMarket matrix coordinate integer general\n2 2 0\n\n",
+            b"%%MatrixMarket matrix coordinate integer general\n2 2 0\n   \t  \n\r\n",
+            b"%%MatrixMarket matrix coordinate integer general\n2 2 0\n" + (b" " * 1023 + b"\n") * 4200,
+        )
+    ):
+        name = f"zero_ws_{idx}.mtx"
+        (tmp_path / name).write_bytes(body)
+        pb = sdk.read_10x_mtx_pseudobulk(str(tmp_path), name, "f.tsv", "b.tsv")
+        assert pb.to_dict() == {"FAKE_G1": 0, "FAKE_G2": 0}
+        sp_res = sdk.read_10x_mtx_sparse(str(tmp_path), name, "f.tsv", "b.tsv")
+        assert sp_res["matrix"].shape == (2, 2) and sp_res["matrix"].nnz == 0
+
+
+def test_fu7_large_uncompressed_mtx_conservative_refusal_before_read(tmp_path: Path) -> None:
+    (tmp_path / "f.tsv").write_text("FAKE_G1\tN1\tGene Expression\nFAKE_G2\tN2\tGene Expression\n", encoding="utf-8")
+    (tmp_path / "b.tsv").write_text("FAKE_C1\nFAKE_C2\n", encoding="utf-8")
+    big_mtx = tmp_path / "large_uncompressed.mtx"
+    big_mtx.write_bytes(
+        b"%%MatrixMarket matrix coordinate integer general\n2 2 1\n"
+        + (b" " * 1024 + b"\n") * 1100
+        + b"1 1 7\n"
+    )
+    with pytest.raises(MemoryError, match="Raw input file size"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), big_mtx.name, "f.tsv", "b.tsv", max_memory_mb=0.5)
+    with pytest.raises(MemoryError, match="Raw input file size"):
+        sdk.read_10x_mtx_sparse(str(tmp_path), big_mtx.name, "f.tsv", "b.tsv", max_memory_mb=0.5)
+
+
+def test_fu8_f3_real_matrix_reporting_integer_guard_and_null_author_spec(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "f.tsv").write_text("FAKE_G1\tN1\tGene Expression\nFAKE_G2\tN2\tGene Expression\n", encoding="utf-8")
+    (tmp_path / "b.tsv").write_text("FAKE_C1\nFAKE_C2\n", encoding="utf-8")
+
+    (tmp_path / "int.mtx").write_text(
+        "%%MatrixMarket matrix coordinate integer general\n2 2 1\n1 1 5\n", encoding="utf-8"
+    )
+    (tmp_path / "real_frac.mtx").write_text(
+        "%%MatrixMarket matrix coordinate real general\n2 2 2\n1 1 0.5\n1 2 0.5\n", encoding="utf-8"
+    )
+    _, int_rep = sdk.read_10x_mtx_pseudobulk(str(tmp_path), "int.mtx", "f.tsv", "b.tsv", return_report=True)
+    assert int_rep["matrix_field"] == "integer"
+    assert int_rep["data_dtype"] == "int64"
+    assert int_rep["has_fractional_values"] is False
+
+    pb_real, real_rep = sdk.read_10x_mtx_pseudobulk(str(tmp_path), "real_frac.mtx", "f.tsv", "b.tsv", return_report=True)
+    assert float(pb_real["FAKE_G1"]) == pytest.approx(1.0)
+    assert real_rep["matrix_field"] == "real"
+    assert real_rep["data_dtype"] == "float64"
+    assert real_rep["has_fractional_values"] is True
+
+    with pytest.raises(ValueError, match="require_integer=True"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "real_frac.mtx", "f.tsv", "b.tsv", require_integer=True)
+
+    if _has_h5py():
+        _write_10x_h5_v3(
+            tmp_path / "float.h5",
+            np.array([[0.5, 0.5], [1.0, 0.0]], dtype=np.float32),
+            ["FAKE_G1", "FAKE_G2"],
+            ["N1", "N2"],
+            ["Gene Expression", "Gene Expression"],
+            ["FAKE_C1", "FAKE_C2"],
+            dtype=np.float32,
+        )
+        _, h5_rep = sdk.read_10x_h5_pseudobulk(str(tmp_path), "float.h5", return_report=True)
+        assert h5_rep["matrix_field"] == "real"
+        assert h5_rep["data_dtype"] == "float32"
+        assert h5_rep["has_fractional_values"] is True
+        with pytest.raises(ValueError, match="require_integer=True"):
+            sdk.read_10x_h5_pseudobulk(str(tmp_path), "float.h5", require_integer=True)
+
+    # checker.py refuses declared_scale: raw_counts when a 10x reader summed fractional values (even if totals sum to 1.0)
+    ddir = tmp_path / "datasets" / "GSE_SYNTH_REAL"
+    fdir = ddir / "fixtures"
+    cdir = ddir / "contrasts"
+    fdir.mkdir(parents=True)
+    cdir.mkdir(parents=True)
+    (fdir / "f.tsv").write_text("ENSMUSG00000029752\tAsns\tGene Expression\nENSMUSG00000038508\tGdf15\tGene Expression\n", encoding="utf-8")
+    (fdir / "b.tsv").write_text("C1\nC2\n", encoding="utf-8")
+    (fdir / "m.mtx").write_text("%%MatrixMarket matrix coordinate real general\n2 2 4\n1 1 0.5\n1 2 0.5\n2 1 1.0\n2 2 1.0\n", encoding="utf-8")
+    ss = pd.DataFrame(
+        [{"sample_id": f"S{i}", "replicate_unit_id": f"A{i}", "treatment": "ctrl" if i <= 3 else "trt"} for i in range(1, 7)]
+    )
+    ss_path = fdir / "sample_sheet.tsv"
+    ss.to_csv(ss_path, sep="\t", index=False)
+    sources = [
+        {"url": f"https://example.org/{fn}", "local_name": fn, "sha256": _sha256(fdir / fn), "bytes": (fdir / fn).stat().st_size}
+        for fn in ("sample_sheet.tsv", "m.mtx", "f.tsv", "b.tsv")
+    ]
+    (ddir / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "registry_version": "2026.12.ensembl-verified-v0.2",
+                "dataset_id": "GSE_SYNTH_REAL",
+                "taxon": "NCBITaxon:10090",
+                "modality": "EFO:0008913",
+                "declared_scale": "raw_counts",
+                "unit_of_replication": "animal",
+                "replicate_unit_evidence": "repository_metadata",
+                "expected_sample_count": 6,
+                "sources": sources,
+                "exclusions": [],
+                "positive_controls": [],
+                "parser": {"entrypoint": "parse.py:load_dataset"},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (cdir / "c1.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "contrast_id": "GSE_SYNTH_REAL.c1",
+                "dataset_id": "GSE_SYNTH_REAL",
+                "question_title": "Real-valued 10x guard test",
+                "variable": {"kind": "drug", "target": "UNRESOLVED:FAKE_DRUG"},
+                "variable_type": "two_group",
+                "group_column": "treatment",
+                "case_value": "trt",
+                "reference_value": "ctrl",
+                "donor_pool_id": "GSE_SYNTH_REAL_cohort",
+                "shared_control_group_id": "GSE_SYNTH_REAL_ctrl",
+                "unit_of_replication": "animal",
+                "context": {
+                    "taxon": "NCBITaxon:10090",
+                    "anatomy": "UBERON:0002107",
+                    "model_system": "animal_in_vivo",
+                    "sex": "not_reported",
+                    "age_or_stage": "adult",
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (ddir / "parse.py").write_text(
+        "import pandas as pd\nfrom a4b import sdk\ndef load_dataset(input_dir):\n"
+        '    s = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        '    pb = sdk.read_10x_mtx_pseudobulk(input_dir, "m.mtx", "f.tsv", "b.tsv")\n'
+        '    return s, pd.DataFrame({sid: pb for sid in s["sample_id"]})\n',
+        encoding="utf-8",
+    )
+    res_real, _ = check_dataset_dir(ddir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert not res_real.passed
+    assert any("fractional values" in e for e in res_real.hard_errors)
+
+    # F3: author_model_spec: None in unvalidated contrast dict passed to models.py does not raise AttributeError
+    int_ddir = tmp_path / "datasets" / "GSE_SYNTH_F3"
+    int_fdir = int_ddir / "fixtures"
+    int_cdir = int_ddir / "contrasts"
+    int_fdir.mkdir(parents=True)
+    int_cdir.mkdir(parents=True)
+    (int_fdir / "f.tsv").write_text(
+        "ENSMUSG00000029752\tAsns\tGene Expression\nENSMUSG00000038508\tGdf15\tGene Expression\n", encoding="utf-8"
+    )
+    (int_fdir / "b.tsv").write_text("C1\nC2\n", encoding="utf-8")
+    for fn, text in (
+        ("m1.mtx", "%%MatrixMarket matrix coordinate integer general\n2 2 2\n1 1 10\n2 2 20\n"),
+        ("m2.mtx", "%%MatrixMarket matrix coordinate integer general\n2 2 2\n1 1 12\n2 2 18\n"),
+    ):
+        (int_fdir / fn).write_text(text, encoding="utf-8")
+    ss3 = pd.DataFrame(
+        [
+            {
+                "sample_id": f"S{i}",
+                "replicate_unit_id": f"A{i}",
+                "treatment": "ctrl" if i <= 3 else "trt",
+                "mtx": "m1.mtx" if i % 2 else "m2.mtx",
+            }
+            for i in range(1, 7)
+        ]
+    )
+    ss3_path = int_fdir / "sample_sheet.tsv"
+    ss3[["sample_id", "replicate_unit_id", "treatment"]].to_csv(ss3_path, sep="\t", index=False)
+    f3_sources = [
+        {"url": f"https://example.org/{fn}", "local_name": fn, "sha256": _sha256(int_fdir / fn), "bytes": (int_fdir / fn).stat().st_size}
+        for fn in ("sample_sheet.tsv", "m1.mtx", "m2.mtx", "f.tsv", "b.tsv")
+    ]
+    (int_ddir / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "registry_version": "2026.12.ensembl-verified-v0.2",
+                "dataset_id": "GSE_SYNTH_F3",
+                "taxon": "NCBITaxon:10090",
+                "modality": "EFO:0008913",
+                "declared_scale": "raw_counts",
+                "unit_of_replication": "animal",
+                "replicate_unit_evidence": "repository_metadata",
+                "expected_sample_count": 6,
+                "sources": f3_sources,
+                "exclusions": [],
+                "positive_controls": [],
+                "parser": {"entrypoint": "parse.py:load_dataset"},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (int_cdir / "c1.yaml").write_text((cdir / "c1.yaml").read_text(encoding="utf-8").replace("GSE_SYNTH_REAL", "GSE_SYNTH_F3"), encoding="utf-8")
+    (int_ddir / "parse.py").write_text(
+        "import pandas as pd\nfrom a4b import sdk\ndef load_dataset(input_dir):\n"
+        '    s = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        '    pb1 = sdk.read_10x_mtx_pseudobulk(input_dir, "m1.mtx", "f.tsv", "b.tsv")\n'
+        '    pb2 = sdk.read_10x_mtx_pseudobulk(input_dir, "m2.mtx", "f.tsv", "b.tsv")\n'
+        '    return s, pd.DataFrame({sid: (pb1 if i % 2 else pb2) for i, sid in enumerate(s["sample_id"], 1)})\n',
+        encoding="utf-8",
+    )
+    f3_tables = tmp_path / "f3_tables"
+    parse_dataset_to_tables(int_ddir, f3_tables, repo_root=DEMO_ROOT, execute_untrusted=True)
+    orig_safe_load = yaml.safe_load
+    c1_loads = [0]
+
+    def _safe_load_null_spec(text, *args, **kwargs):
+        doc = orig_safe_load(text, *args, **kwargs)
+        if isinstance(doc, dict) and doc.get("contrast_id") == "GSE_SYNTH_F3.c1":
+            c1_loads[0] += 1
+            if c1_loads[0] >= 2:
+                doc["author_model_spec"] = None
+        return doc
+
+    monkeypatch.setattr("a4b.models.yaml.safe_load", _safe_load_null_spec)
+    f3_receipt = run_models_from_tables(
+        int_ddir, f3_tables, tmp_path / "f3_out", hash_tables(f3_tables), repo_root=DEMO_ROOT
+    )
+    assert f3_receipt["vector_files"]
+
+
+def _make_synth_10x_dataset(
+    tmp_path: Path,
+    dataset_id: str,
+    fixtures_writer,
+    parse_py_text: str,
+    *,
+    n_samples: int = 6,
+) -> Path:
+    ddir = tmp_path / "datasets" / dataset_id
+    fdir = ddir / "fixtures"
+    cdir = ddir / "contrasts"
+    fdir.mkdir(parents=True)
+    cdir.mkdir(parents=True)
+
+    extra_names = fixtures_writer(fdir)
+    sample_rows = [
+        {"sample_id": f"S{i}", "replicate_unit_id": f"A{i}", "treatment": "ctrl" if i <= n_samples // 2 else "trt"}
+        for i in range(1, n_samples + 1)
+    ]
+    ss_path = fdir / "sample_sheet.tsv"
+    pd.DataFrame(sample_rows).to_csv(ss_path, sep="\t", index=False)
+    all_names = ["sample_sheet.tsv", *extra_names]
+    sources = [
+        {
+            "url": f"https://example.org/{dataset_id}/{fn}",
+            "local_name": fn,
+            "sha256": _sha256(fdir / fn),
+            "bytes": (fdir / fn).stat().st_size,
+        }
+        for fn in all_names
+    ]
+    (ddir / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "registry_version": "2026.12.ensembl-verified-v0.2",
+                "dataset_id": dataset_id,
+                "taxon": "NCBITaxon:10090",
+                "modality": "EFO:0008913",
+                "declared_scale": "raw_counts",
+                "unit_of_replication": "animal",
+                "replicate_unit_evidence": "repository_metadata",
+                "expected_sample_count": n_samples,
+                "sources": sources,
+                "exclusions": [],
+                "positive_controls": [],
+                "parser": {"entrypoint": "parse.py:load_dataset"},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (cdir / "c1.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "0.1",
+                "contrast_id": f"{dataset_id}.c1",
+                "dataset_id": dataset_id,
+                "question_title": "Synthetic 10x verification contrast",
+                "variable": {"kind": "drug", "target": "UNRESOLVED:FAKE_DRUG"},
+                "variable_type": "two_group",
+                "group_column": "treatment",
+                "case_value": "trt",
+                "reference_value": "ctrl",
+                "donor_pool_id": f"{dataset_id}_cohort",
+                "shared_control_group_id": f"{dataset_id}_ctrl",
+                "unit_of_replication": "animal",
+                "context": {
+                    "taxon": "NCBITaxon:10090",
+                    "anatomy": "UBERON:0002107",
+                    "model_system": "animal_in_vivo",
+                    "sex": "not_reported",
+                    "age_or_stage": "adult",
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (ddir / "parse.py").write_text(parse_py_text, encoding="utf-8")
+    return ddir
+
+
+def test_f6_f4_subprocess_ipc_exclusions_and_stale_cleanup(tmp_path: Path) -> None:
+    reg = Registry.load(DEMO_ROOT)
+    mouse_genes = sorted(
+        tid for tid, term in reg.terms.items() if term.get("type") == "gene" and term.get("taxon") == "NCBITaxon:10090"
+    )[:30]
+    features = [(gid, f"SYM_{i}", "Gene Expression") for i, gid in enumerate(mouse_genes)]
+    features.append(("FAKE_AB_SP", "PROT_SP", "Antibody Capture"))
+
+    rng = np.random.default_rng(606)
+    dense = rng.integers(10, 50, size=(len(features), 3), dtype=np.int64)
+    barcodes = ["BC_1", "BC_2", "BC_DROP"]
+
+    def _write_fixtures(fdir: Path) -> list[str]:
+        mtx, feat, bc = _write_10x_mtx(fdir, dense, features, barcodes, prefix="sp_", gzipped=True)
+        return [mtx, feat, bc]
+
+    # Lazy import inside load_dataset + sparse reader exercises both lazy guard activation and K23 via subprocess IPC.
+    parse_py = (
+        "import numpy as np\n"
+        "import pandas as pd\n"
+        "def load_dataset(input_dir):\n"
+        "    from a4b import sdk\n"
+        '    samples_df = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        "    sp_res = sdk.read_10x_mtx_sparse(\n"
+        '        input_dir, "sp_matrix.mtx.gz", "sp_features.tsv.gz", "sp_barcodes.tsv.gz",\n'
+        '        cell_barcodes=["BC_1", "BC_2", "FAKE_MISSING_BC"], allow_missing_barcodes=True,\n'
+        "    )\n"
+        '    vec = np.asarray(sp_res["matrix"].sum(axis=1)).ravel()\n'
+        '    pb = pd.Series(vec, index=sp_res["features"])\n'
+        '    return samples_df, pd.DataFrame({sid: pb for sid in samples_df["sample_id"]})\n'
+    )
+    ddir = _make_synth_10x_dataset(tmp_path, "GSE_SYNTH_F6", _write_fixtures, parse_py)
+
+    run_out = tmp_path / "run_out"
+    receipt = run_dataset_models(ddir, out_dir=run_out, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert receipt["info"]["exclusions_file"] == READER_EXCLUSIONS_FILE
+    ex_csv = run_out / READER_EXCLUSIONS_FILE
+    assert ex_csv.is_file()
+    with ex_csv.open(newline="", encoding="utf-8") as fh:
+        ex_rows = list(csv.DictReader(fh))
+    assert {r["kind"] for r in ex_rows} == {"feature", "requested_barcode", "cells"}
+    assert any(r["kind"] == "feature" and r["item_id"] == "FAKE_AB_SP" for r in ex_rows)
+    assert any(r["kind"] == "requested_barcode" and r["item_id"] == "FAKE_MISSING_BC" for r in ex_rows)
+    assert any(r["kind"] == "cells" and r["count"] == "1" for r in ex_rows)
+
+    # K28: parse_dataset_to_tables removes stale exclusions.csv when re-run on clean dataset.
+    tables_dir = tmp_path / "tables_clean"
+    rec_ex = parse_dataset_to_tables(ddir, tables_dir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert rec_ex["exclusions_file"] == READER_EXCLUSIONS_FILE
+    assert (tables_dir / READER_EXCLUSIONS_FILE).is_file()
+    clean_ds = DEMO_ROOT / "datasets" / "GSE_DEMO_01"
+    rec_clean = parse_dataset_to_tables(clean_ds, tables_dir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert "exclusions_file" not in rec_clean
+    assert not (tables_dir / READER_EXCLUSIONS_FILE).exists()
+
+    # K29: run_models_from_tables removes stale exclusions.csv when re-run on clean dataset.
+    clean_vec = tmp_path / "vec_stale"
+    clean_vec.mkdir()
+    stale_models = clean_vec / READER_EXCLUSIONS_FILE
+    stale_models.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x_mtx,feature,OLD,1,r\n", encoding="utf-8")
+    receipt_clean = run_models_from_tables(
+        clean_ds, tables_dir, clean_vec, hash_tables(tables_dir), repo_root=DEMO_ROOT
+    )
+    assert "exclusions_file" not in receipt_clean["info"]
+    assert not stale_models.exists()
+
+    # F4: check_dataset_dir removes stale exclusions.csv when adapter fails or returns non-DataFrame output.
+    fail_ds = _make_synth_10x_dataset(
+        tmp_path / "fail_exec",
+        "GSE_SYNTH_FAIL",
+        _write_fixtures,
+        "def load_dataset(input_dir):\n    raise RuntimeError('boom')\n",
+    )
+    chk_fail_out = tmp_path / "chk_fail_out"
+    chk_fail_out.mkdir()
+    stale_chk = chk_fail_out / READER_EXCLUSIONS_FILE
+    stale_chk.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x_mtx,feature,OLD,1,r\n", encoding="utf-8")
+    res_fail, _ = check_dataset_dir(fail_ds, repo_root=DEMO_ROOT, execute_untrusted=True, out_dir=chk_fail_out)
+    assert not res_fail.passed
+    assert not stale_chk.exists()
+
+
+def test_k23_k24_k25_k34_f3_reader_reports_and_guard_reset(tmp_path: Path) -> None:
+    dense = np.array([[5, 2, 1], [4, 0, 3]], dtype=np.int32)
+    features = [("FAKE_G1", "N1", "Gene Expression"), ("FAKE_AB", "P1", "Antibody Capture")]
+    barcodes = ["C1", "C2", "C3"]
+    mtx, feat, bc = _write_10x_mtx(tmp_path, dense, features, barcodes, gzipped=True)
+
+    # F3 + K23 + K34: deep-copy protection, sparse MTX report recording, and guard reset on exit.
+    with _tenx._adapter_execution_guard():
+        _, rep_pb = sdk.read_10x_mtx_pseudobulk(
+            str(tmp_path), mtx, feat, bc, cell_barcodes=["C1", "C2"], return_report=True
+        )
+        rep_pb["exclusions"].clear()
+        rep_pb["dropped_features"].clear()
+        sp_mtx = sdk.read_10x_mtx_sparse(str(tmp_path), mtx, feat, bc, cell_barcodes=["C1"])
+        assert sp_mtx["n_features_dropped"] == 1
+        recorded = _tenx._get_recorded_reader_reports()
+        assert len(recorded) == 2
+        assert [e["id"] for e in recorded[0]["exclusions"]] == ["FAKE_AB"]
+        assert recorded[1]["source_file"] == mtx
+        assert recorded[1]["n_cells_dropped"] == 2
+
+        with _tenx._adapter_execution_guard():
+            assert _tenx._get_recorded_reader_reports() == []
+            sdk.read_10x_mtx_sparse(str(tmp_path), mtx, feat, bc)
+            assert len(_tenx._get_recorded_reader_reports()) == 1
+        assert len(_tenx._get_recorded_reader_reports()) == 2
+
+    # K34: exiting guard resets bucket so outside reads do not accumulate.
+    assert _tenx._get_recorded_reader_reports() == []
+    sdk.read_10x_mtx_pseudobulk(str(tmp_path), mtx, feat, bc)
+    assert _tenx._get_recorded_reader_reports() == []
+
+    # K24 + K25: H5 pseudobulk and sparse report recording.
+    if _has_h5py():
+        _write_10x_h5_v3(
+            tmp_path / "rec.h5",
+            dense,
+            ["FAKE_G1", "FAKE_AB"],
+            ["N1", "P1"],
+            ["Gene Expression", "Antibody Capture"],
+            barcodes,
+        )
+        with _tenx._adapter_execution_guard():
+            _, h5_pb_rep = sdk.read_10x_h5_pseudobulk(
+                str(tmp_path), "rec.h5", cell_barcodes=["C1"], return_report=True
+            )
+            h5_sp_rep = sdk.read_10x_h5_sparse(str(tmp_path), "rec.h5", cell_barcodes=["C1", "C2"])
+            assert h5_pb_rep["n_features_dropped"] == 1
+            assert h5_sp_rep["n_features_dropped"] == 1
+            h5_rec = _tenx._get_recorded_reader_reports()
+            assert len(h5_rec) == 2
+            assert h5_rec[0]["format"] == "10x_h5" and h5_rec[0]["n_cells_dropped"] == 2
+            assert h5_rec[1]["format"] == "10x_h5" and h5_rec[1]["n_cells_dropped"] == 1
+        assert _tenx._get_recorded_reader_reports() == []
+
+
+def test_k12_k14_k15_k16_fractional_detection_all_readers(tmp_path: Path) -> None:
+    (tmp_path / "f.tsv").write_text(
+        "FAKE_G1\tN1\tGene Expression\nFAKE_AB\tP1\tAntibody Capture\n", encoding="utf-8"
+    )
+    (tmp_path / "b.tsv").write_text("C1\nC2\n", encoding="utf-8")
+
+    # K12: read_10x_mtx_sparse fractional vs integer-valued real vs dropped-only fractional.
+    (tmp_path / "sp_frac.mtx").write_text(
+        "%%MatrixMarket matrix coordinate real general\n2 2 2\n1 1 0.25\n2 2 0.5\n", encoding="utf-8"
+    )
+    (tmp_path / "sp_int_real.mtx").write_text(
+        "%%MatrixMarket matrix coordinate real general\n2 2 2\n1 1 2.0\n2 2 0.5\n", encoding="utf-8"
+    )
+    sp_frac = sdk.read_10x_mtx_sparse(str(tmp_path), "sp_frac.mtx", "f.tsv", "b.tsv")
+    assert sp_frac["matrix_field"] == "real"
+    assert sp_frac["data_dtype"] == "float64"
+    assert sp_frac["has_fractional_values"] is True
+
+    sp_kept_int = sdk.read_10x_mtx_sparse(
+        str(tmp_path), "sp_int_real.mtx", "f.tsv", "b.tsv", feature_type="Gene Expression"
+    )
+    assert sp_kept_int["matrix_field"] == "real"
+    assert sp_kept_int["has_fractional_values"] is False
+
+    if _has_h5py():
+        # K14 + K15 + K16: H5 fractional detection across kept-only scoping, big-cell chunking, and sparse H5.
+        _write_10x_h5_v3(
+            tmp_path / "h5_dropped_frac.h5",
+            np.array([[2.0, 1.0], [0.5, 0.25]], dtype=np.float32),
+            ["FAKE_G1", "FAKE_AB"],
+            ["N1", "P1"],
+            ["Gene Expression", "Antibody Capture"],
+            ["C1", "C2"],
+            dtype=np.float32,
+        )
+        _, pb_scoped = sdk.read_10x_h5_pseudobulk(
+            str(tmp_path), "h5_dropped_frac.h5", feature_type="Gene Expression", return_report=True
+        )
+        assert pb_scoped["has_fractional_values"] is False
+
+        _write_10x_h5_v3(
+            tmp_path / "h5_all_frac.h5",
+            np.array([[0.5, 1.0], [1.5, 0.0]], dtype=np.float32),
+            ["FAKE_G1", "FAKE_G2"],
+            ["N1", "N2"],
+            ["Gene Expression", "Gene Expression"],
+            ["C1", "C2"],
+            dtype=np.float32,
+        )
+        # K15: big-cell branch (cell C1 has 2 nonzeros > chunk_size=1; subset barcodes so all_cells=False).
+        _, pb_bigcell = sdk.read_10x_h5_pseudobulk(
+            str(tmp_path), "h5_all_frac.h5", cell_barcodes=["C1"], chunk_size=1, return_report=True
+        )
+        assert pb_bigcell["has_fractional_values"] is True
+
+        # K16: H5 sparse fractional detection (both multi-cell chunk and big-cell chunk_size=1).
+        sp_h5_norm = sdk.read_10x_h5_sparse(str(tmp_path), "h5_all_frac.h5")
+        assert sp_h5_norm["matrix_field"] == "real"
+        assert sp_h5_norm["data_dtype"] == "float32"
+        assert sp_h5_norm["has_fractional_values"] is True
+
+        sp_h5_big = sdk.read_10x_h5_sparse(str(tmp_path), "h5_all_frac.h5", chunk_size=1)
+        assert sp_h5_big["has_fractional_values"] is True
+
+        sp_h5_scoped = sdk.read_10x_h5_sparse(
+            str(tmp_path), "h5_dropped_frac.h5", feature_type="Gene Expression"
+        )
+        assert sp_h5_scoped["has_fractional_values"] is False
+
+
+def test_k20_k21_real_matrix_soft_flag_and_models_reader_reports(tmp_path: Path) -> None:
+    def _write_real_int_fixtures(fdir: Path) -> list[str]:
+        (fdir / "f.tsv").write_text(
+            "ENSMUSG00000029752\tAsns\tGene Expression\nENSMUSG00000038508\tGdf15\tGene Expression\n",
+            encoding="utf-8",
+        )
+        (fdir / "b.tsv").write_text("C1\nC2\n", encoding="utf-8")
+        (fdir / "m1.mtx").write_text(
+            "%%MatrixMarket matrix coordinate real general\n2 2 2\n1 1 10.0\n2 2 20.0\n", encoding="utf-8"
+        )
+        (fdir / "m2.mtx").write_text(
+            "%%MatrixMarket matrix coordinate real general\n2 2 2\n1 1 12.0\n2 2 18.0\n", encoding="utf-8"
+        )
+        return ["f.tsv", "b.tsv", "m1.mtx", "m2.mtx"]
+
+    parse_py = (
+        "import pandas as pd\n"
+        "from a4b import sdk\n"
+        "def load_dataset(input_dir):\n"
+        '    s = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        '    pb1 = sdk.read_10x_mtx_pseudobulk(input_dir, "m1.mtx", "f.tsv", "b.tsv")\n'
+        '    pb2 = sdk.read_10x_mtx_pseudobulk(input_dir, "m2.mtx", "f.tsv", "b.tsv")\n'
+        '    return s, pd.DataFrame({sid: (pb1 if i % 2 else pb2) for i, sid in enumerate(s["sample_id"], 1)})\n'
+    )
+    ddir = _make_synth_10x_dataset(tmp_path, "GSE_SYNTH_REAL_INT", _write_real_int_fixtures, parse_py)
+
+    # K20: checker emits real_valued_10x_matrix soft flag on raw_counts with integer-valued real MTX.
+    res, _ = check_dataset_dir(ddir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert res.passed, res.hard_errors
+    assert any("real_valued_10x_matrix" in f for f in res.soft_flags)
+
+    # K21: run_models_from_tables passes record["reader_reports"] into check_dataset_tables.
+    tables_dir = tmp_path / "tables"
+    parse_dataset_to_tables(ddir, tables_dir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    receipt = run_models_from_tables(
+        ddir, tables_dir, tmp_path / "vec_out", hash_tables(tables_dir), repo_root=DEMO_ROOT
+    )
+    assert any("real_valued_10x_matrix" in f for f in receipt["soft_flags"])
+
+    # Also verify run_models_from_tables rejects fractional reader_reports in tables_record.json.
+    rec_path = tables_dir / TABLES_RECORD_NAME
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["reader_reports"][0]["has_fractional_values"] = True
+    rec_path.write_text(json.dumps(rec), encoding="utf-8")
+    with pytest.raises(ValueError, match="fractional values"):
+        run_models_from_tables(
+            ddir, tables_dir, tmp_path / "vec_bad", hash_tables(tables_dir), repo_root=DEMO_ROOT
+        )
+
+
+def test_k31_k32_exclusions_row_cap_and_tables_record_validation(tmp_path: Path) -> None:
+    # K31: both write_reader_exclusions_csv and _write_sanitized_csv enforce max_rows.
+    rows = [{"source_file": "m.mtx", "format": "10x_mtx", "kind": "feature", "item_id": f"F{i}", "reason": "r"} for i in range(3)]
+    with pytest.raises(ValueError, match="exceeding cap"):
+        write_reader_exclusions_csv(tmp_path, "DS", rows, max_rows=2)
+    raw_rows = [{"dataset_id": "DS", "source_file": "m.mtx", "format": "10x_mtx", "kind": "feature", "item_id": f"F{i}", "count": "1", "reason": "r"} for i in range(3)]
+    with pytest.raises(ValueError, match="exceeding cap"):
+        _write_sanitized_csv(
+            tmp_path, READER_EXCLUSIONS_FILE, READER_EXCLUSIONS_COLUMNS, raw_rows, max_rows=2, max_bytes=1024 * 1024
+        )
+
+    # K32: load_dataset_tables rejects invalid reader_exclusions and reader_reports in tables_record.json.
+    tables_dir = tmp_path / "tables"
+    demo_ds = DEMO_ROOT / "datasets" / "GSE_DEMO_01"
+    parse_dataset_to_tables(demo_ds, tables_dir, repo_root=DEMO_ROOT, execute_untrusted=True)
+    hashes = hash_tables(tables_dir)
+    rec_path = tables_dir / TABLES_RECORD_NAME
+    orig = json.loads(rec_path.read_text(encoding="utf-8"))
+
+    for bad_ex in ("not-a-list", ["not-a-dict"], [{} for _ in range(MAX_READER_EXCLUSIONS_ROWS + 1)]):
+        bad = dict(orig)
+        bad["reader_exclusions"] = bad_ex
+        rec_path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(ValueError, match="reader_exclusions"):
+            load_dataset_tables(tables_dir, demo_ds, hashes)
+
+    bad_rep = dict(orig)
+    bad_rep["reader_reports"] = "not-a-list"
+    rec_path.write_text(json.dumps(bad_rep), encoding="utf-8")
+    with pytest.raises(ValueError, match="reader_reports"):
+        load_dataset_tables(tables_dir, demo_ds, hashes)
+
+
+def test_f1_features_column_cap_and_f5_tiny_limit_mtx(tmp_path: Path) -> None:
+    # F1: features file with excessive tab-separated columns fails loudly before storing tokens.
+    (tmp_path / "b.tsv").write_text("C1\n", encoding="utf-8")
+    (tmp_path / "m.mtx").write_text("%%MatrixMarket matrix coordinate integer general\n1 1 1\n1 1 5\n", encoding="utf-8")
+    many_cols = "\t".join(["FAKE_G1", "N1", "Gene Expression"] + ["x"] * 80)
+    (tmp_path / "many_cols.tsv").write_text(many_cols + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Too many tab-separated columns"):
+        sdk.read_10x_mtx_pseudobulk(str(tmp_path), "m.mtx", "many_cols.tsv", "b.tsv")
+
+    # Valid multi-column features.tsv within cap works cleanly.
+    (tmp_path / "five_cols.tsv").write_text("FAKE_G1\tN1\tGene Expression\textra1\textra2\n", encoding="utf-8")
+    pb_five = sdk.read_10x_mtx_pseudobulk(str(tmp_path), "m.mtx", "five_cols.tsv", "b.tsv")
+    assert pb_five.to_dict() == {"FAKE_G1": 5}
+
+    # F5 / N1: valid 300k-entry MTX succeeds under max_memory_mb=2.0.
+    n_rows, n_cols, nnz = 300, 1000, 300_000
+    body = "".join(f"{(k % n_rows) + 1} {(k // n_rows) + 1} 1\n" for k in range(nnz))
+    (tmp_path / "n1.mtx.gz").write_bytes(
+        gzip.compress(f"%%MatrixMarket matrix coordinate integer general\n{n_rows} {n_cols} {nnz}\n{body}".encode())
+    )
+    (tmp_path / "n1_f.tsv.gz").write_bytes(
+        gzip.compress("".join(f"FAKE_G{i}\tN{i}\tGene Expression\n" for i in range(n_rows)).encode())
+    )
+    (tmp_path / "n1_b.tsv.gz").write_bytes(gzip.compress("".join(f"C{i}\n" for i in range(n_cols)).encode()))
+    s_n1 = sdk.read_10x_mtx_pseudobulk(str(tmp_path), "n1.mtx.gz", "n1_f.tsv.gz", "n1_b.tsv.gz", max_memory_mb=2.0)
+    assert int(s_n1.sum()) == nnz
+
+
+def _make_ipc_tamper_adapter_source(payload_body: str) -> str:
+    return (
+        "import inspect, json, os\n"
+        "from pathlib import Path\n"
+        "import pyarrow as pa\n"
+        "import pyarrow.parquet as pq\n"
+        "from a4b import sdk\n"
+        "def load_dataset(input_dir):\n"
+        "    s = sdk.read_tsv(input_dir, 'sample_sheet.tsv')\n"
+        "    m = sdk.read_tsv(input_dir, 'raw_counts.tsv').set_index('gene_symbol')\n"
+        "    for fr in inspect.stack():\n"
+        "        ipc_dir = fr.frame.f_locals.get('ipc_dir')\n"
+        "        if ipc_dir is not None:\n"
+        "            ipc = Path(ipc_dir)\n"
+        "            pq.write_table(pa.Table.from_pandas(s, preserve_index=False), ipc / 'samples.parquet')\n"
+        "            pq.write_table(pa.Table.from_pandas(m.reset_index(), preserve_index=False), ipc / 'matrix.parquet')\n"
+        f"{payload_body}\n"
+        "            raise SystemExit(0)\n"
+        "    return s, m\n"
+    )
+
+
+def test_reader_reports_ipc_schema_validation_and_stale_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    shutil.copytree(DEMO_ROOT, repo)
+    ds = repo / "datasets" / "GSE_DEMO_01"
+    Registry.load(repo)
+    monkeypatch.setattr("a4b.checker.lint_adapter_ast", lambda _s: [])
+    monkeypatch.setattr("a4b.checker._undeclared_reads", lambda *a, **kw: [])
+
+    base_rep = {
+        "source_file": "m.mtx",
+        "format": "10x_mtx",
+        "has_fractional_values": False,
+        "n_features_total": 10,
+        "n_features_kept": 10,
+        "n_features_dropped": 0,
+        "n_cells_total": 5,
+        "n_cells_kept": 5,
+        "n_cells_dropped": 0,
+        "n_requested_unmatched": 0,
+    }
+    bad_schema_objects = [
+        "not-a-list",
+        ["not-a-dict"],
+        [{"source_file": "m.mtx", "format": "10x_mtx"}],
+        [{**base_rep, "source_file": 123}],
+        [{**base_rep, "has_fractional_values": "no"}],
+        [{**base_rep, "n_features_total": True}],
+        [{**base_rep, "n_cells_dropped": -1}],
+        [{**base_rep, "n_features_total": "10"}],
+        [{**base_rep, "n_features_total": float("nan")}],
+        [{**base_rep, "n_cells_dropped": float("inf")}],
+        [{**base_rep, "exclusions": "not_a_list"}],
+        [{**base_rep, "exclusions": ["not_a_dict"]}],
+        [{**base_rep, "exclusions": None}],
+        [{**base_rep, "exclusions": [{"kind": "feature", "id": 123, "reason": "r"}]}],
+        [{**base_rep, "exclusions": [{"kind": "feature", "id": "F", "reason": "r"}] * (MAX_READER_EXCLUSIONS_ROWS + 1)}],
+    ]
+    for bad_obj in bad_schema_objects:
+        with pytest.raises(ValueError):
+            _validate_reader_reports(bad_obj)
+
+    bad_payloads = [
+        json.dumps([{**base_rep}]).replace("10,", "NaN,", 1),
+        json.dumps([{**base_rep}]).replace("10,", "Infinity,", 1),
+        json.dumps([{**base_rep}]).replace("10,", "-Infinity,", 1),
+        json.dumps([{**base_rep, "n_features_total": True}]),
+        json.dumps([{**base_rep, "exclusions": "not_a_list"}]),
+        json.dumps([{**base_rep, "exclusions": [{"kind": "feature", "id": "F", "reason": "r"}] * (MAX_READER_EXCLUSIONS_ROWS + 1)}]),
+    ]
+    for idx, raw_json in enumerate(bad_payloads):
+        (ds / "parse.py").write_text(
+            _make_ipc_tamper_adapter_source(
+                f"            (ipc / 'reader_reports.json').write_text({raw_json!r}, encoding='utf-8')\n"
+                "            (ipc / 'meta.json').write_text(json.dumps({\n"
+                "                'ok': True,\n"
+                "                'samples': {'preserve_index': False},\n"
+                "                'matrix': {'preserve_index': True, 'index_col': 'gene_symbol', 'index_name': None},\n"
+                "                'reader_reports_file': 'reader_reports.json',\n"
+                "            }), encoding='utf-8')"
+            ),
+            encoding="utf-8",
+        )
+        out_dir = tmp_path / f"chk_out_{idx}"
+        out_dir.mkdir()
+        stale_chk = out_dir / READER_EXCLUSIONS_FILE
+        stale_chk.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+
+        res, _ = check_dataset_dir(ds, repo_root=repo, execute_untrusted=True, out_dir=out_dir)
+        assert not res.passed
+        assert not stale_chk.exists()
+
+        tbl_dir = tmp_path / f"tbl_out_{idx}"
+        tbl_dir.mkdir()
+        stale_tbl = tbl_dir / READER_EXCLUSIONS_FILE
+        stale_tbl.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+        with pytest.raises(AdapterExecutionError) as exc_info:
+            parse_dataset_to_tables(ds, tbl_dir, repo_root=repo, execute_untrusted=True)
+        assert exc_info.value.kind == "invalid_output"
+        assert not stale_tbl.exists()
+        assert not (tbl_dir / SAMPLES_TABLE_NAME).exists()
+        assert not (tbl_dir / MATRIX_TABLE_NAME).exists()
+
+    # load_dataset_tables also rejects non-finite constants and malformed reader_reports/reader_exclusions in tables_record.json.
+    clean_repo = tmp_path / "clean_repo"
+    shutil.copytree(DEMO_ROOT, clean_repo)
+    clean_ds = clean_repo / "datasets" / "GSE_DEMO_01"
+    valid_tbl = tmp_path / "valid_tbl"
+    parse_dataset_to_tables(clean_ds, valid_tbl, repo_root=clean_repo, execute_untrusted=True)
+    hashes = hash_tables(valid_tbl)
+    rec_path = valid_tbl / TABLES_RECORD_NAME
+    orig = json.loads(rec_path.read_text(encoding="utf-8"))
+
+    bad_rec_nan = dict(orig)
+    bad_rec_nan["reader_reports"] = [{**base_rep}]
+    rec_path.write_text(json.dumps(bad_rec_nan).replace("10,", "NaN,", 1), encoding="utf-8")
+    with pytest.raises(ValueError, match="Malformed"):
+        load_dataset_tables(valid_tbl, clean_ds, hashes)
+
+    bad_rec_ex = dict(orig)
+    bad_rec_ex["reader_exclusions"] = [{"source_file": "m.mtx", "format": "10x_mtx", "kind": "feature", "item_id": "G1", "count": True, "reason": "r"}]
+    rec_path.write_text(json.dumps(bad_rec_ex), encoding="utf-8")
+    with pytest.raises(ValueError, match="reader_exclusions"):
+        load_dataset_tables(valid_tbl, clean_ds, hashes)
+
+
+def test_reader_exclusions_receipt_info_parity_across_entry_points(tmp_path: Path) -> None:
+    reg = Registry.load(DEMO_ROOT)
+    mouse_genes = sorted(
+        tid for tid, term in reg.terms.items() if term.get("type") == "gene" and term.get("taxon") == "NCBITaxon:10090"
+    )[:30]
+    features = [(gid, f"SYM_{i}", "Gene Expression") for i, gid in enumerate(mouse_genes)]
+    features.append(("FAKE_AB_PARITY", "PROT_PARITY", "Antibody Capture"))
+
+    dense = np.full((len(features), 3), 12, dtype=np.int64)
+    barcodes = ["BC_1", "BC_2", "BC_DROP"]
+
+    def _write_fixtures(fdir: Path) -> list[str]:
+        mtx, feat, bc = _write_10x_mtx(fdir, dense, features, barcodes, prefix="p_", gzipped=True)
+        return [mtx, feat, bc]
+
+    # Case 1: feature + requested_barcode + cells (n_cells_dropped > 0)
+    parse_mixed = (
+        "import pandas as pd\nfrom a4b import sdk\n"
+        "def load_dataset(input_dir):\n"
+        '    s = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        '    pb = sdk.read_10x_mtx_pseudobulk(input_dir, "p_matrix.mtx.gz", "p_features.tsv.gz", "p_barcodes.tsv.gz", '
+        'cell_barcodes=["BC_1", "BC_2", "MISSING_BC"], allow_missing_barcodes=True)\n'
+        '    return s, pd.DataFrame({sid: pb for sid in s["sample_id"]})\n'
+    )
+    ddir_mixed = _make_synth_10x_dataset(tmp_path / "mixed", "GSE_PARITY_MIX", _write_fixtures, parse_mixed)
+
+    chk_out = tmp_path / "chk_mixed"
+    res_mixed, _ = check_dataset_dir(ddir_mixed, repo_root=DEMO_ROOT, execute_untrusted=True, out_dir=chk_out)
+    assert res_mixed.passed, res_mixed.hard_errors
+    tbl_out = tmp_path / "tbl_mixed"
+    rec_mixed = parse_dataset_to_tables(ddir_mixed, tbl_out, repo_root=DEMO_ROOT, execute_untrusted=True)
+    run_out = tmp_path / "run_mixed"
+    receipt_mixed = run_dataset_models(ddir_mixed, out_dir=run_out, repo_root=DEMO_ROOT, execute_untrusted=True)
+
+    assert res_mixed.info["n_reader_exclusions"] == 3
+    assert rec_mixed["n_reader_exclusions"] == 3
+    assert receipt_mixed["info"]["n_reader_exclusions"] == 3
+    assert receipt_mixed["info"]["reader_exclusions"] == res_mixed.info["reader_exclusions"]
+    assert receipt_mixed["info"]["exclusions_file"] == READER_EXCLUSIONS_FILE
+    assert (chk_out / READER_EXCLUSIONS_FILE).read_text(encoding="utf-8") == (run_out / READER_EXCLUSIONS_FILE).read_text(encoding="utf-8")
+
+    # Case 2: feature-only exclusion (n_cells_dropped == 0)
+    parse_feat_only = (
+        "import pandas as pd\nfrom a4b import sdk\n"
+        "def load_dataset(input_dir):\n"
+        '    s = sdk.read_tsv(input_dir, "sample_sheet.tsv")\n'
+        '    pb = sdk.read_10x_mtx_pseudobulk(input_dir, "p_matrix.mtx.gz", "p_features.tsv.gz", "p_barcodes.tsv.gz")\n'
+        '    return s, pd.DataFrame({sid: pb for sid in s["sample_id"]})\n'
+    )
+    ddir_feat = _make_synth_10x_dataset(tmp_path / "feat", "GSE_PARITY_FEAT", _write_fixtures, parse_feat_only)
+    run_feat = tmp_path / "run_feat"
+    receipt_feat = run_dataset_models(ddir_feat, out_dir=run_feat, repo_root=DEMO_ROOT, execute_untrusted=True)
+    assert receipt_feat["info"]["n_reader_exclusions"] == 1
+    assert len(receipt_feat["info"]["reader_exclusions"]) == 1
+    assert receipt_feat["info"]["reader_exclusions"][0]["kind"] == "feature"
+    assert receipt_feat["info"]["exclusions_file"] == READER_EXCLUSIONS_FILE
+
+
+def test_check_dataset_dir_early_failures_clean_stale_exclusions_csv(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    shutil.copytree(DEMO_ROOT, repo)
+    ds = repo / "datasets" / "GSE_DEMO_01"
+    out_dir = tmp_path / "chk_out"
+    out_dir.mkdir()
+    stale = out_dir / READER_EXCLUSIONS_FILE
+    orig_parse = (ds / "parse.py").read_text(encoding="utf-8")
+    orig_manifest = (ds / "manifest.yaml").read_text(encoding="utf-8")
+
+    # 1. AST lint error with execute_untrusted=True cleans stale exclusions.csv
+    stale.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+    (ds / "parse.py").write_text("import os\ndef load_dataset(input_dir):\n    return None\n", encoding="utf-8")
+    res_ast, _ = check_dataset_dir(ds, repo_root=repo, execute_untrusted=True, out_dir=out_dir)
+    assert not res_ast.passed
+    assert not stale.exists()
+
+    # 2. Undeclared read error with execute_untrusted=True cleans stale exclusions.csv
+    stale.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+    (ds / "parse.py").write_text(
+        "from a4b import sdk\ndef load_dataset(input_dir):\n    return sdk.read_tsv(input_dir, 'undeclared.tsv'), None\n",
+        encoding="utf-8",
+    )
+    res_undec, _ = check_dataset_dir(ds, repo_root=repo, execute_untrusted=True, out_dir=out_dir)
+    assert not res_undec.passed
+    assert not stale.exists()
+
+    # 3. Layer 0 manifest schema error with execute_untrusted=True cleans stale exclusions.csv
+    (ds / "parse.py").write_text(orig_parse, encoding="utf-8")
+    stale.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+    (ds / "manifest.yaml").write_text("schema_version: '0.1'\n", encoding="utf-8")
+    res_l0, _ = check_dataset_dir(ds, repo_root=repo, execute_untrusted=True, out_dir=out_dir)
+    assert not res_l0.passed
+    assert not stale.exists()
+
+    # 4. static_only (execute_untrusted=False) preserves existing exclusions.csv
+    (ds / "manifest.yaml").write_text(orig_manifest, encoding="utf-8")
+    stale.write_text("dataset_id,source_file,format,kind,item_id,count,reason\nX,a,10x,feature,OLD,1,r\n", encoding="utf-8")
+    res_static, _ = check_dataset_dir(ds, repo_root=repo, execute_untrusted=False, out_dir=out_dir)
+    assert res_static.passed
+    assert stale.exists()

@@ -238,7 +238,9 @@ def test_paper_gate_workflow_security_invariants() -> None:
     raw = PAPER_GATE_YML.read_text(encoding="utf-8")
     wf = yaml.safe_load(raw)
     assert wf["permissions"] == {}
-    assert "secrets." not in raw
+    assert set(re.findall(r"secrets\.\w+", raw)) == {"secrets.A4B_READ_APP_PRIVATE_KEY"}
+    assert "A4B_APP_PRIVATE_KEY" not in raw
+    assert "A4B_APP_ID" not in raw
 
     triggers = wf.get("on") or wf.get(True)
     assert set(triggers) == {"pull_request_target", "issue_comment", "workflow_dispatch"}
@@ -265,7 +267,11 @@ def test_paper_gate_workflow_security_invariants() -> None:
         "cancel-in-progress": False,
     }
     assert push["outputs"]["proceed"] == "${{ steps.pushbound.outputs.proceed }}"
-    assert [str(s.get("uses", "")).split("@")[0] for s in push["steps"] if "uses" in s] == ["actions/checkout", "actions/upload-artifact"]
+    assert [str(s.get("uses", "")).split("@")[0] for s in push["steps"] if "uses" in s] == [
+        "actions/checkout",
+        "actions/create-github-app-token",
+        "actions/upload-artifact",
+    ]
     push_run = next(s["run"] for s in push["steps"] if s.get("id") == "pushbound")
     assert push_run.startswith("python3 -I scripts/ci_paper_gate.py pushbound")
     assert '--actor "$ACTOR"' in push_run and "pip" not in json.dumps(push)
