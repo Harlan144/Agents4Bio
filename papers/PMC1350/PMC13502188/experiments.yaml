@@ -1,0 +1,1107 @@
+schema_version: '0.4'
+paper_id: PMC13502188
+models:
+- model_id: m_dmm
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: destabilization of the medial meniscus (DMM) surgery
+      description: surgical destabilization of the medial meniscus of the mouse knee, used to induce osteoarthritis
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: knee joint
+      id: UBERON:0001485
+  models_disease:
+  - disease:
+      kind: disease
+      label: osteoarthritis
+      id: MONDO:0005416
+    quote: Similarly, in a mouse OA model induced by surgical destabilization of the medial meniscus (DMM) (20), NOD2 protein level was significantly elevated in articular cartilage (55.33% ± 14.01% versus 2.67% ± 2.08%, P = 0.0030) (Figure 1, C and D).
+- model_id: m_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: Nod2fl/fl crossed to Col2a1-CreER; tamoxifen 6 mg/day for 5 days by oral gavage at 3 weeks of age
+  - action: other
+    entity:
+      kind: other
+      label: destabilization of the medial meniscus (DMM) surgery
+      description: surgical destabilization of the medial meniscus of the mouse knee, used to induce osteoarthritis
+  delivery:
+    mode: conditional
+    driver:
+      label: Col2a1-CreER, deleting Nod2 in chondrocytes
+      cell_type:
+      - kind: cell_type
+        label: chondrocyte
+        id: CL:0000138
+  models_disease:
+  - disease:
+      kind: disease
+      label: osteoarthritis
+      id: MONDO:0005416
+    quote: Both Nod2-cKO and WT littermates (Nod2-WT) were treated with tamoxifen at 3 weeks of age to achieve optimal Nod2 KO in articular cartilage (26), followed by DMM surgeries at 12 weeks of age to induce OA.
+- model_id: m_cko_tx
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: Nod2fl/fl; Col2a1-CreER, tamoxifen started one week after DMM surgery (therapeutic schedule)
+  - action: other
+    entity:
+      kind: other
+      label: destabilization of the medial meniscus (DMM) surgery
+      description: surgical destabilization of the medial meniscus of the mouse knee, used to induce osteoarthritis
+  delivery:
+    mode: conditional
+    driver:
+      label: Col2a1-CreER, deleting Nod2 in chondrocytes
+      cell_type:
+      - kind: cell_type
+        label: chondrocyte
+        id: CL:0000138
+  models_disease:
+  - disease:
+      kind: disease
+      label: osteoarthritis
+      id: MONDO:0005416
+    quote: The mouse OA model was induced via DMM surgery, and all therapeutic interventions were initiated 1 week after DMM, a time point reflecting early-stage OA pathology.
+contexts:
+- context_id: ctx_human_cartilage
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: medial tibial plateau
+    id: UBERON:0000979
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_chondrocyte
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_chondrocyte
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 3-day-old neonate
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_dmm_cartilage
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+- context_id: ctx_adeno_cartilage
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: tibial subchondral bone
+    id: UBERON:0035878
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+- context_id: ctx_adeno_synovium
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: synovium
+    id: UBERON:0002018
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: synoviocyte
+    id: CL:0000214
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+- context_id: ctx_adeno_therapeutic
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_cartilage
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: tibial subchondral bone
+    id: UBERON:0035878
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_cko
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_synovium
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: synovium
+    id: UBERON:0002018
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: synoviocyte
+    id: CL:0000214
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_cko
+  strain_or_population: C57BL/6
+- context_id: ctx_cko_therapeutic
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_cko_tx
+  strain_or_population: C57BL/6
+- context_id: ctx_mdp_in_vivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+- context_id: ctx_inhibitor_in_vivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks old at surgery, analysed 8 weeks later
+  model_id: m_dmm
+  strain_or_population: C57BL/6
+experiments:
+- experiment_id: e01
+  locator: Figure 1, A and B
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_cartilage
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+- experiment_id: e02
+  locator: Figure 1, C and D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dmm_cartilage
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+- experiment_id: e03
+  locator: Figure 1E
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSG00000125538
+    dose:
+      min: 0
+      max: 10
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Figure 1, F and G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSG00000125538
+    dose:
+      min: 0
+      max: 10
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 1H
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSMUSG00000027398
+    dose:
+      min: 0
+      max: 10
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 1, I and J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSMUSG00000027398
+    dose:
+      min: 0
+      max: 10
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 1, K–N
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TNF-α
+      id: ENSMUSG00000024401
+    dose:
+      min: 0
+      max: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 1O
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      min: 0
+      max: 10
+      unit: µg/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 2A
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 2, B and C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 2, D and E
+  assay: UNRESOLVED:Alcian blue staining of chondrocyte micromass culture
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 2F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 3, A and B
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_cartilage
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e14
+  locator: Figure 3, C and D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_cartilage
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e15
+  locator: Figure 3, E and F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_cartilage
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e16
+  locator: Figure 3, G–J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_cartilage
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e17
+  locator: Supplemental Figure 1, A and B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_synovium
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e18
+  locator: Supplemental Figure 1, C–H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_synovium
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e19
+  locator: Figure 4, A and B
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_cartilage
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e20
+  locator: Figure 4, C and D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_cartilage
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e21
+  locator: Figure 4, E–J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_cartilage
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e22
+  locator: Figure 5, A and B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_synovium
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e23
+  locator: Figure 5, C–H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_synovium
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e24
+  locator: Figure 6, A and B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      min: 0
+      max: 10
+      unit: µg/mL
+    time:
+      value: 72
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure 6, C and D
+  assay: UNRESOLVED:Alcian blue staining of chondrocyte micromass culture
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      min: 0
+      max: 10
+      unit: µg/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure 6, E and F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdp_in_vivo
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      value: 5
+      unit: µg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e27
+  locator: Figure 6, G and H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdp_in_vivo
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      value: 5
+      unit: µg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e28
+  locator: Figure 6, I and J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      min: 0
+      max: 10
+      unit: µg/mL
+    time:
+      value: 72
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 6, K and L
+  assay: UNRESOLVED:Alcian blue staining of chondrocyte micromass culture
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: muramyl dipeptide (MDP)
+      id: CHEBI:59414
+    dose:
+      min: 0
+      max: 10
+      unit: µg/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 7A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSMUSG00000027398
+    dose:
+      value: 5
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s192.pdf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e32
+  locator: Figure 7C
+  assay: UNRESOLVED:quantitative reverse transcription PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e33
+  locator: Figure 7, D and E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s192.pdf
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSMUSG00000027398
+    dose:
+      value: 5
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e34
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s192.pdf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e35
+  locator: Figure 7, G–I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_chondrocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: Figure 8, A and B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_therapeutic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e37
+  locator: Figure 8, C–J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_therapeutic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+- experiment_id: e38
+  locator: Figure 8, K and L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_inhibitor_in_vivo
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: NOD2 small-molecule antagonist (NOD-IN-1 or GSK717)
+      description: NOD-IN-1, a nonselective NOD1/NOD2 inhibitor, or GSK717, a selective NOD2 inhibitor
+    dose:
+      value: 1
+      unit: mM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e39
+  locator: Supplemental Figure 2, A–J
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_therapeutic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: e40
+  locator: Supplemental Figure 2, C–J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_adeno_therapeutic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-196750-s193.xlsx
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nod2
+      id: ENSMUSG00000055994
+    detail: adenovirus-delivered shRNA targeting Nod2, injected intraarticularly
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
