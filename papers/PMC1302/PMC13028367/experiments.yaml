@@ -1,0 +1,543 @@
+schema_version: '0.4'
+paper_id: PMC13028367
+models:
+- model_id: m_bmsp25_oe
+  taxon: NCBITaxon:7091
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac transgene pBac[A3p-EGFP-SV40 + BmP2p-BmSP25-SV40] carrying the BmSP25 coding sequence under the BmP2 promoter
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_bmsp25_ko
+  taxon: NCBITaxon:7091
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac U6-sgRNA transgene targeting two BmSP25 sites, crossed with a Cas9-expressing line to give double-fluorescent knockout offspring
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_insilico
+  taxon: NCBITaxon:7091
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not applicable
+  strain_or_population: BmSP25 coding sequence retrieved from SilkBase
+  disease_state: null
+- context_id: ctx_strain_midgut
+  taxon: NCBITaxon:7091
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: fifth-instar larva
+  strain_or_population: BmNPV-susceptible strain P50 and BmNPV-resistant strain SuN
+  disease_state: null
+- context_id: ctx_bmn
+  taxon: NCBITaxon:7091
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: BmN
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: established ovary-derived cell line
+  putative_source_organ: ovary
+  disease_state: null
+- context_id: ctx_oe_midgut
+  model_id: m_bmsp25_oe
+  taxon: NCBITaxon:7091
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: fifth-instar larva
+  strain_or_population: BmSP25-OE transgenic line in the silkworm strain 305 background, with non-fluorescent siblings as negative controls
+  disease_state: null
+- context_id: ctx_oe_whole
+  model_id: m_bmsp25_oe
+  taxon: NCBITaxon:7091
+  anatomy:
+  - kind: anatomy
+    label: multicellular organism
+    id: UBERON:0000468
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: fifth-instar larva
+  strain_or_population: BmSP25-OE transgenic line in the silkworm strain 305 background, with non-fluorescent siblings as negative controls
+  disease_state: null
+- context_id: ctx_ko_midgut
+  model_id: m_bmsp25_ko
+  taxon: NCBITaxon:7091
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: fifth-instar larva
+  strain_or_population: BmSP25-KO double-fluorescent offspring of a BmSP25-sgRNA line crossed with a Cas9 line, in the silkworm strain 305 background
+  disease_state: null
+- context_id: ctx_ko_whole
+  model_id: m_bmsp25_ko
+  taxon: NCBITaxon:7091
+  anatomy:
+  - kind: anatomy
+    label: multicellular organism
+    id: UBERON:0000468
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: fifth-instar larva
+  strain_or_population: BmSP25-KO double-fluorescent offspring of a BmSP25-sgRNA line crossed with a Cas9 line, in the silkworm strain 305 background
+  disease_state: null
+experiments:
+- experiment_id: e01_seq
+  locator: Fig 1A, 1B and 1C
+  assay: UNRESOLVED:in silico open reading frame, signal peptide, conserved domain and multiple sequence alignment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_insilico
+  reported_n: 1
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_rtqpcr_strains
+  locator: Fig 2A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_strain_midgut
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: 6, 12, 24, 48, 72 and 96 h post-inoculation
+    delivery:
+      mode: systemic
+  reported_n: 100 larvae per replicate, three replicates per treatment
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e03_wb_strains
+  locator: Fig 2B; S2 Fig; S1 Table
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_strain_midgut
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: 6, 12, 24, 48, 72 and 96 h post-inoculation
+    delivery:
+      mode: systemic
+  reported_n: 100 larvae per replicate, three replicates per treatment
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: pone.0345502.s006.docx
+- experiment_id: e04_sirna_eff
+  locator: Fig 3A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of BmSP25-targeting siRNA (sites 148, 268 and 404)
+    dose:
+      value: 20
+      unit: micromolar
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e05_sirna_fluo
+  locator: Fig 3B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of BmSP25-targeting siRNA (sites 148, 268 and 404)
+    dose:
+      value: 20
+      unit: micromolar
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_sirna_vp39
+  locator: Fig 3C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of BmSP25-targeting siRNA (sites 148, 268 and 404)
+    dose:
+      value: 20
+      unit: micromolar
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e07_oe_eff
+  locator: Fig 4A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of pIZT/V5-His-mCherry+hr3-ie1p-BmSP25
+    dose:
+      label: 2 micrograms of plasmid DNA per well
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e08_oe_fluo
+  locator: Fig 4B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of pIZT/V5-His-mCherry+hr3-ie1p-BmSP25
+    dose:
+      label: 2 micrograms of plasmid DNA per well
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_oe_egfp
+  locator: Fig 4C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of pIZT/V5-His-mCherry+hr3-ie1p-BmSP25
+    dose:
+      label: 2 micrograms of plasmid DNA per well
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e10_oe_vp39
+  locator: Fig 4D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of pIZT/V5-His-mCherry+hr3-ie1p-BmSP25
+    dose:
+      label: 2 micrograms of plasmid DNA per well
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e11_oe_titre
+  locator: 'Results: BmSP25 overexpression enhanced the susceptibility of BmN cells to BmNPV invasion (stated in the text, no figure panel)'
+  assay: UNRESOLVED:endpoint dilution titration of virus particles in culture supernatant
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: transient transfection of pIZT/V5-His-mCherry+hr3-ie1p-BmSP25
+    dose:
+      label: 2 micrograms of plasmid DNA per well
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: at least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_tg_rtqpcr
+  locator: Fig 5A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_oe_midgut
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac transgene pBac[A3p-EGFP-SV40 + BmP2p-BmSP25-SV40] carrying the BmSP25 coding sequence under the BmP2 promoter
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e13_tg_wb
+  locator: Fig 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_oe_midgut
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac transgene pBac[A3p-EGFP-SV40 + BmP2p-BmSP25-SV40] carrying the BmSP25 coding sequence under the BmP2 promoter
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e14_tg_mortality
+  locator: Fig 5C
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_oe_whole
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: daily for 11 days after feeding
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e15_tg_copies
+  locator: Fig 5D and 5E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_oe_midgut
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: 24, 48, 72 and 96 h post-infection
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e16_ko_rtqpcr
+  locator: Fig 6A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_midgut
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac U6-sgRNA transgene targeting two BmSP25 sites, crossed with a Cas9-expressing line to give double-fluorescent knockout offspring
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e17_ko_copies
+  locator: Fig 6B and 6C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_midgut
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: 24, 48, 72 and 96 h post-infection
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e18_ko_mortality
+  locator: Fig 6D
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_whole
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: Bombyx mori nucleopolyhedrovirus
+      id: NCBITaxon:271108
+    detail: oral inoculation of fifth-instar larvae with occlusion bodies
+    dose:
+      label: 5 microlitres of a 1.21 x 10^6 PIB/mL BmNPV suspension, fed orally
+    time:
+      label: daily for 10 days after feeding
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: pone.0345502.s007.zip
+- experiment_id: e19_tg_marker
+  locator: S3 Fig
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_oe_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac transgene pBac[A3p-EGFP-SV40 + BmP2p-BmSP25-SV40] carrying the BmSP25 coding sequence under the BmP2 promoter
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20_ko_marker
+  locator: S4 Fig
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac U6-sgRNA transgene targeting two BmSP25 sites, crossed with a Cas9-expressing line to give double-fluorescent knockout offspring
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21_ko_seq
+  locator: S5 Fig
+  assay: OBI:0000626
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: BmSP25
+    detail: piggyBac U6-sgRNA transgene targeting two BmSP25 sites, crossed with a Cas9-expressing line to give double-fluorescent knockout offspring
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
