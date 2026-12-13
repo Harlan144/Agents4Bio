@@ -1,0 +1,50 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13445239
+claims_sha256: a1d80de4b5518c6355e4cd2e5b8f421880df3ef27298d03ae0bbe4c0e58ba7f8
+claims_content_sha256: e1afb12e673ec29ce2f76192bd31e4dc69278d7dcb99f3500ea27587b3612a56
+provenance:
+  reviewer: cconvalexius
+  reviewer_id: 161522450
+  model: claude-opus-5
+  reviewed_at: '2026-12-12'
+verdicts:
+- claim_id: PMC13445239.c05
+  verdict: agrees
+  quote: 'No significant differences were observed in BLPS (P = 0.1894) or BBPS (P = 0.1569) among worms derived from different L1 arrest durations ( Fig. 1F- G), suggesting that variation in short-term L1 arrest duration did not significantly influence the measured locomotor parameters.'
+  where: 'Description, locomotion paragraph; Figure 1F'
+  note: 'Quote verified literally in text.txt. Panel F is read directly: the in-panel annotation is P = 0.1894, the seven box-and-whisker groups are labelled 0 to 6 days on the x axis, medians sit between about 0.18 and 0.20 with heavily overlapping boxes, and no asterisk or significance bracket appears anywhere in the panel, matching direction null and not_significant at the stated P < 0.05 threshold. The panel y axis reads "Body length/second (micrometres)" while Methods defines BLPS as speed normalised to body length; the entry keeps that unit conflict unresolved in its notes and in discrepancy d01 rather than inventing a conversion, so it does not affect the direction or significance being checked.'
+- claim_id: PMC13445239.c01
+  verdict: agrees
+  quote: 'Two-way ANOVA revealed no significant effect of L1 arrest duration on body length (P = 0.2481) or body volume (P = 0.3352) growth trajectories across the examined time points ( Fig. 1B- C).'
+  where: 'Description, growth paragraph; Figure 1B'
+  note: 'Quote verified literally in text.txt. Panel B is annotated P = 0.2481, the y axis is Body length (micrometres) up to 1500, the x axis gives the six scheduled observations 0, 24, 48, 72, 96 and 120 h after plating, and the legend lists seven arrest durations 0 to 6 days. At every time point the seven coloured columns overlap and carry no significance marker, so the omnibus null and the two-way ANOVA test recorded by the entry match both text and panel. I doubted the entry note "Mean plus SEM is displayed" because the panel looked like raw scatter; a zoom shows individual points with an overlaid horizontal mean line and short error bars, so the caption statement for B-E holds and the suspicion drops.'
+- claim_id: PMC13445239.c06
+  verdict: agrees
+  quote: 'No significant differences were observed in BLPS (P = 0.1894) or BBPS (P = 0.1569) among worms derived from different L1 arrest durations ( Fig. 1F- G), suggesting that variation in short-term L1 arrest duration did not significantly influence the measured locomotor parameters.'
+  where: 'Description, locomotion paragraph; Figure 1G'
+  note: 'Quote verified literally in text.txt. Panel G is annotated P = 0.1569, the y axis is Body bends/second (0 to above 3), the seven boxes for 0 to 6 days have medians near 1.3 to 1.5 with wide overlap, and no asterisk or bracket is drawn, so direction null and not_significant match the panel. Methods confirm the swimming endpoint the entry records: BBPS was measured after adding 200 microlitres of M9 to the NGM plate, distinct from the dry-agar crawling record in panel F.'
+- claim_id: PMC13445239.c02
+  verdict: agrees
+  quote: 'Two-way ANOVA revealed no significant effect of L1 arrest duration on body length (P = 0.2481) or body volume (P = 0.3352) growth trajectories across the examined time points ( Fig. 1B- C).'
+  where: 'Description, growth paragraph; Figure 1C'
+  note: 'Quote verified literally in text.txt. Panel C is annotated P = 0.3352 and its y axis reads "Log2 Body volume (cubic micrometres)" with ticks from 2^13 to 2^22, which is exactly the unit the entry records; the seven duration groups overlap at each of the six post-plating times with no significance marker. Methods state volume was computed in a spreadsheet from WorMachine midwidth, thickness and length by an ellipsoidal formula, supporting the entry note that this is an image-derived approximation rather than a measured tissue volume.'
+- claim_id: PMC13445239.c04
+  verdict: agrees
+  quote: 'Comparable brood size (P = 0.971) and embryonic viability (P = 0.717) were observed across all tested conditions ( Fig. 1D- E), indicating that variation in short-term L1 arrest duration did not significantly influence the measured reproductive phenotypes under the present experimental conditions.'
+  where: 'Description, reproduction paragraph; Figure 1E'
+  note: 'Quote verified literally in text.txt. Panel E is annotated P = 0.717, the y axis is Embryonic viability (%) from 0 to above 100, and all seven duration bars sit just under 100% with their individual points clustered at the top and no significance marker, matching the null, not_significant record. Methods define the percentage as live larvae over live larvae plus unhatched embryos after a further 24 h incubation of the offspring plate, which is the hatch-based outcome label the entry uses.'
+- claim_id: PMC13445239.c07
+  verdict: conflicts
+  quote: 'Comparable brood size (P = 0.971) and embryonic viability (P = 0.717) were observed across all tested conditions ( Fig. 1D- E), indicating that variation in short-term L1 arrest duration did not significantly influence the measured reproductive phenotypes under the present experimental conditions.'
+  where: 'Description, reproduction paragraph; Figure 1D; Methods, Statistical analysis'
+  note: 'This claim records significance "significant" for the brood-size comparison while carrying p_value 0.971, predicate no_effect_on and direction null. The paper reports the opposite: brood size across the seven arrest durations is P = 0.971, and Methods state "The value of P < 0.05 was considered significant.", so 0.971 is not significant. Figure 1D confirms it from the panel: the in-panel annotation is P = 0.971, the seven bars run from about 131 to about 139 progeny with overlapping SEM bars and individual parent points, and no asterisk or significance bracket is drawn. The title and abstract also state that short-term L1 arrest duration does not significantly alter the phenotypes measured, including brood size. The record is internally inconsistent as well, since a significant flag cannot accompany a null direction with P = 0.971; everything else in the claim (P value, one-way ANOVA, seven levels, outcome definition) matches the paper, so only the significance field contradicts it.'
+- claim_id: PMC13445239.c03
+  verdict: agrees
+  quote: 'Comparable brood size (P = 0.971) and embryonic viability (P = 0.717) were observed across all tested conditions ( Fig. 1D- E), indicating that variation in short-term L1 arrest duration did not significantly influence the measured reproductive phenotypes under the present experimental conditions.'
+  where: 'Description, reproduction paragraph; Figure 1D'
+  note: 'Quote verified literally in text.txt. Panel D is annotated P = 0.971, the y axis is Brood size to 200, the seven bars for 0 to 6 days of arrest sit near 131 to 139 with overlapping error bars and about nine to twelve individual parent points each, and no significance marker is drawn, so direction null and not_significant match the panel. Methods support the entry outcome label: brood size here is the total of live larvae plus unhatched embryos per parent over three consecutive 24 h laying periods, not a lifetime or live-only brood. This is the same measurement as claim c07, which I marked conflicts because its significance field is set to significant.'
