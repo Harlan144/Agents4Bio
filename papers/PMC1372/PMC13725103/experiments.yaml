@@ -1,0 +1,347 @@
+schema_version: '0.4'
+paper_id: PMC13725103
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+  delivery:
+    mode: conditional
+    driver:
+      label: Lyz2-Cre
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+  delivery:
+    mode: conditional
+    driver:
+      label: Lyz2-Cre
+  models_disease: []
+- model_id: m3
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+  delivery:
+    mode: conditional
+    driver:
+      label: Lyz2-Cre
+  models_disease: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4-6 weeks at start, 12 weeks HFD
+  strain_or_population: C57BL/6J
+  disease_state:
+    kind: disease
+    label: diabetic non-alcoholic fatty liver disease
+- context_id: ctx2
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  - kind: cell_type
+    label: Kupffer cell
+    id: CL:0000091
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4-6 weeks at start, 12 weeks HFD
+  model_id: m1
+  strain_or_population: C57BL/6
+  disease_state:
+    kind: disease
+    label: diabetic non-alcoholic fatty liver disease
+- context_id: ctx3
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  - kind: cell_type
+    label: Kupffer cell
+    id: CL:0000091
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 weeks HFD
+  model_id: m3
+  strain_or_population: C57BL/6
+  disease_state:
+    kind: disease
+    label: diabetic non-alcoholic fatty liver disease
+- context_id: ctx4
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: Kupffer cell
+    id: CL:0000091
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6
+experiments:
+- experiment_id: e01
+  locator: Figure S1A-F, Table S1
+  assay: UNRESOLVED:ELISA RT-qPCR Western blot and serum biochemical assays
+  design: controlled_laboratory_experiment
+  context_id: ctx1
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: high-fat diet and streptozotocin
+    detail: DM NAFLD induction
+    delivery:
+      mode: systemic
+- experiment_id: e02
+  locator: Figure 1A-I
+  assay: UNRESOLVED:histology Oil Red O staining F4/80 immunohistochemistry RT-qPCR ELISA and
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+- experiment_id: e03
+  locator: Figure 2A-I
+  assay: UNRESOLVED:bone marrow transplantation histology Oil Red O staining F4/80 staining
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: bone marrow cell
+      id: CL:0002092
+    detail: bone marrow transplantation
+    delivery:
+      mode: systemic
+- experiment_id: e04
+  locator: Figure 3A-I
+  assay: UNRESOLVED:intramarrow AAV-MYDGF injection histology Oil Red O staining F4/80 staining
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow
+        id: UBERON:0002371
+- experiment_id: e05
+  locator: Figure 4A-F
+  assay: UNRESOLVED:RT-qPCR ELISA transwell migration Oil Red O staining TREM2 immunofluorescence
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: MYDGF
+      id: ENSMUSG00000019579
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 5A-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow
+        id: UBERON:0002371
+- experiment_id: e07
+  locator: Figure 5E-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: MYDGF
+      id: ENSMUSG00000019579
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 6A-G
+  assay: UNRESOLVED:Western blot histology Oil Red O staining F4/80 staining ELISA and
+  design: controlled_laboratory_experiment
+  context_id: ctx3
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mydgf
+      id: ENSMUSG00000019579
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow
+        id: UBERON:0002371
+- experiment_id: e09
+  locator: Figure S12A-G
+  assay: UNRESOLVED:Western blot histology Oil Red O staining F4/80 staining ELISA and
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+- experiment_id: e10
+  locator: Figure 7A-F
+  assay: UNRESOLVED:Western blot RT-qPCR ELISA transwell migration Oil Red O staining TREM2
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
