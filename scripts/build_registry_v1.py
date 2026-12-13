@@ -91,22 +91,38 @@ ONTOLOGY_SOURCES = [
      "licence": CC_BY_4, "licence_url": "https://www.ebi.ac.uk/chebi/aboutChebiForward.do"},
     {"key": "mp", "url": "https://github.com/mgijax/mammalian-phenotype-ontology/releases/download/v2026-11-18/mp.obo",
      "licence": CC_BY_4, "licence_url": "https://www.informatics.jax.org/mgihome/other/copyright.shtml"},
+    {"key": "po", "url": "https://raw.githubusercontent.com/Planteome/plant-ontology/v2026-01-09/po.obo",
+     "licence": CC_BY_4, "licence_url": "obo header dcterms/license", "licence_checked": "2026-12-12"},
+    {"key": "wbbt", "url": "https://raw.githubusercontent.com/obophenotype/c-elegans-gross-anatomy-ontology/v2025-08-18/wbbt.obo",
+     "licence": CC_BY_4, "licence_url": "obo header dcterms:license", "licence_checked": "2026-12-12"},
 ]
 for _src in ONTOLOGY_SOURCES:
-    _src["licence_checked"] = "2026-12-01"
+    _src.setdefault("licence_checked", "2026-12-01")
     _src["licence_layer"] = OPEN_CORE
 
 # Ontology subset rules: native prefix only, not obsolete, plus the extra rule named here.
 ONTOLOGIES = {
     "uberon": {"prefix": "UBERON", "type": "anatomy", "rule": "all UBERON terms"},
+    "po": {"prefix": "PO", "type": "anatomy",
+           "rule": "PO terms with is_a ancestor PO:0025131 (plant anatomical entity) (tagged NCBITaxon:33090)",
+           "ancestor": "PO:0025131",
+           "taxon": "NCBITaxon:33090"},
+    "wbbt": {"prefix": "WBbt", "type": "anatomy",
+             "rule": "all WBbt anatomy terms (tagged NCBITaxon:6239)",
+             "taxon": "NCBITaxon:6239"},
     "cl": {"prefix": "CL", "type": "cell_type", "rule": "all CL terms"},
     "mondo": {"prefix": "MONDO", "type": "disease", "rule": "all MONDO terms"},
     "obi": {"prefix": "OBI", "type": "assay", "rule": "OBI terms with is_a ancestor OBI:0000070 (assay)",
             "ancestor": "OBI:0000070"},
     "efo": {"prefix": "EFO", "type": "assay", "rule": "EFO terms with is_a ancestor OBI:0000070 (assay)",
             "ancestor": "OBI:0000070"},
-    "chebi": {"prefix": "CHEBI", "type": "chemical", "rule": "ChEBI 3-star (manually curated) entities",
-              "subset": "3:STAR"},
+    "chebi": {"prefix": "CHEBI", "type": "chemical",
+              "rule": "ChEBI 3-star (manually curated) entities plus vetted 2-star inclusions (CHEBI:5298, CHEBI:95010)",
+              "subset": "3:STAR",
+              "include_synonyms": {
+                  "CHEBI:5298": [],
+                  "CHEBI:95010": ["VER155008", "VER-155008", "VER 155008"],
+              }},
     "mp": {"prefix": "MP", "type": "phenotype", "rule": "all MP terms"},
 }
 KEEP_SCOPES = {"EXACT", "RELATED"}
@@ -174,17 +190,21 @@ def species_sources(cfg: dict) -> list[dict]:
     out = []
     for sp in cfg["species"]:
         k, prov = sp["key"], sp["provider"]
-        note = {"licence_note": sp["licence_note"]} if sp.get("licence_note") else {}
-        out.append(_source(f"ensembl_gtf_{k}", sp["gtf"], prov, f"{sp['release']} ({sp['assembly']})", **note))
+        extra = {}
+        if sp.get("licence_note"):
+            extra["licence_note"] = sp["licence_note"]
+        if sp.get("licence_checked"):
+            extra["licence_checked"] = sp["licence_checked"]
+        out.append(_source(f"ensembl_gtf_{k}", sp["gtf"], prov, f"{sp['release']} ({sp['assembly']})", **extra))
         if sp.get("uniprot"):
-            out.append(_source(f"ensembl_uniprot_{k}", sp["uniprot"], prov, sp["release"], **note))
+            out.append(_source(f"ensembl_uniprot_{k}", sp["uniprot"], prov, sp["release"], **extra))
         if sp.get("ncbi_gene_info"):
-            out.append(_source(f"ncbi_gene_info_{k}", sp["ncbi_gene_info"], "ncbi", UNVERSIONED, **note))
+            out.append(_source(f"ncbi_gene_info_{k}", sp["ncbi_gene_info"], "ncbi", UNVERSIONED, **extra))
         orth = sp.get("orthologs", {})
         for url in orth.get("urls", []):
             member = url.rsplit("/", 1)[1].split(".")[2].split("_")[0]
             out.append(_source(f"compara_{member}_{k}", url, "ensembl", orth.get("release", COMPARA_RELEASE),
-                               subdir=f"compara/{sp['ensembl_name']}", species=k, **note))
+                               subdir=f"compara/{sp['ensembl_name']}", species=k, **extra))
     return out
 
 
@@ -348,12 +368,14 @@ def parse_gtf(path: Path, taxon: str, assembly: str, release: str) -> tuple[dict
 
 
 def add_gene_info(path: Path, key: str, genes: dict[str, dict], excl: Exclusions, id_from: list[str] | str,
-                  release: str, nomenclature_dbs: list[str]) -> dict:
+                  release: str, nomenclature_dbs: list[str],
+                  locus_tag_rewrite: list[str] | tuple[str, str] | None = None) -> dict:
     """Add NCBI Gene symbols, synonyms and descriptions as synonyms of the Ensembl genes they point to.
     id_from names where a row carries its Ensembl gene ID: the dbXrefs prefixes in the list, or the LocusTag
     column when it is "locus_tag"."""
     stats = collections.Counter()
     label = "LocusTag" if id_from == "locus_tag" else "+".join(id_from)
+    rewrite_re = re.compile(locus_tag_rewrite[0]) if locus_tag_rewrite else None
     with _open_text(path) as f:
         header = f.readline().lstrip("#").rstrip("\n").split("\t")
         for line in f:
@@ -361,7 +383,13 @@ def add_gene_info(path: Path, key: str, genes: dict[str, dict], excl: Exclusions
             stats["records"] += 1
             xrefs = row["dbXrefs"].split("|") if row["dbXrefs"] != "-" else []
             if id_from == "locus_tag":
-                ens = [row["LocusTag"]] if row["LocusTag"] != "-" else []
+                loc = row["LocusTag"]
+                if loc == "-":
+                    ens = []
+                else:
+                    if rewrite_re is not None and locus_tag_rewrite is not None:
+                        loc = rewrite_re.sub(locus_tag_rewrite[1], loc)
+                    ens = [loc]
             else:
                 ens = [x.split(":", 1)[1] for x in xrefs if x.split(":", 1)[0] in id_from]
             if not ens:
@@ -568,6 +596,7 @@ def _parse_obo_target(raw: str) -> str | None:
 def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], dict, dict]:
     spec = ONTOLOGIES[key]
     keep_part_of = spec["type"] == "anatomy"
+    include_synonyms = spec.get("include_synonyms", {})
     stanzas = parse_obo(path)
     header = next(stanzas)
     stats = collections.Counter()
@@ -595,7 +624,7 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
         if "name" not in st:
             excl.add(key, tid, "term has no name")
             continue
-        if "subset" in spec and spec["subset"] not in st.get("subset", []):
+        if "subset" in spec and spec["subset"] not in st.get("subset", []) and tid not in include_synonyms:
             stats[f"not_in_subset_{spec['subset']}"] += 1
             continue
         syns = []
@@ -612,8 +641,13 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
                 stats["synonyms_dropped_iupac_name"] += 1
                 continue
             syns.append(text)
-        kept[tid] = {"id": tid, "type": spec["type"], "name": st["name"][0], "source": "",
-                     "synonyms": list(dict.fromkeys(syns))}
+        if tid in include_synonyms:
+            syns.extend(include_synonyms[tid])
+        term = {"id": tid, "type": spec["type"], "name": st["name"][0], "source": "",
+                "synonyms": list(dict.fromkeys(syns))}
+        if spec.get("taxon"):
+            term["taxon"] = spec["taxon"]
+        kept[tid] = term
     if "ancestor" in spec:
         memo: dict[str, set[str]] = {}
         anc = spec["ancestor"]
@@ -621,6 +655,9 @@ def parse_ontology(path: Path, key: str, excl: Exclusions) -> tuple[list[dict], 
             if tid != anc and anc not in _ancestors(parents, tid, memo):
                 del kept[tid]
                 stats[f"not_under_{anc}"] += 1
+    missing_inclusions = sorted(set(include_synonyms) - kept.keys())
+    if missing_inclusions:
+        raise RuntimeError(f"{key}: named inclusion(s) missing or dropped: {', '.join(missing_inclusions)}")
     parent_edges_set: set[tuple[str, str, str]] = set()
     for tid in kept:
         for target, rel in rel_edges.get(tid, ()):
@@ -1387,12 +1424,17 @@ def load_species_genes(sources_dir: Path, sp: dict, by_key: dict[str, dict], met
         info_key = f"ncbi_gene_info_{k}"
         meta[info_key]["counts"] = add_gene_info(_path(sources_dir, by_key[info_key]), info_key, g, excl,
                                                  sp["ncbi_id_from"], sp["release"],
-                                                 sp.get("ncbi_nomenclature_xrefs", []))
+                                                 sp.get("ncbi_nomenclature_xrefs", []),
+                                                 sp.get("ncbi_locus_tag_rewrite"))
         if not meta[info_key]["counts"].get("ensembl_links"):
             raise RuntimeError(f"{info_key} links no NCBI Gene record to an Ensembl gene; check ncbi_id_from")
     if sp.get("uniprot"):
         up_key = f"ensembl_uniprot_{k}"
         meta[up_key]["counts"] = add_uniprot(_path(sources_dir, by_key[up_key]), up_key, g, excl, sp["release"])
+    for gid, extra in (sp.get("extra_synonyms") or {}).items():
+        if gid not in g:
+            raise RuntimeError(f"species {k}: extra_synonyms names unknown gene {gid!r}")
+        g[gid]["synonyms"].extend(extra)
     return g
 
 

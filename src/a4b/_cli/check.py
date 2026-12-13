@@ -1,4 +1,4 @@
-"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `sentence-hash`, `make-verify`, `compare-blind`, `handback-summary`)."""
+"""Paper checking and verification subcommands (`check-paper`, `sentence-locator`, `sentence-hash`, `ground-claims`, `make-verify`, `compare-blind`, `handback-summary`)."""
 
 from __future__ import annotations
 
@@ -124,6 +124,59 @@ def _run_handback_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_ground_claims(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_gc = sub.add_parser(
+        "ground-claims",
+        help="Expand draft sentence_ids, sentence_id, or [S42] references in claims.yaml from <PMCID>.sentences.tsv",
+    )
+    p_gc.add_argument("paper_dir", type=Path, help="Paper folder containing paper.yaml and claims.yaml")
+    src_group = p_gc.add_mutually_exclusive_group()
+    src_group.add_argument(
+        "--text-cache",
+        type=Path,
+        default=None,
+        help="Text cache folder outside any git repository holding <PMCID>.sentences.tsv (defaults to A4B_TEXT_CACHE)",
+    )
+    src_group.add_argument(
+        "--sentences",
+        type=Path,
+        default=None,
+        help="Explicit path to <PMCID>.sentences.tsv or sentences.tsv outside any git repository",
+    )
+    p_gc.add_argument("--claims", type=Path, default=None, help="Draft claims.yaml path (default: <paper_dir>/claims.yaml)")
+    p_gc.add_argument("--out", type=Path, default=None, help="Output claims.yaml path (default: update input in place)")
+    p_gc.add_argument("--dry-run", action="store_true", help="Validate and resolve sentence IDs without writing output")
+    p_gc.add_argument("--json", action="store_true", help="Print JSON output")
+    return p_gc
+
+
+def _run_ground_claims(args: argparse.Namespace) -> int:
+    from a4b.sentence_grounding import SentenceGroundingError, ground_claims
+
+    try:
+        summary = ground_claims(
+            args.paper_dir,
+            text_cache=args.text_cache,
+            sentences_file=args.sentences,
+            claims_file=args.claims,
+            out_file=args.out,
+            dry_run=args.dry_run,
+        )
+    except (SentenceGroundingError, OSError) as exc:
+        print(f"ground-claims failed: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        mode = " (dry-run)" if summary["dry_run"] else ""
+        print(
+            f"ground-claims{mode}: grounded {summary['grounded_claims']} claim(s) and "
+            f"{summary['grounded_discrepancy_statements']} discrepancy statement(s) "
+            f"[{summary['access_status']}] -> {summary['out_path']}"
+        )
+    return 0
+
+
 COMMANDS: dict[str, CommandSpec] = {
     "check-paper": (_add_check_paper, _run_check_paper),
     "sentence-locator": (_add_sentence_locator, _run_sentence_locator),
@@ -131,4 +184,5 @@ COMMANDS: dict[str, CommandSpec] = {
     "make-verify": (_add_make_verify, _run_make_verify),
     "compare-blind": (_add_compare_blind, _run_compare_blind),
     "handback-summary": (_add_handback_summary, _run_handback_summary),
+    "ground-claims": (_add_ground_claims, _run_ground_claims),
 }

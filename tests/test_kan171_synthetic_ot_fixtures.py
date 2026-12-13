@@ -124,7 +124,7 @@ def test_kan171_fixture_contains_no_real_identifiers_or_real_subsource_rows() ->
 def test_kan171_fixture_exercises_all_four_licence_layers(tmp_path: Path) -> None:
     tables_dir = tmp_path / "tables"
     views_dir = tmp_path / "views"
-    summary = build_open_targets_tables(OT_FIXTURE, tables_dir)
+    summary = build_open_targets_tables(OT_FIXTURE, tables_dir, include_restricted_sources=True)
     assert summary["disease_id"] == "MONDO:9999001"
     assert set(summary["rows_by_layer"]["assertions"]) == set(LAYERS)
 

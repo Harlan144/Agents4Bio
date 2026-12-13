@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import copy
 import gc
 import gzip
 import math
@@ -61,12 +62,16 @@ def _build_harness_guard():
     state: list[float | None] = [None]
     limit_var: contextvars.ContextVar[float | None] = contextvars.ContextVar("a4b_sandbox_limit_mb", default=None)
     base_var: contextvars.ContextVar[float | None] = contextvars.ContextVar("a4b_sandbox_base_rss_mb", default=None)
+    reports_var: contextvars.ContextVar[list[dict[str, Any]] | None] = contextvars.ContextVar(
+        "a4b_sandbox_reader_reports", default=None
+    )
 
     class _SandboxToken:
-        __slots__ = ("prev_state", "limit_tok", "base_tok")
+        __slots__ = ("prev_state", "reports_tok", "limit_tok", "base_tok")
 
-        def __init__(self, prev_state, limit_tok, base_tok) -> None:
+        def __init__(self, prev_state, reports_tok, limit_tok, base_tok) -> None:
             self.prev_state = prev_state
+            self.reports_tok = reports_tok
             self.limit_tok = limit_tok
             self.base_tok = base_tok
 
@@ -88,16 +93,26 @@ def _build_harness_guard():
     def get_ctx_base() -> float | None:
         return base_var.get()
 
+    def record_reader_report(report: dict[str, Any]) -> None:
+        bucket = reports_var.get()
+        if bucket is not None:
+            bucket.append(copy.deepcopy(report))
+
+    def get_reader_reports() -> list[dict[str, Any]]:
+        bucket = reports_var.get()
+        return [copy.deepcopy(item) for item in bucket] if bucket is not None else []
+
     def enter_sandbox(limit_mb: float | None):
         prev = state[0]
         state[0] = limit_mb
-        return _SandboxToken(prev, limit_var.set(limit_mb), base_var.set(None))
+        return _SandboxToken(prev, reports_var.set([]), limit_var.set(limit_mb), base_var.set(None))
 
     def exit_sandbox(tok) -> None:
         if isinstance(tok, _SandboxToken):
             state[0] = tok.prev_state
             limit_var.reset(tok.limit_tok)
             base_var.reset(tok.base_tok)
+            reports_var.reset(tok.reports_tok)
 
     return (
         default_hard,
@@ -106,6 +121,8 @@ def _build_harness_guard():
         ctx_frozen_hard,
         set_ctx_base,
         get_ctx_base,
+        record_reader_report,
+        get_reader_reports,
         enter_sandbox,
         exit_sandbox,
     )
@@ -118,6 +135,8 @@ def _build_harness_guard():
     _ctx_frozen_hard_mb,
     _set_ctx_sandbox_base_mb,
     _get_ctx_sandbox_base_mb,
+    _record_reader_report,
+    _get_recorded_reader_reports,
     _enter_sandbox_limit,
     _exit_sandbox_limit,
 ) = _build_harness_guard()
@@ -269,8 +288,8 @@ def estimate_10x_memory_mb(n_features: int, n_cells: int, nnz: int, dtype_bytes:
     if isinstance(dtype_bytes, bool) or not isinstance(dtype_bytes, int) or dtype_bytes <= 0:
         raise ValueError(f"dtype_bytes must be a positive integer, got {dtype_bytes!r}")
 
-    pseudobulk_bytes = n_features * (max(dtype_bytes, 8) + 64) + n_cells * 65
-    sparse_bytes = nnz * (dtype_bytes + 32) + (n_cells + 1) * 64 + n_features * 64
+    pseudobulk_bytes = n_features * (max(dtype_bytes, 8) + 128) + n_cells * 180
+    sparse_bytes = nnz * (dtype_bytes + 32) + (n_cells + 1) * 180 + n_features * 128
     dense_bytes = n_features * n_cells * dtype_bytes
     return {
         "pseudobulk_mb": pseudobulk_bytes / _MIB,
@@ -305,7 +324,7 @@ def _check_memory_budget(
 
 
 def _check_raw_file_budget(paths: list[tuple[str, pathlib.Path]], limit_mb: float) -> None:
-    """Reject obviously oversized input files on disk before decompressing or reading."""
+    """Conservatively reject oversized input files on disk before decompressing or reading into RAM."""
     total_bytes = sum(p.stat().st_size for _, p in paths)
     total_mb = total_bytes / _MIB
     if total_mb > limit_mb:
@@ -313,6 +332,40 @@ def _check_raw_file_budget(paths: list[tuple[str, pathlib.Path]], limit_mb: floa
         raise MemoryError(
             f"Raw input file size ({total_mb:.2f} MB across {names}) exceeds max_memory_mb ({limit_mb:.2f} MB)"
         )
+
+
+_DEFAULT_MAX_TEXT_LINE_BYTES: int = 1024 * 1024
+
+
+def _max_text_line_bytes(limit_mb: float) -> int:
+    return min(_DEFAULT_MAX_TEXT_LINE_BYTES, max(8192, int((limit_mb * _MIB) // 8)))
+
+
+def _readline_bounded(fh, max_line_bytes: int, filename: str) -> bytes:
+    raw = fh.readline(max_line_bytes + 1)
+    if len(raw) > max_line_bytes:
+        raise MemoryError(f"Line in {filename} exceeds bounded line length ({max_line_bytes} bytes)")
+    return raw
+
+
+def _iter_bounded_lines(
+    fh,
+    filename: str,
+    max_line_bytes: int,
+    max_total_bytes: int,
+    byte_counter: list[int],
+):
+    while True:
+        raw = _readline_bounded(fh, max_line_bytes, filename)
+        if not raw:
+            break
+        byte_counter[0] += len(raw)
+        if byte_counter[0] > max_total_bytes:
+            raise MemoryError(
+                f"Decompressed text size ({byte_counter[0] / _MIB:.2f} MB while reading {filename}) "
+                f"exceeds max_memory_mb ({max_total_bytes / _MIB:.2f} MB)"
+            )
+        yield raw
 
 
 def _check_post_load_rss(limit_mb: float, context: str, pre_peak_mb: float | None = None) -> None:
@@ -344,12 +397,6 @@ def _open_binary_maybe_gzip(path: pathlib.Path):
     return path.open("rb")
 
 
-def _open_text_maybe_gzip(path: pathlib.Path):
-    if _is_gzip_file(path):
-        return gzip.open(path, "rt", encoding="utf-8", errors="strict")
-    return path.open("rt", encoding="utf-8", errors="strict")
-
-
 def _decode_h5_strings(values: np.ndarray, label: str) -> list[str]:
     out: list[str] = []
     for raw in values:
@@ -359,6 +406,34 @@ def _decode_h5_strings(values: np.ndarray, label: str) -> list[str]:
             out.append(raw)
         else:
             raise ValueError(f"Expected string/bytes entries in {label}, got {type(raw).__name__}")
+    return out
+
+
+def _read_h5_strings_bounded(
+    ds,
+    label: str,
+    filename: str,
+    *,
+    chunk_size: int,
+    limit_mb: float,
+    pre_peak_mb: float,
+) -> list[str]:
+    total = int(ds.shape[0])
+    step = max(1, min(chunk_size, 100_000))
+    max_bytes = int(limit_mb * _MIB)
+    decoded_bytes = 0
+    out: list[str] = []
+    for start in range(0, total, step):
+        end = min(start + step, total)
+        part = _decode_h5_strings(ds[start:end], label)
+        for s in part:
+            decoded_bytes += len(s.encode("utf-8")) + 64
+        if decoded_bytes > max_bytes:
+            raise MemoryError(
+                f"HDF5 string dataset {label} ({decoded_bytes / _MIB:.2f} MB) exceeds max_memory_mb ({limit_mb:.2f} MB)"
+            )
+        out.extend(part)
+        _check_post_load_rss(limit_mb, f"reading {label} of {filename}", pre_peak_mb=pre_peak_mb)
     return out
 
 
@@ -411,6 +486,9 @@ def _filter_barcodes(
     return keep_mask, kept, unmatched
 
 
+_MAX_FEATURE_COLS = 64
+
+
 def _read_10x_features(
     path: pathlib.Path,
     filename: str,
@@ -419,64 +497,83 @@ def _read_10x_features(
     feature_col: int,
     expected_rows: int,
     matrix_file: str,
+    max_line_bytes: int,
+    max_total_bytes: int,
+    byte_counter: list[int],
 ) -> tuple[np.ndarray, list[str], list[dict[str, str]], dict[str, int], int]:
     if isinstance(feature_col, bool) or not isinstance(feature_col, int) or feature_col < 0:
         raise ValueError(f"feature_col must be a non-negative integer, got {feature_col!r}")
-    rows: list[list[str]] = []
+    if feature_col >= _MAX_FEATURE_COLS:
+        raise ValueError(f"feature_col={feature_col} exceeds maximum supported column index ({_MAX_FEATURE_COLS - 1})")
+    feature_ids: list[str] = []
+    feature_types: list[str] | None = None
     ncols: int | None = None
-    with _open_text_maybe_gzip(path) as fh:
-        for lineno, raw in enumerate(fh, start=1):
+    with _open_binary_maybe_gzip(path) as fh:
+        for lineno, raw in enumerate(
+            _iter_bounded_lines(fh, filename, max_line_bytes, max_total_bytes, byte_counter),
+            start=1,
+        ):
             if lineno > expected_rows:
                 raise ValueError(
                     f"Row count mismatch: {matrix_file} declares {expected_rows} rows, "
                     f"{filename} has more than {expected_rows}"
                 )
-            line = raw.rstrip("\r\n")
+            line = raw.decode("utf-8", errors="strict").rstrip("\r\n")
             if not line:
                 raise ValueError(f"Blank line at line {lineno} in {filename}")
-            cols = line.split("\t")
-            if ncols is None:
-                if len(cols) < 2:
-                    raise ValueError(f"Expected at least 2 tab-separated columns in {filename}, got {len(cols)}")
-                ncols = len(cols)
-            elif len(cols) != ncols:
+            line_ncols = line.count("\t") + 1
+            if line_ncols > _MAX_FEATURE_COLS:
                 raise ValueError(
-                    f"Inconsistent column count at line {lineno} of {filename}: expected {ncols}, got {len(cols)}"
+                    f"Too many tab-separated columns ({line_ncols} > {_MAX_FEATURE_COLS}) at line {lineno} of {filename}"
                 )
-            rows.append(cols)
-    if not rows or ncols is None:
+            if ncols is None:
+                if line_ncols < 2:
+                    raise ValueError(f"Expected at least 2 tab-separated columns in {filename}, got {line_ncols}")
+                ncols = line_ncols
+                if feature_col >= ncols:
+                    raise ValueError(f"feature_col={feature_col} out of range for {filename} with {ncols} columns")
+                if ncols >= 3:
+                    feature_types = []
+            elif line_ncols != ncols:
+                raise ValueError(
+                    f"Inconsistent column count at line {lineno} of {filename}: expected {ncols}, got {line_ncols}"
+                )
+            cols = line.split("\t")
+            feature_ids.append(cols[feature_col])
+            if feature_types is not None:
+                feature_types.append(cols[2])
+    if not feature_ids or ncols is None:
         raise ValueError(f"Features file {filename} is empty")
-    if len(rows) != expected_rows:
-        raise ValueError(f"Row count mismatch: {matrix_file} declares {expected_rows} rows, {filename} has {len(rows)}")
-    if feature_col >= ncols:
-        raise ValueError(f"feature_col={feature_col} out of range for {filename} with {ncols} columns")
+    if len(feature_ids) != expected_rows:
+        raise ValueError(
+            f"Row count mismatch: {matrix_file} declares {expected_rows} rows, {filename} has {len(feature_ids)}"
+        )
 
     dropped_features: list[dict[str, str]] = []
     dropped_type_counts: dict[str, int] = {}
-    if ncols >= 3:
+    if feature_types is not None:
         if feature_type is None:
-            keep_mask = np.ones(len(rows), dtype=bool)
+            keep_mask = np.ones(len(feature_ids), dtype=bool)
         else:
-            keep_mask = np.array([r[2] == feature_type for r in rows], dtype=bool)
+            keep_mask = np.array([ft == feature_type for ft in feature_types], dtype=bool)
             if not keep_mask.any():
-                avail = sorted({r[2] for r in rows})
+                avail = sorted(set(feature_types))
                 raise ValueError(
                     f"feature_type {feature_type!r} matched 0 features in {filename}; available types: {avail}"
                 )
-            for r, keep in zip(rows, keep_mask):
+            for fid, ftype, keep in zip(feature_ids, feature_types, keep_mask):
                 if not keep:
-                    ftype = r[2]
                     dropped_type_counts[ftype] = dropped_type_counts.get(ftype, 0) + 1
-                    dropped_features.append({"id": r[feature_col], "reason": f"feature_type={ftype}"})
+                    dropped_features.append({"id": fid, "reason": f"feature_type={ftype}"})
     else:
         if feature_type is not None and feature_type != "Gene Expression":
             raise ValueError(
                 f"{filename} has 2 columns (10x v2 format without feature_type); "
                 f"cannot filter for feature_type={feature_type!r}"
             )
-        keep_mask = np.ones(len(rows), dtype=bool)
+        keep_mask = np.ones(len(feature_ids), dtype=bool)
 
-    kept_ids = [r[feature_col] for r, keep in zip(rows, keep_mask) if keep]
+    kept_ids = [fid for fid, keep in zip(feature_ids, keep_mask) if keep]
     _check_unique_nonempty(kept_ids, "feature IDs", filename)
     return keep_mask, kept_ids, dropped_features, dropped_type_counts, ncols
 
@@ -489,16 +586,22 @@ def _read_10x_barcodes(
     allow_missing_barcodes: bool,
     expected_cols: int,
     matrix_file: str,
+    max_line_bytes: int,
+    max_total_bytes: int,
+    byte_counter: list[int],
 ) -> tuple[np.ndarray, list[str], list[str]]:
     barcodes: list[str] = []
-    with _open_text_maybe_gzip(path) as fh:
-        for lineno, raw in enumerate(fh, start=1):
+    with _open_binary_maybe_gzip(path) as fh:
+        for lineno, raw in enumerate(
+            _iter_bounded_lines(fh, filename, max_line_bytes, max_total_bytes, byte_counter),
+            start=1,
+        ):
             if lineno > expected_cols:
                 raise ValueError(
                     f"Column count mismatch: {matrix_file} declares {expected_cols} columns, "
                     f"{filename} has more than {expected_cols}"
                 )
-            line = raw.rstrip("\r\n")
+            line = raw.decode("utf-8", errors="strict").rstrip("\r\n")
             if not line:
                 raise ValueError(f"Blank line at line {lineno} in {filename}")
             if "\t" in line:
@@ -511,10 +614,23 @@ def _read_10x_barcodes(
     return _filter_barcodes(barcodes, filename, cell_barcodes, allow_missing_barcodes=allow_missing_barcodes)
 
 
-def _parse_mtx_header_binary(fh, filename: str) -> tuple[str, int, int, int, int]:
-    first_raw = fh.readline()
+def _parse_mtx_header_binary(
+    fh,
+    filename: str,
+    *,
+    max_line_bytes: int,
+    max_total_bytes: int,
+    byte_counter: list[int],
+) -> tuple[str, int, int, int, int]:
+    first_raw = _readline_bounded(fh, max_line_bytes, filename)
     if not first_raw:
         raise ValueError(f"Empty MatrixMarket file: {filename}")
+    byte_counter[0] += len(first_raw)
+    if byte_counter[0] > max_total_bytes:
+        raise MemoryError(
+            f"Decompressed header size ({byte_counter[0] / _MIB:.2f} MB in {filename}) "
+            f"exceeds max_memory_mb ({max_total_bytes / _MIB:.2f} MB)"
+        )
     try:
         first = first_raw.decode("ascii")
     except UnicodeDecodeError as exc:
@@ -530,7 +646,7 @@ def _parse_mtx_header_binary(fh, filename: str) -> tuple[str, int, int, int, int
         )
 
     lineno = 1
-    for raw in fh:
+    for raw in _iter_bounded_lines(fh, filename, max_line_bytes, max_total_bytes, byte_counter):
         lineno += 1
         stripped = raw.strip()
         if not stripped or stripped.startswith(b"%"):
@@ -583,6 +699,10 @@ def _check_array_int64_overflow(row_indices: np.ndarray, values: np.ndarray, fil
 def _build_report(
     *,
     fmt: str,
+    source_file: str,
+    matrix_field: str,
+    data_dtype: str,
+    has_fractional_values: bool,
     n_features_total: int,
     kept_features: list[str],
     dropped_features: list[dict[str, str]],
@@ -600,6 +720,10 @@ def _build_report(
         exclusions.append({"kind": "requested_barcode", "id": bc, "reason": "not_in_barcodes_file"})
     return {
         "format": fmt,
+        "source_file": source_file,
+        "matrix_field": matrix_field,
+        "data_dtype": data_dtype,
+        "has_fractional_values": bool(has_fractional_values),
         "n_features_total": n_features_total,
         "n_features_kept": len(kept_features),
         "n_features_dropped": n_features_total - len(kept_features),
@@ -627,6 +751,9 @@ def _stream_mtx_entries(
     declared_nnz: int,
     start_lineno: int,
     on_chunk,
+    *,
+    max_line_bytes: int,
+    max_body_overhead_bytes: int,
 ) -> None:
     """Strictly validate MatrixMarket body in 4 MiB byte chunks and pass 0-based (rows, cols, vals) to `on_chunk`."""
     block_re = _MTX_INT_BLOCK_RE if field == "integer" else _MTX_REAL_BLOCK_RE
@@ -636,7 +763,7 @@ def _stream_mtx_entries(
     lineno = start_lineno
     buf_lines: list[bytes] = []
     buf_bytes = 0
-    chunk_limit = 4 * 1024 * 1024
+    chunk_limit = min(4 * 1024 * 1024, max(64 * 1024, max_body_overhead_bytes // 4))
 
     def _parse_slow(lines: list[bytes], base_lineno: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         r_list: list[int] = []
@@ -708,6 +835,8 @@ def _stream_mtx_entries(
         if not lines:
             return 0
         block = b"".join(lines)
+        if not block.strip():
+            return 0
         if not block.endswith(b"\n"):
             block += b"\n"
         if field == "integer" and block_re.fullmatch(block) and not _BIG_INT_TOKEN_RE.search(block):
@@ -738,7 +867,12 @@ def _stream_mtx_entries(
         return count
 
     base_lineno = lineno + 1
-    for raw in fh:
+    body_bytes = 0
+    while True:
+        raw = _readline_bounded(fh, max_line_bytes, filename)
+        if not raw:
+            break
+        body_bytes += len(raw)
         lineno += 1
         buf_lines.append(raw)
         buf_bytes += len(raw)
@@ -747,6 +881,11 @@ def _stream_mtx_entries(
             buf_lines.clear()
             buf_bytes = 0
             base_lineno = lineno + 1
+        if body_bytes > max_body_overhead_bytes + entries_read * 256:
+            raise MemoryError(
+                f"Decompressed MatrixMarket body size ({body_bytes / _MIB:.2f} MB in {filename}) "
+                f"exceeds bounded streaming budget"
+            )
 
     if buf_lines:
         entries_read += _flush(buf_lines, base_lineno)
@@ -769,6 +908,7 @@ def _read_mtx_common(
     allow_missing_barcodes: bool,
     limit_mb: float,
     mode: str,
+    require_integer: bool = False,
 ) -> tuple[pd.Series | sp.csc_matrix, list[str], list[str], dict[str, Any]]:
     mtx_path = _safe_resolve(input_dir, matrix_file)
     feat_path = _safe_resolve(input_dir, features_file)
@@ -777,9 +917,24 @@ def _read_mtx_common(
         [(matrix_file, mtx_path), (features_file, feat_path), (barcodes_file, bc_path)],
         limit_mb,
     )
+    _ensure_baseline_rss()
+    pre_peak_mb = _peak_rss_mb()
+    max_line_bytes = _max_text_line_bytes(limit_mb)
+    max_text_bytes = int(limit_mb * _MIB)
+    text_bytes = [0]
 
     with _open_binary_maybe_gzip(mtx_path) as fh:
-        field, n_rows, n_cols, declared_nnz, header_lineno = _parse_mtx_header_binary(fh, matrix_file)
+        field, n_rows, n_cols, declared_nnz, header_lineno = _parse_mtx_header_binary(
+            fh,
+            matrix_file,
+            max_line_bytes=max_line_bytes,
+            max_total_bytes=max_text_bytes,
+            byte_counter=text_bytes,
+        )
+        if require_integer and field != "integer":
+            raise ValueError(
+                f"Expected integer MatrixMarket matrix in {matrix_file} when require_integer=True, got field={field!r}"
+            )
         est = estimate_10x_memory_mb(n_rows, n_cols, declared_nnz, dtype_bytes=8)
         mtx_transient_mb = (declared_nnz * 24) / _MIB if mode == "sparse" else 0.0
         needed_mb = (est["pseudobulk_mb"] if mode == "pseudobulk" else est["sparse_mb"]) + mtx_transient_mb
@@ -792,6 +947,9 @@ def _read_mtx_common(
             feature_col=feature_col,
             expected_rows=n_rows,
             matrix_file=matrix_file,
+            max_line_bytes=max_line_bytes,
+            max_total_bytes=max_text_bytes,
+            byte_counter=text_bytes,
         )
         bc_keep, kept_barcodes, unmatched = _read_10x_barcodes(
             bc_path,
@@ -800,14 +958,16 @@ def _read_mtx_common(
             allow_missing_barcodes=allow_missing_barcodes,
             expected_cols=n_cols,
             matrix_file=matrix_file,
+            max_line_bytes=max_line_bytes,
+            max_total_bytes=max_text_bytes,
+            byte_counter=text_bytes,
         )
 
-        _ensure_baseline_rss()
         _check_memory_budget(needed_mb, limit_mb, label=mode, n_features=n_rows, n_cells=n_cols, nnz=declared_nnz)
 
-        pre_peak_mb = _peak_rss_mb()
         is_int = field == "integer"
         val_dtype = np.int64 if is_int else np.float64
+        has_fractional = [False]
 
         if mode == "pseudobulk":
             totals = np.zeros(n_rows, dtype=val_dtype)
@@ -821,9 +981,22 @@ def _read_mtx_common(
                 if is_int:
                     _accumulate_int64_checked(totals, r_k, v_k, matrix_file)
                 else:
+                    if not has_fractional[0] and bool((v_k != np.floor(v_k)).any()):
+                        has_fractional[0] = True
                     np.add.at(totals, r_k, v_k)
 
-            _stream_mtx_entries(fh, matrix_file, field, n_rows, n_cols, declared_nnz, header_lineno, _on_pb_chunk)
+            _stream_mtx_entries(
+                fh,
+                matrix_file,
+                field,
+                n_rows,
+                n_cols,
+                declared_nnz,
+                header_lineno,
+                _on_pb_chunk,
+                max_line_bytes=max_line_bytes,
+                max_body_overhead_bytes=max_text_bytes,
+            )
             payload: pd.Series | sp.csc_matrix = pd.Series(totals[feat_keep], index=kept_features, name="counts")
         else:
             idx_dtype = np.int32 if max(n_rows, n_cols) < 2**31 else np.int64
@@ -844,14 +1017,28 @@ def _read_mtx_common(
                 cnt = int(mask.sum())
                 if cnt == 0:
                     return
+                v_k = v_arr[mask]
+                if not is_int and not has_fractional[0] and bool((v_k != np.floor(v_k)).any()):
+                    has_fractional[0] = True
                 start = pos[0]
                 end = start + cnt
                 rows_buf[start:end] = nr[mask]
                 cols_buf[start:end] = nc[mask]
-                vals_buf[start:end] = v_arr[mask]
+                vals_buf[start:end] = v_k
                 pos[0] = end
 
-            _stream_mtx_entries(fh, matrix_file, field, n_rows, n_cols, declared_nnz, header_lineno, _on_sp_chunk)
+            _stream_mtx_entries(
+                fh,
+                matrix_file,
+                field,
+                n_rows,
+                n_cols,
+                declared_nnz,
+                header_lineno,
+                _on_sp_chunk,
+                max_line_bytes=max_line_bytes,
+                max_body_overhead_bytes=max_text_bytes,
+            )
             kept_nnz = pos[0]
             if is_int and kept_nnz > 0:
                 _check_array_int64_overflow(rows_buf[:kept_nnz], vals_buf[:kept_nnz], matrix_file)
@@ -867,6 +1054,10 @@ def _read_mtx_common(
     _check_post_load_rss(limit_mb, f"loading {matrix_file}", pre_peak_mb=pre_peak_mb)
     report = _build_report(
         fmt="10x_mtx",
+        source_file=matrix_file,
+        matrix_field=field,
+        data_dtype=np.dtype(val_dtype).name,
+        has_fractional_values=has_fractional[0],
         n_features_total=n_rows,
         kept_features=kept_features,
         dropped_features=dropped_features,
@@ -892,6 +1083,7 @@ def read_10x_mtx_pseudobulk(
     allow_missing_barcodes: bool = False,
     max_memory_mb: float | None = None,
     return_report: bool = False,
+    require_integer: bool = False,
 ) -> pd.Series | tuple[pd.Series, dict[str, Any]]:
     """Stream a 10x MatrixMarket triplet (.mtx/.mtx.gz + features/genes + barcodes) into a pseudobulk count
     Series indexed by feature ID, without ever materializing or densifying the per-cell matrix.
@@ -911,9 +1103,11 @@ def read_10x_mtx_pseudobulk(
         allow_missing_barcodes=allow_missing_barcodes,
         limit_mb=limit_mb,
         mode="pseudobulk",
+        require_integer=require_integer,
     )
     assert isinstance(series, pd.Series)
     series.attrs.update(report)
+    _record_reader_report(report)
     if return_report:
         return series, report
     return series
@@ -946,6 +1140,7 @@ def read_10x_mtx_sparse(
         limit_mb=limit_mb,
         mode="sparse",
     )
+    _record_reader_report(report)
     out = dict(report)
     out["matrix"] = csc
     out["features"] = kept_features
@@ -980,6 +1175,8 @@ def _inspect_10x_h5(
 
     if feature_id_field not in {"id", "name"}:
         raise ValueError(f"feature_id_field must be 'id' or 'name', got {feature_id_field!r}")
+    _ensure_baseline_rss()
+    pre_peak_mb = _peak_rss_mb()
     top_groups = [k for k in fh.keys() if isinstance(fh[k], h5py.Group)]
     if not top_groups:
         raise ValueError(f"HDF5 file {filename} contains no top-level groups")
@@ -1025,9 +1222,10 @@ def _inspect_10x_h5(
         if req not in grp:
             raise KeyError(f"Required 10x HDF5 dataset '{req}' missing from '{grp.name}' in {filename}")
 
-    shape_raw = grp["shape"][:]
-    if shape_raw.shape != (2,):
-        raise ValueError(f"Expected 2-element 'shape' dataset in {filename}, got shape {shape_raw.shape}")
+    shape_ds = grp["shape"]
+    if shape_ds.ndim != 1 or shape_ds.shape != (2,) or not np.issubdtype(shape_ds.dtype, np.integer):
+        raise ValueError(f"Expected 2-element 'shape' dataset in {filename}, got shape {shape_ds.shape}")
+    shape_raw = shape_ds[:]
     n_features, n_cells = int(shape_raw[0]), int(shape_raw[1])
     if n_features <= 0 or n_cells <= 0:
         raise ValueError(f"Invalid matrix shape ({n_features}, {n_cells}) in {filename}")
@@ -1043,10 +1241,16 @@ def _inspect_10x_h5(
         raise ValueError(f"indices length ({indices_ds.shape[0]}) != data length ({nnz}) in {filename}")
     if int(indptr_ds.shape[0]) != n_cells + 1:
         raise ValueError(f"indptr length ({indptr_ds.shape[0]}) != n_cells + 1 ({n_cells + 1}) in {filename}")
-    if int(barcodes_ds.shape[0]) != n_cells:
+    if barcodes_ds.ndim != 1 or int(barcodes_ds.shape[0]) != n_cells:
         raise ValueError(f"barcodes length ({barcodes_ds.shape[0]}) != n_cells ({n_cells}) in {filename}")
-    if int(feat_ds.shape[0]) != n_features:
+    if feat_ds.ndim != 1 or int(feat_ds.shape[0]) != n_features:
         raise ValueError(f"features length ({feat_ds.shape[0]}) != n_features ({n_features}) in {filename}")
+    if ftype_ds is not None and feature_type is not None:
+        if ftype_ds.ndim != 1 or int(ftype_ds.shape[0]) != n_features:
+            raise ValueError(f"feature_type length ({ftype_ds.shape[0]}) != n_features ({n_features}) in {filename}")
+    if genome_ds is not None:
+        if genome_ds.ndim != 1 or int(genome_ds.shape[0]) != n_features:
+            raise ValueError(f"genome length ({genome_ds.shape[0]}) != n_features ({n_features}) in {filename}")
 
     if np.issubdtype(data_ds.dtype, np.bool_) or not (
         np.issubdtype(data_ds.dtype, np.integer) or np.issubdtype(data_ds.dtype, np.floating)
@@ -1054,6 +1258,17 @@ def _inspect_10x_h5(
         raise ValueError(f"Unsupported non-numeric data dtype {data_ds.dtype} in {filename}")
     if not np.issubdtype(indices_ds.dtype, np.integer) or not np.issubdtype(indptr_ds.dtype, np.integer):
         raise ValueError(f"indices and indptr must have integer dtypes in {filename}")
+
+    indptr_bytes = (n_cells + 1) * max(8, int(indptr_ds.dtype.itemsize))
+    str_ds_bytes = 0
+    for s_ds in (feat_ds, ftype_ds if (ftype_ds is not None and feature_type is not None) else None, genome_ds, barcodes_ds):
+        if s_ds is not None:
+            str_ds_bytes += int(s_ds.shape[0]) * int(s_ds.dtype.itemsize)
+    if (indptr_bytes + str_ds_bytes) / _MIB > limit_mb:
+        raise MemoryError(
+            f"HDF5 metadata datasets ({(indptr_bytes + str_ds_bytes) / _MIB:.2f} MB in {filename}) "
+            f"exceed max_memory_mb ({limit_mb:.2f} MB)"
+        )
 
     item_bytes = max(8, int(data_ds.dtype.itemsize))
     est = estimate_10x_memory_mb(n_features, n_cells, nnz, dtype_bytes=item_bytes)
@@ -1068,14 +1283,23 @@ def _inspect_10x_h5(
     if int(indptr[0]) != 0 or int(indptr[-1]) != nnz or bool((indptr[1:] < indptr[:-1]).any()):
         raise ValueError(f"Corrupt CSC indptr in {filename}: expected 0..{nnz} non-decreasing")
 
-    raw_features = _decode_h5_strings(feat_ds[:], f"{filename}:features")
+    raw_features = _read_h5_strings_bounded(
+        feat_ds, f"{filename}:features", filename, chunk_size=chunk_size, limit_mb=limit_mb, pre_peak_mb=pre_peak_mb
+    )
     feat_keep = np.ones(n_features, dtype=bool)
     dropped_features: list[dict[str, str]] = []
     dropped_types: dict[str, int] = {}
 
     ftypes: list[str] | None = None
     if ftype_ds is not None and feature_type is not None:
-        ftypes = _decode_h5_strings(ftype_ds[:], f"{filename}:feature_type")
+        ftypes = _read_h5_strings_bounded(
+            ftype_ds,
+            f"{filename}:feature_type",
+            filename,
+            chunk_size=chunk_size,
+            limit_mb=limit_mb,
+            pre_peak_mb=pre_peak_mb,
+        )
         if len(ftypes) != n_features:
             raise ValueError(f"feature_type length ({len(ftypes)}) != n_features ({n_features}) in {filename}")
         ftype_mask = np.array([t == feature_type for t in ftypes], dtype=bool)
@@ -1088,7 +1312,14 @@ def _inspect_10x_h5(
 
     genomes: list[str] | None = None
     if genome_ds is not None:
-        genomes = _decode_h5_strings(genome_ds[:], f"{filename}:genome")
+        genomes = _read_h5_strings_bounded(
+            genome_ds,
+            f"{filename}:genome",
+            filename,
+            chunk_size=chunk_size,
+            limit_mb=limit_mb,
+            pre_peak_mb=pre_peak_mb,
+        )
         if len(genomes) != n_features:
             raise ValueError(f"genome length ({len(genomes)}) != n_features ({n_features}) in {filename}")
         unique_genomes = sorted(set(genomes))
@@ -1122,16 +1353,18 @@ def _inspect_10x_h5(
     kept_features = [f for f, keep in zip(raw_features, feat_keep) if keep]
     _check_unique_nonempty(kept_features, "feature IDs", filename)
 
-    raw_barcodes = _decode_h5_strings(barcodes_ds[:], f"{filename}:barcodes")
+    raw_barcodes = _read_h5_strings_bounded(
+        barcodes_ds, f"{filename}:barcodes", filename, chunk_size=chunk_size, limit_mb=limit_mb, pre_peak_mb=pre_peak_mb
+    )
     bc_keep, kept_barcodes, unmatched = _filter_barcodes(
         raw_barcodes, filename, cell_barcodes, allow_missing_barcodes=allow_missing_barcodes
     )
 
-    _ensure_baseline_rss()
     _check_memory_budget(needed_mb, limit_mb, label=mode, n_features=n_features, n_cells=n_cells, nnz=nnz)
 
     is_int = bool(np.issubdtype(data_ds.dtype, np.integer))
     return {
+        "pre_peak_mb": pre_peak_mb,
         "data_ds": data_ds,
         "indices_ds": indices_ds,
         "indptr": indptr,
@@ -1183,6 +1416,7 @@ def read_10x_h5_pseudobulk(
     max_memory_mb: float | None = None,
     chunk_size: int = 500_000,
     return_report: bool = False,
+    require_integer: bool = False,
 ) -> pd.Series | tuple[pd.Series, dict[str, Any]]:
     """Read a 10x CellRanger v3 (/matrix) or v2 (/<genome>) HDF5 matrix in bounded-memory chunks into a
     pseudobulk count Series indexed by feature ID.
@@ -1216,15 +1450,20 @@ def read_10x_h5_pseudobulk(
         nnz = meta["nnz"]
         is_int = meta["is_int"]
         raw_dtype = meta["raw_dtype"]
+        if require_integer and not is_int:
+            raise ValueError(
+                f"Expected integer HDF5 count dtype in {filename} when require_integer=True, got {raw_dtype}"
+            )
         feat_keep = meta["feat_keep"]
         kept_features = meta["kept_features"]
         bc_keep = meta["bc_keep"]
         kept_barcodes = meta["kept_barcodes"]
 
-        pre_peak_mb = _peak_rss_mb()
+        pre_peak_mb = meta["pre_peak_mb"]
         acc_dtype = np.int64 if is_int else np.float64
         totals = np.zeros(n_features, dtype=acc_dtype)
         all_cells = bool(bc_keep.all())
+        has_fractional = [False]
 
         def _add_chunk(idx_c: np.ndarray, raw_v: np.ndarray, mask: np.ndarray | None = None) -> None:
             _validate_h5_chunk(idx_c, raw_v, n_features, is_int, raw_dtype, filename)
@@ -1237,6 +1476,9 @@ def read_10x_h5_pseudobulk(
             if is_int:
                 _accumulate_int64_checked(totals, idx_c, val_c, filename)
             else:
+                kept_vals = val_c[feat_keep[idx_c]]
+                if kept_vals.size and not has_fractional[0] and bool((kept_vals != np.floor(kept_vals)).any()):
+                    has_fractional[0] = True
                 np.add.at(totals, idx_c, val_c)
 
         if all_cells:
@@ -1266,6 +1508,9 @@ def read_10x_h5_pseudobulk(
                             if is_int:
                                 _accumulate_int64_checked(totals, idx_chunk, val_c, filename)
                             else:
+                                kept_vals = val_c[feat_keep[idx_chunk]]
+                                if kept_vals.size and not has_fractional[0] and bool((kept_vals != np.floor(kept_vals)).any()):
+                                    has_fractional[0] = True
                                 np.add.at(totals, idx_chunk, val_c)
                 elif p1 > p0:
                     idx_chunk = np.asarray(indices_ds[p0:p1], dtype=np.int64)
@@ -1278,6 +1523,10 @@ def read_10x_h5_pseudobulk(
     _check_post_load_rss(limit_mb, f"loading {filename}", pre_peak_mb=pre_peak_mb)
     report = _build_report(
         fmt="10x_h5",
+        source_file=filename,
+        matrix_field="integer" if is_int else "real",
+        data_dtype=str(raw_dtype),
+        has_fractional_values=has_fractional[0],
         n_features_total=n_features,
         kept_features=kept_features,
         dropped_features=meta["dropped_features"],
@@ -1290,6 +1539,7 @@ def read_10x_h5_pseudobulk(
     )
     series = pd.Series(totals[feat_keep], index=kept_features, name="counts")
     series.attrs.update(report)
+    _record_reader_report(report)
     if return_report:
         return series, report
     return series
@@ -1341,7 +1591,7 @@ def read_10x_h5_sparse(
         bc_keep = meta["bc_keep"]
         kept_barcodes = meta["kept_barcodes"]
 
-        pre_peak_mb = _peak_rss_mb()
+        pre_peak_mb = meta["pre_peak_mb"]
         idx_dtype = np.int32 if max(n_features, n_cells) < 2**31 else np.int64
         val_dtype = np.int64 if is_int else np.float64
         row_map = np.full(n_features, -1, dtype=idx_dtype)
@@ -1350,6 +1600,7 @@ def read_10x_h5_sparse(
         new_indptr = np.zeros(len(kept_barcodes) + 1, dtype=np.int64)
         idx_parts: list[np.ndarray] = []
         val_parts: list[np.ndarray] = []
+        has_fractional = [False]
         kept_col_pos = 0
         c0 = 0
         while c0 < n_cells:
@@ -1371,8 +1622,11 @@ def read_10x_h5_sparse(
                         mapped = row_map[idx_chunk]
                         mask = mapped >= 0
                         if bool(mask.any()):
+                            kept_vals = val_chunk[mask]
+                            if not is_int and not has_fractional[0] and bool((kept_vals != np.floor(kept_vals)).any()):
+                                has_fractional[0] = True
                             idx_parts.append(mapped[mask])
-                            val_parts.append(val_chunk[mask])
+                            val_parts.append(kept_vals)
                             col_kept_count += int(mask.sum())
                 if keep_this:
                     new_indptr[kept_col_pos + 1] = new_indptr[kept_col_pos] + col_kept_count
@@ -1395,8 +1649,11 @@ def read_10x_h5_sparse(
                         mapped = row_map[idx_chunk[s:e]]
                         mask = mapped >= 0
                         if bool(mask.any()):
+                            kept_vals = val_chunk[s:e][mask]
+                            if not is_int and not has_fractional[0] and bool((kept_vals != np.floor(kept_vals)).any()):
+                                has_fractional[0] = True
                             idx_parts.append(mapped[mask])
-                            val_parts.append(val_chunk[s:e][mask])
+                            val_parts.append(kept_vals)
                             new_indptr[kept_col_pos + 1] = new_indptr[kept_col_pos] + int(mask.sum())
                         else:
                             new_indptr[kept_col_pos + 1] = new_indptr[kept_col_pos]
@@ -1419,6 +1676,10 @@ def read_10x_h5_sparse(
 
     out = _build_report(
         fmt="10x_h5",
+        source_file=filename,
+        matrix_field="integer" if is_int else "real",
+        data_dtype=str(raw_dtype),
+        has_fractional_values=has_fractional[0],
         n_features_total=n_features,
         kept_features=kept_features,
         dropped_features=meta["dropped_features"],
@@ -1429,6 +1690,7 @@ def read_10x_h5_sparse(
         nnz=nnz,
         est=meta["est"],
     )
+    _record_reader_report(out)
     out["matrix"] = csc
     out["features"] = kept_features
     out["barcodes"] = kept_barcodes

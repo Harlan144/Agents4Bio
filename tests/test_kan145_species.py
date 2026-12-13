@@ -124,14 +124,21 @@ def _write_sources(sources: Path, cfg: dict) -> None:
     with zipfile.ZipFile(raw / "taxdmp_2026-12-01.zip", "w") as z:
         z.writestr("nodes.dmp", "\n".join(nodes) + "\n")
         z.writestr("names.dmp", "\n".join(names) + "\n")
-    onto = {"uberon-basic.obo": ("UBERON:0000001", "test organ", ""), "cl-basic.obo": ("CL:0000001", "test cell", ""),
+    onto = {"uberon-basic.obo": ("UBERON:0000001", "test organ", ""),
+            "po.obo": ("PO:0025131", "plant anatomical entity", ""),
+            "wbbt.obo": ("WBbt:0005745", "pseudocoelom", ""),
+            "cl-basic.obo": ("CL:0000001", "test cell", ""),
             "mondo.obo": ("MONDO:0000001", "test disease", ""), "mp.obo": ("MP:0000001", "test phenotype", ""),
             "obi.obo": ("OBI:0000001", "test assay", "is_a: OBI:0000070"),
             "efo.obo": ("EFO:0000001", "test efo assay", "is_a: OBI:0000070")}
     for name, (tid, label, extra) in onto.items():
         (raw / name).write_text(OBO.format(id=tid, name=label, extra=extra), encoding="utf-8")
     with gzip.open(raw / "chebi.obo.gz", "wt", encoding="utf-8") as f:
-        f.write(OBO.format(id="CHEBI:1", name="test chemical", extra="subset: 3:STAR"))
+        f.write(
+            OBO.format(id="CHEBI:1", name="test chemical", extra="subset: 3:STAR")
+            + "\n[Term]\nid: CHEBI:5298\nname: genipin\nsubset: 2:STAR\n"
+            + "\n[Term]\nid: CHEBI:95010\nname: VER155008\nsubset: 2:STAR\n"
+        )
     log = {src["key"]: {"retrieved": "2026-12-02", "bytes": 1, "sha256": builder.sha256(builder._path(sources, src))}
            for src in builder.all_sources(cfg)}
     (sources / "downloads.json").write_text(json.dumps(log), encoding="utf-8")
@@ -410,7 +417,7 @@ def default_reg() -> Registry:
 
 
 def test_default_registry_resolves_rat_and_arabidopsis_genes(default_reg: Registry) -> None:
-    assert len(default_reg.gene_table_taxa()) == 14
+    assert len(default_reg.gene_table_taxa()) == 15
     assert {HUMAN, MOUSE, RAT, ARA, ZEBRAFISH} <= set(default_reg.gene_table_taxa())
 
     rat_hits = default_reg.lookup("Tsc2", taxon=RAT)
@@ -439,7 +446,7 @@ def test_default_registry_returns_rat_to_human_ortholog_with_grade(default_reg: 
 
 def test_human_and_mouse_committed_files_match_exact_sha256() -> None:
     expected = {
-        "registry_v1_terms.jsonl.gz": "3465c0284e06afd54b98cafebdae8f1a83218033b814fcb93431ee0b1631375e",
+        "registry_v1_terms.jsonl.gz": "dde0debe1f98a0f68817fc7c8bf6f5a20c660ee3ed3392a61448d35451248e97",
         "registry_v1_orthologs.tsv.gz": "9939909ee616bf13148feed687f4451c2875167e42732899c5b76d811f04b25c",
     }
     manifest = yaml.safe_load((REPO_ROOT / "registry" / "registry_v1_sources.yaml").read_text(encoding="utf-8"))
@@ -759,7 +766,8 @@ NOT_LOADED = (f"does not resolve because NCBI Taxonomy is not loaded in this reg
 COMMON_NAMES = {"NCBITaxon:9606": "human", "NCBITaxon:10090": "mouse", RAT: "rat", ZEBRAFISH: "zebrafish",
                 ARA: "mouse-ear cress", "NCBITaxon:7227": "fruit fly", "NCBITaxon:6239": "worm", YEAST: "baker's yeast",
                 "NCBITaxon:9823": "pig", "NCBITaxon:9544": "rhesus macaque", "NCBITaxon:9031": "chicken",
-                "NCBITaxon:8364": "tropical clawed frog", "NCBITaxon:9615": "dog", "NCBITaxon:9913": "cow"}
+                "NCBITaxon:8364": "tropical clawed frog", "NCBITaxon:9615": "dog", "NCBITaxon:9913": "cow",
+                "NCBITaxon:39947": "Japanese rice"}
 
 
 def _taxa(hits) -> list[str | None]:
@@ -769,7 +777,7 @@ def _taxa(hits) -> list[str | None]:
 def test_every_listed_species_resolves_as_an_organism_on_a_default_load(default_reg: Registry) -> None:
     assert not default_reg.taxonomy_loaded()
     listed = [sp["taxon"] for sp in SPECIES_LIST["species"]]
-    assert len(listed) == 14 and listed[:2] == [HUMAN, MOUSE]
+    assert len(listed) == 15 and listed[:2] == [HUMAN, MOUSE]
     assert default_reg.gene_table_taxa() == listed
     assert set(COMMON_NAMES) == set(listed)
     for sp in SPECIES_LIST["species"]:
@@ -830,7 +838,7 @@ def test_no_species_results_come_in_a_fixed_species_order_with_a_notice_on_a_cut
     akt1 = default_reg.lookup("Akt1")
     assert _taxa(akt1) == [order[i] for i in (0, 1, 2, 3, 4, 5, 8, 9, 10, 11)]
     assert akt1.notices == [f"'Akt1' has more than 10 candidates; showing 10, {BY_SPECIES}. Found but not shown for: "
-                            f"Canis lupus familiaris, Bos taurus. {WEAKER} Raise limit or pass a taxon to see the rest."]
+                            f"Canis lupus familiaris, Bos taurus, Oryza sativa Japonica Group. {WEAKER} Raise limit or pass a taxon to see the rest."]
     assert _taxa(default_reg.lookup("Tsc2", limit=14))[-1] is None
 
 
@@ -856,9 +864,9 @@ def test_lookup_taxon_on_the_default_registry(default_reg: Registry) -> None:
 def test_ortholog_source_and_release_per_pair_in_the_committed_registry(default_reg: Registry) -> None:
     manifest = yaml.safe_load((REPO_ROOT / "registry" / "registry_v1_sources.yaml").read_text(encoding="utf-8"))
     blocks = {k: e["orthologs"] for k, e in manifest["species_files"].items() if e.get("orthologs")}
-    assert len(blocks) == 12
+    assert len(blocks) == 13
     for key, block in blocks.items():
-        want = ("Ensembl Genomes Pan Compara", "Ensembl Genomes 63") if key == "arabidopsis" else \
+        want = ("Ensembl Genomes Pan Compara", "Ensembl Genomes 63") if key in ("arabidopsis", "rice") else \
             ("Ensembl Compara", "Ensembl 116")
         assert (block["source"], block["release"]) == want, key
     assert (manifest["orthologs"]["source"], manifest["orthologs"]["release"]) == ("Ensembl Compara", "Ensembl 116")
@@ -877,9 +885,9 @@ def test_committed_manifest_carries_the_licence_note_on_every_source_of_a_specie
     manifest = yaml.safe_load((REPO_ROOT / "registry" / "registry_v1_sources.yaml").read_text(encoding="utf-8"))
     recorded = {s["key"]: s for s in manifest["sources"]}
     noted = {sp["key"] for sp in SPECIES_LIST["species"] if sp.get("licence_note")}
-    assert noted == {"arabidopsis", "fruit_fly", "c_elegans", "budding_yeast"}
+    assert noted == {"arabidopsis", "fruit_fly", "c_elegans", "budding_yeast", "rice"}
     sources = builder.species_sources(SPECIES_LIST)
-    assert sum(1 for s in sources if s.get("licence_note")) == 18
+    assert sum(1 for s in sources if s.get("licence_note")) == 22
     for src in sources:
         assert recorded[src["key"]].get("licence_note") == src.get("licence_note"), src["key"]
     for key in noted:

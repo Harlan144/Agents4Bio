@@ -33,6 +33,8 @@ from a4b.quests import (  # noqa: E402
     load_quest_completions,
     load_quests,
     summarize_quests,
+    verify_quest_immutability,
+    verify_quest_immutability_against_git_ref,
 )
 from a4b.registry import Registry  # noqa: E402
 from a4b.reviews import planted_check, review_task  # noqa: E402
@@ -1720,3 +1722,913 @@ def test_git_history_missing_history_fails_loudly_and_merge_review_demo_mutants(
             quests_path=q_manifest,
             completions_path=q_ledger,
         )
+
+
+def test_quest_immutability_guard_blocks_ledger_manifest_and_backdating_tampering(
+    tmp_path: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "guard_repo"
+    papers_root = repo / "papers"
+    papers_root.mkdir(parents=True)
+
+    def _git(*args: str, date_iso: str | None = None) -> str:
+        env = dict(os.environ)
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        res = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, check=False)
+        assert res.returncode == 0, res.stderr
+        return res.stdout.strip()
+
+    _git("init", "-b", "main")
+    _git("config", "user.name", "Test User")
+    _git("config", "user.email", "user@example.org")
+
+    q_active = _valid_quest(slug="active-q", goal_count=2, pmcids=["PMC9700001", "PMC9700002"])
+    q_next = _valid_quest(slug="next-q", goal_count=2, pmcids=["PMC9700003", "PMC9700004"])
+    q_done = _valid_quest(
+        slug="done-q",
+        status="completed",
+        completed_at="2025-11-01",
+        completed_by=[{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+        pmcids=["PMC9700005"],
+    )
+    manifest_path = repo / "src" / "a4b" / "quests.yaml"
+    ledger_path = repo / "src" / "a4b" / "quest_completions.yaml"
+    manifest_path.parent.mkdir(parents=True)
+    _write_quest_manifest(manifest_path, {"quests": [q_active, q_next, q_done]})
+    ledger_path.write_text("{}\n", encoding="utf-8")
+
+    # Commit 1 (2025-11-02): first target for active-q
+    _write_v04_entry(papers_root, "PMC9700001", contributor="fake_ann")
+    _git("add", ".")
+    _git("commit", "-m", "Base manifest and first target", date_iso="2025-11-02T12:00:00Z")
+
+    # Commit 2 (2025-11-05): active-q reaches goal; commit 3 (2025-11-03, backdated child!) adds first target of next-q
+    _write_v04_entry(papers_root, "PMC9700002", contributor="fake_ben")
+    _git("add", ".")
+    _git("commit", "-m", "Complete active-q", date_iso="2025-11-05T12:00:00Z")
+
+    # Non-monotonic backdated child commit (2025-11-03 < 2025-11-05) completing next-q cannot pull completed_at backward
+    _write_v04_entry(papers_root, "PMC9700003", contributor="fake_ann")
+    _write_v04_entry(papers_root, "PMC9700004", contributor="fake_cara")
+    _git("add", ".")
+    _git("commit", "-m", "Backdated commit completing next-q", date_iso="2025-11-03T12:00:00Z")
+
+    derived = derive_quest_completions_from_git([q_active, q_next, q_done], papers_root, reg=synth_reg)
+    assert derived["active-q"]["completed_at"] == "2025-11-05"
+    assert derived["next-q"]["completed_at"] == "2025-11-05"
+
+    # freeze_completed_quests with papers_root refuses an explicit backdated completed_at
+    backdate_ledger = tmp_path / "backdate_ledger.yaml"
+    backdate_ledger.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(QuestError, match="cannot be backdated"):
+        freeze_completed_quests(
+            [q_active],
+            papers_by_id={
+                "PMC9700001": {"paper_id": "PMC9700001", "title": "T1", "contributor": "fake_ann"},
+                "PMC9700002": {"paper_id": "PMC9700002", "title": "T2", "contributor": "fake_ben"},
+            },
+            completions_path=backdate_ledger,
+            completed_at="2025-11-01",
+            papers_root=papers_root,
+            reg=synth_reg,
+        )
+
+    # Freeze active-q cleanly at base commit
+    freeze_completed_quests(
+        [q_active, q_next, q_done],
+        papers_by_id={
+            "PMC9700001": {"paper_id": "PMC9700001", "title": "T1", "contributor": "fake_ann"},
+            "PMC9700002": {"paper_id": "PMC9700002", "title": "T2", "contributor": "fake_ben"},
+        },
+        completions_path=ledger_path,
+        papers_root=papers_root,
+        reg=synth_reg,
+    )
+    _git("add", ".")
+    _git("commit", "-m", "Freeze active-q and next-q", date_iso="2025-11-06T12:00:00Z")
+    base_sha = _git("rev-parse", "HEAD")
+
+    # Valid append of a new quest + archiving done-q with identical frozen fields passes
+    q_extra = _valid_quest(slug="extra-q", goal_count=1, pmcids=["PMC9700099"])
+    q_done_archived = {**q_done, "status": "archived"}
+    _write_quest_manifest(manifest_path, {"quests": [q_active, q_next, q_done_archived, q_extra]})
+    verify_quest_immutability_against_git_ref(repo, base_sha, reg=synth_reg)
+
+    # Restore clean manifest, then verify every tampering mode fails loudly
+    base_quests = load_quests(manifest_path)
+    base_ledger = load_quest_completions(ledger_path)
+    verify_quest_immutability([q_active, q_next, q_done], base_quests, base_ledger, base_ledger)
+
+    # 1. Deleting an existing ledger entry fails
+    without_active = {k: v for k, v in base_ledger.items() if k != "active-q"}
+    with pytest.raises(QuestError, match="append-only"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next, q_done], base_ledger, without_active)
+
+    # 2. Backdating or altering an existing ledger entry fails
+    tampered_date = copy.deepcopy(base_ledger)
+    tampered_date["active-q"]["completed_at"] = "2025-11-01"
+    with pytest.raises(QuestError, match="immutable"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next, q_done], base_ledger, tampered_date)
+
+    tampered_wall = copy.deepcopy(base_ledger)
+    tampered_wall["active-q"]["completed_by"].append({"contributor": "fake_intruder", "papers": 0, "reviews": 1})
+    with pytest.raises(QuestError, match="immutable"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next, q_done], base_ledger, tampered_wall)
+
+    # 3. Reopening, removing, or modifying manifest-completed quest fails
+    reopened = _valid_quest(slug="done-q", status="active", pmcids=["PMC9700005"])
+    with pytest.raises(QuestError, match="cannot be reopened"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next, reopened], base_ledger, base_ledger)
+
+    altered_done = {**q_done, "completed_at": "2025-10-01"}
+    with pytest.raises(QuestError, match="immutable"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next, altered_done], base_ledger, base_ledger)
+
+    with pytest.raises(QuestError, match="cannot be removed"):
+        verify_quest_immutability([q_active, q_next, q_done], [q_active, q_next], base_ledger, base_ledger)
+
+    # 4. Modifying targets or goal_count on an unfrozen quest already at goal in base git history fails
+    unfrozen_done = _valid_quest(slug="git-done-q", goal_count=2, pmcids=["PMC9700001", "PMC9700002"])
+    expanded_unfrozen = _valid_quest(slug="git-done-q", goal_count=3, pmcids=["PMC9700001", "PMC9700002", "PMC9700009"])
+    with pytest.raises(QuestError, match="reached goal in base history"):
+        verify_quest_immutability(
+            [unfrozen_done],
+            [expanded_unfrozen],
+            {},
+            {},
+            base_papers_root=papers_root,
+            base_rev=base_sha,
+            reg=synth_reg,
+        )
+
+    # 5. Newly frozen ledger entry that is backdated, forged wall, or below goal in git history fails
+    forged_rec = {
+        "completed_at": "2025-11-01",
+        "goal_count": 2,
+        "pmcids": ["PMC9700001", "PMC9700002"],
+        "completed_by": [{"contributor": "fake_ann", "papers": 1, "reviews": 0}, {"contributor": "fake_ben", "papers": 1, "reviews": 0}],
+    }
+    with pytest.raises(QuestError, match="backdated"):
+        verify_quest_immutability(
+            [unfrozen_done],
+            [unfrozen_done],
+            {},
+            {"git-done-q": forged_rec},
+            head_papers_root=papers_root,
+            reg=synth_reg,
+        )
+
+    forged_wall_rec = {
+        **forged_rec,
+        "completed_at": "2025-11-05",
+        "completed_by": [{"contributor": "fake_forger", "papers": 2, "reviews": 0}],
+    }
+    with pytest.raises(QuestError, match="disagrees with git goal commit wall"):
+        verify_quest_immutability(
+            [unfrozen_done],
+            [unfrozen_done],
+            {},
+            {"git-done-q": forged_wall_rec},
+            head_papers_root=papers_root,
+            reg=synth_reg,
+        )
+
+    unmet_q = _valid_quest(slug="unmet-q", goal_count=2, pmcids=["PMC9700001", "PMC9700098"])
+    with pytest.raises(QuestError, match="has not reached goal_count"):
+        verify_quest_immutability(
+            [unmet_q],
+            [unmet_q],
+            {},
+            {
+                "unmet-q": {
+                    "completed_at": "2025-11-05",
+                    "goal_count": 2,
+                    "pmcids": ["PMC9700001", "PMC9700098"],
+                    "completed_by": [{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+                }
+            },
+            head_papers_root=papers_root,
+            reg=synth_reg,
+        )
+
+    # Git-ref wrapper rejects tampered working-tree ledger against base_sha
+    ledger_path.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(QuestError, match="append-only"):
+        verify_quest_immutability_against_git_ref(repo, base_sha, reg=synth_reg)
+
+
+def test_quest_immutability_guard_refuses_bad_base_ref_and_postdated_forged_wall(
+    tmp_path: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "ref_and_postdate_repo"
+    papers_root = repo / "papers"
+    papers_root.mkdir(parents=True)
+    (repo / "schema").symlink_to(REPO_ROOT / "schema")
+
+    def _git(*args: str, date_iso: str | None = None) -> str:
+        env = dict(os.environ)
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        res = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, check=False)
+        assert res.returncode == 0, res.stderr
+        return res.stdout.strip()
+
+    _git("init", "-b", "main")
+    _git("config", "user.name", "Test User")
+    _git("config", "user.email", "user@example.org")
+
+    # Initial valid commit before quests.yaml or quest_completions.yaml existed
+    (repo / "README.md").write_text("init\n", encoding="utf-8")
+    _git("add", "README.md")
+    _git("commit", "-m", "Empty base", date_iso="2025-11-01T12:00:00Z")
+    empty_base_sha = _git("rev-parse", "HEAD")
+
+    q_target = _valid_quest(slug="git-q", goal_count=2, pmcids=["PMC9710001", "PMC9710002"])
+    manifest_path = repo / "src" / "a4b" / "quests.yaml"
+    ledger_path = repo / "src" / "a4b" / "quest_completions.yaml"
+    manifest_path.parent.mkdir(parents=True)
+    _write_quest_manifest(manifest_path, {"quests": [q_target]})
+    ledger_path.write_text("{}\n", encoding="utf-8")
+    _write_v04_entry(papers_root, "PMC9710001", contributor="fake_ann")
+    _write_v04_entry(papers_root, "PMC9710002", contributor="fake_ben")
+    _git("add", ".")
+    _git("commit", "-m", "Add quest and reaching papers", date_iso="2025-11-05T12:00:00Z")
+    goal_sha = _git("rev-parse", "HEAD")
+
+    # Legitimate absent quest files at a valid earlier commit still pass
+    verify_quest_immutability_against_git_ref(repo, empty_base_sha, reg=synth_reg)
+
+    # Missing, invalid, non-commit, or zero-OID base_ref fails loudly
+    for bad_ref in ("", "0" * 40, "origin/nonexistent-branch", f"{goal_sha}^{{tree}}"):
+        with pytest.raises(QuestError):
+            verify_quest_immutability_against_git_ref(repo, bad_ref, reg=synth_reg)
+        with pytest.raises(QuestError):
+            derive_quest_completions_from_git([q_target], papers_root, reg=synth_reg, rev=bad_ref)
+
+    # Post-dated (+1 day) ledger entry with forged completed_by wall must be refused
+    ledger_path.write_text(
+        yaml.safe_dump(
+            {
+                "git-q": {
+                    "completed_at": "2025-11-06",
+                    "goal_count": 2,
+                    "pmcids": ["PMC9710001", "PMC9710002"],
+                    "completed_by": [{"contributor": "fake_forger", "papers": 2, "reviews": 0}],
+                }
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(QuestError, match="disagrees with git goal commit wall"):
+        verify_quest_immutability_against_git_ref(repo, goal_sha, reg=synth_reg)
+
+    # Post-dated (+1 day) manifest completion fields with forged completed_by wall must also be refused
+    ledger_path.write_text("{}\n", encoding="utf-8")
+    _write_quest_manifest(
+        manifest_path,
+        {
+            "quests": [
+                _valid_quest(
+                    slug="git-q",
+                    goal_count=2,
+                    status="completed",
+                    completed_at="2025-11-06",
+                    completed_by=[{"contributor": "fake_forger", "papers": 2, "reviews": 0}],
+                    pmcids=["PMC9710001", "PMC9710002"],
+                )
+            ]
+        },
+    )
+    with pytest.raises(QuestError, match="disagrees with git goal commit wall"):
+        verify_quest_immutability_against_git_ref(repo, goal_sha, reg=synth_reg)
+
+
+def test_git_replay_cache_keys_symlinks_deletions_multifolder_and_equivalence(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "replay_repo"
+    papers_root = repo / "papers"
+    papers_root.mkdir(parents=True)
+
+    def _git(*args: str, date_iso: str | None = None) -> None:
+        env = dict(os.environ)
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        res = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, check=False)
+        assert res.returncode == 0, res.stderr
+
+    _git("init", "-b", "main")
+    _git("config", "user.name", "Test User")
+    _git("config", "user.email", "user@example.org")
+
+    q_list = [
+        # Shared target PMC9800001 across q-first and q-second; q-first finishes first, q-second picks up later edits
+        _valid_quest(slug="q-first", goal_count=2, pmcids=["PMC9800001", "PMC9800002"]),
+        _valid_quest(slug="q-second", goal_count=2, pmcids=["PMC9800001", "PMC9800003"]),
+        # Tests entry_cache isolation (pmcid/links/experiments/claims/paper), review_cache isolation, pre-goal delete, symlink
+        _valid_quest(slug="q-cache", goal_count=2, pmcids=["PMC9800004", "PMC9800005"]),
+        # Tests multi-folder fallback for same PMCID + v0.2 in-memory upgrade without mutating yaml_cache
+        _valid_quest(slug="q-multi", goal_count=1, pmcids=["PMC9800006"]),
+    ]
+
+    # Commit 1 (2025-11-01):
+    # - PMC9800001 valid
+    # - PMC9800004 valid, plus PMC9800005 copying PMC9800004 blobs verbatim (same paper_id: PMC9800004 -> MUST NOT hit entry_cache!)
+    # - PMC9800004 has valid review fake-r1.yaml AND PMC9800005 copies that exact review blob verbatim (paper_id mismatch!)
+    e1 = _write_v04_entry(papers_root, "PMC9800001", contributor="fake_ann")
+    e4 = _write_v04_entry(papers_root, "PMC9800004", contributor="fake_ann")
+    r4 = _write_valid_review(e4, "fake-r1", 7201)
+    e5 = papers_root / "PMC9800" / "PMC9800005"
+    e5.mkdir(parents=True)
+    for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
+        (e5 / fname).write_bytes((e4 / fname).read_bytes())
+    (e5 / "reviews").mkdir()
+    (e5 / "reviews" / "fake-r1.yaml").write_bytes(r4.read_bytes())
+    # Multi-folder v0.2 for PMC9800006: a/PMC9800006 (fake_first) and b/PMC9800006 (fake_second)
+    e6_a = write_paper_entry(
+        papers_root / "a",
+        "PMC9800006",
+        schema_version="0.2",
+        contributor="fake_first",
+        disease_id=DISEASE,
+        disease_label="synthetic fixture condition A",
+        sharded=False,
+    )
+    write_paper_entry(
+        papers_root / "b",
+        "PMC9800006",
+        schema_version="0.2",
+        contributor="fake_second",
+        disease_id=DISEASE,
+        disease_label="synthetic fixture condition A",
+        sharded=False,
+    )
+    _git("add", ".")
+    _git("commit", "-m", "Commit 1", date_iso="2025-11-01T12:00:00Z")
+
+    # Commit 2 (2025-11-02):
+    # - PMC9800002 completes q-first
+    # - Delete PMC9800004 BEFORE q-cache completes, and delete a/PMC9800006 (q-multi already froze at commit 1)
+    # - Add symlink review in PMC9800001/reviews/sym-rev.yaml (must be ignored)
+    # - Fix e5 paper.yaml to PMC9800005, then break e5 with invalid links.yaml
+    _write_v04_entry(papers_root, "PMC9800002", contributor="fake_ben")
+    shutil.rmtree(e4)
+    shutil.rmtree(e6_a)
+    (e1 / "reviews").mkdir(exist_ok=True)
+    (e1 / "reviews" / "sym-rev.yaml").symlink_to(e1 / "paper.yaml")
+    shutil.rmtree(e5)
+    e5 = _write_v04_entry(papers_root, "PMC9800005", contributor="fake_cara")
+    (e5 / "links.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9800005\nlinks: not-a-list\n", encoding="utf-8")
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 2", date_iso="2025-11-02T12:00:00Z")
+
+    # Commit 3 (2025-11-03):
+    # - Even after q-first completed, PMC9800001 stays tracked for q-second! Add review on PMC9800001 and add PMC9800003
+    # - Fix e5 links.yaml (remove broken links) while breaking e5 experiments.yaml & claims.yaml (same paper_oid!)
+    # - Re-add e4 with symlinked claims.yaml (must NOT complete q-cache!)
+    _write_valid_review(e1, "fake-r2", 7202)
+    _write_v04_entry(papers_root, "PMC9800003", contributor="fake_dan")
+    (e5 / "links.yaml").unlink()
+    e5_orig_exp = (e5 / "experiments.yaml").read_bytes()
+    e5_orig_claims = (e5 / "claims.yaml").read_bytes()
+    (e5 / "experiments.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9800005\nexperiments: []\n", encoding="utf-8")
+    (e5 / "claims.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9800005\nclaims: []\n", encoding="utf-8")
+    e4 = _write_v04_entry(papers_root, "PMC9800004", contributor="fake_ann")
+    (e4 / "claims.yaml").unlink()
+    (e4 / "claims.yaml").symlink_to(e4 / "paper.yaml")
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 3", date_iso="2025-11-03T12:00:00Z")
+
+    # Commit 4 (2025-11-04):
+    # - Restore e5 experiments.yaml & claims.yaml (same paper_oid as Commit 2/3 -> tests experiments_oid/claims_oid keys)
+    # - Replace e4 symlink claims.yaml with real claims.yaml (unlink symlink first so write doesn't follow it!),
+    #   add invalid review (missing verdicts) on e4, and update e4 paper.yaml contributor to fake_eva;
+    #   also move valid review on e5 to wrong filename
+    (e5 / "experiments.yaml").write_bytes(e5_orig_exp)
+    (e5 / "claims.yaml").write_bytes(e5_orig_claims)
+    (e4 / "claims.yaml").unlink()
+    _write_v04_entry(papers_root, "PMC9800004", contributor="fake_eva")
+    (e4 / "reviews").mkdir(exist_ok=True)
+    (e4 / "reviews" / "fake-r3.yaml").write_text("schema_version: review-0.1\npaper_id: PMC9800004\n", encoding="utf-8")
+    r5_good = _write_valid_review(e5, "fake-r4", 7204)
+    (e5 / "reviews" / "wrong-name.yaml").write_bytes(r5_good.read_bytes())
+    r5_good.unlink()
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 4", date_iso="2025-11-04T12:00:00Z")
+
+    # Commit 5 (2025-11-05): fix fake-r3.yaml on e4 (now valid, new rev_oid) AFTER goal already reached at Commit 4
+    _write_valid_review(e4, "fake-r3", 7205)
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 5", date_iso="2025-11-05T12:00:00Z")
+
+    derived = derive_quest_completions_from_git(q_list, papers_root, reg=synth_reg)
+    assert derived["q-multi"]["completed_at"] == "2025-11-01"
+    assert derived["q-multi"]["completed_by"] == [{"contributor": "fake_first", "papers": 1, "reviews": 0}]
+
+    assert derived["q-first"]["completed_at"] == "2025-11-02"
+    assert derived["q-first"]["completed_by"] == [
+        {"contributor": "fake_ann", "papers": 1, "reviews": 0},
+        {"contributor": "fake_ben", "papers": 1, "reviews": 0},
+    ]
+
+    assert derived["q-second"]["completed_at"] == "2025-11-03"
+    assert derived["q-second"]["completed_by"] == [
+        {"contributor": "fake_ann", "papers": 1, "reviews": 0},
+        {"contributor": "fake_dan", "papers": 1, "reviews": 0},
+        {"contributor": "fake-r2", "papers": 0, "reviews": 1},
+    ]
+
+    assert derived["q-cache"]["completed_at"] == "2025-11-04"
+    # wrong-name.yaml ignored despite matching rev_oid; broken fake-r3 ignored; fake_eva replaces fake_ann
+    assert derived["q-cache"]["completed_by"] == [
+        {"contributor": "fake_cara", "papers": 1, "reviews": 0},
+        {"contributor": "fake_eva", "papers": 1, "reviews": 0},
+    ]
+
+    # Replay equivalence: checking out Commit 4 cleanly and running live export_site_data matches derived["q-cache"]
+    _git("checkout", "-q", "HEAD~1")
+    live_out = tmp_path / "live_c4"
+    q_manifest_c4 = _write_quest_manifest(tmp_path / "q_c4.yaml", {"quests": [q_list[2]]})
+    q_ledger_empty = tmp_path / "empty_ledger.yaml"
+    q_ledger_empty.write_text("{}\n", encoding="utf-8")
+    export_site_data(
+        [DISEASE],
+        papers_root,
+        views_dir,
+        live_out,
+        reg=synth_reg,
+        quests_path=q_manifest_c4,
+        completions_path=q_ledger_empty,
+    )
+    live_q = json.loads((live_out / "quests.json").read_text(encoding="utf-8"))["quests"][0]
+    assert live_q["completed_by"] == derived["q-cache"]["completed_by"]
+    assert live_q["completed_at"] == derived["q-cache"]["completed_at"]
+    _git("checkout", "-q", "main")
+
+
+def test_export_cache_dir_reflects_manifest_ledger_changes_and_fails_closed_on_poisoned_cache(
+    tmp_path: Path, views_dir: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "cache_repo"
+    papers_root = repo / "papers"
+    e1 = _write_v04_entry(papers_root, "PMC9810001", contributor="fake_ann")
+    _write_v04_entry(papers_root, "PMC9810002", contributor="fake_ben")
+    subprocess.run(["git", "-C", str(repo), "init", "-q", "-b", "main"], check=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test User"], check=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "user@example.org"], check=True)
+    subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", str(repo), "commit", "-q", "-m", "Add cache test papers"],
+        env={**os.environ, "GIT_AUTHOR_DATE": "2025-11-10T12:00:00Z", "GIT_COMMITTER_DATE": "2025-11-10T12:00:00Z"},
+        check=True,
+    )
+
+    q_manifest = _write_quest_manifest(
+        tmp_path / "quests.yaml",
+        {"quests": [_valid_quest(slug="cache-q", goal_count=3, pmcids=["PMC9810001", "PMC9810002", "PMC9810003"])]},
+    )
+    q_ledger = tmp_path / "quest_completions.yaml"
+    q_ledger.write_text("{}\n", encoding="utf-8")
+    cache_dir = tmp_path / "entry_cache"
+
+    # Cold export with cache_dir (2/3 active)
+    out1 = tmp_path / "out1"
+    export_site_data(
+        [DISEASE], papers_root, views_dir, out1, reg=synth_reg, cache_dir=cache_dir,
+        quests_path=q_manifest, completions_path=q_ledger,
+    )
+    q1 = json.loads((out1 / "quests.json").read_text(encoding="utf-8"))["quests"][0]
+    assert q1["status"] == "active"
+    assert q1["completed"] == 2
+
+    # Warm export after manifest + ledger update MUST NOT return stale cached quest status
+    _write_quest_manifest(
+        q_manifest,
+        {
+            "quests": [
+                _valid_quest(slug="cache-q", goal_count=2, pmcids=["PMC9810001", "PMC9810002"]),
+                _valid_quest(slug="cache-q2", goal_count=2, pmcids=["PMC9810001", "PMC9810003"]),
+            ]
+        },
+    )
+    freeze_completed_quests(
+        [_valid_quest(slug="cache-q", goal_count=2, pmcids=["PMC9810001", "PMC9810002"])],
+        papers_by_id={
+            "PMC9810001": {"paper_id": "PMC9810001", "title": "T1", "contributor": "fake_ann"},
+            "PMC9810002": {"paper_id": "PMC9810002", "title": "T2", "contributor": "fake_ben"},
+        },
+        completions_path=q_ledger,
+        completed_at="2025-11-20",
+    )
+    out2 = tmp_path / "out2"
+    export_site_data(
+        [DISEASE], papers_root, views_dir, out2, reg=synth_reg, cache_dir=cache_dir,
+        quests_path=q_manifest, completions_path=q_ledger,
+    )
+    by_slug = {q["slug"]: q for q in json.loads((out2 / "quests.json").read_text(encoding="utf-8"))["quests"]}
+    assert by_slug["cache-q"]["status"] == "completed"
+    assert by_slug["cache-q"]["completed_at"] == "2025-11-20"
+    assert by_slug["cache-q2"]["status"] == "active"
+    assert by_slug["cache-q2"]["completed"] == 1
+
+    # Poison cache receipts AND corrupt an entry on disk -> export must fail closed (exclude invalid entry)
+    for receipt in cache_dir.rglob("*.json"):
+        payload = json.loads(receipt.read_text(encoding="utf-8"))
+        payload["kind"] = "v01"
+        receipt.write_text(json.dumps(payload), encoding="utf-8")
+    claims_doc = yaml.safe_load((e1 / "claims.yaml").read_text(encoding="utf-8"))
+    claims_doc["claims"][0]["predicate"] = "not_a_real_predicate"
+    (e1 / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
+
+    out3 = tmp_path / "out3"
+    export_site_data(
+        [DISEASE], papers_root, views_dir, out3, reg=synth_reg, cache_dir=cache_dir,
+        quests_path=q_manifest, completions_path=q_ledger,
+    )
+    by_slug3 = {q["slug"]: q for q in json.loads((out3 / "quests.json").read_text(encoding="utf-8"))["quests"]}
+    assert by_slug3["cache-q2"]["completed"] == 0
+    assert by_slug3["cache-q2"]["targets"][0]["status"] == "open"
+
+
+def test_completed_at_canonical_dates_utc_offsets_and_base_history_immutability(
+    tmp_path: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "canonical_dates_repo"
+    papers_root = repo / "papers"
+    papers_root.mkdir(parents=True)
+    (repo / "schema").symlink_to(REPO_ROOT / "schema")
+
+    def _git(*args: str, date_iso: str | None = None) -> str:
+        env = dict(os.environ)
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        res = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, check=False)
+        assert res.returncode == 0, res.stderr
+        return res.stdout.strip()
+
+    _git("init", "-b", "main")
+    _git("config", "user.name", "Test User")
+    _git("config", "user.email", "user@example.org")
+
+    q_at_goal = _valid_quest(slug="goal-q", goal_count=1, pmcids=["PMC9720001", "PMC9720002"])
+    q_below = _valid_quest(slug="below-q", goal_count=2, pmcids=["PMC9720003", "PMC9720004"])
+    manifest_path = repo / "src" / "a4b" / "quests.yaml"
+    ledger_path = repo / "src" / "a4b" / "quest_completions.yaml"
+    manifest_path.parent.mkdir(parents=True)
+    _write_quest_manifest(manifest_path, {"quests": [q_at_goal, q_below]})
+    ledger_path.write_text("{}\n", encoding="utf-8")
+
+    e1 = _write_v04_entry(papers_root, "PMC9720001", contributor="fake_ann")
+    _write_v04_entry(papers_root, "PMC9720003", contributor="fake_ben")
+    _git("add", ".")
+    _git("commit", "-m", "Base commit with goal-q reached and below-q at 1/2", date_iso="2025-11-05T12:00:00Z")
+    base_sha = _git("rev-parse", "HEAD")
+
+    # Later commits add a late review on goal-q and complete below-q on HEAD
+    _write_valid_review(e1, "fake-late", 7301)
+    _write_v04_entry(papers_root, "PMC9720004", contributor="fake_cara")
+    _git("add", ".")
+    _git("commit", "-m", "Post-goal review and below-q completion", date_iso="2025-11-08T12:00:00Z")
+
+    # Non-canonical ISO dates (ISO week, ordinal, basic format, unpadded, bad calendar) must fail loudly
+    for bad_date in (
+        "2025-W01-1",
+        "2025-W01-1T00:00:00",
+        "2025-001",
+        "20250101",
+        "20250101T000000",
+        "2025-1-5",
+        "2025-02-30",
+    ):
+        bad_ledger = tmp_path / "bad_date_ledger.yaml"
+        bad_ledger.write_text(
+            yaml.safe_dump(
+                {
+                    "goal-q": {
+                        "completed_at": bad_date,
+                        "goal_count": 1,
+                        "pmcids": ["PMC9720001", "PMC9720002"],
+                        "completed_by": [{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+                    }
+                },
+                sort_keys=False,
+            ),
+            encoding="utf-8",
+        )
+        with pytest.raises(QuestError, match="valid ISO date"):
+            load_quest_completions(bad_ledger)
+
+        bad_man = tmp_path / "bad_date_manifest.yaml"
+        _write_quest_manifest(
+            bad_man,
+            {
+                "quests": [
+                    _valid_quest(
+                        slug="goal-q",
+                        status="completed",
+                        completed_at=bad_date,
+                        completed_by=[{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+                        goal_count=1,
+                        pmcids=["PMC9720001", "PMC9720002"],
+                    )
+                ]
+            },
+        )
+        with pytest.raises(QuestError, match="valid ISO date"):
+            load_quests(bad_man)
+
+        unused_ledger = tmp_path / "unused_ledger.yaml"
+        unused_ledger.write_text("{}\n", encoding="utf-8")
+        with pytest.raises(QuestError, match="valid ISO date"):
+            freeze_completed_quests(
+                [q_at_goal],
+                papers_by_id={"PMC9720001": {"paper_id": "PMC9720001", "title": "T1", "contributor": "fake_ann"}},
+                completions_path=unused_ledger,
+                completed_at=bad_date,
+                papers_root=papers_root,
+                reg=synth_reg,
+            )
+
+    # UTC offset normalization: 2025-11-05T00:00:00+14:00 is 2025-11-04 UTC -> backdated before 2025-11-05
+    tz_backdated = "2025-11-05T00:00:00+14:00"
+    with pytest.raises(QuestError, match="backdated"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [q_at_goal],
+            {},
+            {
+                "goal-q": {
+                    "completed_at": tz_backdated,
+                    "goal_count": 1,
+                    "pmcids": ["PMC9720001", "PMC9720002"],
+                    "completed_by": [{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+                }
+            },
+            head_papers_root=papers_root,
+            reg=synth_reg,
+        )
+    with pytest.raises(QuestError, match="backdated"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [
+                _valid_quest(
+                    slug="goal-q",
+                    status="completed",
+                    completed_at=tz_backdated,
+                    completed_by=[{"contributor": "fake_ann", "papers": 1, "reviews": 0}],
+                    goal_count=1,
+                    pmcids=["PMC9720001", "PMC9720002"],
+                )
+            ],
+            {},
+            {},
+            head_papers_root=papers_root,
+            reg=synth_reg,
+        )
+    tz_freeze_ledger = tmp_path / "tz_freeze_ledger.yaml"
+    tz_freeze_ledger.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(QuestError, match="cannot be backdated"):
+        freeze_completed_quests(
+            [q_at_goal],
+            papers_by_id={"PMC9720001": {"paper_id": "PMC9720001", "title": "T1", "contributor": "fake_ann"}},
+            completions_path=tz_freeze_ledger,
+            completed_at=tz_backdated,
+            papers_root=papers_root,
+            reg=synth_reg,
+        )
+
+    # Post-dated freeze_completed_quests(..., completed_at=...) retains git goal-commit wall (not post-goal review)
+    freeze_completed_quests(
+        [q_at_goal],
+        papers_by_id={"PMC9720001": {"paper_id": "PMC9720001", "title": "T1", "contributor": "fake_ann"}},
+        completions_path=ledger_path,
+        completed_at="2025-11-10",
+        papers_root=papers_root,
+        reg=synth_reg,
+    )
+    frozen_entry = load_quest_completions(ledger_path)["goal-q"]
+    assert frozen_entry["completed_at"] == "2025-11-10"
+    assert frozen_entry["completed_by"] == [{"contributor": "fake_ann", "papers": 1, "reviews": 0}]
+    verify_quest_immutability_against_git_ref(repo, base_sha, reg=synth_reg)
+
+    # Reset ledger, then test base-history immutability rules independently:
+    ledger_path.write_text("{}\n", encoding="utf-8")
+
+    # 1. Modifying pmcids ONLY (same goal_count) on an unfrozen base-at-goal quest fails
+    with pytest.raises(QuestError, match="cannot modify targets or goal_count"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [_valid_quest(slug="goal-q", goal_count=1, pmcids=["PMC9720001", "PMC9720099"])],
+            {},
+            {},
+            base_papers_root=papers_root,
+            base_rev=base_sha,
+            reg=synth_reg,
+        )
+
+    # 2. Modifying goal_count ONLY (same pmcids) on an unfrozen base-at-goal quest fails
+    with pytest.raises(QuestError, match="cannot modify targets or goal_count"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [_valid_quest(slug="goal-q", goal_count=2, pmcids=["PMC9720001", "PMC9720002"])],
+            {},
+            {},
+            base_papers_root=papers_root,
+            base_rev=base_sha,
+            reg=synth_reg,
+        )
+
+    # 3. Removing an unfrozen base-at-goal quest fails
+    with pytest.raises(QuestError, match="cannot be removed from manifest"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [],
+            {},
+            {},
+            base_papers_root=papers_root,
+            base_rev=base_sha,
+            reg=synth_reg,
+        )
+
+    # 4. Archiving an unfrozen base-at-goal quest without freezing it fails, while freezing then archiving passes
+    with pytest.raises(QuestError, match="freeze completion before archiving"):
+        verify_quest_immutability(
+            [q_at_goal],
+            [_valid_quest(slug="goal-q", status="archived", goal_count=1, pmcids=["PMC9720001", "PMC9720002"])],
+            {},
+            {},
+            base_papers_root=papers_root,
+            base_rev=base_sha,
+            reg=synth_reg,
+        )
+    verify_quest_immutability(
+        [q_at_goal],
+        [_valid_quest(slug="goal-q", status="archived", goal_count=1, pmcids=["PMC9720001", "PMC9720002"])],
+        {},
+        {"goal-q": frozen_entry},
+        base_papers_root=papers_root,
+        head_papers_root=papers_root,
+        base_rev=base_sha,
+        reg=synth_reg,
+    )
+
+    # 5. A quest below goal at base_sha (even if it reaches goal on HEAD) CAN still be edited against base_sha
+    _write_quest_manifest(
+        manifest_path,
+        {
+            "quests": [
+                q_at_goal,
+                _valid_quest(slug="below-q", goal_count=3, pmcids=["PMC9720003", "PMC9720004", "PMC9720005"]),
+            ]
+        },
+    )
+    verify_quest_immutability_against_git_ref(repo, base_sha, reg=synth_reg)
+
+    # 6. Leading-dash git revisions are rejected upfront (even on shallow clones)
+    with pytest.raises(QuestError, match="invalid git revision"):
+        derive_quest_completions_from_git([q_at_goal], papers_root, reg=synth_reg, rev="--all")
+    shallow = tmp_path / "shallow_dash"
+    _git("clone", "--depth", "1", f"file://{repo}", str(shallow))
+    with pytest.raises(QuestError, match="invalid git revision"):
+        derive_quest_completions_from_git([q_at_goal], shallow / "papers", reg=synth_reg, rev="--all")
+
+
+def test_git_replay_cache_isolation_symlinks_deletions_and_v02_immutability(
+    tmp_path: Path, synth_reg: Registry
+) -> None:
+    repo = tmp_path / "cache_isolation_repo"
+    papers_root = repo / "papers"
+    papers_root.mkdir(parents=True)
+
+    def _git(*args: str, date_iso: str | None = None) -> None:
+        env = dict(os.environ)
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        res = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env, check=False)
+        assert res.returncode == 0, res.stderr
+
+    _git("init", "-b", "main")
+    _git("config", "user.name", "Test User")
+    _git("config", "user.email", "user@example.org")
+
+    q_list = [
+        _valid_quest(slug="q-c01", goal_count=1, pmcids=["PMC9820002"]),
+        _valid_quest(slug="q-c03", goal_count=1, pmcids=["PMC9820003"]),
+        _valid_quest(slug="q-c04", goal_count=1, pmcids=["PMC9820004"]),
+        _valid_quest(slug="q-c06", goal_count=2, pmcids=["PMC9820001", "PMC9820005"]),
+        _valid_quest(slug="q-c07", goal_count=1, pmcids=["PMC9820006"]),
+        _valid_quest(slug="q-c09", goal_count=1, pmcids=["PMC9820007"]),
+        _valid_quest(slug="q-c10", goal_count=1, pmcids=["PMC9820008"]),
+        _valid_quest(slug="q-c11", goal_count=1, pmcids=["PMC9820009"]),
+        _valid_quest(slug="q-c12", goal_count=2, pmcids=["PMC9820010", "PMC9820011"]),
+        _valid_quest(slug="q-c14", goal_count=1, pmcids=["PMC9820012"]),
+    ]
+
+    # Commit 1:
+    # - PMC9820001 valid with wrong-name review (fake-r6) and valid review (fake-r7)
+    # - PMC9820003 valid paper/exp, broken claims; PMC9820004 valid paper/claims, broken exp
+    # - PMC9820007 valid entry EXCEPT symlinked links.yaml pointing to valid flow YAML
+    # - PMC9820008 valid entry with symlinked review pointing to valid flow YAML
+    # - PMC9820009 in two folders: a/ invalid, b/ valid (fake_second)
+    # - PMC9820010 valid (will be deleted in Commit 2)
+    # - PMC9820012 v0.2 valid paper/exp, broken v0.2 claims (triggers upgrade_v02_to_v03 before validation fails)
+    e1 = _write_v04_entry(papers_root, "PMC9820001", contributor="fake_ann")
+    r6 = _write_valid_review(e1, "fake-r6", 7401)
+    wrong_r6 = e1 / "reviews" / "wrong-name.yaml"
+    wrong_r6.write_bytes(r6.read_bytes())
+    r6.unlink()
+    r7 = _write_valid_review(e1, "fake-r7", 7402)
+
+    e3 = _write_v04_entry(papers_root, "PMC9820003", contributor="fake_c3")
+    e3_orig_claims = (e3 / "claims.yaml").read_bytes()
+    (e3 / "claims.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9820003\nclaims: []\n", encoding="utf-8")
+
+    e4 = _write_v04_entry(papers_root, "PMC9820004", contributor="fake_c4")
+    e4_orig_exp = (e4 / "experiments.yaml").read_bytes()
+    (e4 / "experiments.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9820004\nexperiments: []\n", encoding="utf-8")
+
+    e7 = _write_v04_entry(papers_root, "PMC9820007", contributor="fake_c7")
+    (e7 / "links.yaml").symlink_to('{schema_version: "0.4", paper_id: PMC9820007, links: []}')
+
+    e8 = _write_v04_entry(papers_root, "PMC9820008", contributor="fake_c8")
+    (e8 / "reviews").mkdir(exist_ok=True)
+    (e8 / "reviews" / "sym-r10.yaml").symlink_to("{paper_id: PMC9820008, verdicts: [], provenance: {reviewer: sym-r10}}")
+
+    e9_a = _write_v04_entry(papers_root / "a", "PMC9820009", contributor="fake_first")
+    (e9_a / "claims.yaml").write_text("schema_version: '0.4'\npaper_id: PMC9820009\nclaims: []\n", encoding="utf-8")
+    _write_v04_entry(papers_root / "b", "PMC9820009", contributor="fake_second")
+
+    e10 = _write_v04_entry(papers_root, "PMC9820010", contributor="fake_c10")
+
+    e12 = write_paper_entry(
+        papers_root,
+        "PMC9820012",
+        schema_version="0.2",
+        contributor="fake_c12",
+        disease_id=DISEASE,
+        disease_label="synthetic fixture condition A",
+    )
+    e12_orig_claims = (e12 / "claims.yaml").read_bytes()
+    (e12 / "claims.yaml").write_text("schema_version: '0.2'\npaper_id: PMC9820012\nclaims: []\n", encoding="utf-8")
+
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 1", date_iso="2025-11-01T12:00:00Z")
+
+    # Commit 2:
+    # - PMC9820002 copies PMC9820001 blobs verbatim (same paper_id: PMC9820001 -> must NOT hit entry_cache!)
+    # - Fix e3 claims.yaml ONLY, fix e4 experiments.yaml ONLY, fix e12 claims.yaml ONLY
+    # - Rename wrong-name.yaml -> fake-r6.yaml (same rev_oid) and add PMC9820005 to complete q-c06
+    # - PMC9820006 valid entry with copied fake-r7.yaml from PMC9820001 (wrong paper_id, same rev_name & rev_oid)
+    # - Delete PMC9820010 (must pop from entered_by_pmcid before Commit 3 adds PMC9820011)
+    e2 = papers_root / "PMC98200" / "PMC9820002"
+    e2.mkdir(parents=True)
+    for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
+        (e2 / fname).write_bytes((e1 / fname).read_bytes())
+
+    (e3 / "claims.yaml").write_bytes(e3_orig_claims)
+    (e4 / "experiments.yaml").write_bytes(e4_orig_exp)
+    (e12 / "claims.yaml").write_bytes(e12_orig_claims)
+
+    (e1 / "reviews" / "fake-r6.yaml").write_bytes(wrong_r6.read_bytes())
+    wrong_r6.unlink()
+    _write_v04_entry(papers_root, "PMC9820005", contributor="fake_c5")
+
+    e6 = _write_v04_entry(papers_root, "PMC9820006", contributor="fake_c6")
+    (e6 / "reviews").mkdir(exist_ok=True)
+    (e6 / "reviews" / "fake-r7.yaml").write_bytes(r7.read_bytes())
+
+    shutil.rmtree(e10)
+
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 2", date_iso="2025-11-02T12:00:00Z")
+
+    # Commit 3: add PMC9820011 (q-c12 stays incomplete because PMC9820010 was deleted in Commit 2)
+    _write_v04_entry(papers_root, "PMC9820011", contributor="fake_c11")
+    _git("add", "-A")
+    _git("commit", "-m", "Commit 3", date_iso="2025-11-03T12:00:00Z")
+
+    derived = derive_quest_completions_from_git(q_list, papers_root, reg=synth_reg)
+    assert "q-c01" not in derived
+    assert "q-c09" not in derived
+    assert "q-c12" not in derived
+
+    assert derived["q-c03"]["completed_at"] == "2025-11-02"
+    assert derived["q-c04"]["completed_at"] == "2025-11-02"
+    assert derived["q-c06"]["completed_by"] == [
+        {"contributor": "fake_ann", "papers": 1, "reviews": 0},
+        {"contributor": "fake_c5", "papers": 1, "reviews": 0},
+        {"contributor": "fake-r6", "papers": 0, "reviews": 1},
+        {"contributor": "fake-r7", "papers": 0, "reviews": 1},
+    ]
+    assert derived["q-c07"]["completed_by"] == [{"contributor": "fake_c6", "papers": 1, "reviews": 0}]
+    assert derived["q-c10"]["completed_by"] == [{"contributor": "fake_c8", "papers": 1, "reviews": 0}]
+    assert derived["q-c11"]["completed_by"] == [{"contributor": "fake_second", "papers": 1, "reviews": 0}]
+    assert derived["q-c14"]["completed_at"] == "2025-11-02"
+    assert derived["q-c14"]["completed_by"] == [{"contributor": "fake_c12", "papers": 1, "reviews": 0}]

@@ -602,6 +602,7 @@ def classify_recomputed_link(
     effect_metric: str | None = None
     norm_method: str | None = None
     norm_flag: str | None = None
+    source_provenance: str | None = None
     m1_row: dict[str, Any] | None = None
 
     if contrast_df is not None and not contrast_df.empty:
@@ -616,6 +617,10 @@ def classify_recomputed_link(
             norm_method = str(ref_slice["normalization_method"].iloc[0])
         if "normalization_flag" in ref_slice.columns and pd.notna(ref_slice["normalization_flag"].iloc[0]):
             norm_flag = str(ref_slice["normalization_flag"].iloc[0])
+        if "source_provenance" in ref_slice.columns and pd.notna(ref_slice["source_provenance"].iloc[0]):
+            sprov = str(ref_slice["source_provenance"].iloc[0]).strip()
+            if sprov:
+                source_provenance = sprov
 
         if isinstance(feature_id, str) and feature_id and not feature_id.startswith("UNRESOLVED:"):
             fsub = contrast_df[contrast_df["feature_id"] == feature_id]
@@ -625,6 +630,8 @@ def classify_recomputed_link(
                     models[mid] = {
                         "model_status": "missing", "effect": None, "std_error": None,
                         "p_value": None, "q_value": None, "n_case": n_case, "n_ref": n_ref,
+                        "model_dependent": mid == "m2_composition_adjusted",
+                        **({"model_dependency_label": "model-dependent"} if mid == "m2_composition_adjusted" else {}),
                     }
                     continue
                 row = msub.iloc[0].to_dict()
@@ -638,6 +645,9 @@ def classify_recomputed_link(
                         norm_method = str(row["normalization_method"])
                     if row.get("normalization_flag") is not None and not pd.isna(row.get("normalization_flag")):
                         norm_flag = str(row["normalization_flag"])
+                is_dep = (mid == "m2_composition_adjusted") or (
+                    bool(row.get("model_dependent")) if pd.notna(row.get("model_dependent")) else False
+                )
                 models[mid] = {
                     "model_status": str(row.get("model_status", "missing")),
                     "effect": _float_or_none(row.get("effect")),
@@ -646,18 +656,24 @@ def classify_recomputed_link(
                     "q_value": _float_or_none(row.get("q_value")),
                     "n_case": _int_or_none(row.get("n_units_case")),
                     "n_ref": _int_or_none(row.get("n_units_ref")),
+                    "model_dependent": is_dep,
+                    **({"model_dependency_label": "model-dependent"} if is_dep else {}),
                 }
         else:
             for mid in MODEL_IDS:
                 models[mid] = {
                     "model_status": "missing", "effect": None, "std_error": None,
                     "p_value": None, "q_value": None, "n_case": n_case, "n_ref": n_ref,
+                    "model_dependent": mid == "m2_composition_adjusted",
+                    **({"model_dependency_label": "model-dependent"} if mid == "m2_composition_adjusted" else {}),
                 }
     else:
         for mid in MODEL_IDS:
             models[mid] = {
                 "model_status": "missing", "effect": None, "std_error": None,
                 "p_value": None, "q_value": None, "n_case": None, "n_ref": None,
+                "model_dependent": mid == "m2_composition_adjusted",
+                **({"model_dependency_label": "model-dependent"} if mid == "m2_composition_adjusted" else {}),
             }
 
     sex_caveat, flags = _sex_caveat_and_sanitized_flags(list(receipt_flags))
@@ -788,6 +804,7 @@ def classify_recomputed_link(
         "sex_caveat": sex_caveat,
         "normalization_method": norm_method,
         "normalization_flag": norm_flag,
+        "source_provenance": source_provenance,
         "receipt_flags": flags,
     }
 
@@ -1444,7 +1461,7 @@ def disease_view(
                         dag = "null_vs_claimed"
                     else:
                         dag = "not_comparable"
-                    recomputed_map.setdefault((pid, cid), []).append({
+                    recomp_item: dict[str, Any] = {
                         "source": "vector_link_reproduction",
                         "paper_id": pid,
                         "claim_id": cid,
@@ -1452,7 +1469,10 @@ def disease_view(
                         "verification_status": status_of(pid, cid),
                         "direction_agreement": dag,
                         "directional_label": dlabel,
-                    })
+                    }
+                    if ev.get("source_provenance"):
+                        recomp_item["source_provenance"] = ev["source_provenance"]
+                    recomputed_map.setdefault((pid, cid), []).append(recomp_item)
 
     under_disease_claim_ids = {c["claim_id"] for _, c, _ in under_disease}
     disease_two_paper_edges: list[dict[str, Any]] = []
@@ -1588,12 +1608,13 @@ def disease_view(
 
 
 def _format_model_entry(short: str, m: dict[str, Any]) -> str:
+    dep_suffix = " [model-dependent]" if (short == "m2" or m.get("model_dependent")) else ""
     if m["model_status"] != "estimable" or m["effect"] is None:
-        return f"{short}={m['model_status']}"
+        return f"{short}={m['model_status']}{dep_suffix}"
     se_str = f"{m['std_error']:.3f}" if m["std_error"] is not None else "NA"
     p_str = f"{m['p_value']:.4g}" if m["p_value"] is not None else "NA"
     test_str = _test_description(m["n_case"], m["n_ref"])
-    return f"{short}={m['effect']:+.3f} (SE={se_str}, p={p_str}, {test_str})"
+    return f"{short}={m['effect']:+.3f} (SE={se_str}, p={p_str}, {test_str}){dep_suffix}"
 
 
 def _render_recomputed_lines(ev_list: list[dict[str, Any]], indent: str = "        ") -> list[str]:
@@ -1662,6 +1683,8 @@ def _render_recomputed_lines(ev_list: list[dict[str, Any]], indent: str = "     
             for short, mid in (("m0", "m0_author"), ("m1", "m1_replicate_adjusted"), ("m2", "m2_composition_adjusted"))
         ]
         out.append(f"{indent}  models ({metric}): " + "; ".join(m_parts))
+        if ev.get("source_provenance"):
+            out.append(f"{indent}  provenance: {ev['source_provenance']}")
         if ev["receipt_flags"]:
             out.append(f"{indent}  flags: " + "; ".join(ev["receipt_flags"]))
     return out

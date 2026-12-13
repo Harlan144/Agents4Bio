@@ -55,6 +55,26 @@ jobs:
           else
             a4b fetch-registry-index --repo "$GH_REPO"
           fi
+      - name: Verify quest ledger and manifest immutability against base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${EVENT_NAME:-}" != "pull_request" ]; then
+            exit 0
+          fi
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from a4b.quests import verify_quest_immutability_against_git_ref
+          from a4b.registry import Registry
+
+          reg = Registry.load()
+          try:
+              verify_quest_immutability_against_git_ref(Path("."), os.environ["BASE_SHA"], reg=reg)
+          finally:
+              reg.close()
+          PY
       - name: Run test suite
         run: |
           python - -m pytest tests -q -p no:cacheprovider -n auto --tb=short <<'PY'

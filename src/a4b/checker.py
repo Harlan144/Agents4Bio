@@ -38,7 +38,7 @@ from a4b._adapter_supervisor import (
     _is_live_proc,
     _scan_proc_descendants,
 )
-from a4b._common import read_regular_file
+from a4b._common import assert_no_symlink_components, read_regular_file
 from a4b._contrast_models import (
     EXTENDED_VARIABLE_TYPES,
     _filter_numeric_levels_mask,
@@ -1245,6 +1245,7 @@ def _execute_adapter(
     timeout_seconds: float | None = None,
     max_memory_gb: float | None = None,
     containment_info: dict[str, Any] | None = None,
+    reader_reports: list[dict[str, Any]] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Execute `parse.py` inside a supervised `python -I` subprocess with full process-tree and memory bounds."""
     ds_dir_raw = parse_py.parent
@@ -1476,8 +1477,8 @@ def _execute_adapter(
                 stderr=stderr_tail or sup_err_tail,
             )
         try:
-            sup_meta = json.loads(sup_meta_bytes.decode("utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            sup_meta = json.loads(sup_meta_bytes.decode("utf-8"), parse_constant=_reject_nonfinite_json_constant)
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
             raise AdapterExecutionError(
                 f"Malformed adapter supervisor metadata: {exc}",
                 kind="startup_error",
@@ -1569,8 +1570,8 @@ def _execute_adapter(
                     stderr=stderr_tail,
                 ) from exc
             try:
-                loaded_meta = json.loads(meta_bytes.decode("utf-8"))
-            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                loaded_meta = json.loads(meta_bytes.decode("utf-8"), parse_constant=_reject_nonfinite_json_constant)
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                 raise AdapterExecutionError(
                     f"Malformed adapter metadata meta.json: {exc}",
                     kind="invalid_output",
@@ -1668,6 +1669,45 @@ def _execute_adapter(
                 )
             samples_df.attrs["survival_metadata"] = surv_meta
         matrix_df = _read_ipc_frame(ipc_dir, "matrix.parquet", matrix_info, max_ipc_bytes=max_ipc_bytes)
+        reports_file = meta.get("reader_reports_file")
+        if reports_file is not None:
+            if reports_file != "reader_reports.json":
+                raise AdapterExecutionError(
+                    "Malformed adapter metadata meta.json: invalid reader_reports_file",
+                    kind="invalid_output",
+                    timeout_seconds=limits.timeout_seconds,
+                    max_memory_bytes=limits.max_memory_bytes,
+                    returncode=runner_rc,
+                    stderr=stderr_tail,
+                )
+            try:
+                reports_bytes = _read_untrusted_file(
+                    ipc_dir / "reader_reports.json", "adapter reader reports", max_bytes=max_ipc_bytes
+                )
+            except ValueError as exc:
+                raise AdapterExecutionError(
+                    str(exc),
+                    kind="invalid_output",
+                    timeout_seconds=limits.timeout_seconds,
+                    max_memory_bytes=limits.max_memory_bytes,
+                    returncode=runner_rc,
+                    stderr=stderr_tail,
+                ) from exc
+            try:
+                loaded_reports = _validate_reader_reports(
+                    json.loads(reports_bytes.decode("utf-8"), parse_constant=_reject_nonfinite_json_constant)
+                )
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+                raise AdapterExecutionError(
+                    f"Malformed adapter reader_reports.json: {exc}",
+                    kind="invalid_output",
+                    timeout_seconds=limits.timeout_seconds,
+                    max_memory_bytes=limits.max_memory_bytes,
+                    returncode=runner_rc,
+                    stderr=stderr_tail,
+                ) from exc
+            if reader_reports is not None:
+                reader_reports.extend(loaded_reports)
         return samples_df, matrix_df
 
 
@@ -2192,7 +2232,27 @@ def load_dataset_docs(ddir: Path, root: Path) -> tuple[dict[str, Any], list[dict
         for serr in load_and_validate(manifest, "dataset_manifest.schema.json", root):
             errors.append(f"SCHEMA[manifest.yaml]: {serr}")
         if not errors:
-            errors.extend(_validate_manifest_sources(manifest))
+            has_route_c = "route_c" in manifest
+            has_parser = "parser" in manifest
+            if has_route_c and has_parser:
+                errors.append("SCHEMA[manifest.yaml]: manifest must not declare 'parser' when 'route_c' is present")
+            elif not has_route_c and not has_parser:
+                errors.append("SCHEMA[manifest.yaml]: missing required property 'parser'")
+            if not has_route_c and (not isinstance(manifest.get("sources"), list) or not manifest["sources"]):
+                errors.append("SCHEMA[manifest.yaml]: missing required property 'sources'")
+            if has_route_c:
+                from a4b.route_c import RouteCError, validate_route_c_spec
+
+                try:
+                    validate_route_c_spec(
+                        manifest["route_c"],
+                        taxon=manifest.get("taxon"),
+                        dataset_sources=manifest.get("sources"),
+                    )
+                except (RouteCError, DataFetchError) as exc:
+                    errors.append(f"ROUTE_C[manifest.yaml]: {exc}")
+            if manifest.get("sources"):
+                errors.extend(_validate_manifest_sources(manifest))
     manifest_ok = not errors
 
     contrasts_dir = ddir / "contrasts"
@@ -2227,33 +2287,42 @@ def check_dataset_dir(
     timeout_seconds: float | None = None,
     max_memory_gb: float | None = None,
     out_dir: str | Path | None = None,
+    resource_path: str | Path | None = None,
+    *,
+    extract_route_c: bool = True,
 ) -> tuple[CheckResult, tuple[pd.DataFrame, pd.DataFrame] | None]:
     """Run Layer-0 Schema + AST lint + Layer-3 SHA256 checks, and (only when `execute_untrusted=True`
-    inside a container or explicit author opt-in) execute `parse.py` for Layers 4-6 checks.
+    inside a container or explicit author opt-in, or on trusted Route C connectors when `extract_route_c=True`)
+    run Layers 4-6 checks.
     """
+    def _fail_early(result: CheckResult) -> tuple[CheckResult, None]:
+        if out_dir is not None and execute_untrusted:
+            remove_reader_exclusions_csv(out_dir)
+        return result, None
+
     raw_ddir = Path(dataset_dir)
     raw_in_dir = Path(input_dir) if input_dir is not None else (raw_ddir / "fixtures")
     if raw_ddir.is_symlink():
-        return CheckResult(False, [f"Refusing dataset_dir that is a symlink: {raw_ddir}"]), None
+        return _fail_early(CheckResult(False, [f"Refusing dataset_dir that is a symlink: {raw_ddir}"]))
     hijack_err = _check_dataset_root_hijack(raw_ddir)
     if hijack_err:
-        return CheckResult(False, [hijack_err]), None
+        return _fail_early(CheckResult(False, [hijack_err]))
     if raw_in_dir.is_symlink():
-        return CheckResult(False, [f"Refusing input_dir that is a symlink: {raw_in_dir}"]), None
+        return _fail_early(CheckResult(False, [f"Refusing input_dir that is a symlink: {raw_in_dir}"]))
     if (raw_ddir / "parse.py").is_symlink():
-        return CheckResult(False, [f"Refusing parse.py that is a symlink: {raw_ddir / 'parse.py'}"]), None
+        return _fail_early(CheckResult(False, [f"Refusing parse.py that is a symlink: {raw_ddir / 'parse.py'}"]))
     if input_dir is not None and raw_in_dir.exists() and not raw_in_dir.is_dir():
-        return CheckResult(False, [f"input_dir is not a directory: {raw_in_dir}"]), None
+        return _fail_early(CheckResult(False, [f"input_dir is not a directory: {raw_in_dir}"]))
 
     ddir = raw_ddir.resolve()
     in_dir = raw_in_dir.resolve()
     root = find_repo_root(repo_root) if repo_root is not None else find_repo_root(None)
     if root == ddir or ddir in root.parents:
-        return CheckResult(False, [f"Dataset directory '{ddir}' cannot act as repository root '{root}'"]), None
+        return _fail_early(CheckResult(False, [f"Dataset directory '{ddir}' cannot act as repository root '{root}'"]))
     if repo_root is None:
         mismatch_err = _check_dataset_checkout_mismatch(ddir, root)
         if mismatch_err:
-            return CheckResult(False, [mismatch_err]), None
+            return _fail_early(CheckResult(False, [mismatch_err]))
     limits = load_adapter_limits(root, timeout_seconds=timeout_seconds, max_memory_gb=max_memory_gb)
     reg = Registry.load(root)
 
@@ -2263,10 +2332,14 @@ def check_dataset_dir(
 
     manifest_path = ddir / "manifest.yaml"
     parse_py = ddir / "parse.py"
-    if not manifest_path.exists() or not parse_py.exists():
-        return CheckResult(False, ["Missing manifest.yaml or parse.py"]), None
+    if not manifest_path.exists() or manifest_path.is_symlink():
+        return _fail_early(CheckResult(False, ["Missing manifest.yaml or parse.py"]))
 
     manifest, contrast_docs, errors = load_dataset_docs(ddir, root)
+    is_route_c = isinstance(manifest, dict) and "route_c" in manifest
+    if not is_route_c and not parse_py.exists():
+        return _fail_early(CheckResult(False, ["Missing manifest.yaml or parse.py"]))
+
     # Inside a repository's datasets/ folder the folder name is the ID that links use to find the dataset
     if ddir.parent.name != "datasets":
         _not_run(
@@ -2276,24 +2349,46 @@ def check_dataset_dir(
     elif not errors and manifest["dataset_id"] != ddir.name:
         errors.append(f"manifest.yaml dataset_id '{manifest['dataset_id']}' differs from its folder name '{ddir.name}'")
 
-    # Stage 1: AST hygiene check
-    try:
-        parse_source = read_regular_file(parse_py).decode("utf-8")
-    except FileNotFoundError:
-        return CheckResult(False, ["Missing manifest.yaml or parse.py"]), None
-    except UnicodeDecodeError as exc:
-        errors.append(f"ADAPTER_INPUT: parse.py is not UTF-8 text: {exc}")
-    except (ValueError, OSError) as exc:
-        errors.append(f"ADAPTER_INPUT: cannot read parse.py: {exc}")
-    else:
-        for ae in lint_adapter_ast(parse_source):
-            errors.append(f"AST_HYGIENE: {ae}")
+    if is_route_c:
+        for path_label, raw_p in (("dataset_dir", raw_ddir), ("input_dir", raw_in_dir)):
+            try:
+                assert_no_symlink_components(raw_p)
+            except ValueError as exc:
+                errors.append(f"ROUTE_C[{path_label}]: {exc}")
+        if parse_py.exists() or parse_py.is_symlink():
+            errors.append("ROUTE_C: Route C dataset must not contain parse.py (untrusted contributor code is forbidden)")
         if not errors:
-            for re_err in _undeclared_reads(parse_py, manifest, source=parse_source):
-                errors.append(f"ADAPTER_INPUT: {re_err}")
+            from a4b.route_c import RouteCError, _load_samples_tsv
+
+            rc_spec = manifest["route_c"]
+            try:
+                _load_samples_tsv(
+                    ddir,
+                    rc_spec.get("samples_file", "samples.tsv"),
+                    provider=rc_spec["provider"],
+                    sample_id_column=rc_spec.get("sample_id_column"),
+                )
+            except (RouteCError, OSError, ValueError) as exc:
+                errors.append(f"ROUTE_C[samples]: {exc}")
+    else:
+        # Stage 1: AST hygiene check
+        try:
+            parse_source = read_regular_file(parse_py).decode("utf-8")
+        except FileNotFoundError:
+            return _fail_early(CheckResult(False, ["Missing manifest.yaml or parse.py"]))
+        except UnicodeDecodeError as exc:
+            errors.append(f"ADAPTER_INPUT: parse.py is not UTF-8 text: {exc}")
+        except (ValueError, OSError) as exc:
+            errors.append(f"ADAPTER_INPUT: cannot read parse.py: {exc}")
+        else:
+            for ae in lint_adapter_ast(parse_source):
+                errors.append(f"AST_HYGIENE: {ae}")
+            if not errors:
+                for re_err in _undeclared_reads(parse_py, manifest, source=parse_source):
+                    errors.append(f"ADAPTER_INPUT: {re_err}")
 
     if errors:
-        return CheckResult(False, errors, flags, not_run=not_run), None
+        return _fail_early(CheckResult(False, errors, flags, not_run=not_run))
 
     _check_id_or_unresolved(reg, manifest["taxon"], "manifest.taxon", errors, unresolved, {"taxon"})
     _check_id_or_unresolved(reg, manifest["modality"], "manifest.modality", errors, unresolved, {"assay"})
@@ -2375,8 +2470,91 @@ def check_dataset_dir(
             errors=errors,
         )
 
+    if is_route_c:
+        if not errors and (static_only or not extract_route_c):
+            rc_spec = manifest["route_c"]
+            local_rel = rc_spec.get("local_cache_path")
+            if local_rel is not None:
+                errs_before = len(errors)
+                cand_in = in_dir / local_rel
+                cand_ds = ddir / local_rel
+                if cand_in.exists() or cand_in.is_symlink():
+                    _verify_regular_source_file(
+                        in_dir,
+                        local_rel,
+                        expected_sha256=rc_spec["sha256"],
+                        expected_bytes=rc_spec["bytes"],
+                        max_bytes=MAX_STAGED_FILE_BYTES,
+                        label=local_rel,
+                        errors=errors,
+                    )
+                elif cand_ds.exists() or cand_ds.is_symlink():
+                    _verify_regular_source_file(
+                        ddir,
+                        local_rel,
+                        expected_sha256=rc_spec["sha256"],
+                        expected_bytes=rc_spec["bytes"],
+                        max_bytes=MAX_STAGED_FILE_BYTES,
+                        label=local_rel,
+                        errors=errors,
+                    )
+                elif len(errors) == errs_before:
+                    if (static_only and input_dir is None) or rc_spec.get("source_url") or resource_path is not None:
+                        _not_run(
+                            not_run,
+                            flags,
+                            f"route_c_sha256[{local_rel}]",
+                            "resource not present locally, checksum not verified",
+                        )
+                    else:
+                        errors.append(f"Missing Route C resource file: {local_rel}")
+        if errors or static_only or not extract_route_c:
+            mode = "route_c_static" if (static_only or not extract_route_c) else "failed_pre_exec"
+            _report_unresolved(unresolved, not_run, flags)
+            if static_only or not extract_route_c:
+                _not_run(
+                    not_run,
+                    flags,
+                    "route_c_extraction",
+                    "static check only: Route C shared resource was not extracted, so Layer 4-6 checks did not run",
+                )
+            return CheckResult(len(errors) == 0, errors, flags, {"mode": mode, "route": "route_c"}, not_run), None
+
+        from a4b.route_c import extract_route_c_dataset
+
+        try:
+            samples_df, matrix_df, provenance = extract_route_c_dataset(
+                raw_ddir,
+                input_dir=input_dir,
+                resource_path=resource_path,
+                out_dir=out_dir,
+                repo_root=root,
+            )
+        except Exception as exc:
+            return CheckResult(False, [f"Route C extraction failed: {exc}"], flags, {"route": "route_c"}, not_run), None
+
+        res, tables = check_dataset_tables(manifest, contrast_docs, samples_df, matrix_df, reg, dataset_dir=ddir)
+        res.not_run[:0] = not_run
+        res.soft_flags[:0] = flags
+        res.info["route"] = "route_c"
+        res.info["source_provenance"] = provenance["source_provenance"]
+        res.info["prequantified_source"] = provenance["prequantified_source"]
+        res.info["n_excluded_samples"] = len(provenance["exclusions"])
+        if provenance.get("exclusions_file"):
+            res.info["exclusions_file"] = provenance["exclusions_file"]
+        if out_dir is not None:
+            out_path = _check_regular_target_dir(out_dir)
+            if res.passed and res.info.get("n_unmapped_features", 0) > 0:
+                write_unmapped_features_csv(out_path, manifest["dataset_id"], res.info["unmapped_features"])
+                res.info["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
+            else:
+                remove_unmapped_features_csv(out_path)
+        return res, tables
+
     if errors or not execute_untrusted:
         mode = "static_only" if not execute_untrusted else "failed_pre_exec"
+        if out_dir is not None and execute_untrusted:
+            remove_reader_exclusions_csv(out_dir)
         _report_unresolved(unresolved, not_run, flags)
         if not execute_untrusted:
             _not_run(
@@ -2396,6 +2574,7 @@ def check_dataset_dir(
         )
 
     # Stage 2: Sandboxed / explicitly authorized execution of parse.py
+    reader_reports: list[dict[str, Any]] = []
     containment_info: dict[str, Any] = {}
     try:
         with _prepared_execution_input_dir(ddir, in_dir, manifest) as exec_in_dir:
@@ -2406,8 +2585,11 @@ def check_dataset_dir(
                 timeout_seconds=limits.timeout_seconds,
                 max_memory_gb=limits.max_memory_gb,
                 containment_info=containment_info,
+                reader_reports=reader_reports,
             )
     except AdapterExecutionError as exc:
+        if out_dir is not None:
+            remove_reader_exclusions_csv(out_dir)
         msg = str(exc) if exc.kind == "invalid_output" else f"Adapter execution failed: {exc}"
         return (
             CheckResult(
@@ -2426,6 +2608,8 @@ def check_dataset_dir(
             None,
         )
     except Exception as exc:
+        if out_dir is not None:
+            remove_reader_exclusions_csv(out_dir)
         return (
             CheckResult(
                 False,
@@ -2442,6 +2626,8 @@ def check_dataset_dir(
             None,
         )
     if not isinstance(samples_df, pd.DataFrame) or not isinstance(matrix_df, pd.DataFrame):
+        if out_dir is not None:
+            remove_reader_exclusions_csv(out_dir)
         return (
             CheckResult(
                 False,
@@ -2458,7 +2644,14 @@ def check_dataset_dir(
             None,
         )
 
-    res, tables = check_dataset_tables(manifest, contrast_docs, samples_df, matrix_df, reg)
+    res, tables = check_dataset_tables(
+        manifest,
+        contrast_docs,
+        samples_df,
+        matrix_df,
+        reg,
+        reader_reports=reader_reports,
+    )
     res.info["root"] = str(root)
     res.info["limits_source"] = limits.source
     res.info["containment"] = containment_info
@@ -2471,6 +2664,11 @@ def check_dataset_dir(
             res.info["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
         else:
             remove_unmapped_features_csv(out_path)
+        if res.passed and res.info.get("reader_exclusions"):
+            write_reader_exclusions_csv(out_path, manifest["dataset_id"], res.info["reader_exclusions"])
+            res.info["exclusions_file"] = READER_EXCLUSIONS_FILE
+        else:
+            remove_reader_exclusions_csv(out_path)
     return res, tables
 
 
@@ -2482,12 +2680,85 @@ def _group_means(matrix_df: pd.DataFrame, feature: str, groups: list[list[str]])
     return [float(np.nanmean(row)) for row in rows]
 
 
+def _panel_marker_survives_checker(
+    gid: str,
+    sub: pd.DataFrame,
+    rep_sub: pd.DataFrame,
+    matrix_df: pd.DataFrame,
+    scale: str,
+    lib_sf: np.ndarray | None,
+) -> bool:
+    if not gid or gid not in matrix_df.index:
+        return False
+    rep_ids = list(rep_sub["sample_id"])
+    if "replicate_unit_id" in sub.columns and len(sub) > len(rep_sub):
+        if scale == "raw_counts":
+            rvals = np.array(
+                [
+                    pd.to_numeric(
+                        matrix_df.loc[gid, list(sub.loc[sub["replicate_unit_id"] == uid, "sample_id"])],
+                        errors="coerce",
+                    ).sum(min_count=1)
+                    for uid in rep_ids
+                ],
+                dtype=float,
+            )
+        else:
+            rvals = np.array(
+                [
+                    pd.to_numeric(
+                        matrix_df.loc[gid, list(sub.loc[sub["replicate_unit_id"] == uid, "sample_id"])],
+                        errors="coerce",
+                    ).mean()
+                    for uid in rep_ids
+                ],
+                dtype=float,
+            )
+    else:
+        rvals = pd.to_numeric(matrix_df.loc[gid, rep_ids], errors="coerce").to_numpy(dtype=float)
+    if not np.all(np.isfinite(rvals)):
+        return False
+    if scale in ("raw_counts", "normalized_counts", "tpm", "cpm") and not np.any(rvals > 0):
+        return False
+    if scale == "raw_counts":
+        vals = np.log2(rvals / lib_sf + 1.0) if lib_sf is not None else rvals
+    elif scale in ("normalized_counts", "tpm", "cpm"):
+        vals = np.log2(rvals + 1.0)
+    else:
+        vals = rvals
+    return float(np.std(vals)) > 1e-12
+
+
+def _contrast_unit_lib_sf(sub: pd.DataFrame, rep_sub: pd.DataFrame, matrix_df: pd.DataFrame) -> np.ndarray | None:
+    rep_ids = list(rep_sub["sample_id"])
+    if "replicate_unit_id" in sub.columns and len(sub) > len(rep_sub):
+        totals = np.array(
+            [
+                pd.to_numeric(
+                    matrix_df[list(sub.loc[sub["replicate_unit_id"] == uid, "sample_id"])].stack(),
+                    errors="coerce",
+                ).sum()
+                for uid in rep_ids
+            ],
+            dtype=float,
+        )
+    else:
+        totals = np.array([pd.to_numeric(matrix_df[sid], errors="coerce").sum() for sid in rep_ids], dtype=float)
+    if not np.all(np.isfinite(totals)) or np.any(totals <= 0):
+        return None
+    return totals / float(np.exp(np.mean(np.log(totals))))
+
+
 def check_dataset_tables(
     manifest: dict[str, Any],
     contrast_docs: list[dict[str, Any]],
     samples_df: pd.DataFrame,
     matrix_df: pd.DataFrame,
     reg: Registry,
+    *,
+    reader_reports: list[dict[str, Any]] | None = None,
+    reader_exclusions: list[dict[str, Any]] | None = None,
+    dataset_dir: Path | None = None,
 ) -> tuple[CheckResult, tuple[pd.DataFrame, pd.DataFrame] | None]:
     """Layers 4-6 on already-loaded tables. Imports and executes no contributor code. `manifest` and `contrast_docs`
     must be the schema-valid documents returned by load_dataset_docs."""
@@ -2518,7 +2789,35 @@ def check_dataset_tables(
         errors.append("Duplicate feature_id index entries in matrix_df")
 
     expected_n = manifest.get("expected_sample_count")
-    excluded_n = len(manifest.get("exclusions", []))
+    manifest_exclusions = manifest.get("exclusions", [])
+    manifest_excluded_ids = {
+        str(ex["sample_id"]) for ex in manifest_exclusions if isinstance(ex, dict) and ex.get("sample_id")
+    }
+    extra_route_c_ids: set[str] = set()
+    if isinstance(manifest.get("route_c"), dict) and dataset_dir is not None:
+        from a4b.route_c import RouteCError, _load_samples_tsv
+
+        rc_spec = manifest["route_c"]
+        try:
+            committed_samples_df, _ = _load_samples_tsv(
+                Path(dataset_dir),
+                rc_spec.get("samples_file", "samples.tsv"),
+                provider=rc_spec["provider"],
+                sample_id_column=rc_spec.get("sample_id_column"),
+            )
+        except (RouteCError, OSError, ValueError) as exc:
+            errors.append(f"ROUTE_C[samples]: {exc}")
+        else:
+            committed_ids = {str(s) for s in committed_samples_df["sample_id"]}
+            kept_ids = {str(s) for s in samples_df["sample_id"]}
+            unexpected_ids = kept_ids - committed_ids
+            if unexpected_ids:
+                errors.append(
+                    f"Route C samples table contains sample_id(s) not in committed {rc_spec.get('samples_file', 'samples.tsv')}: "
+                    f"{sorted(unexpected_ids)[:5]}"
+                )
+            extra_route_c_ids = (committed_ids - kept_ids) - manifest_excluded_ids
+    excluded_n = len(manifest_exclusions) + len(extra_route_c_ids)
     if expected_n is None:
         _not_run(not_run, flags, "sample_count_check", "manifest.yaml has no expected_sample_count")
     elif len(samples_df) + excluded_n != expected_n:
@@ -2560,6 +2859,7 @@ def check_dataset_tables(
         errors.append(f"Scale check failed: {scale} contains infinite values")
 
     if scale == "raw_counts":
+        _check_reader_reports_scale(reader_reports or [], scale, errors, flags)
         if np.isnan(mat_vals).any():
             errors.append("Scale check failed: raw_counts contains missing (NaN) values")
         if (finite_vals < 0).any():
@@ -2946,11 +3246,32 @@ def check_dataset_tables(
                     base_p = 1 if is_survival else 2
                     p_m1 = base_p + sum(len(_design_cols_for_covariate(rep_sub, cov)) for cov in included_covs)
                     n_units = len(rep_sub)
+                    ctx = cdoc.get("context") if isinstance(cdoc.get("context"), dict) else {}
+                    canat = ctx.get("anatomy")
+                    panel = (
+                        reg.composition_panel_for(ctx.get("taxon") or taxon, canat)
+                        if (isinstance(canat, str) and canat.strip() and not ctx.get("cell_type"))
+                        else None
+                    )
+                    panel_gids = [str(m.get("gene_id", "")) for m in panel.get("markers", [])] if panel is not None else []
+                    if panel is not None and any(gid and gid in matrix_df.index for gid in panel_gids):
+                        lib_sf = _contrast_unit_lib_sf(sub, rep_sub, matrix_df) if (scale == "raw_counts" and n_units <= p_m1 + 2) else None
+                        # Requires >= 2 surviving markers (indices 0, 1, ...) to trigger panel m2 df check.
+                        has_comp_marker = any(
+                            idx >= 1
+                            for idx, _ in enumerate(
+                                gid
+                                for gid in panel_gids
+                                if _panel_marker_survives_checker(gid, sub, rep_sub, matrix_df, scale, lib_sf)
+                            )
+                        )
+                    else:
+                        has_comp_marker = marker is not None
                     if n_units <= p_m1 + 1:
                         flags.append(
                             f"design_flag[{cid}]: insufficient_df (m1 requires {p_m1} parameters plus >=2 residual df for {n_units} replicate units; m1/m2 covariates not_estimable)"
                         )
-                    elif marker is not None and n_units <= p_m1 + 2:
+                    elif has_comp_marker and n_units <= p_m1 + 2:
                         flags.append(
                             f"design_flag[{cid}]: insufficient_df (m2 requires {p_m1 + 1} parameters plus >=2 residual df for {n_units} replicate units; m2 covariates not_estimable)"
                         )
@@ -2995,6 +3316,16 @@ def check_dataset_tables(
                 "unmapped_features": unmapped_features,
             }
         )
+    if reader_reports:
+        extracted_exclusions, reader_summaries = _extract_reader_exclusions_and_summaries(reader_reports)
+        info["reader_reports"] = reader_summaries
+        effective_exclusions = reader_exclusions if reader_exclusions is not None else extracted_exclusions
+        if effective_exclusions:
+            info["reader_exclusions"] = effective_exclusions
+            info["n_reader_exclusions"] = len(effective_exclusions)
+    elif reader_exclusions:
+        info["reader_exclusions"] = list(reader_exclusions)
+        info["n_reader_exclusions"] = len(reader_exclusions)
     return CheckResult(len(errors) == 0, errors, flags, info, not_run), (samples_df, matrix_df)
 
 
@@ -3256,6 +3587,10 @@ UNMAPPED_FEATURES_FILE = "unmapped_features.csv"
 UNMAPPED_FEATURES_COLUMNS = ("dataset_id", "feature_id", "source_id", "status", "reason")
 MAX_UNMAPPED_FEATURES_ROWS = 1_000_000
 MAX_UNMAPPED_FEATURES_BYTES = 100 * 1024 * 1024
+READER_EXCLUSIONS_FILE = "exclusions.csv"
+READER_EXCLUSIONS_COLUMNS = ("dataset_id", "source_file", "format", "kind", "item_id", "count", "reason")
+MAX_READER_EXCLUSIONS_ROWS = 1_000_000
+MAX_READER_EXCLUSIONS_BYTES = 100 * 1024 * 1024
 _CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
 WRONG_FEATURE_ID_RE = re.compile(
@@ -3314,14 +3649,68 @@ def _check_regular_or_missing_file(target: Path, label: str) -> os.stat_result |
     return st
 
 
-def remove_unmapped_features_csv(out_dir: str | Path) -> None:
-    """Remove a stale regular unmapped_features.csv if present, refusing symlinks or non-regular files."""
+def _remove_regular_csv(out_dir: str | Path, filename: str) -> None:
+    """Remove a stale regular CSV if present, refusing symlinks or non-regular files."""
     out_path = _check_regular_target_dir(out_dir)
     if not out_path.exists():
         return
-    target = out_path / UNMAPPED_FEATURES_FILE
-    if _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE) is not None:
+    target = out_path / filename
+    if _check_regular_or_missing_file(target, filename) is not None:
         target.unlink()
+
+
+def _write_sanitized_csv(
+    out_dir: str | Path,
+    filename: str,
+    columns: tuple[str, ...],
+    rows: list[dict[str, str]],
+    *,
+    max_rows: int,
+    max_bytes: int,
+) -> Path:
+    """Atomically write a formula-sanitized CSV artifact, refusing symlinks and exceeding caps."""
+    if len(rows) > max_rows:
+        raise ValueError(f"{filename} has {len(rows)} rows, exceeding cap of {max_rows}")
+    out_path = _check_regular_target_dir(out_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    target = out_path / filename
+    _check_regular_or_missing_file(target, filename)
+
+    fd, tmp_name = tempfile.mkstemp(dir=out_path, prefix=f".{filename}.")
+    total_bytes = 0
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            line_buf = io.StringIO()
+            writer = csv.DictWriter(line_buf, fieldnames=list(columns), lineterminator="\n")
+
+            def _flush_buf() -> None:
+                nonlocal total_bytes
+                chunk = line_buf.getvalue()
+                line_buf.seek(0)
+                line_buf.truncate(0)
+                total_bytes += len(chunk.encode("utf-8"))
+                if total_bytes > max_bytes:
+                    raise ValueError(f"{filename} exceeds byte cap of {max_bytes}")
+                fh.write(chunk)
+
+            writer.writeheader()
+            _flush_buf()
+            for row in rows:
+                writer.writerow({col: _sanitize_csv_cell(row.get(col, "")) for col in columns})
+                _flush_buf()
+        os.chmod(tmp_name, 0o644)
+        _check_regular_or_missing_file(target, filename)
+        os.replace(tmp_name, target)
+    except BaseException:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+    return target
+
+
+def remove_unmapped_features_csv(out_dir: str | Path) -> None:
+    """Remove a stale regular unmapped_features.csv if present, refusing symlinks or non-regular files."""
+    _remove_regular_csv(out_dir, UNMAPPED_FEATURES_FILE)
 
 
 def write_unmapped_features_csv(
@@ -3335,52 +3724,238 @@ def write_unmapped_features_csv(
     """Write the per-dataset unmapped_features.csv artifact listing every feature kept as unresolved."""
     if len(unmapped_features) > max_rows:
         raise ValueError(f"unmapped_features has {len(unmapped_features)} rows, exceeding cap of {max_rows}")
-    out_path = _check_regular_target_dir(out_dir)
-    out_path.mkdir(parents=True, exist_ok=True)
-    target = out_path / UNMAPPED_FEATURES_FILE
-    _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE)
+    rows: list[dict[str, str]] = []
+    for fid in unmapped_features:
+        fid_str = str(fid)
+        raw_source = fid_str[len("UNRESOLVED:"):].strip() if fid_str.startswith("UNRESOLVED:") else fid_str
+        rows.append(
+            {
+                "dataset_id": str(dataset_id),
+                "feature_id": fid_str,
+                "source_id": raw_source,
+                "status": "kept_unresolved",
+                "reason": "unmapped_feature",
+            }
+        )
+    return _write_sanitized_csv(
+        out_dir,
+        UNMAPPED_FEATURES_FILE,
+        UNMAPPED_FEATURES_COLUMNS,
+        rows,
+        max_rows=max_rows,
+        max_bytes=max_bytes,
+    )
 
-    safe_dataset_id = _sanitize_csv_cell(dataset_id)
-    fd, tmp_name = tempfile.mkstemp(dir=out_path, prefix=f".{UNMAPPED_FEATURES_FILE}.")
-    total_bytes = 0
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
-            line_buf = io.StringIO()
-            writer = csv.DictWriter(line_buf, fieldnames=list(UNMAPPED_FEATURES_COLUMNS), lineterminator="\n")
 
-            def _flush_buf() -> None:
-                nonlocal total_bytes
-                chunk = line_buf.getvalue()
-                line_buf.seek(0)
-                line_buf.truncate(0)
-                total_bytes += len(chunk.encode("utf-8"))
-                if total_bytes > max_bytes:
-                    raise ValueError(f"{UNMAPPED_FEATURES_FILE} exceeds byte cap of {max_bytes}")
-                fh.write(chunk)
+def remove_reader_exclusions_csv(out_dir: str | Path) -> None:
+    """Remove a stale regular exclusions.csv if present, refusing symlinks or non-regular files."""
+    _remove_regular_csv(out_dir, READER_EXCLUSIONS_FILE)
 
-            writer.writeheader()
-            _flush_buf()
-            for fid in unmapped_features:
-                fid_str = str(fid)
-                raw_source = fid_str[len("UNRESOLVED:"):].strip() if fid_str.startswith("UNRESOLVED:") else fid_str
-                writer.writerow(
-                    {
-                        "dataset_id": safe_dataset_id,
-                        "feature_id": _sanitize_csv_cell(fid_str),
-                        "source_id": _sanitize_csv_cell(raw_source),
-                        "status": "kept_unresolved",
-                        "reason": "unmapped_feature",
-                    }
-                )
-                _flush_buf()
-        os.chmod(tmp_name, 0o644)
-        _check_regular_or_missing_file(target, UNMAPPED_FEATURES_FILE)
-        os.replace(tmp_name, target)
-    except BaseException:
-        if os.path.exists(tmp_name):
-            os.unlink(tmp_name)
-        raise
-    return target
+
+def write_reader_exclusions_csv(
+    out_dir: str | Path,
+    dataset_id: str,
+    reader_exclusions: list[dict[str, Any]],
+    *,
+    max_rows: int = MAX_READER_EXCLUSIONS_ROWS,
+    max_bytes: int = MAX_READER_EXCLUSIONS_BYTES,
+) -> Path:
+    """Write the per-dataset exclusions.csv artifact recording reader-dropped features, cells, and unmatched barcodes."""
+    if len(reader_exclusions) > max_rows:
+        raise ValueError(f"reader_exclusions has {len(reader_exclusions)} rows, exceeding cap of {max_rows}")
+    rows = [
+        {
+            "dataset_id": str(dataset_id),
+            "source_file": str(item.get("source_file", "")),
+            "format": str(item.get("format", "")),
+            "kind": str(item.get("kind", "")),
+            "item_id": str(item.get("item_id", "")),
+            "count": str(item.get("count", 1)),
+            "reason": str(item.get("reason", "")),
+        }
+        for item in reader_exclusions
+    ]
+    return _write_sanitized_csv(
+        out_dir,
+        READER_EXCLUSIONS_FILE,
+        READER_EXCLUSIONS_COLUMNS,
+        rows,
+        max_rows=max_rows,
+        max_bytes=max_bytes,
+    )
+
+
+_READER_REPORT_INT_FIELDS = (
+    "n_features_total",
+    "n_features_kept",
+    "n_features_dropped",
+    "n_cells_total",
+    "n_cells_kept",
+    "n_cells_dropped",
+    "n_requested_unmatched",
+)
+_READER_REPORT_STR_FIELDS = ("source_file", "format")
+_READER_REPORT_OPT_STR_OR_NONE_FIELDS = ("matrix_field", "data_dtype")
+_READER_REPORT_OPT_FLOAT_FIELDS = ("estimated_pseudobulk_mb", "estimated_sparse_mb", "estimated_dense_mb")
+
+
+def _reject_nonfinite_json_constant(token: str) -> Any:
+    raise ValueError(f"Non-finite JSON constant is not allowed: {token}")
+
+
+def _is_nonneg_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and val >= 0
+
+
+def _validate_reader_reports(loaded_reports: Any) -> list[dict[str, Any]]:
+    if not isinstance(loaded_reports, list) or not all(isinstance(r, dict) for r in loaded_reports):
+        raise ValueError("expected list of objects")
+    total_exclusions = 0
+    for idx, rep in enumerate(loaded_reports):
+        for field_name in _READER_REPORT_STR_FIELDS:
+            if field_name not in rep or not isinstance(rep[field_name], str):
+                raise ValueError(f"report[{idx}].{field_name} must be a string")
+        for field_name in _READER_REPORT_OPT_STR_OR_NONE_FIELDS:
+            if field_name in rep and rep[field_name] is not None and not isinstance(rep[field_name], str):
+                raise ValueError(f"report[{idx}].{field_name} must be a string or null")
+        if "has_fractional_values" not in rep or not isinstance(rep["has_fractional_values"], bool):
+            raise ValueError(f"report[{idx}].has_fractional_values must be a boolean")
+        for field_name in _READER_REPORT_INT_FIELDS:
+            if field_name not in rep or not _is_nonneg_int(rep[field_name]):
+                raise ValueError(f"report[{idx}].{field_name} must be a non-negative integer")
+        if "nnz" in rep and not _is_nonneg_int(rep["nnz"]):
+            raise ValueError(f"report[{idx}].nnz must be a non-negative integer")
+        for field_name in _READER_REPORT_OPT_FLOAT_FIELDS:
+            if field_name in rep:
+                val = rep[field_name]
+                if (
+                    isinstance(val, bool)
+                    or not isinstance(val, (int, float))
+                    or not math.isfinite(float(val))
+                    or float(val) < 0.0
+                ):
+                    raise ValueError(f"report[{idx}].{field_name} must be a finite non-negative number")
+        for list_field in ("dropped_features", "unmatched_barcodes"):
+            if list_field in rep:
+                seq = rep[list_field]
+                if not isinstance(seq, list) or not all(isinstance(x, str) for x in seq):
+                    raise ValueError(f"report[{idx}].{list_field} must be a list of strings")
+        if "dropped_feature_types" in rep:
+            dft = rep["dropped_feature_types"]
+            if not isinstance(dft, dict) or not all(isinstance(k, str) and _is_nonneg_int(v) for k, v in dft.items()):
+                raise ValueError(f"report[{idx}].dropped_feature_types must map strings to non-negative integers")
+        n_excl = 0
+        if "exclusions" in rep:
+            excl_list = rep["exclusions"]
+            if not isinstance(excl_list, list):
+                raise ValueError(f"report[{idx}].exclusions must be a list of objects")
+            n_excl = len(excl_list)
+            if total_exclusions + n_excl > MAX_READER_EXCLUSIONS_ROWS:
+                raise ValueError(f"reader_reports exclusions exceed row cap of {MAX_READER_EXCLUSIONS_ROWS}")
+            for ex_idx, item in enumerate(excl_list):
+                if not isinstance(item, dict):
+                    raise ValueError(f"report[{idx}].exclusions[{ex_idx}] must be an object")
+                for key in ("kind", "id", "reason"):
+                    if key not in item or not isinstance(item[key], str):
+                        raise ValueError(f"report[{idx}].exclusions[{ex_idx}].{key} must be a string")
+                if "count" in item and not _is_nonneg_int(item["count"]):
+                    raise ValueError(f"report[{idx}].exclusions[{ex_idx}].count must be a non-negative integer")
+                for key in ("source_file", "format"):
+                    if key in item and not isinstance(item[key], str):
+                        raise ValueError(f"report[{idx}].exclusions[{ex_idx}].{key} must be a string")
+        total_exclusions += n_excl + (1 if rep["n_cells_dropped"] > 0 else 0)
+        if total_exclusions > MAX_READER_EXCLUSIONS_ROWS:
+            raise ValueError(f"reader_reports exclusions exceed row cap of {MAX_READER_EXCLUSIONS_ROWS}")
+    return loaded_reports
+
+
+def _validate_reader_exclusions(ex_list: Any) -> list[dict[str, Any]]:
+    if not isinstance(ex_list, list) or len(ex_list) > MAX_READER_EXCLUSIONS_ROWS:
+        raise ValueError(f"Malformed {TABLES_RECORD_NAME}: reader_exclusions must be a bounded list of JSON objects")
+    for idx, item in enumerate(ex_list):
+        if not isinstance(item, dict):
+            raise ValueError(f"Malformed {TABLES_RECORD_NAME}: reader_exclusions[{idx}] must be a JSON object")
+        for key in ("source_file", "format", "kind", "item_id", "reason"):
+            if key not in item or not isinstance(item[key], str):
+                raise ValueError(f"Malformed {TABLES_RECORD_NAME}: reader_exclusions[{idx}].{key} must be a string")
+        if "count" not in item or not _is_nonneg_int(item["count"]):
+            raise ValueError(f"Malformed {TABLES_RECORD_NAME}: reader_exclusions[{idx}].count must be a non-negative integer")
+    return ex_list
+
+
+def _extract_reader_exclusions_and_summaries(
+    reader_reports: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    exclusions: list[dict[str, Any]] = []
+    summaries: list[dict[str, Any]] = []
+    for rep in reader_reports:
+        source_file = str(rep.get("source_file", ""))
+        fmt = str(rep.get("format", ""))
+        summaries.append(
+            {
+                "source_file": source_file,
+                "format": fmt,
+                "matrix_field": rep.get("matrix_field"),
+                "data_dtype": rep.get("data_dtype"),
+                "has_fractional_values": bool(rep.get("has_fractional_values", False)),
+                "n_features_total": int(rep.get("n_features_total", 0)),
+                "n_features_kept": int(rep.get("n_features_kept", 0)),
+                "n_features_dropped": int(rep.get("n_features_dropped", 0)),
+                "n_cells_total": int(rep.get("n_cells_total", 0)),
+                "n_cells_kept": int(rep.get("n_cells_kept", 0)),
+                "n_cells_dropped": int(rep.get("n_cells_dropped", 0)),
+                "n_requested_unmatched": int(rep.get("n_requested_unmatched", 0)),
+            }
+        )
+        for item in rep.get("exclusions", ()):
+            exclusions.append(
+                {
+                    "source_file": source_file,
+                    "format": fmt,
+                    "kind": str(item.get("kind", "")),
+                    "item_id": str(item.get("id", "")),
+                    "count": 1,
+                    "reason": str(item.get("reason", "")),
+                }
+            )
+        n_cells_dropped = int(rep.get("n_cells_dropped", 0))
+        n_cells_total = int(rep.get("n_cells_total", 0))
+        if n_cells_dropped > 0:
+            exclusions.append(
+                {
+                    "source_file": source_file,
+                    "format": fmt,
+                    "kind": "cells",
+                    "item_id": f"{source_file}:unrequested_cells" if source_file else "unrequested_cells",
+                    "count": n_cells_dropped,
+                    "reason": f"dropped_{n_cells_dropped}_of_{n_cells_total}_cells_not_in_cell_barcodes",
+                }
+            )
+    return exclusions, summaries
+
+
+def _check_reader_reports_scale(
+    reader_reports: list[dict[str, Any]],
+    scale: str,
+    errors: list[str],
+    flags: list[str],
+) -> None:
+    if scale != "raw_counts":
+        return
+    for rep in reader_reports:
+        source_file = str(rep.get("source_file", "<10x_input>"))
+        data_dtype = str(rep.get("data_dtype", ""))
+        matrix_field = str(rep.get("matrix_field", ""))
+        if rep.get("has_fractional_values"):
+            errors.append(
+                f"Scale check failed: declared raw_counts read a real-valued 10x matrix ({source_file}, dtype={data_dtype}) "
+                "containing fractional values"
+            )
+        elif matrix_field == "real" or data_dtype.startswith("float"):
+            flags.append(
+                f"real_valued_10x_matrix[{source_file}]: declared raw_counts read a floating-point 10x matrix "
+                f"(dtype={data_dtype}) with integer-valued entries"
+            )
 
 
 def _sha256_file(path: Path) -> str:
@@ -3408,14 +3983,12 @@ def parse_dataset_to_tables(
     execute_untrusted: bool = False,
     timeout_seconds: float | None = None,
     max_memory_gb: float | None = None,
+    resource_path: str | Path | None = None,
+    max_bytes: int = MAX_STAGED_FILE_BYTES,
+    timeout: float = 60.0,
 ) -> dict[str, Any]:
-    """Step 1 (untrusted): the only function that imports contributor code. Runs static checks, executes
-    parse.py, and writes samples.parquet, matrix.parquet and tables_record.json to `tables_dir`."""
-    if not execute_untrusted:
-        raise PermissionError(
-            "Refusing to execute contributor parse.py directly on host. "
-            "Run inside Apptainer (--inside-container / hpc/slurm_worker.sh) or pass execute_untrusted=True (--i-wrote-this-adapter)."
-        )
+    """Step 1: extract Route C datasets directly via trusted connectors, or (only with `execute_untrusted=True`)
+    run contributor `parse.py`, and write samples.parquet, matrix.parquet, and tables_record.json to `tables_dir`."""
     raw_ddir = Path(dataset_dir)
     raw_in_dir = Path(input_dir) if input_dir is not None else (raw_ddir / "fixtures")
     if raw_ddir.is_symlink():
@@ -3438,42 +4011,89 @@ def parse_dataset_to_tables(
         if mismatch_err:
             raise ValueError(mismatch_err)
 
+    def _cleanup_stale_tables_exclusions() -> None:
+        tpath = Path(tables_dir)
+        if not tpath.is_symlink() and tpath.is_dir():
+            remove_reader_exclusions_csv(tpath)
+
+    manifest_path = ddir / "manifest.yaml"
+    manifest_pre: Any = None
+    if manifest_path.exists() and not manifest_path.is_symlink():
+        manifest_raw = read_regular_file(
+            manifest_path, max_bytes=MAX_COMMITTED_SAMPLE_SHEET_BYTES, label="manifest.yaml"
+        )
+        manifest_pre = yaml.safe_load(manifest_raw.decode("utf-8"))
+    is_route_c = isinstance(manifest_pre, dict) and "route_c" in manifest_pre
+
+    if not is_route_c and not execute_untrusted:
+        raise PermissionError(
+            "Refusing to execute contributor parse.py directly on host. "
+            "Run inside Apptainer (--inside-container / hpc/slurm_worker.sh) or pass execute_untrusted=True (--i-wrote-this-adapter)."
+        )
+
     static_res, _ = check_dataset_dir(
-        ddir,
+        raw_ddir if is_route_c else ddir,
         input_dir=input_dir,
         repo_root=root,
         execute_untrusted=False,
+        static_only=False,
         timeout_seconds=timeout_seconds,
         max_memory_gb=max_memory_gb,
+        resource_path=resource_path,
+        extract_route_c=False,
     )
     if not static_res.passed:
+        _cleanup_stale_tables_exclusions()
         raise ValueError(f"Dataset failed static checks: {static_res.hard_errors}")
-
-    manifest_pre = yaml.safe_load((ddir / "manifest.yaml").read_text(encoding="utf-8"))
-    try:
-        with _prepared_execution_input_dir(ddir, in_dir, manifest_pre) as exec_in_dir:
-            samples_df, matrix_df = _execute_adapter(
-                ddir / "parse.py",
-                exec_in_dir,
-                repo_root=root,
-                timeout_seconds=timeout_seconds,
-                max_memory_gb=max_memory_gb,
-            )
-    except (AdapterConfigError, AdapterExecutionError):
-        raise
-    except Exception as exc:
-        raise ValueError(f"Adapter execution failed: {exc}") from exc
-    if not isinstance(samples_df, pd.DataFrame) or not isinstance(matrix_df, pd.DataFrame):
-        raise ValueError("Adapter must return (samples_df, matrix_df) as two pandas DataFrames")
-    if not all(isinstance(c, str) for c in [*samples_df.columns, *matrix_df.columns]):
-        raise ValueError("Adapter tables must have string column names")
-    if MATRIX_INDEX_COLUMN in matrix_df.columns:
-        raise ValueError(f"matrix_df must not have a sample column named '{MATRIX_INDEX_COLUMN}'")
 
     if Path(tables_dir).is_symlink():
         raise ValueError(f"Refusing tables directory that is a symlink: {tables_dir}")
     out = Path(tables_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
+
+    reader_reports: list[dict[str, Any]] = []
+    provenance: dict[str, Any] | None = None
+    if is_route_c:
+        from a4b.route_c import extract_route_c_dataset
+
+        _cleanup_stale_tables_exclusions()
+        samples_df, matrix_df, provenance = extract_route_c_dataset(
+            raw_ddir,
+            input_dir=input_dir,
+            resource_path=resource_path,
+            out_dir=out,
+            repo_root=root,
+            max_bytes=max_bytes,
+            timeout=timeout,
+        )
+    else:
+        manifest_pre = yaml.safe_load(read_regular_file(ddir / "manifest.yaml").decode("utf-8"))
+        try:
+            with _prepared_execution_input_dir(ddir, in_dir, manifest_pre) as exec_in_dir:
+                samples_df, matrix_df = _execute_adapter(
+                    ddir / "parse.py",
+                    exec_in_dir,
+                    repo_root=root,
+                    timeout_seconds=timeout_seconds,
+                    max_memory_gb=max_memory_gb,
+                    reader_reports=reader_reports,
+                )
+        except (AdapterConfigError, AdapterExecutionError):
+            _cleanup_stale_tables_exclusions()
+            raise
+        except Exception as exc:
+            _cleanup_stale_tables_exclusions()
+            raise ValueError(f"Adapter execution failed: {exc}") from exc
+    if not isinstance(samples_df, pd.DataFrame) or not isinstance(matrix_df, pd.DataFrame):
+        _cleanup_stale_tables_exclusions()
+        raise ValueError("Adapter must return (samples_df, matrix_df) as two pandas DataFrames")
+    if not all(isinstance(c, str) for c in [*samples_df.columns, *matrix_df.columns]):
+        _cleanup_stale_tables_exclusions()
+        raise ValueError("Adapter tables must have string column names")
+    if MATRIX_INDEX_COLUMN in matrix_df.columns:
+        _cleanup_stale_tables_exclusions()
+        raise ValueError(f"matrix_df must not have a sample column named '{MATRIX_INDEX_COLUMN}'")
+
     pq.write_table(pa.Table.from_pandas(samples_df, preserve_index=False), out / SAMPLES_TABLE_NAME, compression="zstd")
     matrix_out = matrix_df.rename_axis(MATRIX_INDEX_COLUMN).reset_index()
     pq.write_table(pa.Table.from_pandas(matrix_out, preserve_index=False), out / MATRIX_TABLE_NAME, compression="zstd")
@@ -3503,6 +4123,12 @@ def parse_dataset_to_tables(
             },
         },
     }
+    if provenance is not None:
+        record["route"] = "route_c"
+        record["prequantified_source"] = provenance["prequantified_source"]
+        record["route_c_exclusions"] = provenance["exclusions"]
+        if provenance.get("exclusions_file"):
+            record["exclusions_file"] = provenance["exclusions_file"]
     surv_meta = samples_df.attrs.get("survival_metadata")
     if isinstance(surv_meta, dict):
         record["survival_metadata"] = surv_meta
@@ -3512,6 +4138,16 @@ def parse_dataset_to_tables(
         record["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
     else:
         remove_unmapped_features_csv(out)
+    reader_exclusions, reader_summaries = _extract_reader_exclusions_and_summaries(reader_reports)
+    if reader_summaries:
+        record["reader_reports"] = reader_summaries
+    if reader_exclusions:
+        write_reader_exclusions_csv(out, manifest["dataset_id"], reader_exclusions)
+        record["reader_exclusions"] = reader_exclusions
+        record["n_reader_exclusions"] = len(reader_exclusions)
+        record["exclusions_file"] = READER_EXCLUSIONS_FILE
+    elif not is_route_c:
+        remove_reader_exclusions_csv(out)
     (out / TABLES_RECORD_NAME).write_text(json.dumps(record, indent=2), encoding="utf-8")
     return record
 
@@ -3562,12 +4198,12 @@ def load_dataset_tables(
     _require_real_dir(tdir)
     record_bytes = _read_untrusted_file(tdir / TABLES_RECORD_NAME, f"{TABLES_RECORD_NAME} (run step 1, parse-dataset, first)")
     try:
-        record = json.loads(record_bytes.decode("utf-8"))
+        record = json.loads(record_bytes.decode("utf-8"), parse_constant=_reject_nonfinite_json_constant)
         version = record["record_version"]
         dataset_id = record["dataset_id"]
         files = record["files"]
         manifest_sha = record["manifest_sha256"]
-    except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError) as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError, ValueError, KeyError, TypeError) as exc:
         raise ValueError(f"Malformed {TABLES_RECORD_NAME}: {exc!r}") from exc
     if version != TABLES_RECORD_VERSION:
         raise ValueError(f"Unsupported {TABLES_RECORD_NAME} record_version {version!r}")
@@ -3608,5 +4244,21 @@ def load_dataset_tables(
         if not isinstance(record["survival_metadata"], dict):
             raise ValueError(f"Malformed {TABLES_RECORD_NAME}: survival_metadata must be a JSON object")
         frames[SAMPLES_TABLE_NAME].attrs["survival_metadata"] = record["survival_metadata"]
+    if "reader_reports" in record:
+        try:
+            _validate_reader_reports(record["reader_reports"])
+        except ValueError as exc:
+            raise ValueError(f"Malformed {TABLES_RECORD_NAME}: reader_reports invalid ({exc})") from exc
+    if "reader_exclusions" in record:
+        _validate_reader_exclusions(record["reader_exclusions"])
+    if "n_reader_exclusions" in record:
+        n_excl = record["n_reader_exclusions"]
+        if not _is_nonneg_int(n_excl):
+            raise ValueError(f"Malformed {TABLES_RECORD_NAME}: n_reader_exclusions must be a non-negative integer")
+        if "reader_exclusions" in record and n_excl != len(record["reader_exclusions"]):
+            raise ValueError(
+                f"Malformed {TABLES_RECORD_NAME}: n_reader_exclusions ({n_excl}) != len(reader_exclusions) "
+                f"({len(record['reader_exclusions'])})"
+            )
 
     return frames[SAMPLES_TABLE_NAME], frames[MATRIX_TABLE_NAME], record
