@@ -1,0 +1,1542 @@
+schema_version: '0.4'
+paper_id: PMC13371241
+models:
+- model_id: m_stz_diabetes
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: intraperitoneal streptozotocin; blood glucose > 16.7 mmol/l at 3 days defined successful modelling
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: Diabetes was induced by intraperitoneal injections of STZ (50 mg/kg daily for 5 days) dissolved in 0.1 M sodium citrate buffer (pH 4.5).
+- model_id: m_redd1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: homozygous global REDD1 knockout (REDD1-/-) line; wild-type littermates used as control
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: streptozotocin given to the knockout line as to the wild-type littermates
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: Diabetes was induced by intraperitoneal injections of STZ (50 mg/kg daily for 5 days) dissolved in 0.1 M sodium citrate buffer (pH 4.5).
+contexts:
+- context_id: ctx_wt_kidney
+  model_id: m_stz_diabetes
+  taxon: NCBITaxon:10090
+  strain_or_population: wild-type littermates of the REDD1 knockout line
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: renal glomerulus
+    id: UBERON:0000074
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; kidneys harvested after 16 weeks of feeding following streptozotocin injection
+  disease_state:
+    kind: disease
+    label: diabetic kidney disease
+    id: MONDO:0005016
+- context_id: ctx_ko_kidney
+  model_id: m_redd1_ko
+  taxon: NCBITaxon:10090
+  strain_or_population: homozygous REDD1 knockout (REDD1-/-) mice
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: renal glomerulus
+    id: UBERON:0000074
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult; kidneys harvested after 16 weeks of feeding following streptozotocin injection
+  disease_state:
+    kind: disease
+    label: diabetic kidney disease
+    id: MONDO:0005016
+- context_id: ctx_mpc
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  cell_line:
+    kind: cell_line
+    label: conditionally immortalised mouse podocyte cells (MPCs)
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: differentiated for 10-15 days at 37 C before treatment
+  disease_state: null
+experiments:
+- experiment_id: PMC13371241.e01
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e02
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e03
+  locator: Figure 1B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e04
+  locator: Figure 1B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e05
+  locator: Table 1
+  assay: UNRESOLVED:serum and urine biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e06
+  locator: Table 1
+  assay: UNRESOLVED:serum and urine biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e07
+  locator: Figure 1C-E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e08
+  locator: Figure 1C-E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e09
+  locator: Figure 1C, F, G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e10
+  locator: Figure 1C, F, G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e11
+  locator: Figure 1H, I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e12
+  locator: Figure 1H, I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e13
+  locator: Figure 1H, J-L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e14
+  locator: Figure 1H, J-L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e15
+  locator: Figure 1M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e16
+  locator: Figure 1M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e17
+  locator: Figure 1N
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e18
+  locator: Figure 1N
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e19
+  locator: Figure 2A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e20
+  locator: Figure 2A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e21
+  locator: Figure 2C, D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e22
+  locator: Figure 2C, D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e23
+  locator: Figure 2E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e24
+  locator: Figure 2E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e25
+  locator: Figure 6A-D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e26
+  locator: Figure 6A-D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e27
+  locator: Figure 6E-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e28
+  locator: Figure 6E-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e29
+  locator: Figure 8A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e30
+  locator: Figure 8A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e31
+  locator: Figure 9A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e32
+  locator: Figure 9A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e33
+  locator: Figure 9B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e34
+  locator: Figure 9B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e35
+  locator: Figure 9C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e36
+  locator: Figure 9D, E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_kidney
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e37
+  locator: Figure 9D, E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_kidney
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e38
+  locator: Figure 3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e39
+  locator: Figure 3B, C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e40
+  locator: Figure 3D, E
+  assay: UNRESOLVED:TUNEL apoptosis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e41
+  locator: Figure 3F-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e42
+  locator: Figure 3J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e43
+  locator: Figure 4A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e44
+  locator: Figure 5A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e45
+  locator: Figure 5B, C
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e46
+  locator: Figure 5D, E
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e47
+  locator: Figure 5F, G
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e48
+  locator: Figure 6I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e49
+  locator: Figure 6J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e50
+  locator: Figure 7A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bafilomycin A1
+      id: CHEBI:22689
+    dose:
+      value: 100
+      unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e51
+  locator: Figure 7C, D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e52
+  locator: Figure 8B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e53
+  locator: Figure 8C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e54
+  locator: Figure 8D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (compound C1)
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e55
+  locator: Figure 8E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (compound C1)
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e56
+  locator: Figure 8F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (compound C1)
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e57
+  locator: Figure 9F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e58
+  locator: Figure 9G
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e59
+  locator: Figure 9H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e60
+  locator: Figure 9I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: REDD1 (Ddit4)
+      id: ENSMUSG00000020108
+    detail: REDD1 shRNA plasmid (shREDD1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e61
+  locator: Figure 10A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e62
+  locator: Figure 10B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e63
+  locator: Figure 10C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e64
+  locator: Figure 11A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e65
+  locator: Figure 11A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: GSK-872 (RIPK3 inhibitor)
+    dose:
+      value: 3
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e66
+  locator: Figure 12A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e67
+  locator: Figure 12C-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e68
+  locator: Figure 12F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: pcDNA3.1-SFN expression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e69
+  locator: Figure 13A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e70
+  locator: Figure 13B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e71
+  locator: Figure 13C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e72
+  locator: Figure 14A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e73
+  locator: Figure 14B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13371241.e74
+  locator: Figure 14C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SFN
+      id: ENSMUSG00000047281
+    detail: SFN siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
