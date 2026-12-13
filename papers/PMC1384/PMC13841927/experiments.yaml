@@ -1,0 +1,521 @@
+schema_version: '0.4'
+paper_id: PMC13841927
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+  delivery:
+    mode: conditional
+    driver:
+      label: Myh11-CreERT2
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To examine MELK expression in atherosclerotic plaques, SMC-lineage tracing Apoe−/− mice on a high-fat diet (HFD) were used.
+- model_id: m3
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+  delivery:
+    mode: conditional
+    driver:
+      label: Myh11-CreERT2
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To investigate MELK's role in atherosclerosis, MelkΔSMC mice were crossed with Apoe−/− mice, generating Melkflox/flox/Myh11-CreERT2/Apoe−/− (MelkΔSMC/Apoe−/−) mice (Supplementary
+      Fig.
+contexts:
+- context_id: ctx_mouse_carotid
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_vsmc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: thoracic aorta
+    id: UBERON:0001515
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+- context_id: ctx_mouse_melk_ko_carotid
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  model_id: m1
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_apoe_aorta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  - kind: anatomy
+    label: aortic root
+    id: UBERON:0010172
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not_reported
+  model_id: m2
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_melk_ko_apoe_aorta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  - kind: anatomy
+    label: aortic root
+    id: UBERON:0010172
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not_reported
+  model_id: m3
+  strain_or_population: C57BL/6J
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1B-C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: carotid wire injury or ligation
+    time:
+      value: 28
+      unit: d
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: carotid artery
+        id: UBERON:0005396
+- experiment_id: e02
+  locator: Figure 1D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Figure 1E-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: carotid wire injury
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: carotid artery
+        id: UBERON:0005396
+- experiment_id: e04
+  locator: Figure 1H-I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_aorta
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+    time:
+      value: 12
+      unit: wk
+    delivery:
+      mode: systemic
+- experiment_id: e05
+  locator: Figure 2A-F
+  assay: UNRESOLVED:qRT-PCR Western blot and luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: PDGF-BB
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2H-I
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cebpb
+      id: ENSMUSG00000056501
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2K-L
+  assay: EFO:0004176
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: PDGF-BB
+    dose:
+      value: 20
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 2M
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 3A-B, E-F
+  assay: UNRESOLVED:H E staining and Ki67 immunohistochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_melk_ko_carotid
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+- experiment_id: e10
+  locator: Figure 3C-D
+  assay: UNRESOLVED:Western blot and qRT-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_melk_ko_carotid
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+- experiment_id: e11
+  locator: Figure 3G-K
+  assay: UNRESOLVED:Oil Red O and H E staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_melk_ko_apoe_aorta
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+- experiment_id: e12
+  locator: Figure 4A-F
+  assay: UNRESOLVED:qRT-PCR Western blot transwell migration wound healing and Ki67 staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 5A-C
+  assay: UNRESOLVED:IP-MS and co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD084123
+- experiment_id: e14
+  locator: Figure 5D-J
+  assay: UNRESOLVED:Western blot transwell migration Ki67 staining and ChIP
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 6A
+  assay: UNRESOLVED:in vitro kinase assay and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: MELK
+      id: ENSMUSG00000035683
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 6B-K
+  assay: UNRESOLVED:Western blot qRT-PCR transwell migration Ki67 staining CHX chase and
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: T367A
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 7A-C
+  assay: UNRESOLVED:H E staining and qRT-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+- experiment_id: e18
+  locator: Figure 7D-E
+  assay: UNRESOLVED:Oil Red O and H E staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_aorta
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Melk
+      id: ENSMUSG00000035683
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+- experiment_id: e19
+  locator: Figure 8A-C
+  assay: UNRESOLVED:H E staining and Evans blue staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTSSP167
+    delivery:
+      mode: systemic
+- experiment_id: e20
+  locator: Figure 8D-E
+  assay: UNRESOLVED:Oil Red O and H E staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_aorta
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTSSP167
+    time:
+      value: 8
+      unit: wk
+    delivery:
+      mode: systemic
