@@ -1,0 +1,528 @@
+schema_version: '0.4'
+paper_id: PMC13781815
+models:
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: For the type 2 DKD model, male db/db mice (8 weeks old) and age‐matched db/m mice were purchased from Cavens (Changzhou, China).
+- model_id: m_dbdb_shnme1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Nme1
+      id: ENSMUSG00000037601
+  delivery:
+    mode: conditional
+    driver:
+      label: Ksp-cadherin
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: As shown in Figure 9A, renal tubule‐specific knockdown of NME1 was achieved by tail vein injection of AAV9 vectors carrying shRNA targeting NME1 (AAV9‐shNME1) or control shRNA
+      (AAV9‐shNC) under the control of the tubular epithelial cell‐specific Ksp‐cadherin promoter (Tsingke Biotech, Beijing, China; titer > 2 × 101 3 vg/mL).
+contexts:
+- context_id: ctx_mouse_c57
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: renal proximal tubular epithelial cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6
+- context_id: ctx_mouse_stz
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: renal proximal tubular epithelial cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6
+  disease_state:
+    kind: disease
+    label: diabetic kidney disease
+    id: MONDO:0005016
+- context_id: ctx_hk2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: renal proximal tubular epithelial cell
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HK-2
+- context_id: ctx_human_dkd
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_in_silico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_dbdb
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: renal proximal tubular epithelial cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  model_id: m_dbdb
+  strain_or_population: db/db
+- context_id: ctx_dbdb_shnme1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: renal proximal tubular epithelial cell
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  model_id: m_dbdb_shnme1
+  strain_or_population: db/db
+experiments:
+- experiment_id: e01
+  locator: Figure 1C-H
+  assay: UNRESOLVED:Masson s trichrome staining immunohistochemistry Western blot UACR measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_c57
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 50
+      unit: mg/kg/day
+    time:
+      value: 5
+      unit: d
+    delivery:
+      mode: systemic
+- experiment_id: e02
+  locator: Figure 1C-H
+  assay: UNRESOLVED:Masson s trichrome staining immunohistochemistry Western blot UACR measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_stz
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      value: 50
+      unit: mg/kg/day
+    delivery:
+      mode: systemic
+- experiment_id: e03
+  locator: Figure 1I-L
+  assay: UNRESOLVED:Flow cytometry (ROS) and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      label: 2-4 uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Figure 2A-C
+  assay: UNRESOLVED:HuProt human proteome microarray
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 2D-P
+  assay: UNRESOLVED:Molecular docking and 100-ns molecular dynamics simulation
+  design: simulation
+  context_id: ctx_in_silico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2Q
+  assay: UNRESOLVED:Surface plasmon resonance (SPR)
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      label: 3.12-200 uM
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2R-U
+  assay: UNRESOLVED:Cellular thermal shift assay (CETSA) and biotin-OVA pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 3A-B
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_dkd
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3C-E, 3K-P
+  assay: UNRESOLVED:Western blot RT-qPCR co-immunoprecipitation CHX chase MG132 treatment
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      label: 2-4 uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 3F-J
+  assay: UNRESOLVED:Double immunofluorescence Western blot RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_stz
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      value: 50
+      unit: mg/kg/day
+    delivery:
+      mode: systemic
+- experiment_id: e11
+  locator: Figure 4A, 4E-F, 4I-M
+  assay: UNRESOLVED:IP-MS Western blot co-immunoprecipitation ubiquitination assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      label: 1-4 uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 4G-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_stz
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      value: 50
+      unit: mg/kg/day
+    delivery:
+      mode: systemic
+- experiment_id: e13
+  locator: Figure 5A-B, 5G-N
+  assay: UNRESOLVED:IP-MS GO/KEGG enrichment Western blot co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NME1
+      id: ENSG00000239672
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 6A-H
+  assay: UNRESOLVED:Immunofluorescence comet assay flow cytometry Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NME1
+      id: ENSG00000239672
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 6I-P
+  assay: UNRESOLVED:Immunofluorescence comet assay flow cytometry Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NME1
+      id: ENSG00000239672
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 7A-F
+  assay: UNRESOLVED:Immunofluorescence and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BRAT1
+      id: ENSG00000106009
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 7G-J
+  assay: UNRESOLVED:Immunofluorescence and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: KU-60019
+      id: CHEBI:228206
+    dose:
+      value: 6
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 8B-T
+  assay: UNRESOLVED:Western blot flow cytometry immunofluorescence RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ACT004
+    dose:
+      label: 5-10 uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 9B-P
+  assay: UNRESOLVED:Renal function tests histology immunohistochemistry Western blot RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      value: 50
+      unit: mg/kg/day
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e20
+  locator: Figure 9B-P
+  assay: UNRESOLVED:Renal function tests histology immunohistochemistry Western blot RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_shnme1
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ovatodiolide
+    dose:
+      value: 50
+      unit: mg/kg/day
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
