@@ -1,0 +1,148 @@
+schema_version: '0.4'
+paper_id: PMC13227416
+models:
+- model_id: tissue_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: cardiac F-actin and sex reporters
+      description: Inherited hand-GFP:MoesinABD cardiac F-actin reporter together with sxl-Pe:GFP, whose
+        female-specific cytoplasmic fluorescence identifies embryonic sex. These promoter names do not
+        denote endogenous Hand or Sxl overexpression tests.
+    detail: Stable inherited fluorescent reporter background shared by female and male embryos.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: cell_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: cardioblast nuclear GFP reporter
+      description: Inherited midE19:GFP cardioblast-specific nuclear marker. Nuclear centroids track cardioblast
+        motion; this is not a measurement or perturbation of endogenous Mid abundance.
+    detail: Stable inherited fluorescent reporter background shared by female and male embryos.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: tissue_female
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type:
+  - kind: cell_type
+    label: cardioblast (arthropod)
+    id: CL:0000465
+  model_id: tissue_reporter
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: Live stage14-15 embryos,12-14hours after egg laying. Collected at room temperature,approximately23C;
+    imaging temperature is not separately reported.
+  strain_or_population: D. melanogaster; full background genotype not supplied. hand-GFP:MoesinABD plus
+    sxl-Pe:GFP; female-specific signal used before imaging.
+- context_id: tissue_male
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type:
+  - kind: cell_type
+    label: cardioblast (arthropod)
+    id: CL:0000465
+  model_id: tissue_reporter
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Live stage14-15 embryos,12-14hours after egg laying. Collected at room temperature,approximately23C;
+    imaging temperature is not separately reported.
+  strain_or_population: D. melanogaster; full background genotype not supplied. hand-GFP:MoesinABD plus
+    sxl-Pe:GFP; female-specific signal used before imaging.
+- context_id: cell_female
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type:
+  - kind: cell_type
+    label: cardioblast (arthropod)
+    id: CL:0000465
+  model_id: cell_reporter
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: Live stage14-15 embryos,12-14hours after egg laying. Collected at room temperature,approximately23C;
+    imaging temperature is not separately reported.
+  strain_or_population: D. melanogaster; full background genotype not supplied. midE19:GFP; sex assigned
+    after imaging from larval gonads or adult gonad/body morphology.
+- context_id: cell_male
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type:
+  - kind: cell_type
+    label: cardioblast (arthropod)
+    id: CL:0000465
+  model_id: cell_reporter
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Live stage14-15 embryos,12-14hours after egg laying. Collected at room temperature,approximately23C;
+    imaging temperature is not separately reported.
+  strain_or_population: D. melanogaster; full background genotype not supplied. midE19:GFP; sex assigned
+    after imaging from larval gonads or adult gonad/body morphology.
+experiments:
+- experiment_id: e_tissue_female
+  context_id: tissue_female
+  assay: OBI:0003857
+  locator: Figure1A-F. Live spinning-disk confocal z-stacks every15seconds; maximum-intensity projections
+    and ReSCU-Net luminal outlines. Time zero is the last maximum contralateral F-actin cable distance
+    above80um. Embryo means are the statistical units.
+  design: prospective_cohort
+  reported_n: 7 female embryos
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_tissue_male
+  context_id: tissue_male
+  assay: OBI:0003857
+  locator: Figure1A-F. Live spinning-disk confocal z-stacks every15seconds; maximum-intensity projections
+    and ReSCU-Net luminal outlines. Time zero is the last maximum contralateral F-actin cable distance
+    above80um. Embryo means are the statistical units.
+  design: prospective_cohort
+  reported_n: 8 male embryos
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_cell_female
+  context_id: cell_female
+  assay: OBI:0003857
+  locator: Figure1G-L. Live spinning-disk confocal z-stacks every15seconds; U-Net nuclear outlines and
+    centroid tracking. Time zero is the last mean contralateral nuclear separation above65um. Individual
+    cells/frames are nested; tests compare embryo means.
+  design: prospective_cohort
+  reported_n: 6 female embryos,152 cardioblasts nested within embryos
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_cell_male
+  context_id: cell_male
+  assay: OBI:0003857
+  locator: Figure1G-L. Live spinning-disk confocal z-stacks every15seconds; U-Net nuclear outlines and
+    centroid tracking. Time zero is the last mean contralateral nuclear separation above65um. Individual
+    cells/frames are nested; tests compare embryo means.
+  design: prospective_cohort
+  reported_n: 6 male embryos,184 cardioblasts nested within embryos
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
