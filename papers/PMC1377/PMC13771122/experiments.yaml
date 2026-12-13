@@ -1,0 +1,346 @@
+schema_version: '0.4'
+paper_id: PMC13771122
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mrgb2
+  delivery:
+    mode: conditional
+    driver:
+      label: Cpa3-Cre
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: MRGX2
+      id: ENSG00000183695
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_cmc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  model_id: m2
+  cell_line:
+    kind: cell_line
+    label: HEK293
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hmc1
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: mast cell
+    id: CL:0000097
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HMC-1
+- context_id: ctx_lad2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: mast cell
+    id: CL:0000097
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: LAD2
+- context_id: ctx_mouse_wt
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+- context_id: ctx_mouse_cko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: mast cell
+    id: CL:0000097
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  model_id: m1
+  strain_or_population: C57BL/6
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-E
+  assay: UNRESOLVED:MRGX2-HALO-tag cell membrane chromatography coupled with HPLC-MS
+  design: controlled_laboratory_experiment
+  context_id: ctx_cmc
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: imperatorin
+      id: CHEBI:5885
+    delivery:
+      mode: in_culture
+- experiment_id: e02
+  locator: Figure 2A-G, Figure 3A-F
+  assay: UNRESOLVED:MRGX2-HALO-tag/CMC-HPLC-MS/MS
+  design: controlled_laboratory_experiment
+  context_id: ctx_cmc
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Shu-Gan-Ning injection
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Figure 4A, Table 3
+  assay: UNRESOLVED:Molecular docking
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 4B-D
+  assay: UNRESOLVED:MRGX2-HALO-tag/CMC frontal analysis and relative standard affinity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cmc
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 4E-G
+  assay: UNRESOLVED:Cell viability beta-hexosaminidase release and histamine release assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_hmc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    dose:
+      label: 5-125 uM
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 5A-B
+  assay: UNRESOLVED:RT-qPCR and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_lad2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MRGX2
+      id: ENSG00000183695
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 5C-G
+  assay: UNRESOLVED:beta-hexosaminidase histamine MCP-1 and IL-8 release assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_lad2
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MRGX2
+      id: ENSG00000183695
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 5H-L
+  assay: UNRESOLVED:Intracellular Ca2+ influx assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_lad2
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MRGX2
+      id: ENSG00000183695
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 6A-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_lad2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 6J-M
+  assay: UNRESOLVED:Western blot and beta-hexosaminidase release assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_lad2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CCT129957
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 7A-C
+  assay: UNRESOLVED:Mouse paw swelling and Evans blue extravasation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    dose:
+      label: 0.05-2.30 mg/mL
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: paw
+        id: UBERON:0002470
+- experiment_id: e12
+  locator: Figure 7D-E
+  assay: UNRESOLVED:Mouse body temperature and ear Evans blue extravasation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    dose:
+      label: 0.10-50.00 mg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e13
+  locator: Figure 8A-C
+  assay: UNRESOLVED:Mouse paw swelling and Evans blue extravasation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    dose:
+      value: 2.3
+      unit: mg/mL
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: paw
+        id: UBERON:0002470
+- experiment_id: e14
+  locator: Figure 8D-E
+  assay: UNRESOLVED:Mouse body temperature and ear Evans blue extravasation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: scutellarin
+      id: CHEBI:61278
+    dose:
+      value: 50
+      unit: mg/kg
+    delivery:
+      mode: systemic
