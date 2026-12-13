@@ -700,6 +700,15 @@ def _collect_raw_slice_sources(by_kind: Mapping[str, list[tuple[dict, dict]]]) -
     return sources
 
 
+def restricted_sources_from_licence_table(licence_table: Mapping[str, Mapping[str, str]]) -> set[str]:
+    """Return lowercased Open Targets source IDs whose licence_layer is 'restricted'."""
+    return {
+        str(src).strip().lower()
+        for src, meta in licence_table.items()
+        if str(src).strip() and str(meta.get("licence_layer") or "").strip().lower() == "restricted"
+    }
+
+
 def validate_disallowed_sources(
     disallowed_sources: Iterable[str] | None,
     licence_table: Mapping[str, Any],
@@ -818,6 +827,7 @@ def build_open_targets_tables(
     registry: Any | None = None,
     chembl_to_chebi: Mapping[str, str] | str | Path | None = None,
     disallowed_sources: Iterable[str] | None = None,
+    include_restricted_sources: bool = False,
     release_override: str | None = None,
 ) -> dict[str, Any]:
     """Turn one fetched slice into assertions/evidence/levels Parquet tables; return and write a summary."""
@@ -852,11 +862,17 @@ def build_open_targets_tables(
 
     drug_crosswalk = _resolve_drug_crosswalk(registry, chembl_to_chebi)
     lic_table = load_licence_table(licence_table)
-    disallowed_lower = validate_disallowed_sources(
+    explicit_disallowed_lower = validate_disallowed_sources(
         disallowed_sources,
         lic_table,
         extra_sources=_collect_raw_slice_sources(by_kind),
     )
+    default_restricted_lower = (
+        set()
+        if include_restricted_sources
+        else (restricted_sources_from_licence_table(lic_table) - explicit_disallowed_lower)
+    )
+    disallowed_lower = explicit_disallowed_lower | default_restricted_lower
 
     out = prepare_out_dir(out_dir, ["assertions.parquet", "evidence.parquet", "levels.parquet",
                                     "build_summary.json", "exclusions.csv"])
@@ -866,13 +882,28 @@ def build_open_targets_tables(
     disallowed_counts: collections.Counter[tuple[str, str, str]] = collections.Counter()
     disallowed_examples: dict[tuple[str, str, str], list[str]] = collections.defaultdict(list)
     excluded_by_disallowed_source: collections.Counter[str] = collections.Counter()
+    excluded_by_restricted_default: collections.Counter[str] = collections.Counter()
 
-    def record_disallowed(table: str, source: str, reason: str, example: str) -> None:
+    def record_disallowed(
+        table: str,
+        source: str,
+        reason: str,
+        example: str,
+        *,
+        default_restricted: bool = False,
+    ) -> None:
         key = (table, source, reason)
         disallowed_counts[key] += 1
         excluded_by_disallowed_source[source] += 1
+        if default_restricted:
+            excluded_by_restricted_default[source] += 1
         if len(disallowed_examples[key]) < 10:
             disallowed_examples[key].append(example)
+
+    def source_exclusion_reason(source: str) -> tuple[str, bool]:
+        if source.lower() in explicit_disallowed_lower:
+            return f"disallowed source {source!r} excluded", False
+        return f"restricted source {source!r} excluded by default (restricted_excluded_by_default)", True
 
     def exclude(table: str, reason: str, items: list[str], count: int | None = None, *, source: str = AGGREGATOR) -> None:
         if items:
@@ -917,7 +948,8 @@ def build_open_targets_tables(
         for s in r["datasourceScores"]:
             sid = s["id"]
             if sid.lower() in disallowed_lower:
-                record_disallowed("assertions", sid, f"disallowed source {sid!r} excluded", f"{gene} ({symbol})")
+                ex_reason, is_def_rest = source_exclusion_reason(sid)
+                record_disallowed("assertions", sid, ex_reason, f"{gene} ({symbol})", default_restricted=is_def_rest)
                 dropped_disallowed_inputs.append(sid)
                 continue
             licence, layer = lic(sid, "assertions")
@@ -930,12 +962,22 @@ def build_open_targets_tables(
             assertions.append(row)
         sources = sorted(kept_sources)
         if "open_targets" in disallowed_lower:
-            record_disallowed("assertions", "open_targets", "disallowed source 'open_targets' excluded", f"{gene} ({symbol})")
+            ot_reason, ot_def_rest = source_exclusion_reason("open_targets")
+            record_disallowed("assertions", "open_targets", ot_reason, f"{gene} ({symbol})", default_restricted=ot_def_rest)
         elif dropped_disallowed_inputs:
+            if any(src.lower() in explicit_disallowed_lower for src in dropped_disallowed_inputs):
+                ot_overall_reason = (
+                    f"overall score excluded because input source(s) {sorted(set(dropped_disallowed_inputs))} are disallowed"
+                )
+            else:
+                ot_overall_reason = (
+                    f"overall score excluded because restricted input source(s) "
+                    f"{sorted(set(dropped_disallowed_inputs))} are excluded by default (restricted_excluded_by_default)"
+                )
             record_disallowed(
                 "assertions",
                 "open_targets",
-                f"overall score excluded because input source(s) {sorted(set(dropped_disallowed_inputs))} are disallowed",
+                ot_overall_reason,
                 f"{gene} ({symbol})",
             )
         elif sources:
@@ -973,11 +1015,13 @@ def build_open_targets_tables(
             no_report.append(canonical_drug_id)
         for provider, reps in sorted(by_provider.items()):
             if provider.lower() in disallowed_lower:
+                prov_reason, prov_def_rest = source_exclusion_reason(provider)
                 record_disallowed(
                     "assertions",
                     provider,
-                    f"disallowed source {provider!r} excluded",
+                    prov_reason,
                     f"{canonical_drug_id} ({chembl_id})",
+                    default_restricted=prov_def_rest,
                 )
                 continue
             licence, layer = lic(provider, "assertions")
@@ -998,12 +1042,14 @@ def build_open_targets_tables(
             no_target.append(f"{canonical_drug_id} {drug['name']}")
         for m in moa_rows:
             if "chembl" in disallowed_lower:
+                ch_reason, ch_def_rest = source_exclusion_reason("chembl")
                 for t in m["targets"]:
                     record_disallowed(
                         "assertions",
                         "chembl",
-                        "disallowed source 'chembl' excluded",
+                        ch_reason,
                         f"{canonical_drug_id} ({chembl_id}) -> {t['id']}",
+                        default_restricted=ch_def_rest,
                     )
                 continue
             pmids = sorted({i for ref in (m["references"] or []) if ref["source"] == "PubMed" for i in ref["ids"] if i})
@@ -1038,12 +1084,14 @@ def build_open_targets_tables(
         gene, ds = req["variables"]["gene"], req["variables"]["ds"]
         ev = doc["data"]["disease"]["evidences"]
         if ds.lower() in disallowed_lower:
+            ev_reason, ev_def_rest = source_exclusion_reason(ds)
             for e in ev["rows"]:
                 record_disallowed(
                     "evidence",
                     ds,
-                    f"disallowed source {ds!r} excluded",
+                    ev_reason,
                     f"{gene}/{ds}:{e['id']}",
+                    default_restricted=ev_def_rest,
                 )
             continue
         if (gene, ds) not in source_assertion:
@@ -1079,7 +1127,8 @@ def build_open_targets_tables(
         for f, i, x in rows:
             ds_id = x["datasourceId"]
             if ds_id.lower() in disallowed_lower:
-                record_disallowed("levels", ds_id, f"disallowed source {ds_id!r} excluded", f"{gene} {ds_id}")
+                lvl_reason, lvl_def_rest = source_exclusion_reason(ds_id)
+                record_disallowed("levels", ds_id, lvl_reason, f"{gene} {ds_id}", default_restricted=lvl_def_rest)
                 continue
             if x["median"] is None:
                 no_median.append(f"{gene} {ds_id} {x['tissueBiosampleFromSource']}")
@@ -1136,6 +1185,11 @@ def build_open_targets_tables(
         "open_targets_overall_rows_by_layer": dict(collections.Counter(
             r["licence_layer"] for r in assertions if r["original_source"] == "open_targets")),
         "sources_not_in_licence_table": {k: dict(v) for k, v in sorted(lic.unlisted.items())},
+        "include_restricted_sources": bool(include_restricted_sources),
+        "restricted_sources_excluded_by_default": sorted(default_restricted_lower),
+        "excluded_restricted_sources": {
+            k: excluded_by_restricted_default[k] for k in sorted(excluded_by_restricted_default)
+        },
         "excluded_disallowed_sources": {k: excluded_by_disallowed_source[k] for k in sorted(excluded_by_disallowed_source)},
         "drugs_total": len(seen_drug_ids),
         "drugs_mapped_to_chebi": len(mapped_drug_ids),
@@ -1147,8 +1201,8 @@ def build_open_targets_tables(
     write_bytes_new(out / "build_summary.json", json.dumps(summary, indent=2).encode())
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["table", "reason", "count", "examples"])
+    w.writerow(["table", "source", "reason", "count", "examples"])
     for e in exclusions:
-        w.writerow([e["table"], e["reason"], e["count"], "; ".join(e["examples"])])
+        w.writerow([e["table"], e.get("source") or AGGREGATOR, e["reason"], e["count"], "; ".join(e["examples"])])
     write_bytes_new(out / "exclusions.csv", buf.getvalue().encode())
     return summary

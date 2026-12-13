@@ -8,6 +8,8 @@ import sys
 from typing import Any
 
 from _paper_gate.common import (
+    APP_BOT_ID,
+    APP_BOT_LOGIN,
     BACKTICK_RUN_RE,
     BODY_HASH_RE,
     GATE_LABELS,
@@ -278,13 +280,20 @@ QUEUED_DONE_BODY = (
 
 def _is_gate_bot(comment: dict[str, Any]) -> bool:
     user = comment.get("user")
-    return (
+    if not (
         isinstance(user, dict)
-        and user.get("id") == GITHUB_ACTIONS_BOT_ID
         and user.get("type") == "Bot"
-        and user.get("login") == GITHUB_ACTIONS_BOT_LOGIN
         and isinstance(comment.get("body"), str)
         and isinstance(comment.get("id"), int)
+    ):
+        return False
+    uid = user.get("id")
+    login = user.get("login")
+    if isinstance(uid, bool) or not isinstance(uid, int):
+        return False
+    return (
+        (uid == GITHUB_ACTIONS_BOT_ID and login == GITHUB_ACTIONS_BOT_LOGIN)
+        or (uid == APP_BOT_ID and login == APP_BOT_LOGIN)
     )
 
 

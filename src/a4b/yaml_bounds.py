@@ -53,5 +53,33 @@ class BoundedSafeLoader(yaml.SafeLoader):
         return node
 
 
+class StrictBoundedSafeLoader(BoundedSafeLoader):
+    """BoundedSafeLoader that refuses duplicate mapping keys."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        if isinstance(node, yaml.MappingNode):
+            self.flatten_mapping(node)
+        mapping: dict[Any, Any] = {}
+        for key_node, value_node in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            try:
+                if key in mapping:
+                    raise yaml.constructor.ConstructorError(
+                        "while constructing a mapping",
+                        node.start_mark,
+                        f"found duplicate key {key!r}",
+                        key_node.start_mark,
+                    )
+            except TypeError as exc:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"unhashable mapping key {key_node.value!r}",
+                    key_node.start_mark,
+                ) from exc
+            mapping[key] = self.construct_object(value_node, deep=deep)
+        return mapping
+
+
 def bounded_load(text: str) -> Any:
     return yaml.load(text, Loader=BoundedSafeLoader)

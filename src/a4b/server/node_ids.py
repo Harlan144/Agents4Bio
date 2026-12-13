@@ -13,6 +13,8 @@ _PARTICIPANT_KINDS = (
 _STRICT_ONTOLOGY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^MONDO:[0-9]{7}$"),
     re.compile(r"^UBERON:[0-9]{7}$"),
+    re.compile(r"^PO:[0-9]{7}$"),
+    re.compile(r"^WBbt:[0-9]{7}$"),
     re.compile(r"^CL:[0-9]{7}$"),
     re.compile(r"^MP:[0-9]{7}$"),
     re.compile(r"^CHEBI:[0-9]+$"),
@@ -31,7 +33,7 @@ _STRICT_ONTOLOGY_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 _RESERVED_COLON_PREFIX_RE = re.compile(
-    r"^(?:MONDO|UBERON|CL|MP|CHEBI|NCBITaxon|OBI|EFO|OBA|GO|HP|DOID|WBPhenotype|UniProt|CONCEPT|DEF|SIG|"
+    r"^(?:MONDO|UBERON|PO|WBbt|CL|MP|CHEBI|NCBITaxon|OBI|EFO|OBA|GO|HP|DOID|WBPhenotype|UniProt|CONCEPT|DEF|SIG|"
     r"HGNC|MGI|RGD|ZFIN|SGD|WB|FB|FPLX|UNRESOLVED|PENDING):"
 )
 
