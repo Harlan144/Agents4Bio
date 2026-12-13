@@ -1,0 +1,1187 @@
+schema_version: '0.4'
+paper_id: PMC13513169
+models:
+- model_id: m_apoe
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: ApoE
+      id: ENSMUSG00000002985
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: For establishment of the atherosclerosis model, male ApoE−/− mice on a C57BL/6 background (8 weeks of age) were purchased from Hangzhou Ziyuan Experimental Animal Technology Co., Ltd (Hangzhou, China).
+- model_id: m_hras
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: HRAS
+      id: ENSG00000174775
+    detail: HRASG12V lentiviral transduction (oncogene-induced senescence)
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_plaque
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0001530
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_starnet
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: coronary artery disease
+    id: MONDO:0005010
+- context_id: ctx_mouse
+  taxon: NCBITaxon:10090
+  model_id: m_apoe
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at the start of a 12-week diet
+  strain_or_population: ApoE-knockout mice on a C57BL/6 background
+  disease_state: null
+- context_id: ctx_huvec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical vein
+    id: UBERON:0002066
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell of umbilical vein
+    id: CL:0002618
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_huvec_sen
+  taxon: NCBITaxon:9606
+  model_id: m_hras
+  anatomy:
+  - kind: anatomy
+    label: umbilical vein
+    id: UBERON:0002066
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell of umbilical vein
+    id: CL:0002618
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_starnet
+  reported_n: 850
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: STARNET (Stockholm-Tartu Atherosclerosis Reverse Network Engineering Task) expression database
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e02
+  locator: Figure 1C,D
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_plaque
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1E,F
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_plaque
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1G,H
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_plaque
+  reported_n: 7
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1I,J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e06
+  locator: Figure 1K,L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e07
+  locator: Figure 1M,N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e08
+  locator: Figure 1O,P
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HRAS
+      id: ENSG00000174775
+    detail: HRASG12V lentiviral transduction (oncogene-induced senescence)
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 1Q,R
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HRAS
+      id: ENSG00000174775
+    detail: HRASG12V lentiviral transduction (oncogene-induced senescence)
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 2A,B
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 2C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 2F,G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 2H,I
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 2J,K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 2L,M
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 2N
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 3A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e19
+  locator: Figure 3C,D
+  assay: UNRESOLVED:Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e20
+  locator: Figure 3E,F
+  assay: UNRESOLVED:Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e21
+  locator: Figure 3G,H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e22
+  locator: Figure 3I,J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e23
+  locator: Figure 4A,B
+  assay: UNRESOLVED:Seahorse extracellular flux analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 4C,D
+  assay: UNRESOLVED:Seahorse extracellular flux analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure 4E,F
+  assay: UNRESOLVED:Seahorse extracellular flux analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure 4G,H
+  assay: UNRESOLVED:Seahorse extracellular flux analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Figure 4I
+  assay: UNRESOLVED:colorimetric lactate assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e28
+  locator: Figure 5A,B
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 5C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 5E
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 5F,G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e32
+  locator: Figure 5H,I
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-deoxy-D-glucose
+      id: CHEBI:15866
+    dose:
+      value: 2
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e33
+  locator: Figure 5J,K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-deoxy-D-glucose
+      id: CHEBI:15866
+    dose:
+      value: 2
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e34
+  locator: Figure 5L
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-deoxy-D-glucose
+      id: CHEBI:15866
+    dose:
+      value: 2
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e35
+  locator: Figure 5M,N
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-deoxy-D-glucose
+      id: CHEBI:15866
+    dose:
+      value: 2
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e37
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: pCDH-CMV-MCL1-3xFlag plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: e38
+  locator: Figure 6C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e39
+  locator: Figure 6E
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1481600
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e40
+  locator: Figure 6F
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1481600
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e41
+  locator: Figure 6G,H
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1481600
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium lactate
+      id: CHEBI:75228
+    dose:
+      value: 10
+      unit: mM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e42
+  locator: Figure 7A,B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSMUSG00000038612
+    detail: scAAV2/9-U6-shRNA (mMCL1) given by tail-vein injection
+    delivery:
+      mode: systemic
+- experiment_id: e43
+  locator: Figure S1A,B
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e44
+  locator: Figure S1C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e45
+  locator: Figure S1E,F
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e46
+  locator: Figure S1G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e47
+  locator: Figure S1H
+  assay: UNRESOLVED:colorimetric lactate assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e48
+  locator: Figure S1I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oxidized low-density lipoprotein
+      id: CHEBI:60151
+    dose:
+      value: 50
+      unit: ug/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e49
+  locator: Figure S2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: siRNA (siLDHA)
+    delivery:
+      mode: in_culture
+- experiment_id: e50
+  locator: Figure S2B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: siRNA (siLDHA)
+    delivery:
+      mode: in_culture
+- experiment_id: e51
+  locator: Figure S2C,D
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: siRNA (siLDHA)
+    delivery:
+      mode: in_culture
+- experiment_id: e52
+  locator: Figure S2E,F
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: siRNA (siLDHA)
+    delivery:
+      mode: in_culture
+- experiment_id: e53
+  locator: Figure S2G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec_sen
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: siRNA (siLDHA)
+    delivery:
+      mode: in_culture
+- experiment_id: e54
+  locator: Figure S3A,B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MCL1
+      id: ENSG00000143384
+    detail: siRNA (siMCL1)
+    delivery:
+      mode: in_culture
+- experiment_id: e55
+  locator: Figure S3C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
+- experiment_id: e56
+  locator: Figure S3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ijms-27-07392-s001.zip
