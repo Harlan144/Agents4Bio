@@ -1,0 +1,66 @@
+schema_version: review-0.1
+paper_id: PMC11291284
+claims_sha256: d1dffdfe8a613342152817e817e07f0a30baa6a41fc558581b03cabc34dcf49e
+claims_content_sha256: 3a8275b077e1d425d84461fad55946011877f6813de08c139570c471cf99d1b6
+provenance:
+  reviewer: cconvalexius
+  reviewer_id: 161522450
+  model: claude-opus-5
+  reviewed_at: '2026-12-12'
+verdicts:
+- claim_id: PMC11291284.c23
+  verdict: agrees
+  quote: The stressed CD56bright cell state scored highly for immunosuppressive pathways (transforming growth factor (TGF)-β signaling, hypoxia, reactive oxygen species (ROS)) and exhibited increased metabolic activation (glycolysis, cholesterol homeostasis, fatty acid metabolism and mTORC1 (mammalian target of rapamycin complex 1)) (Fig. 5g,j–l).
+  where: Results, Distinct cellular states of NK cells; Fig. 5i heatmap and Fig. 5k,l dot plots
+  note: Checked against the Fig. 5i signature heatmap, not only the sentence. Group 1 is the top-scoring row of all six groups for mTORC1 signalling, cholesterol homeostasis, glycolysis, TGF-beta signalling, hypoxia and ROS, so the multi_level comparator of the other five NK cell states holds. Fatty acid metabolism has no column of its own in Fig. 5i; it is carried by the text and by the FABP5 and SCD5 genes in Fig. 5l.
+- claim_id: PMC11291284.c05
+  verdict: agrees
+  quote: In both types of donors, early CD56dim NK cells formed the connecting link between CD56bright and the remaining CD56dim populations (Fig. 2c,d).
+  where: Results, GRNs defining conventional and adaptive NK cell fates; Fig. 2c,d PAGA graphs
+  note: I suspected that precedes overreached from formed the connecting link, which is a connectivity statement. It is backed by the Palantir pseudotime and RNA-velocity trajectory in the same paragraph, which start in CD56bright and run through to the late CD56dim and adaptive fates, and the claim is only asserted_strength associational, so I dropped the objection. The entry note also matches the following sentence.
+- claim_id: PMC11291284.c25
+  verdict: different_form
+  overclaim: true
+  quote: Of the CD56dim states, the effector state was most frequently enriched across tumor types (SARC, PAAD), characterized by an enrichment for apical junction, actin and cytoskeleton-related genes as well as effector molecules (Fig. 5h and Extended Data Fig. 7g).
+  where: Results, Distinct cellular states of NK cells; Fig. 5o pie charts and Fig. 5b legend
+  note: Substance holds and SARC is osteosarcoma in this paper. But the shape overstates the statistics. The paper reports no per-tumour-type test for state enrichment; enrichment per tumour type is read off the descriptive pie charts of Fig. 5o. The FDR of 0.1 recorded as threshold_q belongs to a different test, the global Milo differential abundance of TiNK versus Ref-NK neighbourhoods, per the Fig. 5b legend wording about neighbourhoods differentially abundant at a false recovery rate of 0.1. The comparator is also loose, since in Fig. 5o the reference paired with SARC is healthy blood, not healthy tissue. The cited panels Fig. 5h and Extended Data Fig. 7g are the group 3 versus group 4/5/6 DEG volcano and its GSEA, which do not test tumour against healthy at all.
+- claim_id: PMC11291284.c33
+  verdict: different_form
+  quote: Granzyme A expression was reduced in both frequency and intensity in CD56dim NK cells from central tumor samples from patients with NSCLC compared with healthy blood controls, hinting at a release of granzyme A by NK cells within the tumor (Fig. 6h,i).
+  where: Results, State-specific signaling in the TME; Fig. 6h,i
+  note: Direction, comparator and cohort are right, and the panels confirm the reduction. Only the significance encoding differs. The entry records significance as not_reported, but Fig. 6h prints P = 0.0002 for the frequency (Mann-Whitney U, blood n = 6 versus NSCLC n = 11) and Fig. 6i prints P = 0.0156 for the gMFI (Wilcoxon), with the legend stating that actual P values are indicated. I would have encoded this as significant.
+- claim_id: PMC11291284.c26
+  verdict: agrees
+  quote: This state, phenotypically enriched for intermediate and late CD56dim NK cell subsets, scored highly for NK cytotoxicity and oxidative phosphorylation and, importantly, low for immune suppression (Fig. 5i,k–m).
+  where: Results, Distinct cellular states of NK cells; Fig. 5i heatmap
+  note: Confirmed on the panel, not only the sentence. In Fig. 5i group 3 is the brightest row of all six for both the NK cytotoxicity column and the oxidative phosphorylation column, and among the darkest for TGF-beta signalling and hypoxia, which also supports the entry note about a low suppression score.
+- claim_id: PMC11291284.c31
+  verdict: agrees
+  quote: Hence, group 1 and 2 cellular states were more receptive to TME-induced immunosuppressive signals via upregulated expression of CD44, CXCR4, CD74 and KLRC1.
+  where: Results, State-specific signaling in the TME; Fig. 6b,d violin plots
+  note: The sentence names no comparator, so I checked the panels. In the Fig. 6b and 6d violins, groups 1 and 2 carry clearly more expression of CD74, CXCR4, CD44 and, very markedly, KLRC1 than groups 3 to 6, which are near-flat for CD44 and KLRC1. One caveat I checked and accepted is that those violins are the NSCLC dataset, whereas the claim is written without a tumour-type restriction, matching the generalising sentence the paper itself draws.
+- claim_id: PMC11291284.c14
+  verdict: agrees
+  quote: A pan-cancer comparison of the healthy tissue and tumor-annotated immune subtypes (Fig. 3b,d) identified an increased proportion of plasma cells and naive B cells, as well as a decreased proportion of CD56dim NK cells, classic monocytes, dendritic cells, NK T cells, and effector memory/effector T helper cells (helper TEM/EFF)
+  where: Results, Cellular composition of pan-cancer cell atlas; Fig. 4a PAN-cancer row
+  note: Direction and significance confirmed on the panel. In the PAN-cancer row of Fig. 4a both the plasma cell and the naive B cell squares sit on the positive side of the scale and carry significance asterisks, and the legend gives the two-sample Student t-test with Bonferroni correction and a 0.05 threshold, matching the entry reported_stats and note.
+- claim_id: PMC11291284.c17
+  verdict: agrees
+  quote: In line with this, we observed a general decrease in the intermediate CD56dim population within the TiNK cells (Fig. 4d,e).
+  where: Results, Cellular composition of pan-cancer cell atlas; Fig. 4d,e stacked bars
+  note: The comparator in the claim, the reference NK cells of healthy blood and tissue, matches the panels. Fig. 4d shows blood plus the six healthy tissues and Fig. 4e the seven tumours, and the intermediate CD56dim fraction is broadly lower across the tumour bars. The closing sentence of the paragraph states the same conclusion. No significance is reported for these panels, matching significance not_reported.
+- claim_id: PMC11291284.c39
+  verdict: conflicts
+  quote: Comparing the stressed with the typical CD56bright state (group 1 versus group 2) identified increased expression of the cellular stress response ATF3 regulon, the hypoxia-induced MAFF regulon and numerous heat shock proteins (Fig. 5e,g and Extended Data Fig. 7f).
+  where: Results, Distinct cellular states of NK cells; Fig. 5g volcano and Fig. 5j dot plot
+  note: The direction is reversed. The claim records a decrease of the ATF3 and MAFF regulons and the heat shock proteins in group 1 against group 2, but the paper reports an increase. Fig. 5g is headed Group 2 upregulated in Group 1 and every labelled heat shock gene (HSPA1A, HSPA1B, HSPA8, HSPH1, HSPE1, HSP90AA1, HSP90AB1, DNAJA1, DNAJB1) sits on the group 1 side with a positive log fold-change, while XCL1, XCL2 and CD7 are on the group 2 side. In the Fig. 5j stress-response dot plot group 1 has the largest and darkest ATF3 dot of all six groups, above group 2. This claim is also absent from the entry claims.yaml, which stops at c38; I judged it on the paper alone, and the paper contradicts it.
+- claim_id: PMC11291284.c22
+  verdict: agrees
+  quote: Comparing the stressed with the typical CD56bright state (group 1 versus group 2) identified increased expression of the cellular stress response ATF3 regulon, the hypoxia-induced MAFF regulon and numerous heat shock proteins (Fig. 5e,g and Extended Data Fig. 7f).
+  where: Results, Distinct cellular states of NK cells; Fig. 5g volcano and Fig. 5j dot plot
+  note: Same subject and comparator as c39 but with the direction the paper actually reports. Confirmed on the Fig. 5g volcano, where the labelled heat shock genes fall on the group 1 side, and on the Fig. 5j dot plot, where ATF3 is highest in group 1. The entry reported_stats and note match the Fig. 5 legend, which gives edgeR on counts aggregated per sample with a log fold-change cutoff of 0.5 and a 0.05 threshold.
+- claim_id: PMC11291284.c02
+  verdict: agrees
+  quote: As previously observed in bulk RNA-seq data23, the transcriptomes of self and nonself KIR+ NK cells were highly similar even at the single-cell level and thus merged for subsequent analysis (Fig. 1c).
+  where: Results, Peripheral blood NK cell subsets; Fig. 1c
+  note: The null direction and the not_associated_with predicate match a similarity statement, and the entry note about merging the two subsets is the second half of the same sentence. The paper gives no formal test of no difference, so significance not_reported is the right encoding here.

@@ -51,8 +51,10 @@ EXPECTED_COMMAND_GROUPS: dict[str, tuple[str, ...]] = {
         "model-dataset",
         "run-dataset",
         "fetch-dataset-member",
+        "route-c-fetch",
+        "check-route-c",
     ),
-    "check": ("check-paper", "sentence-locator", "sentence-hash", "make-verify", "compare-blind", "handback-summary"),
+    "check": ("check-paper", "sentence-locator", "sentence-hash", "make-verify", "compare-blind", "handback-summary", "ground-claims"),
     "compiler": (
         "compile",
         "question-view",
@@ -129,7 +131,13 @@ PINNED_COMMAND_ORDER: tuple[str, ...] = (
     "suggest-term",
 )
 
-APPENDED_MODULE_COMMANDS: tuple[str, ...] = ("fetch-dataset-member", "sentence-hash", "handback-summary")
+APPENDED_MODULE_COMMANDS: tuple[str, ...] = (
+    "fetch-dataset-member",
+    "route-c-fetch",
+    "check-route-c",
+    "sentence-hash",
+    "handback-summary",
+)
 ALL_EXPECTED_COMMAND_ORDER: tuple[str, ...] = PINNED_COMMAND_ORDER + APPENDED_MODULE_COMMANDS
 
 PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
@@ -209,6 +217,14 @@ PINNED_HELP_EXPECTATIONS: dict[str, tuple[int, tuple[str, ...]]] = {
         0,
         ("--dataset-dir", "--input-dir", "--local-name", "--url", "--member", "--out", "--sha256", "--max-bytes"),
     ),
+    "route-c-fetch": (
+        0,
+        ("dataset_dir", "--input-dir", "--tables-dir", "--out-dir", "--resource-path", "--max-bytes", "--timeout", "--json"),
+    ),
+    "check-route-c": (
+        0,
+        ("dataset_dir", "--input-dir", "--resource-path", "--static-only", "--out-dir", "--json"),
+    ),
 }
 
 
@@ -237,6 +253,7 @@ def test_cli_module_decomposition_and_packaging() -> None:
             seen_cmds.add(cmd)
 
     assert seen_cmds == set(ALL_EXPECTED_COMMAND_ORDER) | {
+        "ground-claims",
         "freeze-quests",
         "confirm-sample",
         "confirm-template",
@@ -428,6 +445,7 @@ def test_cli_facade_delattr_propagates_and_restores(monkeypatch: pytest.MonkeyPa
 
 def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> None:
     extra_commands = (
+        "ground-claims",
         "freeze-quests",
         "confirm-sample",
         "confirm-template",
@@ -435,6 +453,7 @@ def test_cli_help_and_unknown_dispatch(capsys: pytest.CaptureFixture[str]) -> No
         "confirm-claim",
     )
     extra_help = {
+        "ground-claims": (0, ("paper_dir", "--text-cache", "--sentences", "--claims", "--out", "--dry-run", "--json")),
         "freeze-quests": (0, ("--papers-root", "--quests-file", "--completions-file", "--cache-dir", "--json")),
         "confirm-sample": (0, ("paper", "--reviewer-id", "--papers-root")),
         "confirm-template": (0, ("paper", "--reviewer", "--reviewer-id", "--model", "--papers-root")),
@@ -502,7 +521,7 @@ def test_cli_subprocess_entrypoint_and_exit_codes() -> None:
     assert top.returncode == 0, top.stderr
     assert "{" + ",".join(
         ALL_EXPECTED_COMMAND_ORDER
-        + ("freeze-quests", "confirm-sample", "confirm-template", "check-confirmation", "confirm-claim")
+        + ("ground-claims", "freeze-quests", "confirm-sample", "confirm-template", "check-confirmation", "confirm-claim")
     ) + "}" in top.stdout
 
     nxt = run_cli("next", "--help")

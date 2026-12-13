@@ -74,6 +74,10 @@ GHOST_USER_ID = 10137
 GHOST_USER_LOGIN = "ghost"
 GITHUB_ACTIONS_BOT_ID = 41898282
 GITHUB_ACTIONS_BOT_LOGIN = "github-actions[bot]"
+APP_BOT_ID = 368426817
+APP_BOT_LOGIN = "a4b-gate-merger[bot]"
+READ_APP_BOT_ID = 368426290
+READ_APP_BOT_LOGIN = "a4b-gate-reader[bot]"
 
 ENTRY_FILES = ("paper.yaml", "experiments.yaml", "claims.yaml")
 ALLOWED_ACCESS_STATUSES = ("open_access_reuse", "free_to_read_no_reuse")

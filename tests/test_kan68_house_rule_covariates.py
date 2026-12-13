@@ -248,11 +248,13 @@ def test_declared_dropped_covariate_excludes_it_and_records_reason(tmp_path: Pat
     m1 = obs_drop[obs_drop["model_id"] == "m1_replicate_adjusted"]
     m2 = obs_drop[obs_drop["model_id"] == "m2_composition_adjusted"]
     assert set(m1["model_status"]) == {"estimable"}
-    assert set(m2["model_status"]) == {"estimable"}
+    assert set(m2.loc[m2["feature_id"] != "G000", "model_status"]) == {"estimable"}
+    assert set(m2.loc[m2["feature_id"] == "G000", "model_status"]) == {"not_estimable_adjusted_marker"}
     assert json.loads(m1["covariates_included"].iloc[0]) == ["batch", "depth"]
     assert json.loads(m1["covariates_dropped"].iloc[0]) == {"sex": reason}
-    assert json.loads(m2["covariates_included"].iloc[0]) == ["batch", "depth", "G000"]
-    assert json.loads(m2["covariates_dropped"].iloc[0]) == {"sex": reason}
+    m2_g1 = m2[m2["feature_id"] == "G001"].iloc[0]
+    assert json.loads(m2_g1["covariates_included"]) == ["batch", "depth", "G000"]
+    assert json.loads(m2_g1["covariates_dropped"]) == {"sex": reason}
 
 
 def test_constant_all_missing_and_declared_incomplete_covariates(tmp_path: Path) -> None:

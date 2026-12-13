@@ -5,7 +5,7 @@
   "type": "object",
   "required": [
     "schema_version", "registry_version", "dataset_id", "taxon", "modality",
-    "declared_scale", "unit_of_replication", "replicate_unit_evidence", "sources", "parser"
+    "declared_scale", "unit_of_replication", "replicate_unit_evidence"
   ],
   "additionalProperties": false,
   "properties": {
@@ -105,6 +105,37 @@
       "properties": {
         "entrypoint": { "type": "string" }
       }
+    },
+    "route_c": {
+      "type": "object",
+      "required": ["provider", "release", "species", "licence", "sha256", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["recount3", "archs4", "cellxgene_census"] },
+        "study_accession": { "type": "string", "minLength": 1 },
+        "collection_id": { "type": "string", "minLength": 1 },
+        "dataset_id": { "type": "string", "minLength": 1 },
+        "release": { "type": "string", "minLength": 1 },
+        "species": { "type": "string", "minLength": 1 },
+        "licence": { "type": "string", "minLength": 1 },
+        "samples_file": { "type": "string", "minLength": 1 },
+        "local_cache_path": { "type": "string", "minLength": 1 },
+        "source_url": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "gene_id_type": { "type": "string", "minLength": 1 },
+        "sample_id_column": { "type": "string", "minLength": 1 },
+        "pseudobulk_agg": { "enum": ["sum", "mean"] }
+      }
     }
+  },
+  "if": {
+    "required": ["route_c"]
+  },
+  "then": {
+    "not": { "required": ["parser"] }
+  },
+  "else": {
+    "required": ["sources", "parser"]
   }
 }
