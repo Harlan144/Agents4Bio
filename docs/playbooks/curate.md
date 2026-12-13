@@ -67,6 +67,16 @@ To stage text, sentence hashes, figures (with `.webp` converted to `.png`), supp
 
 Running `a4b check-paper` (or `a4b sentence-locator PMC<id>`) once with `A4B_TEXT_CACHE` set writes the text to `<A4B_TEXT_CACHE>/PMC<id>.txt`, the source (`pmc-mirror:PMC<id>.<version>` or `europepmc`) to `<A4B_TEXT_CACHE>/PMC<id>.source`, and the numbered sentences with precomputed `short_anchor` and `sentence_sha256` to `<A4B_TEXT_CACHE>/PMC<id>.sentences.tsv`.
 
+You can also draft `claims.yaml` locators or discrepancy statements citing 1-based rows via `sentence_ids: [42]` (or `sentence_id: 42`, or `quote: "[S42]"`) and expand them deterministically before checking:
+
+```
+a4b ground-claims papers/<shard>/PMC<id> --text-cache /path/outside/repo/text_cache
+# or against prep-paper output: --sentences /path/outside/repo/scratch/PMC<id>/sentences.tsv
+```
+
+- On `open_access_reuse`, `a4b ground-claims` resolves `sentence_ids` to verbatim `quote` (joined with a single space, stripping disallowed `Cf` format characters, max 2,000 characters).
+- On `free_to_read_no_reuse` or `closed_access`, it expands a single sentence ID to `sentence_sha256` (zero paper text stored) and verifies your explicit `short_anchor` (<= 8 words; never invented), removing draft `sentence_ids` / `sentence_id` keys cleanly.
+
 Read the figures too, since many results appear only in a figure. If a downloaded figure is `.webp` and your tool cannot open it, convert it to PNG and read that (`sips -s format png <f>.webp --out <f>.png`, `dwebp <f>.webp -o <f>.png`, or Pillow in `.venv`). If a figure image will not load at all, never bypass browser challenges — enter what the text and legends state with `rests_on: text` (never `both` for a figure you could not read), and read any tables in the XML (`both` when a sentence and a table state it, `figure` when only a table shows it).
 
 ## 4. Triage and write Format 0.4 YAML
@@ -123,7 +133,7 @@ Do not stop silently, and do not hand in part of an entry as if it were whole. S
 
 If the model declines the paper: stop immediately, do not reword the task, split it into smaller parts, or try the same paper again on the same model; record the model/step/request ID under `the model declined the paper`, close the draft PR so another model can claim it, and pick another paper.
 
-When a dataset or supplementary table uses a file format or repository without a supported reader (such as `.rds`, `.pzfx`, `.mztab`, `.mtx.gz`, or an unsupported repository portal), do **not** improvise an ad-hoc parser. Hand back cleanly by recording `Blocked: <step>, no reader for this file, <reason>` and the structured `UNSUPPORTED_FORMAT_OR_REPO` note (`verified_facts`: `file_ext`, `repo_domain`, `sample_url`) in the draft PR description or issue comment — **never** commit `relay.jsonl` inside `papers/<shard>/PMC<id>/` (both `a4b check-paper` and the PR gate refuse it).
+When a dataset or supplementary table uses a file format or repository without a supported reader (such as `.rds`, `.pzfx`, `.mztab`, or an unsupported repository portal), do **not** improvise an ad-hoc parser. Hand back cleanly by recording `Blocked: <step>, no reader for this file, <reason>` and the structured `UNSUPPORTED_FORMAT_OR_REPO` note (`verified_facts`: `file_ext`, `repo_domain`, `sample_url`) in the draft PR description or issue comment — **never** commit `relay.jsonl` inside `papers/<shard>/PMC<id>/` (both `a4b check-paper` and the PR gate refuse it).
 
 ## 8. Batch mode and post-PR next steps
 

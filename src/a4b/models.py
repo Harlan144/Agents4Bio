@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 import importlib.metadata
 import json
 import os
@@ -29,6 +30,7 @@ import yaml
 
 from a4b._contrast_models import EXTENDED_VARIABLE_TYPES, run_extended_contrast_models
 from a4b.checker import (
+    READER_EXCLUSIONS_FILE,
     SEX_KNOWN,
     UNMAPPED_FEATURES_FILE,
     _check_dataset_checkout_mismatch,
@@ -38,8 +40,10 @@ from a4b.checker import (
     load_dataset_docs,
     load_dataset_tables,
     parse_dataset_to_tables,
+    remove_reader_exclusions_csv,
     remove_unmapped_features_csv,
     resolve_contrast_covariates,
+    write_reader_exclusions_csv,
     write_unmapped_features_csv,
 )
 from a4b.registry import Registry, find_repo_root
@@ -59,6 +63,10 @@ LOW_N_STATUS = "low_n_descriptive"
 LARGE_SHIFT_FLAG = "large_one_way_shift"
 LARGE_SHIFT_STATUS = "estimable_normalization_uncertain"
 TOTALS_DIFFER_FLAG = "totals_differ_between_arms"
+MODEL_DEPENDENCY_LABELS: dict[str, str] = {"m2_composition_adjusted": "model-dependent"}
+M2_GROUP_R2_MAX = 0.90
+M2_FULL_R2_MAX = 0.99
+M2_COND_MAX = 30.0
 
 
 def _size_factors(counts: pd.DataFrame, method: str) -> pd.Series:
@@ -289,7 +297,11 @@ def _contrast_effect_metric(scale: str, cdoc: dict[str, Any]) -> str:
 
 
 def _fit_all_features(
-    expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray, metric_name: str = "log2FC"
+    expr_df: pd.DataFrame,
+    s_ids: list[str],
+    X: np.ndarray,
+    metric_name: str = "log2FC",
+    comp_indices: Sequence[int] = (),
 ) -> pd.DataFrame:
     """Same result as ``_fit_feature_ols`` / ``_fit_feature_hedges_g`` per feature; complete features run in one batch."""
     Y = expr_df.loc[:, s_ids].to_numpy(dtype=float)
@@ -337,7 +349,7 @@ def _fit_all_features(
         out[batch] = res
     row_fitter = _fit_feature_hedges_g if metric_name == "hedges_g" else _fit_feature_ols
     for i in np.flatnonzero(~batch):
-        out[i] = row_fitter(Y[i], X)
+        out[i] = row_fitter(Y[i], X, comp_indices=comp_indices)
     return pd.DataFrame(out, index=expr_df.index, columns=["beta", "se", "p"])
 
 
@@ -371,13 +383,17 @@ def _method_disagreement(primary: pd.DataFrame, alt: pd.DataFrame) -> tuple[int,
 
 
 def _select_normalization(
-    expr_df: pd.DataFrame, s_ids: list[str], X: np.ndarray | None, metric_name: str = "log2FC"
+    expr_df: pd.DataFrame,
+    s_ids: list[str],
+    X: np.ndarray | None,
+    metric_name: str = "log2FC",
+    comp_indices: Sequence[int] = (),
 ) -> tuple[pd.DataFrame | None, dict[str, Any]]:
     """Fit with the contrast's normalization; fits are None when the design or the normalization is not usable."""
     info = expr_df.attrs.get("normalization", NOT_RECORDED)
     if X is None or info["normalization_method"] == NOT_DEFENSIBLE:
         return None, info
-    return _fit_all_features(expr_df, s_ids, X, metric_name=metric_name), info
+    return _fit_all_features(expr_df, s_ids, X, metric_name=metric_name, comp_indices=comp_indices), info
 
 
 def _finite_mean(vals: np.ndarray) -> float:
@@ -405,7 +421,19 @@ def _pvalue_to_calibrated_z(beta: float, pval: float) -> float:
     return float(sign * stats.norm.isf(p_clipped / 2.0))
 
 
-def _fit_feature_ols(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]:
+def _standardize_design(X_finite: np.ndarray) -> np.ndarray:
+    """Return a copy of `X_finite` with non-intercept columns standardized to zero mean and unit SD."""
+    X_std = X_finite.copy()
+    for j in range(1, X_std.shape[1]):
+        col_std = float(np.std(X_std[:, j]))
+        if np.isfinite(col_std) and col_std > 0:
+            X_std[:, j] = (X_std[:, j] - float(np.mean(X_std[:, j]))) / col_std
+    return X_std
+
+
+def _fit_feature_ols(
+    y: np.ndarray, X: np.ndarray, *, comp_indices: Sequence[int] = ()
+) -> tuple[float, float, float]:
     """Fit OLS on finite values and return (beta_group, se_group, exact_t_pvalue) for column 1."""
     mask = np.isfinite(y) & np.all(np.isfinite(X), axis=1)
     if mask.sum() <= X.shape[1] + 1:
@@ -413,6 +441,8 @@ def _fit_feature_ols(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]
     ym = y[mask]
     Xm = X[mask]
     if np.linalg.matrix_rank(Xm) < Xm.shape[1]:
+        return np.nan, np.nan, np.nan
+    if comp_indices and _check_m2_collinearity(Xm, _standardize_design(Xm), list(comp_indices)) is not None:
         return np.nan, np.nan, np.nan
     if np.nanstd(ym) < 1e-12:
         return 0.0, np.nan, 1.0
@@ -430,7 +460,9 @@ def _pooled_group_sd(y1: np.ndarray, y2: np.ndarray) -> float:
     return float(np.sqrt((ss1 + ss2) / df))
 
 
-def _feature_non_estimable_status(y: np.ndarray, X: np.ndarray, metric_name: str) -> str:
+def _feature_non_estimable_status(
+    y: np.ndarray, X: np.ndarray, metric_name: str, *, comp_indices: Sequence[int] = ()
+) -> str:
     """Explain why a measured feature returned NaN when contrast design and normalization are valid."""
     mask = np.isfinite(y) & np.all(np.isfinite(X), axis=1)
     if mask.sum() <= X.shape[1] + 1:
@@ -438,12 +470,18 @@ def _feature_non_estimable_status(y: np.ndarray, X: np.ndarray, metric_name: str
     Xm = X[mask]
     if np.linalg.matrix_rank(Xm) < Xm.shape[1]:
         return "collinear_not_estimable"
+    if comp_indices:
+        col_err = _check_m2_collinearity(Xm, _standardize_design(Xm), list(comp_indices))
+        if col_err is not None:
+            return col_err
     if metric_name == "hedges_g":
         return "not_estimable_zero_variance"
     return "not_estimable"
 
 
-def _fit_feature_hedges_g(y: np.ndarray, X: np.ndarray) -> tuple[float, float, float]:
+def _fit_feature_hedges_g(
+    y: np.ndarray, X: np.ndarray, *, comp_indices: Sequence[int] = ()
+) -> tuple[float, float, float]:
     """Compute small-sample-corrected Hedges' g, SE(g), and two-sided t-test p-value for column 1."""
     mask = np.isfinite(y) & np.all(np.isfinite(X), axis=1)
     if mask.sum() <= X.shape[1] + 1:
@@ -451,6 +489,8 @@ def _fit_feature_hedges_g(y: np.ndarray, X: np.ndarray) -> tuple[float, float, f
     ym = y[mask]
     Xm = X[mask]
     if np.linalg.matrix_rank(Xm) < Xm.shape[1]:
+        return np.nan, np.nan, np.nan
+    if comp_indices and _check_m2_collinearity(Xm, _standardize_design(Xm), list(comp_indices)) is not None:
         return np.nan, np.nan, np.nan
     if np.nanstd(ym) < 1e-12:
         return 0.0, np.nan, 1.0
@@ -489,12 +529,63 @@ def _fit_feature_hedges_g(y: np.ndarray, X: np.ndarray) -> tuple[float, float, f
     return float(g), float(se_g), float(pval)
 
 
-def _build_design_matrix(meta: pd.DataFrame, group_col: str, case_val: str, covariates: list[str]) -> tuple[np.ndarray | None, str | None]:
+def _ols_r2(y: np.ndarray, X_sub: np.ndarray) -> float:
+    tss = float(np.sum((y - float(np.mean(y))) ** 2))
+    if not np.isfinite(tss) or tss <= 0.0:
+        return 1.0
+    coef, *_ = np.linalg.lstsq(X_sub, y, rcond=None)
+    rss = float(np.sum((y - X_sub @ coef) ** 2))
+    return float(np.clip(1.0 - rss / tss, 0.0, 1.0))
+
+
+def _check_m2_collinearity(
+    X_finite: np.ndarray,
+    X_std: np.ndarray,
+    comp_indices: list[int],
+) -> str | None:
+    """Return an explicit non-estimable status if composition covariates cause collinearity or ill-conditioning."""
+    m1_cols = [j for j in range(X_std.shape[1]) if j not in comp_indices]
+    if np.linalg.matrix_rank(X_std[:, m1_cols]) < len(m1_cols):
+        return "collinear_not_estimable"
+    if np.linalg.matrix_rank(X_std) < X_std.shape[1]:
+        return "not_estimable_collinear_composition"
+    X_m1_finite = X_finite[:, m1_cols]
+    for idx in comp_indices:
+        y_c = X_finite[:, idx]
+        if float(np.std(y_c)) <= 1e-12:
+            return "not_estimable_collinear_composition"
+        if _ols_r2(y_c, X_finite[:, [0, 1]]) >= M2_GROUP_R2_MAX:
+            return "not_estimable_collinear_composition"
+        if _ols_r2(y_c, X_m1_finite) >= M2_FULL_R2_MAX:
+            return "not_estimable_collinear_composition"
+    m1_non_intercept = [j for j in m1_cols if j != 0]
+    cond = float(np.linalg.cond(X_std[:, 1:]))
+    cond_m1 = float(np.linalg.cond(X_std[:, m1_non_intercept])) if m1_non_intercept else 1.0
+    if not np.isfinite(cond) or (
+        cond >= M2_COND_MAX
+        and (not np.isfinite(cond_m1) or cond_m1 < M2_COND_MAX or cond >= 2.0 * cond_m1)
+    ):
+        return "not_estimable_collinear_composition"
+    return None
+
+
+def _build_design_matrix(
+    meta: pd.DataFrame,
+    group_col: str,
+    case_val: str,
+    covariates: list[str],
+    *,
+    comp_covariates: set[str] | frozenset[str] = frozenset(),
+    comp_indices_out: list[int] | None = None,
+) -> tuple[np.ndarray | None, str | None]:
     df = pd.DataFrame({"intercept": 1.0, "is_case": (_group_str(meta, group_col) == str(case_val)).astype(float)}, index=meta.index)
+    comp_indices: list[int] = []
     for cov in covariates:
         if cov not in meta.columns:
             return None, f"missing_covariate:{cov}"
         series = meta[cov]
+        is_comp = cov in comp_covariates
+        start_col = df.shape[1]
         if cov == "depth":
             vals = _parse_numeric_covariate(series, "depth")
             if vals.nunique(dropna=True) > 1:
@@ -508,20 +599,29 @@ def _build_design_matrix(meta: pd.DataFrame, group_col: str, case_val: str, cova
                     col = pd.Series(np.nan, index=meta.index, dtype=float)
                     col.loc[valid] = (cleaned.loc[valid] == lvl).astype(float)
                     df[f"{cov}_{lvl}"] = col
+            elif is_comp:
+                return None, "not_estimable_collinear_composition"
         else:
             if series.nunique(dropna=True) > 1:
                 df[cov] = series.astype(float)
+            elif is_comp:
+                return None, "not_estimable_collinear_composition"
+        if is_comp:
+            comp_indices.extend(range(start_col, df.shape[1]))
     X = df.to_numpy(dtype=float)
     finite_rows = np.all(np.isfinite(X), axis=1)
     if finite_rows.sum() <= X.shape[1] + 1:
         return None, "insufficient_df_not_estimable"
-    X_check = X[finite_rows].copy()
-    for j in range(1, X_check.shape[1]):
-        col_std = float(np.std(X_check[:, j]))
-        if col_std > 0:
-            X_check[:, j] = (X_check[:, j] - float(np.mean(X_check[:, j]))) / col_std
-    if np.linalg.matrix_rank(X_check) < X_check.shape[1]:
+    X_finite = X[finite_rows]
+    X_check = _standardize_design(X_finite)
+    if comp_indices:
+        col_err = _check_m2_collinearity(X_finite, X_check, comp_indices)
+        if col_err is not None:
+            return None, col_err
+    elif np.linalg.matrix_rank(X_check) < X_check.shape[1]:
         return None, "collinear_not_estimable"
+    if comp_indices_out is not None:
+        comp_indices_out.extend(comp_indices)
     return X, None
 
 
@@ -542,6 +642,9 @@ def _run_panel_model(
     covariates_included: list[str] | None = None,
     dropped_covariates: dict[str, str] | None = None,
     declared_scale: str | None = None,
+    comp_covariates: frozenset[str] | set[str] = frozenset(),
+    excluded_marker_features: frozenset[str] | set[str] = frozenset(),
+    composition_source: str | None = None,
 ) -> pd.DataFrame:
     if metric_name not in EFFECT_METRICS:
         raise ValueError(f"Unsupported effect_metric {metric_name!r}; expected one of {sorted(EFFECT_METRICS)}")
@@ -564,20 +667,33 @@ def _run_panel_model(
         rep_n_ref = n_ref
     is_low_n = rep_n_case < MIN_REPLICATES_PER_GROUP or rep_n_ref < MIN_REPLICATES_PER_GROUP
 
+    comp_indices: list[int] = []
     if is_low_n:
         info = expr_df.attrs.get("normalization", NOT_RECORDED)
         X = None
         fits = None
         err_reason = info["status"] if info["normalization_method"] == NOT_DEFENSIBLE else LOW_N_STATUS
     else:
-        X, err_reason = _build_design_matrix(sub_meta, group_col, case_val, covariates)
-        fits, info = _select_normalization(expr_df, s_ids, X, metric_name=metric_name)
-        if fits is None and X is not None:
+        X, err_reason = _build_design_matrix(
+            sub_meta,
+            group_col,
+            case_val,
+            covariates,
+            comp_covariates=comp_covariates,
+            comp_indices_out=comp_indices,
+        )
+        fits, info = _select_normalization(expr_df, s_ids, X, metric_name=metric_name, comp_indices=comp_indices)
+        if info.get("normalization_method") == NOT_DEFENSIBLE and not (err_reason or "").startswith("missing_covariate:"):
+            X, err_reason = None, info["status"]
+        elif fits is None and X is not None:
             X, err_reason = None, info["status"]
         elif err_reason is None:
             err_reason = info["status"]
     row_metric = "mean_difference" if (is_low_n and err_reason == LOW_N_STATUS and metric_name == "hedges_g") else metric_name
     norm_info = {k: info[k] for k in ("normalization_method", "normalization_flag", "normalization_detail")}
+    dep_label = MODEL_DEPENDENCY_LABELS.get(model_id)
+    is_model_dependent = dep_label is not None
+    excluded_set = frozenset(excluded_marker_features)
     use_positive_detection = (
         declared_scale in LINEAR_COUNT_SCALES
         if declared_scale is not None
@@ -599,13 +715,15 @@ def _run_panel_model(
         if use_positive_detection:
             det_c = float(np.mean(np.isfinite(c_raw) & (c_raw > 0)))
             det_r = float(np.mean(np.isfinite(r_raw) & (r_raw > 0)))
-            measured = bool(np.any(np.isfinite(raw_row)))
+            measured = bool(np.any(np.isfinite(raw_row) & (raw_row > 0)))
         else:
             det_c = float(np.mean(np.isfinite(c_raw)))
             det_r = float(np.mean(np.isfinite(r_raw)))
             measured = bool((det_c + det_r) > 0)
 
-        row_status = err_reason or "estimable"
+        fid_str = str(fid)
+        is_adjusted_marker = fid_str in excluded_set
+        row_status = "not_measured" if not measured else (err_reason or "estimable")
         feature_low_n = False
         if is_low_n:
             hurdle_p = np.nan
@@ -623,6 +741,10 @@ def _run_panel_model(
             _, hurdle_p = stats.fisher_exact([[n_det_c, n_case - n_det_c], [n_det_r, n_ref - n_det_r]])
 
             if X is None or not measured:
+                beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
+            elif is_adjusted_marker:
+                if err_reason in (None, LARGE_SHIFT_STATUS):
+                    row_status = "not_estimable_adjusted_marker"
                 beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
             else:
                 c_expr = expr_df.loc[fid, case_ids].to_numpy(dtype=float)
@@ -647,15 +769,20 @@ def _run_panel_model(
                     z_cal = _pvalue_to_calibrated_z(beta, pval)
                     if err_reason is None and not np.isfinite(beta):
                         row_status = _feature_non_estimable_status(
-                            expr_df.loc[fid, s_ids].to_numpy(dtype=float), X, row_metric
+                            expr_df.loc[fid, s_ids].to_numpy(dtype=float),
+                            X,
+                            row_metric,
+                            comp_indices=comp_indices,
                         )
 
-        fid_str = str(fid)
         rows.append(
             {
                 "contrast_id": contrast_id,
                 "model_id": model_id,
                 "model_status": row_status,
+                "model_dependent": is_model_dependent,
+                "model_dependency_label": dep_label,
+                "composition_source": composition_source,
                 "feature_id": fid_str,
                 "feature_type": "molecular_or_trait",
                 "effect": np.float32(beta),
@@ -678,7 +805,7 @@ def _run_panel_model(
                 **norm_info,
             }
         )
-        if is_low_n or feature_low_n or X is None or not measured or not np.isfinite(beta):
+        if is_low_n or feature_low_n or X is None or not measured or is_adjusted_marker or not np.isfinite(beta):
             rows[-1]["covariates_included"] = json.dumps([])
 
     out_df = pd.DataFrame(rows)
@@ -689,7 +816,7 @@ def _run_panel_model(
     # Replicate-level signature & concept scoring (preserves inter-gene correlation across replicates!)
     active_covs = covariates if covariates_included is None else covariates_included
     out_df = _score_signatures_replicate_level(
-        out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root, active_covs, row_metric
+        out_df, expr_df, s_ids, case_ids, is_low_n, X, err_reason, repo_root, active_covs, row_metric, comp_indices
     )
     return out_df
 
@@ -705,6 +832,7 @@ def _score_signatures_replicate_level(
     repo_root: Path,
     active_covs: list[str] | None = None,
     metric_name: str = "log2FC",
+    comp_indices: Sequence[int] = (),
 ) -> pd.DataFrame:
     """Fit the linear model directly on each replicate's composite signature score.
     Unlike naive per-gene Stouffer z-aggregation, testing the sample-level composite score
@@ -752,10 +880,10 @@ def _score_signatures_replicate_level(
             beta, se, pval, z_cal = np.nan, np.nan, np.nan, np.nan
         else:
             sig_fitter = _fit_feature_hedges_g if metric_name == "hedges_g" else _fit_feature_ols
-            beta, se, pval = sig_fitter(composite_score, X)
+            beta, se, pval = sig_fitter(composite_score, X, comp_indices=comp_indices)
             z_cal = _pvalue_to_calibrated_z(beta, pval)
             if err_reason is None and not np.isfinite(beta):
-                sig_status = _feature_non_estimable_status(composite_score, X, metric_name)
+                sig_status = _feature_non_estimable_status(composite_score, X, metric_name, comp_indices=comp_indices)
 
         targets = [("signature", sig["signature_id"])]
         for def_id in sig_to_defs.get(sig["signature_id"], []):
@@ -800,23 +928,35 @@ def run_dataset_models(
     timeout_seconds: float | None = None,
     max_memory_gb: float | None = None,
     inside_container: bool = False,
+    resource_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Single command: step 1 (parse to tables) then step 2 (checks and models) in one process."""
     if inside_container:
         root = find_repo_root(repo_root) if repo_root is not None else find_repo_root(None)
         resolve_container_digest(root, inside_container=True)
+    out_path = Path(out_dir)
+    if out_path.is_symlink():
+        raise ValueError(f"Refusing output directory that is a symlink: {out_dir}")
     with tempfile.TemporaryDirectory(prefix="a4b_tables_") as tables_dir:
-        parse_dataset_to_tables(
-            dataset_dir,
-            tables_dir,
-            input_dir=input_dir,
-            repo_root=repo_root,
-            execute_untrusted=execute_untrusted,
-            timeout_seconds=timeout_seconds,
-            max_memory_gb=max_memory_gb,
-        )
+        try:
+            parse_dataset_to_tables(
+                dataset_dir,
+                tables_dir,
+                input_dir=input_dir,
+                repo_root=repo_root,
+                execute_untrusted=execute_untrusted,
+                timeout_seconds=timeout_seconds,
+                max_memory_gb=max_memory_gb,
+                resource_path=resource_path,
+            )
+        except BaseException:
+            excl_src = Path(tables_dir) / "exclusions.csv"
+            if excl_src.is_file() and not excl_src.is_symlink():
+                out_path.mkdir(parents=True, exist_ok=True)
+                (out_path / "exclusions.csv").write_bytes(excl_src.read_bytes())
+            raise
         trusted_sha256 = hash_tables(tables_dir)
-        return run_models_from_tables(
+        receipt = run_models_from_tables(
             dataset_dir,
             tables_dir,
             out_dir,
@@ -824,6 +964,155 @@ def run_dataset_models(
             repo_root=repo_root,
             inside_container=inside_container,
         )
+        return receipt
+
+
+def _resolve_composition_adjustment(
+    cdoc: dict[str, Any],
+    manifest: dict[str, Any],
+    reg: Registry | None,
+    expr_df: pd.DataFrame,
+    raw_df: pd.DataFrame,
+    meta_df: pd.DataFrame,
+    s_ids: list[str],
+    declared_scale: str | None,
+) -> dict[str, Any]:
+    """Resolve tissue composition covariate for m2: registry tissue panel first, then contrast-file fallback."""
+    ctx = cdoc.get("context") if isinstance(cdoc.get("context"), dict) else {}
+    taxon = ctx.get("taxon") or manifest.get("taxon")
+    anatomy = ctx.get("anatomy")
+    cell_type = ctx.get("cell_type")
+    norm_method = expr_df.attrs.get("normalization", {}).get("normalization_method")
+
+    if isinstance(anatomy, str) and anatomy.strip() and not cell_type and reg is not None:
+        panel = reg.composition_panel_for(taxon, anatomy)
+        if panel is not None:
+            panel_markers = panel.get("markers", [])
+            present: list[tuple[str, float, np.ndarray]] = []
+            skipped: list[tuple[str, str, str]] = []
+            any_panel_in_matrix = False
+            for marker in panel_markers:
+                gid = str(marker.get("gene_id", ""))
+                if not gid or gid not in expr_df.index:
+                    skipped.append((gid or "<missing>", "absent_from_matrix", "not_measured: absent_from_matrix"))
+                    continue
+                any_panel_in_matrix = True
+                if declared_scale in LINEAR_COUNT_SCALES and gid in raw_df.index:
+                    rvals = raw_df.loc[gid, s_ids].to_numpy(dtype=float)
+                    if not np.any(np.isfinite(rvals) & (rvals > 0)):
+                        skipped.append((gid, "not_measured_all_zero", "not_measured: all_zero"))
+                        continue
+                if norm_method == NOT_DEFENSIBLE:
+                    present.append((gid, float(marker.get("weight", 1.0)), np.full(len(s_ids), np.nan)))
+                    continue
+                vals = expr_df.loc[gid, s_ids].to_numpy(dtype=float)
+                if not np.all(np.isfinite(vals)):
+                    skipped.append((gid, "non_finite", "not_measured: non_finite"))
+                    continue
+                if float(np.std(vals)) <= 1e-12:
+                    skipped.append((gid, "constant", "constant: single unique value"))
+                    continue
+                present.append((gid, float(marker.get("weight", 1.0)), vals))
+
+            anat_id = panel["anatomy_id"]
+            dropped_markers = {f"composition_panel:{anat_id}:{gid}": detail for gid, _, detail in skipped}
+            flags: list[str] = []
+            cid = str(cdoc.get("contrast_id", ""))
+            if skipped:
+                desc = ", ".join(f"{gid} ({reason})" for gid, reason, _ in skipped)
+                suffix = (
+                    f"; {len(present)} surviving (< 2 required) -> m2 not_estimable_too_few_panel_markers"
+                    if len(present) < 2
+                    else ""
+                )
+                flags.append(
+                    f"{cid}: composition_panel_markers_dropped ({len(skipped)} of {len(panel_markers)} "
+                    f"panel markers for {anat_id} skipped: {desc}{suffix})"
+                )
+            elif len(present) < 2:
+                flags.append(
+                    f"{cid}: composition_panel_too_few_markers ({len(present)} of {len(panel_markers)} "
+                    f"panel markers for {anat_id} survived (< 2 required) -> m2 not_estimable_too_few_panel_markers)"
+                )
+
+            if len(present) >= 2:
+                used_ids = [gid for gid, _, _ in present]
+                if norm_method == NOT_DEFENSIBLE:
+                    comp_vals = np.full(len(s_ids), np.nan, dtype=float)
+                else:
+                    weighted = np.zeros(len(s_ids), dtype=float)
+                    total_w = 0.0
+                    for _, w, vals in present:
+                        z = (vals - float(np.mean(vals))) / float(np.std(vals))
+                        weighted += w * z
+                        total_w += abs(w)
+                    comp_vals = weighted / total_w
+                return {
+                    "has_marker": True,
+                    "cov_name": "_comp_marker",
+                    "values": pd.Series(comp_vals, index=s_ids, dtype=float),
+                    "cov_label": f"composition_panel:{anat_id}:{'+'.join(used_ids)}",
+                    "excluded_markers": frozenset(used_ids),
+                    "composition_source": "registry_panel",
+                    "no_marker_status": "not_estimable_no_marker",
+                    "dropped_markers": dropped_markers,
+                    "flags": flags,
+                }
+            comp_col_fb = cdoc.get("composition_marker_column")
+            has_fb = bool(comp_col_fb and (comp_col_fb in expr_df.index or comp_col_fb in meta_df.columns))
+            if not any_panel_in_matrix and has_fb:
+                fallback_flags = [
+                    f"{cid}: composition_panel_fallback_to_contrast_file (0 of {len(panel_markers)} "
+                    f"panel markers for {anat_id} present in matrix; using contrast_file "
+                    f"composition_marker_column={comp_col_fb!r})"
+                ]
+            else:
+                return {
+                    "has_marker": False,
+                    "excluded_markers": frozenset(),
+                    "composition_source": "registry_panel",
+                    "no_marker_status": "not_estimable_too_few_panel_markers",
+                    "dropped_markers": dropped_markers,
+                    "flags": flags,
+                }
+        else:
+            fallback_flags = []
+    else:
+        fallback_flags = []
+
+    comp_col = cdoc.get("composition_marker_column")
+    if comp_col and comp_col in expr_df.index:
+        return {
+            "has_marker": True,
+            "cov_name": "_comp_marker",
+            "values": expr_df.loc[comp_col, s_ids].astype(float),
+            "cov_label": str(comp_col),
+            "excluded_markers": frozenset({str(comp_col)}),
+            "composition_source": "contrast_file",
+            "no_marker_status": "not_estimable_no_marker",
+            "dropped_markers": {},
+            "flags": fallback_flags,
+        }
+    if comp_col and comp_col in meta_df.columns:
+        return {
+            "has_marker": True,
+            "cov_name": str(comp_col),
+            "values": None,
+            "cov_label": str(comp_col),
+            "excluded_markers": frozenset(),
+            "composition_source": "contrast_file",
+            "no_marker_status": "not_estimable_no_marker",
+            "dropped_markers": {},
+            "flags": fallback_flags,
+        }
+    return {
+        "has_marker": False,
+        "excluded_markers": frozenset(),
+        "composition_source": None,
+        "no_marker_status": "not_estimable_no_marker",
+        "dropped_markers": {},
+        "flags": [],
+    }
 
 
 def run_models_from_tables(
@@ -847,16 +1136,35 @@ def run_models_from_tables(
     if not (ddir / "manifest.yaml").is_file():
         raise ValueError(f"Missing manifest.yaml in {ddir}")
 
-    samples_df, matrix_df, record = load_dataset_tables(tables_dir, ddir, trusted_sha256)
-    manifest, contrast_docs, doc_errors = load_dataset_docs(ddir, root)
-    if doc_errors:
-        raise ValueError(f"Dataset failed checker hard gates: {doc_errors}")
-    if record["dataset_id"] != manifest["dataset_id"]:
-        raise ValueError(f"Tables were written for dataset {record['dataset_id']!r}, not {manifest['dataset_id']!r}")
+    def _cleanup_stale_out_exclusions() -> None:
+        opath = Path(out_dir)
+        if not opath.is_symlink() and opath.is_dir():
+            remove_reader_exclusions_csv(opath)
 
-    check_res, loaded = check_dataset_tables(manifest, contrast_docs, samples_df, matrix_df, Registry.load(root))
-    if not check_res.passed or loaded is None:
-        raise ValueError(f"Dataset failed checker hard gates: {check_res.hard_errors}")
+    reg = Registry.load(root)
+    try:
+        samples_df, matrix_df, record = load_dataset_tables(tables_dir, ddir, trusted_sha256)
+        manifest, contrast_docs, doc_errors = load_dataset_docs(ddir, root)
+        if doc_errors:
+            raise ValueError(f"Dataset failed checker hard gates: {doc_errors}")
+        if record["dataset_id"] != manifest["dataset_id"]:
+            raise ValueError(f"Tables were written for dataset {record['dataset_id']!r}, not {manifest['dataset_id']!r}")
+
+        check_res, loaded = check_dataset_tables(
+            manifest,
+            contrast_docs,
+            samples_df,
+            matrix_df,
+            reg,
+            reader_reports=record.get("reader_reports"),
+            reader_exclusions=record.get("reader_exclusions"),
+            dataset_dir=ddir,
+        )
+        if not check_res.passed or loaded is None:
+            raise ValueError(f"Dataset failed checker hard gates: {check_res.hard_errors}")
+    except Exception:
+        _cleanup_stale_out_exclusions()
+        raise
 
     if Path(out_dir).is_symlink():
         raise ValueError(f"Refusing output directory that is a symlink: {out_dir}")
@@ -894,11 +1202,77 @@ def run_models_from_tables(
     model_flags: list[str] = []
     contrast_covariates: dict[str, dict[str, Any]] = {}
     sample_covs_by_cid = check_res.info.get("sample_contrast_covariates", {})
+    is_route_c = isinstance(manifest.get("route_c"), dict)
+    route_c_exclusions: list[dict[str, str]] = []
+    prequant_source: dict[str, Any] = {}
+    prequant_label: str | None = None
+    source_provenance: str | None = None
+    resource_tag = ""
+    route_c_prefix = ""
+    if is_route_c:
+        from a4b.route_c import (
+            EXCLUSIONS_CSV_FILE,
+            _split_release_token,
+            compute_route_c_exclusions,
+            format_route_c_provenance_label,
+            remove_exclusions_csv,
+            validate_route_c_spec,
+            write_exclusions_csv,
+        )
+
+        rc_spec = validate_route_c_spec(
+            manifest["route_c"],
+            taxon=manifest.get("taxon"),
+            dataset_sources=manifest.get("sources"),
+        )
+        route_c_exclusions, n_requested = compute_route_c_exclusions(ddir, manifest, samples_df)
+        provider = str(rc_spec["provider"])
+        release = str(rc_spec["release"])
+        release_tok = _split_release_token(release, provider) if "@" in release else release
+        resource_tag = f"{provider}@{release_tok}"
+        source_provenance = format_route_c_provenance_label(rc_spec)
+        prequant_source = {
+            "provider": provider,
+            "release": release,
+            "species": rc_spec["species"],
+            "licence": rc_spec["licence"],
+            "declared_scale": str(manifest["declared_scale"]),
+            "source_provenance": source_provenance,
+            "study_accession": rc_spec.get("study_accession"),
+            "collection_id": rc_spec.get("collection_id"),
+            "dataset_id": rc_spec.get("dataset_id"),
+            "n_requested_samples": n_requested,
+            "n_kept_samples": len(samples_df),
+            "n_excluded_samples": len(route_c_exclusions),
+            "n_features": len(matrix_df),
+            "resource_sha256": rc_spec.get("sha256"),
+            "resource_bytes": rc_spec.get("bytes"),
+        }
+        prequant_label = json.dumps(prequant_source, sort_keys=True)
+        route_c_prefix = f"{source_provenance} (prequantified_source {resource_tag}): "
+
+    def _tag_route_c(df: pd.DataFrame) -> pd.DataFrame:
+        if not is_route_c:
+            return df
+        tagged = df.copy()
+        tagged["route"] = "route_c"
+        tagged["source_provenance"] = source_provenance
+        tagged["prequantified_source"] = prequant_label
+        if "normalization_detail" in tagged.columns:
+            has_detail = tagged["normalization_detail"].notna()
+            tagged.loc[has_detail, "normalization_detail"] = (
+                route_c_prefix + tagged.loc[has_detail, "normalization_detail"].astype(str)
+            )
+        return tagged
+
     for cf in sorted((ddir / "contrasts").glob("*.yaml")):
         cdoc = yaml.safe_load(cf.read_text(encoding="utf-8"))
         cid = cdoc["contrast_id"]
         if cdoc.get("variable_type") == "survival":
-            combined, surv_flags, cov_summary = _run_survival_contrast_models(cdoc, samples_df, matrix_df, check_res)
+            combined, surv_flags, cov_summary = _run_survival_contrast_models(
+                cdoc, samples_df, matrix_df, check_res, manifest=manifest, reg=reg
+            )
+            combined = _tag_route_c(combined)
             model_flags.extend(surv_flags)
             contrast_covariates[cid] = cov_summary
             pq_file = out_path / f"{cid}.parquet"
@@ -917,6 +1291,7 @@ def run_models_from_tables(
                 unmapped_fids,
                 sample_covs_by_cid,
             )
+            combined = _tag_route_c(combined)
             model_flags.extend(ext_flags)
             contrast_covariates[cid] = cov_summary
             pq_file = out_path / f"{cid}.parquet"
@@ -959,8 +1334,25 @@ def run_models_from_tables(
             dropped_covariates=dropped_covs,
             declared_scale=scale,
         )
+        mol_m1 = m1_df[m1_df["feature_type"] == "molecular_or_trait"]
+        unmeas_m1 = mol_m1[~mol_m1["measured"].astype(bool)]
+        if not unmeas_m1.empty:
+            k_unmeas = len(unmeas_m1)
+            n_total_feat = len(mol_m1)
+            preview = ", ".join(unmeas_m1["feature_id"].astype(str).tolist()[:10])
+            more = " ..." if k_unmeas > 10 else ""
+            if scale in LINEAR_COUNT_SCALES:
+                model_flags.append(
+                    f"{cid}: not_measured_all_zero ({k_unmeas} of {n_total_feat} features zero in every case and reference unit; "
+                    f"left out of BH in m0, m1, and m2; first 10: {preview}{more})"
+                )
+            else:
+                model_flags.append(
+                    f"{cid}: not_measured_non_finite ({k_unmeas} of {n_total_feat} features have no finite values in case or reference units; "
+                    f"left out of BH in m0, m1, and m2; first 10: {preview}{more})"
+                )
 
-        author_unit = cdoc.get("author_model_spec", {}).get("unit", "replicate")
+        author_unit = (cdoc.get("author_model_spec") or {}).get("unit", "replicate")
         if author_unit == "cell" and cdoc.get("unit_of_replication") != "cell":
             model_flags.append(
                 f"{cid}: author_model_not_reproduced (author_model_spec.unit='cell'; per-cell model is not run on replicate-level pseudobulk counts)"
@@ -996,10 +1388,16 @@ def run_models_from_tables(
         else:
             m0_df = _run_panel_model(rep_expr_df, rep_raw_df, rep_meta_df, cid, "m0_author", gcol, cval, rval, [], metric_name, root, unmapped_fids, declared_scale=scale)
 
-        comp_col = cdoc.get("composition_marker_column")
-        if comp_col and comp_col in rep_expr_df.index:
+        comp_res = _resolve_composition_adjustment(
+            cdoc, manifest, reg, rep_expr_df, rep_raw_df, rep_meta_df, rep_ids, scale
+        )
+        model_flags.extend(comp_res.get("flags", []))
+        m2_dropped_covs = {**dropped_covs, **comp_res.get("dropped_markers", {})}
+        if comp_res["has_marker"]:
+            cov_name = comp_res["cov_name"]
             rep_meta_m2 = rep_meta_df.copy()
-            rep_meta_m2["_comp_marker"] = rep_meta_m2["sample_id"].map(rep_expr_df.loc[comp_col]).to_numpy(dtype=float)
+            if comp_res["values"] is not None:
+                rep_meta_m2[cov_name] = rep_meta_m2["sample_id"].map(comp_res["values"]).to_numpy(dtype=float)
             m2_df = _run_panel_model(
                 rep_expr_df,
                 rep_raw_df,
@@ -1009,45 +1407,52 @@ def run_models_from_tables(
                 gcol,
                 cval,
                 rval,
-                [*covs, "_comp_marker"],
+                [*covs, cov_name],
                 metric_name,
                 root,
                 unmapped_fids,
-                covariates_included=[*covs, comp_col],
-                dropped_covariates=dropped_covs,
+                covariates_included=[*covs, comp_res["cov_label"]],
+                dropped_covariates=m2_dropped_covs,
                 declared_scale=scale,
-            )
-        elif comp_col and comp_col in rep_meta_df.columns:
-            m2_df = _run_panel_model(
-                rep_expr_df,
-                rep_raw_df,
-                rep_meta_df,
-                cid,
-                "m2_composition_adjusted",
-                gcol,
-                cval,
-                rval,
-                [*covs, comp_col],
-                metric_name,
-                root,
-                unmapped_fids,
-                dropped_covariates=dropped_covs,
-                declared_scale=scale,
+                comp_covariates=frozenset({cov_name}),
+                excluded_marker_features=comp_res["excluded_markers"],
+                composition_source=comp_res.get("composition_source"),
             )
         else:
             m2_df = m1_df.copy()
             m2_df["model_id"] = "m2_composition_adjusted"
-            m2_df["model_status"] = "not_estimable_no_marker"
+            m2_df["model_dependent"] = True
+            m2_df["model_dependency_label"] = MODEL_DEPENDENCY_LABELS["m2_composition_adjusted"]
+            m2_df["composition_source"] = comp_res.get("composition_source")
+            if norm["normalization_method"] != NOT_DEFENSIBLE:
+                m2_df.loc[m2_df["measured"].fillna(True).astype(bool), "model_status"] = comp_res.get(
+                    "no_marker_status", "not_estimable_no_marker"
+                )
             m2_df["covariates_included"] = json.dumps([])
+            m2_df["covariates_dropped"] = json.dumps(m2_dropped_covs, sort_keys=True)
             for col in ("effect", "std_error", "p_value", "q_value", "z_stat"):
                 m2_df[col] = np.float32(np.nan)
 
-        combined = pd.concat([m0_df, m1_df, m2_df], ignore_index=True)
+        combined = _tag_route_c(pd.concat([m0_df, m1_df, m2_df], ignore_index=True))
         pq_file = out_path / f"{cid}.parquet"
         pq.write_table(pa.Table.from_pandas(combined, preserve_index=False), pq_file, compression="zstd")
         emitted_files.append(pq_file.name)
 
     info = dict(check_res.info)
+    if is_route_c:
+        model_flags.append(
+            f"route_c_prequantified_reconstruction: {resource_tag} "
+            f"({source_provenance}; not author-supplied raw counts)"
+        )
+        info["route"] = "route_c"
+        info["source_provenance"] = source_provenance
+        info["prequantified_source"] = prequant_source
+        info["n_excluded_samples"] = len(route_c_exclusions)
+        if route_c_exclusions:
+            write_exclusions_csv(out_path, route_c_exclusions)
+            info["exclusions_file"] = EXCLUSIONS_CSV_FILE
+        else:
+            remove_exclusions_csv(out_path)
     receipt = {
         "dataset_id": manifest["dataset_id"],
         "registry_version": manifest["registry_version"],
@@ -1066,6 +1471,11 @@ def run_models_from_tables(
         receipt["unmapped_features_file"] = UNMAPPED_FEATURES_FILE
     else:
         remove_unmapped_features_csv(out_path)
+    if info.get("reader_exclusions"):
+        write_reader_exclusions_csv(out_path, manifest["dataset_id"], info["reader_exclusions"])
+        info["exclusions_file"] = READER_EXCLUSIONS_FILE
+    elif not is_route_c:
+        remove_reader_exclusions_csv(out_path)
     schema_errors = load_and_validate(receipt, "receipt.schema.json", root)
     if schema_errors:
         raise ValueError(f"Generated receipt failed schema validation: {schema_errors}")
@@ -1397,6 +1807,7 @@ def fit_cox_ph(
     covariates: pd.DataFrame | None = None,
     *,
     ties: str = "breslow",
+    comp_covariates: set[str] | frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Fit a Cox Proportional Hazards model via `statsmodels.duration.hazard_regression.PHReg`.
 
@@ -1411,6 +1822,7 @@ def fit_cox_ph(
     dropped_covariates: dict[str, str] = {}
     complete = np.ones(len(t_arr), dtype=bool)
     active_parsed: list[tuple[str, str, np.ndarray | pd.Series, np.ndarray]] = []
+    comp_missing_or_const = False
     if covariates is not None and covariates.shape[1] > 0:
         if len(covariates) != len(t_arr):
             raise ValueError(
@@ -1420,6 +1832,8 @@ def fit_cox_ph(
             cname = str(col_name)
             kind, data, valid = _parse_survival_covariate_column(covariates[col_name], cname)
             if not valid.any():
+                if cname in comp_covariates:
+                    comp_missing_or_const = True
                 dropped_covariates[cname] = "not_measured: all values missing"
                 continue
             complete &= valid
@@ -1429,10 +1843,15 @@ def fit_cox_ph(
 
     encoded_cols: list[np.ndarray] = []
     used_covs: list[str] = []
+    comp_exog_indices: list[int] = []
     for cname, kind, data, valid in active_parsed:
+        is_comp = cname in comp_covariates
+        start_col = 1 + len(encoded_cols)
         if kind == "numeric":
             vals = data[complete]
             if vals.size == 0 or np.ptp(vals) <= 0.0 or float(np.std(vals)) <= 1e-15 * max(1.0, float(np.mean(np.abs(vals)))):
+                if is_comp:
+                    comp_missing_or_const = True
                 was_const = np.ptp(data[valid]) <= 0.0
                 dropped_covariates[cname] = (
                     "constant: single unique value"
@@ -1446,6 +1865,8 @@ def fit_cox_ph(
             sub_vals = data.iloc[complete].to_numpy()
             levels = sorted(set(sub_vals.tolist()))
             if len(levels) <= 1:
+                if is_comp:
+                    comp_missing_or_const = True
                 all_levels = sorted(set(data.iloc[valid].to_numpy().tolist()))
                 dropped_covariates[cname] = (
                     "constant: single unique value"
@@ -1456,6 +1877,8 @@ def fit_cox_ph(
             for lvl in levels[1:]:
                 encoded_cols.append((sub_vals == lvl).astype(float))
             used_covs.append(cname)
+        if is_comp:
+            comp_exog_indices.extend(range(1 + start_col, 2 + len(encoded_cols)))
 
     exog_fit = np.column_stack([g_fit, *encoded_cols]) if encoded_cols else g_fit[:, None]
 
@@ -1493,17 +1916,24 @@ def fit_cox_ph(
         return _not_estimable("not_estimable_no_events")
     if ev_trt == 0 or ev_ctl == 0:
         return _not_estimable("not_estimable_zero_events_arm")
+    if comp_missing_or_const:
+        return _not_estimable("not_estimable_collinear_composition")
     if len(t_fit) <= exog_fit.shape[1] + 1:
         return _not_estimable("not_estimable_insufficient_df")
 
-    X_centered = np.column_stack([np.ones(len(exog_fit), dtype=float), exog_fit])
+    X_raw = np.column_stack([np.ones(len(exog_fit), dtype=float), exog_fit])
+    X_centered = X_raw.copy()
     for j in range(1, X_centered.shape[1]):
         col = X_centered[:, j]
         col_std = float(np.std(col))
         if not np.isfinite(col_std) or col_std <= 0.0:
             return _not_estimable("not_estimable_collinear")
         X_centered[:, j] = (col - float(np.mean(col))) / col_std
-    if np.linalg.matrix_rank(X_centered) < X_centered.shape[1]:
+    if comp_exog_indices:
+        col_err = _check_m2_collinearity(X_raw, X_centered, comp_exog_indices)
+        if col_err is not None:
+            return _not_estimable("not_estimable_collinear_composition" if "composition" in col_err else "not_estimable_collinear")
+    elif np.linalg.matrix_rank(X_centered) < X_centered.shape[1]:
         return _not_estimable("not_estimable_collinear")
     if _has_zero_logrank_variance(t_fit, e_fit, g_fit):
         return _not_estimable("not_estimable_zero_variance")
@@ -1611,6 +2041,7 @@ def _build_survival_row(
     design_note: str | None,
     norm_detail: str,
     dropped_covariates: dict[str, str] | None = None,
+    composition_source: str | None = None,
 ) -> dict[str, Any]:
     use_logrank_p = model_id == "m0_author" and author_test == "log_rank"
     if is_low_n:
@@ -1643,10 +2074,14 @@ def _build_survival_row(
     n_trt = cox["n_treated"]
     n_ctl = cox["n_control"]
     n_eff = (4.0 * n_trt * n_ctl) / max(n_trt + n_ctl, 1)
+    dep_label = MODEL_DEPENDENCY_LABELS.get(model_id)
     return {
         "contrast_id": cid,
         "model_id": model_id,
         "model_status": status,
+        "model_dependent": dep_label is not None,
+        "model_dependency_label": dep_label,
+        "composition_source": composition_source,
         "feature_id": feature_id,
         "feature_type": "survival",
         "effect": np.float64(effect),
@@ -1694,6 +2129,9 @@ def _run_survival_contrast_models(
     samples_df: pd.DataFrame,
     matrix_df: pd.DataFrame,
     check_res: Any,
+    *,
+    manifest: dict[str, Any] | None = None,
+    reg: Registry | None = None,
 ) -> tuple[pd.DataFrame, list[str], dict[str, Any]]:
     cid = cdoc["contrast_id"]
     gcol = cdoc["group_column"]
@@ -1780,23 +2218,115 @@ def _run_survival_contrast_models(
         dropped_covariates=m1_dropped,
     )
 
-    comp_col = cdoc.get("composition_marker_column")
-    if animal_ids_present and comp_col and (comp_col in unit_df.columns or comp_col in matrix_df.index):
+    declared_scale = (manifest or {}).get("declared_scale")
+    surv_norm: dict[str, Any] = NOT_RECORDED
+    comp_res: dict[str, Any] = {
+        "has_marker": False,
+        "excluded_markers": frozenset(),
+        "composition_source": None,
+        "no_marker_status": "not_estimable_no_marker",
+        "dropped_markers": {},
+        "flags": [],
+    }
+    if animal_ids_present:
+        sub_contrast = samples_df[_group_str(samples_df, gcol).isin([cval, rval])]
+        unit_ids = list(unit_df["replicate_unit_id"])
+        unit_meta_surv = unit_df.assign(sample_id=unit_df["replicate_unit_id"])
+        cand_ids: list[str] = []
+        ctx = cdoc.get("context") if isinstance(cdoc.get("context"), dict) else {}
+        if reg is not None and not ctx.get("cell_type"):
+            panel = reg.composition_panel_for(ctx.get("taxon") or (manifest or {}).get("taxon"), ctx.get("anatomy"))
+            if panel is not None:
+                cand_ids.extend(
+                    str(m.get("gene_id", ""))
+                    for m in panel.get("markers", [])
+                    if str(m.get("gene_id", "")) in matrix_df.index
+                )
+        comp_col_decl = cdoc.get("composition_marker_column")
+        if comp_col_decl and comp_col_decl in matrix_df.index and comp_col_decl not in cand_ids:
+            cand_ids.append(str(comp_col_decl))
+
+        if declared_scale == "raw_counts":
+            non_surv_mat = matrix_df.drop(index=[fid for fid in (time_col, event_col) if fid in matrix_df.index])
+            if not non_surv_mat.empty:
+                unit_raw_df = pd.DataFrame(
+                    {
+                        uid: pd.to_numeric(
+                            non_surv_mat[list(sub_contrast.loc[sub_contrast["replicate_unit_id"] == uid, "sample_id"])].sum(axis=1, min_count=1),
+                            errors="coerce",
+                        )
+                        for uid in unit_ids
+                    },
+                    index=non_surv_mat.index,
+                )
+                surv_norm = _contrast_normalization(unit_raw_df, unit_meta_surv, gcol, cval, rval, declared_scale)
+                unit_expr_df = _normalize_for_contrast(unit_raw_df[unit_ids], declared_scale, surv_norm)
+            else:
+                unit_raw_df = pd.DataFrame(index=pd.Index([], dtype=object), columns=unit_ids, dtype=float)
+                unit_expr_df = unit_raw_df
+        elif cand_ids:
+            sub_mat = matrix_df.loc[cand_ids]
+            unit_raw_df = pd.DataFrame(
+                {
+                    uid: pd.to_numeric(
+                        sub_mat[list(sub_contrast.loc[sub_contrast["replicate_unit_id"] == uid, "sample_id"])].mean(axis=1),
+                        errors="coerce",
+                    )
+                    for uid in unit_ids
+                },
+                index=sub_mat.index,
+            )
+            if declared_scale in LINEAR_COUNT_SCALES:
+                surv_norm = _contrast_normalization(unit_raw_df, unit_meta_surv, gcol, cval, rval, declared_scale)
+                unit_expr_df = _normalize_for_contrast(unit_raw_df[unit_ids], declared_scale, surv_norm)
+            else:
+                unit_expr_df = unit_raw_df
+        else:
+            unit_raw_df = pd.DataFrame(index=pd.Index([], dtype=object), columns=unit_ids, dtype=float)
+            unit_expr_df = unit_raw_df
+
+        comp_res = _resolve_composition_adjustment(
+            cdoc,
+            manifest or {},
+            reg,
+            unit_expr_df,
+            unit_raw_df,
+            unit_meta_surv,
+            unit_ids,
+            declared_scale,
+        )
+
+    m2_dropped_base = {**dropped_covs, **comp_res.get("dropped_markers", {})}
+    if animal_ids_present and surv_norm.get("normalization_method") == NOT_DEFENSIBLE:
+        m2_row = dict(m1_row)
+        m2_row["model_id"] = "m2_composition_adjusted"
+        m2_row["model_status"] = surv_norm["status"]
+        m2_row["model_dependent"] = True
+        m2_row["model_dependency_label"] = MODEL_DEPENDENCY_LABELS["m2_composition_adjusted"]
+        m2_row["composition_source"] = comp_res.get("composition_source")
+        m2_row["covariates_included"] = json.dumps([])
+        m2_row["covariates_dropped"] = json.dumps(m2_dropped_base, sort_keys=True)
+        for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "ci_low", "ci_high"):
+            m2_row[col] = np.float64(np.nan)
+    elif animal_ids_present and comp_res["has_marker"]:
         m2_df_in = unit_df.copy()
-        if comp_col not in m2_df_in.columns:
-            sub_contrast = samples_df[samples_df[gcol].astype(str).isin([cval, rval])]
-            marker_vals = pd.to_numeric(sub_contrast["sample_id"].map(matrix_df.loc[comp_col]), errors="coerce")
-            unit_marker = marker_vals.groupby(sub_contrast["replicate_unit_id"], sort=False).mean()
-            m2_df_in[comp_col] = m2_df_in["replicate_unit_id"].map(unit_marker).to_numpy(dtype=float)
-        m2_cov_cols = covs if comp_col in covs else [*covs, comp_col]
+        cov_name = comp_res["cov_name"]
+        if comp_res["values"] is not None:
+            m2_df_in[cov_name] = m2_df_in["replicate_unit_id"].map(comp_res["values"]).to_numpy(dtype=float)
+        m2_cov_cols = covs if cov_name in covs else [*covs, cov_name]
         m2_cox = fit_cox_ph(
             m2_df_in[time_col],
             m2_df_in[event_col],
             unit_trt,
             covariates=m2_df_in[m2_cov_cols],
             ties=ties,
+            comp_covariates=frozenset({cov_name}),
         )
-        m2_dropped = {**dropped_covs, **m2_cox.get("covariates_dropped", {})}
+        if comp_res["cov_label"] != cov_name and cov_name in m2_cox.get("covariates_included", []):
+            m2_cox["covariates_included"] = [
+                comp_res["cov_label"] if c == cov_name else c for c in m2_cox["covariates_included"]
+            ]
+        m2_dropped = {**m2_dropped_base, **m2_cox.get("covariates_dropped", {})}
         m2_row = _build_survival_row(
             cid,
             "m2_composition_adjusted",
@@ -1809,17 +2339,21 @@ def _run_survival_contrast_models(
             design_note=design_note,
             norm_detail=norm_detail,
             dropped_covariates=m2_dropped,
+            composition_source=comp_res.get("composition_source"),
         )
     else:
         m2_row = dict(m1_row)
         m2_row["model_id"] = "m2_composition_adjusted"
-        m2_row["model_status"] = "not_estimable_no_marker"
+        m2_row["model_status"] = comp_res.get("no_marker_status", "not_estimable_no_marker") if animal_ids_present else "not_estimable_no_marker"
+        m2_row["model_dependent"] = True
+        m2_row["model_dependency_label"] = MODEL_DEPENDENCY_LABELS["m2_composition_adjusted"]
+        m2_row["composition_source"] = comp_res.get("composition_source") if animal_ids_present else None
         m2_row["covariates_included"] = json.dumps([])
-        m2_row["covariates_dropped"] = json.dumps(dropped_covs, sort_keys=True)
+        m2_row["covariates_dropped"] = json.dumps(m2_dropped_base, sort_keys=True)
         for col in ("effect", "std_error", "p_value", "q_value", "z_stat", "ci_low", "ci_high"):
             m2_row[col] = np.float64(np.nan)
 
-    model_flags: list[str] = []
+    model_flags: list[str] = list(comp_res.get("flags", []))
     if not is_low_n_units and m1_cox["status"] != "estimable":
         model_flags.append(f"{cid}: cox_ph {m1_cox['status']} (log_rank={m1_km['logrank_status']})")
     cov_summary = {"included": covs, "dropped": dropped_covs}

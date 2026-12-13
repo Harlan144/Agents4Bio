@@ -41,6 +41,7 @@ from a4b.imports import (
     load_licence_table,
     normalise_curie,
     read_table,
+    restricted_sources_from_licence_table,
     validate_disallowed_sources,
     validate_table,
     write_table,
@@ -287,6 +288,10 @@ def load_quarterly_manifest(manifest_path: str | Path) -> dict[str, Any]:
             raise ValueError(f"{mp}: 'disallowed_sources' must be a list of non-empty strings")
         disallowed = [x.strip() for x in raw_disallowed]
 
+    raw_inc_restricted = doc.get("include_restricted_sources", False)
+    if not isinstance(raw_inc_restricted, bool):
+        raise ValueError(f"{mp}: 'include_restricted_sources' must be a boolean")
+
     crosswalk: Path | None = None
     if doc.get("chembl_crosswalk") is not None:
         crosswalk = _resolve_manifest_path(base_dir, doc["chembl_crosswalk"], "chembl_crosswalk")
@@ -297,6 +302,7 @@ def load_quarterly_manifest(manifest_path: str | Path) -> dict[str, Any]:
         "contributed": contributed,
         "combine": combine,
         "disallowed_sources": disallowed,
+        "include_restricted_sources": raw_inc_restricted,
         "chembl_crosswalk": crosswalk,
     }
 
@@ -449,12 +455,15 @@ def _content_signature(manifest: dict[str, Any]) -> dict[str, Any]:
         "diseases": manifest.get("diseases"),
         "combined_layers": manifest.get("combined_layers"),
         "disallowed_sources": manifest.get("disallowed_sources"),
+        "include_restricted_sources": bool(manifest.get("include_restricted_sources", False)),
+        "restricted_sources_excluded_by_default": manifest.get("restricted_sources_excluded_by_default"),
         "chembl_crosswalk_sha256": manifest.get("chembl_crosswalk_sha256"),
         "n_assertions_imported": manifest.get("n_assertions_imported"),
         "n_assertions_contributed": manifest.get("n_assertions_contributed"),
         "n_evidence": manifest.get("n_evidence"),
         "n_levels": manifest.get("n_levels"),
         "drug_id_mapping": manifest.get("drug_id_mapping"),
+        "excluded_restricted_sources": manifest.get("excluded_restricted_sources"),
         "excluded_disallowed_sources": manifest.get("excluded_disallowed_sources"),
         "exclusions": manifest.get("exclusions"),
         "contributed_assertion_ids": manifest.get("contributed_assertion_ids"),
@@ -624,6 +633,7 @@ def import_open_targets_quarterly(
     contributed: Sequence[str | Path] | None = None,
     combine: Sequence[str] | None = None,
     disallowed_sources: Iterable[str] | None = None,
+    include_restricted_sources: bool = False,
     chembl_to_chebi: Mapping[str, str] | str | Path | None = None,
     registry: Any | None = None,
     licence_table: str | Path = LICENCE_TABLE,
@@ -646,6 +656,7 @@ def import_open_targets_quarterly(
         eff_contributed = list(manifest_data["contributed"]) + [Path(p) for p in (contributed or ())]
         eff_combine = list(combine) if combine is not None else manifest_data["combine"]
         eff_disallowed = list(manifest_data["disallowed_sources"]) + [str(s) for s in (disallowed_sources or ())]
+        eff_include_restricted = bool(include_restricted_sources or manifest_data["include_restricted_sources"])
         eff_crosswalk = chembl_to_chebi if chembl_to_chebi is not None else manifest_data["chembl_crosswalk"]
         manifest_rel = manifest_data["release"]
     else:
@@ -653,6 +664,7 @@ def import_open_targets_quarterly(
         eff_contributed = [Path(p) for p in (contributed or ())]
         eff_combine = list(combine) if combine is not None else None
         eff_disallowed = [str(s) for s in (disallowed_sources or ())]
+        eff_include_restricted = bool(include_restricted_sources)
         eff_crosswalk = chembl_to_chebi
         manifest_rel = None
 
@@ -700,15 +712,22 @@ def import_open_targets_quarterly(
             raise ValueError(f"raw slices mix releases {sorted(raw_releases)}; pass explicit --release")
         chosen_rel = next(iter(raw_releases))
 
+    lic_table = load_licence_table(licence_table)
     if eff_disallowed:
-        lic_table = load_licence_table(licence_table)
         lic_lower = {k.lower() for k in lic_table}
         extra_sources: set[str] = set()
         if any(not isinstance(s, str) or not s.strip() or s.strip().lower() not in lic_lower for s in eff_disallowed):
             for _, rdir, _ in verified_slices:
                 _, by_kind = _load_raw(rdir)
                 extra_sources.update(_collect_raw_slice_sources(by_kind))
-        validate_disallowed_sources(eff_disallowed, lic_table, extra_sources=extra_sources)
+        explicit_disallowed_lower = validate_disallowed_sources(eff_disallowed, lic_table, extra_sources=extra_sources)
+    else:
+        explicit_disallowed_lower = set()
+    default_restricted_lower = (
+        set()
+        if eff_include_restricted
+        else (restricted_sources_from_licence_table(lic_table) - explicit_disallowed_lower)
+    )
 
     imported_at = _resolve_deterministic_imported_at(verified_slices)
 
@@ -750,6 +769,7 @@ def import_open_targets_quarterly(
         unmapped_drugs: set[str] = set()
         seen_drugs: set[str] = set()
         disallowed_source_counts: collections.Counter[str] = collections.Counter()
+        restricted_source_counts: collections.Counter[str] = collections.Counter()
 
         for disease_curie, rdir, _raw_manifest in sorted(verified_slices, key=lambda x: x[0]):
             folder_name = disease_curie.replace(":", "_", 1)
@@ -761,6 +781,7 @@ def import_open_targets_quarterly(
                 registry=registry,
                 chembl_to_chebi=resolved_crosswalk,
                 disallowed_sources=eff_disallowed,
+                include_restricted_sources=eff_include_restricted,
                 release_override=target_rel,
             )
             per_disease_summaries[disease_curie] = dsum
@@ -775,6 +796,8 @@ def import_open_targets_quarterly(
                 drug_mapping_merged[chembl_id] = chebi_id
             for src, cnt in dsum.get("excluded_disallowed_sources", {}).items():
                 disallowed_source_counts[src] += int(cnt)
+            for src, cnt in dsum.get("excluded_restricted_sources", {}).items():
+                restricted_source_counts[src] += int(cnt)
             for ex in dsum.get("exclusions", []):
                 all_exclusions.append({
                     "table": ex["table"],
@@ -895,6 +918,9 @@ def import_open_targets_quarterly(
             "drugs_mapped_to_chebi": len(mapped_drugs),
             "drugs_unmapped_kept_as_chembl": len(unmapped_drugs),
             "drug_id_mapping": {k: drug_mapping_merged[k] for k in sorted(drug_mapping_merged)},
+            "include_restricted_sources": eff_include_restricted,
+            "restricted_sources_excluded_by_default": sorted(default_restricted_lower),
+            "excluded_restricted_sources": {k: restricted_source_counts[k] for k in sorted(restricted_source_counts)},
             "excluded_disallowed_sources": {k: disallowed_source_counts[k] for k in sorted(disallowed_source_counts)},
             "exclusions": all_exclusions,
         }
@@ -911,6 +937,8 @@ def import_open_targets_quarterly(
             "layers": list(LAYERS),
             "combined_layers": eff_combine,
             "disallowed_sources": sorted({s.lower() for s in eff_disallowed}),
+            "include_restricted_sources": eff_include_restricted,
+            "restricted_sources_excluded_by_default": sorted(default_restricted_lower),
             "chembl_crosswalk_sha256": crosswalk_sha256,
             "n_assertions_imported": merged_assertions.num_rows,
             "n_assertions_contributed": n_contrib,
@@ -921,6 +949,7 @@ def import_open_targets_quarterly(
             "drugs_unmapped_kept_as_chembl": len(unmapped_drugs),
             "drug_id_mapping": {k: drug_mapping_merged[k] for k in sorted(drug_mapping_merged)},
             "rows_by_layer": rows_by_layer,
+            "excluded_restricted_sources": {k: restricted_source_counts[k] for k in sorted(restricted_source_counts)},
             "excluded_disallowed_sources": {k: disallowed_source_counts[k] for k in sorted(disallowed_source_counts)},
             "exclusions": all_exclusions,
             "contributed_assertion_ids": contributed_ids,

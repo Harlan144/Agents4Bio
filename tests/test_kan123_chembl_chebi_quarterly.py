@@ -654,7 +654,21 @@ def test_quarterly_script_cli_and_a4b_cli_flags(tmp_path: Path, capsys: pytest.C
         "--exclude-sources", "ttd",
     ]) == 0
     tbl_sum = json.loads(capsys.readouterr().out)
-    assert tbl_sum["excluded_disallowed_sources"] == {"ttd": 1}
+    assert tbl_sum["excluded_disallowed_sources"] == {"genomics_england": 6, "open_targets": 2, "ttd": 1}
+    assert tbl_sum["excluded_restricted_sources"] == {"genomics_england": 6}
+    assert tbl_sum["include_restricted_sources"] is False
+
+    assert cli_main([
+        "ot-build-tables", str(raw),
+        "--out-dir", str(tmp_path / "cli_tables_inc_rest"),
+        "--release", "2026-03",
+        "--exclude-sources", "ttd",
+        "--include-restricted-sources",
+    ]) == 0
+    tbl_inc = json.loads(capsys.readouterr().out)
+    assert tbl_inc["excluded_disallowed_sources"] == {"ttd": 1}
+    assert tbl_inc["excluded_restricted_sources"] == {}
+    assert tbl_inc["include_restricted_sources"] is True
 
     with pytest.raises(ValueError, match="genomics_englnd"):
         cli_main([
@@ -1064,10 +1078,15 @@ def test_exclusions_csv_attributes_actual_disallowed_source(tmp_path: Path, sess
     excl_rows = list(csv.DictReader((out_root / "current" / "exclusions.csv").open("r", encoding="utf-8")))
     disallowed_rows = [
         r for r in excl_rows
-        if "disallowed source" in r["reason"] or "overall score excluded" in r["reason"]
+        if "disallowed source" in r["reason"]
+        or "overall score excluded" in r["reason"]
+        or "restricted_excluded_by_default" in r["reason"]
     ]
     assert disallowed_rows
-    assert {r["source"] for r in disallowed_rows} <= {"chembl", "aact", "eva", "gtex", "open_targets"}
+    assert {r["source"] for r in disallowed_rows} <= {
+        "chembl", "aact", "eva", "gtex", "genomics_england", "open_targets",
+    }
+    assert any(r["source"] == "genomics_england" and "restricted_excluded_by_default" in r["reason"] for r in disallowed_rows)
     assert any(r["table"] == "levels" and r["source"] == "gtex" for r in disallowed_rows)
     assert all(r["source"] != DISEASE for r in disallowed_rows)
     ordinary_rows = [r for r in excl_rows if r["licence_layer"] == "excluded" and r not in disallowed_rows]
@@ -1305,3 +1324,172 @@ def test_quarterly_release_reimport_is_byte_identical_across_paths_and_times(
     monkeypatch.setenv("SOURCE_DATE_EPOCH", "1764936000")
     res_epoch = import_open_targets_quarterly(out_root=tmp_path / "no_ts_ok", raw_dirs=[no_ts_raw])
     assert res_epoch["imported_at"] == "2025-12-05T12:00:00+00:00"
+
+
+def test_restricted_sources_excluded_by_default_counted_and_opt_in(
+    tmp_path: Path,
+    session_reg: Registry,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    raw = _make_raw_slice(tmp_path / "raw_cgc", release="2026-03")
+    assoc_doc = json.loads((raw / "associations.json").read_text(encoding="utf-8"))
+    for row in assoc_doc["response"]["data"]["disease"]["associatedTargets"]["rows"]:
+        if row["target"]["id"] == FKBP1A:
+            row["datasourceScores"].append({"id": "cancer_gene_census", "score": 0.44})
+            break
+    (raw / "associations.json").write_text(json.dumps(assoc_doc, indent=1), encoding="utf-8")
+    _resign_raw_slice(raw)
+
+    # Default quarterly import excludes all restricted-layer sources (genomics_england and cancer_gene_census)
+    out_default = tmp_path / "q_default"
+    res_def = import_open_targets_quarterly(
+        out_root=out_default,
+        release="2026-03",
+        raw_dirs=[raw],
+        registry=session_reg,
+    )
+    assert res_def["include_restricted_sources"] is False
+    assert res_def["restricted_sources_excluded_by_default"] == ["cancer_gene_census", "genomics_england"]
+    assert res_def["excluded_restricted_sources"] == {"cancer_gene_census": 1, "genomics_england": 6}
+    assert res_def["excluded_disallowed_sources"] == {
+        "cancer_gene_census": 1,
+        "genomics_england": 6,
+        "open_targets": 3,
+    }
+    assert res_def["rows_by_layer"]["assertions"].get("restricted", 0) == 0
+    assert res_def["rows_by_layer"]["evidence"].get("restricted", 0) == 0
+    assert res_def["views"]["edges_restricted.sqlite"]["n_edges"] == 0
+
+    assertions = read_table(out_default / "current" / "tables" / "assertions.parquet", "assertions").to_pylist()
+    evidence = read_table(out_default / "current" / "tables" / "evidence.parquet", "evidence").to_pylist()
+    assert not [r for r in assertions if r["original_source"] in {"genomics_england", "cancer_gene_census"}]
+    assert not [r for r in evidence if r["datasource_id"] in {"genomics_england", "cancer_gene_census"}]
+    assert not [r for r in assertions if r["licence_layer"] == "restricted"]
+    assert not [r for r in assertions if r["subject_id"] in {TSC2, FKBP1A} and r["original_source"] == "open_targets"]
+
+    excl_rows = list(csv.DictReader((out_default / "current" / "exclusions.csv").open("r", encoding="utf-8")))
+    def_rest_rows = [r for r in excl_rows if "restricted_excluded_by_default" in r["reason"]]
+    assert [(r["table"], r["source"], int(r["count"])) for r in sorted(def_rest_rows, key=lambda x: (x["table"], x["source"], int(x["count"])))] == [
+        ("assertions", "cancer_gene_census", 1),
+        ("assertions", "genomics_england", 2),
+        ("assertions", "open_targets", 1),
+        ("assertions", "open_targets", 2),
+        ("evidence", "genomics_england", 4),
+    ]
+
+    manifest_disk = json.loads((out_default / "current" / "release_manifest.json").read_text(encoding="utf-8"))
+    assert manifest_disk["include_restricted_sources"] is False
+    assert manifest_disk["excluded_restricted_sources"] == {"cancer_gene_census": 1, "genomics_england": 6}
+    assert manifest_disk["excluded_disallowed_sources"] == res_def["excluded_disallowed_sources"]
+
+    # Toggling include_restricted_sources invalidates unchanged check
+    with pytest.raises(FileExistsError, match="already exists"):
+        import_open_targets_quarterly(
+            out_root=out_default,
+            release="2026-03",
+            raw_dirs=[raw],
+            include_restricted_sources=True,
+            registry=session_reg,
+        )
+    res_opt = import_open_targets_quarterly(
+        out_root=out_default,
+        release="2026-03",
+        raw_dirs=[raw],
+        include_restricted_sources=True,
+        force=True,
+        registry=session_reg,
+    )
+    assert res_opt["changed"] is True
+    assert res_opt["include_restricted_sources"] is True
+    assert res_opt["restricted_sources_excluded_by_default"] == []
+    assert res_opt["excluded_restricted_sources"] == {}
+    assert res_opt["excluded_disallowed_sources"] == {}
+    assert res_opt["views"]["edges_restricted.sqlite"]["n_edges"] > 0
+
+    # Direct build_open_targets_tables also excludes restricted sources by default
+    tbl_def = build_open_targets_tables(raw, tmp_path / "tbl_def", registry=session_reg)
+    assert tbl_def["include_restricted_sources"] is False
+    assert tbl_def["excluded_restricted_sources"] == {"cancer_gene_census": 1, "genomics_england": 6}
+    assert tbl_def["excluded_disallowed_sources"] == {
+        "cancer_gene_census": 1,
+        "genomics_england": 6,
+        "open_targets": 3,
+    }
+    tbl_excl = list(csv.DictReader((tmp_path / "tbl_def" / "exclusions.csv").open("r", encoding="utf-8")))
+    assert any(r["source"] == "cancer_gene_census" and "restricted_excluded_by_default" in r["reason"] for r in tbl_excl)
+
+    # CLI flag --include-restricted-sources and manifest boolean opt-in work while explicit disallowed wins
+    out_cli = tmp_path / "q_cli_inc"
+    assert q_cli.main([
+        "--out-root", str(out_cli),
+        "--release", "2026-03",
+        "--raw-dirs", str(raw),
+        "--include-restricted-sources",
+        "--exclude-sources", "cancer_gene_census",
+        "--json",
+    ]) == 0
+    cli_payload = json.loads(capsys.readouterr().out)
+    assert cli_payload["include_restricted_sources"] is True
+    assert cli_payload["excluded_restricted_sources"] == {}
+    assert cli_payload["excluded_disallowed_sources"] == {"cancer_gene_census": 1, "open_targets": 1}
+    assert cli_payload["views"]["edges_restricted.sqlite"]["n_edges"] > 0
+
+    manifest_inc = tmp_path / "manifest_inc.yaml"
+    manifest_inc.write_text(
+        yaml.safe_dump({
+            "release": "2026-03",
+            "diseases": [{"disease_id": "MONDO_9999001", "raw_dir": str(raw)}],
+            "include_restricted_sources": True,
+        }),
+        encoding="utf-8",
+    )
+    res_manifest_inc = import_open_targets_quarterly(
+        out_root=tmp_path / "q_manifest_inc",
+        manifest_path=manifest_inc,
+        registry=session_reg,
+    )
+    assert res_manifest_inc["include_restricted_sources"] is True
+    assert res_manifest_inc["views"]["edges_restricted.sqlite"]["n_edges"] > 0
+
+
+def test_dir_chembl_crosswalk_cache_order_and_cwd_independence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Failed validation in _dir_chembl_crosswalk must not poison the instance cache
+    reg_copy = Registry.load(REPO_ROOT)
+    try:
+        cw_bad = tmp_path / "cw_bad_cache"
+        cw_bad.mkdir()
+        (cw_bad / "chembl_chebi_crosswalk.tsv").write_text(
+            "chembl_id\tchebi_id\nCHEMBL9990003\tCHEBI:99999999\n",
+            encoding="utf-8",
+        )
+        reg_copy._registry_dir = cw_bad
+        reg_copy._crosswalk_chembl_to_chebi_cache = None
+        with pytest.raises(ValueError, match="CHEBI:99999999"):
+            reg_copy.chembl_to_chebi_map()
+        assert reg_copy._crosswalk_chembl_to_chebi_cache is None
+        with pytest.raises(ValueError, match="CHEBI:99999999"):
+            reg_copy.chembl_to_chebi_map()
+    finally:
+        reg_copy.close()
+
+    # Built v1 registry copy and build_open_targets_tables must ignore planted cwd checkout
+    copied_reg = tmp_path / "copied_checkout" / "registry"
+    shutil.copytree(REPO_ROOT / "registry", copied_reg, ignore=shutil.ignore_patterns("build"))
+    planted_cwd = tmp_path / "planted_cwd"
+    (planted_cwd / "registry").mkdir(parents=True)
+    (planted_cwd / "schema").mkdir()
+    (planted_cwd / "registry" / "seed_terms.yaml").write_text(
+        "terms:\n- id: CHEBI:424242\n  type: chemical\n  name: planted\n  synonyms: [CHEMBL537]\n",
+        encoding="utf-8",
+    )
+    raw = _make_raw_slice(tmp_path / "raw_cwd", release="2026-03")
+    monkeypatch.chdir(planted_cwd)
+    # Build v1 index inside copied_reg, then load via load_chembl_to_chebi_from_registry_dir while chdir'd to planted_cwd
+    built_reg = Registry.load(repo_root=copied_reg.parent, data_dir=copied_reg)
+    built_reg.close()
+    assert load_chembl_to_chebi_from_registry_dir(copied_reg)["CHEMBL537"] == MAPPED_CHEBI
+    tbl_cwd = build_open_targets_tables(raw, tmp_path / "tbl_cwd")
+    assert tbl_cwd["drug_id_mapping"][MAPPED_CHEMBL] == MAPPED_CHEBI

@@ -100,13 +100,14 @@ def build_ot_views(
     *,
     combine: list[str] | None = None,
     fixture: Path = OT_FIXTURE,
+    include_restricted_sources: bool = True,
 ) -> Path:
     """Build synthetic Open Targets tables and compile edge views into a temporary directory."""
     from a4b.compiler import compile_edge_views
     from a4b.imports import build_open_targets_tables
 
     out = tmp_path_factory.mktemp(name)
-    build_open_targets_tables(fixture, out / "tables")
+    build_open_targets_tables(fixture, out / "tables", include_restricted_sources=include_restricted_sources)
     compile_edge_views(out / "tables", out / "views", combine=combine)
     return out / "views"
 

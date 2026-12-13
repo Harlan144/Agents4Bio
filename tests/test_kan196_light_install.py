@@ -243,6 +243,8 @@ print('V02_OK')
     "argv",
     [
         ["check-dataset", "examples/datasets/GSE_DEMO_01", "--static-only"],
+        ["route-c-fetch", "examples/datasets/GSE_DEMO_01"],
+        ["check-route-c", "examples/datasets/GSE_DEMO_01", "--static-only"],
         ["parse-dataset", "examples/datasets/GSE_DEMO_01", "--tables-dir", "/tmp/x"],
         ["model-dataset", "examples/datasets/GSE_DEMO_01", "--tables-dir", "/tmp/x", "--out-dir", "/tmp/y"],
         ["run-dataset", "examples/datasets/GSE_DEMO_01", "--out-dir", "/tmp/y"],

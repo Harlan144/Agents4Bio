@@ -68,6 +68,54 @@ _SET_TERM_TYPES = frozenset({"complex", "protein_family", "pathway_or_process", 
 _LINK_KINDS = frozenset({"equivalence", "go_annotation"})
 PARENT_RELATIONS = frozenset({"is_a", "part_of"})
 DEFAULT_ANCESTOR_MAX_DEPTH = 64
+PLANT_LINEAGE_TAXON = "NCBITaxon:33090"
+PLANT_TAXA = frozenset({
+    PLANT_LINEAGE_TAXON,
+    "NCBITaxon:3055",
+    "NCBITaxon:3197",
+    "NCBITaxon:3218",
+    "NCBITaxon:3635",
+    "NCBITaxon:3659",
+    "NCBITaxon:3694",
+    "NCBITaxon:3702",
+    "NCBITaxon:3708",
+    "NCBITaxon:3750",
+    "NCBITaxon:3847",
+    "NCBITaxon:3880",
+    "NCBITaxon:3888",
+    "NCBITaxon:3988",
+    "NCBITaxon:39947",
+    "NCBITaxon:4072",
+    "NCBITaxon:4081",
+    "NCBITaxon:4097",
+    "NCBITaxon:4100",
+    "NCBITaxon:4113",
+    "NCBITaxon:4232",
+    "NCBITaxon:4513",
+    "NCBITaxon:4530",
+    "NCBITaxon:4556",
+    "NCBITaxon:4558",
+    "NCBITaxon:4565",
+    "NCBITaxon:4577",
+    "NCBITaxon:15368",
+    "NCBITaxon:29760",
+    "NCBITaxon:34305",
+})
+
+
+def is_plant_taxon(taxon: str | None, reg: Any = None) -> bool:
+    """Return True when `taxon` (or its alias target) is a known Viridiplantae taxon."""
+    if not isinstance(taxon, str):
+        return False
+    if taxon in PLANT_TAXA:
+        return True
+    if reg is not None and hasattr(reg, "get"):
+        rec = reg.get(taxon)
+        if rec and rec.get("alias_of"):
+            return rec["alias_of"] in PLANT_TAXA
+    return False
+
+
 TAXON_ID_RE = re.compile(r"NCBITaxon:[0-9]+")
 EXACT_TAXON_POOL = 1000
 TAXON_LINE_MAX_BYTES = 1024 * 1024
@@ -1007,6 +1055,7 @@ class Registry:
         *,
         taxonomy_db: sqlite3.Connection | None = None,
         registry_dir: Path | None = None,
+        strict_panel_refs: bool = True,
     ):
         self.version: str = data["registry_version"]
         self._seed: dict[str, dict[str, Any]] = {t["id"]: t for t in data.get("terms", [])}
@@ -1034,6 +1083,13 @@ class Registry:
         self.terms: Mapping[str, dict[str, Any]] = _Terms(self)
         self.relations: list[dict[str, Any]] = data.get("relations", [])
         self.sex_marker_defaults: dict[str, dict[str, str]] = data.get("sex_marker_defaults", {})
+        raw_comp_panels = data.get("composition_marker_panels") or {}
+        if not isinstance(raw_comp_panels, dict):
+            raise ValueError(f"composition_marker_panels must be a mapping, got {type(raw_comp_panels).__name__}")
+        self.composition_marker_panels: dict[str, dict[str, dict[str, Any]]] = self._validate_composition_marker_panels(
+            raw_comp_panels,
+            strict_refs=strict_panel_refs,
+        )
         raw_priors = data.get("specificity_priors")
         if raw_priors is None:
             raw_priors = {}
@@ -1075,13 +1131,30 @@ class Registry:
         """data_dir is the folder holding the v1 files and their manifest; default registry/ of the repository.
         taxonomy_dir (or A4B_TAXONOMY_DIR) optionally points to an external folder holding
         registry_v1_taxonomy.jsonl.gz."""
-        root = find_repo_root(repo_root)
-        seed = root / "registry" / "seed_terms.yaml"
+        if data_dir is not None and repo_root is None and (Path(data_dir) / "seed_terms.yaml").is_file():
+            reg_dir = Path(data_dir)
+            seed = reg_dir / "seed_terms.yaml"
+            try:
+                default_reg_dir = find_repo_root(None) / "registry"
+            except FileNotFoundError:
+                default_reg_dir = None
+            is_external_custom_data_dir = default_reg_dir is None or reg_dir.resolve() != default_reg_dir.resolve()
+        else:
+            root = find_repo_root(repo_root)
+            seed = root / "registry" / "seed_terms.yaml"
+            reg_dir = Path(data_dir) if data_dir else root / "registry"
+            is_external_custom_data_dir = data_dir is not None and reg_dir.resolve() != (root / "registry").resolve()
         with open(seed, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
-        reg_dir = Path(data_dir) if data_dir else root / "registry"
         conn, digest = _open_v1(reg_dir, seed, taxonomy_dir=taxonomy_dir)
-        return cls(data, conn, digest, taxonomy_db=taxonomy_db, registry_dir=reg_dir)
+        return cls(
+            data,
+            conn,
+            digest,
+            taxonomy_db=taxonomy_db,
+            registry_dir=reg_dir,
+            strict_panel_refs=not is_external_custom_data_dir,
+        )
 
     def _db_get(self, term_id: str, taxa: bool = True) -> dict[str, Any] | None:
         key = (term_id, taxa)
@@ -1321,6 +1394,20 @@ class Registry:
         self._curated_synonyms_cache = load_curated_synonyms(path)
         return self._curated_synonyms_cache
 
+    def _term_taxon_matches(self, term_taxon: str | None, query_taxon: str | None) -> bool:
+        if query_taxon is None or term_taxon is None:
+            return True
+        if term_taxon == query_taxon:
+            return True
+        return term_taxon == PLANT_LINEAGE_TAXON and is_plant_taxon(query_taxon, self)
+
+    def _taxon_sql_clause(self, taxon: str | None) -> tuple[str, list[Any]]:
+        if not taxon:
+            return "", []
+        if is_plant_taxon(taxon, self):
+            return " AND (t.taxon IS NULL OR t.taxon IN (?, ?))", [taxon, PLANT_LINEAGE_TAXON]
+        return " AND (t.taxon IS NULL OR t.taxon = ?)", [taxon]
+
     def primary_name_matches(
         self,
         label: str,
@@ -1328,6 +1415,10 @@ class Registry:
         taxon: str | None = None,
     ) -> list[dict[str, Any]]:
         """Return terms whose canonical primary name matches label case-insensitively."""
+        if taxon is not None:
+            alias = self.get(taxon)
+            if alias and alias.get("alias_of"):
+                taxon = alias["alias_of"]
         clean = normalize_primary_label(label)
         q = clean.casefold()
         if not q:
@@ -1350,9 +1441,7 @@ class Registry:
             if expected_types and term.get("type") not in expected_types:
                 return False
             if taxon is not None:
-                if term.get("type") == "gene" and term.get("taxon") != taxon:
-                    return False
-                if term.get("taxon") is not None and term.get("taxon") != taxon:
+                if not self._term_taxon_matches(term.get("taxon"), taxon):
                     return False
             return str(term.get("name", "")).strip().casefold() == q
 
@@ -1374,9 +1463,8 @@ class Registry:
                 params.extend(types_non_taxon)
             else:
                 type_sql = ""
-            taxon_sql = " AND (t.taxon IS NULL OR t.taxon = ?)" if taxon is not None else ""
-            if taxon is not None:
-                params.append(taxon)
+            taxon_sql, taxon_params = self._taxon_sql_clause(taxon)
+            params.extend(taxon_params)
             sql = (
                 f"SELECT DISTINCT t.id FROM keys k JOIN terms t ON t.seq = k.seq "
                 f"WHERE {clause_where}{type_sql}{taxon_sql} ORDER BY t.id"
@@ -1478,27 +1566,39 @@ class Registry:
         return 0
 
     def _db_rank(self, rank: int, q: str, taxon: str | None, limit: int,
-                 kinds: tuple[str, ...] | None = None) -> list[tuple[str, int, str | None]]:
+                 kinds: tuple[str, ...] | None = None) -> list[tuple[str, int, str | None, int]]:
         """The best `limit` terms of each species gene group (non-gene terms form one `None` group) at one match
-        level, ordered by shortest matching name, term-type tier (existing terms before sets and cell lines),
-        and ID."""
+        level, ordered by shortest matching name, exact taxon match before taxon-agnostic terms, term-type tier
+        (existing terms before sets and cell lines), and ID."""
         clause = self._rank_clause(rank, q)
         if clause is None:
             return []
         src, where, args = clause
-        taxon_sql = " AND (t.taxon IS NULL OR t.taxon = ?)" if taxon else ""
+        taxon_sql, taxon_params = self._taxon_sql_clause(taxon)
+        if not taxon:
+            tx_rank_sql = "0"
+            tx_rank_params: list[Any] = []
+        elif is_plant_taxon(taxon, self):
+            tx_rank_sql = "CASE WHEN t.taxon IN (?, ?) THEN 0 ELSE 1 END"
+            tx_rank_params = [taxon, PLANT_LINEAGE_TAXON]
+        else:
+            tx_rank_sql = "CASE WHEN t.taxon = ? THEN 0 ELSE 1 END"
+            tx_rank_params = [taxon]
         kind_sql = f" AND t.type IN ({','.join('?' * len(kinds))})" if kinds else ""
         tier_expr = (
             "CASE WHEN t.type IN ('complex','protein_family','pathway_or_process','cellular_component') THEN 1 "
             "WHEN t.type = 'cell_line' THEN 2 ELSE 0 END"
         )
         grp_expr = "CASE WHEN t.type = 'gene' THEN t.taxon ELSE NULL END"
-        sql = (f"SELECT id, n, grp FROM (SELECT id, n, grp, row_number() OVER "
-               f"(PARTITION BY grp ORDER BY n, tr, id) AS r FROM (SELECT t.id AS id, {grp_expr} AS grp, "
-               f"{tier_expr} AS tr, min(length(k.key)) AS n FROM {src} JOIN terms t ON t.seq = k.seq "
+        sql = (f"SELECT id, n, grp, tx_rank FROM (SELECT id, n, grp, tx_rank, row_number() OVER "
+               f"(PARTITION BY grp ORDER BY n, tx_rank, tr, id) AS r FROM (SELECT t.id AS id, {grp_expr} AS grp, "
+               f"{tx_rank_sql} AS tx_rank, {tier_expr} AS tr, min(length(k.key)) AS n FROM {src} JOIN terms t ON t.seq = k.seq "
                f"WHERE {where}{taxon_sql}{kind_sql} GROUP BY t.id)) WHERE r <= ?")
-        params = [*args, *([taxon] if taxon else []), *(kinds or ()), limit]
-        return [(r[0], r[1], r[2]) for r in self._db.execute(sql, params)]
+        params = [*tx_rank_params, *args, *taxon_params, *(kinds or ()), limit]
+        return [(r[0], r[1], r[2], r[3]) for r in self._db_rank_exec(sql, params)]
+
+    def _db_rank_exec(self, sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
+        return self._db.execute(sql, params).fetchall()
 
     def _has_other(self, rank: int, q: str, taxon: str | None, known: set[str],
                    kinds: tuple[str, ...] | None = None) -> bool:
@@ -1507,7 +1607,7 @@ class Registry:
         for term in ((self.get(tid) for tid in self._seed) if kind_set else self._seed.values()):
             if kind_set and term["type"] not in kind_set:
                 continue
-            if term["id"] not in known and not (taxon and term.get("taxon") and term["taxon"] != taxon):
+            if term["id"] not in known and self._term_taxon_matches(term.get("taxon"), taxon):
                 sr = self._seed_rank(term, q)
                 if sr and sr[0] == rank:
                     return True
@@ -1515,7 +1615,7 @@ class Registry:
         if clause is None:
             return False
         src, where, args = clause
-        taxon_sql = " AND (t.taxon IS NULL OR t.taxon = ?)" if taxon else ""
+        taxon_sql, taxon_params = self._taxon_sql_clause(taxon)
         kind_sql = f" AND t.type IN ({','.join('?' * len(kinds))})" if kinds else ""
         excluded = known
         if kind_set:
@@ -1523,7 +1623,7 @@ class Registry:
         marks = ",".join("?" * len(excluded))
         sql = (f"SELECT 1 FROM {src} JOIN terms t ON t.seq = k.seq WHERE {where}{taxon_sql}{kind_sql} "
                f"AND t.id NOT IN ({marks}) LIMIT 1")
-        params = [*args, *([taxon] if taxon else []), *(kinds or ()), *excluded]
+        params = [*args, *taxon_params, *(kinds or ()), *excluded]
         return self._db.execute(sql, params).fetchone() is not None
 
     def lookup(
@@ -1578,31 +1678,36 @@ class Registry:
                 print(n, file=sys.stderr)
             return LookupResult([], notices)
         pool = limit + 1 + len(self._seed)
-        found: dict[str, tuple[int, int]] = {}
+        found: dict[str, tuple[int, int, int]] = {}
         group: dict[str, str | None] = {}
         overflow = False
         unsearched: list[int] = []
         levels = (EXACT_ID_OR_NAME, EXACT_SYNONYM, EXACT_AMBIGUOUS_SYNONYM, PREFIX, SUBSTRING)
         for i, rank in enumerate(levels):
-            hits: dict[str, tuple[int, str | None]] = {}
-            for tid, n, tx in self._db_rank(rank, q, taxon, pool, kinds):
+            hits: dict[str, tuple[int, str | None, int]] = {}
+            for tid, n, tx, tx_rank in self._db_rank(rank, q, taxon, pool, kinds):
                 if tid in self._label_conflicts or (kind_set and tid in self._seed and self._seed[tid]["type"] not in kind_set):
                     continue
-                hits[tid] = (n, tx)
+                hits[tid] = (n, tx, tx_rank)
             for term in ((self.get(tid) for tid in self._seed) if kind_set else self._seed.values()):
-                if taxon and term.get("taxon") and term["taxon"] != taxon:
+                if taxon and not self._term_taxon_matches(term.get("taxon"), taxon):
                     continue
                 if kind_set and term["type"] not in kind_set:
                     continue
                 sr = self._seed_rank(term, q)
                 if sr and sr[0] == rank:
                     seed_tx = term.get("taxon") if term["type"] == "gene" else None
-                    hits[term["id"]] = (min(sr[1], hits.get(term["id"], (sr[1], None))[0]), seed_tx)
-            per_group = collections.Counter(tx for _, tx in hits.values())
+                    seed_tx_match = term.get("taxon") == taxon or (
+                        term.get("taxon") == PLANT_LINEAGE_TAXON and is_plant_taxon(taxon, self)
+                    )
+                    seed_tx_rank = (0 if seed_tx_match else 1) if taxon else 0
+                    prev_n = hits[term["id"]][0] if term["id"] in hits else sr[1]
+                    hits[term["id"]] = (min(sr[1], prev_n), seed_tx, seed_tx_rank)
+            per_group = collections.Counter(tx for _, tx, _ in hits.values())
             overflow = overflow or any(c > limit for c in per_group.values())
-            for tid, (n, tx) in hits.items():
+            for tid, (n, tx, tx_rank) in hits.items():
                 if tid not in found:
-                    found[tid] = (rank, n)
+                    found[tid] = (rank, n, tx_rank)
                     group[tid] = tx
             if len(found) >= limit and rank >= EXACT_AMBIGUOUS_SYNONYM:
                 unsearched = [r for r in levels[i + 1:] if self._has_other(r, q, taxon, set(found), kinds)]
@@ -1639,7 +1744,7 @@ class Registry:
         """Map lower-cased MONDO EXACT synonyms to their MONDO IDs from registry/mondo_exact_synonyms.tsv.gz."""
         if self._mondo_exact_synonyms_cache is not None:
             return self._mondo_exact_synonyms_cache
-        reg_dir = self._registry_dir if self._registry_dir is not None else find_repo_root() / "registry"
+        reg_dir = self._registry_dir if self._registry_dir is not None else find_repo_root(Path(__file__).resolve()) / "registry"
         syn_path = reg_dir / MONDO_EXACT_SYNONYMS
         manifest_path = reg_dir / V1_MANIFEST
         if (
@@ -1966,6 +2071,127 @@ class Registry:
                 })
             frontier = next_frontier
         return out
+
+    def _validate_composition_marker_panels(
+        self,
+        raw_comp_panels: dict[str, Any],
+        *,
+        strict_refs: bool = True,
+    ) -> dict[str, dict[str, dict[str, Any]]]:
+        has_terms = (
+            self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='terms'").fetchone()
+            is not None
+        )
+        validated: dict[str, dict[str, dict[str, Any]]] = {}
+        for taxon_id, anat_map in raw_comp_panels.items():
+            if not isinstance(anat_map, dict):
+                raise ValueError(f"composition_marker_panels[{taxon_id!r}] must be a mapping")
+            taxon_present = True
+            if has_terms:
+                tterm = self.get(str(taxon_id))
+                if tterm is None:
+                    if strict_refs:
+                        raise ValueError(f"composition_marker_panels taxon {taxon_id!r} is not a registered taxon")
+                    taxon_present = False
+                elif tterm.get("type") != "taxon":
+                    raise ValueError(f"composition_marker_panels taxon {taxon_id!r} is not a registered taxon")
+            validated_anats: dict[str, dict[str, Any]] = {}
+            for anat_id, panel in anat_map.items():
+                if not isinstance(panel, dict):
+                    raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] must be a mapping")
+                src = panel.get("source")
+                if not isinstance(src, str) or not src.strip():
+                    raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] missing non-empty 'source'")
+                markers = panel.get("markers")
+                if not isinstance(markers, list) or not markers:
+                    raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] missing non-empty 'markers'")
+                panel_refs_present = taxon_present
+                if has_terms:
+                    aterm = self.get(str(anat_id))
+                    if aterm is None:
+                        if strict_refs:
+                            raise ValueError(f"composition_marker_panels anatomy {anat_id!r} is not a registered anatomy")
+                        panel_refs_present = False
+                    elif aterm.get("type") != "anatomy":
+                        raise ValueError(f"composition_marker_panels anatomy {anat_id!r} is not a registered anatomy")
+                for marker in markers:
+                    if not isinstance(marker, dict):
+                        raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] marker must be a mapping")
+                    gid = marker.get("gene_id")
+                    sym = marker.get("symbol")
+                    w = marker.get("weight")
+                    if not isinstance(gid, str) or not gid.strip():
+                        raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] marker missing gene_id")
+                    if not isinstance(sym, str) or not sym.strip():
+                        raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] marker {gid!r} missing symbol")
+                    if isinstance(w, bool) or not isinstance(w, (int, float)) or not math.isfinite(float(w)) or float(w) == 0.0:
+                        raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] marker {gid!r} invalid weight {w!r}")
+                    if has_terms:
+                        gterm = self.get(gid)
+                        if gterm is None:
+                            if strict_refs:
+                                raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] gene {gid!r} not in registry")
+                            panel_refs_present = False
+                        else:
+                            if gterm.get("type") != "gene":
+                                raise ValueError(f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] gene {gid!r} not in registry")
+                            if gterm.get("taxon") != taxon_id:
+                                raise ValueError(
+                                    f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] gene {gid!r} taxon {gterm.get('taxon')!r} != {taxon_id!r}"
+                                )
+                            if gterm.get("name", "").lower() != sym.lower():
+                                raise ValueError(
+                                    f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] gene {gid!r} symbol {sym!r} != {gterm.get('name')!r}"
+                                )
+                        ct = marker.get("cell_type")
+                        if ct is not None:
+                            cterm = self.get(str(ct))
+                            if cterm is None:
+                                if strict_refs:
+                                    raise ValueError(
+                                        f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] cell_type {ct!r} not in registry"
+                                    )
+                                panel_refs_present = False
+                            elif cterm.get("type") != "cell_type":
+                                raise ValueError(
+                                    f"composition_marker_panels[{taxon_id!r}][{anat_id!r}] cell_type {ct!r} not in registry"
+                                )
+                if panel_refs_present:
+                    validated_anats[anat_id] = panel
+            if validated_anats or strict_refs:
+                validated[taxon_id] = validated_anats
+        return validated
+
+    def composition_panel_for(self, taxon: str | None, anatomy: str | None) -> dict[str, Any] | None:
+        """Return the registered composition marker panel for ``(taxon, anatomy)`` or its nearest ancestor."""
+        if not isinstance(taxon, str) or not taxon.strip() or not isinstance(anatomy, str) or not anatomy.strip():
+            return None
+        taxon_panels = self.composition_marker_panels.get(taxon.strip())
+        if not isinstance(taxon_panels, dict) or not taxon_panels:
+            return None
+        raw_anat = anatomy.strip()
+        if raw_anat in taxon_panels:
+            return {**taxon_panels[raw_anat], "anatomy_id": raw_anat, "matched_via": "exact"}
+        term = self.get(raw_anat)
+        anat_id = term["id"] if (term is not None and term.get("type") == "anatomy") else None
+        if anat_id is None:
+            lowered = raw_anat.lower()
+            exact = [
+                h["id"]
+                for h in self.lookup(raw_anat, kind="anatomy", limit=10)
+                if h.get("name", "").lower() == lowered or any(s.lower() == lowered for s in h.get("synonyms", []))
+            ]
+            if len(exact) == 1:
+                anat_id = exact[0]
+        if anat_id is None:
+            return None
+        if anat_id in taxon_panels:
+            return {**taxon_panels[anat_id], "anatomy_id": anat_id, "matched_via": "exact"}
+        for anc in self.ancestors_of(anat_id):
+            aid = anc.get("id")
+            if aid in taxon_panels:
+                return {**taxon_panels[aid], "anatomy_id": aid, "matched_via": "ancestor"}
+        return None
 
     def cross_taxon_hits(self, raw_ids: Iterable[str], expected_taxon: str) -> dict[str, list[Any]]:
         """Check unresolved raw feature IDs against all taxa in the registry.
@@ -2517,13 +2743,13 @@ class Registry:
                         if prev is not None and prev != chebi:
                             raise RuntimeError(f"conflicting ChEMBL->ChEBI crosswalk entries for {chembl}: {prev} vs {chebi}")
                         merged[chembl] = chebi
-        self._crosswalk_chembl_to_chebi_cache = merged
         unknown = sorted({chebi for chebi in merged.values() if not self.exists(chebi, expected_types={"chemical"})})
         if unknown:
             raise ValueError(
                 f"ChEMBL->ChEBI crosswalk in {reg_dir} references unregistered or non-chemical ChEBI ID(s): "
                 f"{', '.join(unknown)}"
             )
+        self._crosswalk_chembl_to_chebi_cache = merged
         return self._crosswalk_chembl_to_chebi_cache
 
     def chembl_to_chebi_map(self) -> dict[str, str]:

@@ -21,7 +21,7 @@ from a4b.schema_v02 import (
     upgrade_v03_to_v04,
     validate_entry_docs,
 )
-from a4b.yaml_bounds import BoundedSafeLoader
+from a4b.yaml_bounds import BoundedSafeLoader, StrictBoundedSafeLoader
 
 QUESTS_FILE = Path(str(resources.files("a4b").joinpath("quests.yaml")))
 QUEST_COMPLETIONS_FILE = Path(str(resources.files("a4b").joinpath("quest_completions.yaml")))
@@ -41,6 +41,10 @@ _DEMO_PAPER_IDS = frozenset({"PMC0000001"})
 _SYMLINK_OID = "__SYMLINK__"
 _RAW_GIT_CHANGE_RE = re.compile(r":[0-7]{6} ([0-7]{6}) [0-9a-f]{40,64} ([0-9a-f]{40,64}) ([AMDT])")
 _REVIEWER_HANDLE_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+_CANONICAL_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_CANONICAL_ISO_TIMESTAMP_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:[Zz]|[+-]\d{2}:\d{2})?$"
+)
 _SCHEMA_VERSION = "0.1"
 
 
@@ -48,30 +52,7 @@ class QuestError(ValueError):
     """Raised when the quests manifest or a requested quest slug is invalid."""
 
 
-class _StrictQuestYamlLoader(BoundedSafeLoader):
-    """Bounded SafeLoader that refuses duplicate mapping keys."""
-
-    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
-        mapping: dict[Any, Any] = {}
-        for key_node, value_node in node.value:
-            key = self.construct_object(key_node, deep=deep)
-            try:
-                if key in mapping:
-                    raise yaml.constructor.ConstructorError(
-                        "while constructing a mapping",
-                        node.start_mark,
-                        f"found duplicate key {key!r}",
-                        key_node.start_mark,
-                    )
-            except TypeError as exc:
-                raise yaml.constructor.ConstructorError(
-                    "while constructing a mapping",
-                    node.start_mark,
-                    f"unhashable mapping key {key_node.value!r}",
-                    key_node.start_mark,
-                ) from exc
-            mapping[key] = self.construct_object(value_node, deep=deep)
-        return mapping
+_StrictQuestYamlLoader = StrictBoundedSafeLoader
 
 
 def _clean_text(value: object, field: str, slug: str, *, max_len: int) -> str:
@@ -106,27 +87,36 @@ def _query_syntax_problem(query: str) -> str | None:
     return None
 
 
-def _validate_completed_at(value: object, slug: str) -> str:
+def _parse_completed_at(value: object, slug: str) -> tuple[str, date]:
     if isinstance(value, bool):
         raise QuestError(f"quest {slug!r} completed_at must be an ISO date string")
     if isinstance(value, datetime):
-        return (
-            value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            if value.tzinfo is not None
-            else value.strftime("%Y-%m-%dT%H:%M:%S")
-        )
+        if value.tzinfo is not None:
+            utc_dt = value.astimezone(timezone.utc)
+            return utc_dt.strftime("%Y-%m-%dT%H:%M:%SZ"), utc_dt.date()
+        return value.strftime("%Y-%m-%dT%H:%M:%S"), value.date()
     if isinstance(value, date):
-        return value.isoformat()
+        return value.isoformat(), value
     cleaned = _clean_text(value, "completed_at", slug, max_len=40)
     try:
-        if len(cleaned) == 10:
-            date.fromisoformat(cleaned)
-        else:
-            iso_val = cleaned[:-1] + "+00:00" if cleaned.endswith("Z") else cleaned
-            datetime.fromisoformat(iso_val)
+        if _CANONICAL_ISO_DATE_RE.fullmatch(cleaned):
+            return cleaned, date.fromisoformat(cleaned)
+        if _CANONICAL_ISO_TIMESTAMP_RE.fullmatch(cleaned):
+            iso_val = cleaned[:-1] + "+00:00" if cleaned.endswith(("Z", "z")) else cleaned
+            parsed_dt = datetime.fromisoformat(iso_val)
+            utc_date = parsed_dt.astimezone(timezone.utc).date() if parsed_dt.tzinfo is not None else parsed_dt.date()
+            return cleaned, utc_date
     except ValueError as exc:
         raise QuestError(f"quest {slug!r} completed_at {cleaned!r} is not a valid ISO date/timestamp") from exc
-    return cleaned
+    raise QuestError(f"quest {slug!r} completed_at {cleaned!r} is not a valid ISO date/timestamp")
+
+
+def _validate_completed_at(value: object, slug: str) -> str:
+    return _parse_completed_at(value, slug)[0]
+
+
+def _completed_at_utc_date(value: object, slug: str) -> date:
+    return _parse_completed_at(value, slug)[1]
 
 
 def _validate_completed_by(
@@ -349,6 +339,15 @@ def _check_ledger_path(ledger_path: Path) -> None:
     _check_no_symlink_ancestors(ledger_path, "quest completions ledger")
 
 
+def _parse_quest_completions_text(raw_text: str, label: str) -> dict[str, dict[str, Any]]:
+    try:
+        data = yaml.load(raw_text, Loader=_StrictQuestYamlLoader)
+    except yaml.YAMLError as exc:
+        raise QuestError(f"{label} is not valid YAML: {exc}") from exc
+    excl_cf = frozenset(h.casefold() for h in LEADERBOARD_EXCLUDED_CONTRIBUTORS)
+    return _validate_completions_map(data, excluded_cf=excl_cf)
+
+
 def load_quest_completions(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
     """Load and strictly validate frozen quest completions from ``path``."""
     ledger_path = Path(QUEST_COMPLETIONS_FILE if path is None else path)
@@ -370,12 +369,20 @@ def load_quest_completions(path: str | Path | None = None) -> dict[str, dict[str
         raise
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise QuestError(f"{ledger_path.name} is not readable UTF-8 text: {exc}") from exc
+    return _parse_quest_completions_text(raw_text, ledger_path.name)
+
+
+def _parse_quests_text(raw_text: str, label: str) -> list[dict[str, Any]]:
     try:
         data = yaml.load(raw_text, Loader=_StrictQuestYamlLoader)
     except yaml.YAMLError as exc:
-        raise QuestError(f"{ledger_path.name} is not valid YAML: {exc}") from exc
-    excl_cf = frozenset(h.casefold() for h in LEADERBOARD_EXCLUDED_CONTRIBUTORS)
-    return _validate_completions_map(data, excluded_cf=excl_cf)
+        raise QuestError(f"{label} is not valid YAML: {exc}") from exc
+
+    if not isinstance(data, dict) or set(data) != {"quests"} or not isinstance(data["quests"], list) or not data["quests"]:
+        raise QuestError(f"{label} must hold one key, `quests`, mapping to a non-empty list of quests")
+
+    seen_slugs: set[str] = set()
+    return [_validate_quest_entry(entry, idx, seen_slugs) for idx, entry in enumerate(data["quests"])]
 
 
 def load_quests(path: str | Path | None = None) -> list[dict[str, Any]]:
@@ -390,16 +397,7 @@ def load_quests(path: str | Path | None = None) -> list[dict[str, Any]]:
         raw_text = src.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise QuestError(f"{src.name} is not readable UTF-8 text: {exc}") from exc
-    try:
-        data = yaml.load(raw_text, Loader=_StrictQuestYamlLoader)
-    except yaml.YAMLError as exc:
-        raise QuestError(f"{src.name} is not valid YAML: {exc}") from exc
-
-    if not isinstance(data, dict) or set(data) != {"quests"} or not isinstance(data["quests"], list) or not data["quests"]:
-        raise QuestError(f"{src.name} must hold one key, `quests`, mapping to a non-empty list of quests")
-
-    seen_slugs: set[str] = set()
-    return [_validate_quest_entry(entry, idx, seen_slugs) for idx, entry in enumerate(data["quests"])]
+    return _parse_quests_text(raw_text, src.name)
 
 
 def load_quests_by_slug(path: str | Path | None = None) -> dict[str, dict[str, Any]]:
@@ -946,21 +944,28 @@ def derive_quest_completions_from_git(
     existing_slugs: set[str] | frozenset[str] = frozenset(),
     reg: Any = None,
     repo_root: str | Path | None = None,
+    rev: str = "HEAD",
 ) -> dict[str, dict[str, Any]]:
-    """Derive completion snapshots from the earliest commit on HEAD's first-parent line reaching goal_count.
+    """Derive completion snapshots from the earliest commit on ``rev``'s first-parent line reaching goal_count.
 
     Snapshots derived only in memory remain sensitive to history rewrites or manifest edits until persisted
     into ``quest_completions.yaml`` via ``a4b freeze-quests``.
     """
+    if not isinstance(rev, str) or not rev or rev.startswith("-"):
+        raise QuestError(f"invalid git revision {rev!r}")
     candidates = [q for q in quests if q.get("status") == "active" and q["slug"] not in existing_slugs]
-    if not candidates:
+    if not candidates and rev == "HEAD":
         return {}
     papers_path = Path(papers_root)
     if not papers_path.is_dir():
+        if rev != "HEAD":
+            raise QuestError(f"{papers_path}: papers directory not found for git revision {rev!r}")
         return {}
 
     info = _git_stdout(papers_path, "rev-parse", "--is-shallow-repository", "--show-prefix")
     if info is None:
+        if rev != "HEAD":
+            raise QuestError(f"{papers_path}: not a git repository for git revision {rev!r}")
         return {}
     lines = info.decode("utf-8", "replace").splitlines()
     shallow = lines[0] if lines else ""
@@ -968,16 +973,12 @@ def derive_quest_completions_from_git(
     if shallow == "true":
         return {}
     try:
-        head_check = subprocess.run(
-            ["git", "-C", str(papers_path), "rev-parse", "--verify", "HEAD"],
-            capture_output=True,
-            timeout=_GIT_HISTORY_TIMEOUT_S,
-            check=False,
-            env={**os.environ, "LC_ALL": "C"},
-        )
-    except (OSError, subprocess.SubprocessError):
+        _resolve_git_commit(papers_path, rev)
+    except QuestError:
+        if rev != "HEAD":
+            raise
         return {}
-    if head_check.returncode != 0:
+    if not candidates:
         return {}
 
     log_out = _git_stdout(
@@ -991,6 +992,7 @@ def derive_quest_completions_from_git(
         "--raw",
         "-z",
         "--format=@%H %ct",
+        rev,
         "--",
         ".",
     )
@@ -1082,8 +1084,11 @@ def derive_quest_completions_from_git(
     active_target_pmcids = {p for q in remaining for p in q["pmcids"]}
     derived: dict[str, dict[str, Any]] = {}
     seen_slugs = {s.casefold() for s in existing_slugs}
+    max_commit_ts = 0
 
     for _commit_sha, commit_ts, events in commits:
+        if commit_ts > max_commit_ts:
+            max_commit_ts = commit_ts
         if not remaining:
             break
         if not events:
@@ -1166,7 +1171,7 @@ def derive_quest_completions_from_git(
                 entered_by_pmcid.pop(pmcid, None)
 
         still_remaining: list[dict[str, Any]] = []
-        commit_date = datetime.fromtimestamp(commit_ts, timezone.utc).strftime("%Y-%m-%d")
+        commit_date = datetime.fromtimestamp(max_commit_ts, timezone.utc).strftime("%Y-%m-%d")
         for quest in remaining:
             slug = quest["slug"]
             if not any(p in touched_pmcids for p in quest["pmcids"]):
@@ -1249,7 +1254,7 @@ def freeze_completed_quests(
 
     excl_src = LEADERBOARD_EXCLUDED_CONTRIBUTORS if excluded_contributors is None else excluded_contributors
     excl_cf = frozenset(h.casefold() for h in excl_src)
-    if papers_root is not None and completed_at is None:
+    if papers_root is not None:
         git_derived = derive_quest_completions_from_git(
             quest_list,
             papers_root,
@@ -1258,12 +1263,23 @@ def freeze_completed_quests(
             reg=reg,
             repo_root=repo_root,
         )
-        _ensure_git_history_for_at_goal_candidates(
-            quest_list,
-            papers_root,
-            papers_by_id=papers_by_id,
-            excluded_slugs=set(existing) | set(git_derived),
-        )
+        if completed_at is None:
+            _ensure_git_history_for_at_goal_candidates(
+                quest_list,
+                papers_root,
+                papers_by_id=papers_by_id,
+                excluded_slugs=set(existing) | set(git_derived),
+            )
+        else:
+            for slug, rec in git_derived.items():
+                requested_at, requested_date = _parse_completed_at(completed_at, slug)
+                git_date = _completed_at_utc_date(rec["completed_at"], slug)
+                if requested_date < git_date:
+                    raise QuestError(
+                        f"quest {slug!r} cannot be backdated to {requested_at!r} "
+                        f"(earliest goal commit in git history is {rec['completed_at']!r})"
+                    )
+                rec["completed_at"] = requested_at
     else:
         git_derived = {}
     if not persist:
@@ -1450,3 +1466,263 @@ def summarize_quests(
         "counts": counts,
         "quests": rows,
     }
+
+
+def _manifest_frozen_snapshot(
+    quest: dict[str, Any], *, excluded_cf: frozenset[str] = frozenset()
+) -> dict[str, Any] | None:
+    if quest.get("status") != "completed" and quest.get("completed_at") is None and quest.get("completed_by") is None:
+        return None
+    if quest.get("completed_at") is None or quest.get("completed_by") is None:
+        raise QuestError(f"quest {quest['slug']!r} has incomplete frozen completion fields")
+    pmcids = [p.strip().upper() for p in quest["pmcids"]]
+    goal_count = len(pmcids) if quest.get("goal_count") is None else int(quest["goal_count"])
+    return {
+        "completed_at": _validate_completed_at(quest["completed_at"], quest["slug"]),
+        "goal_count": goal_count,
+        "pmcids": pmcids,
+        "completed_by": _validate_completed_by(
+            quest["completed_by"], quest["slug"], max_papers=len(pmcids), excluded_cf=excluded_cf
+        ),
+    }
+
+
+def _check_frozen_record_against_git(
+    slug: str,
+    rec: dict[str, Any],
+    quest: dict[str, Any],
+    papers_root: Path,
+    *,
+    excluded_contributors: frozenset[str] | set[str] | None,
+    reg: Any,
+    repo_root: str | Path | None,
+) -> None:
+    probe_quest = {
+        "slug": slug,
+        "status": "active",
+        "pmcids": [p.strip().upper() for p in quest["pmcids"]],
+        "goal_count": len(quest["pmcids"]) if quest.get("goal_count") is None else int(quest["goal_count"]),
+    }
+    derived = derive_quest_completions_from_git(
+        [probe_quest],
+        papers_root,
+        excluded_contributors=excluded_contributors,
+        reg=reg,
+        repo_root=repo_root,
+    )
+    if slug not in derived:
+        raise QuestError(
+            f"quest completion {slug!r} cannot be frozen because git history has not reached goal_count"
+        )
+    git_rec = derived[slug]
+    rec_date = _completed_at_utc_date(rec["completed_at"], slug)
+    git_date = _completed_at_utc_date(git_rec["completed_at"], slug)
+    if rec_date < git_date:
+        raise QuestError(
+            f"quest completion {slug!r} completed_at {rec['completed_at']!r} is backdated before "
+            f"git goal commit date {git_rec['completed_at']!r}"
+        )
+    if rec["completed_by"] != git_rec["completed_by"]:
+        raise QuestError(
+            f"quest completion {slug!r} completed_by disagrees with git goal commit wall on {git_date.isoformat()}"
+        )
+
+
+def verify_quest_immutability(
+    base_quests: list[dict[str, Any]],
+    head_quests: list[dict[str, Any]],
+    base_completions: dict[str, dict[str, Any]],
+    head_completions: dict[str, dict[str, Any]],
+    *,
+    base_papers_root: str | Path | None = None,
+    head_papers_root: str | Path | None = None,
+    base_rev: str = "HEAD",
+    excluded_contributors: frozenset[str] | set[str] | None = None,
+    reg: Any = None,
+    repo_root: str | Path | None = None,
+) -> None:
+    """Verify append-only ledger invariants, frozen manifest immutability, and no backdated completions."""
+    excl_src = LEADERBOARD_EXCLUDED_CONTRIBUTORS if excluded_contributors is None else excluded_contributors
+    excl_cf = frozenset(h.casefold() for h in excl_src)
+
+    base_ledger = _validate_completions_map(base_completions, excluded_cf=excl_cf)
+    head_ledger = _validate_completions_map(head_completions, excluded_cf=excl_cf)
+    _validate_ledger_against_quests(base_ledger, base_quests)
+    _validate_ledger_against_quests(head_ledger, head_quests)
+
+    base_by_slug = {q["slug"]: q for q in base_quests}
+    head_by_slug = {q["slug"]: q for q in head_quests}
+
+    for slug, base_rec in base_ledger.items():
+        if slug not in head_ledger:
+            raise QuestError(f"quest completions ledger is append-only: cannot remove {slug!r}")
+        head_rec = head_ledger[slug]
+        if head_rec != base_rec:
+            raise QuestError(f"quest completions ledger is immutable: cannot alter existing entry {slug!r}")
+
+    for slug, base_q in base_by_slug.items():
+        base_frozen = _manifest_frozen_snapshot(base_q, excluded_cf=excl_cf)
+        if base_frozen is None:
+            continue
+        if slug not in head_by_slug:
+            raise QuestError(f"completed quest {slug!r} cannot be removed from manifest")
+        head_q = head_by_slug[slug]
+        if head_q.get("status") not in ("completed", "archived"):
+            raise QuestError(f"completed quest {slug!r} cannot be reopened to status {head_q.get('status')!r}")
+        head_frozen = _manifest_frozen_snapshot(head_q, excluded_cf=excl_cf)
+        if head_frozen != base_frozen:
+            raise QuestError(f"completed quest {slug!r} manifest completion record is immutable")
+
+    if base_papers_root is not None and _git_history_problem(Path(base_papers_root)) is None:
+        base_git_derived = derive_quest_completions_from_git(
+            base_quests,
+            base_papers_root,
+            excluded_contributors=excl_src,
+            existing_slugs=set(base_ledger),
+            reg=reg,
+            repo_root=repo_root,
+            rev=base_rev,
+        )
+        for slug in base_git_derived:
+            base_q = base_by_slug[slug]
+            if slug not in head_by_slug:
+                raise QuestError(f"quest {slug!r} reached goal in base history and cannot be removed from manifest")
+            head_q = head_by_slug[slug]
+            b_pmcids = [p.strip().upper() for p in base_q["pmcids"]]
+            h_pmcids = [p.strip().upper() for p in head_q["pmcids"]]
+            b_goal = len(b_pmcids) if base_q.get("goal_count") is None else int(base_q["goal_count"])
+            h_goal = len(h_pmcids) if head_q.get("goal_count") is None else int(head_q["goal_count"])
+            if h_pmcids != b_pmcids or h_goal != b_goal:
+                raise QuestError(
+                    f"quest {slug!r} reached goal in base history; cannot modify targets or goal_count"
+                )
+            if (
+                head_q.get("status") != "active"
+                and slug not in head_ledger
+                and _manifest_frozen_snapshot(head_q, excluded_cf=excl_cf) is None
+            ):
+                raise QuestError(
+                    f"quest {slug!r} reached goal in base history; freeze completion before archiving"
+                )
+
+    check_papers = head_papers_root if head_papers_root is not None else base_papers_root
+    if check_papers is not None and _git_history_problem(Path(check_papers)) is None:
+        papers_path = Path(check_papers)
+        for slug in sorted(set(head_ledger) - set(base_ledger)):
+            _check_frozen_record_against_git(
+                slug,
+                head_ledger[slug],
+                head_by_slug[slug],
+                papers_path,
+                excluded_contributors=excl_src,
+                reg=reg,
+                repo_root=repo_root,
+            )
+        for slug, head_q in head_by_slug.items():
+            head_frozen = _manifest_frozen_snapshot(head_q, excluded_cf=excl_cf)
+            if head_frozen is None:
+                continue
+            base_q = base_by_slug.get(slug)
+            if base_q is not None and _manifest_frozen_snapshot(base_q, excluded_cf=excl_cf) is not None:
+                continue
+            _check_frozen_record_against_git(
+                slug,
+                head_frozen,
+                head_q,
+                papers_path,
+                excluded_contributors=excl_src,
+                reg=reg,
+                repo_root=repo_root,
+            )
+
+
+def _resolve_git_commit(repo_root: Path, ref: str) -> str:
+    if not isinstance(ref, str) or not ref or ref.startswith("-"):
+        raise QuestError(f"invalid git reference {ref!r}")
+    try:
+        proc = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo_root),
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                "--end-of-options",
+                f"{ref}^{{commit}}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=_GIT_HISTORY_TIMEOUT_S,
+            check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise QuestError(f"{repo_root}: git rev-parse failed for {ref!r} ({type(exc).__name__}: {exc})") from exc
+    commit_oid = proc.stdout.strip()
+    if proc.returncode != 0 or not commit_oid or set(commit_oid) == {"0"}:
+        raise QuestError(f"{repo_root}: git revision {ref!r} does not resolve to a commit")
+    return commit_oid
+
+
+def _git_blob_text_at_ref(repo_root: Path, ref: str, rel_path: str) -> str | None:
+    commit_oid = _resolve_git_commit(repo_root, ref)
+    try:
+        exists = subprocess.run(
+            ["git", "-C", str(repo_root), "cat-file", "-e", f"{commit_oid}:{rel_path}"],
+            capture_output=True,
+            timeout=_GIT_HISTORY_TIMEOUT_S,
+            check=False,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise QuestError(f"{repo_root}: git cat-file failed ({type(exc).__name__}: {exc})") from exc
+    if exists.returncode != 0:
+        return None
+    raw = _git_stdout(repo_root, "show", f"{commit_oid}:{rel_path}")
+    if raw is None:
+        raise QuestError(f"{repo_root}: failed to read {ref}:{rel_path}")
+    if len(raw) > _MAX_LEDGER_BYTES:
+        raise QuestError(f"{ref}:{rel_path} exceeds {_MAX_LEDGER_BYTES} bytes")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise QuestError(f"{ref}:{rel_path} is not valid UTF-8 text: {exc}") from exc
+
+
+def verify_quest_immutability_against_git_ref(
+    repo_root: str | Path,
+    base_ref: str = "HEAD~1",
+    *,
+    quests_rel: str = "src/a4b/quests.yaml",
+    completions_rel: str = "src/a4b/quest_completions.yaml",
+    papers_rel: str = "papers",
+    reg: Any = None,
+) -> None:
+    """Verify working-tree quests.yaml and quest_completions.yaml against ``base_ref`` in ``repo_root``."""
+    root = Path(repo_root)
+    base_commit = _resolve_git_commit(root, base_ref)
+    head_quests = load_quests(root / quests_rel)
+    head_completions = load_quest_completions(root / completions_rel)
+
+    base_quests_raw = _git_blob_text_at_ref(root, base_commit, quests_rel)
+    base_completions_raw = _git_blob_text_at_ref(root, base_commit, completions_rel)
+    base_quests = _parse_quests_text(base_quests_raw, f"{base_ref}:{quests_rel}") if base_quests_raw is not None else []
+    base_completions = (
+        _parse_quest_completions_text(base_completions_raw, f"{base_ref}:{completions_rel}")
+        if base_completions_raw is not None
+        else {}
+    )
+    papers_path = root / papers_rel
+    base_papers = papers_path if papers_path.is_dir() else None
+    verify_quest_immutability(
+        base_quests,
+        head_quests,
+        base_completions,
+        head_completions,
+        base_papers_root=base_papers,
+        head_papers_root=base_papers,
+        base_rev=base_commit,
+        reg=reg,
+        repo_root=root,
+    )

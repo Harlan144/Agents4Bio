@@ -598,7 +598,10 @@ def test_workflows_instrumented_with_sha_pinned_upload_and_preserved_security() 
         assert wf["permissions"] == {}
         jobs = wf["jobs"]
         assert set(jobs) == expected_jobs, f"{wf_name}: unexpected jobs {set(jobs)}"
-        if wf_name != "pages.yml":
+        if wf_name == "paper_gate.yml":
+            assert set(re.findall(r"secrets\.\w+", raw)) == {"secrets.A4B_READ_APP_PRIVATE_KEY"}
+            assert "A4B_APP_PRIVATE_KEY" not in raw
+        elif wf_name != "pages.yml":
             assert "secrets." not in raw, f"{wf_name}: unexpected secrets.* reference"
 
         for job_name, job in jobs.items():
