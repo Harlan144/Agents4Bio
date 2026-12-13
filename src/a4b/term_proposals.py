@@ -34,7 +34,7 @@ from a4b.paper_text import (
     default_cache_dir as default_text_cache_dir,
     fetch_open_access_text,
 )
-from a4b.registry import CURATED_SYNONYM_BLOCKLIST, Registry, find_repo_root
+from a4b.registry import CURATED_SYNONYM_BLOCKLIST, Registry, find_repo_root, is_plant_taxon
 from a4b.submit import validate_paper_id, validate_repo
 
 USER_AGENT = catalogue.USER_AGENT
@@ -130,6 +130,7 @@ ONTOLOGY_CURIE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^NCBITaxon:[0-9]+$"),
     re.compile(r"^GO:[0-9]{7}$"),
     re.compile(r"^PO:[0-9]{7}$"),
+    re.compile(r"^WBbt:[0-9]{7}$"),
     re.compile(r"^PATO:[0-9]{7}$"),
     re.compile(r"^FPLX:[A-Za-z0-9_.-]+$"),
 )
@@ -137,6 +138,9 @@ ONTOLOGY_CURIE_PATTERNS: tuple[re.Pattern[str], ...] = (
 GENE_CURIE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^ENS[A-Z]*G[0-9]{11}$"),
     re.compile(r"^AT[1-5MC]G[0-9]{5}$"),
+    re.compile(r"^Os[0-9]{2}g[0-9]{7}$"),
+    re.compile(r"^ENSRNA[0-9]+$"),
+    re.compile(r"^EPlORYSAT[0-9]+$"),
     re.compile(r"^FBgn[0-9]{7}$"),
     re.compile(r"^WBGene[0-9]{8}$"),
 )
@@ -295,12 +299,37 @@ def compute_dedup_keys(
     return dedup_key, curie_key, keys
 
 
-def validate_candidate_curie(curie: str | None, kind: str, reg: Registry | None = None) -> str | None:
+def validate_candidate_curie(
+    curie: str | None,
+    kind: str,
+    reg: Registry | None = None,
+    taxon: str | None = None,
+) -> str | None:
     if curie is None:
         return None
     cleaned = _clean_single_line(curie, "candidate_curie", required=False, max_len=200)
     if not cleaned or cleaned.upper() == "NONE":
         return None
+    if cleaned.startswith("WBbt:"):
+        if kind != "anatomy" or not re.fullmatch(r"^WBbt:[0-9]{7}$", cleaned):
+            raise TermProposalError(
+                f"candidate_curie {cleaned!r} does not match an allowed format/v0.4 CURIE pattern for kind {kind!r}"
+            )
+        if taxon is not None and taxon != "NCBITaxon:6239":
+            raise TermProposalError(
+                f"candidate_curie {cleaned!r} (WBbt) is scoped to Caenorhabditis elegans (NCBITaxon:6239) anatomy, got taxon {taxon!r}"
+            )
+        return cleaned
+    if cleaned.startswith("PO:"):
+        if kind != "anatomy" or not re.fullmatch(r"^PO:[0-9]{7}$", cleaned):
+            raise TermProposalError(
+                f"candidate_curie {cleaned!r} does not match an allowed format/v0.4 CURIE pattern for kind {kind!r}"
+            )
+        if taxon is not None and not is_plant_taxon(taxon, reg=reg):
+            raise TermProposalError(
+                f"candidate_curie {cleaned!r} (PO) is scoped to plant anatomy, got non-plant taxon {taxon!r}"
+            )
+        return cleaned
     if any(pat.fullmatch(cleaned) for pat in ONTOLOGY_CURIE_PATTERNS):
         return cleaned
     if kind in GENE_KINDS:
@@ -728,7 +757,7 @@ def validate_and_build_item(
     if clean_taxon is not None and not _TAXON_RE.fullmatch(clean_taxon):
         raise TermProposalError(f"taxon must match NCBITaxon:<digits>, got {clean_taxon!r}")
 
-    clean_curie = validate_candidate_curie(candidate_curie, clean_kind, reg=reg)
+    clean_curie = validate_candidate_curie(candidate_curie, clean_kind, reg=reg, taxon=clean_taxon)
     clean_uri = validate_official_uri(official_uri)
 
     resolved_type = _clean_single_line(proposal_type, "proposal_type", required=False, max_len=100)

@@ -127,10 +127,20 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - id: app_token
+        name: Mint read-only GitHub App token
+        if: vars.A4B_READ_APP_ID != ''
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ vars.A4B_READ_APP_ID }}
+          private-key: ${{ secrets.A4B_READ_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: read
+          permission-actions: read
       - name: Snapshot GitHub API rate limit (pre)
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
         run: |
           python3 -I scripts/_paper_gate/telemetry.py snapshot \
             --phase pre \
@@ -142,7 +152,7 @@ jobs:
       - id: pushbound
         name: Stdlib bound on runs per triggering account
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
           GH_REPO: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
@@ -158,7 +168,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
         run: |
           python3 -I scripts/_paper_gate/telemetry.py finalize \
             --job pushbound \
@@ -210,10 +220,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - id: app_token
+        name: Mint read-only GitHub App token
+        if: vars.A4B_READ_APP_ID != ''
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ vars.A4B_READ_APP_ID }}
+          private-key: ${{ secrets.A4B_READ_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: read
+          permission-metadata: read
       - name: Snapshot GitHub API rate limit (pre)
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
         run: |
           python3 -I scripts/_paper_gate/telemetry.py snapshot \
             --phase pre \
@@ -245,7 +265,7 @@ jobs:
       - id: check
         name: Run trusted paper gate check
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}
@@ -272,7 +292,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
         run: |
           python3 -I scripts/_paper_gate/telemetry.py finalize \
             --job gate \
