@@ -1,0 +1,50 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13401744
+claims_sha256: 4d3b0b7f4cf61ab5e3e8fd28e8ab3a6862a1a4414a89711c0a6a6fdc56672683
+claims_content_sha256: 2dc07a1e2de4599f827e0282d0b5798122a994b9673a8a77b66376a79cae6281
+provenance:
+  reviewer: cconvalexius
+  reviewer_id: 161522450
+  model: claude-opus-5
+  reviewed_at: '2026-12-12'
+verdicts:
+- claim_id: PMC13401744.c01
+  verdict: agrees
+  quote: 'Using LGG-1 reporters, we found that animals overexpressing cah-4 in AMsh glia display increased LGG-1 fluorescence and a higher number of fluorescent puncta in these cells, consistent with elevated autophagosome formation.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (A)'
+  note: 'Direction, outcome and comparator all match. The Figure 1A legend defines the panel as "Quantification of the number of LGG-1 puncta (autophagosomes) in AMsh glia of WT and cah-4 overexpression nematodes ... n = 33 and 36 AMsh glial cells", which fixes the endpoint as a per-cell puncta count and matches the entry unit "count per cell" and the experiment n. The paper labels the comparator only "WT", but a dFP::LGG-1 puncta count cannot be made in N2, and the Reagents table lists BLC969 as the reporter-only strain and BLC1128 as that reporter plus the blcEx643 cah-4 array, so the entry naming BLC969 is the only reading the strain list allows. Caveat recorded for the whole entry: reported_stats carries read_from_figure true, and the figure image could not be staged (see the note on c04), so the single star / p < 0.05 assigned to this panel specifically could not be confirmed. Only "significant" is supported, by the legend sentence "* and **** indicate p < 0.05 and 0.0001, respectively".'
+- claim_id: PMC13401744.c05
+  verdict: agrees
+  quote: 'In animals expressing neuronal polyQ (Q67), overexpression of cah-4 in AMsh glia resulted in reduced aggregate accumulation at day 1 and day 5 of adulthood.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (E)'
+  note: 'The sentence names day 1 explicitly and the direction is a reduction, matching predicate decreases. Panel (E) is "Quantification of polyQ aggregates in WT and cah-4 overexpression nematodes at day 1 of adulthood. n = 28 worms per genotype", so the unit "count per worm" and the day-1 context are the paper''s own, and the n matches the entry''s polyq_day1 experiment. The comparator strain AM44 (rmIs190[rgef-1p::Q67::CFP]) versus BLC1126 (the same array plus blcEx643) is read off the Reagents table. The four-star / p < 0.0001 assignment to this panel could not be confirmed (figure image unavailable).'
+- claim_id: PMC13401744.c06
+  verdict: agrees
+  quote: 'In animals expressing neuronal polyQ (Q67), overexpression of cah-4 in AMsh glia resulted in reduced aggregate accumulation at day 1 and day 5 of adulthood.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (F)'
+  note: 'Same sentence covers day 5 explicitly, and panel (F) is "Same as in E for day 5 of adulthood. n = 29 and 30 worms, respectively", matching the entry''s polyq_day5 experiment n and the per-worm unit. Direction, comparator and outcome all match. The four-star / p < 0.0001 assignment to this panel could not be confirmed (figure image unavailable).'
+- claim_id: PMC13401744.c04
+  verdict: agrees
+  quote: 'In addition, using a whole-body lgg-1p::gfp:: lgg-1 reporter, we observed increased autophagy across the organism.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (D)'
+  note: 'I doubted this one: unlike the glial sentence, the Description sentence says only "increased autophagy across the organism" and does not separate fluorescence from puncta, so the fluorescence-specific direction is not in prose. The legend settles the endpoint: panel (D) is "Quantification of LGG-1 fluorescence intensity in the whole animal in WT and cah-4 overexpression nematodes. Fluorescence values were normalized to WT. n = 23 and 26 worms", matching the entry unit, the systemic_reporter n and the Methods wording "expressed as a percentage of wild type". DA2123 carries adIs2122 alone, BLC1127 with the cah-4 array, so the comparator holds. Figure availability: prep-paper and a4b fetch-figures both refuse this paper ("the article XML names no figure image"), and supplements.json shows the figure only as non-figure media (25789430-2026-micropub.biology.002259.jpg, 77697 bytes) neither command will stage, so no panel bracket could be read and the single star here is unverified.'
+- claim_id: PMC13401744.c03
+  verdict: agrees
+  quote: 'In addition, using a whole-body lgg-1p::gfp:: lgg-1 reporter, we observed increased autophagy across the organism.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (C)'
+  note: 'Panel (C) is "Quantification of the number of LGG-1 puncta (autophagosomes) across the whole animal in WT and cah-4 overexpression nematodes, indicating global autophagy levels. n = 23 and 26 worms", which matches the entry''s per-worm puncta count and the systemic_reporter n. Direction (increase) and comparator (DA2123 reporter control) both hold. The entry''s note that three to five stitched 20x fields were used per worm and that fields were not counted as animals is faithful to the Methods. The four-star / p < 0.0001 assignment to this panel could not be confirmed (figure image unavailable, as set out for c04).'
+- claim_id: PMC13401744.c07
+  verdict: conflicts
+  quote: 'Using LGG-1 reporters, we found that animals overexpressing cah-4 in AMsh glia display increased LGG-1 fluorescence and a higher number of fluorescent puncta in these cells, consistent with elevated autophagosome formation.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (A); title'
+  note: 'The claim records direction decrease for LGG-1 puncta per AMsh glial cell under glial cah-4 overexpression against the BLC969 reporter control. The paper reports the opposite: animals overexpressing cah-4 in AMsh glia "display increased LGG-1 fluorescence and a higher number of fluorescent puncta in these cells"; the opening paragraph says cah-4 overexpression "increases autophagy locally and systemically"; the title says it "promotes glial and systemic autophagy". Panel (A) is the only AMsh glial puncta count and no panel of Figure 1 reports a reduction of glial LGG-1 puncta. The claim is also internally inconsistent (predicate increases, direction decrease), but the verdict rests on the paper. Judged on the paper alone; the id is absent from the entry''s claims.yaml, which stops at c06, and that played no part in the verdict.'
+- claim_id: PMC13401744.c02
+  verdict: agrees
+  quote: 'Using LGG-1 reporters, we found that animals overexpressing cah-4 in AMsh glia display increased LGG-1 fluorescence and a higher number of fluorescent puncta in these cells, consistent with elevated autophagosome formation.'
+  where: 'Description, paragraph 4; Figure 1 legend, panel (B)'
+  note: 'The quoted sentence names increased LGG-1 fluorescence in AMsh glia directly, and panel (B) is "Quantification of LGG-1 fluorescence intensity in AMsh glia of WT and cah-4 overexpression nematodes ... Fluorescence values were normalized to WT. n = 33 and 36 AMsh glial cells", matching the entry''s unit "percent of matched control" and the glial_reporter n. Direction, comparator and outcome match, and the entry is appropriately careful in its note that the endpoint is reporter signal rather than autophagic flux, since the paper measures no flux (no lysosomal-block or LGG-1 cleavage control). The four-star / p < 0.0001 assignment to this panel could not be confirmed (figure image unavailable, as set out for c04).'
