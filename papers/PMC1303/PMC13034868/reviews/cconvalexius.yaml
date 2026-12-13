@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13034868
+claims_sha256: 3f932abe3fd083d52eee21c0f0f38b92e77a0b16c644d6d369b3f45ea9b48e12
+claims_content_sha256: 76ff4ce508f1a4444f5c7b0570a8da13450b1b3b1fba611f3d7f26a66f51e4d8
+provenance:
+  reviewer: cconvalexius
+  reviewer_id: 161522450
+  model: claude-opus-5
+  reviewed_at: '2026-12-12'
+verdicts:
+- claim_id: PMC13034868.c27
+  verdict: different_form
+  overclaim: true
+  quote: However, unlike COAD samples, FAP patients and FAP-derived organoids showed no positive correlations between GPR182+ PSCs and PD-L1 or CTLA-4 levels (Figs. S6B, S6C, S7B, S7C).
+  where: 'Results, Predictive value of GPR182+ PSCs in prognosis, immunotherapy, and drug response; Figs. S7B, S7C'
+  note: Substance is supported for the organoid context, but the paper only rules out a POSITIVE correlation; it never reports a test showing the association was null. The entry records significance not_significant and predicate not_associated_with, which asserts a tested null the text does not state, and the cited panels (Figs. S7B, S7C) sit in the supplementary Word file (peerj-14-20704-s001.docx), which is not part of the staged figures, so the statistical claim could not be confirmed. A significant negative correlation would also satisfy the sentence as written.
+- claim_id: PMC13034868.c13
+  verdict: agrees
+  quote: Immunofluorescence studies further validated the co-expression of GPR182 with LGR5 at the base of the intestinal crypt (Figs. 3D, 3E).
+  where: 'Results, Identification of GPR182+ PSCs; Figure 3E'
+  note: Figure 3E shows GPR182 (green) and LGR5 (red) staining with DAPI in sectioned colonic crypts of precancerous mucosa from CRC patients, matching context ctx_crc_mucosa_if.
+- claim_id: PMC13034868.c07
+  verdict: agrees
+  quote: By contrast, S3 had the highest stemness and EMT scores, indicating that subpopulation S3 exhibits more aggressive phenotypes than S1 and has a greater potential to progress to advanced adenoma and carcinoma.
+  where: 'Results, Stratification of FAP patients upon epithelial cell signatures from single-cell analysis; Figure 2E'
+  note: Panel 2E is labelled "Anova, p <0.01" and shows S3 highest (median about 0.83), S1 relatively high (about 0.63), S4 about 0.47 and S2 lowest (about 0.20), matching the entry note and the recorded p_value below 0.01.
+- claim_id: PMC13034868.c24
+  verdict: agrees
+  quote: Based on the CGP 2016 database, patients with high GPR182+ PSC scores tended to show increased response rates to AT-7519, AZD8055, and rapamycin.
+  where: 'Results, Predictive value of GPR182+ PSCs in prognosis, immunotherapy, and drug response; Figure 5D'
+  note: Direction, comparator (high vs low GPR182+ PSC score) and the untested "tended to" framing all match. The entry note spells the GDSC v2 agent PFI3 while the Results text spells it PF13; the Figure 5D row label reads PFI3, so the note follows the panel, not an invented name.
+- claim_id: PMC13034868.c17
+  verdict: agrees
+  quote: Of note, more than 15 significant ligand-receptor pairs involved GPR182+ PSCs, with M2 macrophages providing the most of interacting ligands and receptors, highlighting the pivotal regulatory role of M2 macrophages on GPR182+ PSCs.
+  where: 'Results, The interplay between GPR182+ PSCs and immune cells; Figure 4A-B'
+  note: The CellPhoneDB methods set significance at p < 0.05, matching reported_stats.threshold_p. The entry note on paracrine PDGF, on GAS/SEMA3/TGF-beta/GRN with M2 macrophages, and on autocrine GUCA/PARS/MK reproduces the same Results paragraph.
+- claim_id: PMC13034868.c22
+  verdict: agrees
+  quote: By analyzing TCGA COAD cohort, we found that GPR182+ PSC score positively correlated with PD-L1 (p = 0.04, r = 0.61) and CTLA4 expression (p = 0.02, r = 0.42) (Figs. 5B, 5C).
+  where: 'Results, Predictive value of GPR182+ PSCs in prognosis, immunotherapy, and drug response; Figure 5B'
+  note: Panel 5B plots PDL1(CD274) against GPR182+PSC_score with "P = 0.04" and "r = 0.61" and a rising fit, confirming the positive direction and the recorded p_value of 0.04.
+- claim_id: PMC13034868.c03
+  verdict: agrees
+  quote: Cluster 5 exhibited the highest expression of Ki-67 (proliferation marker), whereas Cluster 6 showed the highest expression of HLA-DRA (immune marker), indicating differences in proliferation activity and mucosal immune responses.
+  where: 'Results, Epithelial heterogeneity landscape in FAP; Figure 1D'
+  note: In the HLA-DRA violin row of Figure 1D, cluster 6 is the only cluster with a broad distribution above zero; all other clusters 0-12 are flat. No statistical test is shown, matching significance asserted_without_test.
+- claim_id: PMC13034868.c29
+  verdict: conflicts
+  quote: By analyzing TCGA COAD cohort, we found that GPR182+ PSC score positively correlated with PD-L1 (p = 0.04, r = 0.61) and CTLA4 expression (p = 0.02, r = 0.42) (Figs. 5B, 5C).
+  where: 'Results, Predictive value of GPR182+ PSCs in prognosis, immunotherapy, and drug response; Figure 5C'
+  note: The claim keeps predicate positively_associated_with but records direction decrease. The paper reports the opposite direction - a positive Spearman correlation of CTLA4 with the GPR182+ PSC score in TCGA-COAD (P = 0.02, r = 0.42), and panel 5C plots CTLA4 against GPR182+PSC_score with an upward fitted curve rising from about 1 at score 2 to about 6 at score 15. The Discussion repeats "a strong positive correlation between the abundance of GPR182+ PSCs and the expression of immune checkpoint molecules, PD-L1 and CTLA-4, in COAD samples". The claim is also internally inconsistent, since a positive association cannot have direction decrease.
+- claim_id: PMC13034868.c06
+  verdict: agrees
+  quote: Among the four subpopulations, S1 exhibited low hypoxia and EMT scores but a relatively high stemness score.
+  where: 'Results, Stratification of FAP patients upon epithelial cell signatures from single-cell analysis; Figure 2D'
+  note: Panel 2D is labelled "Anova, p <0.01" and the HIF Score rises monotonically from S1 (about 0.05) to S2 (about 0.42), S3 (about 0.82) and S4 (about 0.93), matching the entry note and the recorded p_value below 0.01.
+- claim_id: PMC13034868.c11
+  verdict: agrees
+  quote: Validation using the remaining 30% of samples (59 out of 195 samples) verified that the specificity and sensitivity were reliable and reproducible (Figs. 3B, 3C).
+  where: 'Results, Identification of GPR182+ PSCs; Figure 3B-C'
+  note: Panel 3C legend reads AUC_XGBoost 0.831, AUC_SVM 0.738, AUC_RF 0.628 on the held-out 30% split, supporting method_value 0.831 and comparison_outcome outperforms. Caveat on the entry note, not on the claim - the paper's text does say cluster 5 was the most significant contributor in all three algorithms, but in panel 3B that is clear-cut only for XGBoost; in the SVM accuracy row cluster 9 is at least as high, and in the RF RMSD row clusters 4, 6 and 7 are level with cluster 5.
+- claim_id: PMC13034868.c20
+  verdict: agrees
+  quote: Immunofluorescence images confirmed that GPR182+ cells were closely juxtaposed to CD11b+/CD206+ M2 macrophages (Fig. 4F) and resided within a short distance of CD8a+ T cells (Fig. S5B), indicating their interaction with M2 macrophages and CD8a+ T cells.
+  where: 'Results, The interplay between GPR182+ PSCs and immune cells; Figure 4F'
+  note: Figure 4F shows GPR182 staining in sectioned colonic mucosa (the precancerous colon mucosa from CRC patients described in the Immunofluorescence methods), supporting presence in UBERON:0000317 as a descriptive, untested localisation.
