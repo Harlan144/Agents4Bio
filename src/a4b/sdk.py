@@ -161,6 +161,7 @@ def read_10x_mtx_pseudobulk(
     allow_missing_barcodes: bool = False,
     max_memory_mb: float | None = None,
     return_report: bool = False,
+    require_integer: bool = False,
 ) -> _pd.Series | tuple[_pd.Series, dict[str, _Any]]:
     """Stream a 10x MatrixMarket triplet into a pseudobulk count Series without densifying the cell matrix.
     Pass `return_report=True` to receive `(series, report)` with explicit exclusion counts and dropped feature IDs."""
@@ -177,6 +178,7 @@ def read_10x_mtx_pseudobulk(
         allow_missing_barcodes=allow_missing_barcodes,
         max_memory_mb=max_memory_mb,
         return_report=return_report,
+        require_integer=require_integer,
     )
 
 
@@ -221,6 +223,7 @@ def read_10x_h5_pseudobulk(
     max_memory_mb: float | None = None,
     chunk_size: int = 500_000,
     return_report: bool = False,
+    require_integer: bool = False,
 ) -> _pd.Series | tuple[_pd.Series, dict[str, _Any]]:
     """Read a 10x CellRanger v3 or v2 HDF5 matrix in bounded chunks and aggregate to pseudobulk.
     Pass `return_report=True` to receive `(series, report)` with explicit exclusions."""
@@ -237,6 +240,7 @@ def read_10x_h5_pseudobulk(
         max_memory_mb=max_memory_mb,
         chunk_size=chunk_size,
         return_report=return_report,
+        require_integer=require_integer,
     )
 
 

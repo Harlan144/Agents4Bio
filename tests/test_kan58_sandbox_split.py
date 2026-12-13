@@ -103,23 +103,27 @@ def test_two_steps_equal_single_command_exactly(staged: dict[str, Path], tmp_pat
 
 
 def test_output_matches_stored_origin_main_loosely(staged: dict[str, Path]) -> None:
-    """Regression check against the demo output stored by KAN-63 (data-chosen normalization; the demo uses library
-    size). Effects, z and p are O(1) or smaller and library versions move values that are truly zero by ~1e-15, so
-    compare with atol=rtol=1e-9. Degenerate rows are handled below. normalization_method and normalization_flag are
-    compared exactly; normalization_detail is skipped because it prints rounded numbers already compared above."""
+    """Regression check against the demo output stored by KAN-63 for m0/m1, plus KAN-67 m2 invariants."""
     run_models_from_tables(staged["ds"], staged["tables"], staged["out"], staged["sha"])
     new_df, new_rec = _frames_and_receipt(staged["out"])
     old_df = pd.read_parquet(GOLDEN / VECTOR)
-    degenerate = (old_df["std_error"].abs() < 1e-6) | (new_df["std_error"].abs() < 1e-6)
-    assert degenerate.sum() <= 2
-    # A row with effect and standard error both ~0 (a feature adjusted for itself) has a p-value that is a ratio of two
-    # rounding errors. Its p, z and, through Benjamini-Hochberg, every q in the same model are not comparable across
-    # library versions, so those are skipped for that row / model. Effect and std_error are compared on all rows.
-    bad_model = old_df["model_id"].isin(old_df.loc[degenerate, "model_id"])
-    for col, skip in (("p_value", degenerate), ("z_stat", degenerate), ("q_value", bad_model)):
-        pd.testing.assert_series_equal(old_df.loc[~skip, col], new_df.loc[~skip, col], check_exact=False, rtol=1e-9, atol=1e-9)
-    keep = [c for c in old_df.columns if c not in ("p_value", "z_stat", "q_value", "normalization_detail")]
-    pd.testing.assert_frame_equal(old_df[keep], new_df[keep], check_exact=False, rtol=1e-9, atol=1e-9)
+    m01 = old_df["model_id"].isin(["m0_author", "m1_replicate_adjusted"])
+    keep = [c for c in old_df.columns if c != "normalization_detail"]
+    pd.testing.assert_frame_equal(
+        old_df.loc[m01, keep].reset_index(drop=True),
+        new_df.loc[new_df["model_id"].isin(["m0_author", "m1_replicate_adjusted"]), keep].reset_index(drop=True),
+        check_exact=False,
+        rtol=1e-9,
+        atol=1e-9,
+    )
+    m2 = new_df[new_df["model_id"] == "m2_composition_adjusted"].set_index("feature_id")
+    assert not (m2["std_error"].dropna().abs() < 1e-6).any()
+    assert bool(m2["model_dependent"].all())
+    assert set(m2["model_dependency_label"]) == {"model-dependent"}
+    panel_markers = ["ENSMUSG00000029368", "ENSMUSG00000024621", "ENSMUSG00000025902"]
+    for gid in panel_markers:
+        assert m2.loc[gid, "model_status"] == "not_estimable_adjusted_marker"
+        assert m2.loc[gid, ["effect", "std_error", "p_value", "q_value", "z_stat"]].isna().all()
     assert json.loads((GOLDEN / "receipt.json").read_text()) == _without_hashes(new_rec)
 
 

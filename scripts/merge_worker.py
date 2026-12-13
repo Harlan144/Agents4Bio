@@ -18,7 +18,8 @@ import os
 from pathlib import Path
 import re
 import sys
-from typing import Any, Sequence
+import time
+from typing import Any, Callable, Sequence
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,8 +32,12 @@ if _SCRIPTS_DIR not in sys.path:
 
 from _paper_gate.common import (  # noqa: E402
     API_TIMEOUT_S,
+    APP_BOT_ID,
+    APP_BOT_LOGIN,
     BODY_HASH_RE,
     CHECKED_CLAIMS_RE,
+    GITHUB_ACTIONS_BOT_ID,
+    GITHUB_ACTIONS_BOT_LOGIN,
     GateError,
     GitHubAPI,
     GitHubHTTPError,
@@ -68,6 +73,7 @@ MAX_PR_PAGES = 10
 MAX_RUN_PAGES = 5
 MAX_REVIEW_PAGES = 10
 MAX_EXTERNAL_RACE_RETRIES = 2
+MERGEABLE_POLL_DELAYS_S: tuple[float, ...] = (2.0, 4.0)
 MAX_QUEUE_FILE_BYTES = 5 * 1024 * 1024
 MAX_ARTIFACT_ZIP_BYTES = 2 * 1024 * 1024
 MAX_VERDICT_JSON_BYTES = 1 * 1024 * 1024
@@ -1278,9 +1284,30 @@ def _check_base_move(
     return True, "", ""
 
 
-def _read_mergeable_with_single_poll(api: Any, pr_number: int, pr: dict[str, Any]) -> dict[str, Any]:
-    if "mergeable" in pr and pr.get("mergeable") is None and pr.get("mergeable_state") in (None, "unknown"):
-        return api.get_pr(pr_number)
+def _mergeable_needs_poll(pr: dict[str, Any]) -> bool:
+    return (
+        "mergeable" in pr
+        and pr.get("mergeable") is None
+        and pr.get("mergeable_state") in (None, "unknown")
+    )
+
+
+def _read_mergeable_with_single_poll(
+    api: Any,
+    pr_number: int,
+    pr: dict[str, Any],
+    *,
+    delays: Sequence[float] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    if not _mergeable_needs_poll(pr):
+        return pr
+    for delay in MERGEABLE_POLL_DELAYS_S if delays is None else delays:
+        if delay > 0:
+            sleep_fn(delay)
+        pr = api.get_pr(pr_number)
+        if not _mergeable_needs_poll(pr):
+            return pr
     return pr
 
 

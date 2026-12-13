@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
 from a4b._cli._common import CommandSpec
-from a4b._common import import_datasets_module
+from a4b._common import assert_no_symlink_components, import_datasets_module, read_regular_file
 from a4b.ast_guard import lint_adapter_ast
 
 
@@ -67,6 +68,7 @@ def _run_check_dataset(args: argparse.Namespace) -> int:
             timeout_seconds=args.timeout_seconds,
             max_memory_gb=args.max_memory_gb,
             out_dir=args.out_dir,
+            extract_route_c=exec_ok,
         )
     except checker.AdapterConfigError as exc:
         print(f"check-dataset failed: {exc}", file=sys.stderr)
@@ -257,6 +259,127 @@ def _run_fetch_dataset_member(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_route_c_fetch(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_rcf = sub.add_parser(
+        "route-c-fetch",
+        help="Fetch/extract a Route C pre-quantified dataset (recount3/ARCHS4/CELLxGENE) without running parse.py",
+    )
+    p_rcf.add_argument("dataset_dir")
+    p_rcf.add_argument("--input-dir", default=None, help="Staging directory for cached/downloaded Route C resources")
+    p_rcf.add_argument("--tables-dir", default=None, help="Optional Stage-1 tables output directory for model-dataset")
+    p_rcf.add_argument("--out-dir", default=None, help="Optional output directory for exclusions.csv")
+    p_rcf.add_argument("--resource-path", default=None, help="Optional local pre-quantified resource path override")
+    p_rcf.add_argument("--max-bytes", type=int, default=2 * 1024 * 1024 * 1024, help="Max staged/resource byte cap")
+    p_rcf.add_argument("--timeout", type=float, default=60.0, help="HTTP request timeout in seconds")
+    p_rcf.add_argument("--json", action="store_true", help="Print JSON output")
+    return p_rcf
+
+
+def _run_route_c_fetch(args: argparse.Namespace) -> int:
+    route_c = import_datasets_module("a4b.route_c", "a4b route-c-fetch")
+    from a4b import data_fetch
+
+    if args.max_bytes <= 0 or args.max_bytes > data_fetch.MAX_STAGED_FILE_BYTES:
+        print(
+            f"route-c-fetch: --max-bytes must be between 1 and {data_fetch.MAX_STAGED_FILE_BYTES}",
+            file=sys.stderr,
+        )
+        return 2
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        print("route-c-fetch: --timeout must be a finite positive number", file=sys.stderr)
+        return 2
+    try:
+        if args.tables_dir is not None:
+            checker = import_datasets_module("a4b.checker", "a4b route-c-fetch")
+            payload = checker.parse_dataset_to_tables(
+                args.dataset_dir,
+                args.tables_dir,
+                input_dir=args.input_dir,
+                resource_path=args.resource_path,
+                max_bytes=args.max_bytes,
+                timeout=args.timeout,
+            )
+            if args.out_dir is not None:
+                excl_src = Path(args.tables_dir) / route_c.EXCLUSIONS_CSV_FILE
+                if excl_src.is_file() and not excl_src.is_symlink():
+                    out_dir = route_c._check_regular_target_dir(args.out_dir)
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    (out_dir / route_c.EXCLUSIONS_CSV_FILE).write_bytes(
+                        read_regular_file(
+                            excl_src,
+                            max_bytes=route_c.MAX_EXCLUSIONS_CSV_BYTES,
+                            label=route_c.EXCLUSIONS_CSV_FILE,
+                        )
+                    )
+        else:
+            _, _, payload = route_c.extract_route_c_dataset(
+                args.dataset_dir,
+                input_dir=args.input_dir,
+                resource_path=args.resource_path,
+                out_dir=args.out_dir,
+                max_bytes=args.max_bytes,
+                timeout=args.timeout,
+            )
+    except (route_c.RouteCError, data_fetch.DataFetchError, OSError, ValueError) as exc:
+        print(f"route-c-fetch failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
+def _add_check_route_c(sub: argparse._SubParsersAction) -> argparse.ArgumentParser:
+    p_crc = sub.add_parser(
+        "check-route-c",
+        help="Validate a Route C dataset manifest, provenance, exclusions, and extracted tables (never runs parse.py)",
+    )
+    p_crc.add_argument("dataset_dir")
+    p_crc.add_argument("--input-dir", default=None)
+    p_crc.add_argument("--resource-path", default=None)
+    p_crc.add_argument("--static-only", action="store_true", help="Run only static schema, provenance, and SHA256 checks")
+    p_crc.add_argument("--out-dir", default=None, help="Optional directory to write exclusions.csv and unmapped_features.csv")
+    p_crc.add_argument("--json", action="store_true", help="Print JSON output")
+    return p_crc
+
+
+def _run_check_route_c(args: argparse.Namespace) -> int:
+    import yaml
+
+    checker = import_datasets_module("a4b.checker", "a4b check-route-c")
+    from a4b import data_fetch
+
+    raw_ddir = Path(args.dataset_dir)
+    try:
+        assert_no_symlink_components(raw_ddir)
+        ddir = raw_ddir.resolve()
+        mpath = ddir / "manifest.yaml"
+        if not mpath.exists() or mpath.is_symlink():
+            res = checker.CheckResult(False, ["Missing manifest.yaml"])
+            print(json.dumps(res.__dict__, indent=2))
+            return 1
+        manifest_bytes = read_regular_file(
+            mpath, max_bytes=data_fetch.MAX_COMMITTED_SAMPLE_SHEET_BYTES, label="manifest.yaml"
+        )
+        manifest = yaml.safe_load(manifest_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, yaml.YAMLError) as exc:
+        res = checker.CheckResult(False, [f"Invalid Route C dataset or manifest.yaml: {exc}"])
+        print(json.dumps(res.__dict__, indent=2))
+        return 1
+    if not isinstance(manifest, dict) or "route_c" not in manifest:
+        res = checker.CheckResult(False, ["Dataset manifest does not declare 'route_c'"])
+        print(json.dumps(res.__dict__, indent=2))
+        return 1
+    res, _ = checker.check_dataset_dir(
+        raw_ddir,
+        input_dir=args.input_dir,
+        execute_untrusted=False,
+        static_only=args.static_only,
+        out_dir=args.out_dir,
+        resource_path=args.resource_path,
+    )
+    print(json.dumps(res.__dict__, indent=2))
+    return 0 if res.passed else 1
+
+
 COMMANDS: dict[str, CommandSpec] = {
     "peek-file": (_add_peek_file, _run_peek_file),
     "lint-ast": (_add_lint_ast, _run_lint_ast),
@@ -265,4 +388,6 @@ COMMANDS: dict[str, CommandSpec] = {
     "model-dataset": (_add_model_dataset, _run_model_dataset),
     "run-dataset": (_add_run_dataset, _run_run_dataset),
     "fetch-dataset-member": (_add_fetch_dataset_member, _run_fetch_dataset_member),
+    "route-c-fetch": (_add_route_c_fetch, _run_route_c_fetch),
+    "check-route-c": (_add_check_route_c, _run_check_route_c),
 }

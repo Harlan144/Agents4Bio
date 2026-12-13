@@ -86,6 +86,10 @@ def validate_against_schema(instance: Any, schema: dict[str, Any], path: str = "
         for sub_schema in schema["allOf"]:
             errors.extend(validate_against_schema(instance, sub_schema, path))
 
+    if "not" in schema:
+        if not validate_against_schema(instance, schema["not"], path):
+            errors.append(f"{path}: value must not match disallowed subschema")
+
     if "if" in schema:
         if not validate_against_schema(instance, schema["if"], path):
             if "then" in schema:

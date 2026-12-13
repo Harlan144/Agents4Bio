@@ -1170,6 +1170,21 @@ def compile_map(
         )
         repro_counts_by_bucket[rbucket][rstatus] = repro_counts_by_bucket[rbucket].get(rstatus, 0) + 1
 
+    contrast_provenance: dict[str, str] = {}
+    if not obs_df.empty and "source_provenance" in obs_df.columns:
+        for cid_val, grp in obs_df[obs_df["source_provenance"].notna()].groupby("contrast_id", sort=False):
+            vals = [str(v).strip() for v in grp["source_provenance"].dropna().unique() if str(v).strip()]
+            if vals:
+                contrast_provenance[str(cid_val)] = vals[0]
+    for c in contrasts:
+        cid_str = str(c["contrast_id"])
+        if cid_str not in contrast_provenance:
+            man = dataset_manifests.get(str(c["dataset_id"])) or {}
+            if isinstance(man.get("route_c"), dict):
+                from a4b.route_c import format_route_c_provenance_label
+
+                contrast_provenance[cid_str] = format_route_c_provenance_label(man["route_c"])
+
     stage1_excluded: list[dict[str, str]] = []
     recomputed_by_claim = stage1_claim_evidence_for_dirs(
         paper_dirs_v02, repo_root=root, excluded_out=stage1_excluded, claim_statuses=claim_statuses
@@ -1180,14 +1195,18 @@ def compile_map(
         if lk.get("reproduction_status") == "not_computable" and lk.get("direction_agreement") == "not_comparable":
             continue
         cid = qualified_id(lk["paper_id"], lk["claim_id"])
-        recomputed_by_claim.setdefault((lk["paper_id"], cid), []).append({
+        rec_item: dict[str, Any] = {
             "source": "vector_link_reproduction",
             "paper_id": lk["paper_id"],
             "claim_id": cid,
             "verification_status": lk.get("verification_status"),
             "direction_agreement": lk.get("direction_agreement"),
             "reproduction_status": lk.get("reproduction_status"),
-        })
+        }
+        sprov = contrast_provenance.get(str(lk.get("contrast_id") or ""))
+        if sprov:
+            rec_item["source_provenance"] = sprov
+        recomputed_by_claim.setdefault((lk["paper_id"], cid), []).append(rec_item)
 
     years_by_paper = {p["paper_id"]: p.get("year") for p in papers}
     authors_by_paper = {e["paper_id"]: e["paper"].get("authors") for e in entries_v02}
@@ -1514,6 +1533,8 @@ def render_question_view(db_path: str | Path, target_feature_id: str | None = No
             else txt
             for m, txt in ((m0, m0_str), (m1, m1_str), (m2, m2_str))
         )
+        if m2 is not None:
+            m2_str = f"{m2_str} [model-dependent]"
         cl = claims_by_key.get((str(lk["paper_id"]), str(lk["claim_id"])))
         repro = _link_reproduction(cl, m0.to_dict() if m0 is not None else None, lk)
         raw_dir = lk.get("direction_agreement")
@@ -2699,6 +2720,8 @@ def compile_set_evidence(
         "licence_layer": set_layer,
         "allowed_layers": list(layers),
         "model_id": model_id,
+        "model_dependent": model_id == "m2_composition_adjusted",
+        "model_dependency_label": "model-dependent" if model_id == "m2_composition_adjusted" else None,
         "member_sources": sorted(member_sources),
         "n_total_members": n_total,
         "n_author_summary_rows_excluded": n_author_excluded,
@@ -2710,9 +2733,10 @@ def compile_set_evidence(
 
 def render_set_evidence_view(rollup: dict[str, Any], max_unmeasured_listed: int = 25) -> str:
     """Format a `compile_set_evidence` dictionary into a transparent member-level summary."""
+    dep_suffix = " [model-dependent]" if (rollup.get("model_id") == "m2_composition_adjusted" or rollup.get("model_dependent")) else ""
     lines = [
         f"Set: {rollup['set_id']} ({rollup['set_name']}) | type={rollup['set_type']} | "
-        f"canonical_members={rollup['n_total_members']} | model={rollup['model_id']} | "
+        f"canonical_members={rollup['n_total_members']} | model={rollup['model_id']}{dep_suffix} | "
         f"layers={','.join(rollup['allowed_layers'])}"
     ]
     if rollup.get("equivalent_set_ids"):
