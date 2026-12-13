@@ -1,0 +1,503 @@
+schema_version: '0.4'
+paper_id: PMC13280811
+models:
+- model_id: dual_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: jus-GAL4 nuclear mCherry reporter
+      description: GMR90B09-GAL4 under the jus promoter drives UAS-nls-mCherry; the jus crosses use BDSC38424
+        UAS-mCherry.NLS insertion3. This reports promoter-driven fluorescence, not native Jus protein
+        localization.
+  - action: mutation
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: The inherited jus-GFSTF protein-trap allele inserts EGFP-FlAsH-StrepII-TEV-3xFlag in the putative
+      extracellular domain. The fusion mislocalizes to neuronal cell bodies and can differ from native
+      Jus in structure or turnover.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: jus_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: jus-GAL4 nuclear mCherry reporter
+      description: GMR90B09-GAL4 under the jus promoter drives UAS-nls-mCherry; the jus crosses use BDSC38424
+        UAS-mCherry.NLS insertion3. This reports promoter-driven fluorescence, not native Jus protein
+        localization.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: jus_reporter_gal80
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: jus-GAL4 nuclear mCherry reporter
+      description: GMR90B09-GAL4 under the jus promoter drives UAS-nls-mCherry; the jus crosses use BDSC38424
+        UAS-mCherry.NLS insertion3. This reports promoter-driven fluorescence, not native Jus protein
+        localization.
+  - action: other
+    entity:
+      kind: other
+      label: tsh-GAL80 transgene
+      description: GAL80 expression from the tsh-md621 enhancer-trap domain represses GAL4. This is a
+        spatial transgene tool, not an experiment knocking out or overexpressing the native tsh gene.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: tsh_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: tsh-GAL4 nuclear mCherry reporter
+      description: tsh-md621 GAL4 drives UAS-nls-mCherry. This imaging cross uses BDSC38425 UAS-mCherry.NLS
+        insertion2, distinct from BDSC38424 in the jus-GAL4 imaging crosses.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: behavior_rna_control
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: inactive UAS-jus RNAi control
+      description: UAS-jus RNAi construct without a GAL4 driver; w1118 females crossed with UAS-jus RNAi
+        males. No active knockdown is assumed.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: behavior_jus_control
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: jus-GAL4 driver-only control
+      description: jus-GAL4 females crossed with y1v1;CaryP-attP2 BDSC36303 males, without the active
+        UAS-jus RNAi construct.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: behavior_jus_rnai
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: UAS-jus RNAi TRiP.JF03192, BDSC28764, expressed with GMR90B09-GAL4 (jus-GAL4). Current knockdown
+      magnitude is not independently quantified.
+  delivery:
+    mode: conditional
+    driver:
+      label: GMR90B09-GAL4 (jus-GAL4)
+  models_disease: []
+- model_id: behavior_jus_rnai_gal80
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: UAS-jus RNAi TRiP.JF03192, BDSC28764, expressed with GMR90B09-GAL4 (jus-GAL4). Current knockdown
+      magnitude is not independently quantified.
+  - action: other
+    entity:
+      kind: other
+      label: tsh-GAL80 transgene
+      description: GAL80 expression from the tsh-md621 enhancer-trap domain represses GAL4. This is a
+        spatial transgene tool, not an experiment knocking out or overexpressing the native tsh gene.
+  delivery:
+    mode: conditional
+    driver:
+      label: jus-GAL4 with tsh-GAL80 spatial restriction
+  models_disease: []
+- model_id: behavior_tsh_control
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: tsh-GAL4 driver-only control
+      description: tsh-GAL4 females crossed with y1v1;CaryP-attP2 BDSC36303 males, without the active
+        UAS-jus RNAi construct.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: behavior_tsh_rnai
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: The same UAS-jus RNAi is expressed with tsh-md621 GAL4. The driver includes VNC and some brain
+      cells; this does not isolate VNC-specific necessity.
+  delivery:
+    mode: conditional
+    driver:
+      label: tsh-md621 GAL4
+  models_disease: []
+contexts:
+- context_id: dual_series
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_id: dual_reporter
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Pupal series P2,P4,P5ii and P6-to-P7 transition; dissected pupal CNS fixed in4%formaldehyde
+    before confocal imaging.
+  strain_or_population: Progeny of jus-GAL4>nls-mCherry females crossed with jus-GFSTF males; tagged reporter
+    background. Experimental-cross progeny developed at25C; sex and image-series specimen counts are not
+    generally reported.
+- context_id: dual_late
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_id: dual_reporter
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P6-to-P7 transition; dissected pupal CNS fixed in4%formaldehyde before confocal imaging.
+  strain_or_population: Late-pupal subset of the same dual-reporter cross, specifically supporting the
+    protocerebrum observation. Experimental-cross progeny developed at25C; sex and image-series specimen
+    counts are not generally reported.
+- context_id: jus_nuclear_p4
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_id: jus_reporter
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P4; dissected pupal CNS fixed in4%formaldehyde before confocal imaging.
+  strain_or_population: jus-GAL4>nls-mCherry females crossed with w1118 males; no jus-GFSTF fusion. Experimental-cross
+    progeny developed at25C; sex and image-series specimen counts are not generally reported.
+- context_id: gal80_nuclear_p4
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_id: jus_reporter_gal80
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P4; dissected pupal CNS fixed in4%formaldehyde before confocal imaging.
+  strain_or_population: jus-GAL4>nls-mCherry plus tsh-GAL80 progeny; GAL80-positive chromosome identified
+    by absence of the GFP-marked balancer. Experimental-cross progeny developed at25C; sex and image-series
+    specimen counts are not generally reported.
+- context_id: tsh_nuclear_period
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_id: tsh_reporter
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Pupal jus critical-expression period in the text; the image header identifies panelK as
+    P4; dissected pupal CNS fixed in4%formaldehyde before confocal imaging.
+  strain_or_population: tsh-GAL4 females crossed with BDSC38425 UAS-nls-mCherry males. Experimental-cross
+    progeny developed at25C; sex and image-series specimen counts are not generally reported.
+- context_id: adult_rna_control
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_rna_control
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+- context_id: adult_jus_control
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_jus_control
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+- context_id: adult_jus_rnai
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_jus_rnai
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+- context_id: adult_jus_rnai_gal80
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_jus_rnai_gal80
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+- context_id: adult_tsh_control
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_tsh_control
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+- context_id: adult_tsh_rnai
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_id: behavior_tsh_rnai
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adults3-7days old after4days of emergence collection and3days recovery following CO2 handling.
+    Recovery was at room temperature; assay temperature is not separately specified.
+  strain_or_population: Progeny of the specified genetic cross on modified yeast/dextrose/cornmeal diet;
+    experimental development at25C. Vial/sex allocation is not reported.
+experiments:
+- experiment_id: e_dual_p2
+  context_id: dual_series
+  assay: OBI:0003857
+  locator: Figure1A; stageP2; fixed CNS confocal observation. Nuclear mCherry and Jus-GFSTF signals are
+    distinguished from green cuticle/fat-body autofluorescence. Laser power varies at later stages, so
+    brightness is not a calibrated temporal comparison.
+  design: cross_sectional
+  reported_n: Number of CNS specimens, animals or independent imaging repeats is not reported for these
+    qualitative panels.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_dual_p4
+  context_id: dual_series
+  assay: OBI:0003857
+  locator: Figure1B; stageP4; fixed CNS confocal observation. Nuclear mCherry and Jus-GFSTF signals are
+    distinguished from green cuticle/fat-body autofluorescence. Laser power varies at later stages, so
+    brightness is not a calibrated temporal comparison.
+  design: cross_sectional
+  reported_n: Number of CNS specimens, animals or independent imaging repeats is not reported for these
+    qualitative panels.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_dual_p5ii
+  context_id: dual_series
+  assay: OBI:0003857
+  locator: Figure1C; stageP5II; fixed CNS confocal observation. Nuclear mCherry and Jus-GFSTF signals
+    are distinguished from green cuticle/fat-body autofluorescence. Laser power varies at later stages,
+    so brightness is not a calibrated temporal comparison.
+  design: cross_sectional
+  reported_n: Number of CNS specimens, animals or independent imaging repeats is not reported for these
+    qualitative panels.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_dual_p6p7
+  context_id: dual_late
+  assay: OBI:0003857
+  locator: Figure1D,H; P6-to-P7 transition; fixed CNS confocal observation. Nuclear mCherry and Jus-GFSTF
+    signals are distinguished from green cuticle/fat-body autofluorescence. Laser power varies at later
+    stages, so brightness is not a calibrated temporal comparison.
+  design: cross_sectional
+  reported_n: Number of CNS specimens, animals or independent imaging repeats is not reported for these
+    qualitative panels.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_jus_nuclear_p4
+  context_id: jus_nuclear_p4
+  assay: OBI:0003857
+  locator: Figure1I-J; whole-CNS mCherry-labeled nuclei quantified atP4 by Fiji3D objects, threshold800/minimum
+    size35, from10x confocal stacks. Representative VNC changes do not restrict the quantitative whole-CNS
+    count to VNC. Green cuticle/fat-body fluorescence is nonspecific and variable.
+  design: controlled_laboratory_experiment
+  reported_n: 9 CNS samples per genotype; no separate culture/vial allocation reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_gal80_nuclear_p4
+  context_id: gal80_nuclear_p4
+  assay: OBI:0003857
+  locator: Figure1I-J; whole-CNS mCherry-labeled nuclei quantified atP4 by Fiji3D objects, threshold800/minimum
+    size35, from10x confocal stacks. Representative VNC changes do not restrict the quantitative whole-CNS
+    count to VNC. Green cuticle/fat-body fluorescence is nonspecific and variable.
+  design: controlled_laboratory_experiment
+  reported_n: 9 CNS samples per genotype; no separate culture/vial allocation reported.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: tsh-GAL80 transgene
+      description: GAL80 expression from the tsh-md621 enhancer-trap domain represses GAL4. This is a
+        spatial transgene tool, not an experiment knocking out or overexpressing the native tsh gene.
+- experiment_id: e_tsh_nuclear_period
+  context_id: tsh_nuclear_period
+  assay: OBI:0003857
+  locator: Figure1K, P4 in the image header; qualitative tsh-driven nuclear mCherry distribution. Green
+    cuticle/fat-body fluorescence is nonspecific and variable.
+  design: cross_sectional
+  reported_n: CNS specimen/animal count is not reported for panelK.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_rna_control
+  context_id: adult_rna_control
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_jus_control
+  context_id: adult_jus_control
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_jus_rnai
+  context_id: adult_jus_rnai
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: UAS-jus RNAi TRiP.JF03192, BDSC28764, expressed with GMR90B09-GAL4 (jus-GAL4). Current knockdown
+      magnitude is not independently quantified.
+- experiment_id: e_jus_rnai_gal80
+  context_id: adult_jus_rnai_gal80
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: tsh-GAL80 transgene
+      description: GAL80 expression from the tsh-md621 enhancer-trap domain represses GAL4. This is a
+        spatial transgene tool, not an experiment knocking out or overexpressing the native tsh gene.
+- experiment_id: e_tsh_control
+  context_id: adult_tsh_control
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e_tsh_rnai
+  context_id: adult_tsh_rnai
+  assay: OBI:0003712
+  locator: Figure1L;10second maximum-speed Vortex Genie agitation in glass vials with foam plugs. Paralyzed
+    flies counted immediately relative to living flies in the vial. Two-tailed Fisher exact comparisons
+    retain separate RNAi-only and driver-only controls.
+  design: controlled_laboratory_experiment
+  reported_n: At least150 animals per genotype group; exact denominators, number of vials and independent
+    cross/vial replication are not supplied.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: jus
+      id: FBgn0039647
+    detail: The same UAS-jus RNAi is expressed with tsh-md621 GAL4. The driver includes VNC and some brain
+      cells; this does not isolate VNC-specific necessity.
