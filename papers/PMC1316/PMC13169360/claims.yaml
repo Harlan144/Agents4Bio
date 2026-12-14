@@ -1,0 +1,170 @@
+schema_version: '0.4'
+paper_id: PMC13169360
+claims:
+- claim_id: PMC13169360.c01
+  subject:
+    kind: protein
+    label: Alx1
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: Mitotic nuclear-envelope hole
+  direction: present
+  context_id: wt_localization
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - localize_wt
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1A-B
+    quote: Conversely, when we examined mitotic cells, we observed robust Alx1-GFP recruitment to the
+      site of a mitotic nuclear envelope hole, visualized as co-localization of Alx1-GFP and a SPB protein
+      (Pcp1-mCherry) ( Fig. 1A, B).
+  notes: Endogenous Alx1-3xHA-mEGFP is observed at the Pcp1-marked spindle-pole-body site interpreted
+    by the authors as a mitotic nuclear-envelope hole. This is spatial co-localization, not a molecular
+    binding assay or a direct measurement of membrane sealing. Figure 1B shows the strongest WT recruitment
+    in anaphase B, a smaller positive G1/S fraction and the other displayed phases at the plotted baseline;
+    no percentages are estimated from heights. The broad prose statement about no interphase puncta and
+    the positive G1/S category are preserved as a source-scope discrepancy. The current claim does not
+    assert universal interphase absence, absence of all cellular Alx1, or endosomal-vesicle function.
+    B uses at least three biological repetitions with nuclei nested within them; its error bars are range.
+- claim_id: PMC13169360.c02
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: cmp7
+    detail: Native cmp7::hygMX6 deletion in NASP616; the matched reporter control NASP617 retains cmp7.
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: SPB-associated punctum-positive nuclear fraction
+    unit: percent
+    measures:
+      kind: protein
+      label: Alx1
+  direction: decrease
+  context_id: cmp7del_localization
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: NASP617 cmp7-positive reporter control
+  backed_by:
+  - localize_cmp7del
+  - localize_wt
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1A-B
+    quote: However, we observed that Alx1-GFP recruitment to a mitotic nuclear envelope hole was completely
+      abolished in cmp7∆ cells ( Fig. 1A, B).
+  notes: The deletion eliminates detected SPB-associated Alx1 puncta in the displayed phase series, including
+    the strong WT anaphase-B recruitment. No exact proportion, effect size or P value is inferred from
+    the plot, and no inferential test is named. The claim concerns this recruitment phenotype, not total
+    Alx1 abundance, direct Cmp7-Alx1 binding, or an experimentally measured defect in envelope sealing.
+    The reporter control and deletion sample have 268 and 423 nuclei respectively, each from at least
+    three biological replicates; those nuclei are not all independent cultures. The source interprets
+    the recruitment dependence as inconsistent with an ESCRT-independent recruitment route in this species;
+    no new cross-species experiment is claimed.
+- claim_id: PMC13169360.c03
+  subject:
+    kind: protein
+    label: Alx1
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: Mitotic nuclear-envelope tail
+  direction: absent
+  context_id: wt_localization
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - localize_wt
+  rests_on: text
+  locator:
+    section: Description
+    figure_or_table: Figure 1A
+    quote: Notably, we did not observe recruitment of Alx1-GFP to a mitotic “tail” of the nuclear envelope
+      as in S. japonicus (Lee et al., 2020).
+  notes: This is the authors' explicitly sought, nondetected mitotic-tail recruitment in S. pombe. It
+    is not an absence of the Alx1 protein or an inferred absence at all other membranes. The cited S.
+    japonicus tail-localization result is prior work, not a second current cohort or a contemporaneous
+    species comparison. The same current WT imaging preparation supplies this observation; no additional
+    animal, cell or independent culture n is created.
+- claim_id: PMC13169360.c04
+  subject:
+    kind: protein
+    label: Alx1
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: Elapsed anaphase-B time
+    unit: minutes
+    measures:
+      kind: pathway_or_process
+      label: mitotic anaphase B
+      id: GO:0000092
+  direction: 'null'
+  context_id: wt_copy_number
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_reported
+  comparison:
+    type: continuous
+  backed_by:
+  - quantify_alx1
+  - calibrate_fta3
+  reported_stats:
+    mean_molecules_per_hole: 83
+    reported_plus_minus: 11
+    dispersion_type: not specified
+    r_squared: 0.01
+    read_from_figure: true
+    scope: Mean and plus/minus are stated in the prose; r-squared is printed in Figure 1C. No P value,
+      slope, equivalence test or numerical trend estimate is supplied.
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1C
+    quote: We determined this nuclear envelope hole contains an average of 83 ± 11 molecules of Alx1-GFP
+      and that this level remains relatively constant over the course of anaphase B ( Fig. 1C ).
+  notes: The molecular abundance readout is Alx1-GFP at the mitotic nuclear-envelope hole/SPB, calibrated
+    with Fta3-mEGFP on the same pad. The source describes relative constancy during anaphase B and supplies
+    a simple-regression r-squared of .01, but no inferential significance result; the null direction records
+    that explicit description without a tested-null or equivalence claim. The 83 ± 11 estimate has an
+    undefined dispersion type, which is not relabeled SD, SEM or a confidence interval. The source gives
+    106 Alx1 cells in three biological repetitions, at least 14 per repetition; it does not specify a
+    longitudinal sampling schedule, repeated-cell pairing, or Fta3 n. The mean and regression summarize
+    one calibrated readout. Overlap with localization samples is unknown, not a new independent cohort.
+    Prior Vps32, Cmp7 and Ist1 copy counts and the resulting cross-paper stoichiometry discussion are
+    not entered as current measured values.
+discrepancies:
+- discrepancy_id: PMC13169360.d01
+  kind: within_paper
+  claim_ids:
+  - PMC13169360.c01
+  statements:
+  - quote: Unlike core ESCRT-III proteins previously observed by live-cell fluorescence microscopy (Ader
+      et al., 2023), we observed no Alx1-GFP puncta in interphase cells, suggesting that Alx1 is not involved
+      in the formation of intraendosomal vesicles ( Fig. 1A ).
+    locator:
+      section: Description
+      figure_or_table: Figure 1A
+  - quote: Figure 1B includes a smaller but positive WT fraction in the G1/S category, alongside strong
+      anaphase-B recruitment; the broad prose interphase wording does not explicitly identify this phase
+      qualification.
+    read_from_figure: true
+    locator:
+      section: Figure 1
+      figure_or_table: Figure 1B
