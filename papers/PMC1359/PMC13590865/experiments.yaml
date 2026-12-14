@@ -1,0 +1,376 @@
+schema_version: '0.4'
+paper_id: PMC13590865
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: renal allogeneic transplantation
+      description: C57BL/6 recipient mice transplanted with BALB/c donor kidneys
+    detail: allogeneic kidney transplantation
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: kidney
+      id: UBERON:0002113
+  models_disease:
+  - disease:
+      kind: disease
+      label: renal allograft interstitial fibrosis
+    quote: Histological analyses using Periodic Acid‐Schiff (PAS) and Masson staining assays revealed pronounced tubular injury, glomerulosclerosis, and interstitial fibrosis in Allo
+      allografts (Figure 1I).
+- model_id: m2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: HIF-1α
+  delivery:
+    mode: conditional
+    driver:
+      label: Tie2-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: renal allograft interstitial fibrosis
+    quote: To investigate the role of endothelial HIF‐1α expression in renal allograft interstitial fibrosis, we generated endothelial cell‐specific HIF‐1α knockout mice using the Cre‐LoxP
+      system and established a chronic renal allograft fibrosis model (Figure 11B).
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: not_reported
+- context_id: ctx3
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  model_id: m1
+  strain_or_population: C57BL/6 and BALB/c
+- context_id: ctx4
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HUVEC
+- context_id: ctx5
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  model_id: m2
+  strain_or_population: C57BL/6 and BALB/c
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-C
+  assay: UNRESOLVED:single-cell RNA-seq GSEA
+  design: in_silico_reanalysis
+  context_id: ctx1
+  reported_n: 9
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE195718
+- experiment_id: e02
+  locator: Figure 1D
+  assay: UNRESOLVED:ELISA-based chemiluminescent assay
+  design: case_control
+  context_id: ctx2
+  reported_n: 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1E-G
+  assay: UNRESOLVED:PAS Masson IHC and IF staining
+  design: case_control
+  context_id: ctx2
+  reported_n: 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1H-N
+  assay: UNRESOLVED:ELISA PAS Masson IF IHC and Western blot
+  design: case_control
+  context_id: ctx3
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-D
+  assay: UNRESOLVED:TEM DHE staining IHC and Western blot
+  design: case_control
+  context_id: ctx3
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2E-H
+  assay: UNRESOLVED:TEM IHC Western blot and IF double staining
+  design: case_control
+  context_id: ctx3
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A-J
+  assay: UNRESOLVED:ELISA serum biochemistry PAS Masson IHC TEM and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx3
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: infliximab
+    dose:
+      value: 10
+      unit: ug/g
+    delivery:
+      mode: systemic
+- experiment_id: e08
+  locator: Figure 4A-H
+  assay: UNRESOLVED:Western blot IF RNA-seq GSEA TEM MitoTracker Red MitoSOX and JC-1 flow
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TNFα
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 4I-O
+  assay: UNRESOLVED:RNA-seq GSEA Western blot TEM IF and mt-Keima flux assay
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TNFα
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 5A-J
+  assay: UNRESOLVED:Western blot IF TEM serum biochemistry PAS and Masson staining
+  design: controlled_laboratory_experiment
+  context_id: ctx3
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BNIP3
+      id: ENSMUSG00000078566
+    delivery:
+      mode: systemic
+- experiment_id: e11
+  locator: Figure 6A-E,J-K
+  assay: UNRESOLVED:Western blot IF JC-1 flow cytometry MitoSOX and MitoTracker Red
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BNIP3
+      id: ENSG00000176171
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 6F-I
+  assay: UNRESOLVED:IF Seahorse OCR and ECAR and MitoTracker Green flow cytometry
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BNIP3
+      id: ENSG00000176171
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 7A-J
+  assay: UNRESOLVED:Western blot RT-qPCR IF dual-luciferase reporter assay and ChIP-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HIF-1α
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 8A-J
+  assay: UNRESOLVED:RT-qPCR CHX chase Western blot Co-IP and IF
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HIF-1α
+    detail: K532R
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 9A-M
+  assay: UNRESOLVED:LC-MS Co-IP confocal IF and CHX chase Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NEDD4
+      id: ENSG00000069869
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 10A-F
+  assay: UNRESOLVED:IF Western blot MitoSOX and MitoTracker Red
+  design: controlled_laboratory_experiment
+  context_id: ctx4
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NEDD4
+      id: ENSG00000069869
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 11C-M
+  assay: UNRESOLVED:IF Western blot TEM PAS Masson and IHC
+  design: controlled_laboratory_experiment
+  context_id: ctx5
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
