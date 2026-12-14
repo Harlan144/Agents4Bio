@@ -1,0 +1,364 @@
+schema_version: '0.4'
+paper_id: PMC13634202
+models:
+- model_id: th_driver
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: TH-Gal4 driver cassette
+      description: The maintained TH-Gal4 source driver, BDSC 8848. Control progeny are TH-Gal4/+ after
+        crossing driver females with w1118 males.
+    detail: An inherited labeling/expression-driver background, not an endogenous ple mutation or a human
+      SNCA transgene. The control is not unmodified wild-type fly stock.
+  delivery:
+    mode: conditional
+    driver:
+      label: TH-Gal4 (BDSC 8848)
+      cell_type:
+      - kind: cell_type
+        label: dopaminergic neuron
+        id: CL:0000700
+  models_disease: []
+- model_id: th_snca_a53t
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: Introduced human UAS-alphaSyn.A53T from BDSC 8148, expressed using TH-Gal4 in dopaminergic
+      neurons. A53T is the encoded donor sequence variant, not a mutation at a native fly SNCA locus.
+      Current assays measure behavior, not the protein expression level, aggregation or neuronal loss.
+  delivery:
+    mode: conditional
+    driver:
+      label: TH-Gal4 (BDSC 8848)
+      cell_type:
+      - kind: cell_type
+        label: dopaminergic neuron
+        id: CL:0000700
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson disease
+      id: MONDO:0005180
+    quote: We therefore selected TH-Gal4 > UAS-αSyn.A53T as a previously validated PD genotype for the
+      present supplement screen rather than repeating the α-synuclein variant comparison.
+contexts:
+- context_id: th_larvae
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Wandering third-instar larvae, typically observed on culture day 5 or 6. Maintained at
+    25 C under a 12-hour light/dark cycle. Numerical behavior-test temperature, sex, exact exposure onset/duration
+    and independent cross/vial allocation are not reported.
+  strain_or_population: TH-Gal4/+ progeny from TH-Gal4 females (BDSC 8848) crossed to w1118 males; driver-bearing
+    genetic control on NutriFly cornmeal food. The study seeds crosses with 6 females and 3-5 males for
+    2-3 days; these parental counts are not larval outcome n.
+  model_id: th_driver
+- context_id: a53t_larvae
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Wandering third-instar larvae, typically observed on culture day 5 or 6. Maintained at
+    25 C under a 12-hour light/dark cycle. Numerical behavior-test temperature, sex, exact exposure onset/duration
+    and independent cross/vial allocation are not reported.
+  strain_or_population: TH-Gal4 > UAS-alphaSyn.A53T progeny, using driver BDSC 8848 and human A53T responder
+    BDSC 8148, reared on NutriFly cornmeal food. Exact full zygosity and transgene copy count are not
+    stated. No wild-type-human-SNCA arm is repeated in this screen.
+  model_id: th_snca_a53t
+experiments:
+- experiment_id: ring_th_untreated
+  context_id: th_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and D; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively. No experimental supplement is added.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: ring_th_vitc
+  context_id: th_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and D; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin C
+      id: CHEBI:176783
+    dose:
+      value: 0.25
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Vitamin C is the source-generic positive-control supplement. The paper does not separately
+      identify an acid/salt form, so the exact generic vitamin C concept is retained. The concentration
+      describes supplemented food, not measured ingested or tissue dose. Exact treatment onset/duration
+      and parental-versus-larval exposure isolation are not separately specified. Larvae are rinsed before
+      the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_th_lion
+  context_id: th_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and D; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Lion's mane mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Lion's mane mushroom powder from BulkSupplements, described by the source as Hericium erinaceus.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_th_turkey
+  context_id: th_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and D; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Turkey tail mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Turkey tail mushroom powder from BulkSupplements, described by the source as Trametes versicolor.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_th_chaga
+  context_id: th_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and D; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chaga mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Chaga mushroom powder from BulkSupplements, described by the source as Inonotus obliquus.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_a53t_untreated
+  context_id: a53t_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and E; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively. No experimental supplement is added.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: ring_a53t_vitc
+  context_id: a53t_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and E; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vitamin C
+      id: CHEBI:176783
+    dose:
+      value: 0.25
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Vitamin C is the source-generic positive-control supplement. The paper does not separately
+      identify an acid/salt form, so the exact generic vitamin C concept is retained. The concentration
+      describes supplemented food, not measured ingested or tissue dose. Exact treatment onset/duration
+      and parental-versus-larval exposure isolation are not separately specified. Larvae are rinsed before
+      the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_a53t_lion
+  context_id: a53t_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and E; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Lion's mane mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Lion's mane mushroom powder from BulkSupplements, described by the source as Hericium erinaceus.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_a53t_turkey
+  context_id: a53t_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and E; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Turkey tail mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Turkey tail mushroom powder from BulkSupplements, described by the source as Trametes versicolor.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
+- experiment_id: ring_a53t_chaga
+  context_id: a53t_larvae
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  locator: Figure 1B-C and E; Behavioral Assays. Rinsed wandering L3 larvae are tested individually on
+    fresh 1% agarose in a 100-mm plate. Timing starts with movement away from the center; mouth hooks
+    reaching the 60-mm-diameter ring by 60 s is success. The same trials yield failure fraction, successful-only
+    time and a full distribution with failures coded 61 s. Chi-squared, two-tailed t-test and KS tests
+    apply respectively.
+  reported_n: Full cohorts N=60-145 larvae; successful-only subsets N=44-122. These are study-wide ranges
+    with exact arm allocation, independent run count and culture/vial nesting unspecified.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chaga mushroom powder
+    dose:
+      value: 50
+      unit: mg/mL
+    time:
+      label: Developmental rearing on supplemented food before the wandering-L3 assay; exact onset and
+        duration are not separately stated
+    detail: Chaga mushroom powder from BulkSupplements, described by the source as Inonotus obliquus.
+      This is a complete mushroom powder mixed into molten food, not a purified constituent or a newly
+      performed extraction procedure. The concentration describes supplemented food, not measured ingested
+      or tissue dose. Exact treatment onset/duration and parental-versus-larval exposure isolation are
+      not separately specified. Larvae are rinsed before the assay.
+    delivery:
+      mode: systemic
