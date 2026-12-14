@@ -1,0 +1,786 @@
+schema_version: '0.4'
+paper_id: PMC13261559
+claims:
+- claim_id: PMC13261559.c01
+  context_id: mzm_life
+  author_certainty: demonstrated
+  backed_by:
+  - life_mzm
+  - life_grz
+  subject:
+    kind: phenotype
+    label: life span determination trait
+    id: OBA:VT0005372
+    unit: days
+  predicate: differs_between
+  object:
+    kind: other
+    label: MZM 04-3 cohort
+    description: Natural long-lived MZM strain in the pooled strain comparison; exact sex composition
+      is not supplied.
+  direction: increase
+  comparison:
+    type: survival
+    comparator:
+      label: GRZ pooled strain cohort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    mzm_median_days: 182
+    grz_median_days: 84
+    mzm_n: 153
+    grz_n: 318
+    p_value: 0.0
+    test: MaxCombo
+    p_adjust: Bonferroni
+  rests_on: both
+  locator:
+    section: Figure 1 caption
+    figure_or_table: Figure 1A-B
+    quote: MZM fish live longer than GRZ fish with median lifespans of 182 and 84 days respectively.
+  notes: Survival and cumulative hazard are displays of the same follow-up, not independent endpoints.
+    The source uses MaxCombo with Bonferroni correction because proportional hazards may fail. No hazard
+    ratio, censor count, tank-level independent n or exact maximum-lifespan difference is supplied. Natural
+    strain/sex comparisons are associational and do not isolate a genetic mechanism. Figure A prints P=0.00e+00;
+    0.0 is retained as displayed precision, not asserted to be a mathematically exact zero probability.
+    The sex-subset cohorts in C-F are not forced to sum to these pooled counts.
+- claim_id: PMC13261559.c02
+  context_id: grz_life_female
+  author_certainty: demonstrated
+  backed_by:
+  - life_grz_female
+  - life_grz_male
+  subject:
+    kind: phenotype
+    label: life span determination trait
+    id: OBA:VT0005372
+    unit: days
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: Female GRZ cohort
+    description: Female GRZ fish in the source's sex-stratified lifespan comparison.
+  direction: 'null'
+  comparison:
+    type: survival
+    comparator:
+      label: Male GRZ cohort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: not_significant
+  reported_stats:
+    p_value: 0.409
+    male_n: 58
+    female_n: 56
+    test: MaxCombo
+    p_adjust: Bonferroni
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1C-D
+    quote: We show that there was no difference in lifespan between male and female GRZ, while there was
+      for the MZM strain where females lived 45.4% longer than males ( Figure 1 A–F).
+  notes: Survival and cumulative hazard are displays of the same follow-up, not independent endpoints.
+    The source uses MaxCombo with Bonferroni correction because proportional hazards may fail. No hazard
+    ratio, censor count, tank-level independent n or exact maximum-lifespan difference is supplied. Natural
+    strain/sex comparisons are associational and do not isolate a genetic mechanism. This explicit sex
+    null does not establish equivalence, identical survival curves or equal lifespan in every individual.
+- claim_id: PMC13261559.c03
+  context_id: mzm_life_female
+  author_certainty: demonstrated
+  backed_by:
+  - life_mzm_female
+  - life_mzm_male
+  subject:
+    kind: phenotype
+    label: life span determination trait
+    id: OBA:VT0005372
+    unit: days
+  predicate: differs_between
+  object:
+    kind: other
+    label: Female MZM cohort
+    description: Female MZM 04-3 fish in the source's sex-stratified lifespan comparison.
+  direction: increase
+  comparison:
+    type: survival
+    comparator:
+      label: Male MZM cohort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    p_value: 3.35e-07
+    female_median_days: 189
+    male_median_days: 130
+    reported_extension_percent: 45.4
+    male_n: 58
+    female_n: 40
+    test: MaxCombo
+    p_adjust: Bonferroni
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1E-F
+    quote: We show that there was no difference in lifespan between male and female GRZ, while there was
+      for the MZM strain where females lived 45.4% longer than males ( Figure 1 A–F).
+  notes: Survival and cumulative hazard are displays of the same follow-up, not independent endpoints.
+    The source uses MaxCombo with Bonferroni correction because proportional hazards may fail. No hazard
+    ratio, censor count, tank-level independent n or exact maximum-lifespan difference is supplied. Natural
+    strain/sex comparisons are associational and do not isolate a genetic mechanism. The exact 45.4% extension
+    is the source's report, not a newly rounded recalculation.
+- claim_id: PMC13261559.c04
+  context_id: grz_fasting_life
+  author_certainty: demonstrated
+  backed_by:
+  - life_grz_fasted
+  - life_grz_control
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Fasting
+    time:
+      value: 14
+      unit: days
+    detail: One 14-day bout without food in GRZ fish, not a repeated fasting regimen. Description starts
+      at 42 days of age and samples at 58/85 days; Methods instead says 42 weeks. This source conflict
+      is retained rather than silently corrected. Fish were separated by size and sex to avoid cannibalism.
+      No apoptosis, cell clearance, direct healthspan, autophagic protein or repeated-bout assay was performed.
+  predicate: increases
+  object:
+    kind: phenotype
+    label: life span determination trait
+    id: OBA:VT0005372
+    unit: days
+  direction: increase
+  comparison:
+    type: survival
+    comparator:
+      label: Fed GRZ control
+  claim_type: quantitative_result
+  asserted_strength: causal
+  significance: significant
+  reported_stats:
+    p_value: 0.00557
+    control_mean_days: 85
+    fasted_mean_days: 101
+    control_n: 295
+    fasted_n: 68
+    test: MaxCombo
+    p_adjust: Bonferroni
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1G-H
+    quote: An early lifespan-extending effect was observed with mean lifespans of 85 vs 101 days ( Figure
+      1 G & H, p = 0.00557, MaxCombo test).
+  notes: 'The intervention is one 14-day food-free period, not repeated intermittent bouts. Description
+    starts at 42 days, whereas Methods says 42 weeks; that conflict remains explicit. No cell-turnover,
+    apoptosis, autophagic-protein or direct healthspan assay establishes the authors'' proposed mechanism.
+    Survival and cumulative hazard are displays of the same follow-up, not independent endpoints. The
+    source uses MaxCombo with Bonferroni correction because proportional hazards may fail. No hazard ratio,
+    censor count, tank-level independent n or exact maximum-lifespan difference is supplied. Natural strain/sex
+    comparisons are associational and do not isolate a genetic mechanism. The effect is described as early:
+    the fasted hazard initially falls and later approaches control. The numerical 85/101 values are explicitly
+    called means in Description; broader abstract/conclusion wording discusses median lifespan but supplies
+    no numerical medians here. The source''s lack-of-maximum-lifespan and improved-healthspan interpretations
+    are not converted into an exact maximum, a second tested endpoint or a measured health metric.'
+- claim_id: PMC13261559.c05
+  context_id: grz_fasted_female
+  author_certainty: demonstrated
+  backed_by:
+  - life_grz_fasted_female
+  - life_grz_fasted_male
+  subject:
+    kind: phenotype
+    label: life span determination trait
+    id: OBA:VT0005372
+    unit: days
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: Fasted female GRZ cohort
+    description: Female GRZ fish after the source's single fasting bout; the sex-specific count and overlap
+      allocation are unstated.
+  direction: 'null'
+  comparison:
+    type: survival
+    comparator:
+      label: Fasted male GRZ cohort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: not_significant
+  reported_stats:
+    p_value: 1.0
+    test: MaxCombo
+  rests_on: text
+  locator:
+    section: Description
+    quote: No difference in lifespan between male and female fasted fish was found (p = 1, MaxCombo).
+  notes: The intervention is one 14-day food-free period, not repeated intermittent bouts. Description
+    starts at 42 days, whereas Methods says 42 weeks; that conflict remains explicit. No cell-turnover,
+    apoptosis, autophagic-protein or direct healthspan assay establishes the authors' proposed mechanism.
+    The text-only sex comparison gives no exact arm n or separate plot. It is not a new counted cohort
+    and n=68 is not divided into invented male/female numbers. No equivalence conclusion follows from
+    P=1.
+- claim_id: PMC13261559.c06
+  context_id: skin_strain_analysis
+  author_certainty: demonstrated
+  backed_by:
+  - skin_strain_analysis
+  - skin_grz_42
+  - skin_grz_58_control
+  - skin_grz_85_control
+  - skin_mzm_43
+  - skin_mzm_57
+  - skin_mzm_141
+  subject:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  predicate: differs_between
+  object:
+    kind: other
+    label: GRZ skin cohort
+    description: GRZ control tail-skin samples across the source age range, compared with separate MZM
+      samples.
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: MZM 04-3 skin cohort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    f_statistic: 137.75
+    numerator_df: 1
+    denominator_df: 19
+    p_value: 0.0
+    eta_squared: 0.88
+    model_term: strain
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1I
+    quote: However, we show that there is a large difference in sa β gal density between the strains (Two-Way
+      ANOVA, p = 0.0, η 2 = 0.88).
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. The displayed GRZ signal is higher.
+    This is the strain main term in the source's age/strain model, not a same-age pairwise test or direct
+    individual lifespan-density correlation. The groups were sampled at different age schedules and stained
+    for different durations (GRZ 2 h, MZM 4 h). Those qualifications prevent attribution to an isolated
+    genetic effect. The literal printed P=.000/0.0 is retained at source precision.
+- claim_id: PMC13261559.c07
+  context_id: skin_strain_analysis
+  author_certainty: demonstrated
+  backed_by:
+  - skin_strain_analysis
+  - skin_grz_42
+  - skin_grz_58_control
+  - skin_grz_85_control
+  - skin_mzm_43
+  - skin_mzm_57
+  - skin_mzm_141
+  subject:
+    kind: phenotype
+    label: age
+    id: EFO:0000246
+    unit: days
+  predicate: moderates
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: present
+  comparison:
+    type: multi_level
+    comparator:
+      kind: other
+      label: Strain group
+      description: Separate GRZ and MZM 04-3 natural strain cohorts; the source reports a strain-by-age
+        term.
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    f_statistic: 9.27
+    numerator_df: 1
+    denominator_df: 19
+    p_value: 0.007
+    eta_squared: 0.33
+    model_term: strain x age
+  rests_on: figure
+  locator:
+    section: Figure 1 and caption
+    figure_or_table: Figure 1I
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. The panel explicitly labels this
+    as strain-by-age interaction. Although the prose discusses the GRZ upward trend alongside P=.007,
+    that P is not assigned to a standalone within-GRZ age test. Moderation means a statistical interaction,
+    not molecular regulation or causal aging intervention. Strain-specific staining durations remain a
+    limitation, and no new cohort is added for this analysis.
+- claim_id: PMC13261559.c08
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_42
+  - skin_grz_58_control
+  - skin_grz_85_control
+  subject:
+    kind: phenotype
+    label: age
+    id: EFO:0000246
+    unit: days
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: 'null'
+  comparison:
+    type: continuous
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: not_significant
+  reported_stats:
+    pearson_r: 0.61
+    p_value: 0.061
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1I
+    quote: A significant correlation between sa β gal and age was not found in either strain due to high
+      variability in the data (coefficient of variation of 31.4% for the 85-day GRZ data and average coefficient
+      of variation of 32.96% for the and MZM data as a whole).
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. This is the GRZ age-density correlation,
+    not the strain-by-age interaction and not an individual lifespan correlation. The positive observed
+    coefficient is retained despite nonsignificance; no zero slope or equivalence is asserted. Methods
+    specifies the baseline age as 42 days while representative image N says 43 days.
+- claim_id: PMC13261559.c09
+  context_id: mzm_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_mzm_43
+  - skin_mzm_57
+  - skin_mzm_141
+  subject:
+    kind: phenotype
+    label: age
+    id: EFO:0000246
+    unit: days
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: 'null'
+  comparison:
+    type: multi_level
+    comparator:
+      label: MZM samples at 43, 57 and 141 days
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: not_significant
+  reported_stats:
+    pearson_correlation:
+      r: 0.39
+      p_value: 0.167
+    age_anova:
+      f_statistic: 1.37
+      numerator_df: 2
+      denominator_df: 8
+      p_value: 0.307
+      eta_squared: 0.26
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1I-J
+    quote: A significant correlation between sa β gal and age was not found in either strain due to high
+      variability in the data (coefficient of variation of 31.4% for the 85-day GRZ data and average coefficient
+      of variation of 32.96% for the and MZM data as a whole).
+  notes: 'The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. One biological age-null record
+    retains both source analyses: I''s linear Pearson association and J''s omnibus comparison of the three
+    age groups. They are distinct tests of the same age-density data, not an invented pooled P or separate
+    biological cohorts. The observed r=.39 remains explicit; no absence of all aging processes is concluded.'
+- claim_id: PMC13261559.c10
+  context_id: mzm_skin_female
+  author_certainty: demonstrated
+  backed_by:
+  - skin_mzm_141_female
+  - skin_mzm_141_male
+  subject:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: Female MZM skin cohort
+    description: Female MZM 04-3 tail-skin samples at 141 days.
+  direction: 'null'
+  comparison:
+    type: two_group
+    comparator:
+      label: Male MZM skin cohort at 141 days
+    time:
+      value: 141
+      unit: days of age
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: not_significant
+  reported_stats:
+    p_value: 0.398
+  rests_on: both
+  locator:
+    section: Figure 1 caption
+    figure_or_table: Figure 1K,M
+    quote: (J, K & M) No difference was found between MZM age groups nor between 141-day old MZM males
+      and females.
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. This result is the 141-day density
+    comparison in K, not the lifespan sex contrast in E-F. The prose's E-F cross-reference for skin density
+    is inaccurate; the actual measured panel is retained. The exact male/female histology n and overlap
+    with the pooled MZM age displays are unspecified, and no equivalence or common lifespan mechanism
+    is inferred.
+- claim_id: PMC13261559.c11
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_42
+  - skin_grz_58_control
+  - skin_grz_85_control
+  - skin_grz_58_fasted
+  - skin_grz_85_fasted
+  subject:
+    kind: phenotype
+    label: age
+    id: EFO:0000246
+    unit: days
+  predicate: moderates
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: present
+  comparison:
+    type: multi_level
+    comparator:
+      kind: other
+      label: Fasting regimen
+      description: Source fed-control and single-bout fasted GRZ cohorts. Panel L also displays the 42-day
+        control; exact model-row membership and age coding are unspecified. No 42-day fasted group is
+        inferred.
+  claim_type: quantitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    f_statistic: 5.78
+    numerator_df: 1
+    denominator_df: 10
+    p_value: 0.037
+    eta_squared: 0.37
+    model_term: Age x Experiment
+  rests_on: figure
+  locator:
+    section: Figure 1 and caption
+    figure_or_table: Figure 1L
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. The intervention is one 14-day
+    food-free period, not repeated intermittent bouts. Description starts at 42 days, whereas Methods
+    says 42 weeks; that conflict remains explicit. No cell-turnover, apoptosis, autophagic-protein or
+    direct healthspan assay establishes the authors' proposed mechanism. This is the source's age-by-experiment
+    interaction. Panel L displays the 42-day control and the 58/85-day control and fasted arms, but the
+    exact model rows and age coding are not stated. The displayed arms are retained as backing without
+    reconstructing a factorial model or a missing 42-day fasted group. The omnibus P belongs to this interaction
+    alone, not any pairwise bracket; moderation does not establish cell-clearance kinetics.
+- claim_id: PMC13261559.c12
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_58_fasted
+  - skin_grz_58_control
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Fasting
+    time:
+      value: 14
+      unit: days
+    detail: One 14-day bout without food in GRZ fish, not a repeated fasting regimen. Description starts
+      at 42 days of age and samples at 58/85 days; Methods instead says 42 weeks. This source conflict
+      is retained rather than silently corrected. Fish were separated by size and sex to avoid cannibalism.
+      No apoptosis, cell clearance, direct healthspan, autophagic protein or repeated-bout assay was performed.
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: decrease
+  comparison:
+    type: two_group
+    comparator:
+      label: Fed GRZ control at 58 days
+    time:
+      value: 58
+      unit: days of age
+  claim_type: quantitative_result
+  asserted_strength: causal
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    cohens_d: 5.2
+    stars: 2
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1L,N-O
+    quote: A large decrease in sa β gal staining and cell counts were observed at 58-day old fasted fish
+      compared to control (p < 0.01, Cohen’s d = 5.2) but for 85-day old fish there was no difference.
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. The intervention is one 14-day
+    food-free period, not repeated intermittent bouts. Description starts at 42 days, whereas Methods
+    says 42 weeks; that conflict remains explicit. No cell-turnover, apoptosis, autophagic-protein or
+    direct healthspan assay establishes the authors' proposed mechanism. The exact body bound P<.01 and
+    effect size apply only to this same-age pair. Its two-star annotation is retained, while the caption's
+    more permissive two-star P<.1 key is not substituted for the explicit body result. Reduced staining
+    does not distinguish removal of cells from altered enzyme accumulation within persistent cells.
+- claim_id: PMC13261559.c13
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_85_fasted
+  - skin_grz_85_control
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Fasting
+    time:
+      value: 14
+      unit: days
+    detail: One 14-day bout without food in GRZ fish, not a repeated fasting regimen. Description starts
+      at 42 days of age and samples at 58/85 days; Methods instead says 42 weeks. This source conflict
+      is retained rather than silently corrected. Fish were separated by size and sex to avoid cannibalism.
+      No apoptosis, cell clearance, direct healthspan, autophagic protein or repeated-bout assay was performed.
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  direction: 'null'
+  comparison:
+    type: two_group
+    comparator:
+      label: Fed GRZ control at 85 days
+    time:
+      value: 85
+      unit: days of age
+  claim_type: qualitative_result
+  asserted_strength: causal
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Description
+    figure_or_table: Figure 1L,N-O
+    quote: A large decrease in sa β gal staining and cell counts were observed at 58-day old fasted fish
+      compared to control (p < 0.01, Cohen’s d = 5.2) but for 85-day old fish there was no difference.
+  notes: The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. The intervention is one 14-day
+    food-free period, not repeated intermittent bouts. Description starts at 42 days, whereas Methods
+    says 42 weeks; that conflict remains explicit. No cell-turnover, apoptosis, autophagic-protein or
+    direct healthspan assay establishes the authors' proposed mechanism. This explicit prose null has
+    no separately printed L bracket or exact pairwise P. The source names density ANOVA/two-way ANOVA
+    with Tukey post-hoc and Bonferroni correction; no missing pair P or equivalence margin is invented.
+    The L interaction P=.037 is not assigned here. Similar density does not prove newly generated senescent
+    cells, persistence of the original cells or a measured rebound rate.
+- claim_id: PMC13261559.c14
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_85_control
+  - skin_grz_58_fasted
+  subject:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  predicate: differs_between
+  object:
+    kind: other
+    label: 85-day GRZ control cohort
+    description: Fed GRZ control fish sampled at 85 days, compared with the separate 58-day fasted cohort.
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: 58-day fasted GRZ cohort
+  claim_type: qualitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    stars: 2
+    threshold_p: 0.1
+  rests_on: figure
+  locator:
+    section: Figure 1 and caption
+    figure_or_table: Figure 1L
+  notes: 'The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. This is significant as the source''s
+    star-annotated result under its literal key: one star P<0.5 and two stars P<0.1. Neither printed bound
+    establishes P<0.05. No conventional threshold, exact pairwise P or global alpha is substituted. The
+    L omnibus interaction P=.037 and the separate 58-day control/fasted P<.01 do not belong to this cross-age
+    pair. Age and fasting status both differ in this pair; it is not an isolated fasting treatment effect.
+    No numerical density mean or fold change is estimated from the bars.'
+- claim_id: PMC13261559.c15
+  context_id: grz_skin
+  author_certainty: demonstrated
+  backed_by:
+  - skin_grz_85_fasted
+  - skin_grz_58_fasted
+  subject:
+    kind: measured_outcome
+    label: SA-beta-gal-positive cell density
+    unit: cells per mm2
+    measures:
+      kind: anatomy
+      label: skin of body
+      id: UBERON:0002097
+  predicate: differs_between
+  object:
+    kind: other
+    label: 85-day fasted GRZ cohort
+    description: GRZ fish sampled at 85 days after the single fasting bout, compared with separate 58-day
+      post-bout fish.
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: 58-day fasted GRZ cohort
+  claim_type: qualitative_result
+  asserted_strength: associational
+  significance: significant
+  reported_stats:
+    stars: 1
+    threshold_p: 0.5
+  rests_on: figure
+  locator:
+    section: Figure 1 and caption
+    figure_or_table: Figure 1L
+  notes: 'The endpoint is the density of histochemically SA-beta-gal-positive cells in fixed tail skin,
+    not definitive senescent-cell identity, cell clearance, apoptosis, enzyme protein abundance or a healthspan
+    measurement. The plotted unit is an individual fish; multiple sections, areas and cells are nested.
+    Exact fish n is not printed and is not inferred from dots or degrees of freedom. Statistical analyses
+    use median density per fish; graph error bars are standard errors. This is significant as the source''s
+    star-annotated result under its literal key: one star P<0.5 and two stars P<0.1. Neither printed bound
+    establishes P<0.05. No conventional threshold, exact pairwise P or global alpha is substituted. The
+    L omnibus interaction P=.037 and the separate 58-day control/fasted P<.01 do not belong to this cross-age
+    pair. Both cohorts experienced the same single bout but were sampled at different ages. Destructive
+    sections do not track the same cells over time and do not establish a cellular turnover or reaccumulation
+    mechanism.'
+discrepancies:
+- discrepancy_id: PMC13261559.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Description
+    quote: To determine if intermittent fasting reduces the burden of senescent cells and increases lifespan
+      we fasted individuals of the short-lived GRZ strain for 14 days from 42-days of age and assessed
+      sa β gal staining at 58- and 85-days in fasted and control individuals.
+  - locator:
+      section: Methods
+    quote: Fish of the GRZ strain were fasted for 14 days from 42 weeks of age during which they received
+      no food.
+  claim_ids:
+  - PMC13261559.c04
+  - PMC13261559.c05
+  - PMC13261559.c11
+  - PMC13261559.c12
+  - PMC13261559.c13
+  - PMC13261559.c14
+  - PMC13261559.c15
+- discrepancy_id: PMC13261559.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Methods
+    quote: GRZ fish were sampled at 42, 58 and 85 days of age; and MZM fish were sampled at 43, 57 and
+      141 days of age.
+  - locator:
+      section: Figure 1
+      figure_or_table: Figure 1N
+    quote: The first representative GRZ control image is labeled 43 days.
+    read_from_figure: true
+  claim_ids:
+  - PMC13261559.c06
+  - PMC13261559.c07
+  - PMC13261559.c08
