@@ -1,0 +1,74 @@
+schema_version: '0.4'
+paper_id: PMC13187951
+claims:
+- claim_id: PMC13187951.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    time:
+      value: 7
+      unit: days
+    detail: Added NaCl across the actual0%,3%,6%w/v levels in otherwise stated YPD. Cultures incubated
+      at26C and180rpm;0%means no added NaCl, not chemically ion-free medium.
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Sporulating-cell fraction
+    unit: proportion
+    measures:
+      kind: organism
+      label: Saccharomyces paradoxus
+      id: NCBITaxon:27291
+  direction: decrease
+  context_id: wild_isolate_cultures
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - e_salt_0
+  - e_salt_3
+  - e_salt_6
+  rests_on: both
+  locator:
+    section: Description and Figure 1
+    figure_or_table: Figure1B
+    quote: Sporulation decreased from a mean of 90% sporulated cells with no added salt to a mean of 67%
+      with 6% salt (Z = -8.5, p < 10 -15 , marginal R 2 GLMM = 0.46, Figure 1B ).
+  notes: One dose-response finding covers the three tested concentrations0,3,6%w/v added NaCl. The source
+    reports90%and67%mean sporulation at0%and6%, represented as proportions. The reported Z and P concern
+    the fitted salt trend, not separate pairwise tests or isolate-specific effects; no exact3%mean, pairwise
+    P, confidence interval or slope is invented. A binomial-logit GLMM allows isolate-specific slopes
+    and intercepts. There is one separate culture per isolate/dose, and the same16 isolates recur across
+    doses; culture count is not a count of independent genetic isolates. Cells within image transects
+    are nested observations. The Methods first says up to100cells counted, then uses100as the proportion
+    denominator. Exact per-image and total cell counts remain unverified; no cell-level denominator or
+    raw-data recalculation is supplied. Sporulating-cell fraction after seven days is the operational
+    readout. The study does not directly measure meiotic events per time, mitotic growth rates, recombination,
+    respiration, mitochondrial function, ROS or IME1 activity. The authors propose mitochondrial inhibition
+    and discuss a mitosis-rate alternative, but neither mechanism is tested here. These hypotheses and
+    prior S.cerevisiae findings do not create a current mechanistic result. The deposited CaltechDATA
+    CSV is identified but not ingested; this claim rests on the complete article and inspected main figure,
+    without assigning unlabeled individual curves to named isolates.
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 6
+      unit: '% w/v added NaCl'
+    time:
+      value: 7
+      unit: days
+  reported_stats:
+    test: Binomial-logit generalized mixed-effects salt-trend model
+    z_statistic: -8.5
+    p_value:
+      value: 1.0e-15
+      relation: below
+    marginal_r_squared: 0.46
+    mean_sporulating_fraction_at_0_percent: 0.9
+    mean_sporulating_fraction_at_6_percent: 0.67
+    random_effects: Isolate-specific slopes and intercepts
