@@ -1,0 +1,213 @@
+schema_version: '0.4'
+paper_id: PMC13361246
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic kidney disease
+      id: MONDO:0005016
+    quote: In this study, we first analyzed public transcriptomic datasets of diabetic kidney disease (DKD) and validated the findings in 24-week-old BKS-db mice and in high-glucose-induced
+      human renal tubular epithelial (HK-2) cells.
+contexts:
+- context_id: ctx_human_in_silico
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: renal tubule
+    id: UBERON:0009773
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: diabetic kidney disease
+    id: MONDO:0005016
+- context_id: ctx_mouse_bks_db
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: renal tubule
+    id: UBERON:0009773
+  cell_type:
+  - kind: cell_type
+    label: renal tubular epithelial cell
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 24 weeks
+  model_id: m1
+  strain_or_population: BKS-db
+- context_id: ctx_hk2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: renal tubule
+    id: UBERON:0009773
+  cell_type:
+  - kind: cell_type
+    label: renal tubular epithelial cell
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HK-2
+experiments:
+- experiment_id: e01
+  locator: Figure 1, Figure 2, Figure 3A-D
+  assay: UNRESOLVED:transcriptomics reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_in_silico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE30529
+- experiment_id: e02
+  locator: Figure 3E-F
+  assay: UNRESOLVED:transcriptomics reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_in_silico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3G-H
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_mouse_bks_db
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 4
+  assay: UNRESOLVED:metabolic biochemical histological Western blot and electron microscopy assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bks_db
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FBP1
+      id: ENSMUSG00000069805
+    delivery:
+      mode: systemic
+- experiment_id: e05
+  locator: Figure 5
+  assay: UNRESOLVED:metabolic biochemical histological Western blot and electron microscopy assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bks_db
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FBP1
+      id: ENSMUSG00000069805
+    delivery:
+      mode: systemic
+- experiment_id: e06
+  locator: Figure 6
+  assay: UNRESOLVED:Western blot metabolic assays MitoTracker staining and electron microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FBP1
+      id: ENSG00000165140
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 7
+  assay: UNRESOLVED:Western blot metabolic assays MitoTracker staining and electron microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FBP1
+      id: ENSG00000165140
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 8
+  assay: UNRESOLVED:CCK-8 cell viability assay and light microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LDHB inhibitor
+    time:
+      value: 72
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 9
+  assay: UNRESOLVED:Western blot F-actin staining metabolic assays and MitoTracker staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hk2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LDHB inhibitor
+    dose:
+      value: 5
+      unit: umol/L
+    time:
+      value: 72
+      unit: h
+    delivery:
+      mode: in_culture
