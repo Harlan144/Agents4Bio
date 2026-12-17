@@ -1,0 +1,362 @@
+schema_version: '0.4'
+paper_id: PMC13870889
+models: []
+contexts:
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: intestinal failure-associated liver disease
+    id: MONDO:0100615
+- context_id: ctx_human_serum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: intestinal failure-associated liver disease
+    id: MONDO:0100615
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+- context_id: ctx_mouse_serum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+- context_id: ctx_mouse_intestine
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: intestine
+    id: UBERON:0000160
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+- context_id: ctx_aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HepG2
+    id: CVCL_0027
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B (Human IFALD liver H&E histology)
+  assay: OBI:0600020
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: IFALD n = 10, control n = 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C, S1A-B, S2A-H, S5G (Human serum biochemistry and ELISA)
+  assay: OBI:0000520
+  design: case_control
+  context_id: ctx_human_serum
+  reported_n: IFALD n = 10, control n = 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D-F (Human IFALD liver LC-MS/MS proteomics)
+  assay: OBI:0003781
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: IFALD n = 10, control n = 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1H-I, 3B-D (Mouse liver histology and TG assay)
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: parenteral nutrition
+      detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+        2.5% DSS
+      time:
+        value: 14
+        unit: days
+    - action: knockdown
+      entity:
+        kind: gene
+        label: S100a11
+        id: ENSMUSG00000027907
+      detail: AAV8-shS100A11 tail-vein injection (5e11 genome copies)
+    delivery:
+      mode: systemic
+  reported_n: n = 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-F, 3G-H, 5A, 7A-B (Mouse liver RNA-seq)
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: parenteral nutrition
+      detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+        2.5% DSS
+      time:
+        value: 14
+        unit: days
+    - action: knockdown
+      entity:
+        kind: gene
+        label: S100a11
+        id: ENSMUSG00000027907
+      detail: AAV8-shS100A11 tail-vein injection (5e11 genome copies)
+    delivery:
+      mode: systemic
+  reported_n: Chow vs PN n = 3 per group; PC vs PK n = 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2G (Mouse liver RT-qPCR)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: parenteral nutrition
+    detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+      2.5% DSS
+    time:
+      value: 14
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: n = 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2H-I, 3E-F, 3I, 5B-E, 7C-E, S5H-I (Mouse liver WB and IF)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: parenteral nutrition
+      detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+        2.5% DSS
+      time:
+        value: 14
+        unit: days
+    - action: knockdown
+      entity:
+        kind: gene
+        label: S100a11
+        id: ENSMUSG00000027907
+      detail: AAV8-shS100A11 tail-vein injection (5e11 genome copies)
+    delivery:
+      mode: systemic
+  reported_n: n = 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2J (Human liver S100A11 IHC)
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: IFALD n = 10, control n = 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure S3I-K, S5A-F (Mouse serum biochemistry and ADMA ELISA)
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: parenteral nutrition
+      detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+        2.5% DSS
+      time:
+        value: 14
+        unit: days
+    - action: knockdown
+      entity:
+        kind: gene
+        label: S100a11
+        id: ENSMUSG00000027907
+      detail: AAV8-shS100A11 tail-vein injection (5e11 genome copies)
+    delivery:
+      mode: systemic
+  reported_n: n = 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure S6A (Mouse intestine tight junction WB)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_intestine
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: parenteral nutrition
+    detail: continuous jugular venous parenteral nutrition for 14 days after 4-day
+      2.5% DSS
+    time:
+      value: 14
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 1J-K, 2K-L, 4A-F, 6A-E, 7F-H (AML12 hepatocyte experiments)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: LPS and fat emulsion (LPSF)
+      detail: 0.6% fat emulsion overnight followed by 100 ng/mL LPS for 4 h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: S100a11
+        id: ENSMUSG00000027907
+      detail: shS100A11
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Compound C (dorsomorphin)
+        id: CHEBI:78510
+      dose:
+        value: 10
+        unit: uM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: n = 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 1J, 1L, 2K, 2M, 4G-L, 5F-J, 7F-G, 7I-K (HepG2 hepatocyte experiments)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: LPS and fat emulsion (LPSF)
+      detail: 0.6% fat emulsion overnight followed by 100 ng/mL LPS for 4 h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: S100A11
+        id: ENSG00000163191
+      detail: adS100A11
+    - action: treatment
+      entity:
+        kind: chemical
+        label: RAGE antagonist peptide (RAP)
+      dose:
+        value: 100
+        unit: uM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: n = 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
