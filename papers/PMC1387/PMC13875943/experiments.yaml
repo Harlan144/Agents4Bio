@@ -1,0 +1,366 @@
+schema_version: '0.4'
+paper_id: PMC13875943
+models: []
+contexts:
+- context_id: ctx_human_laa
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: left atrial appendage
+    id: UBERON:0006630
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (SR mean 61.3 y, AF mean 63.7 y)
+  disease_state:
+    kind: disease
+    label: atrial fibrillation
+    id: MONDO:0004981
+- context_id: ctx_mouse_la
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: left cardiac atrium
+    id: UBERON:0002079
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 6-10 weeks
+- context_id: ctx_mouse_ventricle
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cardiac ventricle
+    id: UBERON:0002082
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 6-10 weeks
+- context_id: ctx_mouse_la_cm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: left cardiac atrium
+    id: UBERON:0002079
+  cell_type:
+  - kind: cell_type
+    label: atrial cardiac muscle cell
+    id: CL:0002129
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_rat_atrium
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: cardiac atrium
+    id: UBERON:0002081
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+- context_id: ctx_nram
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: cardiac atrium
+    id: UBERON:0002081
+  cell_type:
+  - kind: cell_type
+    label: atrial cardiac muscle cell
+    id: CL:0002129
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 1-day-old neonate
+- context_id: ctx_hl1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cardiac atrium
+    id: UBERON:0002081
+  cell_type:
+  - kind: cell_type
+    label: atrial cardiac muscle cell
+    id: CL:0002129
+  cell_line:
+    kind: cell_line
+    label: HL-1
+    id: CVCL_0303
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B, Figure 8A (Public human AF transcriptomic datasets)
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_laa
+  reported_n: 3 GEO cohorts (GSE31821, GSE41177, GSE79768)
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE31821; GSE41177; GSE79768
+  datasets:
+  - dataset_id: GSE31821
+    repository: GEO
+    use: reused
+    described_as: public AF left atrial appendage transcriptomic dataset GSE31821
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE41177
+    repository: GEO
+    use: reused
+    described_as: public AF left atrial appendage transcriptomic dataset GSE41177
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE79768
+    repository: GEO
+    use: reused
+    described_as: public AF left atrial appendage transcriptomic dataset GSE79768
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Table 1, Figure 1C-F, Figure 8B-C (Human LAA SR vs AF clinical cohort)
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_human_laa
+  reported_n: SR n = 12, AF n = 12 (dot blot n = 10/group, IHC n = 5-6/group, Fig
+    8C WB n = 3/group)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1G-J (Mouse CaCl2-ACh AF model)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_la
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: CaCl2-acetylcholine (ACh)
+    detail: daily tail-vein injection of CaCl2 (10 mg/kg) and acetylcholine (66 ug/kg)
+      for 14 days
+    time:
+      value: 14
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: qPCR n = 4/group, IHC n = 3/group, WB n = 6/group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure S1C-D (Rat CaCl2-ACh AF model)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_atrium
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: CaCl2-acetylcholine (ACh)
+    detail: daily tail-vein injection of CaCl2 (10 mg/kg) and acetylcholine (66 ug/kg)
+      for 14 days
+    time:
+      value: 14
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-E, Figure 8D-E, Figure S2-S3 (Mouse AAV9-ANF/cTNT-shALKBH5 ECG,
+    WB, IF)
+  assay: UNRESOLVED:electrocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_la
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSMUSG00000042650
+      detail: AAV9-ANF-shALKBH5 atrial cardiomyocyte-selective knockdown (5e12 vg)
+    - action: treatment
+      entity:
+        kind: exposure
+        label: CaCl2-acetylcholine (ACh)
+      detail: daily tail-vein injection of CaCl2 (10 mg/kg) and acetylcholine (66
+        ug/kg) for 14 days
+      time:
+        value: 14
+        unit: days
+    delivery:
+      mode: systemic
+  reported_n: ECG n = 12/group; WB n = 3/group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05v
+  locator: Figure 2B (Mouse ventricle ALKBH5 WB specificity control)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ventricle
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Alkbh5
+      id: ENSMUSG00000042650
+    detail: AAV9-ANF-shALKBH5 atrial cardiomyocyte-selective knockdown (5e12 vg)
+    delivery:
+      mode: systemic
+  reported_n: n = 3/group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2F-G, Figure 4A-E (Isolated mouse left atrial cardiomyocyte patch-clamp)
+  assay: UNRESOLVED:whole-cell patch-clamp recording
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_la_cm
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSMUSG00000042650
+      detail: AAV9-ANF-shALKBH5 atrial cardiomyocyte-selective knockdown (5e12 vg)
+    - action: treatment
+      entity:
+        kind: exposure
+        label: CaCl2-acetylcholine (ACh)
+      detail: daily tail-vein injection of CaCl2 (10 mg/kg) and acetylcholine (66
+        ug/kg) for 14 days
+      time:
+        value: 14
+        unit: days
+    delivery:
+      mode: systemic
+  reported_n: 3 mice/group; ICa,L shNC n = 8, shALKBH5 n = 10; kinetics n = 7 vs 6;
+    DAD/sAP n = 17 vs 15 cells
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A-F (HL-1 si-ALKBH5 RNA-seq)
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Alkbh5
+      id: ENSMUSG00000042650
+    detail: si-ALKBH5 (20 nM)
+    delivery:
+      mode: in_culture
+  reported_n: n = 3 biological replicates/group
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1515996
+  datasets:
+  - dataset_id: PRJNA1515996
+    repository: SRA
+    use: deposited
+    described_as: HL-1 si-ALKBH5 vs si-NC RNA-seq dataset (n = 3/group)
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 5A-D, Figure 6A-C, 6E, Figure 8F-G (NRAM calcium imaging, qPCR,
+    WB)
+  assay: UNRESOLVED:Fluo-4-AM calcium imaging and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_nram
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSRNOG00000028341
+      detail: lentiviral OE-ALKBH5 (MOI 100)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSRNOG00000028341
+      detail: si-ALKBH5 (20 nM)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Camk2d
+        id: ENSRNOG00000011589
+      detail: si-CAMK2D (20 nM)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: isoproterenol
+        id: CHEBI:64317
+      dose:
+        value: 100
+        unit: nM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: WB/qPCR n = 3/group; Ca2+ imaging n = 23-40 cells/group
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 5E, Figure 6A, 6D, 6F, Figure 7B-E (HL-1 WB, qPCR, MeRIP-qPCR, ActD,
+    RIP-qPCR)
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSMUSG00000042650
+      detail: lentiviral OE-ALKBH5-3xFLAG (MOI 100)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Alkbh5
+        id: ENSMUSG00000042650
+      detail: si-ALKBH5 (20 nM)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: isoproterenol
+        id: CHEBI:64317
+      dose:
+        value: 100
+        unit: nM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: n = 3/group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
