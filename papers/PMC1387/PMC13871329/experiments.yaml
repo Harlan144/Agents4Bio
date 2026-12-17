@@ -1,0 +1,1201 @@
+schema_version: '0.4'
+paper_id: PMC13871329
+models:
+- model_id: m_mouse_topk_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000022033
+      label: Pbk
+    detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_mouse_blm_pf
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:22907
+      label: bleomycin
+    detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+    dose:
+      value: 3
+      unit: mg/kg
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      id: UBERON:0002048
+      label: lung
+  models_disease:
+  - disease:
+      kind: disease
+      id: MONDO:0002771
+      label: pulmonary fibrosis
+    quote: To establish the PF model, Male mice received an intratracheal administration of BLM (3 mg/kg) in PBS.
+contexts:
+- context_id: ctx_human_ipf_lung
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    id: MONDO:0800504
+    label: idiopathic pulmonary fibrosis
+- context_id: ctx_mouse_wt_lung
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_topk_ko_lung
+  model_id: m_mouse_topk_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_blm_pf_lung
+  model_id: m_mouse_blm_pf
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_a549
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type:
+  - kind: cell_type
+    id: CL:0000322
+    label: alveolar epithelial cell
+  cell_line:
+    kind: cell_line
+    id: CVCL_0023
+    label: A549
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state: null
+- context_id: ctx_mrc5
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0002048
+    label: lung
+  cell_type:
+  - kind: cell_type
+    id: CL:0002553
+    label: fibroblast of lung
+  cell_line:
+    kind: cell_line
+    id: CVCL_0440
+    label: MRC-5
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: embryonic
+  disease_state: null
+- context_id: ctx_cell_free_human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not applicable
+  disease_state: null
+experiments:
+- experiment_id: PMC13871329.e01
+  locator: Figure 1A
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_ipf_lung
+  reported_n: 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e02
+  locator: Figure 1B
+  assay: EFO:0002768
+  design: in_silico_reanalysis
+  context_id: ctx_human_ipf_lung
+  reported_n: 6 normal, 17 IPF
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE24206
+  datasets:
+  - dataset_id: GSE24206
+    repository: GEO
+    use: reused
+    described_as: transcriptome profile datasets of normal (n = 6) and IPF (n = 17) human lung tissues from the Gene Expression
+      Omnibus (GSE24206)
+    source_kind: repository
+    locatable: true
+- experiment_id: PMC13871329.e03
+  locator: Figure 1C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_lung
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:22907
+      label: bleomycin
+    detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+    dose:
+      value: 3
+      unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e04
+  locator: Figure 1D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_lung
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:22907
+      label: bleomycin
+    detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+    dose:
+      value: 3
+      unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e05
+  locator: Figure 1E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_lung
+  reported_n: 2
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:22907
+      label: bleomycin
+    detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+    dose:
+      value: 3
+      unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e06
+  locator: Figure 2A-B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_lung
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      id: CHEBI:22907
+      label: bleomycin
+    detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+    dose:
+      value: 3
+      unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e07
+  locator: Figure 2C
+  assay: OBI:0002959
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e08
+  locator: Figure 2D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: OTS964
+      dose:
+        min: 20
+        max: 60
+        unit: nM
+      time:
+        value: 48
+        unit: h
+    detail: A549 cells stimulated with TGF-β1 (5 ng/mL) and OTS964 (20, 40, 60 nM) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e09
+  locator: Figure 2E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        id: ENSG00000168078
+        label: PBK
+      detail: lentiviral shRNA knockdown targeting human PBK (shTOPK-1 and shTOPK-5)
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    detail: shTOPK-1 and shTOPK-5 A549 cells exposed to TGF-β1 (5 ng/mL) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e10
+  locator: Figure 2F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mrc5
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: OTS964
+      dose:
+        min: 50
+        max: 150
+        unit: nM
+      time:
+        value: 48
+        unit: h
+    detail: MRC-5 cells stimulated with TGF-β1 (5 ng/mL) and OTS964 (50, 100, 150 nM) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e11
+  locator: Figure 3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      id: ENSMUSG00000022033
+      label: Pbk
+    detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e12
+  locator: Figure 3B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e13
+  locator: Figure 3C
+  assay: OBI:0003840
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e14
+  locator: Figure 3D
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e15
+  locator: Figure 3E, 3G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e16
+  locator: Figure 3F, 3H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e17
+  locator: Figure 3I
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e18
+  locator: Figure 3J-K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_topk_ko_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        id: ENSMUSG00000022033
+        label: Pbk
+      detail: CRISPR/Cas9-mediated constitutive whole-body knockout of Pbk (TOPK)
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:22907
+        label: bleomycin
+      detail: single intratracheal instillation of BLM (3 mg/kg) in PBS on Day 0
+      dose:
+        value: 3
+        unit: mg/kg
+    detail: constitutive Pbk knockout and intratracheal bleomycin (3 mg/kg) vs PBS vehicle
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        id: UBERON:0002048
+        label: lung
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e19
+  locator: Figure 4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: OTS964
+      dose:
+        min: 20
+        max: 60
+        unit: nM
+      time:
+        value: 48
+        unit: h
+    detail: A549 cells treated with TGF-β1 (5 ng/mL) and OTS964 (20, 40, 60 nM) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e20
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mrc5
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: OTS964
+      dose:
+        min: 50
+        max: 150
+        unit: nM
+      time:
+        value: 48
+        unit: h
+    detail: MRC-5 cells treated with TGF-β1 (5 ng/mL) and OTS964 (50, 100, 150 nM) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e21
+  locator: Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000168078
+      label: PBK
+    detail: lentiviral shTOPK#1-5 (T1-T5) knockdown vs shMock in A549 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e22
+  locator: Figure 4D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        id: ENSG00000168078
+        label: PBK
+      detail: lentiviral shRNA knockdown targeting human PBK (shTOPK-1 and shTOPK-5)
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 48
+        unit: h
+    detail: shTOPK-1 and shTOPK-5 A549 cells treated with TGF-β1 (5 ng/mL) for 48 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e23
+  locator: Figure 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      id: ENSG00000105329
+      label: TGF-β1
+    dose:
+      value: 5
+      unit: ng/mL
+    time:
+      min: 0
+      max: 60
+      unit: min
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e24
+  locator: Figure 4F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        id: ENSG00000168078
+        label: PBK
+      detail: lentiviral shRNA knockdown targeting human PBK (shTOPK-1 and shTOPK-5)
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 30
+        unit: min
+    detail: shTOPK-1 and shTOPK-5 A549 cells treated with TGF-β1 (5 ng/mL) for 0 or 30 min
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e25
+  locator: Figure 5A
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e26
+  locator: Figure 5B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e27
+  locator: Figure 5C
+  assay: UNRESOLVED:in vitro protein kinase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      id: ENSG00000106799
+      label: TGFβR1
+    detail: 0.2 ug active GST-tagged human TGFβR1 (80-end) incubated with 2 ug inactive His-TOPK-WT and 100 uM ATP at 37 C
+      for 2 h
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e28
+  locator: Figure 5D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 1
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:137064
+        label: Galunisertib
+      dose:
+        value: 100
+        unit: uM
+    detail: A549 cells stimulated with TGF-β1 (5 ng/mL, 1 h) with or without Galunisertib (100 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e29
+  locator: Figure 5E
+  assay: UNRESOLVED:in vitro protein kinase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        id: ENSG00000168078
+        label: PBK
+      detail: T9A point mutation (His-TOPK-T9A)
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000106799
+        label: TGFβR1
+      detail: 0.2 ug active GST-TGFβR1 with 100 uM ATP at 37 C for 2 h
+      time:
+        value: 2
+        unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e30
+  locator: Figure 6A
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e31
+  locator: Figure 6B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e32
+  locator: Figure 6C
+  assay: UNRESOLVED:in vitro protein kinase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  reported_n: not reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      id: ENSG00000168078
+      label: TOPK
+    detail: 0.2 ug recombinant His-TOPK pre-activated with active JAK2 incubated with 2 ug recombinant human GST-Smad2 and
+      100 uM ATP at 37 C for 2 h
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e33
+  locator: Figure 6D-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_a549
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        id: ENSG00000168078
+        label: PBK
+      detail: lentiviral shRNA knockdown targeting human PBK (shTOPK-1)
+    - action: treatment
+      entity:
+        kind: protein
+        id: ENSG00000105329
+        label: TGF-β1
+      dose:
+        value: 5
+        unit: ng/mL
+      time:
+        value: 1
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:27641
+        label: cycloheximide
+      dose:
+        value: 100
+        unit: ug/mL
+      time:
+        min: 0
+        max: 5
+        unit: h
+    detail: shMock and shTOPK-1 A549 cells pretreated with TGF-β1 (5 ng/mL, 1 h) followed by CHX chase (100 ug/mL) for 0,
+      2, and 5 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e34
+  locator: Figure 7A-B
+  assay: OBI:0003840
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e35
+  locator: Figure 7C
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e36
+  locator: Figure 7D
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e37
+  locator: Figure 7E, 7G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e38
+  locator: Figure 7F, 7H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e39
+  locator: Figure 7I
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: PMC13871329.e40
+  locator: Figure 7J-K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blm_pf_lung
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: OTS964
+    detail: intraperitoneal injection every other day from Day 7 to Day 21
+    dose:
+      value: 7.5
+      unit: mg/kg
+    time:
+      label: every other day from Day 7 to Day 21
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
