@@ -1,0 +1,72 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13075679
+claims_sha256: 89a12e804effe090946dfa4fbee0e46ee5b85b5ddc62573575e8b9434c00f2b3
+claims_content_sha256: fccfcac67fa5ba371d89b744a7f44c1f0a621821593c4ecbbf7fa38c6e4dfa0e
+experiments_sha256: cb9b3b6ae9c03e112cb5dcd2e6700a1be6ac499adee5ef8b9416566c862dd6e6
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13075679.c14
+  verdict: agrees
+  quote: "Knocking down SETD8 resulted in an increase in the G1 phase and a decrease in the S phase. **: p < 0.01"
+  where: "Results, Fig 2 legend (D)"
+  note: "Verified against Results, cell cycle Methods (20 nM siRNA, 24 h incubation), and Fig 2D bar chart: both siSETD8#1 and siSETD8#2 significantly reduce the S-phase cell population percentage in SNU475 cells relative to siEGFP control (**: p < 0.01)."
+- claim_id: PMC13075679.c24
+  verdict: agrees
+  quote: "FOS\tFos proto-oncogene, AP-1 transcription factor subunit\t1.4 × 10−5"
+  where: "Results, Table 3"
+  note: "Verified against Table 3 (Downregulation section) and RNA-seq Methods/Results: 20 nM siSETD8 knockdown in SNU475 cells significantly downregulated FOS mRNA compared with siEGFP negative control (p = 1.4 × 10^-5)."
+- claim_id: PMC13075679.c39
+  verdict: conflicts
+  quote: "Knocking down SETD8 resulted in an increase in the G1 phase and a decrease in the S phase. **: p < 0.01"
+  where: "Results, Fig 2 legend (D)"
+  note: "Direction conflicts with the paper (and contradicts the claim's own predicate 'decreases'): both the Results text and Fig 2D show that SETD8 knockdown (20 nM, 24 h) in SNU475 cells significantly decreases, rather than increases, the S-phase cell percentage compared with siEGFP control (**: p < 0.01 for both siSETD8#1 and siSETD8#2; G1 phase increases while S phase decreases)."
+- claim_id: PMC13075679.c34
+  verdict: agrees
+  quote: "(B) Quantitative real-time PCR showed the suppression of endogenous SETD8 expression of HuH-7 using SETD8 CRISPR/Cas9 KO plasmid. *: p < 0.05"
+  where: "Results, Fig 5 legend (B)"
+  note: "Verified against Results, CRISPR/Cas9 Methods (control CRISPR/Cas9 plasmid comparator), and Fig 5B bar chart: SETD8 CRISPR/Cas9 knockout significantly decreases SETD8 mRNA expression in HuH-7 cells compared with control (*: p < 0.05)."
+- claim_id: PMC13075679.c33
+  verdict: different_form
+  overclaim: true
+  quote: "As a result from GO analysis, we identified clusters related to transcriptional regulation of genes, cancer proliferation, progression and invasion, such as chromatin remodeling, protein kinases, and cell adhesion (Fig 4)."
+  where: "Results, Fig 4"
+  note: "Core finding holds: ClueGO GO analysis of the 1,388 DEGs (417 upregulated, 971 downregulated) in siSETD8 vs siEGFP SNU475 cells identifies a cluster labeled 'Chromatin remodeling' in Fig 4. However, marking significance as 'significant' overstates what is reported: neither the Results text, Fig 4 legend, nor Fig 4 itself prints any p-value, FDR, cutoff, or significance markers for this cluster (Methods notes ClueGO visualization considered GO p-values, with full results relegated to S4 Table), and Fig 4's 'Chromatin remodeling' label is an author-drawn cluster grouping multiple DNA-binding/nucleosome/telomere GO nodes rather than a reported test for GO:0006338; significance should be 'not_reported'."
+- claim_id: PMC13075679.c30
+  verdict: agrees
+  quote: "In contrast, among the upregulated genes, those related to cancer include cell adhesion-related genes such as cluster of differentiation (CD) 82, and apoptosis-related genes like Fas (Table 3)."
+  where: "Results, Table 3"
+  note: "Verified against Results, RNA-seq Methods (20 nM siSETD8 vs siEGFP in SNU475), and Table 3 (Upregulation section): CD82 mRNA is significantly upregulated upon SETD8 knockdown with p = 2.1 × 10^-3 (0.0021)."
+- claim_id: PMC13075679.c21
+  verdict: agrees
+  quote: "Among the downregulated genes, those related to cancer include cell adhesion-related genes such as carcinoembryonic cell adhesion molecules (CEACAM) 5, CEACAM6 and Kruppel-like factor (KLF) 8, as well as cell cycle-related genes like cyclin D2."
+  where: "Results, Table 3"
+  note: "Verified against Results, RNA-seq Methods (20 nM siSETD8 vs siEGFP in SNU475), and Table 3 (Downregulation section): CEACAM5 mRNA is significantly downregulated upon SETD8 knockdown with p = 1.3 × 10^-9 (1.3e-09)."
+- claim_id: PMC13075679.c10
+  verdict: agrees
+  quote: "(A) Quantitative real-time PCR showed the suppression of endogenous SETD8 expression of SNU475 using two SETD8 specific siRNAs (#1 and #2). **: p < 0.01"
+  where: "Results, Fig 2 legend (A)"
+  note: "Verified against Results, qRT-PCR Methods (20 nM siRNA), and Fig 2A bar chart: both siSETD8#1 and siSETD8#2 significantly decrease SETD8 mRNA expression in SNU475 cells compared with siEGFP negative control (**: p < 0.01)."
+- claim_id: PMC13075679.c15
+  verdict: agrees
+  quote: "(E) Invasion assay was performed. In HCC cell lines treated with siSETD8, the number of cells that invaded through the basement membrane decreased. *: p < 0.05, **: p < 0.01."
+  where: "Results, Fig 2 legend (E)"
+  note: "Verified against Results, cell invasion assay Methods (20 nM siRNA, 24 h incubation), and Fig 2E bar chart in SNU475 cells: invaded cell proportion significantly decreased with both siSETD8#1 (*: p < 0.05) and siSETD8#2 (**: p < 0.01) versus siEGFP control, matching the reported p < 0.05 bound and note."
+- claim_id: PMC13075679.c09
+  verdict: different_form
+  quote: "Multivariate analysis indicated that high SETD8 expression was an independent poor prognosis factor in overall (p = 0.0255) and disease-free (p = 0.0051) survival."
+  where: "Abstract (Results) and Table 2"
+  note: "Core finding, direction (negative association with disease-free survival), significance, and p-value match the paper (Abstract p = 0.0051; Table 2 multivariate Cox DFS HR = 1.059, 95% CI 1.017-1.102, p = 0.005; Fig 1C Kaplan-Meier p < 0.001). However, comparison is encoded as continuous without a comparator or adjusted_for covariates, whereas Table 2 reports a multivariate Cox proportional hazards survival analysis comparing high vs low SETD8 expression adjusted for clinical and pathological covariates (comparison should be type: survival with low-expression comparator and adjusted_for covariates)."
+- claim_id: PMC13075679.c01
+  verdict: agrees
+  quote: "In preoperative laboratory findings, the SETD8 high expression group had higher AFP levels (35.3 vs. 14.1 [ng/ml], p = 0.008) and des-γ-carboxy prothrombin (DCP) levels (567 vs. 149 [mAU/ml], p < 0.001) than the SETD8 low expression group."
+  where: "Results, Table 1, and Fig 1A"
+  note: "Verified against Results, Table 1 (AFP 35.3 vs 14.1 ng/ml, p = 0.0086; text truncates to p = 0.008), and Fig 1A IHC stratification (high SETD8 IRS 6-12, n = 197 vs low SETD8 IRS 0-5, n = 148 across 345 HCC patients)."

@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13053316
+claims_sha256: a0bca85d50baf209f5d61dc939e85e20e01c7f061e7b136ad24fbfba68c973c7
+claims_content_sha256: 9fa7e93d1393c0df89af1f4f0df21095d8c8ce249c9ab36b5184a62e8c4fb8c1
+experiments_sha256: 19bd7ad6bd741a4b34ca0db8488192f9c87b124240f7cc57896b1667d2ce5d7b
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13053316.c106
+  verdict: different_form
+  quote: "To explore how Laptm4a influences Renal IRI, we used Flag antibody to immunoprecipitate lysates from H/R-stimulated Laptm4a-overexpressing HK2 cells and analyzed the proteins for UNC5B via mass spectrometry."
+  where: "Results, Laptm4a negative regulate the activation of UNC5B-AKT-mTOR signaling pathway; Discussion"
+  note: "The Results report Flag immunoprecipitation and mass spectrometry analysis for UNC5B in H/R-stimulated Laptm4a-overexpressing HK2 cells (with no gel, spectrum, or control IP shown), and Discussion states that LAPTM4A interacts with UNC5B; however, Discussion also explicitly cautions that whether direct binding exists requires further investigation. Encoding this unshown IP-MS interaction via the schema's binds predicate (with descriptive strength, not_tested significance, and an accurate caveat in notes) reflects a framing difference rather than demonstrated direct binding."
+- claim_id: PMC13053316.c100
+  verdict: agrees
+  quote: "In cellular experimental models, compared to the shRNA group, the levels of UNC5B, p-AKT, p-mTOR, p-4E-BP-1, and p-S6K were significantly higher in the shLaptm4a group (Figure 6B)."
+  where: "Results, Laptm4a negative regulate the activation of UNC5B-AKT-mTOR signaling pathway; Figure 6B"
+  note: "Matches text and Figure 6B. The blot and Protein/actin bar graph show p-S6K (Thr389) significantly increased in shLaptm4a H/R vs shRNA H/R HK2 cells, so Laptm4a decreases p-S6K (T389). Figure 6B prints a single hash (#) on the p-S6K (Thr389) bar while the Figure 6 legend defines only ##P<0.01 and Statistical analysis sets P<0.05 as significant (and Figure 7 defines #P<0.05), matching stars 1, threshold_p 0.05, and the entry's note."
+- claim_id: PMC13053316.c015
+  verdict: agrees
+  quote: "As shown in Figures 2B–D, there were no obvious differences in renal function or renal tissue morphology(HE staining) between Laptm4a-KO mice and wild-type (WT) mice in the sham group."
+  where: "Results, Laptm4a deficiency alleviates renal ischemia-reperfusion injury; Figure 2B"
+  note: "Matches text and Figure 2B. The left panel of Figure 2B (labeled \"Serum AREA (U/L)\", the paper's typographical error for serum creatinine/CREA, with unit U/L as printed on the axis) explicitly marks the Sham Laptm4a-KO vs WT comparison as n.s. (not significant), collected 24 h after sham surgery per Methods."
+- claim_id: PMC13053316.c046
+  verdict: agrees
+  quote: "Following H/R, the LDH contents were significantly lower in the shLaptm4a group compared to the shRNA group, suggesting that silencing Laptm4a can significantly reduce cell damage, with no significant difference in LDH levels observed in the control group (Figure 4C)."
+  where: "Results, Silencing Laptm4a reduces cell injury, inflammatory response and apoptosis in HK2 After H/R; Figure 4C"
+  note: "Matches text and Figure 4C. In the non-H/R Control group of HK2 cells, Figure 4C shows Relative LDH contents for shLaptm4a vs shRNA control explicitly labeled n.s. (not significant)."
+- claim_id: PMC13053316.c122
+  verdict: agrees
+  quote: "At the level of inflammatory factor content and mRNA expression after H/R treatment, the concentrations of TNF, IL-6, and IL-1β were significantly elevated in the LAPTM4A overexpression group compared to the Vector group (Figure 7D)."
+  where: "Results, Laptm4a modulates renal IRI progression via the UNC5B-AKT-mTOR pathway; Figure 7D"
+  note: "Matches text, caption, and Figure 7D. Figure 7D plots Relative mRNA level (caption states mRNA levels of Tnf, Il6, and Il1β) and shows Tnf mRNA significantly increased in Laptm4a OE H/R vs Vector H/R HK2 cells with ** (P<0.01), and the entry's note accurately flags the Results text wording (\"concentrations\") versus the Figure 7D/7E labels."
+- claim_id: PMC13053316.c035
+  verdict: agrees
+  quote: "The findings indicated a significant reduction in the mRNA expression level of the pro-apoptotic molecule Bax, alongside a significant increase in the mRNA expression level of the anti-apoptotic molecule Bcl2, in the Laptm4a-KO group of mice compared to the wild-type mice, 24 hours post-ischemia/reperfusion (I/R) (Figure 3E)."
+  where: "Results, Laptm4a deficiency reduces inflammatory response and cell apoptosis after renal I/R; Figure 3E"
+  note: "Matches text and Figure 3E. In kidney tissue 24 h after I/R, Laptm4a-KO significantly increases Bcl2 relative mRNA level compared to WT 24h (marked ##, P<0.01 in Figure 3E), establishing that Laptm4a decreases Bcl2 mRNA."
+- claim_id: PMC13053316.c120
+  verdict: agrees
+  quote: "The assessment of cell viability and LDH levels after H/R treatment indicated that the group with Laptm4a overexpression exhibited a marked reduction in cell viability and a significant elevation in LDH release compared to the Vector group."
+  where: "Results, Laptm4a modulates renal IRI progression via the UNC5B-AKT-mTOR pathway; Figure 7C"
+  note: "Matches text and Figure 7C (and independently Figure 5C). Figure 7C shows Relative LDH contents significantly elevated in Laptm4a OE H/R vs Vector H/R HK2 cells with ** (P<0.01; Figure 5C likewise shows ##, p<0.01)."
+- claim_id: PMC13053316.cafa0
+  verdict: conflicts
+  quote: "Compared to wild-type mice, the mRNA levels of inflammatory markers Il6, Ccl2, and Cxcl2 were significantly lower in the Laptm4a-KO group 24 hours after I/R (Figure 3B), the serum concentrations of the cytokines IL-6 and CCL2 were significantly decreased (Figure 3C)."
+  where: "Results, Laptm4a deficiency reduces inflammatory response and cell apoptosis after renal I/R; Figure 3B"
+  note: "Direction conflicts with both the paper and the claim's own predicate. In Figure 3B, Cxcl2 relative mRNA level is significantly lower in Laptm4a-KO mice than in WT mice 24 h after I/R (##, P<0.01), meaning endogenous Laptm4a increases Cxcl2 mRNA (direction should be increase, matching predicate increases, not direction decrease)."
+- claim_id: PMC13053316.c044
+  verdict: agrees
+  quote: "After H/R, the cell viability in the shLaptm4a group was significantly higher than that in the shRNA group, while no significant difference in cell viability was observed in the control group (Figure 4B)."
+  where: "Results, Silencing Laptm4a reduces cell injury, inflammatory response and apoptosis in HK2 After H/R; Figure 4B"
+  note: "Matches text and Figure 4B. After H/R in HK2 cells, shLaptm4a significantly increases Relative cell activity (cell viability) compared to shRNA control (marked ##, p<0.01 in Figure 4B), establishing that Laptm4a decreases relative cell viability."
+- claim_id: PMC13053316.c146
+  verdict: agrees
+  quote: "First, it identifies the lysosomal membrane protein Laptm4a as a novel and potent positive mediator of renal IRI."
+  where: "Discussion"
+  note: "Matches the paper's overarching causal interpretation in Results, Abstract Conclusions (\"critical positive regulator of IRI\"), and Discussion. All four study limitations and the therapeutic-target proposal summarized in notes are explicitly stated in Discussion."
+- claim_id: PMC13053316.c077
+  verdict: agrees
+  quote: "(E–G) Detection of TNF-α,IL6 and IL-1β levels in HK2 cell. (H) Measurement of mRNA levels of Bax and Bcl2 in HK2 cell. (I) Western blot analysis of Bax, C-Caspase3, and Bcl2 expression in HK2 cell.All data are represented as the mean ± SD(three independent experiments). n.s., not significant; **p < 0.01 versus respective Control group; ##p < 0.01 versus Vector-H/R group."
+  where: "Figure 5E legend"
+  note: "Matches Figure 5E, its legend, and Methods (ELISA of HK2 culture medium). In Figure 5E (y-axis TNF-α content (pg/ml)), the non-H/R Control bars for Laptm4a-OE vs Vector are explicitly marked n.s. (not significant)."
