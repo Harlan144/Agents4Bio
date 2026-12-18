@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC10431960
+claims_sha256: aa754bc4c910aa5fd06db888176a4d39829236042187f7fb4aff246483e919b3
+claims_content_sha256: 8a75823554fd4b2b78ebf6b7b820a130ac32a0f63d263782b9a929859de0a118
+experiments_sha256: 6f55a9c64d535a6493c6871111292b0c11a25b25ff49491a60055c3ecb414b35
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC10431960.c03
+  verdict: agrees
+  quote: "Differential analysis indicated that, in the NR group, the expression level of HLA-DRB5 was markedly downregulated in several APCs, while HLA-B was significantly underexpressed in CD14+ monocytes, CD16+ monocytes, and pDCs relative to the HR group ( Supplementary Figure 2 ; Supplementary Table 3 )."
+  where: "Results (Transcriptional characteristics of antigen-presenting cells from non-responders), Figure 2A, Supplementary Figure 2, Supplementary Table 3"
+  note: "Paper text reports HLA-B is significantly underexpressed in CD14+ monocytes, CD16+ monocytes, and pDCs of non-responders versus high responders (Wilcoxon rank-sum test, adjusted P < 0.05, |avg_log2FC| > 0.25), matching the claim's direction, significance, comparator, and note scope. Figure 2A dot plots visually confirm lower average HLA-B expression in NR compared to HR across those APC subsets."
+- claim_id: PMC10431960.c05
+  verdict: agrees
+  quote: "A total of 155 DEGs were identified in the naive B cell subset, accounting for 3.95% (155/3,925) of the total number of captured genes; this number was higher than that detected in the memory B cell subset, in which 72 DEGs were identified, accounting for 2.17% (72/3479) of the total number of captured genes ( Figure 3A ; Supplementary Table 4 )."
+  where: "Results (Features of humoral immunity in non-responders), Figure 3A, Figure 3B, Supplementary Table 4"
+  note: "Paper reports 155 DEGs (3.95%) in naive B cells versus 72 DEGs (2.17%) in memory B cells, confirmed by the Figure 3B Venn diagram counts (100+40+7+8=155 vs 24+40+7+1=72) and Figure 3A volcano plots. No statistical test compares the two DEG counts directly, matching significance: not_tested and asserted_strength: descriptive."
+- claim_id: PMC10431960.c09
+  verdict: agrees
+  quote: "Next, we performed a GO term enrichment analysis on the three above-mentioned T cell subsets ( Figure 4D ). The results showed that all the downregulated genes in these T cell subsets from the NR group were involved in biological processes associated with immune cell activity, including cell activation, calcium ion reaction, interferon-γ, and oxidative phosphorylation."
+  where: "Results (Characteristics of adaptive immunity in non-responders), Figure 4D"
+  note: "Paper text explicitly reports GO enrichment for cell activation among downregulated genes in CD8+ Tem, CD4+ Teff, and CD8+ Teff cells from non-responders. Figure 4D highlights the specific child GO term T cell activation in red across all three subsets, with p.adjust well below 0.05 in CD4+ Teff (red) and purple below the 0.05 blue cutoff in CD8+ Teff and CD8+ Tem, supporting enrichment and significance."
+- claim_id: PMC10431960.c15
+  verdict: agrees
+  quote: "Furthermore, we observed that the upregulated DEGs in the NR group were involved in biological processes such as cell killing and NK cell-mediated cytotoxicity ( Figure 5E )."
+  where: "Results (Transcriptional characteristics of natural killer and NKT cells of non-responders), Figure 5E"
+  note: "Paper text and Figure 5E confirm that upregulated DEGs in CD3highCD16lowKLRG1high NKT cells from non-responders are significantly enriched in GO:0001906: cell killing, shown as the top red-highlighted bar in Figure 5E with -log10(P) > 13."
+- claim_id: PMC10431960.c13
+  verdict: agrees
+  quote: "Notably, we found that the relative expression levels of cytotoxicity-associated markers (such as GNLY, NKG7, GZMB, GZMM, KLRC1, KLRD1, PRF1, CST7, and CTSW) in the CD3highCD16lowKLRG1high NKT cell subset were higher in the NR group than in the HR group ( Figure 5C )."
+  where: "Results (Transcriptional characteristics of natural killer and NKT cells of non-responders), Abstract, Figure 5C"
+  note: "Paper text and Abstract state PRF1 expression is significantly higher in CD3highCD16lowKLRG1high NKT cells of non-responders versus high responders. Figure 5C violin plot directly confirms higher PRF1 expression in NR than HR with a Wilcoxon rank-sum p = 2.23e-11 printed on the PRF1 panel, matching direction, comparator, and significance."
+- claim_id: PMC10431960.c06
+  verdict: agrees
+  quote: "Furthermore, the MAPK pathway scores of the naive B cell and memory B cell subsets were lower in the NR group than in the HR group, with the lowest score being observed in the NR-derived naive B cell subset ( Figure 3C ; Supplementary Figure 3C )."
+  where: "Results (Features of humoral immunity in non-responders), Methods (Expression enrichment scores of cell-state genes), Figure 3C"
+  note: "Methods specify UCell scoring of 17 MAPK pathway-related genes, and Figure 3C violin plots with Student's t-test confirm significantly lower MAPK scores in NR than HR for both memory B cells and naive B cells (***P < 0.001 in both panels), matching direction, significance, and reported p < 0.001."
+- claim_id: PMC10431960.c18
+  verdict: agrees
+  quote: "Given the difference in sensitivity between RT-qPCR and single-cell RNA-seq, we selected three genes—JUN, HLA-B, and TXNIP—that were noticeably downregulated in most cell subtypes in our single-cell RNA-seq analysis for verification by RT-qPCR ( Supplementary Figure 6 ). Consistent with the sequencing results, the RT-qPCR analysis showed that these three genes were significantly downregulated in the NR group compared with the HR group ( Figure 6 )."
+  where: "Results (RT-qPCR verification of the results), Figure 6"
+  note: "Text confirms RT-qPCR verification of JUN, HLA-B, and TXNIP in whole PBMCs (NR n=6 vs HR n=30, Mann-Whitney U test). Figure 6 middle panel directly shows lower HLA-B mRNA expression in NR compared to HR with * (P < 0.05), matching direction, comparator, and significance."
+- claim_id: PMC10431960.c20
+  verdict: conflicts
+  quote: "Differential analysis indicated that, in the NR group, the expression level of HLA-DRB5 was markedly downregulated in several APCs, while HLA-B was significantly underexpressed in CD14+ monocytes, CD16+ monocytes, and pDCs relative to the HR group ( Supplementary Figure 2 ; Supplementary Table 3 )."
+  where: "Results (Transcriptional characteristics of antigen-presenting cells from non-responders), Abstract, Figure 2A"
+  note: "Direction is reversed: the claim encodes direction: increase for HLA-B in non-responders relative to high responders, whereas the paper explicitly reports HLA-B was significantly underexpressed (decreased) in CD14+ monocytes, CD16+ monocytes, and pDCs of non-responders, and Figure 2A dot plots confirm lower average HLA-B expression in NR than HR."
+- claim_id: PMC10431960.c19
+  verdict: agrees
+  quote: "Given the difference in sensitivity between RT-qPCR and single-cell RNA-seq, we selected three genes—JUN, HLA-B, and TXNIP—that were noticeably downregulated in most cell subtypes in our single-cell RNA-seq analysis for verification by RT-qPCR ( Supplementary Figure 6 ). Consistent with the sequencing results, the RT-qPCR analysis showed that these three genes were significantly downregulated in the NR group compared with the HR group ( Figure 6 )."
+  where: "Results (RT-qPCR verification of the results), Figure 6"
+  note: "Text confirms RT-qPCR verification of JUN, HLA-B, and TXNIP in whole PBMCs (NR n=6 vs HR n=30, Mann-Whitney U test). Figure 6 right panel directly shows lower TXNIP mRNA expression in NR compared to HR with * (P < 0.05), matching direction, comparator, and significance."
+- claim_id: PMC10431960.c07
+  verdict: agrees
+  quote: "Additionally, we found that several molecules (BLNK, BLK, IL4R, SCIMP, NFKBIA, JUN, and JUND, among others) that act downstream of the B cell and IL4R receptor signaling pathways and participate in Ca2+, MAPK, and NF-κB signaling were downregulated in the naive B cell subset in the NR group ( Figure 3D ; Supplementary Figure 3D )."
+  where: "Results (Features of humoral immunity in non-responders), Abstract, Figure 3D"
+  note: "Paper text reports BLNK is downregulated in naive B cells of non-responders (and the Abstract states BLNK expression is significantly reduced), filtered by Wilcoxon rank-sum adjusted P < 0.05 and |avg_log2FC| > 0.25. Figure 3D KEGG pathway diagram shades BLNK in blue as downregulated in NR naive B cells, matching direction, comparator, significance, and note scope."
+- claim_id: PMC10431960.c17
+  verdict: agrees
+  quote: "Given the difference in sensitivity between RT-qPCR and single-cell RNA-seq, we selected three genes—JUN, HLA-B, and TXNIP—that were noticeably downregulated in most cell subtypes in our single-cell RNA-seq analysis for verification by RT-qPCR ( Supplementary Figure 6 ). Consistent with the sequencing results, the RT-qPCR analysis showed that these three genes were significantly downregulated in the NR group compared with the HR group ( Figure 6 )."
+  where: "Results (RT-qPCR verification of the results), Figure 6"
+  note: "Text confirms RT-qPCR verification of JUN, HLA-B, and TXNIP in whole PBMCs (NR n=6 vs HR n=30, Mann-Whitney U test). Figure 6 left panel directly shows lower JUN mRNA expression in NR compared to HR with *** (P < 0.001), matching direction, comparator, and significance."

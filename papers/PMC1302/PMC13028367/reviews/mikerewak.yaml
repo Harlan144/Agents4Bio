@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13028367
+claims_sha256: 1f71953feb0c8902d91878b40f1d2d8c8326352460f776727d16e8eedf7c1212
+claims_content_sha256: 0ed4db9f0be36c844324bad93d125e0c26c42b768f06b9be502966aa2c7a5060
+experiments_sha256: 36fcd452cb6f4923d3fa26b36f3ba5e7dd6032c0996b9d4f0e18137a27b89ae9
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13028367.c41
+  verdict: agrees
+  quote: "Through both cellular- and individual-level overexpression and knockdown experiments, we found that overexpression of BmSP25 significantly reduced BmNPV replication efficiency, whereas interference with or knockout of the gene increased viral susceptibility. These results indicate that BmSP25 plays a critical role in antiviral immunity."
+  where: "Discussion; Results (Fig 3C, Fig 4C-D, Fig 5D-E, Fig 6B-C)"
+  note: "Matches the authors' overall causal interpretation from paired gain- and loss-of-function assays in BmN cells and transgenic/knockout silkworms (BmSP25-OE and BmSP25-KO); direction decrease reflects that losing BmSP25 reduces host antiviral defense against BmNPV, as clarified in the claim notes."
+- claim_id: PMC13028367.c16
+  verdict: agrees
+  quote: "These results indicate that suppression of BmSP25 expression in BmN cells facilitates BmNPV infection."
+  where: "Results (BmSP25 interference affected the susceptibility of BmN cells to BmNPV), Fig 3A-C"
+  note: "Matches the Results interpretation backed by siRNA knockdown targeting the BmSP25-268 site (selected in Fig 3A), increased EGFP-positive cells in Fig 3B, and significantly higher BmNPV vp39 copies at 96 hpi in Fig 3C (** P < 0.01)."
+- claim_id: PMC13028367.c08
+  verdict: agrees
+  quote: "Furthermore, the expression difference between the two strains remained significant from 24 to 96 h after infection (Fig 2A)."
+  where: "Results (BmSP25 exhibited specific expression patterns in response to BmNPV infection), Fig 2A"
+  note: "Verified in Results text and Fig 2A: BmSP25 mRNA in BmNPV-infected resistant SuN larvae (SuN+) is higher than in infected susceptible P50 larvae (P50+) at 24, 48, 72, and 96 hpi, carrying letter a versus bc, c, c, and d respectively (P < 0.05 per Fig 2 legend)."
+- claim_id: PMC13028367.c31
+  verdict: agrees
+  quote: "RT-qPCR analysis showed that at 72 and 96 hpi, the transcriptional levels of both vp39 and gp41 were significantly lower in the BmSP25 transgenic strain were than in negative controls (Fig 5C, 5D)."
+  where: "Results (BmSP25 overexpression inhibited the invasion of BmNPV into silkworm individuals), Fig 5D"
+  note: "Verified in Results text, Methods, and Fig 5D (mis-cited as Fig 5C in the Results sentence): BmNPV vp39 copy number in midguts of BmSP25-OE transgenic larvae (BmSP25T+) is significantly lower than in infected non-transgenic controls (Control+) at 72 hpi (* P < 0.05) and 96 hpi (*** P < 0.001), with no significance markers at 24 or 48 hpi."
+- claim_id: PMC13028367.c22
+  verdict: agrees
+  quote: "Similarly, vp39 expression was significantly reduced in BmSP25-overexpressing BmN cells compared to controls (Fig 4D)."
+  where: "Results (BmSP25 overexpression enhanced the susceptibility of BmN cells to BmNPV invasion), Fig 4D"
+  note: "Verified in Results text and Fig 4D (relative quantification qPCR): at 72 hpi, relative vp39 expression in BmSP25+BV-EGFP BmN cells (~3.3) is significantly lower than in empty-vector control C+BV-EGFP cells (~5.6), marked with *** (P < 0.001 per Fig 4 legend)."
+- claim_id: PMC13028367.c10
+  verdict: agrees
+  quote: "At the protein level, BmSP25 expression in the resistant strain SuN was significantly higher than that in the susceptible strain P50 as early as 24 hpi following BmNPV infection, and the overall expression pattern was largely consistent with the transcriptional data (Figs 2B, S2, S1 Table)."
+  where: "Results (BmSP25 exhibited specific expression patterns in response to BmNPV infection), Fig 2B, S2 Fig, S1 Table"
+  note: "Verified directly against S2 Fig densitometry and S1 Table gray-value ratios: at 12 hpi, BmNPV-infected P50 midguts (P50+, mean ratio ~2.22, letter a) show significantly higher BmSP25 protein than BmNPV-infected SuN midguts (SuN+, mean ratio ~1.00, letter b; P < 0.05 per S2 Fig legend), the only time point where infected P50 exceeds infected SuN."
+- claim_id: PMC13028367.c42
+  verdict: conflicts
+  quote: "In addition, the cumulative mortality rate of the BmSP25-KO strain was higher than that of the BmSP25-sgRNA strain (Fig 6D)."
+  where: "Results (BmSP25 knockdown enhanced the invasion of BmNPV into silkworm individuals), Fig 6D; Discussion"
+  note: "Direction conflict: the claim sets direction to decrease (contradicting its own predicate increases), whereas Results, Discussion, and Fig 6D all show higher cumulative mortality in BmSP25-KO+ (~45% at day 10) than in BmSP25-sgRNA+ (~26% at day 10). Significance not_significant matches the unmarked Fig 6D curves and the Discussion statement that the mortality difference did not reach statistical significance."
+- claim_id: PMC13028367.c19
+  verdict: agrees
+  quote: "RT-qPCR analysis demonstrated that EGFP expression at 48 hpi was significantly lower in BmSP25-overexpressing cells than in control cells (Fig 4C)."
+  where: "Results (BmSP25 overexpression enhanced the susceptibility of BmN cells to BmNPV invasion), Fig 4C"
+  note: "Verified in Results text and Fig 4C: at 48 hpi, relative EGFP expression in BmSP25+BV-EGFP BmN cells (~20) is significantly lower than in both untransfected BV-EGFP control C1 (~60, *** P < 0.001) and empty-vector control C2 (~40, ** P < 0.01); threshold_p 0.05 reflects the panel baseline significance threshold across both comparisons."
+- claim_id: PMC13028367.c34
+  verdict: different_form
+  quote: "The BmSP25 knockout hybrid (BmSP25-sgRNA × Cas9) exhibited both red and green fluorescence (S4 Fig)."
+  where: "Results (BmSP25 knockdown enhanced the invasion of BmNPV into silkworm individuals), S4 Fig"
+  note: "Core biological finding verified in Results and S4 Fig: BmSP25-KO larvae display red DsRed fluorescence across the whole body (alongside EGFP) with no quantification or statistical test. However, the paper reports this purely descriptively without asserting statistical significance, so significance should be encoded as not_tested rather than asserted_without_test."
+- claim_id: PMC13028367.c07
+  verdict: agrees
+  quote: "Under uninfected conditions, the basal transcriptional level of BmSP25 in the resistant strain SuN was significantly higher than that in the susceptible strain P50 at all examined time points."
+  where: "Results (BmSP25 exhibited specific expression patterns in response to BmNPV infection), Fig 2A"
+  note: "Matches the verbatim Results statement; visual inspection of Fig 2A confirms SuN- is significantly higher than P50- at 6, 24, 48, 72, and 96 hpi (letter b vs c or d, P < 0.05) while both share letter c at 12 hpi, a within-paper text-versus-figure discrepancy transparently noted by the contributor in accordance with Rule 26."
+- claim_id: PMC13028367.c06
+  verdict: agrees
+  quote: "In contrast, in the resistant strain SuN, BmSP25 expression showed a time-dependent and significant increase throughout the course of infection."
+  where: "Results (BmSP25 exhibited specific expression patterns in response to BmNPV infection), Methods (Silkworm rearing and viral particles), Fig 2A"
+  note: "Verified in Methods (5 uL of 1.21 x 10^6 PIB/mL oral BmNPV vs ddH2O control), Results text, and Fig 2A: BmSP25 mRNA in BmNPV-infected SuN larvae (SuN+) exceeds uninfected SuN controls (SuN-) at all six time points from 6 to 96 hpi with distinct significance letters (a vs b at 6, 24, 48, 72, 96 hpi; b vs c at 12 hpi; P < 0.05)."
