@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13036178
+claims_sha256: 741c2e409f8ff50f2c1b9b89059eac02f0c5357a85901898fba0bb3d05a91cdd
+claims_content_sha256: 4776850b27c9cdd628a43e18a57bce287d573e41c31f4a9b72ebde2a32e1c10a
+experiments_sha256: 2e271d0f0c570b2eb8bb23f81fb173e8df0d99bbff0991bd8b3a65645d2b94b4
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13036178.c06e5
+  verdict: conflicts
+  quote: "Aspergillus fumigatus promoted the expression and phosphorylation of AMPK, an upstream regulator of ULK1. This activation was enhanced in CR3−/− cells and attenuated in CR3OE cells, regardless of infection status (Figure 3B)."
+  where: "Results, AMPK might be involved in CR3-regulated ULK1 expression in Beas2B cells; Figure 3B"
+  note: "Direction is reversed: the claim encodes direction: decrease, contradicting both the paper and its own predicate (increases) and fold_change (2.8). Figure 3B shows p-AMPK/β-tubulin increases in CR3-/- Beas2B cells (2.8 without conidia, 2.5 with conidia) relative to Normal Beas2B cells (1.0 without conidia, 1.2 with conidia), with no statistical test shown, and Results states that AMPK phosphorylation was enhanced in CR3-/- cells."
+- claim_id: PMC13036178.c013
+  verdict: agrees
+  quote: "Pretreatment with 5 μM ULK1/2 inhibitor SBI-0206965 significantly inhibited ULK1 phosphorylation and LC3-II induction (Figure 2C)."
+  where: "Results, ULK1-dependent autophagy and LC3-II conversion in Beas2B cells during A. fumigatus infection; Figure 2C"
+  note: "Verified in Results, Methods (24 h pre-treatment in DMSO with vehicle controls), and Figure 2C: the LC3-II/GAPDH bar plot shows a significant decrease (*, p < 0.05) in conidia-infected cells pretreated with 5 μM SBI-0206965 (~0.82) compared to conidia-infected vehicle control (~1.50)."
+- claim_id: PMC13036178.c086
+  verdict: different_form
+  quote: "Dectin-1 was expressed but unaffected by infection (Supplementary Figure S3J), and neither Dectin-1 knockout nor overexpression altered conidia-induced LC3-II levels (Supplementary Figure S3K)."
+  where: "Results, ULK1, but not Rubicon or Dectin-1, Regulated A. fumigatus conidia-induced autophagy in Beas2B cells; Supplementary Figure S3K"
+  note: "The core null finding (loss of Dectin-1 does not alter conidia-induced LC3-II levels in Beas2B cells, with no quantification or statistical test listed for Supplementary Figure S3K) matches the paper, but the claim encodes subject.action as knockdown (and refers to a Dectin-1 knockdown line in notes) whereas the Results text explicitly states Dectin-1 knockout (Dectin-1-/- in Supplementary Figure S3K) and never calls it a knockdown."
+- claim_id: PMC13036178.c019
+  verdict: agrees
+  quote: "(D) Expression levels of LC3-I and LC3-II in Beas2B cells with CR3 knockdown or overexpression after internalization by conidia. *p < 0.05; **p < 0.01; ***p < 0.001."
+  where: "Figure 2D"
+  note: "Verified visually in the top ITGAM (CD11b) Relative expression qPCR bar chart of Figure 2D (not described in the panel D caption): conidia-infected Normal Beas2B cells drop to ~0.6 relative to uninfected Normal Beas2B cells (1.0) with a *** (p < 0.001) significance bracket. Also consistent with Results reporting that CD11b mRNA levels significantly decreased during A. fumigatus infection."
+- claim_id: PMC13036178.c063
+  verdict: agrees
+  quote: "CR3 loss reduced internalization, whereas CR3 overexpression had no effect (Figure 4M)."
+  where: "Results, ULK1 and CR3 modulated inflammatory factor release and A. fumigatus internalization in Beas2B cells; Figure 4M"
+  note: "Verified in Results and Figure 4M: internalization of conidia (% of initial inoculum) in CR3OE Beas2B cells (~0.57%) carries no significance marker (neither stars nor ns) against Normal Beas2B cells (~0.50%), whereas CR3-/- carries **, matching the text statement that CR3 overexpression had no effect and the absence of a printed test result for CR3OE."
+- claim_id: PMC13036178.c025
+  verdict: agrees
+  quote: "In CR3-deficient (CR3−/−) Beas2B cells, basal LC3-II levels were significantly elevated, and A. fumigatus infection caused no further increase, unlike in wild-type cells (Figure 2D)."
+  where: "Results, ULK1-dependent autophagy and LC3-II conversion in Beas2B cells during A. fumigatus infection; Figure 2D"
+  note: "Verified in Results and Figure 2D bottom LC3-II/GAPDH bar chart: in CR3-/- Beas2B cells, conidia-infected (~3.15) vs uninfected (~3.35) cells show no further increase and no statistical bracket or marker is printed over that pair (unlike other bracketed comparisons in panel D)."
+- claim_id: PMC13036178.c070
+  verdict: agrees
+  quote: "Surprisingly, as the putative PAMPs, such as the classical polysaccharides on the conidial cell wall including β-1,3-glucan, mannan, zymosan and laminarin, did not induce the LC3-II conversion when used to stimulate epithelial cells at various time points or concentrations."
+  where: "Discussion; Supplementary Figure S2B"
+  note: "Verified in Discussion, Results (Supplementary Figures S2A–F), and Supplementary Figure S2 caption: Beas2B cells treated with 100 μg/ml mannan across 0–240 min (0, 15, 30, 60, 120, 240 min) showed no LC3-II conversion, with no quantification panel or statistical test in the Supplementary Figure S2 caption."
+- claim_id: PMC13036178.c012
+  verdict: agrees
+  quote: "(B) Expression levels of LC3-I and LC3-II in ULK1-silenced Beas2B cells after internalization by conidia."
+  where: "Figure 2B"
+  note: "Verified visually in the LC3-II/GAPDH bar chart of Figure 2B: the pairwise bracket comparing conidia-infected (~1.45) vs uninfected (~0.8) ULK1 siRNA Beas2B cells explicitly prints ns (not significant)."
+- claim_id: PMC13036178.c060
+  verdict: agrees
+  quote: "Regarding fungal internalization, a key step in pathogenesis (Margalit et al., 2021), ULK1 inhibition (SBI, dose-dependently) or silencing significantly blocked conidial uptake (Figures 4K,L)."
+  where: "Results, ULK1 and CR3 modulated inflammatory factor release and A. fumigatus internalization in Beas2B cells; Figure 4K"
+  note: "Verified in Results, Methods (24 h pre-treatment in DMSO), and Figure 4K: SBI-0206965 across 0–5 μM dose-dependently decreases internalization of conidia (% of initial inoculum) from ~2.1% at 0 μM to ~0.3% (1 and 2 μM) and ~0.04% (5 μM), with * (p < 0.05) printed over the 1, 2, and 5 μM bars and no marker on 0.5 μM."
+- claim_id: PMC13036178.c028
+  verdict: agrees
+  quote: "While A. fumigatus slightly increased total ULK1, its phosphorylation at Ser555 and Ser757 was enhanced in CR3−/− cells, irrespective of infection, but remained unaltered in CR3OE cells compared to wild-type controls (Figure 3A)."
+  where: "Results, AMPK might be involved in CR3-regulated ULK1 expression in Beas2B cells; Figure 3A"
+  note: "Verified in Results and Figure 3A: the Western blot densitometry ratios for p-ULK1(Ser555)/β-tubulin are 2.4 without conidia and 2.2 with conidia in CR3-/- (described as CR3 knockdown in the Figure 3A caption) versus 1.0 without and 1.0 with conidia in Normal Beas2B cells, with no bar chart or statistical test shown."
+- claim_id: PMC13036178.c011
+  verdict: agrees
+  quote: "(B) Expression levels of LC3-I and LC3-II in ULK1-silenced Beas2B cells after internalization by conidia."
+  where: "Figure 2B"
+  note: "Verified visually in the LC3-II/GAPDH bar chart of Figure 2B: in the negative-control (NC) siRNA arm, A. fumigatus conidia significantly increase LC3-II/GAPDH (~2.0 vs ~0.8 in uninfected NC siRNA cells), with a * (p < 0.05) bracket printed over the NC conidia -/+ pair."

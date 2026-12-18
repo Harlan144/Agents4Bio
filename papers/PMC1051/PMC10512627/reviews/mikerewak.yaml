@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC10512627
+claims_sha256: 0f539cf168ea13c4cd9346e607d3338ed80796a8f86aa0ba534552a6ce80ea90
+claims_content_sha256: deb1cd11b284b17c690e2c9f79e3b746de5a3fe6d5d54b2d518a5d94169987e6
+experiments_sha256: 54fc3dfb293503ceb9ef4b09f8a8ee93831c288877a3cc0252893629a0ea496f
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC10512627.c09
+  verdict: agrees
+  where: "Results, Local airway processes in asthma"
+  quote: "Of these 8 modules, 2 had module eigenvalues significantly associated with asthma at FDR ≤ 0.05: the module for tricarboxylic acid (TCA) cycle and the module for metabolic pathways (Additional file 2: Fig. S1). The TCA module eigenvalue was associated with asthma with greatest effect size and lowest FDR (Additional file 2: Fig. S1) and was therefore considered the top ranked “nasal asthma module.”"
+  note: "Verified against Results text (Additional file 2: Fig. S1 is supplementary and not among the main figures). WGCNA identified 21 nasal modules, 8 enriched for nasal asthma genes, and 2 with module eigenvalues (eigengenes) significantly associated with asthma at FDR <= 0.05, led by the TCA cycle module with the largest effect size and lowest FDR; neither exact FDR nor direction is stated in the main text or main figures, matching direction: not_stated and significance: significant."
+- claim_id: PMC10512627.c04
+  verdict: agrees
+  where: "Results, Systemic processes in asthma"
+  quote: "Notably, genes in causal paths for Th2 cell differentiation regulation gene ontology process were enriched in the interleukin PBMC asthma module (enrichment score 19.0, Fisher’s exact p value = 7.24e − 23)."
+  note: "Verified against Results and Discussion. Genes in causal paths for the Th2 cell differentiation regulation GO process are significantly enriched in the interleukin production PBMC co-expression module (enrichment score 19.0, Fisher's exact p = 7.24e-23), matching subject, object, direction: present, significance: significant, ctx_pbmc, and reported_stats p_value: 7.24e-23."
+- claim_id: PMC10512627.c03
+  verdict: agrees
+  where: "Results, Systemic processes in asthma"
+  quote: "Gene Ontology (GO) enrichment analyses revealed that the modules most strongly enriched for PBMC asthma genes (ranked by effect size and then lowest FDR) were the modules for “NK cell-mediated cytotoxicity” (fold enrichment = 4.5, FDR = 6.47 × 10−32) and “interleukin production” (fold enrichment = 2.0, FDR = 1.01 × 10−15)."
+  note: "Verified against Abstract, Methods, and Results. Validated PBMC asthma genes (discovery FDR <= 0.05 with the same direction of effect in the independent test set) are significantly enriched in the PBMC WGCNA co-expression module named for interleukin production (fold enrichment = 2.0, FDR = 1.01e-15), matching entities, direction: present, significance: significant, ctx_pbmc, and reported_stats p_adjust: 1.01e-15."
+- claim_id: PMC10512627.c05
+  verdict: agrees
+  where: "Discussion; Fig. 2; Fig. 3A; Fig. 5B, 5D"
+  quote: "For the NK cell PBMC asthma module, we identified perforin (PRF1) and NK cell granule protein (NKG7) as key drivers that were each also associated with asthma (Fig. 3A)."
+  note: "Verified against Results, Discussion, Fig. 2, Fig. 3A, and Fig. 5B/5D. NKG7 (ENSG00000105374) is a validated PBMC asthma gene and validated key driver of the NK cell-mediated cytotoxicity PBMC module (dark purple diamond in Fig. 3A). Fig. 2 plots NKG7 in the significant orange region (FDR <= 0.05) at logFC approx +0.35, and Fig. 5B and 5D print the pairwise PBMC NKG7-asthma association (beta = 0.35, FDR = 0.0006). Because neither the text nor the figure captions explicitly specify the reference-group sign convention for logFC or beta, encoding associated_with with direction: not_stated and significance: significant is faithful to the paper."
+- claim_id: PMC10512627.c13
+  verdict: conflicts
+  where: "Results, Relationship between systemic and local processes in asthma; Fig. 2; Fig. 4A"
+  quote: "Specifically, we sought to examine causal mediation between PBMC key drivers associated with asthma (PRF1 and NKG7 in the NK cell module; CAPZA2, ATP6AP2, CTSS, and RAB3D from the interleukin module) and nasal key drivers associated with asthma (G3BP1 and INADL from the nasal TCA module). These causal mediation models revealed that the nasal key drivers of asthma significantly mediate the association between PBMC key drivers in the NK cell module (PRF1 and NKG7) and asthma (FDR = 0.0076 to 0.01) (Fig. 5). No causal mediation was observed in the interleukin module, and there was no statistically significant finding for the converse of PBMC key drivers mediating associations between nasal key drivers and asthma."
+  note: "Wrong entity role, tissue context, and comparator. CTSS (ENSG00000163131) is a PBMC key driver of the interleukin production PBMC module (Fig. 2, Fig. 4A-B, Results), not a nasal gene/key driver, so context_id ctx_nasal is incorrect. In the primary mediation model contrasting the interleukin and NK cell modules, CTSS is the PBMC independent variable whose asthma effect was not mediated by nasal key drivers (G3BP1/INADL), not the mediator. In the converse model (PBMC drivers as mediators), CTSS is in PBMC (ctx_pbmc) tested against nasal (not PBMC) key drivers, and was null for both modules. Nasal CTSS mediating a PBMC key driver was never tested."
+- claim_id: PMC10512627.c01
+  verdict: different_form
+  where: "Results, Participant characteristics; Table 1"
+  quote: "Those with asthma were younger, more likely to be Black or Latino, and had lower ACT scores, FEV1%, and FEV1/FVC values."
+  note: "Core biological finding, entities, comparator, direction (decrease), and high statistical significance match Results and Table 1 (FEV1/FVC ratio mean [SD]: 79.7 [10.3] in asthma vs 87.6 [10.0] in participants without asthma, p = 1.36E-10). However, reported_stats encodes p_value as below 1e-10 (p < 1e-10), which is mathematically inaccurate because Table 1 reports the exact value p = 1.36E-10 (1.36e-10 > 1e-10, slightly above rather than below 1e-10). In addition, the entry's notes imply FEV1/FVC was among the three covariates used in the expression models, whereas Methods and Results specify age, sex, and race/ethnicity as the three covariates (not FEV1/FVC)."
+- claim_id: PMC10512627.c12
+  verdict: agrees
+  where: "Results, Relationship between systemic and local processes in asthma; Fig. 5C-D"
+  quote: "These causal mediation models revealed that the nasal key drivers of asthma significantly mediate the association between PBMC key drivers in the NK cell module (PRF1 and NKG7) and asthma (FDR = 0.0076 to 0.01) (Fig. 5)."
+  note: "Verified against Results and Fig. 5C-D. Nasal key driver G3BP1 (ENSG00000145907, ctx_nasal) significantly mediates the association between PBMC NK cell module key drivers PRF1 (FDR = 0.01, Fig. 5C) and NKG7 (FDR = 0.0076, Fig. 5D) and asthma, confirmed by 1,000,000-iteration permutation testing. Both G3BP1 models satisfy reported_stats p_adjust_at_most: 0.01 (the entry's note repeats Results prose '0.0076 to 0.01' for both nasal drivers, whereas Abstract and Fig. 5A-B show FDR = 0.015 for INADL/PATJ). Recording asserted_strength: associational for cross-sectional SEM without experimental intervention is appropriately conservative."
+- claim_id: PMC10512627.c11
+  verdict: agrees
+  where: "Results, Local airway processes in asthma; Fig. 5A-B"
+  quote: "These nasal key drivers included G3BP1 and INADL, two members of the TCA module that were also nasal asthma genes themselves (Additional file 1: Table S10)."
+  note: "Verified against Results, Discussion, and Fig. 5A-B. INADL (InaD-like protein; official HGNC symbol PATJ, ENSG00000132849) is a validated nasal asthma gene and nasal TCA module key driver significantly associated with asthma in nasal brushings (ctx_nasal). Fig. 5A and 5B print the pairwise nasal INADL-asthma association (beta = 0.32, FDR = 0.045). Because neither the text nor the Fig. 5 caption explicitly states the sign coding of beta, encoding associated_with with direction: not_stated and significance: significant matches the paper."
+- claim_id: PMC10512627.c15
+  verdict: conflicts
+  where: "Results, Participant characteristics; Table 1"
+  quote: "Those with asthma were younger, more likely to be Black or Latino, and had lower ACT scores, FEV1%, and FEV1/FVC values."
+  note: "Opposite direction to the paper. The claim encodes direction: increase for FEV1/FVC ratio in asthma vs participants without asthma, directly contradicting Results ('had lower ACT scores, FEV1%, and FEV1/FVC values') and Table 1, where mean (SD) FEV1/FVC ratio is lower in asthma (79.7 [10.3]) than in no asthma (87.6 [10.0]), p = 1.36E-10. Additionally, Table 1's exact p = 1.36E-10 is slightly above 1e-10 rather than below 1e-10."
+- claim_id: PMC10512627.c02
+  verdict: agrees
+  where: "Results, Systemic processes in asthma"
+  quote: "Gene Ontology (GO) enrichment analyses revealed that the modules most strongly enriched for PBMC asthma genes (ranked by effect size and then lowest FDR) were the modules for “NK cell-mediated cytotoxicity” (fold enrichment = 4.5, FDR = 6.47 × 10−32) and “interleukin production” (fold enrichment = 2.0, FDR = 1.01 × 10−15)."
+  note: "Verified against Abstract, Methods, and Results. Validated PBMC asthma genes are most strongly enriched in the PBMC WGCNA co-expression module named 'NK cell-mediated cytotoxicity' by DAVID GO analysis (fold enrichment = 4.5, FDR = 6.47e-32), matching direction: present, significance: significant, reported_stats p_adjust: 6.47e-32, ctx_pbmc, and comparator (the remaining PBMC co-expression modules). The entry maps the module label to GO:0042267 while explicitly noting that it refers to the WGCNA PBMC co-expression module named via DAVID GO analysis."
+- claim_id: PMC10512627.c08
+  verdict: agrees
+  where: "Results, Local airway processes in asthma"
+  quote: "To explore how immune cells in the nasal samples might influence the nasal asthma genes identified, we performed cellular deconvolution [29] and found small cell fractions of myeloid, mast cells, and plasma cells in the nasal samples that did not differ between subjects with and without asthma (Additional file 1: Table S11)."
+  note: "Verified against Methods and Results. CIBERSORTx cellular deconvolution of nasal RNA-seq against a nasal single-cell RNA-seq reference found small fractions of myeloid, mast, and plasma cells that did not differ between participants with and without asthma (and adding them as covariates left nasal asthma genes largely unchanged, enrichment score 12.7, Fisher's exact p = 6.3e-306), matching not_associated_with, direction: null, significance: not_significant, and ctx_nasal."

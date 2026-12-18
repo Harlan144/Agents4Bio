@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC12956533
+claims_sha256: c17b485574117d24fbd12db25b9b397f2174621b7d431c269e25f3b5a56dc8fc
+claims_content_sha256: 996ebec56f16b70baa7dbd94b6a0ca8fbdc4901cb6f61cfc6c04b527007de112
+experiments_sha256: 0e919e7dc8a6c50078f7efd46d9123b2192843a28f96e24fab5612187f541ba2
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC12956533.c08
+  verdict: different_form
+  quote: "Consistently, ZFP161 overexpression increased c-MYC protein levels in both HCT116 (Figure 2B) and RPE-1 cells (Figure 2C), implying that ZFP161 enhances c-MYC expression."
+  where: "Results (ZFP161 positively regulates c-MYC mRNA level) and Figure 2C"
+  note: "Figure 2C Western blot confirms increased c-MYC protein (67 kDa) upon ZFP161 overexpression in RPE-1 cells without quantification or statistical testing, matching the core biological finding and direction. However, Figure 2C explicitly labels the comparator lane 'WT' rather than 'empty vector control', and the text does not specify an empty vector control for Figure 2C (empty vector control viruses are only stated in Methods under the soft agar assay for Figure 4F, where the control is labeled 'EV')."
+- claim_id: PMC12956533.c34
+  verdict: agrees
+  quote: "Importantly, high ZFP161 expression was an independent prognostic factor, associated with a 7.40-fold higher hazard of death (95% CI: 1.86–29.51, p = 0.005)."
+  where: "Results (ZFP161 and c-MYC are potential markers for poor survival in colorectal cancer) and Figure 5C"
+  note: "Matches text and Figure 5C multivariable Cox proportional hazards regression for overall survival (n = 156 colorectal cancer patients, adjusted for clinical stage): ZFP161 RNA expression (continuous covariate) is significantly associated with worse overall survival (HR = 7.40, 95% CI 1.86–29.51, p = 0.005)."
+- claim_id: PMC12956533.c30
+  verdict: agrees
+  quote: "Finally, we assessed the viability of ZFP161-depleted cells and observed a significant reduction in cell viability in ZFP161 knockout cells compared to wild-type and empty vector controls (Figure 4G)."
+  where: "Results (ZFP161 promotes cell proliferation and tumorigenesis through the c-MYC downstream pathway) and Figure 4G"
+  note: "Matches text and Figure 4G: ZFP161 knockout (ZFP161 sgRNA) reduces relative cell viability across Days 1–5 compared to WT and EV HCT116 controls. The Results sentence explicitly calls the reduction significant and the Figure 4 legend specifies two-way ANOVA for panel G (n = 3), though Figure 4G itself does not print p-values or significance stars on the curves."
+- claim_id: PMC12956533.c19
+  verdict: different_form
+  quote: "Our results showed that ZFP161 knockout (KO) cells exhibited reduced E2F1 and TERT mRNA levels (Figure 4A)."
+  where: "Results (ZFP161 promotes cell proliferation and tumorigenesis through the c-MYC downstream pathway) and Figure 4A"
+  note: "Core finding, entities, comparator (Control vs ZFP161-KO HCT116 cells), and direction (decrease) match text and Figure 4A. However, the entry records significance as asserted_without_test (qualitative_result), whereas Figure 4A explicitly prints a statistically significant unpaired Student's t-test p-value for E2F1 (p = 0.0410, n = 3)."
+- claim_id: PMC12956533.c21
+  verdict: agrees
+  quote: "In contrast, ZFP161 overexpression significantly increased E2F1 and TERT mRNA levels in HCT116 cells as well as PD-L1 in RPE-1 cells (Figure 4B)."
+  where: "Results (ZFP161 promotes cell proliferation and tumorigenesis through the c-MYC downstream pathway) and Figure 4B"
+  note: "Matches text and Figure 4B (left, HCT116): ZFP161 overexpression significantly increases E2F1 mRNA compared to the control group (labeled 'Control' in Figure 4B; unpaired Student's t-test, p = 0.0159, n = 3)."
+- claim_id: PMC12956533.c36
+  verdict: conflicts
+  quote: "ZFP161 knockdown also led to a decrease in cell viability, although this reduction was less pronounced than that seen in ZFP161 knockout cells."
+  where: "Results (ZFP161 promotes cell proliferation and tumorigenesis through the c-MYC downstream pathway) and Figure 4G"
+  note: "Entry sets direction to 'increase', which both self-contradicts its own predicate ('decreases') and directly conflicts with the paper text and Figure 4G, where both shZFP161 #1 and shZFP161 #2 knockdown curves show decreased relative cell viability across Days 2–5 relative to WT and EV HCT116 controls."
+- claim_id: PMC12956533.c01
+  verdict: different_form
+  quote: "TCGA-COAD data confirmed increased c-MYC expression in colon tumors, both in paired normal-tumor patients (Figure 1B, left) and unpaired samples (Figure 1B, right)."
+  where: "Results (ZFP161 positively correlates with c-MYC expression) and Figure 1B"
+  note: "Core finding, entities, comparator (normal colon tissue vs colon tumor in TCGA-COAD), and direction (increase) match text and Figure 1B. However, the entry encodes significance as asserted_without_test (qualitative_result), whereas Figure 1B explicitly performs statistical tests (paired t-test on left, n = 41 vs 41; unpaired two-tailed t-test on right, n = 41 vs 457) and prints p < 0.0001 on both panels."
+- claim_id: PMC12956533.c06
+  verdict: agrees
+  quote: "The c-MYC level was clearly reduced in ZFP161-deficient cells (Figure 2A, Supplementary Figure 1A), supporting the hypothesis that ZFP161 enhances c-MYC expression."
+  where: "Results (ZFP161 positively regulates c-MYC mRNA level) and Figure 2A"
+  note: "Matches text and Figure 2A Western blot of HCT116 cells: c-MYC protein (67 kDa) is visibly reduced in ZFP161 KO cells compared to WT control with equal ACTIN loading and loss of ZFP161 (55 kDa), with no statistical test performed on the blot."
+- claim_id: PMC12956533.c15
+  verdict: agrees
+  quote: "Furthermore, c-MYC overexpression restored MYC protein levels in ZFP161-depleted cells."
+  where: "Results (ZFP161 positively regulates c-MYC mRNA level) and Figure 2I"
+  note: "Matches text and Figure 2I (right Western blot in HCT116 cells): comparing lane 3 (ZFP161 shRNA +, c-MYC +) to lane 2 (ZFP161 shRNA +, c-MYC -), c-MYC overexpression restores/increases c-MYC protein (67 kDa) in ZFP161 knockdown cells, with no quantification or statistical test on the blot."
+- claim_id: PMC12956533.c17
+  verdict: agrees
+  quote: "The results showed a significant increase in c-MYC promoter luciferase activity in both HCT116 and 293T cells upon ZFP161 overexpression (Figure 3B)."
+  where: "Results (ZFP161 binds directly with the promoter region of c-MYC and regulates c-MYC expression) and Figure 3B"
+  note: "Matches text and Figure 3B (right, HCT116): dual-luciferase reporter assay shows a significant increase in pGL3 c-MYC promoter relative luciferase activity upon ZFP161 overexpression compared to Control (unpaired two-tailed Student's t-test, p = 0.0277, n = 3)."
+- claim_id: PMC12956533.c32
+  verdict: different_form
+  quote: "Notably, in the critical MYC/MAX heterodimer complex, c-MYC exhibits the highest alteration rate at 19.3%, significantly surpassing MYCN (9.0%) and MYCL (6.1%)."
+  where: "Results (ZFP161 and c-MYC are potential markers for poor survival in colorectal cancer) and Figure 5A"
+  note: "Figure 5A (cBioPortal Pathway Mapper under the colorectal cancer prognosis section) reports a descriptive 19.3% genetic/expression alteration frequency for MYC in TCGA data without a statistical test (not_tested). However, the entry encodes this as a qualitative presence claim ('gene c-MYC occurs_in colorectal cancer', omitting both the genetic alteration phenotype and the 19.3% rate), and the Results paragraph refers to TCGA data 'in cancer' without explicitly specifying that Figure 5A is restricted to colorectal cancer."

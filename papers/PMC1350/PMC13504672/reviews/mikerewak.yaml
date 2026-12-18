@@ -1,0 +1,73 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13504672
+claims_sha256: 0c343b4365874b9bbc02ccae44f00e0b081603aad43d1bcd3cb2280148b20665
+claims_content_sha256: b5e7dbabe602d142ac9d9ac05f476a6176cf820fdd077b78f36b93bf3c4dce6a
+experiments_sha256: 52565e708d12875d3871918344ef65e450a907d8994cf509b1be4855af7247b6
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13504672.c14
+  verdict: agrees
+  quote: "The results indicated that the intracellular Ca2+ concentration was significantly increased both in replicative senescent HUVECs (P13) and in DHCR24 knockdown‐induced HUVECs (si‐DHCR24) (Figure 5A–C)."
+  where: "Results (DHCR24 Regulates Calcium Overload in Senescent ECs); Figure 5B-C"
+  note: "Verified in text and Figure 5B-C: Fluo-4 mean fluorescence intensity significantly increases in si-DHCR24 HUVECs (~45) versus negative control siRNA-transfected HUVECs (NC, ~16; n=3, **p < 0.01, meeting threshold_p 0.05)."
+- claim_id: PMC13504672.c05
+  verdict: agrees
+  quote: "Consistently, the PMVECs from DHCR24 flox/flox ‐Tie2Cre + mice showed increased γH2AX and p‐ATM levels (Figure 2C,D)."
+  where: "Results (DHCR24 Knockdown Induces ATM-Mediated DNA Damage Response); Figure 2C-D"
+  note: "Verified in text and Figure 2C-D: Western blot and quantification show significantly higher γH2AX protein levels in PMVECs from DHCR24 flox/flox-Tie2Cre+ mice (~113% relative to GAPDH) versus Tie2Cre- littermate controls (~76%; n=3, **p < 0.01, meeting threshold_p 0.05)."
+- claim_id: PMC13504672.c11
+  verdict: different_form
+  quote: "In senescent HUVECs and PMVECs, western blotting demonstrated elevated p‐IRE1/IRE1 levels, increased VDAC and MCU expression, and reduced OPA1 expression, suggesting that ER stress and mitochondrial dysfunction are concurrently induced during endothelial senescence (Figure 4A–D)."
+  where: "Results (DHCR24 Deficiency Promotes ER Stress and Mitochondrial Impairment in Senescent ECs); Figure 4C-D"
+  note: "Core finding, entities, comparator (3M vs 14M mouse PMVECs), and increase direction match text and Figure 4C-D, but the entry encodes significance as not_reported (despite listing threshold_p 0.05) whereas Figure 4D explicitly prints a statistical significance marker (*p < 0.05, n=3) for p-IRE1/IRE1(%) in 14M (~100%) vs 3M (~77%) PMVECs."
+- claim_id: PMC13504672.c12
+  verdict: different_form
+  overclaim: true
+  quote: "DHCR24‐knockdown cells exhibited increased JC‐1 monomer/green fluorescence and reduced aggregate/red fluorescence (indicative of ΔΨm loss), along with elevated MitoSOX Red fluorescence (reflecting mitochondrial ROS overproduction) (Figure 4J) (Figure S5A,B)."
+  where: "Results (DHCR24 Deficiency Promotes ER Stress and Mitochondrial Impairment in Senescent ECs); Figure 4J"
+  note: "Direction, entities, and comparator hold qualitatively in text and Figure 4J (MitoSOX Red fluorescence is visibly stronger in si-DHCR24 vs NC young HUVECs), but the entry overclaims by marking significance as significant (threshold_p 0.05): Figure 4J (the sole locator in e25) displays only unquantified confocal micrographs with no quantification plot, p-value, or significance stars, and the main text describes MitoSOX Red fluorescence only as elevated without reporting a statistical test (Figure S5A,B is also cited in the sentence but is omitted from e25 and absent from the main text and figures)."
+- claim_id: PMC13504672.c20
+  verdict: conflicts
+  quote: "Consistently, the PMVECs from DHCR24 flox/flox ‐Tie2Cre + mice showed increased γH2AX and p‐ATM levels (Figure 2C,D)."
+  where: "Results (DHCR24 Knockdown Induces ATM-Mediated DNA Damage Response); Figure 2C-D"
+  note: "Direction conflict and internal predicate/direction contradiction (predicate is 'increases' while direction is 'decrease'). Both the text and Figure 2C-D demonstrate that DHCR24 knockout significantly increases—not decreases—γH2AX protein levels in PMVECs from DHCR24 flox/flox-Tie2Cre+ mice (~113% relative to GAPDH) compared with Tie2Cre- littermate controls (~76%; n=3, **p < 0.01)."
+- claim_id: PMC13504672.c16
+  verdict: agrees
+  quote: "Following blockade of de novo RNA synthesis by actinomycin D, the degradation rate of ENKUR mRNA was markedly lower in the DHCR24 knockdown group relative to the control group (Figure 6F)."
+  where: "Results (ENKUR Mediates Endothelial Calcium Overload Induced by DHCR24 Deficiency); Figure 6F"
+  note: "Verified in text and Figure 6F: in the actinomycin D chase assay (0, 2, 4, 6 h; 5 μg/mL), relative ENKUR mRNA decays more slowly in si-DHCR24 HUVECs (~63% remaining at 6 h) than in NC controls (~38% at 6 h; n=3, **p < 0.01, meeting threshold_p 0.05), confirming a significantly decreased ENKUR mRNA degradation rate."
+- claim_id: PMC13504672.c19
+  verdict: agrees
+  quote: "Consistently, western blot analysis demonstrated that the protein levels of p‐ATM, γH2AX, p‐IRE1, VDAC and MCU were significantly reduced in the double knockdown group relative to the DHCR24 knockdown group (Figure 6E)."
+  where: "Results (ENKUR Mediates Endothelial Calcium Overload Induced by DHCR24 Deficiency); Figure 6E"
+  note: "Verified in text and Figure 6E: Western blot and quantification show significantly reduced p-ATM protein levels relative to GAPDH in DHCR24+ENKUR double knockdown young HUVECs (si-D+E, ~75%) versus DHCR24 knockdown alone (si-D, ~107%; n=3, **p < 0.01, meeting threshold_p 0.05)."
+- claim_id: PMC13504672.c18
+  verdict: agrees
+  quote: "Compared with DHCR24 knockdown group, the intracellular Ca2+ level was decreased in DHCR24 and ENKUR double knockdown group (Figure 6B–D)."
+  where: "Results (ENKUR Mediates Endothelial Calcium Overload Induced by DHCR24 Deficiency); Figure 6B-D"
+  note: "Verified in text, Figure 6 caption ('(B–D) ER Ca2+ concentrations were detected in DHCR24 and ENKUR double knockdown HUVECs'), and Figure 6B-D: using the EGTA plus thapsigargin ER Ca2+ release Fluo-4 AM assay, Panel 6D shows a significant decrease in si-D+E (~860) versus si-D alone (~1150; n=3, *p < 0.05, matching threshold_p 0.05)."
+- claim_id: PMC13504672.c09
+  verdict: agrees
+  quote: "Similarly, the phosphorylation levels of p53 and ATM proteins were significantly increased after DOX induction, which was reversed by DHCR24 overexpression (Figure 3B)."
+  where: "Results (DHCR24 Overexpression Alleviates ECs DNA Damage and Senescence); Figure 3B"
+  note: "Verified in text and Figure 3B: Western blot and quantification of p-ATM relative to GAPDH show a significant decrease in DHCR24-overexpressing DOX-treated HUVECs (OE+DOX, ~44%) versus DOX-treated control HUVECs (CON+DOX, ~63%; n=3, ##p < 0.01 vs CON+DOX, meeting threshold_p 0.05)."
+- claim_id: PMC13504672.c03
+  verdict: agrees
+  quote: "Most importantly, they demonstrate that DOX‐induced senescence in HUVECs triggered ATM‐mediated DNA damage responses and concurrently downregulated DHCR24 expression (Figure 1G–J)."
+  where: "Results (DHCR24 Was Down-Regulated in ATM-Mediated DNA Damage Response); Figure 1G-J"
+  note: "Verified in text and Figure 1G-J: Western blot and quantification show DHCR24/GAPDH protein levels significantly decreased across all tested DOX doses (0.01, 0.025, 0.05 μM vs 0 μM in Fig 1G-H; all **p < 0.01) and durations (24, 48, 72 h vs 0 h at 0.05 μM in Fig 1I-J; all **p < 0.01, n=3, meeting threshold_p 0.05)."
+- claim_id: PMC13504672.c06
+  verdict: different_form
+  overclaim: true
+  quote: "Immunofluorescence staining of the aortas from DHCR24 flox/flox ‐Tie2Cre + mice also showed a significant increase in γH2AX (Figure 2E)."
+  where: "Results (DHCR24 Knockdown Induces ATM-Mediated DNA Damage Response); Figure 2E"
+  note: "Direction, entities, and comparator hold qualitatively in text and Figure 2E (γH2AX red immunofluorescence in CD31+ aortic endothelium is visibly stronger in DHCR24 flox/flox-Tie2Cre+ vs Tie2Cre- mice), but the entry overclaims by marking significance as significant (threshold_p 0.05): Figure 2E shows only unquantified representative confocal micrographs with no quantification plot, p-value, or significance stars, and no supplemental quantification is reported, so the prose claim is asserted_without_test."
