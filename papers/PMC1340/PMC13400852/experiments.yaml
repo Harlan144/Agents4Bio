@@ -1,0 +1,943 @@
+schema_version: '0.4'
+paper_id: PMC13400852
+models:
+- model_id: m_mouse_crswnp
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: ovalbumin (OVA) plus Staphylococcus aureus enterotoxin B (SEB)
+    detail: i.p. sensitization with 25 ug OVA and 2 mg aluminum hydroxide on days 0 and 5, intranasal 40 uL 6% OVA on days
+      12-47, and intranasal 40 uL 6% OVA plus 10 ng SEB three times per week on days 48-103
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: nasal cavity mucosa
+      id: UBERON:0001826
+  models_disease:
+  - disease:
+      kind: disease
+      label: chronic rhinosinusitis with nasal polyps
+    quote: A CRSwNP mouse model was established using ovalbumin (OVA; Sigma S7951) and Staphylococcus aureus enterotoxin B
+      (SEB; MCE HY-P71808).
+- model_id: m_beas2b_oe_dnajb9
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+    detail: stable lentiviral DNAJB9 overexpression (pCAG, MOI = 10) selected with 2 ug/mL puromycin for 14 days
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_beas2b_sh_dnajb9
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+    detail: stable lentiviral shRNA knockdown of DNAJB9 (pLKO.1, MOI = 10) selected with 2 ug/mL puromycin for 14 days
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_nasal_mucosa
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: nasal cavity mucosa
+    id: UBERON:0001826
+  - kind: anatomy
+    label: nasal cavity epithelium
+    id: UBERON:0005384
+  - kind: anatomy
+    label: middle nasal concha
+    id: UBERON:0005921
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: 'adult (26-68 years; mean +/- SD: HC 47.0 +/- 18.6, CRSsNP 44.3 +/- 14.8, CRSwNP 47.6 +/- 20.7 years)'
+  disease_state:
+    kind: disease
+    label: chronic rhinosinusitis
+    id: MONDO:0006031
+- context_id: ctx_mouse_crswnp
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_crswnp
+  anatomy:
+  - kind: anatomy
+    label: nasal cavity mucosa
+    id: UBERON:0001826
+  - kind: anatomy
+    label: nasal turbinal
+    id: UBERON:0035612
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: BALB/c
+  sex: male
+  age_or_stage: 6-week-old young adults (20-25 g) at protocol start; sacrificed on day 104
+  disease_state: null
+- context_id: ctx_hnec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: nasal cavity mucosa
+    id: UBERON:0001826
+  - kind: anatomy
+    label: nasal cavity epithelium
+    id: UBERON:0005384
+  cell_type:
+  - kind: cell_type
+    label: respiratory tract epithelial cell
+    id: CL:0002368
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult donors
+  disease_state: null
+- context_id: ctx_beas2b
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: epithelium of bronchus
+    id: UBERON:0002031
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cell
+    id: CL:0002328
+  cell_line:
+    kind: cell_line
+    label: BEAS-2B
+    id: CVCL_0168
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult non-cancerous autopsy donor
+  disease_state: null
+- context_id: ctx_beas2b_oe_dnajb9
+  taxon: NCBITaxon:9606
+  model_id: m_beas2b_oe_dnajb9
+  anatomy:
+  - kind: anatomy
+    label: epithelium of bronchus
+    id: UBERON:0002031
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cell
+    id: CL:0002328
+  cell_line:
+    kind: cell_line
+    label: BEAS-2B
+    id: CVCL_0168
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult non-cancerous autopsy donor
+  disease_state: null
+- context_id: ctx_beas2b_sh_dnajb9
+  taxon: NCBITaxon:9606
+  model_id: m_beas2b_sh_dnajb9
+  anatomy:
+  - kind: anatomy
+    label: epithelium of bronchus
+    id: UBERON:0002031
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cell
+    id: CL:0002328
+  cell_line:
+    kind: cell_line
+    label: BEAS-2B
+    id: CVCL_0168
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult non-cancerous autopsy donor
+  disease_state: null
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  putative_source_organ: embryonic kidney
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, Figure S2A, Figure S2B
+  assay: OBI:0002959
+  design: case_control
+  context_id: ctx_human_nasal_mucosa
+  reported_n: 3 per group (read from Figure S2B)
+  reported_unit: patient
+  datasets:
+  - dataset_id: PXD079333
+    repository: PRIDE
+    use: deposited
+    described_as: TMT-based quantitative proteomics of human nasal mucosa tissues from healthy controls, CRSsNP, and CRSwNP
+      patients deposited in ProteomeXchange via PRIDE
+    source_kind: repository
+    locatable: true
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD079333
+- experiment_id: e02
+  locator: Figure 1B, Figure 1C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_nasal_mucosa
+  reported_n: 'not reported for Western blot subset (cohort: 22 HC, 15 CRSsNP, 25 CRSwNP)'
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D, Figure 1E
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_nasal_mucosa
+  reported_n: 22 HC, 15 CRSsNP, 25 CRSwNP
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F, Figure 1G, Figure 1H
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_nasal_mucosa
+  reported_n: 25
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure S2C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_crswnp
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ovalbumin (OVA) plus Staphylococcus aureus enterotoxin B (SEB)
+    detail: i.p. sensitization with 25 ug OVA and 2 mg aluminum hydroxide on days 0 and 5, intranasal 40 uL 6% OVA on days
+      12-47, and intranasal 40 uL 6% OVA plus 10 ng SEB three times per week on days 48-103
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1I, Figure 1J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_crswnp
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ovalbumin (OVA) plus Staphylococcus aureus enterotoxin B (SEB)
+    detail: i.p. sensitization with 25 ug OVA and 2 mg aluminum hydroxide on days 0 and 5, intranasal 40 uL 6% OVA on days
+      12-47, and intranasal 40 uL 6% OVA plus 10 ng SEB three times per week on days 48-103
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2A
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tunicamycin
+      id: CHEBI:29699
+    dose:
+      value: 0.5
+      unit: ug/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2B, Figure 2C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tunicamycin
+      id: CHEBI:29699
+    dose:
+      min: 0
+      max: 0.5
+      unit: ug/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tunicamycin
+      id: CHEBI:29699
+    dose:
+      min: 0
+      max: 0.5
+      unit: ug/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure S2D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_sh_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure S2E, Figure S2F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_sh_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2E, Figure 2F (tunicamycin arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tunicamycin
+      id: CHEBI:29699
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 2E, Figure 2F (OE-DNAJB9 arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 2E, Figure 2F (sh-DNAJB9 arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_sh_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure S3A
+  assay: UNRESOLVED:KEGG pathway enrichment analysis
+  design: case_control
+  context_id: ctx_human_nasal_mucosa
+  reported_n: 3 per group
+  reported_unit: patient
+  datasets:
+  - dataset_id: PXD079333
+    repository: PRIDE
+    use: deposited
+    described_as: TMT-based quantitative proteomics of human nasal mucosa tissues from healthy controls, CRSsNP, and CRSwNP
+      patients deposited in ProteomeXchange via PRIDE
+    source_kind: repository
+    locatable: true
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD079333
+- experiment_id: e16
+  locator: Figure S3B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 3A, Figure 3B, Figure 3C (tunicamycin arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tunicamycin
+      id: CHEBI:29699
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 3A, Figure 3B, Figure 3C (OE-DNAJB9 arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 3A, Figure 3B, Figure 3C (sh-DNAJB9 arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_sh_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 3D, Figure 3E (OE-DNAJB9 vs Control arm)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 3D, Figure 3E (NF-κB inhibitor alone in BEAS-2B)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: BAY 11-7082
+      id: CHEBI:85928
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 3D, Figure 3E (NF-κB inhibitor rescue in OE-DNAJB9 BEAS-2B)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: BAY 11-7082
+      id: CHEBI:85928
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 3F, Figure 3G, Figure S3C (DNAJB9 overexpression in CRSwNP mice)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_crswnp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnajb9
+      id: ENSMUSG00000014905
+    detail: intranasal viral DNAJB9 overexpression once per week on days 48-103 (described as AAV in Figure 3 legend, lentiviral
+      vectors at 1x10^11 vg/mL in Methods, and adenovirus in Key Resources Table)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nasal cavity mucosa
+        id: UBERON:0001826
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 3F, Figure 3G (BAY 11-7082 intervention in CRSwNP mice)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_crswnp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: BAY 11-7082
+      id: CHEBI:85928
+    dose:
+      value: 5
+      unit: mg/kg
+    detail: administered three times per week from day 48 to day 103
+    delivery:
+      mode: not_stated
+  reported_n: 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure S3D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 4A, Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 4C, Figure 4D (Flag-DNAJB9 vs Control under CHX)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 4C, Figure 4D (MG132 in Flag-DNAJB9 BEAS-2B under CHX)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+      id: CHEBI:75142
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 4C, Figure 4D (MG132 in Control BEAS-2B under CHX)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+      id: CHEBI:75142
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 4E
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB9
+        id: ENSG00000128590
+      detail: transient Flag-DNAJB9 plasmid transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NFKBIA
+        id: ENSG00000100906
+      detail: transient Myc-IκBα plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 4F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGF-β1
+      id: ENSG00000105329
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 4G, Figure 4H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+    detail: transient Flag-DNAJB9 co-transfection with Myc-IκBα and HA-ubiquitin (WT, K48, or K63) for 48 h followed by 10
+      uM MG132 for 6 h
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure S3E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 5A, Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure S3F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM22
+      id: ENSG00000132274
+    detail: stable lentiviral shRNA knockdown of TRIM22 (sh1, sh2, sh3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure S3G, Figure S3H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM22
+      id: ENSG00000132274
+    detail: stable lentiviral shRNA knockdown of TRIM22 (sh1, sh2, sh3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 5C, Figure 5D (OE-DNAJB9 vs Control)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 5C, Figure 5D (sh-TRIM22 rescue in OE-DNAJB9 BEAS-2B)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM22
+      id: ENSG00000132274
+    detail: secondary lentiviral sh-TRIM22 infection in stable OE-DNAJB9 BEAS-2B cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 5E
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB9
+        id: ENSG00000128590
+      detail: transient Flag-DNAJB9 plasmid transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM22
+        id: ENSG00000132274
+      detail: transient GFP-TRIM22 plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 5F (OE-DNAJB9 arm)
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_oe_dnajb9
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 5F (sh-DNAJB9 arm)
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b_sh_dnajb9
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DNAJB9
+      id: ENSG00000128590
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 5G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB9
+        id: ENSG00000128590
+    - action: knockdown
+      entity:
+        kind: gene
+        label: TRIM22
+        id: ENSG00000132274
+    detail: transient co-transfection with Myc-IκBα and HA-Ub followed by MG132 treatment
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
