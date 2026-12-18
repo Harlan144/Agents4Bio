@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13646166
+claims_sha256: 50162286ba9f36a436b4e2305df84ce79f702c417f86a6ec4a9ca311b73da6eb
+claims_content_sha256: 1d87af202d05779ae65128adbecf55107bf5c3b920dec0c73bdc83021dd4831b
+experiments_sha256: 7e3bb5eab5a54fe25b7ec50c2bb34c0df30670075f09ca64eadea2f31bd35326
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13646166.c27
+  verdict: agrees
+  quote: "Across all three tested antibiotics, hipB was consistently identified as conferring increased persistence; meanwhile, sdiA and ihfB conferred decreased persistence, indicating that these TFs play essential roles in persister-associated regulatory networks."
+  where: "Results, Differential behavior of the TF knockdown library across antibiotic classes, Figure 4B-D"
+  note: "Verified against Results text and Figures 4B-D: in the pooled ofloxacin RTK-seq screen, hipB (b1508) knockdown shows a much higher survival curve than the non-targeting negative control NC_82 (Figure 4B), appears in green in the three-antibiotic overlap (Figure 4C), and is shaded dark green (positive log2 fold change relative to negative control) in the Figure 4D heat map. Only a >10-fold threshold without a statistical test is reported, matching significance: not_tested."
+- claim_id: PMC13646166.c34
+  verdict: conflicts
+  quote: "Across all three tested antibiotics, hipB was consistently identified as conferring increased persistence; meanwhile, sdiA and ihfB conferred decreased persistence, indicating that these TFs play essential roles in persister-associated regulatory networks."
+  where: "Results, Differential behavior of the TF knockdown library across antibiotic classes, Figure 4B-D"
+  note: "The entry is internally contradictory (predicate: decreases vs direction: increase), and direction: increase directly conflicts with the paper and Figures 4B-D. In the pooled ofloxacin RTK-seq screen, sdiA (b1916) knockdown decreases survival below the negative control NC_82 (purple curve in Figure 4B), is colored yellow (decreased persistence) in the three-antibiotic overlap (Figure 4C), and is shaded yellow (negative log2 fold change) in the Figure 4D heat map."
+- claim_id: PMC13646166.c24
+  verdict: different_form
+  quote: "Among the tested genes, csgE, uspE, and carA were the only ones whose perturbation produced a change in persistence phenotype, with only carA being statistically significant (Supplementary Figure 4)."
+  where: "Results, Novel transcription factors and downstream effectors involved in persistence, Figure 3C-E"
+  note: "The core biological finding and null direction hold: individual perturbation of the tested downstream candidate genes other than csgE, uspE, and carA produced no detectable persistence change under ampicillin. However, the subject encoding in defined_as inaccurately states that the paper does not name these candidate genes, whereas Figure 3C-E and its caption ('Labeled genes were selected for individual testing of their effects on persistence') explicitly name 13 additional candidates (ynaJ, smrA, trkG, dgcM, dbpA, cspA, ynaL, fnr, csgG, ycjT, csgF, cheA, and motA). Supplementary Figure 4 is also not available here to confirm whether statistical tests were run on these other candidates."
+- claim_id: PMC13646166.c05
+  verdict: agrees
+  quote: "5 TFKD (hipB, mntR, rcsA, narP and oxyR) strains showed more than a 10-fold higher increase in survival by 24 h of ampicillin treatment, and 12 TFKD strains (sdiA, ihfB, csgD, torR, sgrR, caiF, acrR, exuR, flhC, ihfA, ompR, relB) showed more than a 10-fold decrease in survival (Figure 2B)."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2B"
+  note: "Verified against Results text and Figure 2B: in the pooled ampicillin RTK-seq screen, oxyR (b3961) knockdown increases survival fraction by more than 10-fold at 24 h relative to the non-targeting negative control (NC_84, red curve in Figure 2B). No statistical test is reported for this 24 h survival-fraction threshold readout in Figure 2B, matching significance: not_tested (a separate later biphasic-model fit tests the fitted persister fraction parameter A)."
+- claim_id: PMC13646166.c20
+  verdict: agrees
+  quote: "Except for hipB, none of the selected TFKD strains exhibited significant changes in growth rate compared to the wild-type E. coli (Figure 2D), indicating that the observed survival phenotypes are not simply due to altered growth. The decrease in growth rate in the hipB-repressed strain was expected due to the accumulation of HipA toxin, which targets the GltX tRNA and causes translation to stall, resulting in ppGpp accumulation and slower cell growth (Kaspy et al., 2013; Page and Peti, 2016)."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2D"
+  note: "Verified against Results text, Methods (LB medium), and Figure 2D: hipB (b1508) knockdown significantly decreases exponential-phase growth rate (~0.81 vs NC = 1.0), marked by a single-asterisk bracket (*, p < 0.05 by unpaired t-test vs negative control, n = 4). The entry accurately documents that the prose names wild-type E. coli while Figure 2D normalizes and tests against the negative-control strain (NC)."
+- claim_id: PMC13646166.m01
+  verdict: agrees
+  quote: "From a single pooled experiment, we generated survival curves for 174 TFKD strains under ampicillin treatment (Figure 2A, Supplementary Table 2). The method captured survival ratios over approximately five orders of magnitude."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2A"
+  note: "Verified against Abstract, Results text, and Figure 2A: standalone RTK-seq evaluation on the authors' pooled ampicillin dataset reconstructed time-resolved survival curves for 174 transcription factor knockdown strains spanning approximately five orders of magnitude in survival (from ~10^-2.2 for hipB to below 10^-6.5 in Figure 2A)."
+- claim_id: PMC13646166.c18
+  verdict: agrees
+  quote: "While 61% of the TFKD strains did not substantially alter persistence and clustered near the survival level of the negative control, which carried a non-targeting sgRNA (red line in Figure 2A), 5 TFKD (hipB, mntR, rcsA, narP and oxyR) strains showed more than a 10-fold higher increase in survival by 24 h of ampicillin treatment, and 12 TFKD strains (sdiA, ihfB, csgD, torR, sgrR, caiF, acrR, exuR, flhC, ihfA, ompR, relB) showed more than a 10-fold decrease in survival (Figure 2B)."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2A"
+  note: "Verified against Results text and Figure 2A: 61% of TFKD strains in the pooled ampicillin screen clustered near the non-targeting sgRNA negative control (red curve in Figure 2A) without substantially altering survival. None of these strains are named in the paper and no statistical test is reported for this cluster, matching gene_set, null direction, and significance: not_tested."
+- claim_id: PMC13646166.c21
+  verdict: agrees
+  quote: "Except for hipB, none of the selected TFKD strains exhibited significant changes in growth rate compared to the wild-type E. coli (Figure 2D), indicating that the observed survival phenotypes are not simply due to altered growth."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2D"
+  note: "Verified against Results text, Figure 2D, and its caption: all 12 knockdown strains plotted in Figure 2D other than hipB (labeled sdiA, mntR, rscA, csgD, narP, ompR, Yefm, oxyR, ihfa, ihfB, relB, and yeoB on the x-axis) fall under a bracket labeled NS (p > 0.05 by unpaired t-test relative to the negative control NC, n = 4), matching null direction, not_significant, and threshold_p: 0.05."
+- claim_id: PMC13646166.c13
+  verdict: agrees
+  quote: "5 TFKD (hipB, mntR, rcsA, narP and oxyR) strains showed more than a 10-fold higher increase in survival by 24 h of ampicillin treatment, and 12 TFKD strains (sdiA, ihfB, csgD, torR, sgrR, caiF, acrR, exuR, flhC, ihfA, ompR, relB) showed more than a 10-fold decrease in survival (Figure 2B)."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2B and Figure 4C"
+  note: "Verified against Results text and Figure 4C: exuR (b3094) knockdown is explicitly listed among the 12 TFKD strains showing more than a 10-fold decrease in survival by 24 h of ampicillin treatment relative to the non-targeting negative control (and is shown in yellow under Ampicillin in Figure 4C). No statistical test is reported for this 24 h fold-change readout, matching significance: not_tested."
+- claim_id: PMC13646166.c11
+  verdict: agrees
+  quote: "5 TFKD (hipB, mntR, rcsA, narP and oxyR) strains showed more than a 10-fold higher increase in survival by 24 h of ampicillin treatment, and 12 TFKD strains (sdiA, ihfB, csgD, torR, sgrR, caiF, acrR, exuR, flhC, ihfA, ompR, relB) showed more than a 10-fold decrease in survival (Figure 2B)."
+  where: "Results, A multiplexed platform for pooled transcription factor perturbation and persistence profiling, Figure 2B and Figure 4C-D"
+  note: "Verified against Results text and Figures 4C-D: caiF (b0034) knockdown is explicitly listed among the 12 TFKD strains showing more than a 10-fold decrease in survival by 24 h of ampicillin treatment relative to the non-targeting negative control (also corroborated in yellow under Ampicillin in Figures 4C and 4D). No statistical test is reported for this 24 h fold-change readout, matching significance: not_tested."
+- claim_id: PMC13646166.c26
+  verdict: agrees
+  quote: "Across all three tested antibiotics, hipB was consistently identified as conferring increased persistence; meanwhile, sdiA and ihfB conferred decreased persistence, indicating that these TFs play essential roles in persister-associated regulatory networks."
+  where: "Results, Differential behavior of the TF knockdown library across antibiotic classes, Figure 4A, C, D"
+  note: "Verified against Results text and Figures 4A, C, and D: in the pooled streptomycin RTK-seq screen, hipB (b1508) knockdown shows a much higher survival curve than the non-targeting negative control NC_82 (Figure 4A), appears in green in the three-antibiotic overlap (Figure 4C), and is shaded dark green (positive log2 fold change relative to negative control) in the Figure 4D heat map. Only a >10-fold threshold without a statistical test is reported, matching significance: not_tested."

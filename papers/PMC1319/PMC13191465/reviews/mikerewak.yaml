@@ -1,0 +1,71 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13191465
+claims_sha256: 026eb0697ee1ec464d092caa8f5bcec0682d5920908724380d6ee2c935d52518
+claims_content_sha256: 324b51f8d32cefc410e6e0a9cde55daead159b7df4412e15894bf87774f3adee
+experiments_sha256: dda76183953983bfdd67afd355ada985d3ac205ec897fd6acc2f34df8e3a05df
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13191465.c12
+  verdict: agrees
+  quote: "To our surprise, MBL-1 proteins with no KR motifs still showed a diffusive localization pattern in the cells and was not excluded from the nucleus."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract also states proteins with one or no KR motifs are located in both cytoplasm and nucleus) and Figure 1C (top-center panel, WT background, mec-17p::mbl-1(Delta ex7-8_Delta KR)::GFP / unkEx1041 from unk344): GFP fills the entire TagRFP-labeled TRN cell body and proximal neurite (cytoplasmic and nuclear). Qualitative imaging without statistical testing matches significance: not_tested."
+- claim_id: PMC13191465.c13
+  verdict: agrees
+  quote: "To our surprise, MBL-1 proteins with no KR motifs still showed a diffusive localization pattern in the cells and was not excluded from the nucleus."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract explicitly reports nuclear and cytoplasmic localization for zero-KR MBL-1 across tested backgrounds) and Figure 1C (middle-center panel, mec-7(u278) background, unkEx1041 from unk344): GFP is diffusely distributed across the entire TRN cell body including the nucleus (no nuclear exclusion). Qualitative imaging matches significance: not_tested."
+- claim_id: PMC13191465.c40
+  verdict: agrees
+  quote: "However, since we were not able to generate a version of MBL-1 that is exclusively cytoplasmic, it remains unclear whether its nuclear localization is also required for its function in neurite extension."
+  where: "Description"
+  note: "Verified as an explicit, author-stated open biological question: because even zero-KR MBL-1 enters the nucleus, the authors explicitly state it remains unclear whether nuclear localization of MBL-1 is also required for neurite extension in the mec-7(u278) background. Direction not_stated, predicate required_for, and context b_mec7 match the text."
+- claim_id: PMC13191465.c39
+  verdict: agrees
+  quote: "Similar to the mbl-1 null allele, the unk276 allele (which only produces MBL-1 proteins with two KR motifs) also suppressed the ALM-PN growth ( Fig. 1B ), suggesting that the cytoplasmic presence of MBL-1 is likely required for its activity in promoting neurite growth."
+  where: "Description; Figure 1B"
+  note: "Verified in text (Title, Figure 1 title, Description) and Figure 1B (mec-7(u278); mbl-1(unk276) strongly suppresses ALM-PN length, p < 0.001 vs mec-7(u278) by Dunnett's test, ***). Appropriately encoded as claim_type: interpretation with thorough caveats in notes reflecting the authors' suggested cytosolic requirement for ectopic ALM-PN outgrowth."
+- claim_id: PMC13191465.c18
+  verdict: agrees
+  quote: "These reporters were introduced into the wild-type, mec-7 ( u278 ) , and mec-7 ( u278 ) mbl-1 (-) animals. As expected, the proteins with two KR motifs were restricted to the nucleus, whereas the proteins with one KR motif showed diffusive expression throughout the TRN cell body ( Fig. 1C )."
+  where: "Description; Figure 1C"
+  note: "Verified in text and Figure 1C (top-right panel, WT background, mec-17p::mbl-1(join_ex6-9)::GFP / unkEx899 from unk276): GFP signal is strictly confined to the nucleus, with a clear surrounding TagRFP-only cytoplasmic rim and no detectable cytoplasmic GFP. Direction absent and significance: not_tested match."
+- claim_id: PMC13191465.c14
+  verdict: agrees
+  quote: "To our surprise, MBL-1 proteins with no KR motifs still showed a diffusive localization pattern in the cells and was not excluded from the nucleus."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract explicitly notes both cytoplasm and nucleus localization for zero-KR MBL-1) and Figure 1C (middle-center panel, mec-7(u278) background, unkEx1041 from unk344): diffusive GFP fills the TagRFP-labeled TRN soma and proximal neurite (cytoplasmic presence). Qualitative fluorescence imaging matches significance: not_tested."
+- claim_id: PMC13191465.c05
+  verdict: agrees
+  quote: "These reporters were introduced into the wild-type, mec-7 ( u278 ) , and mec-7 ( u278 ) mbl-1 (-) animals. As expected, the proteins with two KR motifs were restricted to the nucleus, whereas the proteins with one KR motif showed diffusive expression throughout the TRN cell body ( Fig. 1C )."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract also states proteins with one or no KR motifs are located in both cytoplasm and nucleus) and Figure 1C (top-left panel, WT background, mec-17p::mbl-1(Delta ex7-8)::GFP / unkEx898 from unk249): GFP is diffusely present across the entire TRN cell body including the nucleus without nuclear exclusion. Qualitative imaging matches significance: not_tested."
+- claim_id: PMC13191465.c41
+  verdict: conflicts
+  quote: "The MBL-1 proteins with one or no KR motifs produced by unk249 and unk344 alleles, respectively, could not promote the normal splicing of pqn-52c and pqn-72b but was able to promote the splicing of lgc-22a and kin-4h to the same extent as MBL-1 produced by unk276 ."
+  where: "Description; Figure 1D"
+  note: "Flipped direction and self-contradiction: the claim encodes direction: increase alongside predicate: decreases, whereas both the text and Figure 1D RT-PCR gel (pqn-52c row, unk249 lane vs WT lane, with comparable ama-1 control) clearly show that mbl-1(unk249) fails to promote normal pqn-52c splicing and strongly reduces (decreases, not increases) the pqn-52c band relative to WT. Additionally, the claim notes mislabel unk249 as 'short/zero-KR' whereas unk249 encodes the one-KR form (unk344 is zero-KR)."
+- claim_id: PMC13191465.c22
+  verdict: agrees
+  quote: "These reporters were introduced into the wild-type, mec-7 ( u278 ) , and mec-7 ( u278 ) mbl-1 (-) animals. As expected, the proteins with two KR motifs were restricted to the nucleus, whereas the proteins with one KR motif showed diffusive expression throughout the TRN cell body ( Fig. 1C )."
+  where: "Description; Figure 1C"
+  note: "Verified in text and Figure 1C (bottom-right panel, mec-7(u278); mbl-1(-) / tm1563 background, mec-17p::mbl-1(join_ex6-9)::GFP / unkEx899 from unk276): GFP is confined to the central nucleus with a surrounding TagRFP-only cytoplasmic rim and no detectable cytoplasmic GFP. Direction absent and significance: not_tested match."
+- claim_id: PMC13191465.c07
+  verdict: agrees
+  quote: "These reporters were introduced into the wild-type, mec-7 ( u278 ) , and mec-7 ( u278 ) mbl-1 (-) animals. As expected, the proteins with two KR motifs were restricted to the nucleus, whereas the proteins with one KR motif showed diffusive expression throughout the TRN cell body ( Fig. 1C )."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract explicitly reports nuclear and cytoplasmic localization for one-KR MBL-1) and Figure 1C (middle-left panel, mec-7(u278) background, mec-17p::mbl-1(Delta ex7-8)::GFP / unkEx898 from unk249): GFP diffusely fills the entire TRN cell body including the nucleus without nuclear exclusion. Qualitative imaging matches significance: not_tested."
+- claim_id: PMC13191465.c15
+  verdict: agrees
+  quote: "To our surprise, MBL-1 proteins with no KR motifs still showed a diffusive localization pattern in the cells and was not excluded from the nucleus."
+  where: "Description; Figure 1C"
+  note: "Verified in text (Abstract explicitly notes both cytoplasm and nucleus localization for zero-KR MBL-1) and Figure 1C (bottom-center panel, mec-7(u278); mbl-1(-) / tm1563 background, unkEx1041 from unk344): GFP is diffusely distributed across the entire TRN cell body including the nucleus without nuclear exclusion. Qualitative imaging matches significance: not_tested."

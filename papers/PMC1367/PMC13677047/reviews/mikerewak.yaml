@@ -1,0 +1,74 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13677047
+claims_sha256: 7486a3eb40abac50a22afe639db53178738804858743d968af1db26752e767be
+claims_content_sha256: ec5275a5bdedaa25eb5bf6a29b6e6cc3804c3ef044286c8d806b1b49c919c281
+experiments_sha256: 8e4a34773a1171d81c0e4e5f89425314ff20f1db6f40c2b6ef77ce7f751dbf0d
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13677047.c20
+  verdict: agrees
+  quote: "In addition, serum levels of ALT, AST, and tumor necrosis factor‐α (TNFα) were significantly decreased in CBX2‐overexpressing mice (Figure 3I–K), suggesting improved liver function and reduced inflammation."
+  where: "Results, Figure 3K"
+  note: "Verified against text and Figure 3K: hepatic AAV-Cbx2 overexpression in HFD-fed mice significantly reduced serum TNFα protein levels compared with HFD-fed AAV-Gfp controls (** p < 0.01, meeting the p < 0.05 threshold)."
+- claim_id: PMC13677047.c50
+  verdict: conflicts
+  quote: "In vivo, hepatic overexpression of CBX2 significantly enhanced CaMKK2 expression and phosphorylation of AMPK and ACC in HFD‐ and HFHC‐fed mice relative to controls (Figure 9P,Q)."
+  where: "Results, Figure 9P"
+  note: "Direction conflict and internal self-contradiction: the entry records direction 'decrease' despite predicate 'increases', whereas both the text and Figure 9P Western blot (HFD, AAV-Cbx2 vs AAV-Gfp) show that hepatic CBX2 overexpression increases/enhances CaMKK2 protein expression rather than decreasing it. In addition, Figure 9P is an unquantified Western blot with no densitometry plot or statistical significance markers."
+- claim_id: PMC13677047.c40
+  verdict: agrees
+  quote: "Compared with Ad‐Gfp control group, CBX2 overexpression significantly enhanced H3K4me3 enrichment at specific regions of the Orai1 promoter, especially the fragments amplified by primer 2 and primer 3 (Figure 9V,W)."
+  where: "Results, Figure 9V–W"
+  note: "Verified against text and Figure 9V–W: ChIP-qPCR quantification in Figure 9W shows significantly higher H3K4me3 enrichment (% of Input) in Ad-Cbx2 vs Ad-Gfp primary mouse hepatocytes at Orai1 promoter primer 2 and primer 3 (** p < 0.01 each; primer 1 shows no enrichment above IgG, ns)."
+- claim_id: PMC13677047.c42
+  verdict: agrees
+  quote: "In line with this, CBX2 overexpression elevated cytosolic Ca2+ levels, whereas CBX2 knockdown decreased them (Figure 9B,C)."
+  where: "Results, Figure 9B"
+  note: "Verified against text and Figure 9B: intracellular calcium quantification shows significantly increased Ca2+ content in Ad-Cbx2 primary mouse hepatocytes compared with Ad-Gfp controls (* p < 0.05)."
+- claim_id: PMC13677047.c47
+  verdict: different_form
+  overclaim: true
+  quote: "In vivo, hepatic overexpression of CBX2 significantly enhanced CaMKK2 expression and phosphorylation of AMPK and ACC in HFD‐ and HFHC‐fed mice relative to controls (Figure 9P,Q)."
+  where: "Results, Figure 9Q"
+  note: "Overclaim of statistical significance on an unquantified Western blot: Figure 9Q (HFHC, AAV-Cbx2 vs AAV-Gfp) visually shows stronger p-ACC bands with comparable total ACC, supporting the biological direction of increased ACC phosphorylation, but displays only an unquantified Western blot with no densitometric bar plot, p-value, or significance markers. Recording significance 'significant' with threshold_p 0.05 overstates the evidence; it should be asserted_without_test."
+- claim_id: PMC13677047.c18
+  verdict: agrees
+  quote: "In addition, serum levels of ALT, AST, and tumor necrosis factor‐α (TNFα) were significantly decreased in CBX2‐overexpressing mice (Figure 3I–K), suggesting improved liver function and reduced inflammation."
+  where: "Results, Figure 3I"
+  note: "Verified against text and Figure 3I: hepatic AAV-Cbx2 overexpression in HFD-fed mice significantly reduced serum ALT levels compared with HFD-fed AAV-Gfp controls (** p < 0.01, meeting the p < 0.05 threshold)."
+- claim_id: PMC13677047.c41
+  verdict: agrees
+  quote: "RT‐qPCR analysis demonstrated that CBX2 overexpression significantly upregulated the transcription of Orai1, an essential constituent of the store‐operated calcium entry machinery."
+  where: "Results, Figure 9S"
+  note: "Verified against text and Figure 9S: RT-qPCR (relative to 36B4) confirms that Ad-Cbx2 significantly increased Orai1 mRNA levels in primary mouse hepatocytes compared with Ad-Gfp controls (** p < 0.01, meeting the p < 0.05 threshold)."
+- claim_id: PMC13677047.c08
+  verdict: different_form
+  overclaim: true
+  quote: "Consistently, hepatic CBX2 expression was markedly reduced in multiple MASLD mouse models, including db/db (diabetic), ob/ob (obese), HFD‐induced MASLD, and HFHC‐induced steatohepatitis models (Figure 1C–F)."
+  where: "Results, Figure 1F"
+  note: "Overclaim of statistical significance for CBX2 protein: Figure 1F visually shows weaker CBX2 Western blot bands (IB:CBX2) in HFHC-fed vs ND control mice, supporting the decrease in CBX2 protein, but only the upper RT-qPCR bar graph of Cbx2 mRNA (relative to 36B4) is quantified and statistically tested (* p < 0.05). No densitometry quantification or statistical significance marker is provided for the CBX2 protein Western blot, so marking significance 'significant' (threshold_p 0.05) for protein CBX2 overclaims statistical testing (should be asserted_without_test)."
+- claim_id: PMC13677047.c27
+  verdict: agrees
+  quote: "Biochemical measurements corroborated these findings: AAV‐Cbx2 significantly decreased hepatic TG content, as well as serum TG, TC, and FFA levels, without significantly affecting hepatic TC levels (Figure 7D–H)."
+  where: "Results, Figure 7E"
+  note: "Verified against text and Figure 7E: hepatic total cholesterol (Liver TC, mg/g liver) shows no significant difference between HFD-fed Cbx2LKO + AAV-Cbx2 mice and Cbx2LKO + AAV-Gfp controls (no significance marker in Figure 7E, matching significance 'not_significant' at threshold_p 0.05)."
+- claim_id: PMC13677047.c02
+  verdict: different_form
+  overclaim: true
+  quote: "Consistently, hepatic CBX2 expression was markedly reduced in multiple MASLD mouse models, including db/db (diabetic), ob/ob (obese), HFD‐induced MASLD, and HFHC‐induced steatohepatitis models (Figure 1C–F)."
+  where: "Results, Figure 1C"
+  note: "Overclaim of statistical significance for CBX2 protein: Figure 1C visually shows strongly reduced CBX2 Western blot bands (IB:CBX2) in db/db vs db/m control mice, supporting the negative association with CBX2 protein, but only the upper RT-qPCR bar graph of Cbx2 mRNA (relative to 36B4) is quantified and statistically tested (** p < 0.01). No densitometry quantification or statistical significance marker is provided for the CBX2 protein Western blot, so marking significance 'significant' (threshold_p 0.05) for protein CBX2 overclaims statistical testing (should be asserted_without_test)."
+- claim_id: PMC13677047.c05
+  verdict: agrees
+  quote: "(C–F) Quantitative RT‐PCR and western blot analyses showing decreased CBX2 expression in the livers of db/db mice (C), ob/ob mice (D), HFD‐induced obese mice (E), and HFHC‐induced chronic inflammatory mice (F) (n = 6 per group)."
+  where: "Figure 1E caption"
+  note: "Verified against text and Figure 1E: RT-qPCR quantification (relative to 36B4) in Figure 1E confirms that HFD feeding significantly decreases hepatic Cbx2 mRNA expression compared with normal diet (ND) control mice (** p < 0.01, meeting the p < 0.05 threshold)."

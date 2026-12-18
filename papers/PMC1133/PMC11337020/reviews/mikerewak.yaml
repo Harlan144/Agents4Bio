@@ -1,0 +1,93 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC11337020
+claims_sha256: e8fe10d7b47d804f94946c3e89a232dca2bcc049a641cd92983cdbd48eeaf378
+claims_content_sha256: bb30ea9c7b16dcf63282cf7203f789e6fb789512ea1eaad737caee404634cd5f
+experiments_sha256: 6c9cee8c043fc3c344225b7640ea1794289634b04d26d0fb87448b67da836433
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC11337020.c05
+  verdict: agrees
+  quote: >-
+    Surprisingly, the most discriminative gene expression signature for malignant T cells was related to the mechanism or regulation of T-cell cytolytic activity such as GZMB (granzyme B), CTSW (cathepsin W, lymphopain) and GNLY (granulysin) ( Figure 2F ).
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2F
+  note: >-
+    Verified against text, Methods, and Figure 2F: GNLY (ENSG00000115523) is plotted in red on the Malignant T cells side with the largest positive log2FC (~2.75, abs. difference of expressing cells ~0.47), passing the pooled Wilcoxon rank sum test thresholds (ln/logFC > |0.25|, Bonferroni-adjusted P < 0.05; n = 7 patients), and also appears among the 12 features upregulated in >=4 tumors in Figure 2G.
+- claim_id: PMC11337020.c07
+  verdict: agrees
+  quote: >-
+    Twelve genes were differentially expressed and upregulated in the malignant cells present in four or more lesions ( Figure 2G ). Among these were pro-inflammatory genes associated with T-cell activation and differentiation, such as BATF (18), IL32 (19), MIF (20), CD9 (21), and genes involved in T cell metabolism ENO1 (enolase 1) (22) and KDSR (3-ketodihydrosphingosine reductase) (23).
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2G
+  note: >-
+    Verified against text, Methods, and Figure 2G: per-patient differential expression analysis (Wilcoxon rank sum test, ln FC > |0.25|, Bonferroni-adjusted P < 0.05) identified 12 genes upregulated in malignant vs autologous reactive T cells in >=4 of 7 lesions, including BATF (ENSG00000156127; column 4 of Figure 2G, elevated across Pt1-Pt6 relative to CD4/CD8 reactive T cells).
+- claim_id: PMC11337020.c11
+  verdict: agrees
+  quote: >-
+    The heterogeneity of MF cells within a patient is also reflected by the number of clusters identified by shared-nearest-neighbor clustering ( Figure 4A ) (8). However, it should be noted that the number of identified clusters also depends on the number of sequenced cells, so for samples with a low number of sequenced MF cells, e.g., patient 3 and 5, this analysis should be interpreted with caution. These patients were therefore not included in the correlation of tumor heterogeneity with RNA expression dynamics.
+  where: Results, Inter- and intra-patient heterogeneity of MF cells; Figure 4A
+  note: >-
+    Verified against text and Figure 4A: Seurat Louvain clustering revealed multiple transcriptomic subclusters within each patient's malignant MF T-cell population in skin lesions (2 to 10 clusters across Pt1-Pt7, with Pt3 and Pt5 excluded from the downstream RNA velocity analysis in Figures 4B-C due to low malignant cell counts). Descriptive cluster counts with no statistical test match significance: not_tested.
+- claim_id: PMC11337020.c13
+  verdict: agrees
+  quote: >-
+    To test this notion, we derived copy number variations (CNVs) from the single-cell transcriptome data using the inferCNV algorithm. Sequencing data from the benign reactive T cells served as the normal reference. This analysis demonstrated that each malignant T-cell clone possessed an individual CNV pattern, which confirms the previous reports ( Figure 5A ).
+  where: Results, Inter- and intra-patient heterogeneity of MF cells; Figure 5A-C
+  note: >-
+    Verified against text and Figures 5A-C: inferCNV heatmaps across chr1-chr22 (using benign reactive T cells as reference) display distinct individual patterns of predicted copy number gains (red) and losses (blue) in all 7 patients' malignant MF clones, with intra-patient subclonal variation illustrated for Pt2 and Pt5 in Figures 5B-C. No statistical test is reported, matching significance: not_tested.
+- claim_id: PMC11337020.c16
+  verdict: conflicts
+  quote: >-
+    Genes with a higher mRNA expression in the benign T cells infiltrating MF lesions were members of the Krüppel-like family of transcription factors KLF2 and KLF3, as well as genes associated with T-cell memory function, including IL7R, CD27 and SELL (CD62L).
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2F
+  note: >-
+    Direction conflicts with both the paper text and Figure 2F. The claim encodes direction: increase for IL7R (ENSG00000168685) in the malignant MF T-cell clone relative to the polyclonal reactive T-cell infiltrate, whereas the text explicitly reports higher IL7R mRNA expression in benign infiltrating T cells and Figure 2F plots IL7R in blue on the Reactive T cells side with a negative log2FC (~ -1.06, abs. difference of expressing cells ~0.35), i.e., significantly decreased in malignant vs reactive T cells (contradicting the claim's own notes as well).
+- claim_id: PMC11337020.c06
+  verdict: agrees
+  quote: >-
+    Genes with a higher mRNA expression in the benign T cells infiltrating MF lesions were members of the Krüppel-like family of transcription factors KLF2 and KLF3, as well as genes associated with T-cell memory function, including IL7R, CD27 and SELL (CD62L).
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2F
+  note: >-
+    Verified against text, Methods, and Figure 2F: IL7R (ENSG00000168685) is plotted in blue on the Reactive T cells side with negative log2FC (~ -1.06, abs. difference ~0.35), confirming significantly lower expression (direction: decrease) in the malignant MF T-cell clone compared to the polyclonal reactive T-cell infiltrate under the pooled Wilcoxon rank sum test (ln/logFC > |0.25|, Bonferroni-adjusted P < 0.05; n = 7 patients).
+- claim_id: PMC11337020.c04
+  verdict: agrees
+  quote: >-
+    Surprisingly, the most discriminative gene expression signature for malignant T cells was related to the mechanism or regulation of T-cell cytolytic activity such as GZMB (granzyme B), CTSW (cathepsin W, lymphopain) and GNLY (granulysin) ( Figure 2F ).
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2F
+  note: >-
+    Verified against text, Methods, and Figure 2F: GZMB (ENSG00000100453) is plotted in red on the Malignant T cells side with positive log2FC (~2.37, abs. difference of expressing cells ~0.29), passing the pooled Wilcoxon rank sum test thresholds (ln/logFC > |0.25|, Bonferroni-adjusted P < 0.05; n = 7 patients, malignant fractions 47%-98% as shown in Figure 2D).
+- claim_id: PMC11337020.c09
+  verdict: agrees
+  quote: >-
+    In detail, MF cells of patient 1, 2, 5 and 6 possess a transcriptomic phenotype characteristic for memory/naïve T cells characterized by expression of IL7R, CCR7 and CD27 ( Figure 3C ).
+  where: Results, Inter- and intra-patient heterogeneity of MF cells; Figure 3C
+  note: >-
+    Verified against text and Figure 3C (with patient cluster map in Figure 3A): the CCR7 (ENSG00000126353) UMAP feature plot shows clear red expression shading in malignant MF T-cell clusters of patients 1, 2, 5, and 6 (and CCR7 also appears among Pt1's top 10 genes in Figure 3B). Descriptive expression presence in the 4-patient naive/memory subset has no statistical test, matching significance: not_tested.
+- claim_id: PMC11337020.c14
+  verdict: agrees
+  quote: >-
+    Amplifications were frequently found on chromosome 1p (ENO1, TNFRSF1B; n=5); deletions on chromosome 6 (MHCI and MHCII, n=4). However, the characteristic deletions of chromosomes 10q (PTEN, FAS, NFKB2) and 17p (TP53) reported for leukemic MF and SS were only observed in patient 5 and 2, respectively.
+  where: Results, Inter- and intra-patient heterogeneity of MF cells; Figure 5A
+  note: >-
+    Verified against text and Figure 5A: inferCNV profiles show predicted copy number gains (red bands on the left/p-arm of chr1) in 5 of 7 patients (Pt1, Pt2, Pt3, Pt6, and Pt7), alongside chr6 losses in 4 of 7 and chr10q/17p losses in Pt5 and Pt2 respectively. Reported as descriptive patient counts without a statistical test, matching significance: not_tested and claim_type: quantitative_result.
+- claim_id: PMC11337020.c03
+  verdict: agrees
+  quote: >-
+    Nevertheless, the transcription factor TOX and the chemokine receptor CXCR3 were detected in the malignant clones of 6 of 7 patients ( Figure 2E ); genes associated with skin homing or retention, SELPLG (coding for CD162, aka CLA) and CCR10 were also expressed in most lesions, but to variable degrees.
+  where: Results, Single-cell transcriptomics of malignant and reactive T cells; Figure 2E
+  note: >-
+    Verified against text and Figure 2E (cross-referenced with patient clusters in Figures 2B-C): the TOX (ENSG00000198846) UMAP feature plot shows incremental pink/red expression shading across malignant T-cell clusters in 6 of 7 patients (absent in Pt6). Descriptive detection count without a statistical test matches significance: not_tested.
+- claim_id: PMC11337020.c15
+  verdict: agrees
+  quote: >-
+    Of note, we observed more genetic changes in patients whose long-standing MF was treated with multiple therapies, e.g., patients 5 and 6; this suggests that the duration of the disease and the number of therapies, especially ionizing radiation, may result in more genetic changes ( Figure 1 ).
+  where: Results, Inter- and intra-patient heterogeneity of MF cells; Discussion; Figure 1; Figure 5A
+  note: >-
+    Verified against text (Results and Discussion), Figure 1, and Figure 5A: patients 5 (~5.5 years, 7 pre-biopsy lines including radiation) and 6 (~17 years, 5 pre-biopsy lines including radiation) had extensive inferred CNV gains and losses in Figure 5A, and the authors assert a positive relationship without computing a statistical correlation across the 7 patients. Encoding as interpretation, associational, and asserted_without_test accurately reflects the paper without overclaiming.

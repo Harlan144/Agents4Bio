@@ -1,0 +1,26 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13187951
+claims_sha256: bc35804c515137fdac8923caa053c96ef109564a1eaba83a0ece13ffc0d6724e
+claims_content_sha256: 3d91fa731e266b21a93493b3492e89a01098e1e27e1a8300ba76e4c226b41d85
+experiments_sha256: 96981f62e451ced31062d359653df3df622251e07c2e921659b4c969399baf6e
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13187951.c01
+  verdict: agrees
+  quote: "Sporulation decreased from a mean of 90% sporulated cells with no added salt to a mean of 67% with 6% salt (Z = -8.5, p < 10 -15 , marginal R 2 GLMM = 0.46, Figure 1B )."
+  where: "Description, paragraph 3 (Figure 1B); Methods; Table 1; Table 2"
+  note: "Verified against Description, Methods, Figure 1 caption, and Tables 1-2. All 16 wild S. paradoxus isolates (Table 1) were cultured for 7 days at 26 C and 180 rpm in YPD with 0%, 3% (30 g/L), or 6% (60 g/L) added NaCl (Table 2). A binomial-logit GLMM with isolate-specific random slopes and intercepts showed a statistically significant decrease in sporulating-cell proportion with increasing NaCl (mean 90% at 0% to 67% at 6%, Z = -8.5, p < 10^-15, marginal R^2 GLMM = 0.46). Entities, controlled dose-response design, direction, significance, and reported statistics all match the paper."
+- claim_id: PMC13187951.c02
+  verdict: conflicts
+  quote: "Sporulation decreased from a mean of 90% sporulated cells with no added salt to a mean of 67% with 6% salt (Z = -8.5, p < 10 -15 , marginal R 2 GLMM = 0.46, Figure 1B )."
+  where: "Description, paragraph 3 (Figure 1B); Abstract; Figure 1 caption"
+  note: "Reversed direction. The claim encodes direction as increase, which directly contradicts the paper's experimental finding that NaCl stress decreased S. paradoxus sporulation from a mean of 90% at 0% added NaCl to 67% at 6% added NaCl (Z = -8.5, p < 10^-15, marginal R^2 GLMM = 0.46) and also self-contradicts the claim's own predicate (decreases) and reported statistics."
