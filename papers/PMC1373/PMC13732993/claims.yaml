@@ -1,0 +1,289 @@
+schema_version: '0.4'
+paper_id: PMC13732993
+claims:
+- claim_id: PMC13732993.c01
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: increase
+  context_id: survey
+  comparison:
+    type: two_group
+    comparator:
+      label: No reported cancer history
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - baseline
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: NLR 2.13 (1.15) 2.07 (1.11) 2.62 (1.33) < 0.001
+  reported_stats:
+    history_mean: 2.62
+    comparison_mean: 2.07
+    p_value:
+      relation: below
+      value: 0.001
+  notes: Table 1 values, not the overall means in the prose. Weighted counts include missing values.
+- claim_id: PMC13732993.c02
+  subject:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: HOMA-IR
+    id: EFO:0004501
+  direction: 'null'
+  context_id: survey
+  comparison:
+    type: two_group
+    comparator:
+      label: No reported cancer history
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - baseline
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: HOMA_IR 3.93 (7.37) 3.89 (6.84) 4.25 (10.85) 0.7
+  reported_stats:
+    history_mean: 4.25
+    comparison_mean: 3.89
+    p_value: 0.7
+  notes: Table 1 values, not the overall means in the prose. Weighted counts include missing values.
+- claim_id: PMC13732993.c03
+  subject:
+    kind: measured_outcome
+    label: HOMA-IR
+    id: EFO:0004501
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: 'null'
+  context_id: survey
+  comparison:
+    type: continuous
+    adjusted_for:
+    - kind: phenotype
+      label: age
+      id: EFO:0000246
+    - kind: other
+      label: sex
+      description: 'Adjustment variable: sex'
+    - kind: other
+      label: BMI
+      description: 'Adjustment variable: BMI'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - main
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'In the adjusted model, a one-unit increase in HOMA-IR was not associated with cancer history (Odds Ratio, OR =
+      1.00; 95% Confidence Interval, CI: 0.98-1.02; P = 0.941).'
+  reported_stats:
+    odds_ratio: 1
+    ci:
+      low: 0.98
+      high: 1.02
+      level: 95
+    p_value: 0.941
+  notes: Adjusted prevalence odds. Temporal order is unknown.
+- claim_id: PMC13732993.c04
+  subject:
+    kind: measured_outcome
+    label: age in years
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: increase
+  context_id: survey
+  comparison:
+    type: continuous
+    adjusted_for:
+    - kind: measured_outcome
+      label: HOMA-IR
+      id: EFO:0004501
+    - kind: other
+      label: sex
+      description: 'Adjustment variable: sex'
+    - kind: other
+      label: BMI
+      description: 'Adjustment variable: BMI'
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - main
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'Age was the strongest predictor of cancer history, with a 1-year increase in age associated with an approximately
+      7% higher risk (OR = 1.07; 95% CI: 1.06-1.09; P < 0.001).'
+  reported_stats:
+    odds_ratio: 1.07
+    ci:
+      low: 1.06
+      high: 1.09
+      level: 95
+    p_value:
+      relation: below
+      value: 0.001
+  notes: Adjusted prevalence odds. Temporal order is unknown.
+- claim_id: PMC13732993.c05
+  subject:
+    kind: measured_outcome
+    label: male sex
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: increase
+  context_id: survey
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+    adjusted_for:
+    - kind: measured_outcome
+      label: HOMA-IR
+      id: EFO:0004501
+    - kind: phenotype
+      label: age
+      id: EFO:0000246
+    - kind: other
+      label: BMI
+      description: 'Adjustment variable: BMI'
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - main
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'Males had a significantly higher cancer history compared to females (OR = 1.72; 95% CI: 1.10-2.68; P = 0.020).'
+  reported_stats:
+    odds_ratio: 1.72
+    ci:
+      low: 1.1
+      high: 2.68
+      level: 95
+    p_value: 0.02
+  notes: Adjusted prevalence odds. Temporal order is unknown.
+- claim_id: PMC13732993.c06
+  subject:
+    kind: measured_outcome
+    label: BMI
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: 'null'
+  context_id: survey
+  comparison:
+    type: continuous
+    adjusted_for:
+    - kind: measured_outcome
+      label: HOMA-IR
+      id: EFO:0004501
+    - kind: phenotype
+      label: age
+      id: EFO:0000246
+    - kind: other
+      label: sex
+      description: 'Adjustment variable: sex'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - main
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Body Mass Index (BMI) showed no significant cross‑sectional association with cancer history (P = 0.399).
+  reported_stats:
+    odds_ratio: 0.98
+    ci:
+      low: 0.95
+      high: 1.02
+      level: 95
+    p_value: 0.399
+  notes: Adjusted prevalence odds. Temporal order is unknown.
+- claim_id: PMC13732993.c07
+  subject:
+    kind: measured_outcome
+    label: HOMA-IR × neutrophil-to-lymphocyte ratio interaction
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: self-reported history of physician-diagnosed cancer
+  direction: 'null'
+  context_id: survey
+  comparison:
+    type: continuous
+    adjusted_for:
+    - kind: phenotype
+      label: age
+      id: EFO:0000246
+    - kind: other
+      label: sex
+      description: 'Adjustment variable: sex'
+    - kind: other
+      label: BMI
+      description: 'Adjustment variable: BMI'
+    - kind: measured_outcome
+      label: HOMA-IR
+      id: EFO:0004501
+    - kind: other
+      label: NLR
+      description: 'Adjustment variable: NLR'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - interaction
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: In the model including both the main effects of HOMA-IR and NLR and their interaction term, the HOMA-IR × NLR interaction
+      term did not reach statistical significance (interaction coefficient = 0.00808, SE = 0.00835; P for interaction = 0.359).
+  reported_stats:
+    odds_ratio: 1.01
+    ci:
+      low: 0.99
+      high: 1.03
+      level: 95
+    beta: 0.00808
+    standard_error: 0.00835
+    p_value: 0.359
+  notes: No evidence of multiplicative effect modification in this model. The cross-sectional analysis cannot rule out site-specific
+    associations.
