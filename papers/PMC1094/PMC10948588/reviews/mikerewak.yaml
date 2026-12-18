@@ -1,0 +1,72 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC10948588
+claims_sha256: a92354f2dcf72b00d64e7804cee9f91fa90b3d7900c1e5912bd202a695e0325e
+claims_content_sha256: b71e0141c4499bd18615bd931e1676c79e9f935315373fb7b9fc3cb0090fb736
+experiments_sha256: b7023d39e98f215849c23c7f5d932f16478b051c3eaeae11a8d3ca980894c5ac
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC10948588.c08
+  verdict: agrees
+  quote: "Based on these significant molecules of CD4+ CTLs, the pathway analysis was conducted and showed enrichment in cytolysis, leukocyte cell–cell adhesion, T‐cell receptor signaling pathway, positive regulation of cell activation, MHC class II protein complex assembly, and leukocyte‐mediated immunity pathways (Figure 3F)."
+  where: "Results, Figure 3F"
+  note: "Verified against Results, Methods (clusterProfiler enrichGO on upregulated CD4+ T_C1 genes with log2FC > 0.25 and p_val_adj < 0.05; cutoffs pvalueCutoff = 0.01, qvalueCutoff = 0.05), and Figure 3F, which shows leukocyte cell-cell adhesion significantly enriched with -log10(qvalue) approximately 5.5."
+- claim_id: PMC10948588.c07
+  verdict: agrees
+  quote: "Based on these significant molecules of CD4+ CTLs, the pathway analysis was conducted and showed enrichment in cytolysis, leukocyte cell–cell adhesion, T‐cell receptor signaling pathway, positive regulation of cell activation, MHC class II protein complex assembly, and leukocyte‐mediated immunity pathways (Figure 3F)."
+  where: "Results, Figure 3F"
+  note: "Verified against Results, Methods (clusterProfiler enrichGO on upregulated CD4+ T_C1 genes with log2FC > 0.25 and p_val_adj < 0.05; cutoffs pvalueCutoff = 0.01, qvalueCutoff = 0.05), and Figure 3F, which shows cytolysis significantly enriched with -log10(qvalue) approximately 5.5."
+- claim_id: PMC10948588.c02
+  verdict: agrees
+  quote: "In the patient level, IHC staining showed a significant increase of CD4+ T cells in the lesion core of RIBI patients compared with the brain of HCs (Figure 2B,C)."
+  where: "Results, Figure 2B-C"
+  note: "Verified against Results text, Figure 2B-C legend (quantification of CD4-immunoreactive cells in non-RIBI vs. RIBI patient brain tissue), and Figure 2C plot, which plots CD4+ cells/mm^2 and displays **** (defined as p < 0.001 by unpaired two-tailed Student's t-test in the Figure 2 legend) showing higher density in RIBI than non-RIBI."
+- claim_id: PMC10948588.c16
+  verdict: different_form
+  quote: "With correlation analysis between known regulons (transcriptional factors and their targets) and cytotoxicity in CD4+ T cells, we found that TBX21, RORB, and EOMES TFs showed positive correlations with cytotoxicity of CD4+ T cells and acted as master regulators to distinguish CD4+ CTLs from other CD4 subsets (Figure 6F,G)."
+  where: "Results, Figure 6G"
+  note: "The positive association between TBX21 regulon activity and CD4+ T-cell cytotoxicity score holds, but the entry marks significance as not_reported and states no correlation coefficient or p-value is given. Figure 6G explicitly prints R = 0.89, p < 2.2e-16 on the TBX21(+) panel (alongside R = 0.86, p < 2.2e-16 for EOMES(+) and R = 0.5, p < 2.2e-16 for RORB(+)), so the correlation test and significance are reported in the figure."
+- claim_id: PMC10948588.c11
+  verdict: agrees
+  quote: "Consistently, the expression of GZMB, GNLY, and PRF1, marked molecules of CD4+ CTLs, was increased along the latter half of pseudotime, while the expression of co‐stimulatory molecule CD28 was decreased and almost negative in the terminal differentiation state (Figure 4D)."
+  where: "Results, Figure 4D"
+  note: "Verified against Results text and Figure 4D (rightmost panel), which shows CD28 expression dropping steeply to near zero at the terminal end of pseudotime (CD4T_C1), with no statistical test or p-value reported on the figure or in the text."
+- claim_id: PMC10948588.c17
+  verdict: conflicts
+  quote: "Consistently, the expression of GZMB, GNLY, and PRF1, marked molecules of CD4+ CTLs, was increased along the latter half of pseudotime, while the expression of co‐stimulatory molecule CD28 was decreased and almost negative in the terminal differentiation state (Figure 4D)."
+  where: "Results, Figure 4D"
+  note: "Direction conflicts with both the paper and the claim's own predicate. The entry encodes direction: decrease (contradicting predicate: positively_associated_with), whereas the Results text and Figure 4D (leftmost panel) explicitly show that GZMB expression increased along the latter half of pseudotime toward the terminal CD4T_C1 state."
+- claim_id: PMC10948588.c01
+  verdict: different_form
+  overclaim: true
+  quote: "As shown in Figure 1E,F, compared with the HCs, the CD4+ T cells were significantly accumulated in the brain tissue (both R0 and R2) of RIBI patients."
+  where: "Results, Figure 1E-F"
+  note: "Direction, entities, and comparator match Figure 1E-F (higher CD4+ T-cell counts in RIBI R0 and R2 brain samples than in HC), and the prose uses the word 'significantly'. However, encoding significance: significant overclaims statistical testing: Figure 1F shows no error bar on the HC bar and displays no significance stars, brackets, or p-values, and neither the Figure 1 legend, Results text, nor bioinformatic Methods reports any statistical test for this cell-count comparison (Methods limits t-tests/chi-square to GraphPad Prism experimental analyses); this should be asserted_without_test rather than significant."
+- claim_id: PMC10948588.c12
+  verdict: agrees
+  quote: "We applied flow cytometry to evaluate the GZMB expression in CD4+ T cells (shown in flowchart Figure 5A), and the result confirmed the presence of CD4+ CTLs in mouse brains at 8 weeks after gamma knife irradiation (Figure 5B,C)."
+  where: "Results, Figure 5B-D"
+  note: "Verified against Results text and Figure 5B-D. Flow cytometry of brain samples from 4 gamma knife-irradiated mice at 8 weeks (Figure 5C) shows 5.11%, 5.13%, 7.47%, and 7.91% GZMB+ cells within gated CD45hi CD4+ T cells with no control group or statistical test, and Figure 5D confirms CD4 and GZMB co-localization by immunofluorescence."
+- claim_id: PMC10948588.c14
+  verdict: agrees
+  quote: "And the results showed that molecules related to cytotoxic function and immune response including GZMH, GNLY, NKG7, FGFBP2, PLEK, GZMB, PRF1, CST7, CCL4, EFHD2, HLA‐DPB1, HLA‐DQA1, TRAV13‐1, and CCL5 were enriched in the clonally expanded CD4+ T cells, while LTB and FOS genes were downregulated compared with unexpanded CD4+ T cells (Figure 6B)."
+  where: "Results, Figure 6B"
+  note: "Verified against Results text, Figure 6B legend (adjusted p-value < 0.01 and log2 fold change > 1 comparing clonal vs. non-clonal CD4+ T cells excluding CD4_cluster6 Tregs), and Figure 6B volcano plot, where NKG7 is significantly upregulated (red UP dot, log2FC > 3)."
+- claim_id: PMC10948588.c05
+  verdict: agrees
+  quote: "The differentially expressed gene (DEG) analysis revealed that compared with the non‐CTL, the cytotoxicity‐related genes including NKG7, GZMH, GNLY, FGFBP2, GZMB, and PRF1 were significantly abundant in the CD4+ CTL cluster, accompanied by upregulated chemokine and chemokine receptors including CCL5, CX3CR1, and CCL4L2."
+  where: "Results, Figure 3D"
+  note: "Verified against Results text, Figure 3D legend (DEGs with adjusted p-value < 0.01 and log2 fold change > 1 comparing CD4+ CTLs [C1] to non-cytotoxic CD4+ T cells), and Figure 3D volcano plot, where NKG7 is the top upregulated gene (red UP dot, log2FC > 4, -log10(P-value) near 193)."
+- claim_id: PMC10948588.c03
+  verdict: agrees
+  quote: "While almost no CD4+ T cells were displayed in the brain from 1 week post‐irradiated mice like the control group, the CD4+ T lymphocytes started to accumulate in the lesion site from 2 weeks after irradiation and the cell number increased over time (Figure 2D,E)."
+  where: "Results, Figure 2D"
+  note: "Verified against Results text and Figure 2D immunofluorescence micrographs (Control, 1w, 2w, 4w, and 8w post-irradiation), showing absent CD4 signal in Control and 1 week, appearance at 2 weeks, and progressive increase through 4 and 8 weeks, with no quantification or statistical test reported for the time course."
