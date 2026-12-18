@@ -1,0 +1,1715 @@
+schema_version: '0.4'
+paper_id: PMC13668516
+models:
+- model_id: m_clp_rat
+  taxon: NCBITaxon:10116
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: cecum
+      id: UBERON:0001153
+  models_disease:
+  - disease:
+      kind: disease
+      label: sepsis-induced acute lung injury
+      id: MONDO:0015796
+    quote: Moreover, LCN2 knockdown alleviated lung injury with accompanying changes in ferroptosis-related markers in the
+      CLP rat model, supporting the relevance of this axis in vivo.
+contexts:
+- context_id: ctx_human_blood_gse32707
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: whole blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: sepsis-induced acute lung injury
+    id: MONDO:0015796
+- context_id: ctx_in_silico_human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hpmec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: human pulmonary microvascular endothelial cells (HPMECs)
+    id: CL:2000016
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_rat_clp_lung
+  taxon: NCBITaxon:10116
+  model_id: m_clp_rat
+  strain_or_population: Sprague-Dawley
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks (euthanized 12 h post-CLP)
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, B
+  assay: OBI:0000650
+  design: in_silico_reanalysis
+  context_id: ctx_human_blood_gse32707
+  reported_n: 31 sepsis-induced ALI and 34 controls
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE32707
+  datasets:
+  - dataset_id: GSE32707
+    repository: GEO
+    use: reused
+    described_as: microarray dataset GSE32707 (GPL10558) containing whole blood gene expression from healthy controls (n=34)
+      and sepsis-induced ALI patients (n=31)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2A-D
+  assay: UNRESOLVED:weighted gene co-expression network analysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_blood_gse32707
+  reported_n: 31 sepsis-induced ALI and 34 controls
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE32707
+  datasets:
+  - dataset_id: GSE32707
+    repository: GEO
+    use: reused
+    described_as: microarray dataset GSE32707 (GPL10558) containing whole blood gene expression from healthy controls (n=34)
+      and sepsis-induced ALI patients (n=31)
+    source_kind: repository
+    locatable: true
+  - use: reused
+    described_as: 243 ferroptosis-related genes from GeneCards database
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e03
+  locator: Figure 3A
+  assay: OBI:0001463
+  design: in_silico_reanalysis
+  context_id: ctx_human_blood_gse32707
+  reported_n: 31 sepsis-induced ALI and 34 controls
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE32707
+  datasets:
+  - dataset_id: GSE32707
+    repository: GEO
+    use: reused
+    described_as: microarray dataset GSE32707 (GPL10558) containing whole blood gene expression from healthy controls (n=34)
+      and sepsis-induced ALI patients (n=31)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 3B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LPS
+      id: CHEBI:16412
+    dose:
+      value: 10
+      unit: µg/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 3C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LPS
+      id: CHEBI:16412
+    dose:
+      value: 10
+      unit: µg/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e06
+  locator: Figure 4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LCN2
+      id: ENSG00000148346
+    detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e07
+  locator: Figure 4B
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 4C
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 4G, H, J
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Supplementary Figure S1A
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Ferrostatin-1
+        id: CHEBI:173086
+      dose:
+        value: 10
+        unit: mM
+      time:
+        value: 24
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Erastin
+        id: CHEBI:94287
+      dose:
+        value: 5
+        unit: mM
+      time:
+        value: 24
+        unit: h
+    detail: HPMECs treated with LPS alone, LPS + Ferrostatin-1 (10 mM, 24 h), or LPS + Erastin (5 mM, 24 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Supplementary Figure S1B
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Ferrostatin-1
+        id: CHEBI:173086
+      dose:
+        value: 10
+        unit: mM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Supplementary Figure S1C
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Erastin
+        id: CHEBI:94287
+      dose:
+        value: 5
+        unit: mM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Supplementary Figure S2
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Supplementary Figure S3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: LCN2
+      id: ENSG00000148346
+    detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18b
+  locator: Supplementary Figure S3B
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18c
+  locator: Supplementary Figure S3C
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18df
+  locator: Supplementary Figure S3D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18gh
+  locator: Supplementary Figure S3G, H
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18i
+  locator: Supplementary Figure S3I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2#2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5A, B
+  assay: UNRESOLVED:in silico transcription factor binding site prediction
+  design: in_silico_reanalysis
+  context_id: ctx_in_silico_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: ChEA3 transcription factor enrichment database
+    source_kind: web_tool
+    locatable: false
+  - use: reused
+    described_as: JASPAR transcription factor binding site database
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e20
+  locator: Figure 5C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LPS
+      id: CHEBI:16412
+    dose:
+      value: 10
+      unit: µg/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e21
+  locator: Figure 5D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FOXA1
+      id: ENSG00000129514
+    detail: si-FOXA1 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e22
+  locator: Figure 5E
+  assay: OBI:0000913
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FOXA1
+      id: ENSG00000129514
+    detail: si-FOXA1 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5F
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 5G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FOXA1
+      id: ENSG00000129514
+    detail: si-FOXA1 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: LCN2
+      id: ENSG00000148346
+    detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e26
+  locator: Figure 6B
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6C
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6G, H, J
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 6I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 6K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FOXA1
+        id: ENSG00000129514
+      detail: si-FOXA1 transfection (20 nM for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7A
+  assay: OBI:0000288
+  design: in_silico_reanalysis
+  context_id: ctx_in_silico_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: BioGRID protein-protein interaction database
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e33
+  locator: Figure 7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LPS
+      id: CHEBI:16412
+    dose:
+      value: 10
+      unit: µg/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e34
+  locator: Figure 7C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TRIM9
+      id: ENSG00000100505
+    detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e35
+  locator: Figure 7D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 7E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: MG132
+        id: CHEBI:75142
+      dose:
+        value: 10
+        unit: µM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e37
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cycloheximide (CHX)
+        id: CHEBI:27641
+      dose:
+        value: 50
+        unit: µg/mL
+    detail: OE-TRIM9 vs OE-NC followed by 50 µg/mL cycloheximide chase at 0, 4, 8, and 12 h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e38
+  locator: Figure 7G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: Flag-LCN2 co-transfected with WT, K63, or K48 ubiquitin plasmids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e39
+  locator: Figure 8A
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 8B
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 8C-E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 8F, G, I
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Figure 8H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Figure 8J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: pcDNA 3.1-TRIM9 (OE-TRIM9, 50 ng for 48 h)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: pcDNA 3.1-LCN2 (OE-LCN2, 50 ng for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e45
+  locator: Supplementary Figure S4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM9
+      id: ENSG00000100505
+    detail: si-TRIM9 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e46
+  locator: Supplementary Figure S4B
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: si-TRIM9 transfection (20 nM for 48 h)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e47
+  locator: Supplementary Figure S4C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpmec
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LPS
+        id: CHEBI:16412
+      dose:
+        value: 10
+        unit: µg/mL
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: TRIM9
+        id: ENSG00000100505
+      detail: si-TRIM9 transfection (20 nM for 48 h)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: LCN2
+        id: ENSG00000148346
+      detail: si-LCN2 transfection (20 nM for 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e48
+  locator: Figure 9A, B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e49
+  locator: Figure 9A, B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSRNOG00000013973
+    detail: tail vein injection of 100 µL adenovirus Ad-sh-LCN2 (1 × 10^12 PFU/mL) 7 days before CLP induction
+    delivery:
+      mode: systemic
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e50
+  locator: Figure 9C
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e51
+  locator: Figure 9C
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSRNOG00000013973
+    detail: tail vein injection of 100 µL adenovirus Ad-sh-LCN2 (1 × 10^12 PFU/mL) 7 days before CLP induction
+    delivery:
+      mode: systemic
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e52
+  locator: Figure 9D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e53
+  locator: Figure 9D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSRNOG00000013973
+    detail: tail vein injection of 100 µL adenovirus Ad-sh-LCN2 (1 × 10^12 PFU/mL) 7 days before CLP induction
+    delivery:
+      mode: systemic
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e54
+  locator: Figure 9G, H
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e55
+  locator: Figure 9G, H
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSRNOG00000013973
+    detail: tail vein injection of 100 µL adenovirus Ad-sh-LCN2 (1 × 10^12 PFU/mL) 7 days before CLP induction
+    delivery:
+      mode: systemic
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e56
+  locator: Figure 9I, J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: cecal ligation and puncture (CLP)
+    detail: cecum ligated 7.5 mm from distal end and punctured through-and-through 4 times with a 21-gauge needle
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
+- experiment_id: e57
+  locator: Figure 9I, J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_clp_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSRNOG00000013973
+    detail: tail vein injection of 100 µL adenovirus Ad-sh-LCN2 (1 × 10^12 PFU/mL) 7 days before CLP induction
+    delivery:
+      mode: systemic
+  reported_n: 5 per group (Methods and plotted points; Figure 9 legend states n=3)
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: DataSheet1.pdf
