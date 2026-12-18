@@ -1,0 +1,65 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13293387
+claims_sha256: 55ecbafab20322cf4eea66180c99c0bf2f4e27417f32f2b81a7ad12b6ef9bc69
+claims_content_sha256: 6c834547e4f7ca65ac8c7558be8c486d31b6192d86a67e61edc978571597a68b
+experiments_sha256: 4c0848a576c466e1c71cf047f6bfb1fde2a596a5cd67d740b1c74ddbd5045c27
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13293387.c07
+  verdict: agrees
+  where: "Results (Cannabis joint extract promotes autophagy in NK cells and modulates apoptosis), Fig 4E-4F"
+  quote: "Notably, pretreatment of PBMCs with 100 µM chloroquine diphosphate, an autophagy inhibitor, resulted in a significant reduction—approximately threefold—in CJE-induced apoptosis (Fig 4E and 4F)."
+- claim_id: PMC13293387.c04
+  verdict: agrees
+  where: "Results (Exposure to cannabis joint extract induces apoptosis and DNA damage in NK cells), Fig 3A"
+  quote: "Flow cytometry analysis revealed a significant increase—approximately threefold—in activated caspase-3 levels in NK cells exposed to CJE (49,755.51 ± 8,447.16 median fluorescence intensity [MFI]) compared to untreated (16,963.4 ± 2,894.87 MFI) and vehicle-treated cells (18,776.98 ± 4,405.86 MFI; Fig 3A)."
+- claim_id: PMC13293387.c12
+  verdict: different_form
+  where: "Results (Cannabis joint extract modulates key signaling pathways in NK cells), Fig 6F"
+  quote: "As shown in Fig 6, CJE exposure significantly increased the phosphorylation of p38 MAPK (Fig 6C) and STAT5 (Fig 6D), while phosphorylation of AKT1 was markedly reduced."
+  note: "Direction, entity (AKT1, ENSG00000142208), Ser473 site (Methods), and significance (*p < 0.05 vs DMSO in Fig 6F) match the paper, but the claim sets relative_to_total: true (a phospho-to-total protein ratio), whereas Fig 6F measured phospho-AKT1 (Ser473) MFI alone by flow cytometry without measuring or normalizing to total AKT1."
+- claim_id: PMC13293387.c05
+  verdict: agrees
+  where: "Results (Exposure to cannabis joint extract induces apoptosis and DNA damage in NK cells), Fig 3B"
+  quote: "In parallel, CJE exposure markedly elevated the expression of the DNA damage marker γH2AX in NK cells, with an approximately elevenfold increase in the proportion of γH2AX⁺ cells (Untreated: 2.42 ± 1.26%; DMSO: 3.42 ± 1.19%; CJE: 27.27 ± 2.61%; Fig 3B)."
+- claim_id: PMC13293387.c13
+  verdict: conflicts
+  where: "Results (Exposure to a cannabis joint extract affects NK Cell viability), Fig 1B"
+  quote: "Furthermore, NK cell viability, assessed by 7-AAD exclusion in CD3 ⁻ CD56 ⁺ cells, decreased significantly with increasing CJE concentrations (Fig 1B)."
+  note: "The claim sets direction to increase, directly contradicting both the paper text and Fig 1B (which show CD3-CD56+7AAD- NK cell viability decreased significantly with CJE exposure, *p < 0.05 vs DMSO) as well as its own decreases predicate. In addition, Fig 1B only displays 3 and 6 µg/mL CJE rather than the full 1.5 to 24 µg/mL range shown for PBMC LDH release in Fig 1A."
+- claim_id: PMC13293387.c09
+  verdict: agrees
+  where: "Results (Cannabis joint extract impairs NK cell cytotoxicity without affecting adhesion or migration), Fig 5B-5C"
+  quote: "This cytolytic activity typically involves effector molecules such as Granzyme B and CD107a [31]; however, their expression levels were not significantly altered by CJE treatment (Fig 5C)."
+- claim_id: PMC13293387.c08
+  verdict: agrees
+  where: "Results (Cannabis joint extract impairs NK cell cytotoxicity without affecting adhesion or migration), Fig 5A"
+  quote: "A significant reduction—approximately threefold—in NK cell-mediated cytotoxicity was observed following CJE exposure (Fig 5A)."
+- claim_id: PMC13293387.c01
+  verdict: different_form
+  where: "Results (Exposure to a cannabis joint extract affects NK Cell viability), Fig 1B"
+  quote: "Furthermore, NK cell viability, assessed by 7-AAD exclusion in CD3 ⁻ CD56 ⁺ cells, decreased significantly with increasing CJE concentrations (Fig 1B)."
+  note: "The significant decrease in CD3-CD56+ NK cell viability by 7-AAD exclusion matches the text and Fig 1B (*p < 0.05 vs DMSO), but comparison.dose encodes 1.5 to 24 µg/mL (the full PBMC exposure range shown for LDH release in Fig 1A), whereas Fig 1B only reports 7-AAD NK cell viability at 3 and 6 µg/mL."
+- claim_id: PMC13293387.c11
+  verdict: different_form
+  where: "Results (Cannabis joint extract modulates key signaling pathways in NK cells), Fig 6C"
+  quote: "As shown in Fig 6, CJE exposure significantly increased the phosphorylation of p38 MAPK (Fig 6C) and STAT5 (Fig 6D), while phosphorylation of AKT1 was markedly reduced."
+  note: "The significant increase in p38 MAPK phosphorylation matches the text and Fig 6C (*p < 0.05 vs DMSO), but (1) the paper reports p38 MAPK generically using an anti-phospho-p38 (pT180/pY182) antibody rather than restricting specifically to isoform MAPK14 (ENSG00000112062 vs family FPLX:p38), and (2) the claim sets relative_to_total: true whereas Fig 6C reports phospho-p38 MFI alone by flow cytometry without normalizing to total p38 protein."
+- claim_id: PMC13293387.c02
+  verdict: agrees
+  where: "Results (Exposure to a cannabis joint extract significantly modulates oxidative stress and mitochondrial membrane potential in NK cells), Fig 2A"
+  quote: "This treatment led to a significant increase in intracellular ROS levels in CD3 ⁻ CD56 ⁺ NK cells, with a nearly twofold elevation compared to untreated controls (Fig 2A)."
+- claim_id: PMC13293387.c03
+  verdict: different_form
+  where: "Results (Exposure to a cannabis joint extract significantly modulates oxidative stress and mitochondrial membrane potential in NK cells), Fig 2B"
+  quote: "Exposure to CJE resulted in a marked reduction—approximately twofold—in mitochondrial membrane potential in CD3 ⁻ CD56 ⁺ cells (Fig 2B)."
+  note: "The significant reduction in NK cell mitochondrial membrane potential matches the paper (Discussion states CJE significantly reduced mitochondrial membrane potential, and Fig 2B shows *p < 0.05), but the claim names untreated PBMC cultures as the comparator without mentioning DMSO whereas Fig 2B marks statistical significance (*p < 0.05) specifically between CJE (3 µg/mL) and the DMSO vehicle control (while the ~twofold reduction stated in Results reflects Untreated vs CJE bar heights)."
