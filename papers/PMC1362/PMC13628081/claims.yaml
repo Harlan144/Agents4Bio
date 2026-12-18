@@ -104,7 +104,8 @@ claims:
     section: Results
     figure_or_table: Figure 1A
     quote: An interesting case is SOD2 [32], which was upregulated in HSPD1 KD cells and downregulated in HSPE1 KD cells.
-  notes: Table S1, A549_shHSPD1, row 1525 (SOD2). Values are the reported DESeq2 log2 fold change and adjusted P.
+  notes: Table S1, A549_shHSPD1, row 1525 (SOD2). Values are the reported DESeq2 log2 fold change and adjusted P. The sheet
+    identifies superoxide dismutase 2 (SOD2) as ENSG00000112096. The registry resolves the same symbol to ENSG00000291237.
 - claim_id: PMC13628081.c04
   subject:
     action: knockdown
@@ -521,7 +522,8 @@ claims:
     section: Results
     figure_or_table: Figure 1A
     quote: An interesting case is SOD2 [32], which was upregulated in HSPD1 KD cells and downregulated in HSPE1 KD cells.
-  notes: Table S1, A549shHSPE1, row 174 (SOD2). Values are the reported DESeq2 log2 fold change and adjusted P.
+  notes: Table S1, A549shHSPE1, row 174 (SOD2). Values are the reported DESeq2 log2 fold change and adjusted P. The sheet
+    identifies superoxide dismutase 2 (SOD2) as ENSG00000112096. The registry resolves the same symbol to ENSG00000291237.
 - claim_id: PMC13628081.c16
   subject:
     action: knockdown
@@ -2446,6 +2448,68 @@ claims:
     figure_or_table: Supplementary Figure S2
     quote: There is also higher CHOP expression in U251 cells, suggesting they are poised to induce mtUPR.
   notes: Baseline expression comparison via DepMap. This is not a knockdown contrast.
+- claim_id: PMC13628081.c76
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HSPD1
+      id: ENSG00000144381
+  predicate: increases
+  object:
+    kind: rna
+    label: SIRT3
+    id: ENSG00000142082
+  direction: increase
+  context_id: AD
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - ADrna
+  comparison:
+    type: two_group
+    comparator:
+      label: scrambled shRNA
+  significance: not_reported
+  rests_on: text
+  locator:
+    section: Results
+    quote: HSPD1 KD induced SIRT3, EIF2AK4, SOD2, DNAJC1, HSP90AA1, HSPB8, JUN, P53 and MDM2, while HSPE1 KD induced DNAJC22,
+      CAT, GPX2, HMOX1 RAD51AP1, RAD54L and TXNRD3.
+  notes: The authors report induction in the text. No matching gene ID or symbol was found in the A549_shHSPD1 worksheet of
+    Table S1. No fold change or significance is attributed to this comparison.
+- claim_id: PMC13628081.c77
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HSPD1
+      id: ENSG00000144381
+  predicate: increases
+  object:
+    kind: rna
+    label: DNAJC1
+    id: ENSG00000136770
+  direction: increase
+  context_id: AD
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - ADrna
+  comparison:
+    type: two_group
+    comparator:
+      label: scrambled shRNA
+  significance: not_reported
+  rests_on: text
+  locator:
+    section: Results
+    quote: HSPD1 KD induced SIRT3, EIF2AK4, SOD2, DNAJC1, HSP90AA1, HSPB8, JUN, P53 and MDM2, while HSPE1 KD induced DNAJC22,
+      CAT, GPX2, HMOX1 RAD51AP1, RAD54L and TXNRD3.
+  notes: The authors report induction in the text. No matching gene ID or symbol was found in the A549_shHSPD1 worksheet of
+    Table S1. No fold change or significance is attributed to this comparison.
 discrepancies:
 - discrepancy_id: PMC13628081.d01
   kind: within_paper
@@ -2471,3 +2535,47 @@ discrepancies:
   - PMC13628081.c34
   - PMC13628081.c35
   - PMC13628081.c36
+- discrepancy_id: PMC13628081.d02
+  kind: within_paper
+  statements:
+  - quote: shCONTOL, n = 4; shHSPD1#1, n = 4; shHSPD1#2, n = 4; pooling the two KD cell lines together.
+    locator:
+      section: Results
+      figure_or_table: Figure 1A
+  - quote: Table S1 shows three control columns and six knockdown columns in A549_shHSPD1. The label KD1_1 occurs twice. There
+      are nine sample columns in all.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Supplementary Table S1
+  claim_ids:
+  - PMC13628081.c01
+  - PMC13628081.c02
+  - PMC13628081.c03
+  - PMC13628081.c04
+  - PMC13628081.c05
+  - PMC13628081.c06
+  - PMC13628081.c07
+  - PMC13628081.c08
+  - PMC13628081.c09
+  - PMC13628081.c10
+  - PMC13628081.c11
+  - PMC13628081.c12
+  - PMC13628081.c76
+  - PMC13628081.c77
+- discrepancy_id: PMC13628081.d03
+  kind: within_paper
+  statements:
+  - quote: HSPD1 KD induced SIRT3, EIF2AK4, SOD2, DNAJC1, HSP90AA1, HSPB8, JUN, P53 and MDM2, while HSPE1 KD induced DNAJC22,
+      CAT, GPX2, HMOX1 RAD51AP1, RAD54L and TXNRD3.
+    locator:
+      section: Results
+  - quote: Neither SIRT3 nor DNAJC1 occurs by symbol or Ensembl ID in A549_shHSPD1. SIRT3 appears in A549shHSPE1 at worksheet
+      row 2042.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Supplementary Table S1
+  claim_ids:
+  - PMC13628081.c76
+  - PMC13628081.c77
