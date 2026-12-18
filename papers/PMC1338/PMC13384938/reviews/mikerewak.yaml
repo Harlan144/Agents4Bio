@@ -1,0 +1,72 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13384938
+claims_sha256: 14d49bd9e124e2b8c3be2e1db35d438f229f69a3531be1274084f16946261132
+claims_content_sha256: 1c77f396a0a462fcba3c79de35ee9093778567e4e30afac2dc39082c3c813ca2
+experiments_sha256: 6404de6a32508580d5fb0f78750cd5719f2de02d2fc5282b0d37e30e62242f44
+provenance:
+  reviewer: mikerewak
+  reviewer_id: 128832851
+  model: Gemini 4 Neon
+  reviewed_at: '2026-12-17'
+verdicts:
+- claim_id: PMC13384938.c14
+  verdict: agrees
+  quote: After stimulation with PMA/Ionomycin for 6 hours, NK cells with TRAT1 KD exhibited significantly elevated intracellular levels of IFN-γ, TNF-α, GZMB, and perforin.
+  where: 'Results: TRAT1 negatively regulates NK cell activation and cytotoxicity (Figure 5E)'
+  note: 'Figure 5E confirms the exact breakdown noted in the claim: GzmB (* % positive, * MFI) and TNF-alpha (** % positive, ** MFI) increased in both metrics, IFN-gamma increased in % positive (*) with n.s MFI, and Perforin increased in MFI (**) with n.s % positive.'
+- claim_id: PMC13384938.c15
+  verdict: agrees
+  quote: Specifically, the surface expression of NCR1 (NKp46) and NCR2 (NKp44) was upregulated in activated NK cells upon TRAT1 KD, as primarily evidenced by the increased mean fluorescence intensity (MFI) alongside an elevated frequency of positive cells.
+  where: 'Results: TRAT1 negatively regulates NK cell activation and cytotoxicity (Figure 5F)'
+  note: 'Figure 5F NKP46 (NCR1) panels confirm significant increases in both % positive cells (*; histogram 15.3% to 24.5%) and MFI (*), matching the claim. As an aside on the claim notes, the paper text and legend state that NCR3 (NKp30) remained unaffected, although the plotted NKP30 panels in Figure 5F actually carry * (% cells) and ** (MFI) significance bars.'
+- claim_id: PMC13384938.c19
+  verdict: agrees
+  quote: Further analysis of downstream signaling pathways revealed markedly increased phosphorylation of ERK1/2 and p38 in activated TRAT1- KD NK cells (Figure 6C), both kinases essential for NK cell activation and cytotoxicity.
+  where: 'Results: TRAT1 modulates calcium flux and MAPK signaling pathways in NK cell (Figure 6C)'
+  note: 'Figure 6C shows stronger p-p38 bands relative to stable t-p38 and GAPDH in si-TRAT1 versus Con NK92-MI cells across 0-30 min, and the p38 phospho-to-total ratio curve sits higher for si-TRAT1 at all time points (0, 5, 15, 30 min). Figure 6 legend explicitly states that no inferential statistical analysis was applied to these representative blots, matching significance not_tested.'
+- claim_id: PMC13384938.c12
+  verdict: different_form
+  overclaim: true
+  quote: Standard lactate dehydrogenase (LDH) release assays demonstrated that TRAT1 knockdown increased HepG2 cytotoxicity in both NK92-MI cells and primary human NK cells across the measured time points (Figure 5B).
+  where: 'Results: TRAT1 negatively regulates NK cell activation and cytotoxicity (Figure 5B)'
+  note: 'Although the prose and Figure 5B legend assert increased HepG2 cytotoxicity in primary human NK cells (hsNK), the Results sentence does not state statistical significance and direct inspection of Figure 5B shows that the right panel (hsNK vs HepG2) is a verbatim visual duplicate of the left panel (NK92MI vs HepG2), with identical bar heights, error bars, individual data points across 0H-12H, ns/**** stars, and NK92-MI blue/red coloring rather than the orange hsNK palette used in Figures 5A and 5C (panel 5B also lacks a bar-color legend). Thus Figure 5B does not provide independent primary human NK cytotoxicity data or statistical significance.'
+- claim_id: PMC13384938.c06
+  verdict: agrees
+  quote: TRAT1 transcripts were detectable predominantly in lymphoid populations, including T cells and NK cells, whereas comparatively lower expression was observed in monocytes, B cells, and DCs (Figure 3F).
+  where: 'Results: Validation of AIH-enriched genes and immune cell subpopulations using public datasets (Figure 3F)'
+  note: 'Figure 3F feature and violin plots from GSE216064 (n = 1 AIH, n = 1 healthy control) confirm TRAT1 expression mainly in T cells and NK cells with sparse signal in monocytes, B cells, and DCs; descriptive strength and significance not_tested match the authors explicit caveat.'
+- claim_id: PMC13384938.c20
+  verdict: agrees
+  quote: These results suggest that TRAT1 knockdown is associated with enhanced calcium flux and MAPK activation in NK92-MI cells, supporting its role as a candidate negative modulator of NK-cell effector function in vitro.
+  where: 'Results: TRAT1 modulates calcium flux and MAPK signaling pathways in NK cell'
+  note: 'Matches the authors interpretation across Title, Abstract, Results, and Discussion, properly typed as interpretation with author_certainty suggested and restricted to the in vitro setting.'
+- claim_id: PMC13384938.c21
+  verdict: conflicts
+  quote: In contrast, NKG2D exhibited an opposite regulatory pattern, showing reduced expression (demonstrated by a marked decrease in MFI and positive cell percentage) after TRAT1 KD (Figure 5F).
+  where: 'Results: TRAT1 negatively regulates NK cell activation and cytotoxicity (Figure 5F)'
+  note: 'The claim records direction as increase, which contradicts both its own predicate (decreases) and notes as well as the paper text and Figure 5F (labeled NKPG2D). Both Results and Figure 5F demonstrate that TRAT1 knockdown significantly decreased NKG2D (KLRK1) surface expression in both percent positive cells (histogram 95.2% to 89.8%; boxplot **) and MFI (violin **).'
+- claim_id: PMC13384938.c11
+  verdict: agrees
+  quote: Standard lactate dehydrogenase (LDH) release assays demonstrated that TRAT1 knockdown increased HepG2 cytotoxicity in both NK92-MI cells and primary human NK cells across the measured time points (Figure 5B).
+  where: 'Results: TRAT1 negatively regulates NK cell activation and cytotoxicity (Figure 5B, Figure 5C)'
+  note: 'Figure 5B left (NK92MI vs HepG2) shows higher LDH release for the red bars at 3H, 6H, and 12H (all ****, two-way ANOVA with Bonferroni correction; ns at 0H), and Figure 5C left confirms TRAT1 knockdown (*) at 48 h. Panel 5B omits an explicit bar-color legend (blue/red matches NC/si-TRAT1 in 5C-5F), and its right hsNK panel duplicates this plot.'
+- claim_id: PMC13384938.c08
+  verdict: agrees
+  quote: Utilizing a gating strategy designed to separate these specific lymphocyte subsets, we observed elevations in the estimated relative frequencies of hepatic cytotoxic T cells (Tc) and natural killer (NK) cells, along with a drop in helper T cells (Th), within the total intrahepatic lymphocyte pool following ConA administration (Figure 4C).
+  where: 'Results: Trat1 expression in hepatic immune cells of a ConA-induced acute hepatitis model (Figure 4C)'
+  note: 'Figure 4C boxplots confirm significant increases in both hepatic Tc (**) and NK (**) percentages (and a decrease in Th, **) 24 h after 20 mg/kg IV ConA versus PBS vehicle in male 9-week-old C57BL/6 mice (n = 6-8 per group, unpaired two-tailed t-test).'
+- claim_id: PMC13384938.c03
+  verdict: different_form
+  quote: Similarly, comparisons between AIH and CHB (Figure 2E) demonstrated consistent upregulation of these markers in AIH (top panels), with each gene achieving a calculated area under the curve (AUC) exceeding 0.7 (bottom panels; the bootstrap-estimated 95% confidence intervals are detailed in Supplementary Table 1).
+  where: 'Results: Identification and characterization of immune-related differentially expressed genes in AIH patient livers (Figure 2E)'
+  note: 'The core finding that TRAT1 separates AIH from CHB (n = 3 vs 3) with exploratory AUC > 0.7 agrees with the text, but reported_stats encodes the eight-gene text lower bound (> 0.7) as auc 0.7 (approximate true) whereas Figure 2E explicitly prints AUC 1.000 in the TRAT1 ROC panel. In addition, significance asserted_without_test does not match the paper: the authors report no significance assertion or test for the ROC curves, framing them solely as exploratory target prioritization with bootstrap 95% CIs (fitting not_tested).'
+- claim_id: PMC13384938.c17
+  verdict: agrees
+  quote: TRAT1- KD NK cells showed increased Ca²+influx following stimulation with PMA/Ionomycin (Figure 6A).
+  where: 'Results: TRAT1 modulates calcium flux and MAPK signaling pathways in NK cell (Figure 6A)'
+  note: 'Figure 6A shows markedly higher Fluo-4 calcium-flux trace in si-TRAT1 (red, peak ~91) than control (blue, peak ~36) NK92-MI cells across ~0-200 s. Figure 6A legend describes this as significantly increased while stating at the end of the legend that no inferential statistical analysis was applied to the representative traces, directly supporting significance asserted_without_test.'
