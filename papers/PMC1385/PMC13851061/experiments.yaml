@@ -1,0 +1,782 @@
+schema_version: "0.4"
+paper_id: "PMC13851061"
+
+models:
+  - model_id: m_splex
+    taxon: "NCBITaxon:10116"
+    perturbations:
+      - action: other
+        entity:
+          kind: anatomy
+          label: "spleen"
+          id: "UBERON:0002106"
+        detail: "Surgical total splenectomy (SPLEX) performed one week before experiment"
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: "spleen"
+          id: "UBERON:0002106"
+    models_disease: []
+
+  - model_id: m_lps
+    taxon: "NCBITaxon:10116"
+    perturbations:
+      - action: treatment
+        entity:
+          kind: chemical
+          label: "lipopolysaccharide"
+          id: "CHEBI:16412"
+        detail: "E. coli O55:B5 LPS intravenous injection via jugular catheter"
+        dose:
+          value: 1
+          unit: "mg/kg"
+    delivery:
+      mode: systemic
+    models_disease:
+      - disease:
+          kind: disease
+          label: "systemic inflammatory response syndrome"
+          id: "MONDO:1015100"
+        quote: "In the rat model of LPS-induced systemic inflammation, we found that COX-1 plays a broad role in several aspects of severe systemic inflammation, namely, the triad of physiological manifestations that accompany it: hypotension, hypothermia and metabolic acidosis (RER-inferred)."
+      - disease:
+          kind: disease
+          label: "endotoxemia"
+          id: "MONDO:1014849"
+        quote: "Thus, cytokine-dependent mechanisms are unlikely to be involved in the role of COX-1 in the triad of physiological alterations that accompany the early stages of severe systemic inflammation in the rat model of endotoxemia."
+
+  - model_id: m_lps_splex
+    taxon: "NCBITaxon:10116"
+    perturbations:
+      - action: other
+        entity:
+          kind: anatomy
+          label: "spleen"
+          id: "UBERON:0002106"
+        detail: "Surgical total splenectomy (SPLEX) performed one week before LPS challenge"
+      - action: treatment
+        entity:
+          kind: chemical
+          label: "lipopolysaccharide"
+          id: "CHEBI:16412"
+        detail: "E. coli O55:B5 LPS intravenous injection via jugular catheter"
+        dose:
+          value: 1
+          unit: "mg/kg"
+    delivery:
+      mode: systemic
+    models_disease:
+      - disease:
+          kind: disease
+          label: "systemic inflammatory response syndrome"
+          id: "MONDO:1015100"
+        quote: "In the rat model of LPS-induced systemic inflammation, we found that COX-1 plays a broad role in several aspects of severe systemic inflammation, namely, the triad of physiological manifestations that accompany it: hypotension, hypothermia and metabolic acidosis (RER-inferred)."
+      - disease:
+          kind: disease
+          label: "endotoxemia"
+          id: "MONDO:1014849"
+        quote: "Thus, cytokine-dependent mechanisms are unlikely to be involved in the role of COX-1 in the triad of physiological alterations that accompany the early stages of severe systemic inflammation in the rat model of endotoxemia."
+
+contexts:
+  - context_id: ctx_sham_blood
+    taxon: "NCBITaxon:10116"
+    anatomy:
+      - kind: anatomy
+        label: "blood"
+        id: "UBERON:0000178"
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+    disease_state: healthy
+
+  - context_id: ctx_splex_blood
+    taxon: "NCBITaxon:10116"
+    model_id: m_splex
+    anatomy:
+      - kind: anatomy
+        label: "blood"
+        id: "UBERON:0000178"
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+    disease_state: healthy
+
+  - context_id: ctx_baseline_rat
+    taxon: "NCBITaxon:10116"
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+    disease_state: healthy
+
+  - context_id: ctx_lps_sham
+    taxon: "NCBITaxon:10116"
+    model_id: m_lps
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+
+  - context_id: ctx_lps_splex
+    taxon: "NCBITaxon:10116"
+    model_id: m_lps_splex
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+
+  - context_id: ctx_lps_plasma
+    taxon: "NCBITaxon:10116"
+    model_id: m_lps
+    anatomy:
+      - kind: anatomy
+        label: "blood plasma"
+        id: "UBERON:0001969"
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+
+  - context_id: ctx_lps_spleen
+    taxon: "NCBITaxon:10116"
+    model_id: m_lps
+    anatomy:
+      - kind: anatomy
+        label: "spleen"
+        id: "UBERON:0002106"
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: "Wistar"
+    sex: male
+    age_or_stage: "8-12 weeks"
+
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1A (Sham)"
+    assay: "UNRESOLVED:capillary_tube_clotting_time_assay"
+    design: controlled_laboratory_experiment
+    context_id: ctx_sham_blood
+    reported_n: 20
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle; tail blood collected 180 min post-injection (n=8 vehicle, n=12 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e02
+    locator: "Figure 1A (SPLEX)"
+    assay: "UNRESOLVED:capillary_tube_clotting_time_assay"
+    design: controlled_laboratory_experiment
+    context_id: ctx_splex_blood
+    reported_n: 15
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle in SPLEX rats; tail blood collected 180 min post-injection (n=8 vehicle, n=7 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e03
+    locator: "Figure 1B"
+    assay: "UNRESOLVED:capillary_tube_clotting_time_assay"
+    design: controlled_laboratory_experiment
+    context_id: ctx_sham_blood
+    reported_n: 35
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle 180 min before blood collection"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e04
+    locator: "Table 1 (Baseline APmean)"
+    assay: "OBI:0003716"
+    design: controlled_laboratory_experiment
+    context_id: ctx_baseline_rat
+    reported_n: 22
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation one week prior"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle pretreatment prior to LPS (n=6 Sham+Veh, n=6 Sham+SC-560, n=4 SPLEX+Veh, n=6 SPLEX+SC-560)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e05
+    locator: "Table 1 (Baseline Tc)"
+    assay: "OBI:0002140"
+    design: controlled_laboratory_experiment
+    context_id: ctx_baseline_rat
+    reported_n: 24
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation one week prior"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle pretreatment prior to LPS (n=6 Sham+Veh, n=7 Sham+SC-560, n=5 SPLEX+Veh, n=6 SPLEX+SC-560)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e06
+    locator: "Table 1 (Baseline RER)"
+    assay: "OBI:0003719"
+    design: controlled_laboratory_experiment
+    context_id: ctx_baseline_rat
+    reported_n: 22
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation one week prior"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle pretreatment prior to LPS (n=5 Sham+Veh, n=7 Sham+SC-560, n=5 SPLEX+Veh, n=5 SPLEX+SC-560)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e07
+    locator: "Figure 2A"
+    assay: "OBI:0003716"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 12
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in sham-operated rats (n=6 vehicle, n=6 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e08
+    locator: "Figure 2B"
+    assay: "OBI:0002140"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 13
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in sham-operated rats (n=6 vehicle, n=7 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e09
+    locator: "Figure 2C"
+    assay: "OBI:0003719"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 12
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in sham-operated rats (n=5 vehicle, n=7 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e10
+    locator: "Figure 2D"
+    assay: "OBI:0003716"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_splex
+    reported_n: 10
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in SPLEX rats (n=4 vehicle, n=6 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e11
+    locator: "Figure 2E"
+    assay: "OBI:0002140"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_splex
+    reported_n: 11
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in SPLEX rats (n=5 vehicle, n=6 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e12
+    locator: "Figure 2F"
+    assay: "OBI:0003719"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_splex
+    reported_n: 10
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS in SPLEX rats (n=5 vehicle, n=5 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e13
+    locator: "Table 2 and Figure 3A (APmean)"
+    assay: "OBI:0003716"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 22
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS (0-130 min post-LPS analysis, 726 observations)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e14
+    locator: "Table 2 and Figure 3C-D (Tc)"
+    assay: "OBI:0002140"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 24
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS (0-130 min post-LPS analysis, 792 observations)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e15
+    locator: "Table 2 and Figure 3B (RER)"
+    assay: "OBI:0003719"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_sham
+    reported_n: 22
+    reported_unit: animal
+    variable:
+      components:
+        - action: other
+          entity:
+            kind: anatomy
+            label: "spleen"
+            id: "UBERON:0002106"
+          detail: "Surgical total splenectomy (SPLEX) vs sham operation"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: "SC-560"
+            id: "CHEBI:76274"
+          detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS (0-130 min post-LPS analysis, 726 observations)"
+          dose:
+            value: 5
+            unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e16
+    locator: "Figure 4A (Plasma TNF)"
+    assay: "OBI:0000661"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_plasma
+    reported_n: 15
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS; plasma harvested at 80 min post-LPS (n=8 vehicle, n=7 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e17
+    locator: "Figure 4B (Plasma IL1β, IL6, IL10)"
+    assay: "OBI:0000661"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_plasma
+    reported_n: 12
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS; plasma harvested at 80 min post-LPS (n=6 vehicle, n=6 SC-560)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e18
+    locator: "Figure 5B, 5D, 5E (Plasma lipidomics)"
+    assay: "OBI:0003930"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_plasma
+    reported_n: 16
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS; plasma harvested at 80 min post-LPS for LC-MS/MS (n=6-8 per group depending on analyte)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
+
+  - experiment_id: e19
+    locator: "Figure 5C, 5D, 5E (Spleen lipidomics)"
+    assay: "OBI:0003930"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lps_spleen
+    reported_n: 16
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: "SC-560"
+        id: "CHEBI:76274"
+      detail: "Intraperitoneal SC-560 vs vehicle 90 min before LPS; PBS-perfused spleen harvested at 80 min post-LPS for LC-MS/MS (n=7-8 per group depending on analyte)"
+      dose:
+        value: 5
+        unit: "mg/kg"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "zenodo_24202798"
+    datasets:
+      - dataset_id: zenodo_24202798
+        repository: Zenodo
+        use: deposited
+        described_as: "Study dataset for clotting time, physiological monitoring, cytokine ELISA, and LC-MS/MS lipidomics (DOI 10.5281/zenodo.24202798; record 24202799)"
+        source_kind: repository
+        locatable: true
