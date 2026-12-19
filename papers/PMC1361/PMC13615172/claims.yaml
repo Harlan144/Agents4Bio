@@ -1250,33 +1250,28 @@ claims:
     label: Plasma SASP Score
   predicate: not_associated_with
   object:
-    kind: measured_outcome
-    label: Diabetes mellitus-free survival
-    measures:
-      kind: disease
-      label: Diabetes mellitus
-      id: MONDO:0005015
+    kind: other
+    label: Event-free survival endpoints without FDR significance
+    description: Diabetes mellitus-free survival HR 1.18 (95% CI 1.01–1.38), adjusted p 0.053. Hypertension-free survival
+      HR 1.11 (95% CI 1.01–1.22), adjusted p 0.05. Osteoporosis-free survival HR 1.11 (95% CI 0.91–1.34), adjusted p 0.34.
+      Cancer-free survival HR 0.92 (95% CI 0.83–1.01), adjusted p 0.094. Breast cancer-free survival HR 0.9 (95% CI 0.72–1.12),
+      adjusted p 0.369. Colorectal cancer-free survival HR 0.81 (95% CI 0.62–1.06), adjusted p 0.141
   direction: 'null'
   context_id: ctx1
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e20
+  - e23
+  - e24
+  - e25
+  - e26
+  - e27
   rests_on: figure
   locator:
     section: Results
     figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 1.18
-    ci:
-      low: 1.01
-      high: 1.38
-      level: 95
-    p_adjust: 0.053
-    numerator: 365
-    denominator: 6494
-    read_from_figure: true
   comparison:
     type: survival
     adjusted_for:
@@ -1301,7 +1296,8 @@ claims:
     - kind: measured_outcome
       label: Body mass index
       id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival.
+  notes: Separate adjusted Cox tests per SD higher score. The figure prints 0.05 for hypertension, which does not meet the
+    stated p < 0.05 criterion.
   significance: not_significant
 - claim_id: PMC13615172.c34
   subject:
@@ -1424,302 +1420,6 @@ claims:
       id: EFO:0004340
   notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival. The
     Results call this association significant, but the displayed FDR-adjusted p exceeds 0.05.
-  significance: not_significant
-- claim_id: PMC13615172.c36
-  subject:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  predicate: not_associated_with
-  object:
-    kind: measured_outcome
-    label: Hypertension-free survival
-    measures:
-      kind: disease
-      label: Hypertension
-      id: MONDO:0005044
-  direction: 'null'
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: associational
-  author_certainty: demonstrated
-  backed_by:
-  - e23
-  rests_on: figure
-  locator:
-    section: Results
-    figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 1.11
-    ci:
-      low: 1.01
-      high: 1.22
-      level: 95
-    p_adjust: 0.05
-    numerator: 949
-    denominator: 4984
-    read_from_figure: true
-  comparison:
-    type: survival
-    adjusted_for:
-    - kind: phenotype
-      label: age
-      id: EFO:0000246
-    - kind: measured_outcome
-      label: Sex
-    - kind: measured_outcome
-      label: Ethnicity
-    - kind: measured_outcome
-      label: Education level
-    - kind: measured_outcome
-      label: Townsend deprivation index
-    - kind: measured_outcome
-      label: Smoking status
-    - kind: measured_outcome
-      label: Alcohol drinker status
-    - kind: measured_outcome
-      label: Systolic blood pressure
-      id: EFO:0006335
-    - kind: measured_outcome
-      label: Body mass index
-      id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival. Printed
-    p equals the stated threshold. The study defines significance as p < 0.05.
-  significance: not_significant
-- claim_id: PMC13615172.c37
-  subject:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  predicate: not_associated_with
-  object:
-    kind: measured_outcome
-    label: Osteoporosis-free survival
-    measures:
-      kind: disease
-      label: Osteoporosis
-      id: MONDO:0005298
-  direction: 'null'
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: associational
-  author_certainty: demonstrated
-  backed_by:
-  - e24
-  rests_on: figure
-  locator:
-    section: Results
-    figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 1.11
-    ci:
-      low: 0.91
-      high: 1.34
-      level: 95
-    p_adjust: 0.34
-    numerator: 262
-    denominator: 6658
-    read_from_figure: true
-  comparison:
-    type: survival
-    adjusted_for:
-    - kind: phenotype
-      label: age
-      id: EFO:0000246
-    - kind: measured_outcome
-      label: Sex
-    - kind: measured_outcome
-      label: Ethnicity
-    - kind: measured_outcome
-      label: Education level
-    - kind: measured_outcome
-      label: Townsend deprivation index
-    - kind: measured_outcome
-      label: Smoking status
-    - kind: measured_outcome
-      label: Alcohol drinker status
-    - kind: measured_outcome
-      label: Systolic blood pressure
-      id: EFO:0006335
-    - kind: measured_outcome
-      label: Body mass index
-      id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival.
-  significance: not_significant
-- claim_id: PMC13615172.c38
-  subject:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  predicate: not_associated_with
-  object:
-    kind: measured_outcome
-    label: Cancer-free survival
-    measures:
-      kind: disease
-      label: Cancer
-      id: MONDO:0004992
-  direction: 'null'
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: associational
-  author_certainty: demonstrated
-  backed_by:
-  - e25
-  rests_on: figure
-  locator:
-    section: Results
-    figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 0.92
-    ci:
-      low: 0.83
-      high: 1.01
-      level: 95
-    p_adjust: 0.094
-    numerator: 892
-    denominator: 6434
-    read_from_figure: true
-  comparison:
-    type: survival
-    adjusted_for:
-    - kind: phenotype
-      label: age
-      id: EFO:0000246
-    - kind: measured_outcome
-      label: Sex
-    - kind: measured_outcome
-      label: Ethnicity
-    - kind: measured_outcome
-      label: Education level
-    - kind: measured_outcome
-      label: Townsend deprivation index
-    - kind: measured_outcome
-      label: Smoking status
-    - kind: measured_outcome
-      label: Alcohol drinker status
-    - kind: measured_outcome
-      label: Systolic blood pressure
-      id: EFO:0006335
-    - kind: measured_outcome
-      label: Body mass index
-      id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival.
-  significance: not_significant
-- claim_id: PMC13615172.c39
-  subject:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  predicate: not_associated_with
-  object:
-    kind: measured_outcome
-    label: Breast cancer-free survival
-    measures:
-      kind: disease
-      label: Breast cancer
-      id: MONDO:0007254
-  direction: 'null'
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: associational
-  author_certainty: demonstrated
-  backed_by:
-  - e26
-  rests_on: figure
-  locator:
-    section: Results
-    figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 0.9
-    ci:
-      low: 0.72
-      high: 1.12
-      level: 95
-    p_adjust: 0.369
-    numerator: 170
-    denominator: 6708
-    read_from_figure: true
-  comparison:
-    type: survival
-    adjusted_for:
-    - kind: phenotype
-      label: age
-      id: EFO:0000246
-    - kind: measured_outcome
-      label: Sex
-    - kind: measured_outcome
-      label: Ethnicity
-    - kind: measured_outcome
-      label: Education level
-    - kind: measured_outcome
-      label: Townsend deprivation index
-    - kind: measured_outcome
-      label: Smoking status
-    - kind: measured_outcome
-      label: Alcohol drinker status
-    - kind: measured_outcome
-      label: Systolic blood pressure
-      id: EFO:0006335
-    - kind: measured_outcome
-      label: Body mass index
-      id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival.
-  significance: not_significant
-- claim_id: PMC13615172.c40
-  subject:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  predicate: not_associated_with
-  object:
-    kind: measured_outcome
-    label: Colorectal cancer-free survival
-    measures:
-      kind: disease
-      label: Colorectal cancer
-      id: MONDO:0005575
-  direction: 'null'
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: associational
-  author_certainty: demonstrated
-  backed_by:
-  - e27
-  rests_on: figure
-  locator:
-    section: Results
-    figure_or_table: Figure 3
-  reported_stats:
-    hazard_ratio: 0.81
-    ci:
-      low: 0.62
-      high: 1.06
-      level: 95
-    p_adjust: 0.141
-    numerator: 115
-    denominator: 6802
-    read_from_figure: true
-  comparison:
-    type: survival
-    adjusted_for:
-    - kind: phenotype
-      label: age
-      id: EFO:0000246
-    - kind: measured_outcome
-      label: Sex
-    - kind: measured_outcome
-      label: Ethnicity
-    - kind: measured_outcome
-      label: Education level
-    - kind: measured_outcome
-      label: Townsend deprivation index
-    - kind: measured_outcome
-      label: Smoking status
-    - kind: measured_outcome
-      label: Alcohol drinker status
-    - kind: measured_outcome
-      label: Systolic blood pressure
-      id: EFO:0006335
-    - kind: measured_outcome
-      label: Body mass index
-      id: EFO:0004340
-  notes: Hazard ratio per SD higher baseline score. Values are FDR-adjusted. Direction refers to event-free survival.
   significance: not_significant
 - claim_id: PMC13615172.c41
   subject:
@@ -2409,9 +2109,9 @@ claims:
   significance: not_reported
 - claim_id: PMC13615172.c61
   subject:
-    kind: protein
-    label: GDF15
-    id: ENSG00000130513
+    kind: gene_set
+    label: Leading SHAP features
+    defined_as: The five strongest contributing input proteins were GDF15, CXCL9, PGF, TNFRSF11B and CCL20.
   predicate: component_of
   object:
     kind: measured_outcome
@@ -2428,99 +2128,7 @@ claims:
     section: Results
     quote: The top 5 contributors to the SASP Score were GDF‐15, CXCL‐9, PGF, TNFRSF11B, and CCL‐20 (Figure S3), highlighting
       the important roles of mitochondrial function, immune response, and apoptosis control in cellular senescence.
-  notes: One of the five most influential input proteins by SHAP. No effect direction inferred.
-  significance: not_tested
-- claim_id: PMC13615172.c62
-  subject:
-    kind: protein
-    label: CXCL9
-    id: ENSG00000138755
-  predicate: component_of
-  object:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  direction: present
-  context_id: ctx1
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e48
-  rests_on: text
-  locator:
-    section: Results
-    quote: The top 5 contributors to the SASP Score were GDF‐15, CXCL‐9, PGF, TNFRSF11B, and CCL‐20 (Figure S3), highlighting
-      the important roles of mitochondrial function, immune response, and apoptosis control in cellular senescence.
-  notes: One of the five most influential input proteins by SHAP. No effect direction inferred.
-  significance: not_tested
-- claim_id: PMC13615172.c63
-  subject:
-    kind: protein
-    label: PGF
-    id: ENSG00000119630
-  predicate: component_of
-  object:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  direction: present
-  context_id: ctx1
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e48
-  rests_on: text
-  locator:
-    section: Results
-    quote: The top 5 contributors to the SASP Score were GDF‐15, CXCL‐9, PGF, TNFRSF11B, and CCL‐20 (Figure S3), highlighting
-      the important roles of mitochondrial function, immune response, and apoptosis control in cellular senescence.
-  notes: One of the five most influential input proteins by SHAP. No effect direction inferred.
-  significance: not_tested
-- claim_id: PMC13615172.c64
-  subject:
-    kind: protein
-    label: TNFRSF11B
-    id: ENSG00000164761
-  predicate: component_of
-  object:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  direction: present
-  context_id: ctx1
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e48
-  rests_on: text
-  locator:
-    section: Results
-    quote: The top 5 contributors to the SASP Score were GDF‐15, CXCL‐9, PGF, TNFRSF11B, and CCL‐20 (Figure S3), highlighting
-      the important roles of mitochondrial function, immune response, and apoptosis control in cellular senescence.
-  notes: One of the five most influential input proteins by SHAP. No effect direction inferred.
-  significance: not_tested
-- claim_id: PMC13615172.c65
-  subject:
-    kind: protein
-    label: CCL20
-    id: ENSG00000115009
-  predicate: component_of
-  object:
-    kind: measured_outcome
-    label: Plasma SASP Score
-  direction: present
-  context_id: ctx1
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e48
-  rests_on: text
-  locator:
-    section: Results
-    quote: The top 5 contributors to the SASP Score were GDF‐15, CXCL‐9, PGF, TNFRSF11B, and CCL‐20 (Figure S3), highlighting
-      the important roles of mitochondrial function, immune response, and apoptosis control in cellular senescence.
-  notes: One of the five most influential input proteins by SHAP. No effect direction inferred.
+  notes: A collective ranking of contributions. No individual SHAP magnitude or direction is stated.
   significance: not_tested
 - claim_id: PMC13615172.c66
   subject:
