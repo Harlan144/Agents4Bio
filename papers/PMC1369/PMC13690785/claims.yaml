@@ -1,0 +1,44 @@
+schema_version: '0.4'
+paper_id: PMC13690785
+claims:
+- claim_id: PMC13690785.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Radial basis support vector machine on principal components of simulated delta-band coherence
+  task:
+    label: Recover two simulated EEG conditions with deliberately distinct connectivity patterns
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 100
+    unit: percent
+  - name: sensitivity
+    higher_is_better: true
+    method_value: 100
+    unit: percent
+  - name: specificity
+    higher_is_better: true
+    method_value: 100
+    unit: percent
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  split_notes: Leave-one-out validation across 48 synthetic records. Scaling and principal component analysis were fitted
+    on each training fold.
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: The classifier assigned all 48 participants correctly under leave-one-out cross-validation. Complete separation
+      is the expected outcome and is not evidence of anything beyond the construction of the simulation. Two conditions that
+      differ systematically in the amplitude of shared oscillatory components will produce coherence matrices that a classifier
+      can separate, and the more faithfully the pipeline estimates coherence, the more completely it will do so. The result
+      confirms that the workflow recovers a difference placed in the data; it says nothing about whether such a difference
+      exists in a treated brain.
+  notes: Inset reports classification metrics. Of 171 simulated channel pairs, 45 differed at FDR q below 0.05. Median absolute
+    Cohen d among these pairs was 2.80. The authors discourage interpreting constructed separation as real-world performance
+    or evidence for treatment effects.

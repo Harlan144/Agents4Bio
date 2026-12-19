@@ -1,0 +1,125 @@
+schema_version: '0.4'
+paper_id: PMC9750149
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: variant
+      label: KikGR reporter
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m3
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: variant
+      label: KikGR reporter
+  - action: other
+    entity:
+      kind: variant
+      label: DEL(PolL-SHFM)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: forelimb bud
+    id: UBERON:0005417
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: E11.5
+  model_id: m1
+  strain_or_population: Control mouse limbs
+- context_id: ctx2
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: limb bud
+    id: UBERON:0004347
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: E11.5
+  strain_or_population: Wild-type mouse limb chromatin
+- context_id: ctx3
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: forelimb bud
+    id: UBERON:0005417
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: E11.5
+  model_id: m3
+  strain_or_population: Fgf8 regulatory deletion
+experiments:
+- experiment_id: e01
+  locator: Figures 1–3
+  assay: UNRESOLVED:TATTOO-seq
+  design: cross_sectional
+  context_id: ctx1
+  reported_n: 4 embryos, 7 forelimbs
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE202326
+  datasets:
+  - dataset_id: GSE202326
+    use: deposited
+    repository: GEO
+    described_as: GSE202326
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 4
+  assay: UNRESOLVED:single-cell chromatin accessibility integration
+  design: in_silico_reanalysis
+  context_id: ctx2
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE145657
+    use: reused
+    repository: GEO
+    described_as: GSE145657
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE151488
+    use: reused
+    repository: GEO
+    described_as: GSE151488
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 5
+  assay: UNRESOLVED:TATTOO-seq
+  design: controlled_laboratory_experiment
+  context_id: ctx3
+  reported_n: 3 mutant embryos, 4 forelimbs
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE202326
+  variable:
+    action: other
+    entity:
+      kind: variant
+      label: DEL(PolL-SHFM)
+  datasets:
+  - dataset_id: GSE202326
+    use: deposited
+    repository: GEO
+    described_as: GSE202326
+    source_kind: repository
+    locatable: true
