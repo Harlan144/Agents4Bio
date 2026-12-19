@@ -1,0 +1,167 @@
+schema_version: '0.4'
+paper_id: PMC5788640
+claims:
+- claim_id: PMC5788640.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Targeted retinal gene sequencing
+  task:
+    label: Confirmation of prioritized MYO7A candidates by Sanger sequencing
+  comparison_outcome: standalone
+  metrics:
+  - name: confirmed_findings
+    higher_is_better: true
+    method_value: 2
+  - name: findings_checked
+    higher_is_better: true
+    method_value: 2
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: In summary, we successfully identified two truncating variants that were predicted to introduce a premature stop
+      codon and therefore predicted to disrupt gene and protein function. The two mutations detected with NGS were verified
+      by Sanger sequencing.
+  notes: Confirmation of sequence calls in a single family does not estimate diagnostic sensitivity.
+- claim_id: PMC5788640.c02
+  subject:
+    kind: measured_outcome
+    label: previously unreported findings
+    measures:
+      kind: gene
+      label: MYO7A
+      id: ENSG00000137474
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Usher syndrome type 1
+    id: MONDO:0010168
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: We confirmed two compound heterozygous mutations in this USH1 family, and one mutation in MYO7A has not been reported
+      in any of the four SNP databases (dbSNP (Build 138), HapMap database, 1000 Genome Project and a local control database).
+  reported_stats:
+    numerator: 1
+    denominator: 2
+  notes: Novelty was assessed against four databases including a local control collection.
+  significance: not_tested
+- claim_id: PMC5788640.c03
+  subject:
+    kind: measured_outcome
+    label: severity of clinical manifestations
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: two candidate MYO7A alleles
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 1
+    quote: Furthermore, members in this family with both mutations had severe symptoms and signs of USH1, while others with
+      one or without mutations were completely normal.
+  comparison:
+    type: two_group
+    comparator:
+      label: one or no candidate alleles
+  notes: Pedigree segregation was consistent with recessive inheritance. The severity contrast is descriptive.
+  significance: asserted_without_test
+- claim_id: PMC5788640.c04
+  subject:
+    kind: rna
+    label: MYO7A
+    id: ENSG00000137474
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: subset of family comparisons involving MYO7A variants
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: The results showed that premature stop codons, which were predicted to create two mutations, apparently activate
+      the NMD response, resulting in decreased MYO7A mRNA expression (Figure 4, P < 0.05).
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: normal controls
+  notes: The threshold refers to selected comparisons in the figure. No pooled effect was tested. The legend also reports
+    a nonsignificant comparison (p > 0.05), so reduced expression was not uniform.
+  significance: significant
+- claim_id: PMC5788640.c05
+  subject:
+    kind: measured_outcome
+    label: nonsense-mediated decay
+  predicate: associated_with
+  object:
+    kind: rna
+    label: MYO7A
+    id: ENSG00000137474
+  direction: not_stated
+  context_id: ctx2
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: The results showed that premature stop codons, which were predicted to create two mutations, apparently activate
+      the NMD response, resulting in decreased MYO7A mRNA expression (Figure 4, P < 0.05).
+  supported_by_claims:
+  - PMC5788640.c04
+  notes: Reduced RNA abundance is consistent with decay. The study did not measure decay directly or establish protein loss.
+- claim_id: PMC5788640.c06
+  subject:
+    kind: gene
+    label: MYO7A
+    id: ENSG00000137474
+  predicate: associated_with
+  object:
+    kind: disease
+    label: Usher syndrome type 1
+    id: MONDO:0010168
+  direction: not_stated
+  context_id: ctx1
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Therefore, we should perform additional functional studies to determine the complex relationship between the two
+      mutations and the pathogenesis of distinct mutations.
+  notes: How do the separate and combined effects of MYO7A alterations contribute to type 1 disease?
