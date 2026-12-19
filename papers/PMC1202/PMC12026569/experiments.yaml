@@ -1,0 +1,99 @@
+schema_version: '0.4'
+paper_id: PMC12026569
+models: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: prenatal and postnatal presentations
+  strain_or_population: Human monogenic conditions represented on the VERA Revolution panel
+- context_id: ctx2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: female
+  age_or_stage: early pregnancy
+  strain_or_population: Singleton pregnancies assessed at one center in Naples, Italy
+- context_id: ctx3
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: pregnancy through birth
+  strain_or_population: Families with maternal plasma sequencing and prenatal or postnatal comparison data
+experiments:
+- experiment_id: e01
+  locator: Panel content, Results 3.1 and Figure 2
+  assay: UNRESOLVED:gene panel inheritance pattern analysis
+  design: cross_sectional
+  context_id: ctx1
+  reported_n: 1069 genes
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Tables S1 and S2, panel gene list and targeted regions
+  datasets:
+  - use: reused
+    repository: ClinVar
+    source_kind: repository
+    locatable: false
+    described_as: Clinical genetic database for gene selection
+  - use: reused
+    repository: OMIM
+    source_kind: repository
+    locatable: false
+    described_as: Clinical genetic database for disease associations
+  - use: reused
+    repository: DECIPHER
+    source_kind: repository
+    locatable: false
+    described_as: Database of Chromosomal Imbalance and Phenotype in Humans using Ensembl Resources, for targeted
+      region selection
+- experiment_id: e02
+  locator: Genetic findings in 36 singleton pregnancies, Results 3.2 and Table 1
+  assay: OBI:0000626
+  design: prospective_cohort
+  context_id: ctx2
+  reported_n: 36
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - use: reused
+    repository: NCBI
+    source_kind: repository
+    locatable: true
+    described_as: GRCh37 (hg19) assembly
+    dataset_id: GRCh37
+- experiment_id: e03
+  locator: Variant overlap and coverage, Results 3.3, Tables 2 and 3 and Figure 3
+  assay: OBI:0000626
+  design: in_silico_reanalysis
+  context_id: ctx3
+  reported_n: 36 families
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - use: reused
+    repository: NCBI
+    source_kind: repository
+    locatable: true
+    described_as: GRCh37 (hg19) assembly
+    dataset_id: GRCh37
+  - use: reused
+    repository: ENCODE
+    source_kind: repository
+    locatable: false
+    described_as: Regions of low mappability and repeats
