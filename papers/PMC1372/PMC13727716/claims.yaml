@@ -244,57 +244,6 @@ claims:
     comparator:
       label: Young MSCs
   significance: not_reported
-- claim_id: PMC13727716.c10
-  subject:
-    kind: measured_outcome
-    label: Differential expression
-  predicate: occurs_in
-  object:
-    kind: measured_outcome
-    label: Senescent MSCs versus young MSCs
-  direction: present
-  context_id: ctx1
-  claim_type: quantitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e01
-  rests_on: text
-  locator:
-    section: Results
-    quote: In a core factor analysis related to MSC senescence, we identified 328 upregulated and 586 downregulated genes
-      (|log2FC| ≥ 1) associated with senescence through analysis of RNA‐seq data from MSCs of different donors and passages
-      (GSE35957 and GSE30391, comprising 11 young and 11 senescent samples).
-  reported_stats:
-    upregulated: 328
-    downregulated: 586
-  significance: not_tested
-- claim_id: PMC13727716.c11
-  subject:
-    kind: rna
-    label: TOP2A
-    id: ENSG00000131747
-  predicate: component_of
-  object:
-    kind: gene_set
-    label: Shared senescence candidates
-    defined_as: Intersection of differential expression, co-expression and single-cell sets
-  direction: present
-  context_id: ctx1
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e02
-  rests_on: both
-  locator:
-    section: Results
-    figure_or_table: Figure 1C
-    quote: Additionally, differential expression analysis of young ( CDKN1A − MKI67 +) and senescent (CDKN1A + MKI67 − ) MSCs
-      from a single‐cell dataset (https://data.mendeley.com/datasets/f4b2ykfv56/1) (Figure S1B,C) provided a 10‐gene set C,
-      containing TOP2A , CCNB1 , and HMGB2 , among others. Intersection of the three gene sets revealed TOP2A as a core senescence‐associated
-      factor (Figure 1C).
-  significance: not_tested
 - claim_id: PMC13727716.c12
   subject:
     kind: rna
@@ -636,10 +585,12 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e09
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 1G
+    quote: Nuclear enlargement and flattening of senescent cells (Belhadj et al. 2023; Heckenbach et al. 2022; Lomakin et
+      al. 2020), which were quantified by nuclear size, were assessed via immunofocusing in late passage MSCs (Figure 1G).
   reported_stats:
     p_value:
       value: 0.001
@@ -793,6 +744,8 @@ claims:
   author_certainty: suggested
   backed_by:
   - e13
+  - e01
+  - e02
   rests_on: text
   locator:
     section: Results
@@ -802,6 +755,9 @@ claims:
   - PMC13727716.c25
   - PMC13727716.c27
   - PMC13727716.c28
+  - PMC13727716.c08
+  notes: The authors nominate loss of TOP2A as a candidate marker. The screen combined differential expression, co-expression
+    and single-cell contrasts before validating the decline in late-passage cells.
 - claim_id: PMC13727716.c30
   subject:
     action: knockdown
@@ -1502,29 +1458,6 @@ claims:
     comparator:
       label: DMSO
   significance: not_reported
-- claim_id: PMC13727716.c52
-  subject:
-    kind: measured_outcome
-    label: Differentially expressed genes
-  predicate: occurs_in
-  object:
-    kind: measured_outcome
-    label: TOP2Ai-treated MSCs
-  direction: present
-  context_id: ctx2
-  claim_type: quantitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e25
-  rests_on: text
-  locator:
-    section: Results
-    quote: TOP2Ai resulted in 2134 up‐ and 1790 down‐regulated genes at the transcriptional level.
-  reported_stats:
-    upregulated: 2134
-    downregulated: 1790
-  significance: not_tested
 - claim_id: PMC13727716.c53
   subject:
     action: treatment
@@ -2267,32 +2200,6 @@ claims:
     binding_site_percent: 5.46
     read_from_figure: true
   significance: not_tested
-- claim_id: PMC13727716.c76
-  subject:
-    kind: rna
-    label: LMNB1
-    id: ENSG00000113368
-  predicate: component_of
-  object:
-    kind: gene_set
-    label: Joint chromatin and RNA candidates
-    defined_as: MKI67, LMNB1, DMC1, DEPDC1 and CLSPN in the intersection of the three assays
-  direction: present
-  context_id: ctx2
-  claim_type: qualitative_result
-  asserted_strength: descriptive
-  author_certainty: demonstrated
-  backed_by:
-  - e36
-  rests_on: both
-  locator:
-    section: Results
-    figure_or_table: Figure 4C
-    quote: 'We intersected the results from RNA‐seq (67 genes, LogFC < −6), ATAC‐seq (15,693 genes, LogFC < 0), and CUT&Tag
-      (2200 genes). Following the application of adjusted thresholds, we identified five core candidate genes: marker of proliferation
-      Ki‐67 ( MKI67 ), Lamin B1 ( LMNB1 ), DNA meiotic recombinase 1 ( DMC1 ), disheveled, Egl‐10, pleckstrin domain containing
-      1 ( DEPDC1 ), and claspin ( CLSPN ) (Figure 4C).'
-  significance: not_tested
 - claim_id: PMC13727716.c77
   subject:
     action: treatment
@@ -2313,13 +2220,17 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 4D
-    quote: In addition, reductions in the heights of the peaks near the TSS of LMNB1 indicate a decrease in chromatin accessibility
-      at the TSS of LMNB1 (Figure 4D).
+    figure_or_table: Figure 4C–D
+    quote: 'We intersected the results from RNA‐seq (67 genes, LogFC < −6), ATAC‐seq (15,693 genes, LogFC < 0), and CUT&Tag
+      (2200 genes). Following the application of adjusted thresholds, we identified five core candidate genes: marker of proliferation
+      Ki‐67 ( MKI67 ), Lamin B1 ( LMNB1 ), DNA meiotic recombinase 1 ( DMC1 ), disheveled, Egl‐10, pleckstrin domain containing
+      1 ( DEPDC1 ), and claspin ( CLSPN ) (Figure 4C). In addition, reductions in the heights of the peaks near the TSS of
+      LMNB1 indicate a decrease in chromatin accessibility at the TSS of LMNB1 (Figure 4D).'
   comparison:
     type: two_group
     comparator:
       label: DMSO
+  notes: The intersection used to identify LMNB1 also included MKI67, DMC1, DEPDC1 and CLSPN.
   significance: not_reported
 - claim_id: PMC13727716.c78
   subject:
@@ -4540,10 +4451,11 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e56
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 6I
+    quote: '(I) Immunofluorescence staining of KAP1 (red) with DAPI. Scale bar: 10 μm. N = 200 cells per group, p < 0.001.'
   reported_stats:
     p_value:
       value: 0.001
@@ -5237,10 +5149,12 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e63
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7T
+    quote: (S, T) Y‐maze test (spatial memory) in natural aging mice. Shown are the number of alternations and the frequency
+      of alternations in the ABC arm. (p = 0.017, p = 0.404).
   reported_stats:
     p_value: 0.017
   comparison:
@@ -5264,10 +5178,12 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e63
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7T
+    quote: (S, T) Y‐maze test (spatial memory) in natural aging mice. Shown are the number of alternations and the frequency
+      of alternations in the ABC arm. (p = 0.017, p = 0.404).
   reported_stats:
     p_value: 0.404
   comparison:
@@ -5666,10 +5582,12 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e69
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7V
+    quote: (U, V) Y‐maze test (spatial memory) in TOP2Ai‐treated mice. Shown are the number of alternations and frequency
+      of alternations in the ABC arm. (p = 0.033, p = 0.254).
   reported_stats:
     p_value: 0.033
   comparison:
@@ -5695,10 +5613,12 @@ claims:
   author_certainty: demonstrated
   backed_by:
   - e69
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7V
+    quote: (U, V) Y‐maze test (spatial memory) in TOP2Ai‐treated mice. Shown are the number of alternations and frequency
+      of alternations in the ABC arm. (p = 0.033, p = 0.254).
   reported_stats:
     p_value: 0.254
   comparison:
