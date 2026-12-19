@@ -1,0 +1,87 @@
+schema_version: '0.4'
+paper_id: PMC2430022
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Myc
+      id: ENSMUSG00000022346
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 5 months
+  model_id: m1
+  strain_or_population: Alveolar Myc transgenic mice
+- context_id: ctx2
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: female
+  age_or_stage: 5 months
+  strain_or_population: Promoters from mouse lung expression study
+experiments:
+- experiment_id: e01
+  locator: Additional file 1
+  assay: UNRESOLVED:expression microarray
+  design: controlled_laboratory_experiment
+  context_id: ctx1
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE10954
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Myc
+      id: ENSMUSG00000022346
+  datasets:
+  - dataset_id: GSE10954
+    repository: GEO
+    use: deposited
+    described_as: Lung expression array
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1
+  assay: OBI:0000893
+  design: cross_sectional
+  context_id: ctx1
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e03
+  locator: Tables 1–4
+  assay: UNRESOLVED:transcription factor motif analysis
+  design: in_silico_reanalysis
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE10954
+    repository: GEO
+    use: reused
+    described_as: Expression-defined promoter sets
+    source_kind: repository
+    locatable: true
