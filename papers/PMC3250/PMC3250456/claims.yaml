@@ -1,0 +1,652 @@
+schema_version: '0.4'
+paper_id: PMC3250456
+claims:
+- claim_id: PMC3250456.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Naive Bayes abstract sentence classifier
+  task:
+    label: Separate background from result sentences
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.96
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Methods
+    figure_or_table: Figure 4
+    quote: We observed an average of 96% accuracy using 10-fold cross validation on the labeled data, which we believe will
+      extend to the remainder of the documents.
+  notes: Tenfold validation on labeled sentences. This metric does not assess the accuracy of biological hypotheses.
+- claim_id: PMC3250456.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Abstract retrieval
+  task:
+    label: Connect extracellular signals to poly ADP-ribose
+  comparison_outcome: standalone
+  metrics:
+  - name: documents_retrieved
+    higher_is_better: true
+    method_value: 226079
+  - name: documents_retained
+    higher_is_better: true
+    method_value: 202924
+  - name: seed_pairs
+    higher_is_better: true
+    method_value: 50751
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: Document counts are search yields. The searches did not sample people.
+- claim_id: PMC3250456.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Storytelling chain search
+  task:
+    label: Connect extracellular signals to poly ADP-ribose
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_paths
+    higher_is_better: true
+    method_value: 332104
+  - name: significance_filter_yield
+    higher_is_better: true
+    method_value: 17266
+  - name: context_filter_yield
+    higher_is_better: true
+    method_value: 611
+  - name: final_paths
+    higher_is_better: true
+    method_value: 159
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: It shows that initially we obtained 332,104 stories for the first case study, 74,893 stories for case study 2,
+      and 119,964 stories for case study 3. We filter the stories based on statistical significance (, ) and obtained 17266,
+      6486, and 11739 stories respectively for case study 1, 2, and 3. For case study 1, we obtain 611 stories after the context
+      overlap filtering and 159 final stories after sentence cohesion filtering.
+  notes: Yield counts do not measure biomedical correctness. Increasing clique and distance stringency reduced yield in the
+    first two case studies.
+- claim_id: PMC3250456.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Final chain dispersion
+  task:
+    label: Connect extracellular signals to poly ADP-ribose
+  comparison_outcome: standalone
+  metrics:
+  - name: minimum_dispersion
+    higher_is_better: true
+    method_value: 0.5
+  - name: percent_above_point_eight
+    higher_is_better: true
+    method_value: 80
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 14
+    quote: The smallest dispersion observed was 0.5 in case studies 1 and 2. The smallest dispersion we observed in case study
+      3 was 0.88. Note that none of the final sets of stories had dispersion coefficient smaller than 0.5. Only around 20%
+      of the stories of case studies 1 and 2 have dispersion coefficient ranging from 0.5 to 0.8. Figure 14 shows the distributions
+      of dispersion of all final sets of stories of all the case studies. The plots depict that around 80% stories of case
+      study 1 and 2, and 100% stories of case study 3 have dispersion coefficient higher than 0.8.
+  notes: The first two percentages are approximate. Dispersion reflects nonlocal dissimilarity.
+- claim_id: PMC3250456.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Document clustering
+  task:
+    label: Connect extracellular signals to poly ADP-ribose
+  comparison_outcome: standalone
+  metrics:
+  - name: selected_cluster_count
+    higher_is_better: true
+    method_value: 28
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 15
+    quote: We found that the best numbers of clusters for case studies 1, 2, and 3 are respectively 28, 41, and 18.
+  notes: The silhouette criterion was used to select the number of clusters.
+- claim_id: PMC3250456.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: PubMed related citation traversal
+  task:
+    label: Connect extracellular signals to poly ADP-ribose
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0.02
+  - name: final_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: We observed that respectively 0.02%, 0%, and 0.0008% of the unfiltered stories of case studies 1, 2 and 3 were
+      found in the related citation network. None of the final stories of any of the case studies was found in the related
+      citation network.
+  notes: Recovery requires every consecutive pair on a path to be connected. The results establish limited overlap with related
+    citations.
+- claim_id: PMC3250456.c07
+  subject:
+    kind: measured_outcome
+    label: poly ADP-ribose
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: interleukin-6 signaling
+    id: R-HSA-1059683
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: The story fosters a conceivable hypothesis that poly-ADP-ribose could impact signaling of IL-6 or other interleukins.
+  notes: An abstract chain suggested possible modulation of cytokine signaling.
+- claim_id: PMC3250456.c08
+  subject:
+    kind: measured_outcome
+    label: PARP activity
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: NAMPT activity
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 7
+    quote: Considering all these facts, one can build a hypothesis that PARP modulates Nampt.
+  notes: The authors suggest modulation through an indirect link involving NF-kappa B.
+- claim_id: PMC3250456.c09
+  subject:
+    kind: measured_outcome
+    label: PARP activity
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: MMP-9 activity
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: Since PARP is known to mediate inflammatory responses, it could plausibly modulate MMP-9 activity.
+  notes: Possible regulation inferred from publications on ischemic injury.
+- claim_id: PMC3250456.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Abstract retrieval
+  task:
+    label: Connect cytokines to transcription factors
+  comparison_outcome: standalone
+  metrics:
+  - name: documents_retrieved
+    higher_is_better: true
+    method_value: 444486
+  - name: documents_retained
+    higher_is_better: true
+    method_value: 291894
+  - name: seed_pairs
+    higher_is_better: true
+    method_value: 5646
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: Document counts are search yields. The searches did not sample people.
+- claim_id: PMC3250456.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Storytelling chain search
+  task:
+    label: Connect cytokines to transcription factors
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_paths
+    higher_is_better: true
+    method_value: 74893
+  - name: significance_filter_yield
+    higher_is_better: true
+    method_value: 6486
+  - name: context_filter_yield
+    higher_is_better: true
+    method_value: 424
+  - name: final_paths
+    higher_is_better: true
+    method_value: 135
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: It shows that initially we obtained 332,104 stories for the first case study, 74,893 stories for case study 2,
+      and 119,964 stories for case study 3. We filter the stories based on statistical significance (, ) and obtained 17266,
+      6486, and 11739 stories respectively for case study 1, 2, and 3. For case study 1, we obtain 611 stories after the context
+      overlap filtering and 159 final stories after sentence cohesion filtering. For case study 2, we had 424 stories after
+      applying the context filter and 135 final stories after sentence cohesion filtering.
+  notes: Yield counts do not measure biomedical correctness. Increasing clique and distance stringency reduced yield in the
+    first two case studies.
+- claim_id: PMC3250456.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Final chain dispersion
+  task:
+    label: Connect cytokines to transcription factors
+  comparison_outcome: standalone
+  metrics:
+  - name: minimum_dispersion
+    higher_is_better: true
+    method_value: 0.5
+  - name: percent_above_point_eight
+    higher_is_better: true
+    method_value: 80
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 14
+    quote: The smallest dispersion observed was 0.5 in case studies 1 and 2. The smallest dispersion we observed in case study
+      3 was 0.88. Note that none of the final sets of stories had dispersion coefficient smaller than 0.5. Only around 20%
+      of the stories of case studies 1 and 2 have dispersion coefficient ranging from 0.5 to 0.8. Figure 14 shows the distributions
+      of dispersion of all final sets of stories of all the case studies. The plots depict that around 80% stories of case
+      study 1 and 2, and 100% stories of case study 3 have dispersion coefficient higher than 0.8.
+  notes: The first two percentages are approximate. Dispersion reflects nonlocal dissimilarity.
+- claim_id: PMC3250456.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Document clustering
+  task:
+    label: Connect cytokines to transcription factors
+  comparison_outcome: standalone
+  metrics:
+  - name: selected_cluster_count
+    higher_is_better: true
+    method_value: 41
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 15
+    quote: We found that the best numbers of clusters for case studies 1, 2, and 3 are respectively 28, 41, and 18.
+  notes: The silhouette criterion was used to select the number of clusters.
+- claim_id: PMC3250456.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: PubMed related citation traversal
+  task:
+    label: Connect cytokines to transcription factors
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0
+  - name: final_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: We observed that respectively 0.02%, 0%, and 0.0008% of the unfiltered stories of case studies 1, 2 and 3 were
+      found in the related citation network. None of the final stories of any of the case studies was found in the related
+      citation network.
+  notes: Recovery requires every consecutive pair on a path to be connected. The results establish limited overlap with related
+    citations.
+- claim_id: PMC3250456.c15
+  subject:
+    kind: measured_outcome
+    label: JunB activity
+  predicate: associated_with
+  object:
+    kind: disease
+    label: amyotrophic lateral sclerosis
+    id: MONDO:0004976
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: There may be a connection between junB, c-fos and ALS.
+  notes: A possible link emerged from literature on inflammatory signaling. It was not tested in a disease cohort.
+- claim_id: PMC3250456.c16
+  subject:
+    kind: measured_outcome
+    label: c-Fos activity
+  predicate: associated_with
+  object:
+    kind: disease
+    label: amyotrophic lateral sclerosis
+    id: MONDO:0004976
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: There may be a connection between junB, c-fos and ALS.
+  notes: A possible link emerged from literature on inflammatory signaling. It was not tested in a disease cohort.
+- claim_id: PMC3250456.c17
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Abstract retrieval
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: documents_retrieved
+    higher_is_better: true
+    method_value: 36100
+  - name: documents_retained
+    higher_is_better: true
+    method_value: 26536
+  - name: seed_pairs
+    higher_is_better: true
+    method_value: 27251
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: Document counts are search yields. The searches did not sample people.
+- claim_id: PMC3250456.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Storytelling chain search
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_paths
+    higher_is_better: true
+    method_value: 119964
+  - name: significance_filter_yield
+    higher_is_better: true
+    method_value: 11739
+  - name: context_filter_yield
+    higher_is_better: true
+    method_value: 202
+  - name: final_paths
+    higher_is_better: true
+    method_value: 48
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: It shows that initially we obtained 332,104 stories for the first case study, 74,893 stories for case study 2,
+      and 119,964 stories for case study 3. We filter the stories based on statistical significance (, ) and obtained 17266,
+      6486, and 11739 stories respectively for case study 1, 2, and 3. For case study 1, we obtain 611 stories after the context
+      overlap filtering and 159 final stories after sentence cohesion filtering. For case study 2, we had 424 stories after
+      applying the context filter and 135 final stories after sentence cohesion filtering. The number of stories after context
+      filtration for case study 3 is 202, while the final set contained 48 stories.
+  notes: Yield counts do not measure biomedical correctness. Increasing clique and distance stringency reduced yield in the
+    first two case studies.
+- claim_id: PMC3250456.c19
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Final chain dispersion
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: minimum_dispersion
+    higher_is_better: true
+    method_value: 0.88
+  - name: percent_above_point_eight
+    higher_is_better: true
+    method_value: 100
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 14
+    quote: The smallest dispersion observed was 0.5 in case studies 1 and 2. The smallest dispersion we observed in case study
+      3 was 0.88. Note that none of the final sets of stories had dispersion coefficient smaller than 0.5. Only around 20%
+      of the stories of case studies 1 and 2 have dispersion coefficient ranging from 0.5 to 0.8. Figure 14 shows the distributions
+      of dispersion of all final sets of stories of all the case studies. The plots depict that around 80% stories of case
+      study 1 and 2, and 100% stories of case study 3 have dispersion coefficient higher than 0.8.
+  notes: The first two percentages are approximate. Dispersion reflects nonlocal dissimilarity.
+- claim_id: PMC3250456.c20
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Document clustering
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: selected_cluster_count
+    higher_is_better: true
+    method_value: 18
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 15
+    quote: We found that the best numbers of clusters for case studies 1, 2, and 3 are respectively 28, 41, and 18.
+  notes: The silhouette criterion was used to select the number of clusters.
+- claim_id: PMC3250456.c21
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: PubMed related citation traversal
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: initial_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0.0008
+  - name: final_chain_recovery_percent
+    higher_is_better: true
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: We observed that respectively 0.02%, 0%, and 0.0008% of the unfiltered stories of case studies 1, 2 and 3 were
+      found in the related citation network. None of the final stories of any of the case studies was found in the related
+      citation network.
+  notes: Recovery requires every consecutive pair on a path to be connected. The results establish limited overlap with related
+    citations.
+- claim_id: PMC3250456.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Directional abstract search
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: pyruvate_kinase_start_cancer_paths
+    higher_is_better: true
+    method_value: 13
+  - name: glutamine_start_cancer_paths
+    higher_is_better: true
+    method_value: 3
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: From this final set, a subset of stories that contained the keyword "cancer" was evaluated in an effort to see
+      if the stories generated matched with the findings published between 2008 and the present. There were more stories with
+      cancer in the summary texts when starting with pyruvate kinase (13 stories) than with glutamine (3 stories). All these
+      16 stories are highlighted by yellow background in the list of stories of case study 3 of the supplementary information
+      website.
+  notes: Keyword-restricted subset of the 48 retained chains.
+- claim_id: PMC3250456.c23
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retrospective Warburg effect retrieval
+  task:
+    label: Connect glutamine and pyruvate kinase using pre-2008 literature
+  comparison_outcome: standalone
+  metrics:
+  - name: explicit_Warburg_or_lactate_mentions
+    higher_is_better: true
+    method_value: 0
+  - name: paths_with_phosphorylation_reference
+    higher_is_better: true
+    method_value: 2
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'No mention was made in any highlighted study as to the role of lactic acid and/or the Warburg effect, and only
+      two stories included a citation related to phosphorylation (9409743) and cell proliferation (18060527):'
+  notes: Manual inspection of the cancer subset found indirect clues only.
+- claim_id: PMC3250456.c24
+  subject:
+    kind: measured_outcome
+    label: glutamine metabolism
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: pyruvate kinase activity
+    id: GO:0004743
+  direction: not_stated
+  context_id: ctx1
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: In summary, using the terms pyruvate kinase and glutamine with abstracts limited to pre-2008, supporting evidence
+      was available that could link these two terms together, supporting the concept that the Warburg effect is related to
+      both pyruvate kinase and glutamine.
+  notes: The pre-2008 abstracts provided circumstantial evidence of a shared role in tumor metabolism.
