@@ -1,0 +1,1463 @@
+schema_version: '0.4'
+paper_id: PMC11411778
+claims:
+- claim_id: PMC11411778.c01
+  subject:
+    kind: measured_outcome
+    label: poor Fisher approximation
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: sparse Poisson vectors
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Assuming Poisson-distributed data, and gene expression vectors of 500 cells in length, the formula does quite poorly
+      for vectors of mean < 1, i.e., where the expected proportion of zeros exceeds 37%, assigning p values that are too low
+      for positive correlations, and too high for negative ones (Fig.
+  significance: not_tested
+- claim_id: PMC11411778.c02
+  subject:
+    kind: measured_outcome
+    label: greater deviation from Fisher approximation
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: overdispersed vectors
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: 1C, adding in such additional variance causes simulated data to deviate even further from the Fisher formula.
+  significance: not_tested
+- claim_id: PMC11411778.c03
+  subject:
+    kind: measured_outcome
+    label: correlation dispersion
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: Pearson correlation
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: As expected, both procedures return a distribution of values with zero mean, but PCC values are more broadly distributed
+      than PCC′.
+  comparison:
+    type: two_group
+    comparator:
+      label: modified corrected correlation
+  significance: not_reported
+- claim_id: PMC11411778.c04
+  subject:
+    kind: measured_outcome
+    label: skew relative to Fisher formula
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: Pearson correlation
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Although significant skewing from the Fisher formula is apparent, especially at low values of gene expression,
+      it is much greater for PCC than PCC′.
+  comparison:
+    type: two_group
+    comparator:
+      label: modified corrected correlation
+  significance: not_reported
+- claim_id: PMC11411778.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BigSur
+  task:
+    label: Gene pair detection at two percent FDR
+  comparison_outcome: standalone
+  metrics:
+  - name: detections
+    higher_is_better: true
+    method_value: 639789
+  - name: positive_pairs
+    higher_is_better: true
+    method_value: 350466
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: BigSur associated a false discovery rate (FDR) of 2% to p values less than 1.15 × 10−4, at which threshold it detected
+      639,789 correlations, 350,466 of which were positive.
+  is_authors_own_method: true
+- claim_id: PMC11411778.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Uncorrected Pearson correlation
+  task:
+    label: Gene pair detection at matched nominal threshold
+  comparison_outcome: standalone
+  metrics:
+  - name: detections
+    higher_is_better: true
+    method_value: 1484156
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: Using this threshold, 1,484,156 correlations would be considered significant.
+  is_authors_own_method: false
+- claim_id: PMC11411778.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Modified corrected Pearson correlation
+  task:
+    label: Recovery of BigSur calls at five percent FDR
+  comparison_outcome: standalone
+  metrics:
+  - name: recall
+    higher_is_better: true
+    method_value: 0.81
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: 'PCC′ does much better here: we may recover 81% of true positives at an FDR of 5% by discarding the ~ 52% of genes
+      with the lowest expression.'
+  notes: After excluding approximately 52 percent of genes. BigSur calls are a proxy reference.
+  is_authors_own_method: false
+- claim_id: PMC11411778.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BigSur
+  task:
+    label: Recovery of functionally linked gene pairs
+  comparison_outcome: standalone
+  metrics:
+  - name: paralog_enrichment
+    higher_is_better: true
+    method_value: 12
+  - name: protein_interaction_enrichment
+    higher_is_better: true
+    method_value: 7.5
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: As it happens, among the correlations identified by BigSur we observe ~ 12 fold enrichment for paralogs and ~ 7.5
+      fold enrichment for genes encoding physically-interacting proteins (see "Methods" section).
+  notes: Approximate fold enrichment.
+  is_authors_own_method: true
+- claim_id: PMC11411778.c09
+  subject:
+    kind: measured_outcome
+    label: largest communities
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: WM989 profiles
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: However, the largest two contained 2160 and 1570 genes respectively, were very densely connected internally, and
+      strongly anti-correlated with each other (Fig.
+  reported_stats:
+    first: 2160
+    second: 1570
+  significance: not_tested
+- claim_id: PMC11411778.c10
+  subject:
+    kind: measured_outcome
+    label: significant correlations
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: individual clusters
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Note the large decrease in statistically significant correlations-especially negative correlations-in any of the
+      clusters when compared with results obtained using all of the cells together (> 600,000 total correlations).
+  comparison:
+    type: two_group
+    comparator:
+      label: all cells
+  significance: not_reported
+- claim_id: PMC11411778.c11
+  subject:
+    kind: measured_outcome
+    label: largest gene community
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: second largest gene community
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: However, the largest two contained 2160 and 1570 genes respectively, were very densely connected internally, and
+      strongly anti-correlated with each other (Fig.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c12
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcript fraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Throughout this group, the percentage of total transcripts that is mitochondrial remains in a narrow band, with
+      mean of 34% and coefficient of variation (CV) of 0.41.
+  reported_stats:
+    mean_percent: 34
+    cv: 0.41
+  significance: not_tested
+- claim_id: PMC11411778.c13
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcript fraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 3
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Cluster 3 displays low total UMI, and a mitochondrial fraction centered around a mean of 21% (CV = 0.43).
+  reported_stats:
+    mean_percent: 21
+    cv: 0.43
+  significance: not_tested
+- claim_id: PMC11411778.c14
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcript fraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Cluster 1.2 has high mitochondrial expression, but even higher total UMI, such that the mitochondrial fraction
+      averages 9.7% (CV = 0.45), while cluster 1.1 has both low total UMI and low mitochondrial UMI (average mitochondrial
+      fraction 8.2%, CV = 0.47).
+  reported_stats:
+    mean_percent: 9.7
+    cv: 0.45
+  significance: not_tested
+- claim_id: PMC11411778.c15
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcript fraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.1
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Cluster 1.2 has high mitochondrial expression, but even higher total UMI, such that the mitochondrial fraction
+      averages 9.7% (CV = 0.45), while cluster 1.1 has both low total UMI and low mitochondrial UMI (average mitochondrial
+      fraction 8.2%, CV = 0.47).
+  reported_stats:
+    mean_percent: 8.2
+    cv: 0.47
+  significance: not_tested
+- claim_id: PMC11411778.c16
+  subject:
+    kind: measured_outcome
+    label: protein interaction support
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 positive correlations
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Indeed, 15% of all positive correlations in cluster 1.2 corresponded to links supported by known protein-protein
+      interactions.
+  reported_stats:
+    percent: 15
+  significance: not_tested
+- claim_id: PMC11411778.c17
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcripts
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: ribosomal transcripts
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5 and Table 2
+    quote: Figure 5 and Table 2 also document that the anti-correlation between mitochondrial and ribosomal genes is as apparent
+      in cell clusters 1.1, 2 and 3 as it is in cluster 1.2.
+  comparison:
+    type: continuous
+  notes: All four clusters.
+  significance: not_reported
+- claim_id: PMC11411778.c18
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcripts
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: glycolytic transcripts
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: Mitochondrial genes also anti-correlated with some of the genes in communities A, F, E and G; for example, anticorrelations
+      between mitochondrial genes and genes encoding glycolytic enzymes are shown in Fig.
+  comparison:
+    type: continuous
+  notes: Cluster 1.2.
+  significance: not_reported
+- claim_id: PMC11411778.c19
+  subject:
+    kind: measured_outcome
+    label: mitochondrial and ribosomal anticorrelation
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: cell clustering
+  direction: not_stated
+  context_id: ctx2
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Instead, the data suggest that the observed anti-correlations are not themselves sufficiently correlated with each
+      other to drive cell clustering.
+  supported_by_claims:
+  - PMC11411778.c17
+  notes: Authors suggest that these local correlations do not cleanly separate cell populations.
+- claim_id: PMC11411778.c20
+  subject:
+    kind: measured_outcome
+    label: mitochondrial community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.1
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 110
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c21
+  subject:
+    kind: measured_outcome
+    label: mitochondrial community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 59
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c22
+  subject:
+    kind: measured_outcome
+    label: mitochondrial community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 50
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c23
+  subject:
+    kind: measured_outcome
+    label: mitochondrial community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 3
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 15
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c24
+  subject:
+    kind: measured_outcome
+    label: ribosomal community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.1
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 48
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c25
+  subject:
+    kind: measured_outcome
+    label: ribosomal community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 158
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c26
+  subject:
+    kind: measured_outcome
+    label: ribosomal community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 2
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 440
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c27
+  subject:
+    kind: measured_outcome
+    label: ribosomal community genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 3
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  reported_stats:
+    numerator: 63
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC11411778.c28
+  subject:
+    kind: measured_outcome
+    label: G2 and M phase
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community A
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: For example, communities A and B consist primarily of genes related to the cell cycle, with more than 62% of the
+      genes in community A known to be preferentially associated with the G2 and M phases of the cell cycle.
+  significance: not_tested
+- claim_id: PMC11411778.c29
+  subject:
+    kind: measured_outcome
+    label: cell cycle
+    id: GO:0007049
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community B
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: About 71% of community B is associated with the cell cycle, the majority of these being associated with G1 and
+      S phase.
+  significance: not_tested
+- claim_id: PMC11411778.c30
+  subject:
+    kind: measured_outcome
+    label: ER stress and unfolded protein response
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community C
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: In community C, 34% of genes encode proteins involved in the unfolded protein response and/or endoplasmic reticulum
+      (ER) stress, and other ER proteins account for another 22% of genes.
+  reported_stats:
+    percent: 34
+  significance: not_tested
+- claim_id: PMC11411778.c31
+  subject:
+    kind: measured_outcome
+    label: ribosome-related genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community D
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Overall, ribosome-related genes make up 57% of this community.
+  reported_stats:
+    percent: 57
+  significance: not_tested
+- claim_id: PMC11411778.c32
+  subject:
+    kind: measured_outcome
+    label: metabolic and stress programs
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community E
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community E combines genes involved in cellular respiration, glycolysis, and oxidative and hypoxic stress, which
+      collectively account for 78% of this community.
+  reported_stats:
+    percent: 78
+  significance: not_tested
+- claim_id: PMC11411778.c33
+  subject:
+    kind: measured_outcome
+    label: melanin and melanosome genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community F
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Fifty genes in community F, nearly half the total, are associated with melanin synthesis and melanosome biogenesis,
+      and include traditional melanocyte markers such as MLANA, PMEL, RAB27A and TYR.
+  reported_stats:
+    numerator: 50
+  significance: not_tested
+- claim_id: PMC11411778.c34
+  subject:
+    kind: measured_outcome
+    label: RNA processing
+    id: GO:0006396
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community G
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community G contains multiple genes involved in RNA processing, including seven genes encoding members of the ubiquitously
+      expressed heterogeneous nuclear ribonucleoprotein (HNRNP) family, as well as genes encoding protein chaperones of the
+      HSP10, HSP40 HSP60, HSP90, and CCT families.
+  significance: not_tested
+- claim_id: PMC11411778.c35
+  subject:
+    kind: measured_outcome
+    label: mitochondrial transcripts
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community H
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community H contains most of the mitochondrially-encoded genes, as well as genes involved in protein ubiquitination
+      and the hypoxia stress response.
+  significance: not_tested
+- claim_id: PMC11411778.c36
+  subject:
+    kind: measured_outcome
+    label: S100 family genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community I
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community I combines four genes encoding S100-family calcium binding proteins, as well as various genes associated
+      with endosome function and lipoprotein metabolism.
+  reported_stats:
+    numerator: 4
+  significance: not_tested
+- claim_id: PMC11411778.c37
+  subject:
+    kind: measured_outcome
+    label: hypoxia response
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community J
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community J combines genes associated with the response to hypoxia with genes involved in Golgi body and lysosome
+      function.
+  significance: not_tested
+- claim_id: PMC11411778.c38
+  subject:
+    kind: measured_outcome
+    label: sterol homeostasis
+    id: GO:0055092
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community K
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Nearly all the genes in community K are associated with cholesterol/sterol biosynthesis and homeostasis; the only
+      exception is PRRX1, which serves as the transcriptional co-regulator of serum response factor.
+  significance: not_tested
+- claim_id: PMC11411778.c39
+  subject:
+    kind: measured_outcome
+    label: interferon signaling
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community L
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Community L consists mainly of genes annotated as related to interferon signaling; these genes are also the primary
+      drivers of the cellular anti-viral response.
+  significance: not_tested
+- claim_id: PMC11411778.c40
+  subject:
+    kind: measured_outcome
+    label: growth factor signaling
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: cluster 1.2 community M
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Finally, community M contains several genes associated with growth factor signaling.
+  significance: not_tested
+- claim_id: PMC11411778.c41
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BigSur
+  task:
+    label: Cholesterol synthesis gene network
+  comparison_outcome: standalone
+  metrics:
+  - name: internal_links
+    higher_is_better: true
+    method_value: 25
+  - name: external_links
+    higher_is_better: true
+    method_value: 157
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: One way to extend this analysis to other functional gene sets is suggested by the observation that, among the correlations
+      in Fig. 6A involving Reactome Cholesterol Biosynthesis genes, 25 occur between member genes ("within-community") while
+      157 involve other genes ("out-of-community").
+  is_authors_own_method: true
+- claim_id: PMC11411778.c42
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Uncorrected Pearson correlation
+  task:
+    label: Cholesterol synthesis gene network
+  comparison_outcome: standalone
+  metrics:
+  - name: internal_links
+    higher_is_better: true
+    method_value: 0
+  - name: external_links
+    higher_is_better: true
+    method_value: 143
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: In contrast, in Fig. 6B there are 143 out-of-community links and zero in-community ones.
+  is_authors_own_method: false
+- claim_id: PMC11411778.c43
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BigSur
+  task:
+    label: Within-set links across eight functional sets
+  comparison_outcome: standalone
+  metrics:
+  - name: min_percent
+    higher_is_better: true
+    method_value: 1
+  - name: max_percent
+    higher_is_better: true
+    method_value: 30
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Using BigSur, the proportion of links that were in-community varied between ~ 1% and 30% depending on the gene
+      set, usually increasing as the equivalent PCC threshold was made more stringent.
+  notes: Approximate endpoints.
+  is_authors_own_method: true
+- claim_id: PMC11411778.c44
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Uncorrected Pearson correlation
+  task:
+    label: Within-set links across eight functional sets
+  comparison_outcome: standalone
+  metrics:
+  - name: min_percent
+    higher_is_better: true
+    method_value: 0.2
+  - name: max_percent
+    higher_is_better: true
+    method_value: 1
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Using uncorrected PCCs, the proportion of in-community links varied between 0.2% and 1% and did not change appreciably
+      with PCC threshold.
+  is_authors_own_method: false
+- claim_id: PMC11411778.c45
+  subject:
+    kind: measured_outcome
+    label: correlated induced genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: treated cells
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: Within the treated group we found 313 of these genes were also correlated with each other in a single, large community
+      (Fig.
+  reported_stats:
+    numerator: 313
+  significance: not_tested
+- claim_id: PMC11411778.c46
+  subject:
+    kind: measured_outcome
+    label: correlated induced genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: control cells
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: Interestingly, 45 of these genes were correlated in control cells as well (Fig.
+  reported_stats:
+    numerator: 45
+  significance: not_tested
+- claim_id: PMC11411778.c47
+  subject:
+    kind: measured_outcome
+    label: positive MUC16 correlates
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: treated cells
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: We found 168 genes to be significantly positively correlated with MUC16 in IL13-treated cells (Fig. S9/Additional
+      file 11), only 23 of which were among those differentially expressed in response to IL13 [76].
+  reported_stats:
+    total: 168
+    differentially_expressed: 23
+  significance: not_tested
+- claim_id: PMC11411778.c48
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: MUC4
+    id: ENSG00000145113
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: We found 168 genes to be significantly positively correlated with MUC16 in IL13-treated cells (Fig. S9/Additional
+      file 11), only 23 of which were among those differentially expressed in response to IL13 [76]. Among the remaining 145
+      genes were found MUC4, another mucin gene; SYTL2, a paralog of SYT2, which encodes a limiting factor in mucin secretion
+      [77]; and THSD7B, which encodes a direct interactor of SYT2 and SYTL2.
+  comparison:
+    type: continuous
+  significance: significant
+- claim_id: PMC11411778.c49
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: SYTL2
+    id: ENSG00000137501
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: We found 168 genes to be significantly positively correlated with MUC16 in IL13-treated cells (Fig. S9/Additional
+      file 11), only 23 of which were among those differentially expressed in response to IL13 [76]. Among the remaining 145
+      genes were found MUC4, another mucin gene; SYTL2, a paralog of SYT2, which encodes a limiting factor in mucin secretion
+      [77]; and THSD7B, which encodes a direct interactor of SYT2 and SYTL2.
+  comparison:
+    type: continuous
+  significance: significant
+- claim_id: PMC11411778.c50
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: THSD7B
+    id: ENSG00000144229
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: We found 168 genes to be significantly positively correlated with MUC16 in IL13-treated cells (Fig. S9/Additional
+      file 11), only 23 of which were among those differentially expressed in response to IL13 [76]. Among the remaining 145
+      genes were found MUC4, another mucin gene; SYTL2, a paralog of SYT2, which encodes a limiting factor in mucin secretion
+      [77]; and THSD7B, which encodes a direct interactor of SYT2 and SYTL2.
+  comparison:
+    type: continuous
+  significance: significant
+- claim_id: PMC11411778.c51
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: PDE4D
+    id: ENSG00000113448
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c52
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: PTPRD
+    id: ENSG00000153707
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c53
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: RBFOX1
+    id: ENSG00000078328
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c54
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: ROBO2
+    id: ENSG00000185008
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c55
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: RYR2
+    id: ENSG00000198626
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c56
+  subject:
+    kind: rna
+    label: MUC16
+    id: ENSG00000181143
+  predicate: associated_with
+  object:
+    kind: rna
+    label: ROBO1
+    id: ENSG00000169855
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S9
+    quote: 'Also among the genes that correlated with MUC16 in IL13-treated cells were 5 of 11 genes previously identified
+      by GWAS as associated with risk of childhood asthma: PDE4D, PTPRD, RBFOX1, ROBO2, and RYR2 [78]; MUC16 also correlated
+      with ROBO1, which encodes an interaction partner of ROBO2.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11411778.c57
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BigSur
+  task:
+    label: Correlations in independent synthetic data
+  comparison_outcome: standalone
+  metrics:
+  - name: error_count
+    higher_is_better: false
+    method_value: 0
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: In contrast, PCC′, calculated from unnormalized data, did much better, producing fewer than 78,000 false correlations,
+      as judged using the Fischer formula, and no correlations, positive or negative, when the FDR was appropriately calculated
+      using BigSur.
+  is_authors_own_method: true
+- claim_id: PMC11411778.c58
+  subject:
+    kind: measured_outcome
+    label: number of correlations
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: metacell aggregation
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: Consistent with what was seen with synthetic data, grouping produced many more correlations than BigSur, although
+      the use of modified corrected Pearson residuals reduced this to some extent (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: BigSur
+  significance: not_reported
+- claim_id: PMC11411778.c59
+  subject:
+    kind: measured_outcome
+    label: protein interaction enrichment
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: metacell aggregation
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: In contrast, even though grouping into metacells identified significant correlations among more total gene pairs
+      with known protein-protein interactions, the enrichment over what would have been expected by chance was less than two-fold,
+      suggesting an accuracy barely better than chance levels.
+  comparison:
+    type: two_group
+    comparator:
+      label: BigSur
+  notes: Below twofold for grouped cells versus over sevenfold for BigSur.
+  significance: not_reported

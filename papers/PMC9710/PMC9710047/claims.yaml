@@ -1,0 +1,955 @@
+schema_version: '0.4'
+paper_id: PMC9710047
+claims:
+- claim_id: PMC9710047.c01
+  subject:
+    kind: measured_outcome
+    label: Stripes and dots at TAD borders
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated loop extrusion contacts
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: A rendering of the resulting loop extrusion molecular contacts heatmaps show characteristic stripe and dot patterns
+      at TAD borders (Fig. 2A).
+  significance: not_tested
+- claim_id: PMC9710047.c02
+  subject:
+    kind: measured_outcome
+    label: Nested domains with enriched internal contacts
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated TAD contacts
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: Simulated TAD contacts show enrichment of contacts within TADs, including a nested structure of the TADs (Fig.
+      2B).
+  significance: not_tested
+- claim_id: PMC9710047.c03
+  subject:
+    kind: measured_outcome
+    label: Resemblance to Micro-C and Hi-C patterns
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: combined simulated contacts
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: In combination, these patterns resemble well-characterized patterns observed in Micro-C and Hi-C data (Fig. 2C).Fig.
+  significance: not_tested
+- claim_id: PMC9710047.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE
+    version: 1.0.0-rc.7
+  task:
+    label: Agreement with OpenMM contact maps across five regions
+  comparison_outcome: standalone
+  metrics:
+  - name: pearson_correlation
+    higher_is_better: true
+    method_value: 0.93
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2 Figure S2
+    quote: 'In general, MoDLE produces contact patterns similar to OpenMM (Fig. 2D and Additional file 2: Fig. S1), and MoDLE
+      output and OpenMM correlate strongly (Pearson ρ = 0.93; see Additional file 2: Fig. S2).'
+  notes: OpenMM maps are the comparison target.
+  is_authors_own_method: true
+- claim_id: PMC9710047.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE
+    version: 1.0.0-rc.7
+  task:
+    label: Pixel classification of stripe and dot features in H1-hESC maps
+  comparison_outcome: outperforms
+  metrics:
+  - name: median_pixel_accuracy
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.68
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: By comparing contacts with corresponding Micro-C and Hi-C data (Fig. 2D), we see a median pixel accuracy (i.e.,
+      the ability to correctly classify pixels as a dot/stripe or not, relative to all pixels; see Methods) of 0.69 for MoDLE
+      and 0.68 for OpenMM, signifying that MoDLE indeed simulates contacts observed in Micro-C similar to OpenMM (Fig. 2E).
+  notes: Authors describe similar performance. Numeric advantage only, no significance test reported. Five genomic regions.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: OpenMM
+- claim_id: PMC9710047.c06
+  subject:
+    kind: measured_outcome
+    label: long-range contact enrichment
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: MoDLE output
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2 Figure S3
+    quote: Therefore, long-range contacts (~2-3 Mbp) are generally not as enriched in the MoDLE output as these contacts are
+      mainly compartmental or dominated by random polymer interactions.
+  comparison:
+    type: two_group
+    comparator:
+      label: OpenMM output
+  notes: About 2–3 Mbp.
+  significance: not_reported
+- claim_id: PMC9710047.c07
+  subject:
+    kind: measured_outcome
+    label: MoDLE and OpenMM agreement
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: short-range contacts
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2 Figure S3
+    quote: 'This can be seen when employing a diagonal-by-diagonal correlation between MoDLE and OpenMM, which shows that
+      the two methods correlate better at short range contacts than at long range contacts (see Additional file 2: Fig. S3).'
+  comparison:
+    type: two_group
+    comparator:
+      label: long-range contacts
+  significance: not_reported
+- claim_id: PMC9710047.c08
+  subject:
+    kind: measured_outcome
+    label: MoDLE and OpenMM agreement
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: A compartment
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2 Figure S5
+    quote: 'Comparing the output of MoDLE and OpenMM in A and B compartments separately shows minimal difference of performance
+      between compartments (Additional file 2: Fig. S5).'
+  comparison:
+    type: two_group
+    comparator:
+      label: B compartment
+  notes: Minimal difference reported. No test stated.
+  significance: not_reported
+- claim_id: PMC9710047.c09
+  subject:
+    kind: measured_outcome
+    label: TAD insulation
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: simulated CTCF depletion
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2F
+    quote: Altering MoDLE's input parameters to in silico mimicking depletion of CTCF and WAPL shows an expected loss of TAD
+      insulation patterns [27] upon in silico depletion of CTCF and more pronounced stripe and dot patterns [22] when mimicking
+      WAPL depletion (Fig. 2F).
+  comparison:
+    type: two_group
+    comparator:
+      label: simulated wild type
+  significance: not_reported
+- claim_id: PMC9710047.c10
+  subject:
+    kind: measured_outcome
+    label: stripe and dot prominence
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: simulated WAPL depletion
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2F
+    quote: Altering MoDLE's input parameters to in silico mimicking depletion of CTCF and WAPL shows an expected loss of TAD
+      insulation patterns [27] upon in silico depletion of CTCF and more pronounced stripe and dot patterns [22] when mimicking
+      WAPL depletion (Fig. 2F).
+  comparison:
+    type: two_group
+    comparator:
+      label: simulated wild type
+  significance: not_reported
+- claim_id: PMC9710047.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE
+    version: 1.0.0-rc.3
+  task:
+    label: Human genome-wide simulation of over 370 million contacts
+  comparison_outcome: standalone
+  metrics:
+  - name: server_A_elapsed_seconds
+    higher_is_better: false
+    method_value: 40
+    approximate: true
+  - name: laptop_A_elapsed_minutes
+    higher_is_better: false
+    method_value: 5
+    approximate: true
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: A genome-wide run with default settings, simulating loop extrusion on the entire human genome using barriers from
+      H1-hESC (38,815 CTCF barriers and 61,766 LEFs; see Methods) takes ~40 s on a compute server (server A; see Table 1)
+      and ~5 min on a laptop (laptop A; see Table 1), generating over 370 million contacts.
+  notes: Approximate default-run times in text. Table 1 identifies hardware.
+  is_authors_own_method: true
+- claim_id: PMC9710047.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE
+    version: 1.0.0-rc.3
+  task:
+    label: Simulate artificial regions from 1 to 500 Mbp with 52 CPU cores
+  comparison_outcome: standalone
+  metrics:
+  - name: smallest_region_seconds
+    higher_is_better: false
+    method_value: 0.7
+  - name: largest_region_seconds
+    higher_is_better: false
+    method_value: 71
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx2
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: The resulting comparisons show that MoDLE simulations using 52 CPU cores complete within 0.7-71 s from the smallest
+      to the largest genome region.
+  notes: Ten repeats for MoDLE. OpenMM ran only through 250 Mbp.
+  is_authors_own_method: true
+- claim_id: PMC9710047.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE
+    version: 1.0.0-rc.3
+  task:
+    label: Relative execution speed on compared synthetic genome regions
+  comparison_outcome: outperforms
+  metrics:
+  - name: minimum_speed_ratio
+    higher_is_better: true
+    method_value: 4000
+    comparator_value: 1
+  - name: maximum_speed_ratio
+    higher_is_better: true
+    method_value: 5000
+    comparator_value: 1
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx2
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: For the compared genome regions, MoDLE is 4000-5000 times faster than OpenMM (Fig. 3A).
+  notes: Speed ratios relative to OpenMM. Ten MoDLE and five OpenMM repeats. Text cites 3A while the caption assigns runtime
+    to 3B.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: OpenMM
+- claim_id: PMC9710047.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE multithreaded
+    version: 1.0.0-rc.3
+  task:
+    label: Simulate a 500 Mbp region
+  comparison_outcome: outperforms
+  metrics:
+  - name: elapsed_minutes
+    higher_is_better: false
+    method_value: 1
+    comparator_value: 12
+    approximate: true
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx2
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: With multithreading (52 CPU cores on server B; see Table 1), MoDLE can simulate loop extrusion contacts for a genome
+      size of 500 Mbp in a little over one minute (Fig. 3C). Using a single thread (1 CPU core on server B; see Table 1),
+      the same run takes around 12 minutes (Fig. 3C), which is still reasonable from a practical perspective and much faster
+      than GPU accelerated OpenMM simulations.
+  notes: A little over one minute on 52 cores versus around 12 minutes on one core.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: MoDLE single thread
+- claim_id: PMC9710047.c15
+  subject:
+    kind: measured_outcome
+    label: peak memory below 200 Mbp
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: MoDLE
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Comparing peak memory usage, MoDLE uses less memory than OpenMM for regions smaller than 200 Mbp and requires more
+      memory for larger systems.
+  comparison:
+    type: two_group
+    comparator:
+      label: OpenMM
+  significance: not_reported
+- claim_id: PMC9710047.c16
+  subject:
+    kind: measured_outcome
+    label: peak memory for larger systems
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: MoDLE
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Comparing peak memory usage, MoDLE uses less memory than OpenMM for regions smaller than 200 Mbp and requires more
+      memory for larger systems.
+  comparison:
+    type: two_group
+    comparator:
+      label: OpenMM
+  significance: not_reported
+- claim_id: PMC9710047.c17
+  subject:
+    kind: measured_outcome
+    label: Linear increase in peak memory with region size
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: both simulators
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Nevertheless, memory usage of both MoDLE and OpenMM scales linearly for increasing genome region sizes and is for
+      all practical purposes within reasonable limits on today's computers regardless of genome size (Fig. 3A, B).
+  significance: not_tested
+- claim_id: PMC9710047.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MoDLE 52 cores
+    version: 1.0.0-rc.3
+  task:
+    label: Simulate the human genome on 52 cores versus one core
+  comparison_outcome: outperforms
+  metrics:
+  - name: elapsed_seconds
+    higher_is_better: false
+    method_value: 108
+    comparator_value: 4860
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx3
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: Simulating loop extrusion on the human genome takes from 1 h and 21 min (1 CPU core on server B; see Table 1) to
+      1 min and 48 s (52 CPU cores on server B; see Table 1).
+  notes: Converted from 1 min 48 s and 1 h 21 min. The reported server B specification lists two 20-core processors.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: MoDLE one core
+- claim_id: PMC9710047.c19
+  subject:
+    kind: measured_outcome
+    label: Non-linear peak memory behavior
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: multi-chromosome runs
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: When simulating more than one chromosome, peak memory usage does not follow a simple linear pattern (Fig. 3D),
+      as it is affected by the order in which simulation tasks are executed.
+  significance: not_tested
+- claim_id: PMC9710047.c20
+  subject:
+    kind: measured_outcome
+    label: Near-optimal execution time scaling
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: one to 52 CPU cores
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: Increasing the number of CPU cores from 1 to 52, MoDLE execution time scales close to theoretical optimum (see
+      the "Methods" section for details) (Fig. 3D; blue lines).
+  significance: not_tested
+- claim_id: PMC9710047.c21
+  subject:
+    kind: measured_outcome
+    label: peak memory use
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: more CPU cores
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: Memory usage increases with the number of CPU cores, but never beyond reasonable limits on modern computers (Fig.
+      3D; orange line).
+  comparison:
+    type: two_group
+    comparator:
+      label: fewer CPU cores
+  significance: not_reported
+- claim_id: PMC9710047.c22
+  subject:
+    kind: measured_outcome
+    label: Multiple near-optimal occupancy and transition combinations
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: CTCF simulations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B-C
+    quote: 4B), the optimization procedure revealed a range of near-optimal combinations of transition probabilities and CTCF
+      occupancy probabilities instead of a single, optimal combination (Fig.
+  significance: not_tested
+- claim_id: PMC9710047.c23
+  subject:
+    kind: measured_outcome
+    label: Near-optimal Micro-C agreement
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: low stability and high modeled occupancy
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B-C
+    quote: However, low binding stabilites (PUU < 0.8) can also yield near-optimal concordance with the Micro-C data when
+      CTCF occupancies >0.9.
+  significance: not_tested
+- claim_id: PMC9710047.c24
+  subject:
+    kind: measured_outcome
+    label: Reproduction of many Micro-C and Hi-C features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: uniform optimized probabilities
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: The resulting comparison shows that even uniform, optimized CTCF binding probabilities (Fig. 4C red star) can recapitulate
+      many of the features seen in Micro-C and Hi-C data (Fig. 4D).
+  significance: not_tested
+- claim_id: PMC9710047.c25
+  subject:
+    kind: measured_outcome
+    label: Unrealistic contact patterns
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: suboptimal or non-optimal combinations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Selecting a suboptimal or non-optimal combination of parameters (Fig. 4C, green triangle and blue square) results
+      in unrealistic contact patterns (Fig. 4D; Additional file 2: Fig. S11 for an extensive comparison of different parameter
+      combinations).'
+  significance: not_tested
+- claim_id: PMC9710047.c26
+  subject:
+    kind: measured_outcome
+    label: Modeled high CTCF occupancy with low stability
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: dynamic exchange maintaining loops
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    quote: Notably, the latter parameter combination is compatible with a dynamic exchange model where CTCF transiently occupies
+      its motif instances but still maintains stable loops [42].
+  supported_by_claims:
+  - PMC9710047.c23
+  - PMC9710047.c22
+  notes: Interpreted as compatible with dynamic exchange. The fit is not unique.
+- claim_id: PMC9710047.c27
+  subject:
+    kind: measured_outcome
+    label: Merged centromeric and telomeric domains
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: modeled HoxD border loss
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: MoDLE correctly predicts that loops protrude beyond the deleted borders merging the two (C-Dom and T-Dom) TADs
+      (Fig. 5).
+  significance: not_tested
+- claim_id: PMC9710047.c28
+  subject:
+    kind: measured_outcome
+    label: Resilience to partial disruption
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: modeled HoxD domain boundary
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D-E
+    quote: We also confirm that the border is highly resilient and requires a deletion of a large region encompassing the
+      entire HoxD cluster to merge the TADs (see Fig. 5D-E).
+  significance: not_tested
+- claim_id: PMC9710047.c29
+  subject:
+    kind: measured_outcome
+    label: Altered enhancer interactions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: predicted domain merger
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: Inspecting enhancer signals in the region (Fig. 5E upper panel) confirms that the merging of the two domains indeed
+      involves a rewiring of interactions of several enhancer elements, and a depletion of stripes at their borders.
+  significance: not_tested
+- claim_id: PMC9710047.c30
+  subject:
+    kind: measured_outcome
+    label: border stripe signal
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted domain merger
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: Inspecting enhancer signals in the region (Fig. 5E upper panel) confirms that the merging of the two domains indeed
+      involves a rewiring of interactions of several enhancer elements, and a depletion of stripes at their borders.
+  comparison:
+    type: two_group
+    comparator:
+      label: modeled wild type
+  significance: not_reported
+- claim_id: PMC9710047.c31
+  subject:
+    kind: measured_outcome
+    label: Reproduction of Micro-C patterns
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: inferred individual barriers without ChIP-seq input
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A-B
+    quote: A comparison of the input Micro-C data (Fig. 6A) and the corresponding optimized MoDLE output (Fig. 6B) shows that
+      even without ChIP-seq information, MoDLE can be used to infer CTCF barrier occupancies individually to reproduce patterns
+      seen in the Micro-C data.
+  significance: not_tested
+- claim_id: PMC9710047.c32
+  subject:
+    kind: measured_outcome
+    label: Similar domain and border placements
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Micro-C fit and RAD21-based output
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B-C
+    quote: Comparing this MoDLE output with the corresponding output from MoDLE based on Rad21 ChIP-seq data (Fig. 6C) shows
+      that TADs and borders are placed in analogous regions, yet with local differences in barrier strengths and stripe lengths.
+  significance: not_tested
+- claim_id: PMC9710047.c33
+  subject:
+    kind: measured_outcome
+    label: local barrier strengths
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: Micro-C fit
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B-C
+    quote: Comparing this MoDLE output with the corresponding output from MoDLE based on Rad21 ChIP-seq data (Fig. 6C) shows
+      that TADs and borders are placed in analogous regions, yet with local differences in barrier strengths and stripe lengths.
+  comparison:
+    type: two_group
+    comparator:
+      label: RAD21-based output
+  significance: not_reported
+- claim_id: PMC9710047.c34
+  subject:
+    kind: measured_outcome
+    label: stripe lengths
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: Micro-C fit
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B-C
+    quote: Comparing this MoDLE output with the corresponding output from MoDLE based on Rad21 ChIP-seq data (Fig. 6C) shows
+      that TADs and borders are placed in analogous regions, yet with local differences in barrier strengths and stripe lengths.
+  comparison:
+    type: two_group
+    comparator:
+      label: RAD21-based output
+  significance: not_reported
+- claim_id: PMC9710047.c35
+  subject:
+    kind: measured_outcome
+    label: Frequent peak and valley correspondence
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: modeled profiles and CTCF and RAD21 ChIP-seq
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6E-G
+    quote: Comparing these with ChIP-seq profiles of CTCF and Rad21 (Fig. 6F and G, respectively) shows that peaks and valleys
+      coincide in a large fraction of regions, signifying that MoDLE can indeed infer biologically meaningful signals from
+      its input data.
+  significance: not_tested
+- claim_id: PMC9710047.c36
+  subject:
+    kind: measured_outcome
+    label: Individual barrier occupancy inference
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: agreement with CTCF and cohesin profiles
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    quote: We conclude that MoDLE, in the absence of ChIP-seq input data, can reliably infer CTCF occupancies of individual
+      barriers to simulate loop extrusion contact patterns and to recapitulate binding profiles of CTCF and cohesin ChIP-seq
+      data.Fig.
+  supported_by_claims:
+  - PMC9710047.c35
+  - PMC9710047.c32
+  - PMC9710047.c31
+  notes: Authors infer that Micro-C can recover occupancy information. The comparison covers a chromosome 1 region.
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC9710047.c13
+  statements:
+  - locator:
+      section: Results
+    quote: For the compared genome regions, MoDLE is 4000-5000 times faster than OpenMM (Fig. 3A).
+  - locator:
+      section: Results
+      figure_or_table: Figure 3B
+    quote: B Median elapsed execution time (hours) of MoDLE with multithreading (blue), OpenMM with CPU (gray), OpenMM with
+      GPU (orange), and the ratio of OpenMM (GPU) to MoDLE.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC9710047.c18
+  statements:
+  - locator:
+      section: Results
+    quote: Simulating loop extrusion on the human genome takes from 1 h and 21 min (1 CPU core on server B; see Table 1) to
+      1 min and 48 s (52 CPU cores on server B; see Table 1).
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: Server B 2xIntel Xeon Gold 6138 (2x 20 cores) 192 GB (12x 16 GB, RDIMM DDR4 2666 MT/s six-channel) RHEL 7.9.2009
+      (Linux v3.10.0-1160.6.1)
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC9710047.c21
+  statements:
+  - locator:
+      section: Results
+    quote: Memory usage increases with the number of CPU cores, but never beyond reasonable limits on modern computers (Fig.
+      3D; orange line).
+  - locator:
+      section: Results
+      figure_or_table: Figure 3D
+    quote: Blue line shows elapsed wall clock time (hours), whereas the orange line shows the CPU time (hours). The dotted
+      line illustrates the corresponding theoretical perfect scaling of the executing time. Green line shows median peak memory
+      usage (right axis; MB)

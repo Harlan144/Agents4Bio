@@ -1,0 +1,782 @@
+schema_version: '0.4'
+paper_id: PMC13003690
+claims:
+- claim_id: PMC13003690.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Constraint-based metabolic modeling
+  task:
+    label: Prediction of proliferation rates
+  comparison_outcome: standalone
+  metrics:
+  - name: pearson_r
+    higher_is_better: true
+    method_value: 0.5386
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: This comparison informed a significantly positive correlation (r) between experimental proliferation rates and
+      constraint-based modelling predictions (0.5386) (p < 0.0001), confirming that these metabolic models were able to recapitulate
+      the proliferation rate for the majority of in vitro cell lines.
+  notes: Positive correlation with experimental values, p below 0.0001.
+- claim_id: PMC13003690.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Constraint-based metabolic modeling
+  task:
+    label: Agreement with measured gene dependencies
+  comparison_outcome: standalone
+  metrics:
+  - name: significant_models
+    higher_is_better: true
+    method_value: 13
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: This analysis showed that there was a significant correlation between model predictions and CCLE experimental gene
+      dependency scores for 13 out of 17 models evaluated, indicating that these 13 models could accurately predict the proliferation
+      effect of a gene deletion.
+  notes: 13 of 17 models. The mean correlation in this subset was negative.
+- claim_id: PMC13003690.c03
+  subject:
+    kind: measured_outcome
+    label: predicted proliferation reduction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: enzyme gene deletion simulations
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Of these 3,628 total genes, simulations indicated that the deletion of 760 genes would reduce cell proliferation
+      (defined as a reduction in predicted proliferation rate of at least 5% compared with the original cell line-specific
+      model prediction).
+  reported_stats:
+    numerator: 760
+    denominator: 3628
+  significance: not_tested
+- claim_id: PMC13003690.c04
+  subject:
+    kind: measured_outcome
+    label: variability of predicted proliferation effect
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: TPI1 deletion simulation
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: When a full gene deletion was simulated across cell line-specific models, TPI1 showed better consistency than the
+      ATP synthase targets, with a predicted proliferation effect standard deviation of less than 10%, compared with 15% and
+      24% for ATP5MC2/3 and ATP5MK, respectively (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: ATP synthase targets
+  significance: not_reported
+- claim_id: PMC13003690.c05
+  subject:
+    kind: measured_outcome
+    label: predicted proliferation rate
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: graded TPI1 suppression
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: Models predicted that TPI1 had the most 'titratable' knockdown phenotype, as indicated by a smoother decline in
+      proliferation rate as a greater proportion of the gene was knocked down in silico (Fig.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC13003690.c06
+  subject:
+    kind: protein
+    label: TPI1
+    id: ENSG00000111669
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: serous ovarian tumor
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Using publicly available data from the Clinical Proteomic Tumor Analysis Consortium, there is a significantly (p-value
+      < 0.0001) higher expression of TPI1 in serous ovarian tumour samples compared with normal tissue samples (Fig.
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: normal tissue
+  significance: significant
+- claim_id: PMC13003690.c07
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation
+  direction: decrease
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B-C
+    quote: Across a 10-day colony formation assay, TPI1 knockdown in the OV56 cell line resulted in smaller and fewer colonies
+      (Fig. 3b), which equated to approximately 20% of the survival of the non-targeting siRNA (NT siRNA) control, with statistical
+      significance (Fig. 3c).
+  reported_stats:
+    percent_of_control: 20
+    approximate: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: significant
+- claim_id: PMC13003690.c08
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: proliferation beyond 80 hours
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: For both cell lines, a reduction in proliferation could be observed past 80 h of culture with siTPI1 or siMYC transfection,
+      suggesting TPI1 regulates cell proliferation in a similar manner to the MYC oncogene (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_reported
+- claim_id: PMC13003690.c09
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: proliferation beyond 80 hours
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: For both cell lines, a reduction in proliferation could be observed past 80 h of culture with siTPI1 or siMYC transfection,
+      suggesting TPI1 regulates cell proliferation in a similar manner to the MYC oncogene (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_reported
+- claim_id: PMC13003690.c10
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D-E
+    quote: In the A549 lung adenocarcinoma cell line, TPI1 knockdown reduced colony formation potential (Fig. 3d), which indicated
+      significance when quantified (Fig. 3e).
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  notes: Significant reduction.
+  significance: significant
+- claim_id: PMC13003690.c11
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: proliferation beyond 80 hours
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: For both cell lines, a reduction in proliferation could be observed past 80 h of culture with siTPI1 or siMYC transfection,
+      suggesting TPI1 regulates cell proliferation in a similar manner to the MYC oncogene (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_reported
+- claim_id: PMC13003690.c12
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: proliferation beyond 80 hours
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: For both cell lines, a reduction in proliferation could be observed past 80 h of culture with siTPI1 or siMYC transfection,
+      suggesting TPI1 regulates cell proliferation in a similar manner to the MYC oncogene (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_reported
+- claim_id: PMC13003690.c13
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: short-term proliferation
+  direction: 'null'
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: In addition, the standard deviation (0.24) about the mean proliferation effect (0.89) for OV56 extended above 1,
+      showing that the proliferation effect of siTPI1 in the shorter term was not significant.
+  reported_stats:
+    mean_ratio: 0.89
+    sd: 0.24
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_significant
+- claim_id: PMC13003690.c14
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: decreases
+  object:
+    kind: rna
+    label: TPI1
+    id: ENSG00000111669
+  direction: decrease
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Gene expression results confirmed the successful knockdown of TPI1, where only 14% of transcripts remained in the
+      TPI1 knockdown sample, compared with the NT siRNA control (Fig.
+  reported_stats:
+    percent_remaining: 14
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: not_reported
+- claim_id: PMC13003690.c15
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TPI1
+      id: ENSG00000111669
+  predicate: increases
+  object:
+    kind: rna
+    label: CDH1
+    id: ENSG00000039068
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Results indicated there was a 'hub' of gene interactions centred on the cadherin-1 (CDH1/E-cadherin) gene, which
+      was upregulated by 1.05-fold in the siTPI1 samples (padj = 0.000927) (Fig.
+  reported_stats:
+    p_adjust: 0.000927
+    fold_change: 1.05
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA
+  significance: significant
+- claim_id: PMC13003690.c16
+  subject:
+    kind: measured_outcome
+    label: transcriptome shifts
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: OV56 TPI1 knockdown
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: There were 2,419 genes upregulated, and 2,584 genes downregulated in the siTPI1 condition compared with NT siRNA
+      control (FDR < 0.05 and Log2FC > 0) (Fig.
+  reported_stats:
+    upregulated: 2419
+    downregulated: 2584
+  significance: not_tested
+- claim_id: PMC13003690.c17
+  subject:
+    kind: measured_outcome
+    label: predicted inhibition of cellular homeostasis
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TPI1 knockdown transcriptome
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: In addition, cellular homeostasis was downregulated in the siTPI1 condition (Fig.
+  notes: Inferred from RNA abundance.
+  significance: not_tested
+- claim_id: PMC13003690.c18
+  subject:
+    kind: measured_outcome
+    label: predicted activation of apoptosis
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TPI1 knockdown transcriptome
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Concordant with published results obtained in Sertoli cells exposed to miRNA-mediated TPI1 inhibition [28], functional
+      annotation suggested that the knockdown of TPI1 in OV56 promoted cellular apoptosis, and 'apoptosis of tumour cell lines'
+      (Fig.
+  notes: Inferred from RNA abundance.
+  significance: not_tested
+- claim_id: PMC13003690.c19
+  subject:
+    kind: measured_outcome
+    label: predicted inhibition of integrin cell surface interactions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TPI1 knockdown transcriptome
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: These could provide a molecular mechanism for the reduced cellular proliferation upon TPI1 knockdown, for example,
+      integrin cell surface interactions were predicted to be downregulated (Fig.
+  notes: Inferred from RNA abundance.
+  significance: not_tested
+- claim_id: PMC13003690.c20
+  subject:
+    kind: measured_outcome
+    label: predicted inhibition of protein kinase A signaling
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TPI1 knockdown transcriptome
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Furthermore, pathway analysis predicted the downregulation of protein kinase A signalling upon TPI1 knockdown (Fig.
+  notes: Inferred from RNA abundance.
+  significance: not_tested
+- claim_id: PMC13003690.c21
+  subject:
+    kind: measured_outcome
+    label: predicted activation of PPAR signaling
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TPI1 knockdown transcriptome
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: RNAseq analysis also indicated that TPI1 knockdown activates the PPAR signalling pathway (Fig.
+  notes: Inferred from RNA abundance.
+  significance: not_tested
+- claim_id: PMC13003690.c22
+  subject:
+    kind: gene_set
+    label: Cellular movement network
+    defined_as: Network of genes responding to TPI1 knockdown
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial invasion
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Network analysis reported statistically significant connections to 'invasion of epithelial cells' (p = 0.00142)
+      and 'migration of ovarian cancer cells' (p = 5.31 × 10-5), via multiple genes (Fig.
+  reported_stats:
+    p_value: 0.00142
+  comparison:
+    type: two_group
+    comparator:
+      label: background gene set
+  significance: significant
+- claim_id: PMC13003690.c23
+  subject:
+    kind: gene_set
+    label: Cellular movement network
+    defined_as: Network of genes responding to TPI1 knockdown
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: ovarian cancer cell migration
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Network analysis reported statistically significant connections to 'invasion of epithelial cells' (p = 0.00142)
+      and 'migration of ovarian cancer cells' (p = 5.31 × 10-5), via multiple genes (Fig.
+  reported_stats:
+    p_value: 5.31e-05
+  comparison:
+    type: two_group
+    comparator:
+      label: background gene set
+  significance: significant
+- claim_id: PMC13003690.c24
+  subject:
+    kind: protein
+    label: TPI1
+    id: ENSG00000111669
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: ovarian cancer cell proliferation
+  direction: not_stated
+  context_id: ctx3
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 7
+    quote: Combined with our experimental data indicating roles in cell proliferation and colony formation, we propose a speculative
+      mechanistic model for TPI1 in ovarian cancer (Fig. 7b). Within this model, we evaluated specific gene-gene interactions
+      to propose signalling pathways that may mediate the activity of TPI1. It is important to note however, that these proposed
+      pathways and associations have been included on the basis of co-mention with TPI1 in other cancer types, and not on
+      our own evidence for direct connection of TPI1 and these genes in ovarian cancer.
+  supported_by_claims:
+  - PMC13003690.c23
+  - PMC13003690.c22
+  notes: The proposed signaling network draws partly on other tumor types and remains speculative.
+- claim_id: PMC13003690.c25
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Human1 deletion simulation for TPI1
+  task:
+    label: Flux similarity to OV56 transcriptome-constrained knockdown model
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy
+    higher_is_better: true
+    method_value: 0.619
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: When accuracy scores were compared between in silico gene deletion models and the 'real-world' siTPI1 knockdown
+      model, the highest similarity (accuracy score of 0.619, compared with a mean of 0.375) was obtained between the 'real-world'
+      siTPI1 model and the in silico TPI1 deletion model, meaning the null hypothesis could be rejected (Fig.
+- claim_id: PMC13003690.c26
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Human1 deletion simulation for SPTLC1
+  task:
+    label: Flux similarity to OV56 transcriptome-constrained knockdown model
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy
+    higher_is_better: true
+    method_value: 0.604
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Other genes that when deleted in silico closely resembled the 'real-world' siTPI1 model were serine palmitoyltransferase
+      long chain base subunits 1,2 and 3 (SPTLC1, SPTLC2 and SPTLC3) and 3-ketodihydrosphingosine reductase (KDSR), with scores
+      of 0.604, 0.616, 0.609 and 0.610, respectively (Fig.
+- claim_id: PMC13003690.c27
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Human1 deletion simulation for SPTLC2
+  task:
+    label: Flux similarity to OV56 transcriptome-constrained knockdown model
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy
+    higher_is_better: true
+    method_value: 0.616
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Other genes that when deleted in silico closely resembled the 'real-world' siTPI1 model were serine palmitoyltransferase
+      long chain base subunits 1,2 and 3 (SPTLC1, SPTLC2 and SPTLC3) and 3-ketodihydrosphingosine reductase (KDSR), with scores
+      of 0.604, 0.616, 0.609 and 0.610, respectively (Fig.
+- claim_id: PMC13003690.c28
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Human1 deletion simulation for SPTLC3
+  task:
+    label: Flux similarity to OV56 transcriptome-constrained knockdown model
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy
+    higher_is_better: true
+    method_value: 0.609
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Other genes that when deleted in silico closely resembled the 'real-world' siTPI1 model were serine palmitoyltransferase
+      long chain base subunits 1,2 and 3 (SPTLC1, SPTLC2 and SPTLC3) and 3-ketodihydrosphingosine reductase (KDSR), with scores
+      of 0.604, 0.616, 0.609 and 0.610, respectively (Fig.
+- claim_id: PMC13003690.c29
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Human1 deletion simulation for KDSR
+  task:
+    label: Flux similarity to OV56 transcriptome-constrained knockdown model
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy
+    higher_is_better: true
+    method_value: 0.61
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Other genes that when deleted in silico closely resembled the 'real-world' siTPI1 model were serine palmitoyltransferase
+      long chain base subunits 1,2 and 3 (SPTLC1, SPTLC2 and SPTLC3) and 3-ketodihydrosphingosine reductase (KDSR), with scores
+      of 0.604, 0.616, 0.609 and 0.610, respectively (Fig.
