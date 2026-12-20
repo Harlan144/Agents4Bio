@@ -1,0 +1,585 @@
+schema_version: '0.4'
+paper_id: PMC13252615
+claims:
+- claim_id: PMC13252615.c01
+  subject:
+    kind: measured_outcome
+    label: annotated mitochondria
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: single outer hair cell
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: For training SKOOTS segmentation and validating its performance, we manually annotated 722 mitochondria from a
+      single outer hair cell within a subvolume measuring 1968 (X) × 3528 (Y) × 201 (Z) voxels.
+  reported_stats:
+    numerator: 722
+  significance: not_tested
+- claim_id: PMC13252615.c02
+  subject:
+    kind: measured_outcome
+    label: mitochondrial volume
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: annotated mitochondria
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2g
+    quote: The average volume of annotated mitochondria was 0.038 ± 0.023 µm3, with an average surface area of 0.691 ± 0.381
+      µm2.
+  reported_stats:
+    mean: 0.038
+    spread: 0.023
+  notes: Volume in cubic micrometers and area in square micrometers. The caption identifies the 15th and 85th percentiles.
+  significance: not_tested
+- claim_id: PMC13252615.c03
+  subject:
+    kind: measured_outcome
+    label: mitochondrial surface area
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: annotated mitochondria
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2f
+    quote: The average volume of annotated mitochondria was 0.038 ± 0.023 µm3, with an average surface area of 0.691 ± 0.381
+      µm2.
+  reported_stats:
+    mean: 0.691
+    spread: 0.381
+  notes: Volume in cubic micrometers and area in square micrometers. The caption identifies the 15th and 85th percentiles.
+  significance: not_tested
+- claim_id: PMC13252615.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Mitochondrial segmentation in the full multicellular cochlear FIB-SEM volume
+  comparison_outcome: standalone
+  metrics:
+  - name: mitochondria_per_minute
+    higher_is_better: true
+    method_value: 267
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3k-m
+    quote: On consumer‐grade hardware, SKOOTS segmented 6897 mitochondria within a 6194 (X) × 4849 (Y) × 553 (Z) voxel 3D
+      EM dataset at 3.82 nm/px resolution (in X and Y) in 25.8 min, averaging 267 segmented mitochondria per minute.
+  notes: 6897 mitochondria in 25.8 minutes.
+  is_authors_own_method: true
+- claim_id: PMC13252615.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Separate adjacent mitochondria in the internal validation set
+  comparison_outcome: outperforms
+  metrics:
+  - name: undersegmentation_rate
+    higher_is_better: false
+    method_value: 1.04
+    comparator_value: 1.17
+    unit: percent
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+    quote: The affinity‐based approach frequently misclassified contacting mitochondria as a single object due to poor affinity
+      graph predictions at membrane contact points, resulting in under‐segmentation errors (Figure 4c,d). In contrast, SKOOTS
+      (Figure 4e-g) predicted distinct skeletons for each mitochondrion, enabling better separation of touching mitochondria
+      and resulting in fewer under‐segmentation errors. Under identical conditions for our validation dataset, affinity segmentation
+      resulted in an under‐segmentation rate of 1.17% vs. 1.04% with SKOOTS (Figure 5).
+  notes: The authors report fewer merged instances with SKOOTS.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Affinity-based segmentation
+  split_notes: Last 50 of 201 z-slices, with 198 manually annotated mitochondria. The same cell supplied the training slices.
+- claim_id: PMC13252615.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Separate adjacent mitochondria in the internal validation set
+  comparison_outcome: underperforms
+  metrics:
+  - name: oversegmentation_rate
+    higher_is_better: false
+    method_value: 0.56
+    comparator_value: 0
+    unit: percent
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+  notes: The affinity method had fewer oversegmentation errors.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Affinity-based segmentation
+  split_notes: Last 50 of 201 z-slices, with 198 manually annotated mitochondria. The same cell supplied the training slices.
+- claim_id: PMC13252615.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Separate adjacent mitochondria in the internal validation set
+  comparison_outcome: outperforms
+  metrics:
+  - name: oversegmentation_rate
+    higher_is_better: false
+    method_value: 0.56
+    comparator_value: 2.52
+    unit: percent
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Empanada
+  split_notes: Last 50 of 201 z-slices, with 198 manually annotated mitochondria. The same cell supplied the training slices.
+- claim_id: PMC13252615.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Separate adjacent mitochondria in the internal validation set
+  comparison_outcome: outperforms
+  metrics:
+  - name: undersegmentation_rate
+    higher_is_better: false
+    method_value: 1.04
+    comparator_value: 7.7
+    unit: percent
+    read_from_figure: true
+    approximate: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+  notes: Comparator percentage rounded to one decimal because of image resolution.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Empanada
+  split_notes: Last 50 of 201 z-slices, with 198 manually annotated mitochondria. The same cell supplied the training slices.
+- claim_id: PMC13252615.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Mask overlap for correctly identified mitochondria
+  comparison_outcome: outperforms
+  metrics:
+  - name: mean_intersection_over_union
+    higher_is_better: true
+    method_value: 0.91
+    approximate: true
+    read_from_figure: true
+    comparator_value: 0.69
+  - name: mean_dice
+    higher_is_better: true
+    method_value: 0.95
+    approximate: true
+    read_from_figure: true
+    comparator_value: 0.81
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5d,e
+    quote: SKOOTS achieved the highest precision, recall, and F1 score for mitochondria detection (Figure 5a-c), and outperformed
+      the other methods in average intersection over union (IoU) and Dice coefficient metrics (Figure 5d,e), indicating superior
+      segmentation accuracy.
+  notes: Visual estimates of the colored mean lines. The authors also report leading precision, recall and F1 across rejection
+    thresholds.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Affinity-based segmentation
+  split_notes: Last 50 z-slices of the annotated outer hair cell.
+- claim_id: PMC13252615.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Mask overlap for correctly identified mitochondria
+  comparison_outcome: outperforms
+  metrics:
+  - name: mean_intersection_over_union
+    higher_is_better: true
+    method_value: 0.91
+    approximate: true
+    read_from_figure: true
+    comparator_value: 0.84
+  - name: mean_dice
+    higher_is_better: true
+    method_value: 0.95
+    approximate: true
+    read_from_figure: true
+    comparator_value: 0.9
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5d,e
+    quote: SKOOTS achieved the highest precision, recall, and F1 score for mitochondria detection (Figure 5a-c), and outperformed
+      the other methods in average intersection over union (IoU) and Dice coefficient metrics (Figure 5d,e), indicating superior
+      segmentation accuracy.
+  notes: Visual estimates of the colored mean lines. The authors also report leading precision, recall and F1 across rejection
+    thresholds.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Empanada
+  split_notes: Last 50 z-slices of the annotated outer hair cell.
+- claim_id: PMC13252615.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SKOOTS
+  task:
+    label: Segment a 14.9 billion voxel FIB-SEM volume
+  comparison_outcome: underperforms
+  metrics:
+  - name: execution_time
+    higher_is_better: false
+    method_value: 25.8
+    comparator_value: 18.2
+    unit: minutes
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5h
+    quote: While SKOOTS was faster than the affinity‐based segmentation approach, it was slower than Empanada, taking 25.8
+      min to complete 1.49 × 1010 voxels in our validation dataset compared to 18.2 min for Empanada (Figure 5h).
+  notes: The comparison uses different architectures. Empanada had external pretraining.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Empanada
+- claim_id: PMC13252615.c12
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: outer hair cell loss
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a,c
+    quote: However, no hair cell loss was observed after 24 h (Figure 7a).
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 24 hours
+  significance: not_reported
+- claim_id: PMC13252615.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: basal outer hair cell death
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a-c
+    quote: As reported previously [45], outer hair cell death was observed in the basal region of the cochlea after 48 h of
+      gentamicin treatment, compared to controls with no gentamicin.
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 48 hours
+  significance: not_reported
+- claim_id: PMC13252615.c14
+  subject:
+    kind: measured_outcome
+    label: base to apex gradient of outer hair cell death
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: gentamicin exposed cochlea
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a-c
+    quote: Cochleograms generated using the hair cell analysis toolbox (HCAT) [46] demonstrate the expected gradient in hair
+      cell death from the base to apex of the cochlea after 48 h of treatment (Figure 7b,c).
+  significance: not_tested
+- claim_id: PMC13252615.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: overt mitochondrial disruption
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: (d) TEM micrographs of OHCs from the mid‐basal region reveal no overt morphological disruption of mitochondria
+      after 24 h of gentamicin treatment compared to untreated controls.
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 24 hours
+  notes: Visual assessment in the mid-basal region.
+  significance: not_reported
+- claim_id: PMC13252615.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: mitochondrial disruption in cellular debris
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: After 48 h, severe morphological disruption is observed in mitochondria within cellular debris.
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 48 hours
+  significance: not_reported
+- claim_id: PMC13252615.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: mitochondrial volume
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8f
+    quote: (f,h) The model reveals statistically significant reductions in mitochondrial volume (f) and surface area (h) following
+      gentamicin treatment.
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 24 hours
+  notes: Bayesian hierarchical analysis of five treated and three control hair cells.
+  significance: significant
+- claim_id: PMC13252615.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gentamicin
+    dose:
+      value: 10
+      unit: micromolar
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: mitochondrial surface area
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8h
+    quote: (f,h) The model reveals statistically significant reductions in mitochondrial volume (f) and surface area (h) following
+      gentamicin treatment.
+  comparison:
+    type: two_group
+    comparator:
+      label: HBSS control
+    time:
+      label: 24 hours
+  notes: Mitochondria are nested in eight hair cells.
+  significance: significant
+- claim_id: PMC13252615.c19
+  subject:
+    kind: measured_outcome
+    label: mitochondria in hierarchical model
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: mid-basal outer hair cells
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: To account for variability in treatment effects across cells from the same cochlea, we modeled mitochondrial volume
+      and surface area using a Bayesian hierarchical framework (Supplemental Figures S2-S8), with uninformative priors. The
+      model included 8728 mitochondria to infer posterior predictive distributions.
+  reported_stats:
+    numerator: 8728
+  significance: not_tested
