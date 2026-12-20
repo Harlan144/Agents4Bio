@@ -1,0 +1,576 @@
+schema_version: '0.4'
+paper_id: PMC9953952
+claims:
+- claim_id: PMC9953952.c01
+  subject:
+    kind: measured_outcome
+    label: database hub nodes
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: genomic knowledge graph
+  direction: present
+  context_id: ctx1
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    figure_or_table: Figure 1
+    quote: The knowledge graph we constructed consisted of each database, an ontology for computer programs to understand
+      the data, and hub nodes to connect various databases.
+- claim_id: PMC9953952.c02
+  subject:
+    kind: measured_outcome
+    label: physician importance weighting
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: X-Factor score
+  direction: present
+  context_id: ctx1
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    figure_or_table: Figure 2
+    quote: The importance of the generated sentences (X-Factor) was calculated from the contribution (X-Contribution) and
+      X-Impact during deep learning estimation using the following formula:X-Factor = sigmoid((X-Contribution × X-Impact))(1)
+  notes: The score applies a sigmoid to the product of X-Impact and X-Contribution.
+- claim_id: PMC9953952.c03
+  subject:
+    kind: measured_outcome
+    label: physician-informed X-Rules
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: graph explanation generation
+  direction: present
+  context_id: ctx1
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    figure_or_table: Table 1
+    quote: An X-Rule was developed to generate explanatory text for the estimation results, with input from physicians (Table
+      1).
+- claim_id: PMC9953952.c04
+  subject:
+    kind: measured_outcome
+    label: pathogenicity threshold
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: deep tensor classification
+  direction: present
+  context_id: ctx1
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    figure_or_table: Figure 3
+    quote: The proposed method takes a variant as input, and outputs the degree of pathogenicity of the variant as a score
+      from 0.0 to 1.0, where 0.5 or more is interpreted as pathogenic and less than 0.5 as benign.
+  notes: Scores at or above 0.5 predict pathogenicity.
+- claim_id: PMC9953952.c05
+  subject:
+    kind: measured_outcome
+    label: separate estimation and explanation models
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: XAI pipeline
+  direction: present
+  context_id: ctx1
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    figure_or_table: Figure 3
+    quote: The trained model for estimation does not include information on ClinVar, while the trained model for explanation
+      does.
+  notes: ClinVar records for the index variant are withheld in estimation. Neighboring information is described separately.
+- claim_id: PMC9953952.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Deep tensor
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.94
+  - name: precision
+    higher_is_better: true
+    method_value: 0.94
+  - name: recall
+    higher_is_better: true
+    method_value: 0.94
+  - name: F1
+    higher_is_better: true
+    method_value: 0.94
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.98
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  notes: 93 epochs. Five chromosome-separated folds of 2,158 pathogenic and 2,158 benign variants with at least two review
+    stars.
+  is_authors_own_method: true
+- claim_id: PMC9953952.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forests
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.93
+  - name: precision
+    higher_is_better: true
+    method_value: 0.93
+  - name: recall
+    higher_is_better: true
+    method_value: 0.92
+  - name: F1
+    higher_is_better: true
+    method_value: 0.92
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.97
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  notes: depth 27. Five chromosome-separated folds of 2,158 pathogenic and 2,158 benign variants with at least two review
+    stars.
+  is_authors_own_method: false
+- claim_id: PMC9953952.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Decision trees
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.91
+  - name: precision
+    higher_is_better: true
+    method_value: 0.92
+  - name: recall
+    higher_is_better: true
+    method_value: 0.9
+  - name: F1
+    higher_is_better: true
+    method_value: 0.91
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.9
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  notes: depth 9. Five chromosome-separated folds of 2,158 pathogenic and 2,158 benign variants with at least two review stars.
+  is_authors_own_method: false
+- claim_id: PMC9953952.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Deep tensor
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: outperforms
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.94
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Estimation performance was 0.94 (93 epochs), 0.93 (27 depths), and 0.91 (9 depths) for deep tensor, random forests,
+      and decision trees, respectively (Table 2, Figure 4 and Figure 5).
+  notes: Accuracy comparison across tuned models. No formal difference test was provided.
+  comparator:
+    kind: method
+    label: Random forests
+  split_notes: Five chromosome-separated folds of 2,158 pathogenic and 2,158 benign variants with at least two review stars.
+- claim_id: PMC9953952.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Deep tensor
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: outperforms
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.94
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Estimation performance was 0.94 (93 epochs), 0.93 (27 depths), and 0.91 (9 depths) for deep tensor, random forests,
+      and decision trees, respectively (Table 2, Figure 4 and Figure 5).
+  notes: Accuracy comparison across tuned models. No formal difference test was provided.
+  comparator:
+    kind: method
+    label: Decision trees
+  split_notes: Five chromosome-separated folds of 2,158 pathogenic and 2,158 benign variants with at least two review stars.
+- claim_id: PMC9953952.c11
+  subject:
+    kind: measured_outcome
+    label: decision tree accuracy
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: increasing depth above approximately five
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 4
+    quote: As shown in Figure 4, the decision trees are highly accurate when the depth parameter is around 5, but less accurate
+      when the depth parameter is greater than that.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC9953952.c12
+  subject:
+    kind: measured_outcome
+    label: deep tensor accuracy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: variation in epoch count
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 4
+    quote: On the other hand, deep tensor and the random forests do not change their accuracy significantly when the parameter
+      is changed, suggesting that they are able to learn without overlearning.
+  comparison:
+    type: continuous
+  notes: Authors describe stability without a reported test statistic.
+  significance: not_significant
+- claim_id: PMC9953952.c13
+  subject:
+    kind: measured_outcome
+    label: random forest accuracy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: variation in depth
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 4
+    quote: On the other hand, deep tensor and the random forests do not change their accuracy significantly when the parameter
+      is changed, suggesting that they are able to learn without overlearning.
+  comparison:
+    type: continuous
+  notes: Authors describe stability without a reported test statistic.
+  significance: not_significant
+- claim_id: PMC9953952.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ClinPred
+  task:
+    label: Pathogenic versus benign single-nucleotide missense variant classification
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.96
+  - name: precision
+    higher_is_better: true
+    method_value: 0.99
+  - name: recall
+    higher_is_better: true
+    method_value: 0.93
+  - name: F1
+    higher_is_better: true
+    method_value: 0.96
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.99
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: The performance of ClinPred in these results was accuracy 0.96, precision 0.99, recall 0.93, F1 score 0.96, and
+      AUC 0.99.
+  notes: Matched subset only. ClinVar release and training exclusions differed between methods.
+- claim_id: PMC9953952.c15
+  subject:
+    kind: measured_outcome
+    label: manual path highlighting
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: decision tree visualization
+  direction: present
+  context_id: ctx3
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Figure 6 shows the model of the decision tree training results visualized using PyDotPlus (version 2.0.2). The
+      paths that explain this variant are circled with red boxes. This red box was drawn manually.
+- claim_id: PMC9953952.c16
+  subject:
+    kind: measured_outcome
+    label: human path interpretation
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: decision tree narrative
+  direction: present
+  context_id: ctx3
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: Figure 7 shows the result of the human interpretation of the path of this variant in text.
+- claim_id: PMC9953952.c17
+  subject:
+    kind: measured_outcome
+    label: dbNSFP evidence
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: generated pathogenicity explanation
+  direction: present
+  context_id: ctx3
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 8
+    quote: The second and third sentences of this explanation of the proposed method use information from dbNSFP to show that
+      this variant is presumably pathogenic.
+- claim_id: PMC9953952.c18
+  subject:
+    kind: measured_outcome
+    label: neighboring ClinVar evidence
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: generated pathogenicity explanation
+  direction: present
+  context_id: ctx3
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 8
+    quote: The fifth and eighth sentences suggest that this variant may be pathogenic since the nearby variant is registered
+      as pathogenic in ClinVar.
+- claim_id: PMC9953952.c19
+  subject:
+    kind: measured_outcome
+    label: neighboring COSMIC evidence
+  predicate: component_of
+  object:
+    kind: measured_outcome
+    label: generated pathogenicity explanation
+  direction: present
+  context_id: ctx3
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 8
+    quote: Similarly, the seventh sentence also suggests that this variant may be pathogenic since the nearby variant is registered
+      as pathogenic in COSMIC.
+- claim_id: PMC9953952.c20
+  subject:
+    kind: measured_outcome
+    label: generated benign classification
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: unregistered example
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 9
+    quote: This is not registered in any of the databases we have used, such as ClinVar. This variant has been suspected as
+      a cause of blood cancers, but has been clinically confirmed to be benign. With the proposed method, we were able to
+      correctly infer that this variant is benign. Figure 9 is a description of the proposed method, showing that this variant
+      is benign.
+  notes: Single illustration with no estimate of generalization performance.
+  significance: not_tested
+- claim_id: PMC9953952.c21
+  subject:
+    kind: measured_outcome
+    label: generated benign classification
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: later ClinVar example
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: This variant is also not described as benign in the version of ClinVar we used in our experiments, but is described
+      as benign in the recent 202005 version of ClinVar. And we were able to correctly estimate it as benign using the proposed
+      method. Figure 10 is a description of the proposed method.
+  notes: Assessment against a later label, separate from cross-validation.
+  significance: not_tested
+- claim_id: PMC9953952.c22
+  subject:
+    kind: measured_outcome
+    label: sentence-level explanations
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: ease of verification
+  direction: not_stated
+  context_id: ctx3
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: We believe that verifying the explanation of the proposed method is easier than verifying the explanation of the
+      decision tree.
+  supported_by_claims:
+  - PMC9953952.c21
+  - PMC9953952.c20
+  notes: The authors propose easier verification. Neither clinician workload nor time saved was tested.
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC9953952.c05
+  statements:
+  - locator:
+      section: Materials and Methods
+    quote: The trained model for estimation does not include information on ClinVar, while the trained model for explanation
+      does.
+  - locator:
+      section: Materials and Methods
+      figure_or_table: Figure 3
+    quote: 'In addition, the following information on genetic variants within 100 bases of the studied genetic variant was
+      also used as a feature:ClinVar: clinical significance, review status, year of last update, number of submissions, publications,
+      and sources of publications;COSMIC: registration status, number of samples, and publications.'
