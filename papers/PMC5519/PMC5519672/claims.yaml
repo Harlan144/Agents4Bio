@@ -1,0 +1,539 @@
+schema_version: '0.4'
+paper_id: PMC5519672
+claims:
+- claim_id: PMC5519672.c01
+  subject:
+    kind: measured_outcome
+    label: age
+    id: EFO:0000246
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: within pair expression profile similarity
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: 'age: applying a linear fit, a significant negative trend was estimated (the 95% confidence interval for the slope
+      was entirely negative [−0.00681, −0.00108]).'
+  comparison:
+    type: continuous
+  significance: significant
+  reported_stats:
+    ci:
+      low: -0.00681
+      high: -0.00108
+      level: 95
+- claim_id: PMC5519672.c02
+  subject:
+    kind: measured_outcome
+    label: genes in expression signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: age regression model
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: The regression procedure described in the Methods Section resulted in a 125-gene signature, shown in Table S2 (probes
+      with an "unknown" annotation were removed from the signature).
+  reported_stats:
+    numerator: 125
+  significance: not_tested
+- claim_id: PMC5519672.c03
+  subject:
+    kind: measured_outcome
+    label: signature gene expression
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: male group
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: Concerning possible gender differences in the expression values of these 125 genes, we did not observe any significant
+      difference when comparing male to female twin samples, after correcting for multiple test analysis (data not shown).
+  comparison:
+    type: two_group
+    comparator:
+      label: female group
+  notes: After multiple testing correction.
+  significance: not_significant
+- claim_id: PMC5519672.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age from 125 genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.93
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Pearson's correlation analysis of regression output with samples' age resulted in a value of R = 0.93 (results
+      shown in Fig.
+  notes: Related observations occur across training and test sets. The association is internal.
+- claim_id: PMC5519672.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Random 125 probe signatures
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.75
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: We obtained a distribution of 100,000 Pearson's R values, with an average of 0.75 and a SD of 0.09.
+  notes: Mean over 100000 random sets with SD 0.09. Only 21 outperformed the optimized set.
+- claim_id: PMC5519672.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Internal age prediction with 59 genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.9
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The performance of these reduced signatures applied to the validation split dataset of MZ twins (with the same
+      parameters of the 125-gene signature ridge regression) in terms of Pearson's correlation coefficient, were R = 0.90
+      and R = 0.92, respectively.
+  notes: Signature reduced to genes shared with a validation platform.
+- claim_id: PMC5519672.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Internal age prediction with 82 genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.92
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The performance of these reduced signatures applied to the validation split dataset of MZ twins (with the same
+      parameters of the 125-gene signature ridge regression) in terms of Pearson's correlation coefficient, were R = 0.90
+      and R = 0.92, respectively.
+  notes: Signature reduced to genes shared with a validation platform.
+- claim_id: PMC5519672.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age using 59 matched genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.95
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: Applying the procedure without cross-validation, Pearson's R = 0.95 and R = 0.99 were respectively obtained.
+  notes: Platform refit without cross validation.
+- claim_id: PMC5519672.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age using 59 matched genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.93
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: 'More robust estimations were obtained by 10-fold crossvalidation, resampling 10,000 times the training and validation
+      set: for the AgeGroup1 dataset, we obtained an average value R = 0.93 and a SD = 0.06 (see Fig.'
+  notes: Mean over repeated tenfold cross validation. SD 0.06. Reported above random sets at P of 10 to the power of minus
+    70.
+- claim_id: PMC5519672.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age using 82 matched genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.99
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: Applying the procedure without cross-validation, Pearson's R = 0.95 and R = 0.99 were respectively obtained.
+  notes: Platform refit without cross validation.
+- claim_id: PMC5519672.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age using 82 matched genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.69
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: 3a), that is very similar to the performance obtained on the Twins dataset; for the Agegroup2 dataset, instead,
+      we obtained an average value R = 0.69 and a SD = 0.04 (see Fig.
+  notes: Mean over repeated tenfold cross validation. SD 0.04. The result was at the 98th percentile of random sets.
+- claim_id: PMC5519672.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Chronological age using 83 matched genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.77
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx4
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: With this reduced signature, we applied the ridge regression procedure 10,000 times with 10-fold cross-validation,
+      obtaining an average Pearson's R = 0.77, with a SD = 0.03 (see Fig.
+  notes: Mean over repeated tenfold cross validation. SD 0.03. Performance did not significantly exceed random sets.
+- claim_id: PMC5519672.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Ridge regression
+  task:
+    label: Muscle age from random sets of 83 genes
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson_R
+    higher_is_better: true
+    method_value: 0.64
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx4
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Generating 10,000 random signatures of the same dimensionality, analysed by 10-fold cross-validation as previously,
+      we obtained an average performance with R = 0.64 and a SD = 0.11, and the original 83-gene signature corresponds to
+      the 87th percentile of the distribution of the R obtained using a random signature.
+  notes: Mean across 10000 signatures. SD 0.11 and optimized signature at the 87th percentile.
+- claim_id: PMC5519672.c14
+  subject:
+    kind: measured_outcome
+    label: selected KEGG annotated probes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: annotated array probes
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S3
+    quote: In this way we obtained 420 significant probes (out of 3,978 probes in Codelink array with a known KEGG annotation,
+      corresponding to 10.6% of the annotated probes, as listed in Table S3).
+  reported_stats:
+    percent: 10.6
+    numerator: 420
+    denominator: 3978
+  significance: not_tested
+- claim_id: PMC5519672.c15
+  subject:
+    kind: gene_set
+    label: stable expression probes
+    defined_as: 420 selected probes with KEGG annotation
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: antigen processing and presentation
+    id: GO:0019882
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 4612 Antigen processing and presentation 0.0046 69 15 21.7391
+  reported_stats:
+    p_value: 0.0046
+    numerator: 15
+    denominator: 69
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5519672.c16
+  subject:
+    kind: gene_set
+    label: stable expression probes
+    defined_as: 420 selected probes with KEGG annotation
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Type I diabetes mellitus pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 4940 Type I diabetes mellitus 0.0059 39 10 25.641
+  reported_stats:
+    p_value: 0.0059
+    numerator: 10
+    denominator: 39
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5519672.c17
+  subject:
+    kind: gene_set
+    label: stable expression probes
+    defined_as: 420 selected probes with KEGG annotation
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: T cell receptor signaling pathway
+    id: GO:0050852
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 4660 T cell receptor signaling pathway 0.0066 92 18 19.5652
+  reported_stats:
+    p_value: 0.0066
+    numerator: 18
+    denominator: 92
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5519672.c18
+  subject:
+    kind: gene_set
+    label: stable expression probes
+    defined_as: 420 selected probes with KEGG annotation
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: leukocyte transendothelial migration
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 4670 Leukocyte transendothelial migration 0.0110 111 20 18.018
+  reported_stats:
+    p_value: 0.011
+    numerator: 20
+    denominator: 111
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5519672.c19
+  subject:
+    kind: gene_set
+    label: stable expression probes
+    defined_as: 420 selected probes with KEGG annotation
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: adherens junction
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 4520 Adherens junction 0.0231 75 14 18.6667
+  reported_stats:
+    p_value: 0.0231
+    numerator: 14
+    denominator: 75
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5519672.c20
+  subject:
+    kind: measured_outcome
+    label: overlap with published 1497 gene set
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: expression clock
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: 'The intersection between the 125 genes of our signature and the 1,497 of Peters'' one identified only 11 shared
+      genes: ''EML4'', ''PRPF19'', ''SRSF1'', ''EXOSC5'', ''CHN1'', ''GNG7'', ''ZNF154'', ''CHI3L2'', ''RPL27A'', ''CTSG'',
+      ''KLF12''.'
+  reported_stats:
+    numerator: 11
+    denominator: 125
+  significance: not_tested
+- claim_id: PMC5519672.c21
+  subject:
+    kind: measured_outcome
+    label: genes near methylation clock CpGs
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: expression clock
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: In our signature only two genes (AKT3 and CHI3L2) out of 125 are in vicinity of CpGs present in Horvath's signature.
+  reported_stats:
+    numerator: 2
+    denominator: 125
+  notes: AKT3 and CHI3L2. Proximity alone does not establish a common mechanism.
+  significance: not_tested
