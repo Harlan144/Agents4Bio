@@ -1,0 +1,1741 @@
+schema_version: '0.4'
+paper_id: PMC5747338
+claims:
+- claim_id: PMC5747338.c01
+  subject:
+    kind: measured_outcome
+    label: available gene sets
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: EGSEAdata
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: EGSEA provides access to a diverse range of gene signature collections through the EGSEAdata package that includes
+      more than 25,000 gene sets for human and mouse organised according to their database sources ( Table 1).
+  notes: More than 25,000 sets across human and mouse.
+  significance: not_tested
+- claim_id: PMC5747338.c02
+  subject:
+    kind: measured_outcome
+    label: collection categories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: MSigDB
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+  reported_stats:
+    numerator: 8
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC5747338.c03
+  subject:
+    kind: measured_outcome
+    label: collection categories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+  reported_stats:
+    numerator: 3
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC5747338.c04
+  subject:
+    kind: measured_outcome
+    label: collection categories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GeneSetDB
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+  reported_stats:
+    numerator: 5
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC5747338.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: EGSEA
+  task:
+    label: eleven-method mammary RNA sequencing ensemble analysis
+  comparison_outcome: standalone
+  metrics:
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 525.812
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'EGSEA is running on the provided data and c2 collection EGSEA is running on the provided data and c5BP collection
+      EGSEA is running on the provided data and c5CC collection EGSEA is running on the provided data and c5MF collection
+      EGSEA is running on the provided data and kegg collection ##------ Fri Jun 16 09:57:56 2017 ------## EGSEA analysis
+      took 525.812 seconds.'
+  notes: Log output without HTML report. Distinct inputs prevent a direct speed comparison.
+- claim_id: PMC5747338.c06
+  subject:
+    kind: measured_outcome
+    label: genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA sequencing count matrix
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> library(limma) > library(edgeR) > load("mam.rnaseq.rdata") > names(mam.rnaseq.data) [1] "samples" "counts" "genes"
+      > dim(mam.rnaseq.data) [1] 14165 9 > x = calcNormFactors(mam.rnaseq.data, method = "TMM") > design = model.matrix(~0+x$samples$group+x$samples$lane)
+      > colnames(design) = gsub("x\\$samples\\$group", "", colnames(design)) > colnames(design) = gsub("x\\$samples\\$lane",
+      "", colnames(design)) > head(design) Basal LP ML L006 L008 1 0 1 0 0 0 2 0 0 1 0 0 3 1 0 0 0 0 4 1 0 0 1 0 5 0 0 1 1
+      0 6 0 1 0 1 0 > contr.matrix = makeContrasts( + BasalvsLP = Basal-LP, + BasalvsML = Basal - ML, + LPvsML = LP - ML,
+      + levels = colnames(design)) > head(contr.matrix) Contrasts Levels BasalvsLP BasalvsML LPvsML Basal 1 1 0 LP -1 0 1
+      ML 0 -1 -1 L006 0 0 0 L008 0 0 0'
+  reported_stats:
+    numerator: 14165
+  significance: not_tested
+- claim_id: PMC5747338.c07
+  subject:
+    kind: measured_outcome
+    label: indexed c2 signatures
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA sequencing analysis
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> class(gs.annots$c2) [1] "GSCollectionIndex" attr(,"package") [1] "EGSEA" > summary(gs.annots$c2) c2 Curated
+      Gene Sets (c2): 4726 gene sets - Version: 5.2, Update date: 07 March 2017 > show(gs.annots$c2) An object of class "GSCollectionIndex"
+      Number of gene sets: 4726 Annotation columns: ID, GeneSet, BroadUrl, Description, PubMedID, NumGenes, Contributor Total
+      number of indexing genes: 14165 Species: Mus musculus Collection name: c2 Curated Gene Sets Collection unique label:
+      c2 Database version: 5.2 Database update date: 07 March 2017 > s = getSetByName(gs.annots$c2, "SMID_BREAST_CANCER_LUMINAL_A_DN")
+      ID: M13072 GeneSet: SMID_BREAST_CANCER_LUMINAL_A_DN BroadUrl: http://www.broadinstitute.org/gsea/msigdb/cards/SMID_BREAST_CANCER_LUMINAL_A_DN.html
+      Description: Genes down-regulated in the luminal A subtype of breast cancer.'
+  reported_stats:
+    numerator: 4726
+  significance: not_tested
+- claim_id: PMC5747338.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: EGSEA
+  task:
+    label: eleven-method mammary microarray ensemble analysis
+  comparison_outcome: standalone
+  metrics:
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 365.359
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'EGSEA is running on the provided data and c2 collection EGSEA is running on the provided data and c5BP collection
+      EGSEA is running on the provided data and c5CC collection EGSEA is running on the provided data and c5MF collection
+      EGSEA is running on the provided data and kegg collection ##------ Tue Jun 20 14:33:37 2017 ------## EGSEA analysis
+      took 365.359 seconds.'
+  notes: Log output without HTML report. Distinct inputs prevent a direct speed comparison.
+- claim_id: PMC5747338.c09
+  subject:
+    kind: measured_outcome
+    label: array probes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: detection filter
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> table(targets$Celltype) Basal LP ML 5 5 5 > keep.exprs = rowSums(data$other$Detection<0.05)>=5 > table(keep.exprs)
+      keep.exprs FALSE TRUE 23638 21643 > data = data[keep.exprs,] > dim(data) [1] 21643 15 > head(data$genes) Probe_Id Array_Address_Id
+      Entrez_Gene_ID Symbol Chromosome 3 ILMN_1219601 2030280 <NA> C920011N12Rik 4 ILMN_1252621 1980164 101142 2700050P07Rik
+      6 6 ILMN_3162407 6220026 <NA> Zfp36 7 ILMN_2514723 2030072 <NA> 1110067B18Rik 8 ILMN_2692952 6040743 329831 4833436C18Rik
+      4 9 ILMN_1257952 7160091 <NA> B930060K05Rik > sum(is.na(data$genes$Entrez_Gene_ID)) [1] 11535 > data1 = data[!is.na(data$genes$Entrez_Gene_ID),
+      ] > dim(data1) [1] 10108 15 > ord = order(lmFit(data1)$Amean, decreasing=TRUE) > ids2keep = data1$genes$Array_Address_Id[ord][!duplicated(data1$genes$Entrez_Gene_ID[ord])]
+      > data1 = data1[match(ids2keep, data1$genes$Array_Address_Id),] > dim(data1) [1] 7123 15 > expr = data1$E > group =
+      as.factor(data1$targets$Celltype) > probe.annot = data1$genes[, 2:4] > head(probe.annot) > head(probe.annot) Array_Address_Id
+      Entrez_Gene_ID Symbol 39513 4120224 20102 Rps4x 9062 2260576 22143 Tuba1b 15308 5720202 12192 Zfp36l1 39894 1470600
+      11947 Atp5b 24709 2710477 20088 Rps24 9872 1580471 228033 Atp5g3'
+  reported_stats:
+    numerator: 21643
+  significance: not_tested
+- claim_id: PMC5747338.c10
+  subject:
+    kind: measured_outcome
+    label: array probes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: valid Entrez IDs
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> table(targets$Celltype) Basal LP ML 5 5 5 > keep.exprs = rowSums(data$other$Detection<0.05)>=5 > table(keep.exprs)
+      keep.exprs FALSE TRUE 23638 21643 > data = data[keep.exprs,] > dim(data) [1] 21643 15 > head(data$genes) Probe_Id Array_Address_Id
+      Entrez_Gene_ID Symbol Chromosome 3 ILMN_1219601 2030280 <NA> C920011N12Rik 4 ILMN_1252621 1980164 101142 2700050P07Rik
+      6 6 ILMN_3162407 6220026 <NA> Zfp36 7 ILMN_2514723 2030072 <NA> 1110067B18Rik 8 ILMN_2692952 6040743 329831 4833436C18Rik
+      4 9 ILMN_1257952 7160091 <NA> B930060K05Rik > sum(is.na(data$genes$Entrez_Gene_ID)) [1] 11535 > data1 = data[!is.na(data$genes$Entrez_Gene_ID),
+      ] > dim(data1) [1] 10108 15 > ord = order(lmFit(data1)$Amean, decreasing=TRUE) > ids2keep = data1$genes$Array_Address_Id[ord][!duplicated(data1$genes$Entrez_Gene_ID[ord])]
+      > data1 = data1[match(ids2keep, data1$genes$Array_Address_Id),] > dim(data1) [1] 7123 15 > expr = data1$E > group =
+      as.factor(data1$targets$Celltype) > probe.annot = data1$genes[, 2:4] > head(probe.annot) > head(probe.annot) Array_Address_Id
+      Entrez_Gene_ID Symbol 39513 4120224 20102 Rps4x 9062 2260576 22143 Tuba1b 15308 5720202 12192 Zfp36l1 39894 1470600
+      11947 Atp5b 24709 2710477 20088 Rps24 9872 1580471 228033 Atp5g3'
+  reported_stats:
+    numerator: 10108
+  significance: not_tested
+- claim_id: PMC5747338.c11
+  subject:
+    kind: measured_outcome
+    label: array probes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: unique representative genes
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: This leaves 7,123 probes for further analysis.
+  reported_stats:
+    numerator: 7123
+  significance: not_tested
+- claim_id: PMC5747338.c12
+  subject:
+    kind: rna
+    label: Ptpn18
+    id: ENSMUSG00000026126
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -5.63
+    p_value: 5.87e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c13
+  subject:
+    kind: rna
+    label: Inhbb
+    id: ENSMUSG00000037035
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -4.79
+    p_value: 7.99e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c14
+  subject:
+    kind: rna
+    label: Cldn7
+    id: ENSMUSG00000018569
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -5.51
+    p_value: 1.75e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c15
+  subject:
+    kind: rna
+    label: Marveld2
+    id: ENSMUSG00000021636
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -5.14
+    p_value: 5.56e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c16
+  subject:
+    kind: rna
+    label: Clu
+    id: ENSMUSG00000022037
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -5.44
+    p_value: 1.52e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c17
+  subject:
+    kind: rna
+    label: Basp1
+    id: ENSMUSG00000045763
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal cells
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = limmaTopTable(gsa, contrast=1) > head(t) ENTREZID SYMBOL CHR logFC AveExpr t P.Value adj.P.Val B 19253 19253
+      Ptpn18 1 -5.63 4.13 -34.5 5.87e-10 9.62e-07 13.2 16324 16324 Inhbb 1 -4.79 6.46 -33.2 7.99e-10 9.62e-07 13.3 53624 53624
+      Cldn7 11 -5.51 6.30 -40.2 1.75e-10 9.62e-07 14.5 218518 218518 Marveld2 13 -5.14 4.93 -34.8 5.56e-10 9.62e-07 13.5 12759
+      12759 Clu 14 -5.44 8.86 -41.0 1.52e-10 9.62e-07 14.7 70350 70350 Basp1 15 -6.07 5.25 -34.3 6.22e-10 9.62e-07 13.3'
+  reported_stats:
+    log2_fold_change: -6.07
+    p_value: 6.22e-10
+    p_adjust: 9.62e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: luminal progenitor cells
+  notes: First contrast per design matrix, triplicate libraries per population.
+  significance: significant
+- claim_id: PMC5747338.c18
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_MATURE_DN
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 1.646053e-29
+    rank: 1
+    median_rank: 36
+    vote_rank: 5
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c19
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_STEM_CELL_DN
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 6.082053e-43
+    rank: 2
+    median_rank: 37
+    vote_rank: 5
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c20
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_MATURE_UP
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 2.469061e-22
+    rank: 4
+    median_rank: 92
+    vote_rank: 5
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c21
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_STEM_CELL_UP
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 3.154132e-103
+    rank: 6
+    median_rank: 134
+    vote_rank: 5
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c22
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_PROGENITOR_UP
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 3.871536e-30
+    rank: 8
+    median_rank: 180
+    vote_rank: 5
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c23
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_PROGENITOR_DN
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> t = topSets(gsa, contrast = "comparison", + names.only=FALSE, number = Inf, verbose = FALSE) > t[grep("LIM_",
+      rownames(t)), c("p.adj", "Rank", "med.rank", "vote.rank")] p.adj Rank med.rank vote.rank LIM_MAMMARY_LUMINAL_MATURE_DN
+      1.646053e-29 1 36 5 LIM_MAMMARY_STEM_CELL_DN 6.082053e-43 2 37 5 LIM_MAMMARY_LUMINAL_MATURE_UP 2.469061e-22 4 92 5 LIM_MAMMARY_STEM_CELL_UP
+      3.154132e-103 6 134 5 LIM_MAMMARY_LUMINAL_PROGENITOR_UP 3.871536e-30 8 180 5 LIM_MAMMARY_LUMINAL_PROGENITOR_DN 2.033005e-06
+      178 636 115'
+  reported_stats:
+    p_adjust: 2.033005e-06
+    rank: 178
+    median_rank: 636
+    vote_rank: 115
+  notes: Combined across three contrasts. Signature suffix is part of the database name.
+  significance: significant
+- claim_id: PMC5747338.c24
+  subject:
+    kind: measured_outcome
+    label: LIM signatures
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top ten c2 gene sets
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: While five of the LIM gene sets are ranked in the top 10 by EGSEA, the values shown in the median rank ( med.rank)
+      column indicate that individual methods can assign much lower ranks to these sets.
+  reported_stats:
+    numerator: 5
+    denominator: 10
+  significance: not_tested
+- claim_id: PMC5747338.c25
+  subject:
+    kind: gene_set
+    label: NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP
+    defined_as: MSigDB c2 curated signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> topSets(gsa, gs.label="c2", contrast = "comparison", names.only=TRUE) Extracting the top gene sets of the collection
+      c2 Curated Gene Sets for the contrast comparison Sorted by med.rank [1] "LIM_MAMMARY_LUMINAL_MATURE_DN" [2] "LIM_MAMMARY_STEM_CELL_DN"
+      [3] "NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP" [4] "LIM_MAMMARY_LUMINAL_MATURE_UP" [5] "COLDREN_GEFITINIB_RESISTANCE_DN"
+      [6] "LIM_MAMMARY_STEM_CELL_UP" [7] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP" [8] "LIM_MAMMARY_LUMINAL_PROGENITOR_UP"
+      [9] "BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN" [10] "MIKKELSEN_IPS_WITH_HCP_H3K27ME3"'
+  reported_stats:
+    rank: 3
+  significance: not_tested
+- claim_id: PMC5747338.c26
+  subject:
+    kind: gene_set
+    label: COLDREN_GEFITINIB_RESISTANCE_DN
+    defined_as: MSigDB c2 curated signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> topSets(gsa, gs.label="c2", contrast = "comparison", names.only=TRUE) Extracting the top gene sets of the collection
+      c2 Curated Gene Sets for the contrast comparison Sorted by med.rank [1] "LIM_MAMMARY_LUMINAL_MATURE_DN" [2] "LIM_MAMMARY_STEM_CELL_DN"
+      [3] "NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP" [4] "LIM_MAMMARY_LUMINAL_MATURE_UP" [5] "COLDREN_GEFITINIB_RESISTANCE_DN"
+      [6] "LIM_MAMMARY_STEM_CELL_UP" [7] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP" [8] "LIM_MAMMARY_LUMINAL_PROGENITOR_UP"
+      [9] "BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN" [10] "MIKKELSEN_IPS_WITH_HCP_H3K27ME3"'
+  reported_stats:
+    rank: 5
+  significance: not_tested
+- claim_id: PMC5747338.c27
+  subject:
+    kind: gene_set
+    label: CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP
+    defined_as: MSigDB c2 curated signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> topSets(gsa, gs.label="c2", contrast = "comparison", names.only=TRUE) Extracting the top gene sets of the collection
+      c2 Curated Gene Sets for the contrast comparison Sorted by med.rank [1] "LIM_MAMMARY_LUMINAL_MATURE_DN" [2] "LIM_MAMMARY_STEM_CELL_DN"
+      [3] "NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP" [4] "LIM_MAMMARY_LUMINAL_MATURE_UP" [5] "COLDREN_GEFITINIB_RESISTANCE_DN"
+      [6] "LIM_MAMMARY_STEM_CELL_UP" [7] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP" [8] "LIM_MAMMARY_LUMINAL_PROGENITOR_UP"
+      [9] "BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN" [10] "MIKKELSEN_IPS_WITH_HCP_H3K27ME3"'
+  reported_stats:
+    rank: 7
+  significance: not_tested
+- claim_id: PMC5747338.c28
+  subject:
+    kind: gene_set
+    label: BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN
+    defined_as: MSigDB c2 curated signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> topSets(gsa, gs.label="c2", contrast = "comparison", names.only=TRUE) Extracting the top gene sets of the collection
+      c2 Curated Gene Sets for the contrast comparison Sorted by med.rank [1] "LIM_MAMMARY_LUMINAL_MATURE_DN" [2] "LIM_MAMMARY_STEM_CELL_DN"
+      [3] "NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP" [4] "LIM_MAMMARY_LUMINAL_MATURE_UP" [5] "COLDREN_GEFITINIB_RESISTANCE_DN"
+      [6] "LIM_MAMMARY_STEM_CELL_UP" [7] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP" [8] "LIM_MAMMARY_LUMINAL_PROGENITOR_UP"
+      [9] "BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN" [10] "MIKKELSEN_IPS_WITH_HCP_H3K27ME3"'
+  reported_stats:
+    rank: 9
+  significance: not_tested
+- claim_id: PMC5747338.c29
+  subject:
+    kind: gene_set
+    label: MIKKELSEN_IPS_WITH_HCP_H3K27ME3
+    defined_as: MSigDB c2 curated signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RNA comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 10
+    quote: '> topSets(gsa, gs.label="c2", contrast = "comparison", names.only=TRUE) Extracting the top gene sets of the collection
+      c2 Curated Gene Sets for the contrast comparison Sorted by med.rank [1] "LIM_MAMMARY_LUMINAL_MATURE_DN" [2] "LIM_MAMMARY_STEM_CELL_DN"
+      [3] "NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP" [4] "LIM_MAMMARY_LUMINAL_MATURE_UP" [5] "COLDREN_GEFITINIB_RESISTANCE_DN"
+      [6] "LIM_MAMMARY_STEM_CELL_UP" [7] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_UP" [8] "LIM_MAMMARY_LUMINAL_PROGENITOR_UP"
+      [9] "BERTUCCI_MEDULLARY_VS_DUCTAL_BREAST_CANCER_DN" [10] "MIKKELSEN_IPS_WITH_HCP_H3K27ME3"'
+  reported_stats:
+    rank: 10
+  significance: not_tested
+- claim_id: PMC5747338.c30
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_STEM_CELL_DN
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top c2 signatures for basal and progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> summary(gsa) **** Top 10 gene sets in the c2 Curated Gene Sets collection **** ** Contrast BasalvsLP ** LIM_MAMMARY_STEM_CELL_DN
+      | LIM_MAMMARY_LUMINAL_PROGENITOR_UP MONTERO_THYROID_CANCER_POOR_SURVIVAL_UP | SMID_BREAST_CANCER_LUMINAL_A_DN NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP
+      | REACTOME_LATENT_INFECTION_OF_HOMO_SAPIENS...'
+  significance: not_tested
+- claim_id: PMC5747338.c31
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_PROGENITOR_UP
+    defined_as: Mouse mammary signature in MSigDB c2
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top c2 signatures for basal and progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> summary(gsa) **** Top 10 gene sets in the c2 Curated Gene Sets collection **** ** Contrast BasalvsLP ** LIM_MAMMARY_STEM_CELL_DN
+      | LIM_MAMMARY_LUMINAL_PROGENITOR_UP MONTERO_THYROID_CANCER_POOR_SURVIVAL_UP | SMID_BREAST_CANCER_LUMINAL_A_DN NAKAYAMA_SOFT_TISSUE_TUMORS_PCA2_UP
+      | REACTOME_LATENT_INFECTION_OF_HOMO_SAPIENS...'
+  significance: not_tested
+- claim_id: PMC5747338.c32
+  subject:
+    kind: pathway_or_process
+    label: Collecting duct acid secretion
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 1
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c33
+  subject:
+    kind: pathway_or_process
+    label: alpha-Linolenic acid metabolism
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 2
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c34
+  subject:
+    kind: pathway_or_process
+    label: Synaptic vesicle cycle
+    id: GO:0099504
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 3
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c35
+  subject:
+    kind: pathway_or_process
+    label: Hepatitis C
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 4
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c36
+  subject:
+    kind: pathway_or_process
+    label: Vascular smooth muscle contraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 5
+  notes: Output gives rank five for contraction in this contrast, rank three across contrasts. Prose calls it third.
+  significance: not_tested
+- claim_id: PMC5747338.c37
+  subject:
+    kind: pathway_or_process
+    label: Rheumatoid arthritis
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 6
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c38
+  subject:
+    kind: pathway_or_process
+    label: cGMP-PKG signaling pathway
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 7
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c39
+  subject:
+    kind: pathway_or_process
+    label: Axon guidance
+    id: GO:0007411
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 8
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c40
+  subject:
+    kind: pathway_or_process
+    label: Progesterone-mediated oocyte maturation
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 9
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c41
+  subject:
+    kind: pathway_or_process
+    label: Arrhythmogenic right ventricular cardiomyopathy
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG basal and luminal progenitor contrast
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 10
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c42
+  subject:
+    kind: pathway_or_process
+    label: Collecting duct acid secretion
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 1
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c43
+  subject:
+    kind: pathway_or_process
+    label: Synaptic vesicle cycle
+    id: GO:0099504
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 2
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c44
+  subject:
+    kind: pathway_or_process
+    label: Vascular smooth muscle contraction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 3
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c45
+  subject:
+    kind: pathway_or_process
+    label: Axon guidance
+    id: GO:0007411
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 4
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c46
+  subject:
+    kind: pathway_or_process
+    label: Arrhythmogenic right ventricular cardiomyopathy
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 5
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c47
+  subject:
+    kind: pathway_or_process
+    label: Oxytocin signaling pathway
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 6
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c48
+  subject:
+    kind: pathway_or_process
+    label: Lysosome
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 7
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c49
+  subject:
+    kind: pathway_or_process
+    label: Adrenergic signaling in cardiomyocytes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 8
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c50
+  subject:
+    kind: pathway_or_process
+    label: Linoleic acid metabolism
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 9
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c51
+  subject:
+    kind: pathway_or_process
+    label: cGMP-PKG signaling pathway
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: KEGG comparative ranking
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 11
+    quote: '> topSets(gsa, gs.label="kegg", contrast="BasalvsLP", sort.by="med.rank") Extracting the top gene sets of the
+      collection KEGG Pathways for the contrast BasalvsLP Sorted by med.rank [1] "Collecting duct acid secretion" "alpha-Linolenic
+      acid metabolism" [3] "Synaptic vesicle cycle" "Hepatitis C" [5] "Vascular smooth muscle contraction" "Rheumatoid arthritis"
+      [7] "cGMP-PKG signaling pathway" "Axon guidance" [9] "Progesterone-mediated oocyte maturation" "Arrhythmogenic right
+      ventricular cardiomyopathy (ARVC)" > topSets(gsa, gs.label="kegg", contrast="comparison", sort.by="med.rank") Extracting
+      the top gene sets of the collection KEGG Pathways for the contrast comparison Sorted by med.rank [1] "Collecting duct
+      acid secretion" "Synaptic vesicle cycle" [3] "Vascular smooth muscle contraction" "Axon guidance" [5] "Arrhythmogenic
+      right ventricular cardiomyopathy (ARVC)" "Oxytocin signaling pathway" [7] "Lysosome" "Adrenergic signaling in cardiomyocytes"
+      [9] "Linoleic acid metabolism" "cGMP-PKG signaling pathway"'
+  reported_stats:
+    rank: 10
+  notes: Gene set ranking, no inference of tissue diagnosis.
+  significance: not_tested
+- claim_id: PMC5747338.c52
+  subject:
+    kind: measured_outcome
+    label: few significant KEGG pathways
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: luminal progenitor and mature luminal comparison
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: For example, the summary plots of the KEGG pathways for the LP vs ML contrast show few significant pathways ( Figure
+      6).
+  significance: not_tested
+- claim_id: PMC5747338.c53
+  subject:
+    kind: measured_outcome
+    label: concordant majority of KEGG directions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: two basal cell contrasts
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8a
+    quote: Comparative summary plots can be also generated to compare the significance of gene sets between two contrasts,
+      for example, the comparison between Basal vs LP and Basal vs ML ( Figure 8a) shows that most of the KEGG pathways are
+      regulated in the same direction with relatively few pathways regulated in opposite directions (purple coloured bubbles
+      in Figure 8a).
+  significance: not_tested
+- claim_id: PMC5747338.c54
+  subject:
+    kind: measured_outcome
+    label: consistent method clusters
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: c2 and c5 rankings
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Methods that rank gene sets similarly will appear closer together in this plot and we see that certain methods
+      consistently cluster together across different gene set collections. The clustering of methods does not necessarily
+      follow the style of null hypothesis tested though (i.e. self-contained versus competitive).
+  notes: Did not simply follow competitive versus self-contained classification.
+  significance: not_tested
+- claim_id: PMC5747338.c55
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_STEM_CELL_UP
+    defined_as: MSigDB c2 signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: microarray comparative ranking
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsam, gs.label="c2", contrast = "comparison", names.only=TRUE, number=5) Sorted by med.rank [1] "LIM_MAMMARY_STEM_CELL_UP"
+      [2] "LIM_MAMMARY_LUMINAL_MATURE_DN" [3] "LIM_MAMMARY_STEM_CELL_DN" [4] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN"
+      [5] "LIU_PROSTATE_CANCER_DN"'
+  reported_stats:
+    rank: 1
+  significance: not_tested
+- claim_id: PMC5747338.c56
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_LUMINAL_MATURE_DN
+    defined_as: MSigDB c2 signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: microarray comparative ranking
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsam, gs.label="c2", contrast = "comparison", names.only=TRUE, number=5) Sorted by med.rank [1] "LIM_MAMMARY_STEM_CELL_UP"
+      [2] "LIM_MAMMARY_LUMINAL_MATURE_DN" [3] "LIM_MAMMARY_STEM_CELL_DN" [4] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN"
+      [5] "LIU_PROSTATE_CANCER_DN"'
+  reported_stats:
+    rank: 2
+  significance: not_tested
+- claim_id: PMC5747338.c57
+  subject:
+    kind: gene_set
+    label: LIM_MAMMARY_STEM_CELL_DN
+    defined_as: MSigDB c2 signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: microarray comparative ranking
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsam, gs.label="c2", contrast = "comparison", names.only=TRUE, number=5) Sorted by med.rank [1] "LIM_MAMMARY_STEM_CELL_UP"
+      [2] "LIM_MAMMARY_LUMINAL_MATURE_DN" [3] "LIM_MAMMARY_STEM_CELL_DN" [4] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN"
+      [5] "LIU_PROSTATE_CANCER_DN"'
+  reported_stats:
+    rank: 3
+  significance: not_tested
+- claim_id: PMC5747338.c58
+  subject:
+    kind: gene_set
+    label: CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN
+    defined_as: MSigDB c2 signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: microarray comparative ranking
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsam, gs.label="c2", contrast = "comparison", names.only=TRUE, number=5) Sorted by med.rank [1] "LIM_MAMMARY_STEM_CELL_UP"
+      [2] "LIM_MAMMARY_LUMINAL_MATURE_DN" [3] "LIM_MAMMARY_STEM_CELL_DN" [4] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN"
+      [5] "LIU_PROSTATE_CANCER_DN"'
+  reported_stats:
+    rank: 4
+  significance: not_tested
+- claim_id: PMC5747338.c59
+  subject:
+    kind: gene_set
+    label: LIU_PROSTATE_CANCER_DN
+    defined_as: MSigDB c2 signature
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: microarray comparative ranking
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: '> topSets(gsam, gs.label="c2", contrast = "comparison", names.only=TRUE, number=5) Sorted by med.rank [1] "LIM_MAMMARY_STEM_CELL_UP"
+      [2] "LIM_MAMMARY_LUMINAL_MATURE_DN" [3] "LIM_MAMMARY_STEM_CELL_DN" [4] "CHARAFE_BREAST_CANCER_LUMINAL_VS_MESENCHYMAL_DN"
+      [5] "LIU_PROSTATE_CANCER_DN"'
+  reported_stats:
+    rank: 5
+  significance: not_tested
+- claim_id: PMC5747338.c60
+  subject:
+    kind: measured_outcome
+    label: LIM signatures
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: highest ranked microarray sets
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: Reanalysis of this data retrieves similar c2 gene sets to those identified by analysis of RNA-seq data. These included
+      the LIM gene signatures (sets 1, 2 and 3) as well as those derived from populations with similar cellular origin (set
+      4).
+  reported_stats:
+    numerator: 3
+    denominator: 5
+  notes: Reanalysis of the original array populations used for those signatures.
+  significance: not_tested
