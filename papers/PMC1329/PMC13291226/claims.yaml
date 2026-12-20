@@ -1,0 +1,1963 @@
+schema_version: '0.4'
+paper_id: PMC13291226
+claims:
+- claim_id: PMC13291226.c01
+  subject:
+    kind: measured_outcome
+    label: median survival in days
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TCGA development cohort
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The empirical median overall survival in the curated TCGA cohort was 357 days.
+  reported_stats:
+    days: 357
+  significance: not_tested
+- claim_id: PMC13291226.c02
+  subject:
+    kind: measured_outcome
+    label: graph features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: final feature set
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Of these 100 locked features, 65 were WPPI-derived features and 35 were raw-expression features, indicating that
+      graph-informed representations were materially represented in the locked feature set while direct transcript-level measurements
+      were retained.
+  reported_stats:
+    numerator: 65
+    denominator: 100
+  significance: not_tested
+- claim_id: PMC13291226.c03
+  subject:
+    kind: measured_outcome
+    label: raw expression features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: final feature set
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Of these 100 locked features, 65 were WPPI-derived features and 35 were raw-expression features, indicating that
+      graph-informed representations were materially represented in the locked feature set while direct transcript-level measurements
+      were retained.
+  reported_stats:
+    numerator: 35
+    denominator: 100
+  significance: not_tested
+- claim_id: PMC13291226.c04
+  subject:
+    kind: measured_outcome
+    label: operating threshold
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GIBD-XGBoost K100
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: The locked classification threshold was 0.53, which was selected from TCGA out-of-fold predictions via the pre-specified
+      recall80_spec25 rule.
+  reported_stats:
+    threshold: 0.53
+  significance: not_tested
+- claim_id: PMC13291226.c05
+  subject:
+    kind: measured_outcome
+    label: high risk
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TCGA
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The final TCGA development cohort included 147 patients, comprising 74 high-risk patients and 73 low-risk patients.
+  reported_stats:
+    numerator: 74
+    denominator: 147
+  significance: not_tested
+- claim_id: PMC13291226.c06
+  subject:
+    kind: measured_outcome
+    label: low risk
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: TCGA
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The final TCGA development cohort included 147 patients, comprising 74 high-risk patients and 73 low-risk patients.
+  reported_stats:
+    numerator: 73
+    denominator: 147
+  significance: not_tested
+- claim_id: PMC13291226.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.617
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-XGBoost Raw + WPPI K = 100 0.530 0.617 0.609 73.9 50.6 62.3 0.237 0.537 Final locked model
+  notes: Threshold 0.530 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw-XGBoost K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.617
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw-XGBoost Raw expression only K = 100 0.565 0.617 0.535 69.6 32.9 51.3 0.026 0.530 Raw nonlinear comparator
+  notes: Threshold 0.565 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw-Random Forest K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.604
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw-Random Forest Raw expression only K = 100 0.365 0.604 0.563 82.6 18.8 50.7 0.018 0.515 Raw tree-ensemble comparator
+  notes: Threshold 0.365 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-Random Forest K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.615
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-Random Forest Raw + WPPI K = 100 0.375 0.615 0.583 58.7 54.1 56.4 0.122 0.502 Graph-informed model-family
+      comparator
+  notes: Threshold 0.375 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw LASSO-Cox K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.576
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw LASSO-Cox Raw expression only K = 100 0.395 0.576 0.408 45.7 43.5 44.6 -0.107 0.475 Regularized survival-oriented
+      linear comparator
+  notes: Threshold 0.395 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K120
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.64
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-XGBoost Raw + WPPI K = 120 0.510 0.640 0.613 54.3 64.7 59.5 0.187 0.531 Graph-informed complexity-control
+      comparator
+  notes: Threshold 0.510 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: sensitivity_percent
+    higher_is_better: true
+    method_value: 82.4
+  - name: specificity_percent
+    higher_is_better: true
+    method_value: 32.9
+  - name: balanced_accuracy_percent
+    higher_is_better: true
+    method_value: 57.7
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: At the locked threshold of 0.53, the TCGA OOF classification profile had a sensitivity of 82.4%, a specificity
+      of 32.9%, and a balanced accuracy of 57.7%.
+  notes: TCGA out-of-fold predictions at 0.53.
+- claim_id: PMC13291226.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K100
+  task:
+    label: discrimination and probability calibration
+  comparison_outcome: standalone
+  metrics:
+  - name: AUPRC
+    higher_is_better: true
+    method_value: 0.602
+  - name: error_Brier
+    higher_is_better: false
+    method_value: 0.258
+  - name: error_expected_calibration
+    higher_is_better: false
+    method_value: 0.142
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S1
+    quote: The final GIBD score had a TCGA OOF AUC of 0.617, an AUPRC of 0.602, a Brier score of 0.258, an expected calibration
+      error of 0.142, and a balanced accuracy of 57.7%.
+  notes: Brier score worse than prevalence-only reference.
+- claim_id: PMC13291226.c15
+  subject:
+    kind: measured_outcome
+    label: decision curve net benefit
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: GIBD-XGBoost K100
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: Decision curve analysis revealed favorable internal net benefit relative to the treat-all and treat-none strategies
+      at the locked threshold in the TCGA OOF cohort.
+  comparison:
+    type: two_group
+    comparator:
+      label: treat-all
+  notes: Decision curve at locked threshold.
+  significance: not_reported
+- claim_id: PMC13291226.c16
+  subject:
+    kind: measured_outcome
+    label: decision curve net benefit
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: GIBD-XGBoost K100
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: Decision curve analysis revealed favorable internal net benefit relative to the treat-all and treat-none strategies
+      at the locked threshold in the TCGA OOF cohort.
+  comparison:
+    type: two_group
+    comparator:
+      label: treat-none
+  notes: Decision curve at locked threshold.
+  significance: not_reported
+- claim_id: PMC13291226.c17
+  subject:
+    kind: measured_outcome
+    label: binary-evaluable subjects
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: CGGA
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: CGGA Post-lock external validation RNA-seq + overall survival 131 binary-evaluable patients from 133 eligible cases
+      Same TCGA-derived 357-day cutoff applied after model locking 85 46 Patients censored before 357 days were considered
+      binary-ambiguous and excluded from binary AUC and locked-threshold classification metrics Post-lock external evaluation
+      only after freezing the feature set, scaler, classifier, and threshold; CGGA labels were used only to compute validation
+      metrics
+  reported_stats:
+    numerator: 131
+    denominator: 133
+  notes: Early censoring excluded for binary analyses.
+  significance: not_tested
+- claim_id: PMC13291226.c18
+  subject:
+    kind: measured_outcome
+    label: high risk
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: CGGA
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The final binary-evaluable CGGA external validation set included 131 patients, including 46 high-risk patients
+      and 85 low-risk patients.
+  reported_stats:
+    numerator: 46
+    denominator: 131
+  significance: not_tested
+- claim_id: PMC13291226.c19
+  subject:
+    kind: measured_outcome
+    label: low risk
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: CGGA
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The final binary-evaluable CGGA external validation set included 131 patients, including 46 high-risk patients
+      and 85 low-risk patients.
+  reported_stats:
+    numerator: 85
+    denominator: 131
+  significance: not_tested
+- claim_id: PMC13291226.c20
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.609
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 73.9
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 50.6
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 62.3
+  - name: MCC
+    higher_is_better: true
+    method_value: 0.237
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.537
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-XGBoost Raw + WPPI K = 100 0.530 0.617 0.609 73.9 50.6 62.3 0.237 0.537 Final locked model
+  notes: Threshold 0.530 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c21
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw-XGBoost K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.535
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 69.6
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 32.9
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 51.3
+  - name: MCC
+    higher_is_better: true
+    method_value: 0.026
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.53
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw-XGBoost Raw expression only K = 100 0.565 0.617 0.535 69.6 32.9 51.3 0.026 0.530 Raw nonlinear comparator
+  notes: Threshold 0.565 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw-Random Forest K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.563
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 82.6
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 18.8
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 50.7
+  - name: MCC
+    higher_is_better: true
+    method_value: 0.018
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.515
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw-Random Forest Raw expression only K = 100 0.365 0.604 0.563 82.6 18.8 50.7 0.018 0.515 Raw tree-ensemble comparator
+  notes: Threshold 0.365 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c23
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-Random Forest K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.583
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 58.7
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 54.1
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 56.4
+  - name: MCC
+    higher_is_better: true
+    method_value: 0.122
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.502
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-Random Forest Raw + WPPI K = 100 0.375 0.615 0.583 58.7 54.1 56.4 0.122 0.502 Graph-informed model-family
+      comparator
+  notes: Threshold 0.375 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c24
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Raw LASSO-Cox K100
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.408
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 45.7
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 43.5
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 44.6
+  - name: MCC
+    higher_is_better: true
+    method_value: -0.107
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.475
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Raw LASSO-Cox Raw expression only K = 100 0.395 0.576 0.408 45.7 43.5 44.6 -0.107 0.475 Regularized survival-oriented
+      linear comparator
+  notes: Threshold 0.395 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c25
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K120
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.613
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 54.3
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 64.7
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 59.5
+  - name: MCC
+    higher_is_better: true
+    method_value: 0.187
+  - name: concordance index
+    higher_is_better: true
+    method_value: 0.531
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: GIBD-XGBoost Raw + WPPI K = 120 0.510 0.640 0.613 54.3 64.7 59.5 0.187 0.531 Graph-informed complexity-control
+      comparator
+  notes: Threshold 0.510 chosen on TCGA. No formal model superiority tests.
+- claim_id: PMC13291226.c26
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD-XGBoost K100
+  task:
+    label: discrimination and probability calibration
+  comparison_outcome: standalone
+  metrics:
+  - name: AUPRC
+    higher_is_better: true
+    method_value: 0.434
+  - name: error_Brier
+    higher_is_better: false
+    method_value: 0.268
+  - name: error_expected_calibration
+    higher_is_better: false
+    method_value: 0.208
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S1
+    quote: In the CGGA external cohort, the same locked score had an AUC of 0.609, an AUPRC of 0.434, a Brier score of 0.268,
+      an expected calibration error of 0.208, and a balanced accuracy of 62.3%.
+  notes: Brier score worse than prevalence-only reference.
+- claim_id: PMC13291226.c27
+  subject:
+    kind: measured_outcome
+    label: decision curve net benefit
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: GIBD-XGBoost K100
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: In CGGA, the model remained favorable relative to treat-all at the locked threshold but not relative to treat-none,
+      with the most favorable external decision curve range occurring at lower threshold probabilities.
+  comparison:
+    type: two_group
+    comparator:
+      label: treat-all
+  notes: Decision curve at locked threshold.
+  significance: not_reported
+- claim_id: PMC13291226.c28
+  subject:
+    kind: measured_outcome
+    label: decision curve net benefit
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: GIBD-XGBoost K100
+  direction: not_stated
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: In CGGA, the model remained favorable relative to treat-all at the locked threshold but not relative to treat-none,
+      with the most favorable external decision curve range occurring at lower threshold probabilities.
+  comparison:
+    type: two_group
+    comparator:
+      label: treat-none
+  notes: External advantage over treat-none not established at locked threshold.
+  significance: not_reported
+- claim_id: PMC13291226.c29
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: age only
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.615
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 52.5
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 10.9
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 94.1
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: In the CGGA, the age-only and age-plus-sex logistic models had AUC values of 0.615 and 0.626, respectively, but
+      had very low high-risk sensitivity at the locked operating point. Specifically, age-only achieved a balanced accuracy
+      of 52.5%, sensitivity of 10.9%, and specificity of 94.1%, whereas age plus sex achieved a balanced accuracy of 53.6%,
+      sensitivity of 13.0%, and specificity of 94.1%.
+  notes: Exploratory benchmark, no change to locked model.
+- claim_id: PMC13291226.c30
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: age and sex
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.626
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 53.6
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 13.0
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 94.1
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: In the CGGA, the age-only and age-plus-sex logistic models had AUC values of 0.615 and 0.626, respectively, but
+      had very low high-risk sensitivity at the locked operating point. Specifically, age-only achieved a balanced accuracy
+      of 52.5%, sensitivity of 10.9%, and specificity of 94.1%, whereas age plus sex achieved a balanced accuracy of 53.6%,
+      sensitivity of 13.0%, and specificity of 94.1%.
+  notes: Exploratory benchmark, no change to locked model.
+- claim_id: PMC13291226.c31
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GIBD score plus age and sex
+  task:
+    label: high risk at 357-day overall survival cutoff
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC
+    higher_is_better: true
+    method_value: 0.66
+  - name: balanced accuracy percent
+    higher_is_better: true
+    method_value: 63.8
+  - name: sensitivity percent
+    higher_is_better: true
+    method_value: 50.0
+  - name: specificity percent
+    higher_is_better: true
+    method_value: 77.6
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: An exploratory GIBD-score-plus-age-plus-sex model achieved an AUC of 0.660, a balanced accuracy of 63.8%, a sensitivity
+      of 50.0%, and a specificity of 77.6%.
+  notes: Exploratory benchmark, no change to locked model.
+- claim_id: PMC13291226.c32
+  subject:
+    kind: gene
+    label: TSPAN13
+    id: ENSG00000106537
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The strongest global SHAP contributor was TSPAN13.
+  reported_stats:
+    rank: 1
+  notes: Raw expression. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c33
+  subject:
+    kind: gene
+    label: FCRL2
+    id: ENSG00000132704
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 2
+  notes: WPPI-self25. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c34
+  subject:
+    kind: gene
+    label: IFIT3
+    id: ENSG00000119917
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 3
+  notes: Raw expression. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c35
+  subject:
+    kind: gene
+    label: HOXD11
+    id: ENSG00000128713
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 4
+  notes: WPPI-self25. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c36
+  subject:
+    kind: gene
+    label: LYPD3
+    id: ENSG00000124466
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 5
+  notes: WPPI-self75. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c37
+  subject:
+    kind: gene
+    label: SREBF1
+    id: ENSG00000072310
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 6
+  notes: Raw expression. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c38
+  subject:
+    kind: gene
+    label: CTSA
+    id: ENSG00000064601
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 7
+  notes: WPPI-self25. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c39
+  subject:
+    kind: gene
+    label: HPS1
+    id: ENSG00000107521
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 8
+  notes: WPPI-self50. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c40
+  subject:
+    kind: gene
+    label: HOXC10
+    id: ENSG00000180818
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 9
+  notes: WPPI-self75. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c41
+  subject:
+    kind: gene
+    label: GGT6
+    id: ENSG00000167741
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: global SHAP rank
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: The next highest-ranked contributors were FCRL2 (WPPI-self25), IFIT3, HOXD11 (WPPI-self25), LYPD3 (WPPI-self75),
+      SREBF1, CTSA (WPPI-self25), HPS1 (WPPI-self50), HOXC10 (WPPI-self75), and GGT6 (WPPI-self50), with the full top-15 ranking
+      shown in Fig.
+  reported_stats:
+    rank: 10
+  notes: WPPI-self50. Model attribution only.
+  significance: not_tested
+- claim_id: PMC13291226.c42
+  subject:
+    kind: measured_outcome
+    label: WPPI features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top SHAP contributors
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Nine of the top 15 feature-level contributors were WPPI-derived features, supporting the contribution of graph-informed
+      representations to the learned decision structure.
+  reported_stats:
+    numerator: 9
+    denominator: 15
+  significance: not_tested
+- claim_id: PMC13291226.c43
+  subject:
+    kind: measured_outcome
+    label: ranked gene symbols
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: post-lock analysis
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: This analysis used only TCGA expression data and ranked 19,423 unique gene symbols by the signed Welch t-statistic
+      to compare high-risk and low-risk patients in the TCGA cohort.
+  reported_stats:
+    numerator: 19423
+  significance: not_tested
+- claim_id: PMC13291226.c44
+  subject:
+    kind: measured_outcome
+    label: significant terms
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: FDR below 0.05
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: The analysis tested 11,327 gene sets, identifying 156 terms at FDR < 0.05 and 1,845 terms at FDR < 0.25.
+  reported_stats:
+    numerator: 156
+    denominator: 11327
+  significance: not_tested
+- claim_id: PMC13291226.c45
+  subject:
+    kind: measured_outcome
+    label: significant terms
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: FDR below 0.25
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: The analysis tested 11,327 gene sets, identifying 156 terms at FDR < 0.05 and 1,845 terms at FDR < 0.25.
+  reported_stats:
+    numerator: 1845
+    denominator: 11327
+  significance: not_tested
+- claim_id: PMC13291226.c46
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: TNFA signaling via NF-kB
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: The strongest positive Hallmark enrichments included TNFA signaling via NF-kB (NES = 2.289, FDR < 0.001) and hypoxia
+      (NES = 2.159, FDR < 0.001), followed by the inflammatory response, epithelial-mesenchymal transition, IL6/JAK/STAT3
+      signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, and angiogenesis.
+  reported_stats:
+    normalized_enrichment_score: 2.289
+  comparison:
+    type: multi_level
+  notes: FDR < 0.001.
+  significance: significant
+- claim_id: PMC13291226.c47
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: hypoxia
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: The strongest positive Hallmark enrichments included TNFA signaling via NF-kB (NES = 2.289, FDR < 0.001) and hypoxia
+      (NES = 2.159, FDR < 0.001), followed by the inflammatory response, epithelial-mesenchymal transition, IL6/JAK/STAT3
+      signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, and angiogenesis.
+  reported_stats:
+    normalized_enrichment_score: 2.159
+  comparison:
+    type: multi_level
+  notes: FDR < 0.001.
+  significance: significant
+- claim_id: PMC13291226.c48
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: inflammatory response
+    id: GO:0006954
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c49
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial-mesenchymal transition
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c50
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: IL6/JAK/STAT3 signaling
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c51
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: reactive oxygen species pathway
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c52
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: complement
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c53
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: coagulation
+    id: GO:0050817
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c54
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: glycolysis
+    id: R-HSA-70171
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c55
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: angiogenesis
+    id: GO:0001525
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c56
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: extracellular matrix remodeling
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: High-risk enrichment included TNFA/NF-kB signaling, hypoxia, the inflammatory response, epithelial-mesenchymal
+      transition, IL6/JAK/STAT3 signaling, the reactive oxygen species pathway, complement, coagulation, glycolysis, angiogenesis,
+      and extracellular-matrix remodeling.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c57
+  subject:
+    kind: gene_set
+    label: TCGA low-risk transcript signature
+    defined_as: Negative end of TCGA ranking
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: interferon-alpha response
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Low-risk enrichment included the interferon-alpha response and E2F targets.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c58
+  subject:
+    kind: gene_set
+    label: TCGA low-risk transcript signature
+    defined_as: Negative end of TCGA ranking
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: E2F targets
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Low-risk enrichment included the interferon-alpha response and E2F targets.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c59
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: interleukin-10 signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: The canonical pathway results provide additional support for related high-risk biological pathways, including the
+      Reactome interleukin-10 signaling pathway, lysosome-related programs, and HIF1-associated pathway activity.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c60
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: lysosome-related programs
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: The canonical pathway results provide additional support for related high-risk biological pathways, including the
+      Reactome interleukin-10 signaling pathway, lysosome-related programs, and HIF1-associated pathway activity.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c61
+  subject:
+    kind: gene_set
+    label: TCGA high-risk transcript signature
+    defined_as: High end of signed Welch t-statistic ranking for OS ≤ 357 days
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: HIF1 signaling
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: The canonical pathway results provide additional support for related high-risk biological pathways, including the
+      Reactome interleukin-10 signaling pathway, lysosome-related programs, and HIF1-associated pathway activity.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c62
+  subject:
+    kind: gene_set
+    label: locked signature
+    defined_as: Unique genes in the final feature set
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: extracellular matrix organization
+    id: GO:0030198
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S7
+    quote: The most consistent locked-signature signals involved extracellular matrix organization, collagen formation, and
+      related remodeling programs.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c63
+  subject:
+    kind: gene_set
+    label: locked signature
+    defined_as: Unique genes in the final feature set
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: collagen formation
+    id: R-HSA-1474290
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S7
+    quote: The most consistent locked-signature signals involved extracellular matrix organization, collagen formation, and
+      related remodeling programs.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c64
+  subject:
+    kind: gene_set
+    label: locked gene sets
+    defined_as: Unique genes and WPPI-associated genes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: lipoprotein metabolism
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: External enrichment cross-checks of the locked all-unique genes and the locked WPPI-associated genes further supported
+      ECM/collagen remodeling, lipid/lipoprotein metabolism, the cholesterol/PPAR-related context, and complement/coagulation-related
+      pathway themes.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c65
+  subject:
+    kind: gene_set
+    label: locked gene sets
+    defined_as: Unique genes and WPPI-associated genes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cholesterol and PPAR signaling
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: External enrichment cross-checks of the locked all-unique genes and the locked WPPI-associated genes further supported
+      ECM/collagen remodeling, lipid/lipoprotein metabolism, the cholesterol/PPAR-related context, and complement/coagulation-related
+      pathway themes.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c66
+  subject:
+    kind: gene_set
+    label: locked gene sets
+    defined_as: Unique genes and WPPI-associated genes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: complement and coagulation cascades
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: External enrichment cross-checks of the locked all-unique genes and the locked WPPI-associated genes further supported
+      ECM/collagen remodeling, lipid/lipoprotein metabolism, the cholesterol/PPAR-related context, and complement/coagulation-related
+      pathway themes.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC13291226.c67
+  subject:
+    kind: measured_outcome
+    label: graph edges
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 400
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: By comparison, a STRING score ≥ 400 was more permissive and retained 1,858,944 edges, whereas a STRING score ≥
+      900 was substantially sparser, retaining 201,712 edges and reducing locked WPPI-associated gene coverage to 40 of 58
+      genes.
+  reported_stats:
+    numerator: 1858944
+  significance: not_tested
+- claim_id: PMC13291226.c68
+  subject:
+    kind: measured_outcome
+    label: graph edges
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 700
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: At a STRING score ≥ 700, the audit retained 473,860 edges, preserved graph eligibility for all 58 locked WPPI-associated
+      genes, and retained graph eligibility for 78 of 90 unique locked genes.
+  reported_stats:
+    numerator: 473860
+  significance: not_tested
+- claim_id: PMC13291226.c69
+  subject:
+    kind: measured_outcome
+    label: eligible WPPI genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 700
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: At a STRING score ≥ 700, the audit retained 473,860 edges, preserved graph eligibility for all 58 locked WPPI-associated
+      genes, and retained graph eligibility for 78 of 90 unique locked genes.
+  reported_stats:
+    numerator: 58
+    denominator: 58
+  significance: not_tested
+- claim_id: PMC13291226.c70
+  subject:
+    kind: measured_outcome
+    label: graph edges
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 900
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: By comparison, a STRING score ≥ 400 was more permissive and retained 1,858,944 edges, whereas a STRING score ≥
+      900 was substantially sparser, retaining 201,712 edges and reducing locked WPPI-associated gene coverage to 40 of 58
+      genes.
+  reported_stats:
+    numerator: 201712
+  significance: not_tested
+- claim_id: PMC13291226.c71
+  subject:
+    kind: measured_outcome
+    label: eligible WPPI genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 900
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: By comparison, a STRING score ≥ 400 was more permissive and retained 1,858,944 edges, whereas a STRING score ≥
+      900 was substantially sparser, retaining 201,712 edges and reducing locked WPPI-associated gene coverage to 40 of 58
+      genes.
+  reported_stats:
+    numerator: 40
+    denominator: 58
+  significance: not_tested
+- claim_id: PMC13291226.c72
+  subject:
+    kind: measured_outcome
+    label: eligible signature genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: STRING threshold 700
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3
+    quote: At a STRING score ≥ 700, the audit retained 473,860 edges, preserved graph eligibility for all 58 locked WPPI-associated
+      genes, and retained graph eligibility for 78 of 90 unique locked genes.
+  reported_stats:
+    numerator: 78
+    denominator: 90
+  significance: not_tested
