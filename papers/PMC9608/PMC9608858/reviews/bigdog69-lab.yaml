@@ -1,0 +1,61 @@
+schema_version: review-0.1
+paper_id: PMC9608858
+claims_sha256: 10cdbba2c39dbf7986d57adaaa68a73e0c1d89c3be0f77073c4f300724f67431
+claims_content_sha256: fa25f8cb0245906a28bb0feed0a0397cbb7b5c85c9359469976576147b2c12b0
+experiments_sha256: 11264e23dda02c9e32f1e4c0f82d1625a3f63f3abe775d51527f824e6c4c5924
+provenance:
+  reviewer: bigdog69-lab
+  reviewer_id: 360841435
+  model: GPT-6
+  reviewed_at: '2026-12-20'
+verdicts:
+- claim_id: PMC9608858.c07
+  verdict: conflicts
+  where: Results Figure 4
+  note: The mature B class received the most rules and Ly6-high monocytes the fewest. The stated decrease reverses
+    the comparison.
+  quote: The cell type (Spleen Mature B) was assigned most rules, whereas the rules for the cell type (Spleen
+    Ly6-high mono) were least.
+- claim_id: PMC9608858.c03
+  verdict: different_form
+  where: Results Table 2
+  note: Random forest leads by 0.010 MCC and 0.013 accuracy. The authors group these models as the two most robust
+    performers without establishing statistical equivalence.
+  quote: In detail, the optimal DF and RF classifier yielded the most robust prediction with MCC values of 0.542
+    and 0.552, respectively, and the ACC values of 0.586 and 0.599, respectively.
+- claim_id: PMC9608858.c04
+  verdict: agrees
+  where: Results Figure 3A
+  note: KNN accuracy on splenic mature B cells was 0.410. These cells constitute 3187 of 14435 training cells,
+    so that error rate alone exceeds the total deep forest error rate of 0.119 in Table 2.
+  quote: However, its performance on majority class was very poor. For example, on the largest cell type (Spleen
+    Mature B), the optimal KNN classifier only provided the individual accuracy of 0.410. Such case decreased
+    its overall performance.
+- claim_id: PMC9608858.c01
+  verdict: agrees
+  where: Table 2 training columns
+  note: The deep forest trained on 216 features leads the decision tree on both cross-validated accuracy and MCC.
+    The reported scores match all four training rows.
+  quote: Deep forest 216 0.881 0.868 0.586 0.542 Random forest 235 0.819 0.804 0.599 0.552 K-nearest-neighbor
+    107 0.799 0.787 0.361 0.322 Decision tree 624 0.643 0.611 0.450 0.395
+- claim_id: PMC9608858.c05
+  verdict: agrees
+  where: Table 3
+  note: The Nkg7 identifier and rank of 15 match the feature list. The authors also caution that a single feature
+    cannot fully distinguish the populations.
+  quote: ENSMUSG00000004612 Nkg7 15
+- claim_id: PMC9608858.c06
+  verdict: agrees
+  where: Results Figure 4
+  note: The 624-feature tree assigns more rules to splenic mature B cells than to Ly6-high monocytes. This is
+    a count of classifier rules.
+  quote: The number of rules for each cell type is shown in Figure 4. The cell type (Spleen Mature B) was assigned
+    most rules, whereas the rules for the cell type (Spleen Ly6-high mono) were least.
+- claim_id: PMC9608858.c02
+  verdict: agrees
+  where: Results test dataset
+  note: The held-out data yield MCC 0.542 and accuracy 0.586 for deep forest, consistent with the test columns
+    of Table 2.
+  quote: As testing samples did not participate in the construction of classifiers, such results were acceptable.
+    In detail, the optimal DF and RF classifier yielded the most robust prediction with MCC values of 0.542 and
+    0.552, respectively, and the ACC values of 0.586 and 0.599, respectively.
