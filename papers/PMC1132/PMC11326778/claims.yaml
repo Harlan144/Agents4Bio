@@ -1,0 +1,467 @@
+schema_version: '0.4'
+paper_id: PMC11326778
+claims:
+- claim_id: PMC11326778.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OpenNucleome
+  task:
+    label: Simulate nuclear dynamics on one V100 GPU
+  comparison_outcome: standalone
+  metrics:
+  - name: speedup over four Xeon CPU cores
+    higher_is_better: true
+    method_value: 150
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: As shown in Figure 3C, the simulation speed with one Nvidia Volta V100 GPU is 150 times faster than that of the
+      four Intel Xeon Platinum 8260 CPU cores.
+  notes: Hardware comparison for the same software. Thirty-two CPU cores provided less than a twofold gain over four.
+  is_authors_own_method: true
+- claim_id: PMC11326778.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OpenNucleome
+  task:
+    label: Reproduce genome-wide Hi-C contact map
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson correlation
+    higher_is_better: true
+    method_value: 0.89
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: (A) Comparison between simulated (top right) and experimental (bottom left) whole-genome contact probability maps
+      with Pearson correlation coefficient r = 0.89.
+  notes: Hi-C informed parameter estimation.
+  is_authors_own_method: true
+- claim_id: PMC11326778.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OpenNucleome
+  task:
+    label: Reproduce mean chromosome-pair contacts
+  comparison_outcome: standalone
+  metrics:
+  - name: Pearson correlation
+    higher_is_better: true
+    method_value: 0.89
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Moreover, the simulated and experimental average contact probabilities between pairs of chromosomes agree well,
+      and the Pearson correlation coefficient between the two datasets reaches 0.89.
+  notes: Hi-C informed parameter estimation.
+  is_authors_own_method: true
+- claim_id: PMC11326778.c04
+  subject:
+    kind: measured_outcome
+    label: chromosome territories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated contact map
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: The squares along the diagonal support the formation of chromosome territories that promote intrachromosomal contacts,
+      and the apparent checkboard patterns follow the compartmentalization of various chromatin types.
+  significance: not_tested
+- claim_id: PMC11326778.c05
+  subject:
+    kind: measured_outcome
+    label: Lamin B DamID profile
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: SON TSA-seq profile
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: As illustrated in Figure 4C, the simulated Lamin-B DamID signals for chromosome 7 match well with the experimental
+      results, capturing the complex contact pattern that weaves chromatin toward and away from the nuclear envelope. Similarly,
+      SON TSA-Seq data that quantify the contact between chromosomes and speckles are well captured by simulated structures.
+      The anti-correlation between DamID and TSA-Seq is clearly visible.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC11326778.c06
+  subject:
+    kind: measured_outcome
+    label: simulated radial position
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: DNA-MERFISH radial position
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: The simulations also provide 3D representations of the nucleus that can be compared with DNA-MERFISH data (Su et
+      al., 2020). We found that the simulated radius of gyration of individual chromosomes matches well with experimental
+      values (Figure 4A). The simulated and experimental average normalized chromosome radial positions also correlate strongly,
+      as shown in Figure 5B.
+  comparison:
+    type: continuous
+  notes: Imaging was held out during parameter fitting.
+  significance: not_reported
+- claim_id: PMC11326778.c07
+  subject:
+    kind: measured_outcome
+    label: agreement with DNA-MERFISH
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated chromosome radius of gyration
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: We found that the simulated radius of gyration of individual chromosomes matches well with experimental values
+      (Figure 4A).
+  notes: Figure 5A caption names this comparison. Prose refers to 4A.
+  significance: not_tested
+- claim_id: PMC11326778.c08
+  subject:
+    kind: measured_outcome
+    label: anomalous subdiffusion
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated telomeres
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C-D
+    quote: In Figure 5C, we plot representative MSD trajectories over a 1-hr timescale. In line with previous research (Di
+      Pierro et al., 2018; Bronstein et al., 2009; Lee et al., 2021), telomeres display anomalous subdiffusive motion. When
+      fitted with the equation ⟨r2(Δt)⟩=DαΔtα, these trajectories yield a spectrum of α values, with a peak around 0.59. The
+      exponent and the diffusion coefficient Dα=(27±11)×10−4μm2⋅s−α both match well with the experimental values (Bronshtein
+      et al., 2015; Jack et al., 2022), upon setting the nucleoplasmic viscosity as 1Pa⋅s (see Appendix 1, section 'Mapping
+      the reduced time unit to real time' for more details).
+  reported_stats:
+    approximate_exponent_mode: 0.59
+    diffusion_coefficient: 0.0027
+    reported_spread: 0.0011
+  notes: Diffusion coefficient in square micrometers per second raised to the anomalous exponent, under the reported viscosity
+    assumption.
+  significance: not_tested
+- claim_id: PMC11326778.c09
+  subject:
+    kind: measured_outcome
+    label: stable normalized radial positions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated chromosomes over a cell cycle
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: In particular, we plotted the normalized chromosome radial positions as a function of time in Figure 6A. Remarkably,
+      we found that chromosomes appear arrested and no significant changes in their positions are observed over timescales
+      comparable to the cell cycle (see also Figure 6-figure supplement 1).
+  significance: not_tested
+- claim_id: PMC11326778.c10
+  subject:
+    kind: measured_outcome
+    label: chromosome motion
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: G1 phase
+    id: GO:0051318
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Therefore, our simulations predict that large-scale movements of chromosomes are unlikely during the G1 phase.
+  supported_by_claims:
+  - PMC11326778.c09
+  notes: The simulations suggest large chromosome movements are unlikely in G1.
+- claim_id: PMC11326778.c11
+  subject:
+    kind: measured_outcome
+    label: mean off-diagonal Pearson correlation between trajectories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: interchromosomal contacts
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: (D) Pairwise Person correlation coefficients between interchromosomal contact matrices (left), genome-wide Lamin
+      B DamID profiles (middle), and genome-wide SON TSA-Seq profiles (right) determined from independent trajectories. The
+      averages excluding the diagonals of the three datasets are 0.06, 0.53, and 0.72.
+  reported_stats:
+    mean_correlation: 0.06
+  significance: not_tested
+- claim_id: PMC11326778.c12
+  subject:
+    kind: measured_outcome
+    label: mean off-diagonal Pearson correlation between trajectories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Lamin B DamID profiles
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: (D) Pairwise Person correlation coefficients between interchromosomal contact matrices (left), genome-wide Lamin
+      B DamID profiles (middle), and genome-wide SON TSA-Seq profiles (right) determined from independent trajectories. The
+      averages excluding the diagonals of the three datasets are 0.06, 0.53, and 0.72.
+  reported_stats:
+    mean_correlation: 0.53
+  significance: not_tested
+- claim_id: PMC11326778.c13
+  subject:
+    kind: measured_outcome
+    label: mean off-diagonal Pearson correlation between trajectories
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: SON TSA-seq profiles
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: (D) Pairwise Person correlation coefficients between interchromosomal contact matrices (left), genome-wide Lamin
+      B DamID profiles (middle), and genome-wide SON TSA-Seq profiles (right) determined from independent trajectories. The
+      averages excluding the diagonals of the three datasets are 0.06, 0.53, and 0.72.
+  reported_stats:
+    mean_correlation: 0.72
+  significance: not_tested
+- claim_id: PMC11326778.c14
+  subject:
+    kind: measured_outcome
+    label: correspondence with DNA-MERFISH heterogeneity
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: interchromosomal contact fluctuations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 supplement 2
+    quote: Notably, the simulated configurations capture the fluctuations of interchromosomal contacts observed in DNA-MERFISH
+      data, further supporting the biological relevance of the reported in silico structures.
+  significance: not_tested
+- claim_id: PMC11326778.c15
+  subject:
+    kind: measured_outcome
+    label: interchromosomal contact correlation
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: more deformed nuclei
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: We observed that more deformed nuclei exhibited lower correlation coefficients for interchromosomal contacts compared
+      to results obtained from simulations in a spherical nucleus.
+  comparison:
+    type: two_group
+    comparator:
+      label: spherical nuclear reference
+  significance: not_reported
+- claim_id: PMC11326778.c16
+  subject:
+    kind: measured_outcome
+    label: altered chromosome radial positions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated nuclear deformation
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: This deformation, in turn, caused a reorganization of chromosomes, affecting their normalized radial positions
+      and pairwise contacts (see Figure 7-figure supplement 1 and Figure 7C).
+  significance: not_tested
+- claim_id: PMC11326778.c17
+  subject:
+    kind: measured_outcome
+    label: variation of Lamin B DamID profiles
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated nuclear deformation
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: Similarly, the DamID profiles exhibited significant variations upon nucleus deformation, whereas TSA-Seq signals
+      were much less affected and remained highly correlated with the results from the spherical nucleus simulations.
+  significance: not_tested
+- claim_id: PMC11326778.c18
+  subject:
+    kind: measured_outcome
+    label: conservation of SON TSA-seq profiles
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: simulated nuclear deformation
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: Similarly, the DamID profiles exhibited significant variations upon nucleus deformation, whereas TSA-Seq signals
+      were much less affected and remained highly correlated with the results from the spherical nucleus simulations.
+  significance: not_tested
+- claim_id: PMC11326778.c19
+  subject:
+    kind: measured_outcome
+    label: speckle reorganization
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: maintenance of chromatin contacts
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: Therefore, it appears that speckles, and potentially other nuclear condensates, can dynamically reorganize in response
+      to changes in chromosome conformations to maintain contacts with genomic loci.
+  supported_by_claims:
+  - PMC11326778.c17
+  - PMC11326778.c18
+  notes: The authors suggest speckle repositioning during deformation can preserve genomic contacts.
