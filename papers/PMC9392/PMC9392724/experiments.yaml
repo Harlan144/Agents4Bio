@@ -1,0 +1,85 @@
+schema_version: '0.4'
+paper_id: PMC9392724
+models: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: superior temporal gyrus
+    id: UBERON:0002769
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: schizophrenia
+    id: MONDO:0005090
+  strain_or_population: Postmortem superior temporal gyrus
+- context_id: ctx2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Integrated brain methylation, expression and psychiatric GWAS data
+experiments:
+- experiment_id: e01
+  locator: Figure 1 and Tables 2 and 3
+  assay: OBI:0001332
+  design: case_control
+  context_id: ctx1
+  reported_n: 44 cases and 44 comparison subjects
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE144910
+  datasets:
+  - dataset_id: GSE144910
+    repository: GEO
+    use: deposited
+    described_as: MethylationEPIC profiles
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2
+  assay: OBI:0001332
+  design: in_silico_reanalysis
+  context_id: ctx1
+  reported_n: 88
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE144910
+    repository: GEO
+    use: reused
+    described_as: Tensor composition analysis of methylation data
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 3
+  assay: UNRESOLVED:genetic association study
+  design: in_silico_reanalysis
+  context_id: ctx2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 3
+  datasets:
+  - repository: PsychENCODE
+    use: reused
+    described_as: Transcript quantitative trait loci and linkage disequilibrium reference
+    source_kind: consortium
+    locatable: false
+  - repository: 1000 Genomes
+    use: reused
+    described_as: Transcript quantitative trait loci and linkage disequilibrium reference
+    source_kind: consortium
+    locatable: false
