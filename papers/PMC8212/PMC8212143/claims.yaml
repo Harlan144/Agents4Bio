@@ -1,0 +1,1030 @@
+schema_version: '0.4'
+paper_id: PMC8212143
+claims:
+- claim_id: PMC8212143.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: expected signal recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: mean_overlap_percent
+    higher_is_better: true
+    method_value: 98
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Testing for the overlap between the predictions and the expected signals revealed that ACSNI recovered most of
+      the expected signals (average percentage of overlap = 98%, n = 250, Figure 1B) compared with 3.5% random overlaps.
+  notes: 250 simulations. Increasing noise lowered recovery.
+- claim_id: PMC8212143.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: default false discovery control
+  comparison_outcome: standalone
+  metrics:
+  - name: error_median_fdr
+    higher_is_better: false
+    method_value: 0.0045
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: We observed a median false discovery rate (FDR) of 0.0045 (range, 0.003-0.005) for default parameter settings across
+      three feature selection thresholds (Figure 1D; see experimental procedures).
+- claim_id: PMC8212143.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: conservative feature selection
+  comparison_outcome: standalone
+  metrics:
+  - name: error_median_fdr
+    higher_is_better: false
+    method_value: 0.0038
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Applying a conservative feature selection threshold (i.e., genes with median absolute deviation greater than 3
+      across the cohort) before running ACSNI resulted in tighter control of the FDR (median = 0.0038; range, 0-0.01) (Figure
+      1D).
+- claim_id: PMC8212143.c04
+  subject:
+    kind: measured_outcome
+    label: network similarity
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: held-out lung cohort
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Predicted circuitry from the training cohort was significantly more similar to the test cohort compared with the
+      null model (t test, p = 4.6 × 10−7, Figure 1F).
+  reported_stats:
+    p_value: 4.6e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: shuffled expression null
+  notes: Separate training and testing sets of 290 samples each.
+  significance: significant
+- claim_id: PMC8212143.c05
+  subject:
+    kind: measured_outcome
+    label: network similarity
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: random gene sets
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: We repeated the above analysis using 20 randomly assigned gene sets and observed no difference between the real
+      cohorts and the null model, as the random inputs lacked underlying regulatory mechanisms.
+  comparison:
+    type: two_group
+    comparator:
+      label: shuffled expression null
+  significance: not_reported
+- claim_id: PMC8212143.c06
+  subject:
+    kind: measured_outcome
+    label: network similarity
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: curated gene sets
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Consistently, manually curated gene sets show a significantly higher similarity between training cohort and test
+      cohort compared with the simulated gene sets (t test, p = 1.3 × 10−3, Figure 1G).
+  reported_stats:
+    p_value: 0.0013
+  comparison:
+    type: two_group
+    comparator:
+      label: simulated gene sets
+  significance: significant
+- claim_id: PMC8212143.c07
+  subject:
+    kind: gene_set
+    label: Predicted mTOR gene network
+    defined_as: Genes associated with the ten ACSNI mTOR subprocesses
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: catabolic process
+    id: GO:0009056
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'Using gene ontology analysis, we found a strong enrichment of catabolic processes and amino acid biosynthesis
+      ontologies (Figure 2A), consistent with the role of mTOR signaling in cell metabolisms.25 To assess whether the ACSNI-predicted
+      mTOR signaling captured KLF and EPAS1 signal, we first defined KLF6 and EPAS1 signals as differentially expressed (DE)
+      genes from publicly available gene perturbation datasets: (1) KLF6 knockout (KLF6-KO, DE = 1,378 genes) and (2) EPAS1
+      knockout (EPAS1-KO, DE = 303 genes) in the 786 ccRCC cell line.23,26 The inferred network had significant over-representation
+      of KLF6 (1.47-fold, chi-squared p = 1.763 × 10−12, Figure 2B) and EPAS1 (2.07-fold, chi-squared p = 1.009 × 10−3, Figure
+      2B) signals compared with background enrichment (i.e., all genes in the expression dataset).'
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: not_reported
+- claim_id: PMC8212143.c08
+  subject:
+    kind: gene_set
+    label: Predicted mTOR gene network
+    defined_as: Genes associated with the ten ACSNI mTOR subprocesses
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: amino acid biosynthesis
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'Using gene ontology analysis, we found a strong enrichment of catabolic processes and amino acid biosynthesis
+      ontologies (Figure 2A), consistent with the role of mTOR signaling in cell metabolisms.25 To assess whether the ACSNI-predicted
+      mTOR signaling captured KLF and EPAS1 signal, we first defined KLF6 and EPAS1 signals as differentially expressed (DE)
+      genes from publicly available gene perturbation datasets: (1) KLF6 knockout (KLF6-KO, DE = 1,378 genes) and (2) EPAS1
+      knockout (EPAS1-KO, DE = 303 genes) in the 786 ccRCC cell line.23,26 The inferred network had significant over-representation
+      of KLF6 (1.47-fold, chi-squared p = 1.763 × 10−12, Figure 2B) and EPAS1 (2.07-fold, chi-squared p = 1.009 × 10−3, Figure
+      2B) signals compared with background enrichment (i.e., all genes in the expression dataset).'
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: not_reported
+- claim_id: PMC8212143.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: KLF6 in renal cancer signal recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: fold_enrichment
+    higher_is_better: true
+    method_value: 1.47
+    p_value: 1.763e-12
+  significance: significant
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'Using gene ontology analysis, we found a strong enrichment of catabolic processes and amino acid biosynthesis
+      ontologies (Figure 2A), consistent with the role of mTOR signaling in cell metabolisms.25 To assess whether the ACSNI-predicted
+      mTOR signaling captured KLF and EPAS1 signal, we first defined KLF6 and EPAS1 signals as differentially expressed (DE)
+      genes from publicly available gene perturbation datasets: (1) KLF6 knockout (KLF6-KO, DE = 1,378 genes) and (2) EPAS1
+      knockout (EPAS1-KO, DE = 303 genes) in the 786 ccRCC cell line.23,26 The inferred network had significant over-representation
+      of KLF6 (1.47-fold, chi-squared p = 1.763 × 10−12, Figure 2B) and EPAS1 (2.07-fold, chi-squared p = 1.009 × 10−3, Figure
+      2B) signals compared with background enrichment (i.e., all genes in the expression dataset).'
+- claim_id: PMC8212143.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: EPAS1 in renal cancer signal recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: fold_enrichment
+    higher_is_better: true
+    method_value: 2.07
+    p_value: 0.001009
+  significance: significant
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'Using gene ontology analysis, we found a strong enrichment of catabolic processes and amino acid biosynthesis
+      ontologies (Figure 2A), consistent with the role of mTOR signaling in cell metabolisms.25 To assess whether the ACSNI-predicted
+      mTOR signaling captured KLF and EPAS1 signal, we first defined KLF6 and EPAS1 signals as differentially expressed (DE)
+      genes from publicly available gene perturbation datasets: (1) KLF6 knockout (KLF6-KO, DE = 1,378 genes) and (2) EPAS1
+      knockout (EPAS1-KO, DE = 303 genes) in the 786 ccRCC cell line.23,26 The inferred network had significant over-representation
+      of KLF6 (1.47-fold, chi-squared p = 1.763 × 10−12, Figure 2B) and EPAS1 (2.07-fold, chi-squared p = 1.009 × 10−3, Figure
+      2B) signals compared with background enrichment (i.e., all genes in the expression dataset).'
+- claim_id: PMC8212143.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: EPAS1 in endothelium signal recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: fold_enrichment
+    higher_is_better: true
+    method_value: 0.91
+    p_value: 0.7482
+  significance: not_significant
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2C
+    quote: We found an insignificant over-representation for DE genes (n = 119) derived from EPAS1-KO in HUVECs (0.91-fold,
+      chi-squared p = 7.482 × 10−1, Figure S2C), underlining the advantage of detecting context-specific signaling crosstalk.
+- claim_id: PMC8212143.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: KLF6 in blood progenitors signal recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: fold_enrichment
+    higher_is_better: true
+    method_value: 1.2
+    p_value: 1.56e-09
+  significance: significant
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2C
+    quote: We observed a significant enrichment for DE genes (n = 8,487) derived from KLF6-KO in PB-CD34+ (1.2-fold, chi-squared
+      p = 1.56 × 10−9, Figure S2C), suggesting that the mTOR-KLF6 axis may be applicable to multiple tissues.
+- claim_id: PMC8212143.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: mTOR network crosstalk
+  comparison_outcome: outperforms
+  metrics:
+  - name: KLF6_mean_enrichment
+    higher_is_better: true
+    method_value: 1.91
+    comparator_value: 1.71
+  - name: EPAS1_mean_enrichment
+    higher_is_better: true
+    method_value: 2.17
+    comparator_value: 1.44
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3B
+    quote: As an additional layer of performance evaluation, we next compared ACSNI global predictions against predictions
+      based on pathway activities estimated from GSVA, PLAGE, ssGSEA, and Z score (see experimental procedures).12, 13, 14,
+      15 ACSNI recovered the strongest enrichment of KLF6 (1.91 mean fold enrichment) and EPAS1 (2.17 mean fold enrichment)
+      signaling crosstalk with mTOR pathway compared with mean fold enrichment of 1.71 (KLF6) and 1.44 (EPAS1), 1.17 (KLF6)
+      and 1.16 (EPAS1), 0.77 (KLF6) and 0.55 (EPAS1), and 0.94 (KLF6) and 0.89 (EPAS1) mean fold enrichment for GSVA, PLAGE,
+      ssGSEA, and Z score, respectively (Figure S3B).
+  comparator:
+    kind: method
+    label: GSVA
+- claim_id: PMC8212143.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: mTOR network crosstalk
+  comparison_outcome: outperforms
+  metrics:
+  - name: KLF6_mean_enrichment
+    higher_is_better: true
+    method_value: 1.91
+    comparator_value: 1.17
+  - name: EPAS1_mean_enrichment
+    higher_is_better: true
+    method_value: 2.17
+    comparator_value: 1.16
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3B
+    quote: As an additional layer of performance evaluation, we next compared ACSNI global predictions against predictions
+      based on pathway activities estimated from GSVA, PLAGE, ssGSEA, and Z score (see experimental procedures).12, 13, 14,
+      15 ACSNI recovered the strongest enrichment of KLF6 (1.91 mean fold enrichment) and EPAS1 (2.17 mean fold enrichment)
+      signaling crosstalk with mTOR pathway compared with mean fold enrichment of 1.71 (KLF6) and 1.44 (EPAS1), 1.17 (KLF6)
+      and 1.16 (EPAS1), 0.77 (KLF6) and 0.55 (EPAS1), and 0.94 (KLF6) and 0.89 (EPAS1) mean fold enrichment for GSVA, PLAGE,
+      ssGSEA, and Z score, respectively (Figure S3B).
+  comparator:
+    kind: method
+    label: PLAGE
+- claim_id: PMC8212143.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: mTOR network crosstalk
+  comparison_outcome: outperforms
+  metrics:
+  - name: KLF6_mean_enrichment
+    higher_is_better: true
+    method_value: 1.91
+    comparator_value: 0.77
+  - name: EPAS1_mean_enrichment
+    higher_is_better: true
+    method_value: 2.17
+    comparator_value: 0.55
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3B
+    quote: As an additional layer of performance evaluation, we next compared ACSNI global predictions against predictions
+      based on pathway activities estimated from GSVA, PLAGE, ssGSEA, and Z score (see experimental procedures).12, 13, 14,
+      15 ACSNI recovered the strongest enrichment of KLF6 (1.91 mean fold enrichment) and EPAS1 (2.17 mean fold enrichment)
+      signaling crosstalk with mTOR pathway compared with mean fold enrichment of 1.71 (KLF6) and 1.44 (EPAS1), 1.17 (KLF6)
+      and 1.16 (EPAS1), 0.77 (KLF6) and 0.55 (EPAS1), and 0.94 (KLF6) and 0.89 (EPAS1) mean fold enrichment for GSVA, PLAGE,
+      ssGSEA, and Z score, respectively (Figure S3B).
+  comparator:
+    kind: method
+    label: ssGSEA
+- claim_id: PMC8212143.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: mTOR network crosstalk
+  comparison_outcome: outperforms
+  metrics:
+  - name: KLF6_mean_enrichment
+    higher_is_better: true
+    method_value: 1.91
+    comparator_value: 0.94
+  - name: EPAS1_mean_enrichment
+    higher_is_better: true
+    method_value: 2.17
+    comparator_value: 0.89
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3B
+    quote: As an additional layer of performance evaluation, we next compared ACSNI global predictions against predictions
+      based on pathway activities estimated from GSVA, PLAGE, ssGSEA, and Z score (see experimental procedures).12, 13, 14,
+      15 ACSNI recovered the strongest enrichment of KLF6 (1.91 mean fold enrichment) and EPAS1 (2.17 mean fold enrichment)
+      signaling crosstalk with mTOR pathway compared with mean fold enrichment of 1.71 (KLF6) and 1.44 (EPAS1), 1.17 (KLF6)
+      and 1.16 (EPAS1), 0.77 (KLF6) and 0.55 (EPAS1), and 0.94 (KLF6) and 0.89 (EPAS1) mean fold enrichment for GSVA, PLAGE,
+      ssGSEA, and Z score, respectively (Figure S3B).
+  comparator:
+    kind: method
+    label: Z score
+- claim_id: PMC8212143.c17
+  subject:
+    kind: measured_outcome
+    label: w8, w6 and w3 subprocess activity
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: renal cancer
+  direction: not_stated
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: We found that three subprocesses (w8, w6, and w3) were strongly associated with the disease status (Figure 2D,
+      left panel).
+  comparison:
+    type: two_group
+    comparator:
+      label: adjacent normal kidney
+  significance: not_reported
+- claim_id: PMC8212143.c18
+  subject:
+    kind: measured_outcome
+    label: replicated pathway predictions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: shared measurable genes
+  direction: present
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3A
+    quote: We found that 19% (98/516, only genes measured in both datasets) of the predicted genes among these data overlap
+      with the KIRC predictions (Figure S3A, left panel), which is significantly higher than would be expected by random chance
+      (empirical p = 0.0, 95% confidence interval 23-44) (Figure S3A, right panel).
+  reported_stats:
+    numerator: 98
+    denominator: 516
+  notes: Empirical P was reported as zero.
+  significance: significant
+- claim_id: PMC8212143.c19
+  subject:
+    kind: measured_outcome
+    label: everolimus-responsive genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: w8-associated genes
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: Among the 13 genes associated with w8 in ACSNI predictions, 77% (10/13 genes) were significantly altered by mTOR
+      inhibition (Figure 2D, right panel), confirming that w8 is within the mTOR signaling network.
+  reported_stats:
+    numerator: 10
+    denominator: 13
+  significance: not_tested
+- claim_id: PMC8212143.c20
+  subject:
+    kind: measured_outcome
+    label: essential genes
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: everolimus-responsive w8 genes
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2D
+    quote: Of the total ten w8 genes altered by everolimus, 70% (GINS2, CCDC130, PRR22, CYP4F2, PGLS, LY9, and BCHE) have
+      been identified as essential ccRCC genes in a CRISPR genome-wide loss-of-function screen29 (Figure S2D).
+  reported_stats:
+    numerator: 7
+    denominator: 10
+  significance: not_tested
+- claim_id: PMC8212143.c21
+  subject:
+    kind: measured_outcome
+    label: JUNB binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: On average, the predicted genes had significantly higher binding of JUNB (Wilcoxon test, p = 2.083 × 10−9), CEBPD
+      (p = 1.278 × 10−4), NFE2L2 (p = 1.168 × 10−3), and JUN (p = 1.041 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 2.083e-09
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c22
+  subject:
+    kind: measured_outcome
+    label: CEBPD binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: On average, the predicted genes had significantly higher binding of JUNB (Wilcoxon test, p = 2.083 × 10−9), CEBPD
+      (p = 1.278 × 10−4), NFE2L2 (p = 1.168 × 10−3), and JUN (p = 1.041 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 0.0001278
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c23
+  subject:
+    kind: measured_outcome
+    label: NFE2L2 binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: On average, the predicted genes had significantly higher binding of JUNB (Wilcoxon test, p = 2.083 × 10−9), CEBPD
+      (p = 1.278 × 10−4), NFE2L2 (p = 1.168 × 10−3), and JUN (p = 1.041 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 0.001168
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c24
+  subject:
+    kind: measured_outcome
+    label: JUN binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: On average, the predicted genes had significantly higher binding of JUNB (Wilcoxon test, p = 2.083 × 10−9), CEBPD
+      (p = 1.278 × 10−4), NFE2L2 (p = 1.168 × 10−3), and JUN (p = 1.041 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 0.01041
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c25
+  subject:
+    kind: measured_outcome
+    label: EP300 binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: decrease
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Conversely, we observed significantly lower binding for EP300 (p = 7.582 × 10−32), RELA (p = 7.132 × 10−10), ERG
+      (p = 1.841 × 10−5), and IRF1 (p = 3.148 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 7.582e-32
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c26
+  subject:
+    kind: measured_outcome
+    label: RELA binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: decrease
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Conversely, we observed significantly lower binding for EP300 (p = 7.582 × 10−32), RELA (p = 7.132 × 10−10), ERG
+      (p = 1.841 × 10−5), and IRF1 (p = 3.148 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 7.132e-10
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c27
+  subject:
+    kind: measured_outcome
+    label: ERG binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: decrease
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Conversely, we observed significantly lower binding for EP300 (p = 7.582 × 10−32), RELA (p = 7.132 × 10−10), ERG
+      (p = 1.841 × 10−5), and IRF1 (p = 3.148 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 1.841e-05
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c28
+  subject:
+    kind: measured_outcome
+    label: IRF1 binding
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted ATF2 targets
+  direction: decrease
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Conversely, we observed significantly lower binding for EP300 (p = 7.582 × 10−32), RELA (p = 7.132 × 10−10), ERG
+      (p = 1.841 × 10−5), and IRF1 (p = 3.148 × 10−2) compared with the background genes.
+  reported_stats:
+    p_value: 0.03148
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: significant
+- claim_id: PMC8212143.c29
+  subject:
+    kind: measured_outcome
+    label: ATF2 network predictions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: aortic profiles
+  direction: present
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2E
+    quote: We analyzed the ATF2 TF signaling gene set from the PID (n = 31)17 in artery aorta (n = 433) GEPs from the GTEx
+      project.6 We produced four subprocesses associated with 683 genes, representing the context-specific activity of bZIP
+      TFs (Figure S2E).
+  reported_stats:
+    numerator: 683
+  notes: Text says four subprocesses but later describes w0 through w4.
+  significance: not_tested
+- claim_id: PMC8212143.c30
+  subject:
+    kind: measured_outcome
+    label: predicted HOTAIRM1 targets
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: kidney expression network
+  direction: present
+  context_id: ctx7
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    quote: We identified 729 genes that were strongly associated with the network of HOTAIRM1 in kidney.
+  reported_stats:
+    numerator: 729
+  significance: not_tested
+- claim_id: PMC8212143.c31
+  subject:
+    kind: measured_outcome
+    label: predicted HOTAIRM1 targets
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: differential genes after HOTAIRM1 perturbation
+  direction: present
+  context_id: ctx7
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3F
+    quote: For the genes measured in both datasets (n = 390), the DE genes identified in the HOTAIRM1-KO data (n = 85) showed
+      a significant overlap with ACSNI-predicted HOTAIRM1 genes (12/85, 14.11%; empirical p = 8 × 10−5, only genes measured
+      in both datasets, Figure S3F).
+  reported_stats:
+    numerator: 12
+    denominator: 85
+    p_value: 8.0e-05
+  significance: significant
+- claim_id: PMC8212143.c32
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: HOTAIRM1 target recovery
+  comparison_outcome: outperforms
+  metrics:
+  - name: overlap_percent
+    higher_is_better: true
+    method_value: 14.11
+    comparator_value: 0
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx7
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3F
+    quote: ACSNI predictions recovered the most overlap with HOTAIRM1 signal (14.11%) compared with zero overlap and 1.19%
+      overlap for differential expression-based and correlation approaches, respectively (Figure S3G).
+  comparator:
+    kind: method
+    label: differential expression
+- claim_id: PMC8212143.c33
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ACSNI
+  task:
+    label: HOTAIRM1 target recovery
+  comparison_outcome: outperforms
+  metrics:
+  - name: overlap_percent
+    higher_is_better: true
+    method_value: 14.11
+    comparator_value: 1.19
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx7
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3F
+    quote: ACSNI predictions recovered the most overlap with HOTAIRM1 signal (14.11%) compared with zero overlap and 1.19%
+      overlap for differential expression-based and correlation approaches, respectively (Figure S3G).
+  comparator:
+    kind: method
+    label: correlation
+- claim_id: PMC8212143.c34
+  subject:
+    kind: gene_set
+    label: Predicted HOTAIRM1 network
+    defined_as: Genes associated with HOTAIRM1 in kidney
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: angiogenesis
+    id: GO:0001525
+  direction: present
+  context_id: ctx7
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: The results showed strong concordance in the enrichment of ontologies involved in vascular functions and angiogenesis
+      (Figure 2G).
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: not_reported
+- claim_id: PMC8212143.c35
+  subject:
+    kind: gene_set
+    label: Predicted HOTAIRM1 network
+    defined_as: Genes associated with HOTAIRM1 in kidney
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: vascular function
+  direction: present
+  context_id: ctx7
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: The results showed strong concordance in the enrichment of ontologies involved in vascular functions and angiogenesis
+      (Figure 2G).
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: not_reported
+- claim_id: PMC8212143.c36
+  subject:
+    kind: gene_set
+    label: Predicted HOTAIRM1 network
+    defined_as: Genes associated with HOTAIRM1 in kidney
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: metabolic processes
+  direction: present
+  context_id: ctx7
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: We also observed an enrichment of metabolic processes, suggesting that HOTAIRM1 may play a role in cell metabolism
+      in the kidney (Figure 2G).
+  comparison:
+    type: two_group
+    comparator:
+      label: background genes
+  significance: not_reported
+- claim_id: PMC8212143.c37
+  subject:
+    kind: rna
+    label: HOTAIRM1
+    id: ENSG00000233429
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: kidney metabolism
+  direction: not_stated
+  context_id: ctx7
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    quote: We also observed an enrichment of metabolic processes, suggesting that HOTAIRM1 may play a role in cell metabolism
+      in the kidney (Figure 2G).
+  supported_by_claims:
+  - PMC8212143.c36
+  notes: The metabolic role is inferred from ontology enrichment.
