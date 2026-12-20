@@ -1,0 +1,273 @@
+schema_version: '0.4'
+paper_id: PMC3412225
+claims:
+- claim_id: PMC3412225.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Multiplex PCR
+  task:
+    label: Represent all ten target loci
+  comparison_outcome: standalone
+  metrics:
+  - name: target loci recovered
+    higher_is_better: true
+    method_value: 10
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: All 10 target loci were amplified from genomic DNA in a 10-plex PCR reaction.
+  notes: Some target fragments co-migrated. Southern hybridization independently verified identities.
+- claim_id: PMC3412225.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Multiplex PCR
+  task:
+    label: Amplify full length insertion controls
+  comparison_outcome: standalone
+  metrics:
+  - name: approximate filled site efficiency percent
+    higher_is_better: true
+    method_value: 50
+  - name: approximate empty site efficiency percent
+    higher_is_better: true
+    method_value: 100
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: Given a diploid genome size of 6 pg, this suggests a single molecule PCR efficiency of ∼50% for filled sites and
+      ∼100% for empty sites, and demonstrates that the low yield of filled-site PCR products (Fig. 3) is mainly due to inefficient
+      amplification of long DNA molecules, rather than damaged template molecules.
+  notes: Single molecule estimates indicate underrepresentation of insertion-bearing fragments.
+- claim_id: PMC3412225.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: L1 hybridization enrichment
+  task:
+    label: Separate insertion-bearing products from empty sites
+  comparison_outcome: standalone
+  metrics:
+  - name: lower bound fold enrichment
+    higher_is_better: true
+    method_value: 500000
+  - name: minimum recovery percent
+    higher_is_better: true
+    method_value: 2
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Following two rounds of optimized hybridization enrichment, we routinely recovered at least 2% of PCR-amplified
+      L1-containing molecules, compared with <4.5 × 10−6% of empty target site molecules. This indicates a >500,000 fold enrichment
+      of L1-containing amplicons.
+  notes: Two rounds. Figure 1 illustrates the approach. The text reports a strict lower bound on enrichment.
+- claim_id: PMC3412225.c04
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: hybridization enrichment
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: detection of insertion-specific products
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: 'gDNA-free negative control reactions are labelled "DNA−." D: When hybridization enrichment was performed, L1-specific
+      PCR products were produced, with precise concordance between the PCR 1 and PCR 2 results indicating that entire insertions
+      had been recovered.'
+  comparison:
+    type: two_group
+    comparator:
+      label: unenriched DNA
+  notes: Both ends were detected only in enriched samples.
+  significance: not_reported
+- claim_id: PMC3412225.c05
+  subject:
+    kind: measured_outcome
+    label: target locus similarity
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: candidate insertion products
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: All of the 11 putative insertion amplicons showed sequence similarity to one of the target loci (for an example,
+      see Fig. 5B).
+  reported_stats:
+    numerator: 11
+    denominator: 11
+  significance: not_tested
+- claim_id: PMC3412225.c06
+  subject:
+    kind: measured_outcome
+    label: validated new insertions
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: candidate products
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: All of the 11 putative insertion amplicons showed sequence similarity to one of the target loci (for an example,
+      see Fig. 5B). However, most also contained sequences unrelated to the target site (Fig. 5B). Additional diagnostic PCRs,
+      designed to amplify the inferred 5′ junction of L1 insertion amplicons, failed to identify any such junction (data not
+      shown). This strongly suggested none of the recovered sequences had the structure predicted for a complete de novo L1
+      insertion and were therefore most likely not genuine insertions.
+  reported_stats:
+    numerator: 0
+    denominator: 11
+  notes: No diagnostic 5′ junction was confirmed. Figure 5 illustrates an artifact.
+  significance: not_tested
+- claim_id: PMC3412225.c07
+  subject:
+    kind: measured_outcome
+    label: A/T-rich junction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: candidate products
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure S1
+    quote: This is especially likely as the junction between the target site and the breakdown of similarity from the target
+      site sequence was, in all cases an A/T rich tract (11/11) most often associated with Alu elements (10/11).
+  reported_stats:
+    numerator: 11
+    denominator: 11
+  significance: not_tested
+- claim_id: PMC3412225.c08
+  subject:
+    kind: measured_outcome
+    label: Alu-associated junction
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: candidate products
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure S1
+    quote: This is especially likely as the junction between the target site and the breakdown of similarity from the target
+      site sequence was, in all cases an A/T rich tract (11/11) most often associated with Alu elements (10/11).
+  reported_stats:
+    numerator: 10
+    denominator: 11
+  significance: not_tested
+- claim_id: PMC3412225.c09
+  subject:
+    kind: measured_outcome
+    label: close match to a known L1-containing region
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: candidate products
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure S1
+    quote: In 7 of the 11 cases the L1 and flanking sequence were >99% identical to regions of the genome harboring known
+      L1 elements.
+  reported_stats:
+    numerator: 7
+    denominator: 11
+  significance: not_tested
+- claim_id: PMC3412225.c10
+  subject:
+    kind: measured_outcome
+    label: L1 insertion frequency upper bound
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected sperm DNA intervals
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: The 10 loci surveyed together cover 51 kb of target DNA per sperm, within which a de novo insertion could be detected.
+      As half of the loci are on the X chromosome, and so only present in 50% of sperm, this is effectively reduced to 38
+      kb of DNA per sperm. We have therefore screened 38 kb × 9.6 × 107 = 3.7 × 109 kb genomic DNA for insertions. The lack
+      of insertions places an upper bound on the L1 insertion frequency of three insertions in 3.7 × 109 kb (P = 0.05), or
+      <1 event per 400 haploid genomes, lower than estimates of L1 retrotransposition frequency derived from the incidence
+      of pathogenic L1 insertions in humans (range; 1/18-1/186) [Brouha et al., 2003; Kazazian, 1999; Li et al., 2001b] and
+      from population diversity in genomic L1 complement (95% CIs 1 in 156-289) [Xing et al., 2009] and 1 in 95-270, [Ewing
+      and Kazazian, 2010].
+  reported_stats:
+    upper_bound_events: 1
+    haploid_genomes: 400
+  notes: Estimated frequency below one event per 400 haploid genomes. Assumes 50% amplification efficiency. Restricted to
+    selected loci and a single donor.
+  significance: not_tested
