@@ -1,0 +1,723 @@
+schema_version: '0.4'
+paper_id: PMC9185870
+claims:
+- claim_id: PMC9185870.c01
+  subject:
+    kind: protein
+    label: MYC
+    id: ENSG00000136997
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: region in NREP
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1d
+    quote: 'Cyan: a region in the NREP locus with MYC binding in GM12878; magenta: a region upstream of SLC22A4 with MYC binding
+      in K562.'
+  notes: Track example in GM12878. No inference about gene regulation.
+  significance: not_tested
+- claim_id: PMC9185870.c02
+  subject:
+    kind: protein
+    label: MYC
+    id: ENSG00000136997
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: region in NREP
+  direction: absent
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1d
+    quote: '(Bottom) UCSC Genome Browser display of 550 bp around that region. Blue rectangle: MYC ChIP-seq peak in GM12878
+      or K562. Here, MYC binds only in GM12878.'
+  notes: Track example in K562. No inference about gene regulation.
+  significance: not_tested
+- claim_id: PMC9185870.c03
+  subject:
+    kind: protein
+    label: MYC
+    id: ENSG00000136997
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: region upstream of SLC22A4
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1e
+    quote: 'Cyan: a region in the NREP locus with MYC binding in GM12878; magenta: a region upstream of SLC22A4 with MYC binding
+      in K562.'
+  notes: Track example in K562. No inference about gene regulation.
+  significance: not_tested
+- claim_id: PMC9185870.c04
+  subject:
+    kind: protein
+    label: MYC
+    id: ENSG00000136997
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: region upstream of SLC22A4
+  direction: absent
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1e
+    quote: e Expression score plot and Genome Browser display for a 100 bp bin upstream of SLC22A4. Here, MYC binds only in
+      K562
+  notes: Track example in GM12878. No inference about gene regulation.
+  significance: not_tested
+- claim_id: PMC9185870.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Expression score
+  task:
+    label: Binding at regions occupied during training
+  comparison_outcome: standalone
+  metrics:
+  - name: mean_aupr
+    higher_is_better: true
+    method_value: 0.16
+  - name: min_aupr
+    higher_is_better: true
+    method_value: 0
+  - name: max_aupr
+    higher_is_better: true
+    method_value: 0.57
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Across these genomic regions, expression score has a mean auPR of 0.16 (range 0-0.57).
+  is_authors_own_method: true
+- claim_id: PMC9185870.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Expression score
+  task:
+    label: Robustness of binding prediction to reduced representation of training cell types
+  comparison_outcome: standalone
+  metrics:
+  - name: factors_losing_aupr
+    higher_is_better: false
+    method_value: 12
+  - name: factors_tested
+    higher_is_better: true
+    method_value: 17
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Decreasing the number of training cell types resulted in decrease in auPR of the expression score in 12/17 TFs
+      we tested.
+  notes: Loss in both CTCF and EP300, significant only for EP300.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Expression score
+  task:
+    label: EP300 expression score performance versus training cell type reduction
+  comparison_outcome: standalone
+  metrics:
+  - name: pearson_r
+    higher_is_better: true
+    method_value: -0.42
+    p_value: 0.003
+  significance: significant
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: For both these factors, using fewer training cell types decreased prediction performance, a decrease only statistically
+      significant in EP300 (Pearson correlation r=−0.42;p=0.003).
+  notes: The corresponding CTCF decrease did not reach significance.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding in validation cell types, group with median MCC above 0.3
+  comparison_outcome: standalone
+  metrics:
+  - name: factors
+    higher_is_better: true
+    method_value: 36
+  - name: min_mcc
+    higher_is_better: true
+    method_value: 0.31
+  - name: max_mcc
+    higher_is_better: true
+    method_value: 0.73
+  - name: min_f1
+    higher_is_better: true
+    method_value: 0.21
+  - name: max_f1
+    higher_is_better: true
+    method_value: 0.73
+  - name: min_accuracy
+    higher_is_better: true
+    method_value: 0.99
+  - name: max_accuracy
+    higher_is_better: true
+    method_value: 1
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: For 36 of these chromatin factors, we achieved MCCs ranging from 0.31 to 0.73, F1 scores ranging from 0.21 to 0.73,
+      and accuracy ranging from 0.99 to 1.
+  notes: Point metrics exclude H1-hESC where used for threshold selection. High class imbalance limits accuracy interpretation.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding in validation cell types, reported auPR range of the 36 selected factors
+  comparison_outcome: standalone
+  metrics:
+  - name: min_aupr
+    higher_is_better: true
+    method_value: 0.27
+  - name: max_aupr
+    higher_is_better: true
+    method_value: 0.84
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: These 36 chromatin factors had an auPR between 0.27 and 0.84 (Table 1).
+  notes: The stated lower limit conflicts with GTF2F1 at 0.191 and the earlier range of 0.19 to 0.84.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding without placental mammal conservation
+  comparison_outcome: standalone
+  metrics:
+  - name: factors_with_true_positives
+    higher_is_better: true
+    method_value: 59
+  - name: factors_evaluated
+    higher_is_better: true
+    method_value: 63
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: For 59 of these chromatin factors, Virtual ChIP-seq predicted true chromatin factor binding in regions without
+      conservation among placental mammals.
+  notes: At least one correct binding prediction per counted factor, without a sensitivity estimate.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding with no training ChIP peak
+  comparison_outcome: standalone
+  metrics:
+  - name: factors_with_true_positives
+    higher_is_better: true
+    method_value: 44
+  - name: factors_evaluated
+    higher_is_better: true
+    method_value: 63
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: For 44 out of 63 chromatin factors, Virtual ChIP-seq predicted true chromatin factor binding in regions without
+      chromatin factor binding in any of the training ChIP-seq data.
+  notes: At least one correct binding prediction per counted factor, without a sensitivity estimate.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding without motif match
+  comparison_outcome: standalone
+  metrics:
+  - name: factors_with_true_positives
+    higher_is_better: true
+    method_value: 43
+  - name: factors_evaluated
+    higher_is_better: true
+    method_value: 43
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: From these 63 chromatin factors, 43 are sequence-specific, and for all of these chromatin factors, Virtual ChIP-seq
+      predicted true binding for regions that did not match the TF's sequence motif.
+  notes: At least one correct binding prediction per counted factor, without a sensitivity estimate.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding outside accessible peaks
+  comparison_outcome: standalone
+  metrics:
+  - name: factors_with_true_positives
+    higher_is_better: true
+    method_value: 47
+  - name: factors_evaluated
+    higher_is_better: true
+    method_value: 63
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: 'For 47 chromatin factors, Virtual ChIP-seq even correctly predicted chromatin factor binding in regions that did
+      not overlap chromatin accessibility peaks (Additional file 2: Table X7).'
+  notes: At least one correct binding prediction per counted factor, without a sensitivity estimate.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: CTCF binding at peaks absent from training
+    target_entity:
+      kind: protein
+      label: CTCF
+      id: ENSG00000102974
+  comparison_outcome: standalone
+  metrics:
+  - name: correct_novel_peaks
+    higher_is_better: true
+    method_value: 4
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2, Table X7
+    quote: 'These novel predictions range from 4 in CTCF to 27,752 peaks in ATF2 (29.7% of total peaks, Additional file 2:
+      Table X7).'
+  notes: Counts do not measure overall predictive accuracy.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: ATF2 binding at peaks absent from training
+    target_entity:
+      kind: protein
+      label: ATF2
+      id: ENSG00000115966
+  comparison_outcome: standalone
+  metrics:
+  - name: correct_novel_peaks
+    higher_is_better: true
+    method_value: 27752
+  - name: percent_of_total_peaks
+    higher_is_better: true
+    method_value: 29.7
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 2, Table X7
+    quote: 'These novel predictions range from 4 in CTCF to 27,752 peaks in ATF2 (29.7% of total peaks, Additional file 2:
+      Table X7).'
+  notes: Counts do not measure overall predictive accuracy.
+  is_authors_own_method: true
+- claim_id: PMC9185870.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding across common final round factors
+  comparison_outcome: mixed
+  metrics:
+  - name: factors_ahead_in_some_cell_type
+    higher_is_better: true
+    method_value: 4
+  - name: factors_behind_all_four_leaders
+    higher_is_better: true
+    method_value: 3
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: For CTCF, FOXA1, TAF1, and REST, Virtual ChIP-seq had a higher auPR in at least one validation cell type than any
+      DREAM Challenge participant [31, 32]. For EGR1 and E2F1, Virtual ChIP-seq performed better than at least one of the
+      four top-performing methods of the challenge in one of the validation cell types (Fig. 3b). For MAX, GABPA, and JUND,
+      the 4 best-performing methods achieved a higher performance than Virtual ChIP-seq.
+  notes: CTCF, FOXA1, TAF1 and REST led in some cell types. MAX, GABPA and JUND trailed all four leaders. EGR1 and E2F1 beat
+    at least one. Different inputs and peak prevalences confound this comparison.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: DREAM leading methods
+- claim_id: PMC9185870.c17
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: CTCF in PC-3 on DREAM data
+  comparison_outcome: mixed
+  metrics:
+  - name: participants_outscored
+    higher_is_better: true
+    method_value: 13
+  - name: participants_compared
+    higher_is_better: true
+    method_value: 14
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: Nonetheless, when trained on DREAM Challenge data, Virtual ChIP-seq outperformed 13/14 DREAM Challenge participants
+      when predicting CTCF binding in PC-3 cells.
+  notes: Relative auPR. Virtual ChIP-seq used inputs outside challenge rules.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: DREAM participants
+- claim_id: PMC9185870.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: CTCF in iPSC on DREAM data
+  comparison_outcome: mixed
+  metrics:
+  - name: participants_outscored
+    higher_is_better: true
+    method_value: 8
+  - name: participants_compared
+    higher_is_better: true
+    method_value: 14
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: When predicting CTCF binding in induced pluripotent stem cell (iPSC) cells, Virtual ChIP-seq had a higher auPR
+      than 8/14 Challenge participants.
+  notes: Relative auPR. Virtual ChIP-seq used inputs outside challenge rules.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: DREAM participants
+- claim_id: PMC9185870.c19
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: REST in liver on DREAM data
+  comparison_outcome: mixed
+  metrics:
+  - name: participants_outscored
+    higher_is_better: true
+    method_value: 9
+  - name: participants_compared
+    higher_is_better: true
+    method_value: 14
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: 'The Virtual ChIP-seq auPR for binding of REST in liver was also higher than that of 9/14 DREAM Challenge participants
+      (Additional file 2: Table X9).'
+  notes: Relative auPR. Virtual ChIP-seq used inputs outside challenge rules.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: DREAM participants
+- claim_id: PMC9185870.c20
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding in common training cell type comparison
+  comparison_outcome: mixed
+  metrics:
+  - name: factors_compared
+    higher_is_better: true
+    method_value: 20
+  - name: exceptions
+    higher_is_better: true
+    method_value: 3
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3c
+    quote: Virtual ChIP-seq outperformed Catchitt for all of the 20 chromatin factors we used for the comparison, excluding
+      CREB1, EP300, and ATF2 (Fig.
+  notes: Reported advantage except for CREB1, EP300 and ATF2. Unequal features and labeling qualify this comparison.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Catchitt
+- claim_id: PMC9185870.c21
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding across three cell types, consistent wins
+  comparison_outcome: outperforms
+  metrics:
+  - name: median_aupr
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.33
+  - name: factors
+    higher_is_better: true
+    method_value: 21
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 1, Figure S6
+    quote: 'Specifically, in 21 of the chromatin factors, Virtual ChIP-seq consistently had higher auPR (median: 0.51) than
+      Avocado (median: 0.33; Additional file 1: Fig.'
+  notes: Medians are conditional on which model performed better.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Avocado
+- claim_id: PMC9185870.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding across three cell types, RXRA, ATF3 and GTF2F1
+  comparison_outcome: underperforms
+  metrics:
+  - name: median_aupr
+    higher_is_better: true
+    method_value: 0.18
+    comparator_value: 0.32
+  - name: factors
+    higher_is_better: true
+    method_value: 3
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 1, Figure S6
+    quote: 'For RXRA, ATF3, and GTF2F1, Avocado had higher auPR (median: 0.32) than Virtual ChIP-seq (median: 0.18) in predicting
+      among all of 3 cell types (Additional file 1: Fig.'
+  notes: Medians are conditional on which model performed better.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Avocado
+- claim_id: PMC9185870.c23
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Binding across three cell types
+  comparison_outcome: mixed
+  metrics:
+  - name: factors_with_inconsistent_winner
+    higher_is_better: true
+    method_value: 8
+  - name: factors_compared
+    higher_is_better: true
+    method_value: 32
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional file 1, Figure S6
+    quote: 'For the remaining 8/32 chromatin factors, however, neither method consistently had the best auPR in all cell types
+      (Additional file 1: Fig.'
+  notes: Neither method consistently led in this subset.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Avocado
+- claim_id: PMC9185870.c24
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Virtual ChIP-seq
+  task:
+    label: Transfer of H1-hESC threshold to other validation datasets
+  comparison_outcome: underperforms
+  metrics:
+  - name: median_mcc
+    higher_is_better: true
+    delta: -0.06
+  - name: median_f1
+    higher_is_better: true
+    delta: -0.1
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+    quote: Using the cutoff which maximized MCC in H1-hESC only slightly decreased performance measurements from what one
+      could achieve with the optimal cutoff for each cell type (Fig. 4b). For example, the MCC score showed a median decrease
+      of 0.06 and F1 score showed a median decrease of 0.1.
+  notes: Recall was more affected than precision.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Dataset-specific optimal threshold
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC9185870.c09
+  statements:
+  - locator:
+      section: Results
+    quote: These 36 chromatin factors had an auPR between 0.27 and 0.84 (Table 1).
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: GTF2F1 0.235 ±0.120 0.996 ±0.001 0.312 ±0.070 0.985 ±0.015 0.191 ±0.081 2
