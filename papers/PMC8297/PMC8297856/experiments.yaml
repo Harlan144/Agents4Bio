@@ -1,0 +1,131 @@
+schema_version: '0.4'
+paper_id: PMC8297856
+models: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: glioma
+    id: MONDO:0021042
+  strain_or_population: Paired fixed tissue from glioma aspiration and core resection
+- context_id: ctx2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: glioma
+    id: MONDO:0021042
+  strain_or_population: Expression comparison across glioma grades
+- context_id: ctx3
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Regional glioma expression in Ivy GAP
+experiments:
+- experiment_id: e01
+  locator: Figure 1
+  assay: UNRESOLVED:routine diagnostic pathology
+  design: case_series
+  context_id: ctx1
+  reported_n: four paired tumor types
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: e02
+  locator: Table 2
+  assay: OBI:0001271
+  design: case_series
+  context_id: ctx1
+  reported_n: four paired tumor types
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE166696
+  datasets:
+  - dataset_id: GSE166696
+    repository: GEO
+    use: deposited
+    described_as: Glioma tissue RNA profiles
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 2
+  assay: UNRESOLVED:cross-cohort expression ranking
+  design: in_silico_reanalysis
+  context_id: ctx2
+  reported_n: TCGA 166 and 528, REMBRANDT 218 and 216 in high and lower grades
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE166696
+  datasets:
+  - dataset_id: GSE166696
+    repository: GEO
+    use: deposited
+    described_as: Glioma tissue RNA profiles
+    source_kind: repository
+    locatable: true
+  - repository: TCGA
+    use: reused
+    described_as: Glioma transcriptomes
+    source_kind: consortium
+    locatable: false
+  - dataset_id: GSE108474
+    repository: GEO
+    use: reused
+    described_as: REMBRANDT glioma expression
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 4
+  assay: OBI:0001271
+  design: case_series
+  context_id: ctx1
+  reported_n: four paired tumor types
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE166696
+  datasets:
+  - dataset_id: GSE166696
+    repository: GEO
+    use: deposited
+    described_as: Glioma tissue RNA profiles
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 4
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx3
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - use: reused
+    described_as: Ivy Glioblastoma Atlas Project
+    locatable: false
+    source_kind: atlas
