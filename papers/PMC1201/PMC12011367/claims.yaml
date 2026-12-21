@@ -1,0 +1,3432 @@
+schema_version: '0.4'
+paper_id: PMC12011367
+claims:
+- claim_id: PMC12011367.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: RTN
+  task:
+    label: Hematopoietic stem cell regulatory link recovery
+  comparison_outcome: standalone
+  metrics:
+  - name: true_positives
+    higher_is_better: true
+    method_value: 16
+  - name: predicted_links
+    higher_is_better: true
+    method_value: 152
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S8
+    quote: RTN falters, yielding a GRN of just 152 links (of which 16 are True Positives (TPs)) for only 16 TGs;
+      RTNduals, which uses RTN to infer its GRN, cannot predict TF-TF coordination links in HSCs.
+  notes: Evaluated on links covering only 16 target genes.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Recovery of reference regulators of ATF2
+  comparison_outcome: standalone
+  metrics:
+  - name: supported_factors
+    higher_is_better: true
+    method_value: 7
+  - name: predicted_factors
+    higher_is_better: true
+    method_value: 8
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S8
+    quote: However, for β = 10, NetREm uncovers 8 final TFs for regulating ATF2 where all but WHSC1 are substantiated
+      by gold standards (Zhang et al.
+  notes: Seven calculated from eight predictions with one exception. Reference absence does not establish a false
+    positive.
+  is_authors_own_method: true
+- claim_id: PMC12011367.c03
+  subject:
+    kind: gene
+    label: NSD2
+    id: ENSG00000109685
+  predicate: associated_with
+  object:
+    kind: gene
+    label: ATF2
+    id: ENSG00000115966
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S8
+    quote: However, for β = 10, NetREm uncovers 8 final TFs for regulating ATF2 where all but WHSC1 are substantiated
+      by gold standards (Zhang et al.
+  comparison:
+    type: continuous
+  notes: Inferred network link. WHSC1 is the only predicted ATF2 regulator without reference support in this example.
+  significance: not_tested
+- claim_id: PMC12011367.c04
+  subject:
+    kind: gene
+    label: TFAP4
+    id: ENSG00000090447
+  predicate: associated_with
+  object:
+    kind: gene
+    label: RNF167
+    id: ENSG00000108523
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S6
+    quote: For instance, TFAP4, 1 of our 10 novel TFs for RNF167, is involved in adipogenesis and negative regulation
+      of cell population proliferation with 3 of 17 substantiated final TFs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. No direct binding test.
+  significance: not_tested
+- claim_id: PMC12011367.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Best ranks across settings for target link inference
+  comparison_outcome: standalone
+  metrics:
+  - name: balanced_accuracy_rank
+    higher_is_better: false
+    method_value: 1
+  - name: f1_rank
+    higher_is_better: false
+    method_value: 1
+  - name: intersection_rank
+    higher_is_better: false
+    method_value: 1
+  - name: predictable_tf_rank
+    higher_is_better: false
+    method_value: 1
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: For example, in YCs, various NetREm models achieve the top rank (#1) in balanced accuracy (BACC), F1
+      score (harmonic mean of precision and recall), % of the intersection (PerInt), % of predictable TFs (a fine-grained
+      measure of accuracy for individual TF target sets).
+  notes: Best ranks are across model settings and metrics. No single method consistently led the benchmark.
+  is_authors_own_method: true
+- claim_id: PMC12011367.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Reference overlap among high scoring transcription factor pairs
+  comparison_outcome: outperforms
+  metrics:
+  - name: significantly_better_models
+    higher_is_better: true
+    method_value: 10
+  - name: models_compared
+    higher_is_better: true
+    method_value: 13
+  significance: significant
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 10 of 13 NetREm models with a (*) on top predict TF-TF coordination links that have a statistically significantly
+      higher % of valid links across the 13 contexts when compared with RTNduals.
+  notes: Unevaluated edges may include true interactions missing from the reference.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: RTNduals
+- claim_id: PMC12011367.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Recovery of reported pairs for IL6 in granulocytes and monocytes
+  comparison_outcome: standalone
+  metrics:
+  - name: recovered_pairs
+    higher_is_better: true
+    method_value: 2
+  - name: reference_pairs
+    higher_is_better: true
+    method_value: 2
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx4
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: For example, we accurately predict both cooperative interactions (FOS-JUN, FOS-FOSL2) regulating IL6
+      in granulocytes [inflammatory white blood cells (WBCs) that respond to infection] and monocytes (type of WBC
+      that differentiates into macrophages or dendritic cells), as well as three out of five antagonistic PPIs regulating
+      IL1B in Dn4 thymocytes (precursors of T-cells in the thymus).
+  is_authors_own_method: true
+- claim_id: PMC12011367.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Recovery of reported pairs for IL1B in DN4 thymocytes
+  comparison_outcome: standalone
+  metrics:
+  - name: recovered_pairs
+    higher_is_better: true
+    method_value: 3
+  - name: reference_pairs
+    higher_is_better: true
+    method_value: 5
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx4
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: For example, we accurately predict both cooperative interactions (FOS-JUN, FOS-FOSL2) regulating IL6
+      in granulocytes [inflammatory white blood cells (WBCs) that respond to infection] and monocytes (type of WBC
+      that differentiates into macrophages or dendritic cells), as well as three out of five antagonistic PPIs regulating
+      IL1B in Dn4 thymocytes (precursors of T-cells in the thymus).
+  is_authors_own_method: true
+- claim_id: PMC12011367.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Recovery of reported pairs for CCL5 in double positive thymocytes
+  comparison_outcome: standalone
+  metrics:
+  - name: recovered_pairs
+    higher_is_better: true
+    method_value: 5
+  - name: reference_pairs
+    higher_is_better: true
+    method_value: 8
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx4
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: In addition, we predict five of eight true TF-TF PPIs (one antagonistic, four cooperative) for regulating
+      CCL5 in double positive alpha-beta thymocytes (express both CD4 and CD8, crucial for T-cell development).
+  is_authors_own_method: true
+- claim_id: PMC12011367.c10
+  subject:
+    kind: gene_set
+    label: ATF2 and FOSL2
+    defined_as: Joint network coordination score for ATF2 and FOSL2.
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: TNF
+    id: ENSG00000232810
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: We show the TG-specific nature of TF-TF PPIs, such as how ATF2-FOSL2 cooperate to co-regulate TNF but
+      are antagonistic co-regulators of both CXCL8 and IL1B.
+  comparison:
+    type: continuous
+  notes: Direction describes predicted cooperation or antagonism, not target expression.
+  significance: not_tested
+- claim_id: PMC12011367.c11
+  subject:
+    kind: gene_set
+    label: ATF2 and FOSL2
+    defined_as: Joint network coordination score for ATF2 and FOSL2.
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: CXCL8
+    id: ENSG00000169429
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: We show the TG-specific nature of TF-TF PPIs, such as how ATF2-FOSL2 cooperate to co-regulate TNF but
+      are antagonistic co-regulators of both CXCL8 and IL1B.
+  comparison:
+    type: continuous
+  notes: Direction describes predicted cooperation or antagonism, not target expression.
+  significance: not_tested
+- claim_id: PMC12011367.c12
+  subject:
+    kind: gene_set
+    label: ATF2 and FOSL2
+    defined_as: Joint network coordination score for ATF2 and FOSL2.
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: IL1B
+    id: ENSG00000125538
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: We show the TG-specific nature of TF-TF PPIs, such as how ATF2-FOSL2 cooperate to co-regulate TNF but
+      are antagonistic co-regulators of both CXCL8 and IL1B.
+  comparison:
+    type: continuous
+  notes: Direction describes predicted cooperation or antagonism, not target expression.
+  significance: not_tested
+- claim_id: PMC12011367.c13
+  subject:
+    kind: gene
+    label: MAFF
+    id: ENSG00000185022
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: MBD3
+    id: ENSG00000071655
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S8
+    quote: Furthermore, NetREm uncovers novel PPIs, such as the antagonism between MAFF and MBD3 to co-regulate
+      IL10 in CD8+ memory T-cells.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Novel predicted coordination for IL10 in CD8 memory T cells.
+  significance: not_tested
+- claim_id: PMC12011367.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Held out target expression prediction
+  comparison_outcome: outperforms
+  metrics:
+  - name: median_mse
+    higher_is_better: false
+    method_value: 0.95
+  significance: significant
+  evaluation_split: held_out_internal
+  context_id: ctx5
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: '(A) Density boxplots: NetREm outperforms linear regression and RidgeCV in both SCs, with lower test
+      MSEs. NetREm predicts links for more TGs than ElasticNet and Lasso do. For mSCs, NetREm achieves median MSE:
+      0.95; nmSC: 1.1.'
+  notes: Figure 5A reports the median. Reported lower test errors. Comparator medians unavailable in prose.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Linear regression and RidgeCV
+- claim_id: PMC12011367.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Held out target expression prediction
+  comparison_outcome: outperforms
+  metrics:
+  - name: median_mse
+    higher_is_better: false
+    method_value: 1.1
+  significance: significant
+  evaluation_split: held_out_internal
+  context_id: ctx6
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: '(A) Density boxplots: NetREm outperforms linear regression and RidgeCV in both SCs, with lower test
+      MSEs. NetREm predicts links for more TGs than ElasticNet and Lasso do. For mSCs, NetREm achieves median MSE:
+      0.95; nmSC: 1.1.'
+  notes: Figure 5A reports the median. Reported lower test errors. Comparator medians unavailable in prose.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: Linear regression and RidgeCV
+- claim_id: PMC12011367.c16
+  subject:
+    kind: measured_outcome
+    label: expression quantitative trait locus support
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: YY1 direct targets
+  direction: present
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: 'For example, we predict 2,015 YY1 TGs in nmSCs (139 direct; 304 LOF only; 1,572 novel), where LOF and
+      direct TGs are significant (hypergeometric adjusted P < 0.05); of these, 40 direct (28.8%), 75 LOF only (24.7%),
+      and 488 novel (31%) YY1 TGs are eTGs (expression TGs: based on eQTL support).'
+  reported_stats:
+    numerator: 40
+    denominator: 139
+  notes: Independent support for predicted expression targets.
+  significance: not_tested
+- claim_id: PMC12011367.c17
+  subject:
+    kind: measured_outcome
+    label: expression quantitative trait locus support
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: YY1 loss of function only targets
+  direction: present
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: 'For example, we predict 2,015 YY1 TGs in nmSCs (139 direct; 304 LOF only; 1,572 novel), where LOF and
+      direct TGs are significant (hypergeometric adjusted P < 0.05); of these, 40 direct (28.8%), 75 LOF only (24.7%),
+      and 488 novel (31%) YY1 TGs are eTGs (expression TGs: based on eQTL support).'
+  reported_stats:
+    numerator: 75
+    denominator: 304
+  notes: Independent support for predicted expression targets.
+  significance: not_tested
+- claim_id: PMC12011367.c18
+  subject:
+    kind: measured_outcome
+    label: expression quantitative trait locus support
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: YY1 novel targets
+  direction: present
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: 'For example, we predict 2,015 YY1 TGs in nmSCs (139 direct; 304 LOF only; 1,572 novel), where LOF and
+      direct TGs are significant (hypergeometric adjusted P < 0.05); of these, 40 direct (28.8%), 75 LOF only (24.7%),
+      and 488 novel (31%) YY1 TGs are eTGs (expression TGs: based on eQTL support).'
+  reported_stats:
+    numerator: 488
+    denominator: 1572
+  notes: Independent support for predicted expression targets.
+  significance: not_tested
+- claim_id: PMC12011367.c19
+  subject:
+    kind: gene_set
+    label: YY1 predicted targets
+    defined_as: 2015 nonmyelinating YY1 targets, including 139 direct and 304 loss of function only.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: YY1 direct targets
+    defined_as: Rodent validation set of YY1 direct targets.
+  direction: present
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: 'For example, we predict 2,015 YY1 TGs in nmSCs (139 direct; 304 LOF only; 1,572 novel), where LOF and
+      direct TGs are significant (hypergeometric adjusted P < 0.05); of these, 40 direct (28.8%), 75 LOF only (24.7%),
+      and 488 novel (31%) YY1 TGs are eTGs (expression TGs: based on eQTL support).'
+  reported_stats:
+    threshold_p: 0.05
+  comparison:
+    type: multi_level
+  notes: Hypergeometric overlap following adjustment.
+  significance: significant
+- claim_id: PMC12011367.c20
+  subject:
+    kind: gene_set
+    label: YY1 predicted targets
+    defined_as: 2015 nonmyelinating YY1 targets, including 139 direct and 304 loss of function only.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: YY1 loss of function targets
+    defined_as: Rodent validation set of YY1 loss of function targets.
+  direction: present
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: 'For example, we predict 2,015 YY1 TGs in nmSCs (139 direct; 304 LOF only; 1,572 novel), where LOF and
+      direct TGs are significant (hypergeometric adjusted P < 0.05); of these, 40 direct (28.8%), 75 LOF only (24.7%),
+      and 488 novel (31%) YY1 TGs are eTGs (expression TGs: based on eQTL support).'
+  reported_stats:
+    threshold_p: 0.05
+  comparison:
+    type: multi_level
+  notes: Hypergeometric overlap following adjustment.
+  significance: significant
+- claim_id: PMC12011367.c21
+  subject:
+    kind: gene_set
+    label: SOX10 targets
+    defined_as: NetREm candidate SOX10 target genes in Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: peripheral nervous system development
+    id: GO:0007422
+  direction: present
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: All TGs across three groups (EGR2 mSC, SOX10 mSC and nmSC) are enriched for PNS-related terms (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c22
+  subject:
+    kind: gene_set
+    label: EGR2 targets
+    defined_as: NetREm candidate EGR2 target genes in Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: peripheral nervous system development
+    id: GO:0007422
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: All TGs across three groups (EGR2 mSC, SOX10 mSC and nmSC) are enriched for PNS-related terms (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c23
+  subject:
+    kind: gene_set
+    label: SOX10 targets
+    defined_as: NetREm candidate SOX10 target genes in Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: peripheral nervous system development
+    id: GO:0007422
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: All TGs across three groups (EGR2 mSC, SOX10 mSC and nmSC) are enriched for PNS-related terms (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c24
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: associated_with
+  object:
+    kind: gene
+    label: SIPA1L2
+    id: ENSG00000116991
+  direction: not_stated
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: For example, SOX10 weakly correlates with SIPA1L2 [candidate modifier TG for CMT type 1A disease (Tao
+      et al. 2019)] but is predicted to have rank 17.
+  reported_stats:
+    rank: 17
+  comparison:
+    type: continuous
+  notes: Inferred network link. Model ranks with weak training correlation.
+  significance: not_tested
+- claim_id: PMC12011367.c25
+  subject:
+    kind: gene
+    label: STAT1
+    id: ENSG00000115415
+  predicate: associated_with
+  object:
+    kind: gene
+    label: MBP
+    id: ENSG00000197971
+  direction: not_stated
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Despite its relatively weak r = −0.14 with MBP (myelin basic protein), a major constituent of myelin
+      sheaths, STAT1 is its top 10 ranked TF.
+  reported_stats:
+    correlation: -0.14
+  comparison:
+    type: continuous
+  notes: Inferred network link. Model ranks with weak training correlation.
+  significance: not_tested
+- claim_id: PMC12011367.c26
+  subject:
+    kind: gene
+    label: STAT1
+    id: ENSG00000115415
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: FBN1
+    id: ENSG00000166147
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Although APP (Amyloid-beta precursor protein) exhibits a higher r with STAT1 compared to Fibrillin-1
+      gene FBN1 (9.7e−2 versus 10.8e−2), NetREm ranks STAT1 higher as an activator for FBN1 than for APP (13 versus
+      20).
+  reported_stats:
+    correlation: 0.108
+    rank: 13
+  comparison:
+    type: continuous
+  notes: Inferred network link. Training correlation differs from inferred rank. Text calls APP more correlated
+    despite a smaller printed value.
+  significance: not_tested
+- claim_id: PMC12011367.c27
+  subject:
+    kind: gene
+    label: STAT1
+    id: ENSG00000115415
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: APP
+    id: ENSG00000142192
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Although APP (Amyloid-beta precursor protein) exhibits a higher r with STAT1 compared to Fibrillin-1
+      gene FBN1 (9.7e−2 versus 10.8e−2), NetREm ranks STAT1 higher as an activator for FBN1 than for APP (13 versus
+      20).
+  reported_stats:
+    correlation: 0.097
+    rank: 20
+  comparison:
+    type: continuous
+  notes: Inferred network link. Training correlation differs from inferred rank. Text calls APP more correlated
+    despite a smaller printed value.
+  significance: not_tested
+- claim_id: PMC12011367.c28
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: FAHD1
+    id: ENSG00000180185
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  reported_stats:
+    rank: 4
+    read_from_figure: true
+  comparison:
+    type: continuous
+  notes: Inferred network link. Candidate supported by orthologous rat epigenome tracks.
+  significance: not_tested
+- claim_id: PMC12011367.c29
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: LARS2
+    id: ENSG00000011376
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  reported_stats:
+    rank: 18
+    read_from_figure: true
+  comparison:
+    type: continuous
+  notes: Inferred network link. Candidate supported by orthologous rat epigenome tracks.
+  significance: not_tested
+- claim_id: PMC12011367.c30
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: SCAMP5
+    id: ENSG00000198794
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  reported_stats:
+    rank: 12
+    read_from_figure: true
+  comparison:
+    type: continuous
+  notes: Inferred network link. Candidate supported by orthologous rat epigenome tracks.
+  significance: not_tested
+- claim_id: PMC12011367.c31
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: SOCS3
+    id: ENSG00000184557
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  reported_stats:
+    rank: 7
+    read_from_figure: true
+  comparison:
+    type: continuous
+  notes: Inferred network link. Candidate supported by orthologous rat epigenome tracks.
+  significance: not_tested
+- claim_id: PMC12011367.c32
+  subject:
+    kind: gene
+    label: TEAD1
+    id: ENSG00000187079
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: FOXN2
+    id: ENSG00000170802
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: '(E) Tibial Nerve eSNP rs55927047 [chromosome (chr) 2: 47,783,515 DNA change: C to G] in human FOXN2
+      promoter (overlaps with orthologous TEAD1 rat ChIP-seq binding peaks) may strongly boost TEAD1 binding affinity
+      to this FOXN2 promoter to activate (c* > 0) FOXN2, a GWAS-eQTL colocalized biomarker for inflammatory polyneuropathy.'
+  reported_stats:
+    rank: 14
+    read_from_figure: true
+  comparison:
+    type: continuous
+  notes: Inferred network link. Promoter hypothesis informed by rat binding tracks.
+  significance: not_tested
+- claim_id: PMC12011367.c33
+  subject:
+    kind: gene
+    label: POU3F1
+    id: ENSG00000185668
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: EGR2
+    id: ENSG00000122877
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: S18A); POU3F1-EGR2 mSC cooperativity is extremely strong (B¯ = 99.14, i.e. 99.14 percentile for mSCs),
+      JUNB-ATF4 (B¯ = 96.98) interact in PNS neoplasms like Schwannomas.
+  reported_stats:
+    coordination: 99.14
+  comparison:
+    type: continuous
+  notes: Inferred network link. Cell-type coordination score across targets.
+  significance: not_tested
+- claim_id: PMC12011367.c34
+  subject:
+    kind: gene
+    label: JUNB
+    id: ENSG00000171223
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: ATF4
+    id: ENSG00000128272
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: 99.14 percentile for mSCs), JUNB-ATF4 (B¯ = 96.98) interact in PNS neoplasms like Schwannomas.
+  reported_stats:
+    coordination: 96.98
+  comparison:
+    type: continuous
+  notes: Inferred network link. Cell-type coordination score across targets.
+  significance: not_tested
+- claim_id: PMC12011367.c35
+  subject:
+    kind: gene
+    label: EGR2
+    id: ENSG00000122877
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: BNC2
+    id: ENSG00000173068
+  direction: decrease
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: BNC2's regulatory activity in nmSCs may be attributed to the absence of its predicted repressor EGR2,
+      which is ranked 10 of 20 mSC TFs for BNC2.
+  reported_stats:
+    rank: 10
+    candidate_count: 20
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted repression in myelinating cells.
+  significance: not_tested
+- claim_id: PMC12011367.c36
+  subject:
+    kind: gene
+    label: RXRG
+    id: ENSG00000143171
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: TEAD1
+    id: ENSG00000187079
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: 'STAT1 has 591 [Jaccard Similarity (JS) score: 0.21], YY1 has 599 (JS: 0.20), TEAD1 has 843 (JS: 0.26,
+      significant) co-regulated nmSC TGs with RXRG (Supplementary Fig. S19B and C). In nmSCs, RXRG and YY1 share
+      94 eSNPs, 95 eTGs, 88 eQTLs compared, respectively, with 28, 54, 24 for RXRG and STAT1 [cooperate for 704
+      TGs (Supplementary Fig. S19D), antagonistic for 104 TGs (Supplementary Fig. S19E)]; RXRG-cooperation B¯ is:
+      TEAD1 (16.3), STAT1 (23.5), YY1 (24.1) (Supplementary Fig.'
+  reported_stats:
+    coordination: 16.3
+    jaccard: 0.26
+  comparison:
+    type: continuous
+  notes: Inferred network link. Coordination score and Jaccard overlap. Direct binding unresolved.
+  significance: not_tested
+- claim_id: PMC12011367.c37
+  subject:
+    kind: gene
+    label: RXRG
+    id: ENSG00000143171
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: STAT1
+    id: ENSG00000115415
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: 'STAT1 has 591 [Jaccard Similarity (JS) score: 0.21], YY1 has 599 (JS: 0.20), TEAD1 has 843 (JS: 0.26,
+      significant) co-regulated nmSC TGs with RXRG (Supplementary Fig. S19B and C). In nmSCs, RXRG and YY1 share
+      94 eSNPs, 95 eTGs, 88 eQTLs compared, respectively, with 28, 54, 24 for RXRG and STAT1 [cooperate for 704
+      TGs (Supplementary Fig. S19D), antagonistic for 104 TGs (Supplementary Fig. S19E)]; RXRG-cooperation B¯ is:
+      TEAD1 (16.3), STAT1 (23.5), YY1 (24.1) (Supplementary Fig.'
+  reported_stats:
+    coordination: 23.5
+    jaccard: 0.21
+  comparison:
+    type: continuous
+  notes: Inferred network link. Coordination score and Jaccard overlap. Direct binding unresolved.
+  significance: not_tested
+- claim_id: PMC12011367.c38
+  subject:
+    kind: gene
+    label: RXRG
+    id: ENSG00000143171
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: YY1
+    id: ENSG00000100811
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: 'STAT1 has 591 [Jaccard Similarity (JS) score: 0.21], YY1 has 599 (JS: 0.20), TEAD1 has 843 (JS: 0.26,
+      significant) co-regulated nmSC TGs with RXRG (Supplementary Fig. S19B and C). In nmSCs, RXRG and YY1 share
+      94 eSNPs, 95 eTGs, 88 eQTLs compared, respectively, with 28, 54, 24 for RXRG and STAT1 [cooperate for 704
+      TGs (Supplementary Fig. S19D), antagonistic for 104 TGs (Supplementary Fig. S19E)]; RXRG-cooperation B¯ is:
+      TEAD1 (16.3), STAT1 (23.5), YY1 (24.1) (Supplementary Fig.'
+  reported_stats:
+    coordination: 24.1
+    jaccard: 0.2
+  comparison:
+    type: continuous
+  notes: Inferred network link. Coordination score and Jaccard overlap. Direct binding unresolved.
+  significance: not_tested
+- claim_id: PMC12011367.c39
+  subject:
+    kind: gene
+    label: TEAD1
+    id: ENSG00000187079
+  predicate: associated_with
+  object:
+    kind: gene
+    label: NCAM1
+    id: ENSG00000149294
+  direction: not_stated
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: Our network predicts regulation of NCAM1 by TEAD1, YY1, and RXRG in nmSCs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. No direct binding test.
+  significance: not_tested
+- claim_id: PMC12011367.c40
+  subject:
+    kind: gene
+    label: YY1
+    id: ENSG00000100811
+  predicate: associated_with
+  object:
+    kind: gene
+    label: NCAM1
+    id: ENSG00000149294
+  direction: not_stated
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: Our network predicts regulation of NCAM1 by TEAD1, YY1, and RXRG in nmSCs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. No direct binding test.
+  significance: not_tested
+- claim_id: PMC12011367.c41
+  subject:
+    kind: gene
+    label: RXRG
+    id: ENSG00000143171
+  predicate: associated_with
+  object:
+    kind: gene
+    label: NCAM1
+    id: ENSG00000149294
+  direction: not_stated
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: Our network predicts regulation of NCAM1 by TEAD1, YY1, and RXRG in nmSCs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. No direct binding test.
+  significance: not_tested
+- claim_id: PMC12011367.c42
+  subject:
+    kind: gene
+    label: RXRG
+    id: ENSG00000143171
+  predicate: associated_with
+  object:
+    kind: gene
+    label: STAT1
+    id: ENSG00000115415
+  direction: not_stated
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: In fact, CEP192 is a TG that is co-regulated by both RXRG and STAT1 TFs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Shared inferred target CEP192.
+  significance: not_tested
+- claim_id: PMC12011367.c43
+  subject:
+    kind: gene
+    label: SOX10
+    id: ENSG00000100146
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: NFIA
+    id: ENSG00000162599
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: Overall, we find that SOX10-NFIA cooperate in nmSCs (B¯ = 81.3) but display antagonism when influencing
+      glial lineage diversification (Glasgow et al.
+  reported_stats:
+    coordination: 81.3
+  comparison:
+    type: continuous
+  notes: Inferred network link. Cell-type coordination relative to other nonmyelinating pairs.
+  significance: not_tested
+- claim_id: PMC12011367.c44
+  subject:
+    kind: gene
+    label: SOX2
+    id: ENSG00000181449
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: TEAD1
+    id: ENSG00000187079
+  direction: increase
+  context_id: ctx6
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'SOX2 coordinates with TFs at a proximal promoter regulatory region for ART3, eagerly cooperating with:
+      TEAD1 (B = 15.76) in nmSCs, SETDB1 (B = 24.2) in mSCs.'
+  reported_stats:
+    coordination: 15.76
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted ART3 promoter cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c45
+  subject:
+    kind: gene
+    label: SOX2
+    id: ENSG00000181449
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: SETDB1
+    id: ENSG00000143379
+  direction: increase
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'SOX2 coordinates with TFs at a proximal promoter regulatory region for ART3, eagerly cooperating with:
+      TEAD1 (B = 15.76) in nmSCs, SETDB1 (B = 24.2) in mSCs.'
+  reported_stats:
+    coordination: 24.2
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted ART3 promoter cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c46
+  subject:
+    kind: gene
+    label: PPARA
+    id: ENSG00000186951
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: NFIX
+    id: ENSG00000008441
+  direction: decrease
+  context_id: ctx6
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: PPARA-NFIX (nmSCs) and NR3C2-PBX3 (mSCs) are antagonistic TF-TF relations on the enhancer.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted ART3 enhancer antagonism.
+  significance: not_tested
+- claim_id: PMC12011367.c47
+  subject:
+    kind: gene
+    label: NR3C2
+    id: ENSG00000151623
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: PBX3
+    id: ENSG00000167081
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: PPARA-NFIX (nmSCs) and NR3C2-PBX3 (mSCs) are antagonistic TF-TF relations on the enhancer.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted ART3 enhancer antagonism.
+  significance: not_tested
+- claim_id: PMC12011367.c48
+  subject:
+    kind: gene_set
+    label: Myelinating MEIS2 targets
+    defined_as: 297 NetREm candidate targets in human myelinating Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: PI3K-Akt signaling pathway
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: 'Notably, our 297 mSC TGs for MEIS2 [core TF in DRG sensory neurons (Roussel et al. 2022)] are prominent
+      in PPI pathways like: PI3K-Akt signaling [crucial for PNS myelination (Ishii et al. 2021)], actin cytoskeleton
+      organization [essential for PNS regeneration (Wang et al. 2018)] (Fig.'
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c49
+  subject:
+    kind: gene_set
+    label: Myelinating MEIS2 targets
+    defined_as: 297 NetREm candidate targets in human myelinating Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: actin cytoskeleton organization
+    id: GO:0030036
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: 'Notably, our 297 mSC TGs for MEIS2 [core TF in DRG sensory neurons (Roussel et al. 2022)] are prominent
+      in PPI pathways like: PI3K-Akt signaling [crucial for PNS myelination (Ishii et al. 2021)], actin cytoskeleton
+      organization [essential for PNS regeneration (Wang et al. 2018)] (Fig.'
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c50
+  subject:
+    kind: gene_set
+    label: Myelinating MEIS2 targets
+    defined_as: 297 NetREm candidate targets in human myelinating Schwann cells.
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pooled Schwann cells
+  direction: increase
+  context_id: ctx7
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: In comparison, these TGs have higher expression in pooled SCs than in any of the four CNS cell types
+      (1-sided t, P-adj < 2e−6), a pattern absent in controls.
+  reported_stats:
+    p_adjust:
+      value: 2.0e-06
+      relation: below
+    median_percentile: 71.4
+  comparison:
+    type: two_group
+    comparator:
+      label: four CNS cell types
+  notes: Target expression percentiles. Figure 4F reports the median.
+  significance: significant
+- claim_id: PMC12011367.c51
+  subject:
+    kind: gene_set
+    label: Control genes
+    defined_as: Genes outside the myelinating MEIS2 target set.
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pooled Schwann cells
+  direction: 'null'
+  context_id: ctx7
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: In comparison, these TGs have higher expression in pooled SCs than in any of the four CNS cell types
+      (1-sided t, P-adj < 2e−6), a pattern absent in controls.
+  comparison:
+    type: two_group
+    comparator:
+      label: four CNS cell types
+  significance: not_reported
+- claim_id: PMC12011367.c52
+  subject:
+    kind: protein
+    label: Sox10
+    id: ENSRNOG00000011305
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Fahd1 regulatory regions
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  notes: Rat track overlap supporting a human prediction.
+  significance: not_tested
+- claim_id: PMC12011367.c53
+  subject:
+    kind: protein
+    label: Sox10
+    id: ENSRNOG00000011305
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Lars2 regulatory regions
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  notes: Rat track overlap supporting a human prediction.
+  significance: not_tested
+- claim_id: PMC12011367.c54
+  subject:
+    kind: protein
+    label: Sox10
+    id: ENSRNOG00000011305
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Scamp5 regulatory regions
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  notes: Rat track overlap supporting a human prediction.
+  significance: not_tested
+- claim_id: PMC12011367.c55
+  subject:
+    kind: protein
+    label: Sox10
+    id: ENSRNOG00000011305
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Socs3 regulatory regions
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: 'Figure 4D shows rat nerve epigenome tracks for four novel SOX10 candidate mSC TGs (neither LOF nor direct
+      TGs of SOX10: FAHD1, LARS2, SCAMP5, SOCS3) with strong SOX10 binding to SC regulatory regions in open chromatin
+      (Lopez-Anido et al.'
+  notes: Rat track overlap supporting a human prediction.
+  significance: not_tested
+- claim_id: PMC12011367.c56
+  subject:
+    kind: protein
+    label: Tead1
+    id: ENSRNOG00000015488
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Foxn2 promoter ortholog
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: Orthologous rat nerve TEAD1 ChIP-seq peaks also overlap with this promoter region.
+  significance: not_tested
+- claim_id: PMC12011367.c57
+  subject:
+    kind: measured_outcome
+    label: Yy1 colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Rxrg enhancer peaks
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: 43.9% of RXRG peaks have YY1 binding (most colocalization among our core SC TFs) and 25.7% of RXRG peaks
+      have TEAD1 binding (Supplementary Fig.
+  reported_stats:
+    percent: 43.9
+    overlap: 3450
+    approximate: false
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c58
+  subject:
+    kind: measured_outcome
+    label: Tead1 colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Rxrg enhancer peaks
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: 43.9% of RXRG peaks have YY1 binding (most colocalization among our core SC TFs) and 25.7% of RXRG peaks
+      have TEAD1 binding (Supplementary Fig.
+  reported_stats:
+    percent: 25.7
+    overlap: 2017
+    approximate: false
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c59
+  subject:
+    kind: measured_outcome
+    label: Rxrg colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Tead1 enhancer peaks
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: Conversely, 24% of TEAD1 peaks and 28% of YY1 peaks have RXRG binding.
+  reported_stats:
+    percent: 24
+    approximate: false
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c60
+  subject:
+    kind: measured_outcome
+    label: Rxrg colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Yy1 enhancer peaks
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: Conversely, 24% of TEAD1 peaks and 28% of YY1 peaks have RXRG binding.
+  reported_stats:
+    percent: 28
+    approximate: false
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c61
+  subject:
+    kind: measured_outcome
+    label: Tead1 colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Egr2 centered CUT&RUN signal
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: TEAD1 C&R centered across EGR2 peaks reveals that TEAD1 colocalizes at ≈40% of EGR2 TFBSs (Fig.
+  reported_stats:
+    percent: 40
+    approximate: true
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c62
+  subject:
+    kind: measured_outcome
+    label: Yy1 colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Rxrg centered CUT&RUN signal
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: YY1 C&R reads overlap ≈70% when centered on RXRG peaks and SOX10 peaks.
+  reported_stats:
+    percent: 70
+    approximate: true
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c63
+  subject:
+    kind: measured_outcome
+    label: Yy1 colocalization
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Sox10 centered CUT&RUN signal
+  direction: present
+  context_id: ctx8
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: YY1 C&R reads overlap ≈70% when centered on RXRG peaks and SOX10 peaks.
+  reported_stats:
+    percent: 70
+    approximate: true
+  notes: Overlap of genomic signals does not establish physical contact.
+  significance: not_tested
+- claim_id: PMC12011367.c64
+  subject:
+    kind: protein
+    label: Tead1
+    id: ENSRNOG00000015488
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Cdh19 upstream region
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: C&R sequencing unearths TEAD1 and RXRG binding peaks that are 40 kb upstream of CDH19's Transcription
+      Start Site (TSS) (Fig.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c65
+  subject:
+    kind: protein
+    label: Rxrg
+    id: ENSRNOG00000004537
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Cdh19 upstream region
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: C&R sequencing unearths TEAD1 and RXRG binding peaks that are 40 kb upstream of CDH19's Transcription
+      Start Site (TSS) (Fig.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c66
+  subject:
+    kind: protein
+    label: Tead1
+    id: ENSRNOG00000015488
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Ncam1 upstream enhancers
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: Active SC enhancers ≈130 and 200 kb upstream of NCAM1's TSS have TEAD1 and YY1 binding.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c67
+  subject:
+    kind: protein
+    label: Yy1
+    id: ENSRNOG00000004339
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Ncam1 upstream enhancers
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: Active SC enhancers ≈130 and 200 kb upstream of NCAM1's TSS have TEAD1 and YY1 binding.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c68
+  subject:
+    kind: protein
+    label: Tead1
+    id: ENSRNOG00000015488
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Ncam1 promoter region
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: NCAM1 has TEAD1, RXRG, and YY1 binding at a promoter surrounding its gene locus.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c69
+  subject:
+    kind: protein
+    label: Rxrg
+    id: ENSRNOG00000004537
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Ncam1 promoter region
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: NCAM1 has TEAD1, RXRG, and YY1 binding at a promoter surrounding its gene locus.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c70
+  subject:
+    kind: protein
+    label: Yy1
+    id: ENSRNOG00000004339
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: Ncam1 promoter region
+  direction: present
+  context_id: ctx8
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: NCAM1 has TEAD1, RXRG, and YY1 binding at a promoter surrounding its gene locus.
+  notes: Rat S16 chromatin signal.
+  significance: not_tested
+- claim_id: PMC12011367.c71
+  subject:
+    kind: variant
+    label: rs55927047
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: FOXN2
+    id: ENSG00000170802
+  direction: increase
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: Both SNPs correlate with increased FOXN2 expression.
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c72
+  subject:
+    kind: variant
+    label: rs79073127
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: FOXN2
+    id: ENSG00000170802
+  direction: increase
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: Both SNPs correlate with increased FOXN2 expression.
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c73
+  subject:
+    kind: variant
+    label: rs17799413
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: CDH19
+    id: ENSG00000071991
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: 'Tibial Nerve eQTL SNP rs17799413 may be associated with lower CDH19 expression (slope: 2.4e−1), strongly
+      altering binding of TEAD1 in both SC sub-types and 7 core TFs (e.g.'
+  comparison:
+    type: continuous
+  notes: The prose describes lower expression despite a positive slope of 0.24. Effect allele alignment unclear.
+  significance: not_reported
+- claim_id: PMC12011367.c74
+  subject:
+    kind: variant
+    label: rs10749999
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: NCAM1
+    id: ENSG00000149294
+  direction: increase
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: 'Rs10749999 associates with higher NCAM1 expression (slope: 9e−2) and may boost YY1 and TEAD1 binding
+      in nmSCs.'
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c75
+  subject:
+    kind: variant
+    label: rs11663049
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: CEP192
+    id: ENSG00000101639
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: The eSNP reduces the risk of this phenotype and is tied to lower CEP192 expression, potentially by strongly
+      decreasing binding of 6 activator TFs to CEP192's promoter in nmSCs.
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c76
+  subject:
+    kind: variant
+    label: rs4859594
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: ART3
+    id: ENSG00000156219
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'Three eSNPs link to lower ART3 expression: NF-associated rs4859594 correlates with two regulatory SNPs
+      (rs6856681: located in a predicted intronic enhancer; rs9998233: in a promoter proximal RE) that may disrupt
+      coordination networks by strongly decreasing activator binding to ART3''s REs, while strongly increasing it
+      for repressors.'
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c77
+  subject:
+    kind: variant
+    label: rs6856681
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: ART3
+    id: ENSG00000156219
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'Three eSNPs link to lower ART3 expression: NF-associated rs4859594 correlates with two regulatory SNPs
+      (rs6856681: located in a predicted intronic enhancer; rs9998233: in a promoter proximal RE) that may disrupt
+      coordination networks by strongly decreasing activator binding to ART3''s REs, while strongly increasing it
+      for repressors.'
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c78
+  subject:
+    kind: variant
+    label: rs9998233
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: ART3
+    id: ENSG00000156219
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'Three eSNPs link to lower ART3 expression: NF-associated rs4859594 correlates with two regulatory SNPs
+      (rs6856681: located in a predicted intronic enhancer; rs9998233: in a promoter proximal RE) that may disrupt
+      coordination networks by strongly decreasing activator binding to ART3''s REs, while strongly increasing it
+      for repressors.'
+  comparison:
+    type: continuous
+  notes: Summary association with expression. Binding effects remain predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c79
+  subject:
+    kind: gene
+    label: FOXN2
+    id: ENSG00000170802
+  predicate: associated_with
+  object:
+    kind: disease
+    label: inflammatory polyneuropathy
+  direction: not_stated
+  context_id: ctx9
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: FOXN2 GWAS-eQTL colocalizes for this condition, with 75% probability (Wallace 2020).
+  reported_stats:
+    colocalization_probability: 0.75
+  comparison:
+    type: continuous
+  notes: GWAS and eQTL colocalization alone cannot establish mediation.
+  significance: not_reported
+- claim_id: PMC12011367.c80
+  subject:
+    kind: gene
+    label: CEP192
+    id: ENSG00000101639
+  predicate: associated_with
+  object:
+    kind: disease
+    label: diabetic polyneuropathy
+    id: MONDO:0001583
+  direction: not_stated
+  context_id: ctx9
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: 2010) and colocalizes for this phenotype with 69% probability.
+  reported_stats:
+    colocalization_probability: 0.69
+  comparison:
+    type: continuous
+  notes: GWAS and eQTL colocalization alone cannot establish mediation.
+  significance: not_reported
+- claim_id: PMC12011367.c81
+  subject:
+    kind: gene
+    label: ART3
+    id: ENSG00000156219
+  predicate: associated_with
+  object:
+    kind: disease
+    label: neurofibromatosis
+    id: MONDO:0021061
+  direction: not_stated
+  context_id: ctx9
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'To illustrate differences in TG-specific B coordination networks between SC sub-types, even for shared
+      TGs, we examine TG ART3 (ADP-Ribosyltransferase 3) that colocalizes with neurofibromatosis (NF: characterized
+      by the formation of NS-related tumors) with a 68% probability (Fig.'
+  reported_stats:
+    colocalization_probability: 0.68
+  comparison:
+    type: continuous
+  notes: GWAS and eQTL colocalization alone cannot establish mediation.
+  significance: not_reported
+- claim_id: PMC12011367.c82
+  subject:
+    kind: variant
+    label: rs79073127
+  predicate: positively_associated_with
+  object:
+    kind: disease
+    label: inflammatory polyneuropathy
+  direction: increase
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: This eSNP correlates strongly [is in linkage disequilibrium (LD)] with SNP rs79073127 that links to higher
+      inflammatory polyneuropathy risk in the Pan UK Biobank Genome-wide Association Study (GWAS) database (Turley
+      et al.).
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC12011367.c83
+  subject:
+    kind: variant
+    label: rs11663049
+  predicate: negatively_associated_with
+  object:
+    kind: disease
+    label: diabetic polyneuropathy
+    id: MONDO:0001583
+  direction: decrease
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: The eSNP reduces the risk of this phenotype and is tied to lower CEP192 expression, potentially by strongly
+      decreasing binding of 6 activator TFs to CEP192's promoter in nmSCs.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC12011367.c84
+  subject:
+    kind: variant
+    label: rs4859594
+  predicate: associated_with
+  object:
+    kind: disease
+    label: neurofibromatosis
+    id: MONDO:0021061
+  direction: not_stated
+  context_id: ctx9
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: 'Three eSNPs link to lower ART3 expression: NF-associated rs4859594 correlates with two regulatory SNPs
+      (rs6856681: located in a predicted intronic enhancer; rs9998233: in a promoter proximal RE) that may disrupt
+      coordination networks by strongly decreasing activator binding to ART3''s REs, while strongly increasing it
+      for repressors.'
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC12011367.c85
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.81
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx10
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c86
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.86
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx11
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c87
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.85
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx12
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c88
+  subject:
+    kind: measured_outcome
+    label: control coordination score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ChIP peak overlap
+  direction: increase
+  context_id: ctx12
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20
+    quote: In control Astrocytes, ExNs, InNs, and Oligo, we find correlation r≈ {0.63, 0.54, 0.45, 0.50}, respectively,
+      between the JS of ChIP-seq peak overlaps [proxy metric for cooperativity (Yu et al. 2015)] and our B¯ scores
+      for 5 TFs with ENCODE3 TF cluster data (Sloan et al. 2016) in neural cells (e.g. neurons, glial cells) (Supplementary
+      Fig.
+  reported_stats:
+    correlation: 0.45
+  comparison:
+    type: continuous
+  notes: Approximate correlation using ENCODE data for five factors.
+  significance: not_reported
+- claim_id: PMC12011367.c89
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.85
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx13
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c90
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.84
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx14
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c91
+  subject:
+    kind: measured_outcome
+    label: control coordination score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ChIP peak overlap
+  direction: increase
+  context_id: ctx14
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20
+    quote: In control Astrocytes, ExNs, InNs, and Oligo, we find correlation r≈ {0.63, 0.54, 0.45, 0.50}, respectively,
+      between the JS of ChIP-seq peak overlaps [proxy metric for cooperativity (Yu et al. 2015)] and our B¯ scores
+      for 5 TFs with ENCODE3 TF cluster data (Sloan et al. 2016) in neural cells (e.g. neurons, glial cells) (Supplementary
+      Fig.
+  reported_stats:
+    correlation: 0.63
+  comparison:
+    type: continuous
+  notes: Approximate correlation using ENCODE data for five factors.
+  significance: not_reported
+- claim_id: PMC12011367.c92
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.88
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx15
+  backed_by:
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c93
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Signed target prediction against brainSCOPE controls
+  comparison_outcome: outperforms
+  metrics:
+  - name: average_aupr
+    higher_is_better: true
+    method_value: 0.713
+    comparator_value: 0.648
+  - name: relative_jaccard_improvement_percent
+    higher_is_better: true
+    method_value: 23.3
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx15
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S25
+    quote: NetREm outperforms scNET with 59.6% and 23.3% higher JS scores in Mic and Oligo, respectively, and achieves
+      better signed average AUPR metrics in both Mic (0.687 versus 0.645) and Oligo (0.713 versus 0.648) (Supplementary
+      Table S25).
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: scNET
+- claim_id: PMC12011367.c94
+  subject:
+    kind: measured_outcome
+    label: control coordination score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ChIP peak overlap
+  direction: increase
+  context_id: ctx15
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20
+    quote: In control Astrocytes, ExNs, InNs, and Oligo, we find correlation r≈ {0.63, 0.54, 0.45, 0.50}, respectively,
+      between the JS of ChIP-seq peak overlaps [proxy metric for cooperativity (Yu et al. 2015)] and our B¯ scores
+      for 5 TFs with ENCODE3 TF cluster data (Sloan et al. 2016) in neural cells (e.g. neurons, glial cells) (Supplementary
+      Fig.
+  reported_stats:
+    correlation: 0.5
+  comparison:
+    type: continuous
+  notes: Approximate correlation using ENCODE data for five factors.
+  significance: not_reported
+- claim_id: PMC12011367.c95
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.86
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx16
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c96
+  subject:
+    kind: measured_outcome
+    label: control coordination score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ChIP peak overlap
+  direction: increase
+  context_id: ctx16
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20
+    quote: In control Astrocytes, ExNs, InNs, and Oligo, we find correlation r≈ {0.63, 0.54, 0.45, 0.50}, respectively,
+      between the JS of ChIP-seq peak overlaps [proxy metric for cooperativity (Yu et al. 2015)] and our B¯ scores
+      for 5 TFs with ENCODE3 TF cluster data (Sloan et al. 2016) in neural cells (e.g. neurons, glial cells) (Supplementary
+      Fig.
+  reported_stats:
+    correlation: 0.54
+  comparison:
+    type: continuous
+  notes: Approximate correlation using ENCODE data for five factors.
+  significance: not_reported
+- claim_id: PMC12011367.c97
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Neurodegenerative disease annotation of factor pairs by altered coordination
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.82
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx17
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: We evaluate performance via stratified 5-fold Cross Validation (CV) noting that all 8 of the RF cell-type
+      models have an average area under Receiver-Operator Characteristic (ROC) curve (AUC) ≥ 0.81.
+  notes: Mean AUC for stratified fivefold validation with balanced positive and unlabeled examples. This does not
+    predict patient diagnoses.
+  is_authors_own_method: false
+- claim_id: PMC12011367.c98
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NetREm
+  task:
+    label: Signed target prediction against brainSCOPE controls
+  comparison_outcome: outperforms
+  metrics:
+  - name: average_aupr
+    higher_is_better: true
+    method_value: 0.687
+    comparator_value: 0.645
+  - name: relative_jaccard_improvement_percent
+    higher_is_better: true
+    method_value: 59.6
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx17
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S25
+    quote: NetREm outperforms scNET with 59.6% and 23.3% higher JS scores in Mic and Oligo, respectively, and achieves
+      better signed average AUPR metrics in both Mic (0.687 versus 0.645) and Oligo (0.713 versus 0.648) (Supplementary
+      Table S25).
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: scNET
+- claim_id: PMC12011367.c99
+  subject:
+    kind: measured_outcome
+    label: predicted coordination for TMPRSS15
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx17
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: '6A): ABCB5 in Inhibitory Neurons (InNs) (t-test statistic: 22.6, P-adj < 4.5e−112) and TMPRSS15 in Mic
+      (t: 36.1, P-adj < 4.8e−283); both TGs show notable increases in B in AD versus baseline Controls for the respective
+      cell type.'
+  reported_stats:
+    t: 36.1
+    p_adjust:
+      value: 4.8e-283
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Comparison of inferred coordination scores, not measured physical binding.
+  significance: significant
+- claim_id: PMC12011367.c100
+  subject:
+    kind: measured_outcome
+    label: predicted coordination for ABCB5
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx12
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: '6A): ABCB5 in Inhibitory Neurons (InNs) (t-test statistic: 22.6, P-adj < 4.5e−112) and TMPRSS15 in Mic
+      (t: 36.1, P-adj < 4.8e−283); both TGs show notable increases in B in AD versus baseline Controls for the respective
+      cell type.'
+  reported_stats:
+    t: 22.6
+    p_adjust:
+      value: 4.5e-112
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Comparison of inferred coordination scores, not measured physical binding.
+  significance: significant
+- claim_id: PMC12011367.c101
+  subject:
+    kind: gene
+    label: ZBTB14
+    id: ENSG00000198081
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: ZNF281
+    id: ENSG00000162702
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: 'Some TF-TF pairs strongly cooperate (i.e. 50 ≤B≤100) exclusively in AD, such as: ZBTB14-ZNF281, FLI1-TAL1
+      for TMPRSS15; ZNF331-ZNF354A, MYEF2-SOX2 for ABCB5.'
+  comparison:
+    type: continuous
+  notes: Inferred network link. Strong cooperation score only in Alzheimer disease for TMPRSS15.
+  significance: not_tested
+- claim_id: PMC12011367.c102
+  subject:
+    kind: gene
+    label: FLI1
+    id: ENSG00000151702
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: TAL1
+    id: ENSG00000162367
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: 'Some TF-TF pairs strongly cooperate (i.e. 50 ≤B≤100) exclusively in AD, such as: ZBTB14-ZNF281, FLI1-TAL1
+      for TMPRSS15; ZNF331-ZNF354A, MYEF2-SOX2 for ABCB5.'
+  comparison:
+    type: continuous
+  notes: Inferred network link. Strong cooperation score only in Alzheimer disease for TMPRSS15.
+  significance: not_tested
+- claim_id: PMC12011367.c103
+  subject:
+    kind: gene
+    label: ZNF331
+    id: ENSG00000130844
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: ZNF354A
+    id: ENSG00000169131
+  direction: increase
+  context_id: ctx12
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: 'Some TF-TF pairs strongly cooperate (i.e. 50 ≤B≤100) exclusively in AD, such as: ZBTB14-ZNF281, FLI1-TAL1
+      for TMPRSS15; ZNF331-ZNF354A, MYEF2-SOX2 for ABCB5.'
+  comparison:
+    type: continuous
+  notes: Inferred network link. Strong cooperation score only in Alzheimer disease for ABCB5.
+  significance: not_tested
+- claim_id: PMC12011367.c104
+  subject:
+    kind: gene
+    label: MYEF2
+    id: ENSG00000104177
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: SOX2
+    id: ENSG00000181449
+  direction: increase
+  context_id: ctx12
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: 'Some TF-TF pairs strongly cooperate (i.e. 50 ≤B≤100) exclusively in AD, such as: ZBTB14-ZNF281, FLI1-TAL1
+      for TMPRSS15; ZNF331-ZNF354A, MYEF2-SOX2 for ABCB5.'
+  comparison:
+    type: continuous
+  notes: Inferred network link. Strong cooperation score only in Alzheimer disease for ABCB5.
+  significance: not_tested
+- claim_id: PMC12011367.c105
+  subject:
+    kind: measured_outcome
+    label: IRF7 and STAT3 coordination for TMPRSS15
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: Known AD-annotated links IRF7-STAT3 and STAT3-STAT5B have strong antagonism (i.e. −100 ≤B≤-50) in Controls
+      but cooperate in AD to co-regulate TMPRSS15.
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Model shifts from antagonism to cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c106
+  subject:
+    kind: measured_outcome
+    label: STAT3 and STAT5B coordination for TMPRSS15
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: Known AD-annotated links IRF7-STAT3 and STAT3-STAT5B have strong antagonism (i.e. −100 ≤B≤-50) in Controls
+      but cooperate in AD to co-regulate TMPRSS15.
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Model shifts from antagonism to cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c107
+  subject:
+    kind: measured_outcome
+    label: STAT3 and STAT4 global coordination
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: AD link STAT3-STAT4 is antagonistic in Controls for TMPRSS15 in Mic and in Control Mic overall (but is
+      cooperative for the other three networks).
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Predicted transition from antagonism to cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c108
+  subject:
+    kind: measured_outcome
+    label: RORA and ELK1 global coordination
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: RORA-ELK1 is cooperative in all three networks but is antagonistic in Control Mic.
+  comparison:
+    type: two_group
+    comparator:
+      label: controls
+  notes: Predicted transition from antagonism to cooperation.
+  significance: not_tested
+- claim_id: PMC12011367.c109
+  subject:
+    kind: gene
+    label: FOSL2
+    id: ENSG00000075426
+  predicate: negatively_associated_with
+  object:
+    kind: gene
+    label: BACH1
+    id: ENSG00000156273
+  direction: decrease
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: FOSL2-BACH1 is antagonistic in Mic but cooperative in InNs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted overall coordination in both conditions.
+  significance: not_tested
+- claim_id: PMC12011367.c110
+  subject:
+    kind: gene
+    label: FOSL2
+    id: ENSG00000075426
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: BACH1
+    id: ENSG00000156273
+  direction: increase
+  context_id: ctx12
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: FOSL2-BACH1 is antagonistic in Mic but cooperative in InNs.
+  comparison:
+    type: continuous
+  notes: Inferred network link. Predicted overall coordination in both conditions.
+  significance: not_tested
+- claim_id: PMC12011367.c111
+  subject:
+    kind: measured_outcome
+    label: ANXA11 network coordination
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: controls
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: TF-TF coordination is discernibly stronger and positive in Control Mic (1-sided t-test), pointing to
+      potentially disrupted cooperativity during AD.
+  comparison:
+    type: two_group
+    comparator:
+      label: Alzheimer disease
+  significance: not_reported
+- claim_id: PMC12011367.c112
+  subject:
+    kind: rna
+    label: ANXA11
+    id: ENSG00000122359
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: controls
+  direction: increase
+  context_id: ctx17
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: ANXA11 has higher Mic expression in controls than in AD [t-test P-adj = 2.6e−68, log2(Fold Change) of
+      (Control/AD) = 0.78; 668 AD, 676 controls].
+  reported_stats:
+    p_adjust: 2.6e-68
+    log2_fold_change: 0.78
+  comparison:
+    type: two_group
+    comparator:
+      label: Alzheimer disease
+  notes: 668 Alzheimer and 676 control observations reported for microglia. These are not donor counts.
+  significance: significant
+- claim_id: PMC12011367.c113
+  subject:
+    kind: variant
+    label: rs11202929
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: ANXA11
+    id: ENSG00000122359
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: NetREm offers nuanced insights on noncoding SNPs associated with a reduced likelihood of AD (rs11202929)
+      and with poor cognitive function (rs12412257), which are linked to greater and lesser ANXA11 expression, respectively,
+      in Mic (resident CNS macrophage immune cells).
+  comparison:
+    type: continuous
+  notes: Existing expression and association data integrated with model predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c114
+  subject:
+    kind: variant
+    label: rs12412257
+  predicate: negatively_associated_with
+  object:
+    kind: rna
+    label: ANXA11
+    id: ENSG00000122359
+  direction: decrease
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: NetREm offers nuanced insights on noncoding SNPs associated with a reduced likelihood of AD (rs11202929)
+      and with poor cognitive function (rs12412257), which are linked to greater and lesser ANXA11 expression, respectively,
+      in Mic (resident CNS macrophage immune cells).
+  comparison:
+    type: continuous
+  notes: Existing expression and association data integrated with model predictions.
+  significance: not_reported
+- claim_id: PMC12011367.c115
+  subject:
+    kind: variant
+    label: rs11202929
+  predicate: negatively_associated_with
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: decrease
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Rs11202929 is protective against AD (GWAS slope < 0) and may enhance the binding affinity of 12 cooperating
+      activators to TFBSs on ANXA11's enhancer in open chromatin in adult Mic.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC12011367.c116
+  subject:
+    kind: variant
+    label: rs12412257
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: word interpolation ability
+  direction: decrease
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Rs12412257 associates with reduced word interpolation ability, a measure of fluid intelligence and reasoning
+      and a prognostic marker of AD (Eyigoz et al.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC12011367.c117
+  subject:
+    kind: rna
+    label: ANXA11
+    id: ENSG00000122359
+  predicate: negatively_associated_with
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: decrease
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Our significant GWAS-eQTL colocalization analyses reveals that ANXA11 expression positively associates
+      with lower AD risk and with better word interpolation ability.
+  comparison:
+    type: continuous
+  notes: Reported GWAS-eQTL colocalization, not an intervention.
+  significance: significant
+- claim_id: PMC12011367.c118
+  subject:
+    kind: rna
+    label: ANXA11
+    id: ENSG00000122359
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: word interpolation ability
+  direction: increase
+  context_id: ctx17
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Our significant GWAS-eQTL colocalization analyses reveals that ANXA11 expression positively associates
+      with lower AD risk and with better word interpolation ability.
+  comparison:
+    type: continuous
+  notes: Reported GWAS-eQTL colocalization.
+  significance: significant
+- claim_id: PMC12011367.c119
+  subject:
+    kind: gene_set
+    label: Random forest targets
+    defined_as: Top 500 target genes by importance in each of eight cell types.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: neurodegeneration
+  direction: present
+  context_id: ctx18
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: Across our models, the top 500 RF TGs (highest feature importance) are enriched for neurodegeneration,
+      cell-type functions, immunity, intellectual disabilities, tauopathy (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c120
+  subject:
+    kind: gene_set
+    label: Random forest targets
+    defined_as: Top 500 target genes by importance in each of eight cell types.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune response
+    id: GO:0006955
+  direction: present
+  context_id: ctx18
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: Across our models, the top 500 RF TGs (highest feature importance) are enriched for neurodegeneration,
+      cell-type functions, immunity, intellectual disabilities, tauopathy (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c121
+  subject:
+    kind: gene_set
+    label: Random forest targets
+    defined_as: Top 500 target genes by importance in each of eight cell types.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: intellectual disability
+  direction: present
+  context_id: ctx18
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: Across our models, the top 500 RF TGs (highest feature importance) are enriched for neurodegeneration,
+      cell-type functions, immunity, intellectual disabilities, tauopathy (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c122
+  subject:
+    kind: gene_set
+    label: Random forest targets
+    defined_as: Top 500 target genes by importance in each of eight cell types.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: tauopathy
+  direction: present
+  context_id: ctx18
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: Across our models, the top 500 RF TGs (highest feature importance) are enriched for neurodegeneration,
+      cell-type functions, immunity, intellectual disabilities, tauopathy (Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c123
+  subject:
+    kind: gene_set
+    label: Strong coordination links
+    defined_as: Factors with high inferred pair coordination scores in microglia.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: nervous system processes
+  direction: present
+  context_id: ctx19
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S12
+    quote: Despite the IID not being cell-type-specific, it is still a helpful resource to show that top links in
+      Microglia (Mic) and pooled SCs (Eraslan et al. 2022), are biologically relevant, enriched for nervous system
+      (NS)-related terms (Supplementary Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c124
+  subject:
+    kind: gene_set
+    label: Strong coordination links
+    defined_as: Factors with high inferred pair coordination scores in Schwann cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: nervous system processes
+  direction: present
+  context_id: ctx20
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S12
+    quote: Despite the IID not being cell-type-specific, it is still a helpful resource to show that top links in
+      Microglia (Mic) and pooled SCs (Eraslan et al. 2022), are biologically relevant, enriched for nervous system
+      (NS)-related terms (Supplementary Fig.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC12011367.c125
+  subject:
+    kind: gene_set
+    label: Immune coordination links
+    defined_as: Strong inferred coordination pairs in peripheral blood mononuclear cells.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune system process
+    id: GO:0002376
+  direction: present
+  context_id: ctx21
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S12
+    quote: Similarly, we find that strong TF-TF links in immune PBMC sub-types associate with immune-related terms;
+      these links also typically comprise TFs that are experimentally supported markers for the relevant immune
+      cell-types based on CellMarker 2.0 (Hu et al.
+  comparison:
+    type: multi_level
+  significance: not_reported
