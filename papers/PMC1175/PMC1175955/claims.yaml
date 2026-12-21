@@ -1,0 +1,1254 @@
+schema_version: '0.4'
+paper_id: PMC1175955
+claims:
+- claim_id: PMC1175955.c01
+  subject:
+    kind: measured_outcome
+    label: baseline transcriptional response
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: siRNA-expressing cells
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: We observed a subtle but statistically significant response to viral infection/siRNA expression. Very few genes
+      were consistently responsive when a cutoff of 1.5-fold change was set, but lowering the threshold to 1.3-fold resulted
+      in 20 consistently upregulated and 75 consistently downregulated genes in the infected cells (Additional data file 3).
+      The threshold is low, but the number of genes that showed consistent response is significantly higher than expected
+      by chance (in 1,000 datasets with randomly permutated entries for each gene, an average of 0.1 and 0.2 consistently
+      up- and downregulated genes, respectively, were found).
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+  notes: The number of consistent responses exceeded the permutation expectation. Effects of delivery and siRNA expression
+    were not distinguished.
+  significance: significant
+- claim_id: PMC1175955.c02
+  subject:
+    kind: measured_outcome
+    label: interferon pathway induction
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: siRNA-expressing cells
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: In contrast to some reports [8,10], we did not observe induction of the interferon pathway following the introduction
+      of siRNA into the cells.
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+  significance: not_reported
+- claim_id: PMC1175955.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: neocarzinostatin
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: qualifying expression response
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Materials and methods
+    quote: 'Although the thresholds are low, the expected false-positive rate in our damage-induced gene set is low: not a
+      single gene passed this criterion when it was applied to expression levels measured 30 min after exposure of the cells
+      to NCS (data not shown).'
+  comparison:
+    type: two_group
+    comparator:
+      label: before treatment
+    time:
+      label: 30 minutes
+  notes: No transcript passed the authors’ paired-control fold-change criterion.
+  significance: not_tested
+- claim_id: PMC1175955.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: neocarzinostatin
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: excess of coherently induced genes
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Materials and methods
+    quote: 'Although the thresholds are low, the expected false-positive rate in our damage-induced gene set is low: not a
+      single gene passed this criterion when it was applied to expression levels measured 30 min after exposure of the cells
+      to NCS (data not shown). In addition, this number is significantly higher than expected at random: in 1,000 datasets
+      with randomly permuted entries for each gene, the average number of genes that met this criterion was 14.1.'
+  reported_stats:
+    permutation_average: 14.1
+    permutations: 1000
+  comparison:
+    type: two_group
+    comparator:
+      label: permuted data
+    time:
+      label: 4 hours
+  notes: The observed damage response was compared with within-gene permutations.
+  significance: significant
+- claim_id: PMC1175955.c05
+  subject:
+    kind: gene_set
+    label: NCS-repressed genes
+    defined_as: Seven genes repressed in both controls. Change of at least 1.5-fold in one control and 1.4-fold in the other.
+  predicate: component_of
+  object:
+    kind: pathway_or_process
+    label: mitosis
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Additional data file 4
+    quote: Only seven genes met an analogous criterion for repression in response to NCS treatment; six of them are related
+      to mitosis, presumably reflecting the activation of cell-cycle checkpoints in response to DNA damage (see Additional
+      data file 4).
+  reported_stats:
+    numerator: 6
+    denominator: 7
+  notes: Six are related to mitosis. No enrichment test is stated.
+  significance: not_tested
+- claim_id: PMC1175955.c06
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 1
+    defined_as: 26 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'The damage-induced gene set was found to fall into four major response patterns (Figure 2): Cluster 1 contained
+      26 damage-induced genes whose response was strongly reduced in the absence of ATM and Rel-A, and only partially affected
+      by the absence of p53.'
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c07
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 2
+    defined_as: 11 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 2 contained 11 genes whose response was abolished in the absence of ATM and p53, but augmented in the absence
+      of Rel-A, suggesting some negative regulatory effect for NFκB on their expression.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c08
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 3
+    defined_as: 46 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 3 contained 46 genes whose response was markedly attenuated in the absence of ATM and p53, and not substantially
+      affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c09
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 4
+    defined_as: 12 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 4 contained 12 genes whose induction was strongly reduced in the absence of p53, partially affected by
+      the absence of ATM, and not affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Partial attenuation.
+  significance: not_reported
+- claim_id: PMC1175955.c10
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: NF-kappaB targets in Table 1a
+    defined_as: TNFAIP3, RELB, TNFRSF9, NFKBIA, CD83 and IER3.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1a
+    quote: Table 1a shows that knocking-down Rel-A and ATM significantly blocked the induction of known NFκB target genes,
+      whereas knocking-down p53 had a much milder effect on their induction.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: The authors describe significant blockade of this group as a whole. Individual P values are absent.
+  significance: significant
+- claim_id: PMC1175955.c11
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ATM
+      id: ENSG00000149311
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: p53-associated transcripts in Table 1b
+    defined_as: ATF3, EGR1, JUN, FOS, ETR101, GADD45A and DUSP1. The footnote distinguishes functional association for JUN
+      and ETR101.
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Table 1b shows that knocking-down p53 and ATM specifically blocked the induction of known p53 target genes, whereas
+      knocking-down Rel-A did not disrupt their induction (and even augmented it for some genes).
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Reduced induction across known p53 targets.
+  significance: not_reported
+- claim_id: PMC1175955.c12
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 1
+    defined_as: 26 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'The damage-induced gene set was found to fall into four major response patterns (Figure 2): Cluster 1 contained
+      26 damage-induced genes whose response was strongly reduced in the absence of ATM and Rel-A, and only partially affected
+      by the absence of p53.'
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c13
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: increases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 2
+    defined_as: 11 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 2 contained 11 genes whose response was abolished in the absence of ATM and p53, but augmented in the absence
+      of Rel-A, suggesting some negative regulatory effect for NFκB on their expression.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Augmented induction.
+  significance: not_reported
+- claim_id: PMC1175955.c14
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: no_effect_on
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 3
+    defined_as: 46 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: 'null'
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 3 contained 46 genes whose response was markedly attenuated in the absence of ATM and p53, and not substantially
+      affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: No substantial effect on induction.
+  significance: not_reported
+- claim_id: PMC1175955.c15
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: no_effect_on
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 4
+    defined_as: 12 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: 'null'
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 4 contained 12 genes whose induction was strongly reduced in the absence of p53, partially affected by
+      the absence of ATM, and not affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: No substantial effect on induction.
+  significance: not_reported
+- claim_id: PMC1175955.c16
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: NF-kappaB targets in Table 1a
+    defined_as: TNFAIP3, RELB, TNFRSF9, NFKBIA, CD83 and IER3.
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1a
+    quote: Table 1a shows that knocking-down Rel-A and ATM significantly blocked the induction of known NFκB target genes,
+      whereas knocking-down p53 had a much milder effect on their induction.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: The authors describe significant blockade of this group as a whole. Individual P values are absent.
+  significance: significant
+- claim_id: PMC1175955.c17
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RELA
+      id: ENSG00000173039
+  predicate: no_effect_on
+  object:
+    kind: gene_set
+    label: p53-associated transcripts in Table 1b
+    defined_as: ATF3, EGR1, JUN, FOS, ETR101, GADD45A and DUSP1. The footnote distinguishes functional association for JUN
+      and ETR101.
+  direction: 'null'
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Table 1b shows that knocking-down p53 and ATM specifically blocked the induction of known p53 target genes, whereas
+      knocking-down Rel-A did not disrupt their induction (and even augmented it for some genes).
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: No disruption of induction. Several responses were augmented.
+  significance: not_reported
+- claim_id: PMC1175955.c18
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 1
+    defined_as: 26 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'The damage-induced gene set was found to fall into four major response patterns (Figure 2): Cluster 1 contained
+      26 damage-induced genes whose response was strongly reduced in the absence of ATM and Rel-A, and only partially affected
+      by the absence of p53.'
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Partial attenuation.
+  significance: not_reported
+- claim_id: PMC1175955.c19
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 2
+    defined_as: 11 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 2 contained 11 genes whose response was abolished in the absence of ATM and p53, but augmented in the absence
+      of Rel-A, suggesting some negative regulatory effect for NFκB on their expression.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c20
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 3
+    defined_as: 46 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 3 contained 46 genes whose response was markedly attenuated in the absence of ATM and p53, and not substantially
+      affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c21
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: DNA damage response cluster 4
+    defined_as: 12 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Cluster 4 contained 12 genes whose induction was strongly reduced in the absence of p53, partially affected by
+      the absence of ATM, and not affected by the absence of Rel-A.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Strong attenuation of induction.
+  significance: not_reported
+- claim_id: PMC1175955.c22
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: NF-kappaB targets in Table 1a
+    defined_as: TNFAIP3, RELB, TNFRSF9, NFKBIA, CD83 and IER3.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1a
+    quote: Table 1a shows that knocking-down Rel-A and ATM significantly blocked the induction of known NFκB target genes,
+      whereas knocking-down p53 had a much milder effect on their induction.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Milder attenuation.
+  significance: not_reported
+- claim_id: PMC1175955.c23
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: gene_set
+    label: p53-associated transcripts in Table 1b
+    defined_as: ATF3, EGR1, JUN, FOS, ETR101, GADD45A and DUSP1. The footnote distinguishes functional association for JUN
+      and ETR101.
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Table 1b shows that knocking-down p53 and ATM specifically blocked the induction of known p53 target genes, whereas
+      knocking-down Rel-A did not disrupt their induction (and even augmented it for some genes).
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Reduced induction across known p53 targets.
+  significance: not_reported
+- claim_id: PMC1175955.c24
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: rna
+    label: ATF3
+    id: ENSG00000162772
+  direction: decrease
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Notably, in our dataset the induction of both ATF3 and c-Jun was p53-dependent (Table 1b); hence the enrichment
+      for this signature probably reflects a second wave of transcriptional regulation controlled by these transcription factors,
+      whose induction is mediated by p53.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  reported_stats:
+    induction_fold: 1.54
+    control_induction_fold: 3.44
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Fold induction within each background relative to its own untreated level.
+  significance: not_reported
+- claim_id: PMC1175955.c25
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: rna
+    label: JUN
+    id: ENSG00000177606
+  direction: decrease
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Notably, in our dataset the induction of both ATF3 and c-Jun was p53-dependent (Table 1b); hence the enrichment
+      for this signature probably reflects a second wave of transcriptional regulation controlled by these transcription factors,
+      whose induction is mediated by p53.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  reported_stats:
+    induction_fold: 1.36
+    control_induction_fold: 2.01
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Fold induction within each background relative to its own untreated level.
+  significance: not_reported
+- claim_id: PMC1175955.c26
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: rna
+    label: ATF3
+    id: ENSG00000162772
+  direction: decrease
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Notably, in our dataset the induction of both ATF3 and c-Jun was p53-dependent (Table 1b); hence the enrichment
+      for this signature probably reflects a second wave of transcriptional regulation controlled by these transcription factors,
+      whose induction is mediated by p53.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  reported_stats:
+    induction_fold: 1.6
+    control_induction_fold: 5.2
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Fold induction within each background relative to its own untreated level.
+  significance: not_reported
+- claim_id: PMC1175955.c27
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+  predicate: decreases
+  object:
+    kind: rna
+    label: JUN
+    id: ENSG00000177606
+  direction: decrease
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1b
+    quote: Notably, in our dataset the induction of both ATF3 and c-Jun was p53-dependent (Table 1b); hence the enrichment
+      for this signature probably reflects a second wave of transcriptional regulation controlled by these transcription factors,
+      whose induction is mediated by p53.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: neocarzinostatin
+  reported_stats:
+    induction_fold: 0.64
+    control_induction_fold: 6.6
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HEK 293 cells
+    time:
+      label: 4 hours after DNA damage
+  notes: Fold induction within each background relative to its own untreated level.
+  significance: not_reported
+- claim_id: PMC1175955.c28
+  subject:
+    kind: measured_outcome
+    label: concordant regulatory dependency
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RT-PCR validation of microarray responses
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Results of quantitative real-time reverse transcription PCR (RT-PCR), performed to validate the microarray results
+      for these genes, were in good agreement with the microarray data in most cases; the magnitudes of induction differed
+      between the two experimental systems, but the dependency of transcriptional induction on the various regulators was
+      similar for 10 out of 13 genes examined.
+  reported_stats:
+    numerator: 10
+    denominator: 13
+  notes: Agreement concerned which regulator was required. Induction magnitudes differed.
+  significance: not_tested
+- claim_id: PMC1175955.c29
+  subject:
+    kind: gene_set
+    label: DNA damage response cluster 1
+    defined_as: 26 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: NF-kappaB binding motif M00054
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In particular, promoters of genes assigned to cluster 1, which represents an ATM/NFκB-dependent response, were
+      specifically and highly significantly enriched for the binding site signature of NFκB (Table 2), whereas p53-dependent
+      clusters 3 and 4 were specifically enriched for the binding site of ATF2.
+  reported_stats:
+    prevalence_ratio: 9.7
+    p_value: 6.0e-12
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: promoters of detectable genes on the array
+  notes: Computational signature, without a binding assay.
+  significance: significant
+- claim_id: PMC1175955.c30
+  subject:
+    kind: gene_set
+    label: DNA damage response cluster 3
+    defined_as: 46 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: ATF2 binding motif M00179
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In particular, promoters of genes assigned to cluster 1, which represents an ATM/NFκB-dependent response, were
+      specifically and highly significantly enriched for the binding site signature of NFκB (Table 2), whereas p53-dependent
+      clusters 3 and 4 were specifically enriched for the binding site of ATF2.
+  reported_stats:
+    prevalence_ratio: 2.9
+    p_value: 2.7e-05
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: promoters of detectable genes on the array
+  notes: Computational signature, without a binding assay.
+  significance: significant
+- claim_id: PMC1175955.c31
+  subject:
+    kind: gene_set
+    label: DNA damage response cluster 4
+    defined_as: 12 genes within the induced response at four hours. Both controls rose at least 1.4-fold and one rose at least
+      1.5-fold. Members listed in Additional data file 4.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: ATF2 binding motif M00179
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In particular, promoters of genes assigned to cluster 1, which represents an ATM/NFκB-dependent response, were
+      specifically and highly significantly enriched for the binding site signature of NFκB (Table 2), whereas p53-dependent
+      clusters 3 and 4 were specifically enriched for the binding site of ATF2.
+  reported_stats:
+    prevalence_ratio: 6.6
+    p_value: 3.6e-06
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: promoters of detectable genes on the array
+  notes: Computational signature, without a binding assay.
+  significance: significant
+- claim_id: PMC1175955.c32
+  subject:
+    kind: gene_set
+    label: p53-dependent clusters
+    defined_as: Clusters 2, 3 and 4 of the damage-induced expression response.
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: p53 motif enrichment
+  direction: 'null'
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    quote: PRIMA did not identify enrichment for the p53-binding-site signature in the p53-dependent clusters.
+  comparison:
+    type: two_group
+    comparator:
+      label: promoters of detectable genes on the array
+  notes: The promoter window may miss more distant sites.
+  significance: not_significant
+- claim_id: PMC1175955.c33
+  subject:
+    kind: protein
+    label: TP53
+    id: ENSG00000141510
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: secondary ATF and JUN transcriptional response
+  direction: not_stated
+  context_id: ctx5
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    quote: We therefore believe that p53 signature is not over-represented in these clusters, suggesting that p53 in the cells
+      we used exerts its direct effect on a limited number of target genes, which are then further expanded into a wider network
+      of transcriptional responses mediated mainly by ATF/Jun.
+  supported_by_claims:
+  - PMC1175955.c32
+  - PMC1175955.c31
+  - PMC1175955.c30
+  notes: The authors suggest indirect propagation of the p53 response through ATF and JUN transcription factors.
