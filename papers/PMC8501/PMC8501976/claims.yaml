@@ -1,0 +1,1700 @@
+schema_version: '0.4'
+paper_id: PMC8501976
+claims:
+- claim_id: PMC8501976.c01
+  subject:
+    kind: measured_outcome
+    label: selected transcription factor pair frequencies
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: enhancer-promoter contacts
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1B
+    quote: By analyzing the Hi-C interactions between enhancers and promoters in human GM12878 cells, a specific set of TF-TF
+      pairs are found to be enriched in enhancer-promoter interactions (Figure 1B), compared to their frequencies in distance-controlled
+      random enhancer-promoter pairs.
+  comparison:
+    type: two_group
+    comparator:
+      label: distance-matched random pairs
+  significance: not_reported
+- claim_id: PMC8501976.c02
+  subject:
+    kind: measured_outcome
+    label: known protein interaction support
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: contact-enriched factor pairs
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1C
+    quote: Interestingly, these TF-TF pairs are also enriched with known PPIs (Figure 1C, P-value = 10-3), suggesting that
+      the TFs within each pair can establish interactions at the protein level.
+  reported_stats:
+    p_value: 0.001
+  comparison:
+    type: two_group
+    comparator:
+      label: random pairing of the same factors
+  significance: significant
+- claim_id: PMC8501976.c03
+  subject:
+    kind: measured_outcome
+    label: enhancer CTCF and promoter RUNX3 peaks
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: illustrative Hi-C contacts
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1D
+    quote: Figure 1D shows two examples, where both enhancer-promoter Hi-C interactions contain enhancer-binding CTCF peaks
+      and promoter-binding RUNX3 peaks.
+  reported_stats:
+    numerator: 2
+  significance: not_tested
+- claim_id: PMC8501976.c04
+  subject:
+    kind: protein
+    label: CTCF
+    id: ENSG00000102974
+  predicate: associated_with
+  object:
+    kind: protein
+    label: RUNX3
+    id: ENSG00000020633
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: And the physical interaction between RUNX3 and CTCF is validated by the PPI database STRING (67), suggesting the
+      RUNX3-CTCF interaction as a putative mechanism linking the enhancers with specific promoters.
+  supported_by_claims:
+  - PMC8501976.c03
+  notes: STRING support and chromatin contacts suggest a looping mechanism. Direct mediation was not tested.
+- claim_id: PMC8501976.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in GM12878
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.82
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Comparator AUC below 0.74. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT predictions.
+  comparator:
+    kind: method
+    label: TargetFinder
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in GM12878
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.82
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Comparator AUC approximately 0.60. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT
+    predictions.
+  comparator:
+    kind: method
+    label: IM-PET
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in GM12878
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.82
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Baseline AUC approximately 0.57. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT
+    predictions.
+  comparator:
+    kind: method
+    label: Activity correlation random forest
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT restricted to shared factors
+  task:
+    label: Predict enhancer-promoter Hi-C links in GM12878
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.74
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S12C
+    quote: The cell-type specific predictions in GM12878 and K562 demonstrate similar accuracy (AUC = 0.74 and 0.70, Supplementary
+      Figure S12C), suggesting additional TFs are needed in each cell-type beyond the intersection subset.
+  notes: Restricted to transcription factors measured in both lines.
+- claim_id: PMC8501976.c09
+  subject:
+    kind: measured_outcome
+    label: enhancer activity
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: target expression
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Figure 2E shows one example predicted by ProTECT in human GM12878 cells. The distal enhancer is located 99.4 kb
+      from the predicted target gene's promoter, and this long-range prediction is supported by a cell-type specific Hi-C
+      interaction (29). Based on the trained random forest model, this enhancer-promoter interaction is mediated by the PPI
+      between the enhancer-binding CTCF and the promoter-binding RUNX3 (Figure 2E). Interestingly, the correlation between
+      the enhancer's activity and the target gene's expression across different cell-types is only 0.28, which strongly suggests
+      the importance of incorporating TF PPI features in predicting enhancer-promoter interactions.
+  reported_stats:
+    correlation: 0.28
+  comparison:
+    type: continuous
+  notes: Illustrative 99.4 kb Hi-C link with a predicted CTCF–RUNX3 feature.
+  significance: not_reported
+- claim_id: PMC8501976.c10
+  subject:
+    kind: measured_outcome
+    label: significant predicted enhancer-promoter links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: Using the q-value threshold of 0.05, there are totally 60 016 significant enhancer-promoter interactions predicted
+      in GM12878, and 80 591 significant enhancer-promoter interactions predicted in K562 (Figure 4A).
+  reported_stats:
+    interactions: 60016
+    q_value_threshold: 0.05
+  notes: Model predictions may lack physical contact evidence.
+  significance: significant
+- claim_id: PMC8501976.c11
+  subject:
+    kind: measured_outcome
+    label: CTCF and POLR2A modules
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top-ranked features
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: For example, in GM12878 cells, module(CTCF)-module(POLR2A) is ranked as the top third feature (here the module-level
+      features are named by the most abundant TF-level PPIs linking the modules).
+  notes: Third-ranked module pair.
+  significance: not_tested
+- claim_id: PMC8501976.c12
+  subject:
+    kind: measured_outcome
+    label: RELB–YY1
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: prioritized factor-pair feature
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: For example (Figure 4E), RELB-YY1 is predicted to be a key TF-level PPI feature in long-range enhancer regulation.
+  significance: not_tested
+- claim_id: PMC8501976.c13
+  subject:
+    kind: measured_outcome
+    label: merged orientation-independent features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18
+    quote: Using this approach, 32 pairs of directional PPI features in GM12878 are merged into 16 un-directional features,
+      suggesting there is no statistical preference of binding sites (i.e. enhancers versus promoters) between interacting
+      TFs involved in these PPIs.
+  reported_stats:
+    numerator: 16
+  significance: not_tested
+- claim_id: PMC8501976.c14
+  subject:
+    kind: measured_outcome
+    label: directional features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18
+    quote: In spite of these un-directional PPI features, there are 37 features remaining to be directional in GM12878.
+  reported_stats:
+    numerator: 37
+  significance: not_tested
+- claim_id: PMC8501976.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in K562
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.78
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Comparator AUC below 0.74. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT predictions.
+  comparator:
+    kind: method
+    label: TargetFinder
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in K562
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.78
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Comparator AUC approximately 0.60. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT
+    predictions.
+  comparator:
+    kind: method
+    label: IM-PET
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c17
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in K562
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.78
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: 'In both GM12878 and K562 cell-lines, ProTECT achieves the highest performance (Figure 2A and B): AUC = 0.82 in
+      GM12878 and AUC = 0.78 in K562 cells. And the accuracy of ProTECT is robust with respect to the number of trees used
+      in the random forest models (Supplementary Figure S7). As comparison, TargetFinder is ranked as the second algorithm
+      with AUC values below 0.74, while the AUC metrics of IM-PET is around 0.6. As a baseline comparison, a random forest
+      model using only activity correlations between enhancers and genes, without using TF PPI features, shows AUC values
+      around 0.57.'
+  notes: Baseline AUC approximately 0.57. Higher cumulative odds of true contacts were also reported for top-ranked ProTECT
+    predictions.
+  comparator:
+    kind: method
+    label: Activity correlation random forest
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT restricted to shared factors
+  task:
+    label: Predict enhancer-promoter Hi-C links in K562
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.7
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S12C
+    quote: The cell-type specific predictions in GM12878 and K562 demonstrate similar accuracy (AUC = 0.74 and 0.70, Supplementary
+      Figure S12C), suggesting additional TFs are needed in each cell-type beyond the intersection subset.
+  notes: Restricted to transcription factors measured in both lines.
+- claim_id: PMC8501976.c19
+  subject:
+    kind: measured_outcome
+    label: enhancer activity
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: target expression
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2F
+    quote: A similar example from K562 is shown in Figure 2F, where the distal enhancer is located 46kb from the predicted
+      target gene's promoter, and is also supported by a cell-type specific Hi-C interaction (Figure 2F). This enhancer-promoter
+      interaction, which only shows an activity correlation of 0.261, is successfully predicted based on the PPI between enhancer-binding
+      CTCF and promoter-binding ELF1.
+  reported_stats:
+    correlation: 0.261
+  comparison:
+    type: continuous
+  notes: Illustrative 46 kb Hi-C link with a predicted CTCF–ELF1 feature.
+  significance: not_reported
+- claim_id: PMC8501976.c20
+  subject:
+    kind: measured_outcome
+    label: significant predicted enhancer-promoter links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: K562
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: Using the q-value threshold of 0.05, there are totally 60 016 significant enhancer-promoter interactions predicted
+      in GM12878, and 80 591 significant enhancer-promoter interactions predicted in K562 (Figure 4A).
+  reported_stats:
+    interactions: 80591
+    q_value_threshold: 0.05
+  notes: Model predictions may lack physical contact evidence.
+  significance: significant
+- claim_id: PMC8501976.c21
+  subject:
+    kind: measured_outcome
+    label: IKZF1 and RB1 modules
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top-ranked features
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: As another interesting example, the module-level PPI feature module(IKZF1)-module(RB1) is one of the top-ranking
+      features in K562, consistent with their critical functions in leukemia cells and their impacts on chromatin structure
+      (91,92).
+  significance: not_tested
+- claim_id: PMC8501976.c22
+  subject:
+    kind: measured_outcome
+    label: SMC3–HDAC1
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: prioritized factor-pair feature
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: As another example, SMC3-HDAC1 is one of the top-ranking features in K562 (Figure 4F), consistent with the reported
+      regulatory roles of HDAC1 on chromatin structure by interacting with SMC3 (94).
+  significance: not_tested
+- claim_id: PMC8501976.c23
+  subject:
+    kind: measured_outcome
+    label: merged orientation-independent features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: K562
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18
+    quote: Similarly, 184 pairs of directional PPI features in K562 are merged into 92 un-directional features, while 47 PPI
+      features remain to be directional.
+  reported_stats:
+    numerator: 92
+  significance: not_tested
+- claim_id: PMC8501976.c24
+  subject:
+    kind: measured_outcome
+    label: directional features
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: K562
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18
+    quote: Similarly, 184 pairs of directional PPI features in K562 are merged into 92 un-directional features, while 47 PPI
+      features remain to be directional.
+  reported_stats:
+    numerator: 47
+  significance: not_tested
+- claim_id: PMC8501976.c25
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter Hi-C links in GM12878
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.82
+    comparator_value: 0.68
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: The AUC based on PPI-shuffled data is only 0.68, while the original AUC of ProTECT is 0.82 in human GM12878 cells
+      (Figure 3B).
+  notes: Permutation preserves binding sites and network degrees. A similar decline is reported for K562.
+  comparator:
+    kind: method
+    label: ProTECT with shuffled protein interactions
+  split_notes: Five-fold genomic bin split.
+  is_authors_own_method: true
+- claim_id: PMC8501976.c26
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter contacts against Hi-ChIP
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC_strict_lower_bound
+    higher_is_better: true
+    method_value: 0.78
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S10
+    quote: Across the five Hi-ChIP evaluations, ProTECT achieves AUC >0.78, while TargetFinder and IM-PET only show AUC <0.66.
+  notes: Strict lower bound across five evaluations.
+- claim_id: PMC8501976.c27
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ProTECT
+  task:
+    label: Predict enhancer-promoter contacts against ChIA-PET
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC_strict_lower_bound
+    higher_is_better: true
+    method_value: 0.84
+  significance: not_reported
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e16
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S11
+    quote: Using ChIP-PET datasets as gold-standards, ProTECT achieves AUC >0.84 while other methods demonstrate AUC <0.76.
+  notes: The paper reports only a strict lower bound. The PET comparison has inconsistent assay naming in the Results.
+- claim_id: PMC8501976.c28
+  subject:
+    kind: measured_outcome
+    label: shared predicted links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878 and K562 maps
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: By comparing the predictions in GM12878 and K562, only 5815 (∼4.2%) enhancer-promoter interactions are shared by
+      the two cell-types (Figure 4A).
+  reported_stats:
+    percent: 4.2
+    numerator: 5815
+    approximate: true
+  significance: not_tested
+- claim_id: PMC8501976.c29
+  subject:
+    kind: measured_outcome
+    label: pair abundance in genome-wide predictions
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: pair abundance in Hi-C training contacts
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S17
+    quote: Genome-wide predictions are used to calculate the abundance scores for TF level PPIs because they provide a large
+      pool of enhancer-promoter links, and the abundance scores are found to be highly correlated with the observations from
+      Hi-C training samples (Supplementary Figure S17, Spearman correlation = 0.95).
+  reported_stats:
+    correlation: 0.95
+  comparison:
+    type: continuous
+  notes: Spearman rank correlation.
+  significance: not_reported
+- claim_id: PMC8501976.c30
+  subject:
+    kind: measured_outcome
+    label: genomic separation
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878 links
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S13E
+    quote: The median separation genomic distance between linked enhancers and promoters is 243 kb in GM12878 (Supplementary
+      Figure S13E), consistent with enhancer's function of long-range regulation.
+  reported_stats:
+    median_kb: 243
+  significance: not_tested
+- claim_id: PMC8501976.c31
+  subject:
+    kind: measured_outcome
+    label: physical support for predicted multi-gene links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878 links
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S13F
+    quote: In the predicted GM12878 enhancer-promoter network, >37% of enhancers regulate multiple genes (Supplementary Figure
+      S13F), whose accuracy is consistent with the overall performance (Supplementary Figure S14) and 24% of these multi-gene
+      enhancer links are supported by experimental chromatin interactions.
+  reported_stats:
+    percent: 24
+  significance: not_tested
+- claim_id: PMC8501976.c32
+  subject:
+    kind: measured_outcome
+    label: predicted enhancers per gene
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: GM12878 links
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S13G
+    quote: On average, every gene is regulated by 6.9 enhancers (Supplementary Figure S13G), suggesting combinations of multiple
+      enhancers are recruited for precise transcriptional regulation.
+  reported_stats:
+    mean: 6.9
+  significance: not_tested
+- claim_id: PMC8501976.c33
+  subject:
+    kind: measured_outcome
+    label: physical contact evidence
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: ISCU
+    id: ENSG00000136003
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: There are totally 11 enhancers predicted by ProTECT to interact with ISCU's promoter, and five of them are supported
+      by experimental data of chromatin interactions based on Hi-C or Capture Hi-C (Figure 4G), indicating the high accuracy
+      of the predictive model.
+  reported_stats:
+    numerator: 5
+    denominator: 11
+  notes: Hi-C or capture Hi-C support among predicted enhancers.
+  significance: not_tested
+- claim_id: PMC8501976.c34
+  subject:
+    kind: protein
+    label: YY1
+    id: ENSG00000100811
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: ISCU promoter
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: Consistent with this prediction, YY1 has a strong ChIP-seq binding site at the promoter of ISCU, and almost all
+      linked enhancers have ChIP-seq signals of RELB binding.
+  significance: not_tested
+- claim_id: PMC8501976.c35
+  subject:
+    kind: measured_outcome
+    label: strongest RELB binding signals
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: contact-supported enhancers
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: Importantly, four out of the five validated enhancers show the strongest RELB ChIP-seq binding signals (Figure
+      4G), indicating the shared mechanism of these enhancer-promoter interactions for the gene ISCU.
+  reported_stats:
+    numerator: 4
+    denominator: 5
+  significance: not_tested
+- claim_id: PMC8501976.c36
+  subject:
+    kind: measured_outcome
+    label: longest predicted contact
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: ISCU
+    id: ENSG00000136003
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: In this region, the longest interaction predicted by ProTECT is from a distal enhancer located >547 kb from ISCU's
+      promoter. Although not captured by chromatin contact map experiments, this specific enhancer contains a sharp ChIP-seq
+      peak of RELB binding (Figure 4G), suggesting this novel prediction as a strong candidate of enhancer-promoter interactions.
+  notes: Over 547 kb. RELB binding, without experimental contact confirmation.
+  significance: not_tested
+- claim_id: PMC8501976.c37
+  subject:
+    kind: measured_outcome
+    label: feature abundance
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: ATF2 and SMARCA5
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18A
+    quote: For example, the features ATF2-SMARCA5 and SMARCA5-ATF2 are merged into an un-directional feature by the model,
+      consistent with the observation that the two directional PPI features have similar abundance in enhancer-promoter interactions
+      (Supplementary Figure S18A).
+  comparison:
+    type: two_group
+    comparator:
+      label: opposite orientation
+  notes: Features merged by the model.
+  significance: not_reported
+- claim_id: PMC8501976.c38
+  subject:
+    kind: measured_outcome
+    label: feature abundance
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: IKZF1 and CREM
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18A
+    quote: A similar example involves the merge of IKZF1-CREM and CREM-IKZF1 features (Supplementary Figure S18A).
+  comparison:
+    type: two_group
+    comparator:
+      label: opposite orientation
+  notes: Features merged by the model.
+  significance: not_reported
+- claim_id: PMC8501976.c39
+  subject:
+    kind: measured_outcome
+    label: feature abundance
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: SMC3–MXI1
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18B
+    quote: For example, there is a significant preference of SMC3-MXI1 feature over the MXI1-SMC3 feature (fold-enrichment
+      = 7.80, Supplementary Figure S18B).
+  reported_stats:
+    fold_enrichment: 7.8
+  comparison:
+    type: two_group
+    comparator:
+      label: opposite orientation
+  notes: Enhancer factor listed first.
+  significance: significant
+- claim_id: PMC8501976.c40
+  subject:
+    kind: measured_outcome
+    label: feature abundance
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: EP300–POL2R2A
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S18B
+    quote: Another example corresponds to the preference of EP300-POL2R2A over POL2R2A-EP300 (fold-enrichment = 9.19, Supplementary
+      Figure S18B), consistent with the well-known enhancer binding activities of EP300 (97) and the transcriptional initiation
+      function of POL2R2A (98).
+  reported_stats:
+    fold_enrichment: 9.19
+  comparison:
+    type: two_group
+    comparator:
+      label: opposite orientation
+  notes: Enhancer factor listed first. Second label follows article spelling.
+  significance: not_reported
+- claim_id: PMC8501976.c41
+  subject:
+    kind: gene_set
+    label: Prioritized genes
+    defined_as: Predicted targets of top interaction modules
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune response
+    id: GO:0006955
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: Overall, these prioritized genes are enriched with immune-related or B-cell-related pathways (Supplementary Figure
+      S19A and B), which is expected since the predictions are inferred from GM12878 and K562 cell-lines.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC8501976.c42
+  subject:
+    kind: gene_set
+    label: Prioritized genes
+    defined_as: Predicted targets of top interaction modules
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: B-cell pathways
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: Overall, these prioritized genes are enriched with immune-related or B-cell-related pathways (Supplementary Figure
+      S19A and B), which is expected since the predictions are inferred from GM12878 and K562 cell-lines.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC8501976.c43
+  subject:
+    kind: measured_outcome
+    label: replicated pathway enrichments
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: alternative factor-matched backgrounds
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S19
+    quote: Based on these two rigorous gene backgrounds, the majority (>67%) of enriched pathways are still discovered.
+  notes: More than 67% of enrichments persisted.
+  significance: not_tested
+- claim_id: PMC8501976.c44
+  subject:
+    kind: gene_set
+    label: CTCF–YY1 targets
+    defined_as: Top-ranked predicted target genes for this factor pair
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: B cell receptor signaling pathway
+    id: GO:0050853
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4I
+    quote: For example, the CTCF-YY1 feature is found to be associated with long-range regulation of genes in the B cell receptor
+      signaling pathway, while the SMC3-POLR2A feature is associated with genes of the innate immune response pathway (Figure
+      4I).
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC8501976.c45
+  subject:
+    kind: gene_set
+    label: SMC3–POLR2A targets
+    defined_as: Top-ranked predicted target genes for this factor pair
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: innate immune response
+    id: GO:0045087
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4I
+    quote: For example, the CTCF-YY1 feature is found to be associated with long-range regulation of genes in the B cell receptor
+      signaling pathway, while the SMC3-POLR2A feature is associated with genes of the innate immune response pathway (Figure
+      4I).
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC8501976.c46
+  subject:
+    kind: measured_outcome
+    label: cis-expression QTL overlap
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted contacts
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: Using four eQTL datasets generated from matched cell-types or tissues (e.g. whole blood tissues or lymphoblastoid
+      cell-lines) (81-84), the predicted enhancer-promoter interactions in GM12878 cell-line show significantly higher fractions
+      overlapping with eQTLs, compared to stringent distance-controlled random interactions and other algorithms (P-value
+      < 1.04 × 10-4, Figure 5A).
+  reported_stats:
+    p_value:
+      value: 0.000104
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: distance-matched random pairs and competing predictors
+  significance: significant
+- claim_id: PMC8501976.c47
+  subject:
+    kind: measured_outcome
+    label: histone QTL overlap
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted contacts
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: In addition to cis-eQTLs, we compared our predictions in GM12878 with histone-QTLs from the same cell-line (85)
+      and also observed strong enrichment (P-value = 3.27 × 10-5) compared to distance-controlled random samples and other
+      algorithms (Figure 5A).
+  reported_stats:
+    p_value: 3.27e-05
+  comparison:
+    type: two_group
+    comparator:
+      label: distance-matched random pairs and competing predictors
+  significance: significant
+- claim_id: PMC8501976.c48
+  subject:
+    kind: measured_outcome
+    label: relative cis-eQTL distance
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: prioritized binding sites
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: Interestingly, the SNPs of cis-eQTLs are located significantly closer to the binding sites of prioritized TFs in
+      GM12878 (P-value = 4.17 × 10-18, Kolmogorov-Smirnov test), compared to the binding sites of other adjacent enhancer-binding
+      TFs (Figure 5C).
+  reported_stats:
+    p_value: 4.17e-18
+  comparison:
+    type: two_group
+    comparator:
+      label: other local enhancer-binding factors
+  significance: significant
+- claim_id: PMC8501976.c49
+  subject:
+    kind: measured_outcome
+    label: relative cis-eQTL distance
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: prioritized binding sites
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: Compared with this new background, the prioritized TFs are still significantly enriched with cis-eQTL SNPs (P-value
+      = 3.02 × 10-4, Kolmogorov-Smirnov test, Figure 5C).
+  reported_stats:
+    p_value: 0.000302
+  comparison:
+    type: two_group
+    comparator:
+      label: low-ranking model factors
+  significance: significant
+- claim_id: PMC8501976.c50
+  subject:
+    kind: measured_outcome
+    label: Hi-C support for predicted contact
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: ADK
+    id: ENSG00000156110
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: As a representative example, a distal enhancer located > 589kb away is predicted by ProTECT to interact with the
+      promoter of the ADK gene in GM12878 (Figure 5D), which is supported by experimental Hi-C data (29).
+  notes: Separation exceeds 589 kb.
+  significance: not_tested
+- claim_id: PMC8501976.c51
+  subject:
+    kind: variant
+    label: rs2488088
+  predicate: associated_with
+  object:
+    kind: rna
+    label: ADK
+    id: ENSG00000156110
+  direction: not_stated
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: This long-range interaction is also supported by a significant eQTL, i.e. rs2488088-ADK (P-value = 3.29 × 10-19)
+      (81).
+  reported_stats:
+    p_value: 3.29e-19
+  comparison:
+    type: continuous
+  notes: Published aggregate cis-eQTL result.
+  significance: significant
+- claim_id: PMC8501976.c52
+  subject:
+    kind: variant
+    label: rs2488088
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: RUNX3 peak summit
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: By zooming into the enhancer element, which is 1.2 kb long and contains binding sites of five different TFs, the
+      SNP rs2488088 is found to be precisely located at the ChIP-seq peak summit of RUNX3 (Figure 5D), consistent with our
+      prioritization of RUNX3 as the important TF for this enhancer.
+  significance: not_tested
+- claim_id: PMC8501976.c53
+  subject:
+    kind: variant
+    label: rs2488088
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: RUNX3–SMAD-mediated contact
+  direction: not_stated
+  context_id: ctx1
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e23
+  rests_on: text
+  locator:
+    section: Results
+    quote: This observation also implies the mechanistic interpretation of this non-coding SNP, whose disruptive effect on
+      the RUNX3 binding causes the loss of RUNX3-SMAD mediated long-range interaction to ADK.
+  supported_by_claims:
+  - PMC8501976.c52
+  - PMC8501976.c51
+  notes: The variant effect on factor binding and chromatin looping is hypothetical.
+- claim_id: PMC8501976.c54
+  subject:
+    kind: measured_outcome
+    label: cis-eQTL overlap
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted contacts
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20A
+    quote: Similar, but relatively weaker, enrichment with eQTLs is found for predictions in K562 cell-line (Supplementary
+      Figure S20A).
+  comparison:
+    type: two_group
+    comparator:
+      label: control sets
+  notes: Weaker enrichment than in GM12878.
+  significance: not_reported
+- claim_id: PMC8501976.c55
+  subject:
+    kind: measured_outcome
+    label: relative cis-eQTL distance
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: prioritized binding sites
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S20B
+    quote: In the K562 cell-line, cis-eQTL SNPs are also closer to the binding sites of the prioritized TFs but not statistically
+      significant (Supplementary Figure S20B).
+  comparison:
+    type: two_group
+    comparator:
+      label: other binding sites
+  notes: Nonsignificant trend toward shorter distances.
+  significance: not_significant
+- claim_id: PMC8501976.c56
+  subject:
+    kind: measured_outcome
+    label: trans-eQTL support
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted factor-target pairs
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e25
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: Interestingly, the enhancer-mediated TF-gene pairs are found to be strongly supported by trans-eQTLs (P-value =
+      0.014, Figure 5F, Supplementary Figure S20C), suggesting that the SNPs of trans-eQTLs are associated with target gene's
+      expression via the disruption of the TF gene's activity (Figure 5E), although the SNPs may be located far away from
+      the target genes or even located in different chromosomes.
+  reported_stats:
+    p_value: 0.014
+  comparison:
+    type: two_group
+    comparator:
+      label: chance expectation
+  notes: Hypergeometric test. Stronger evidence than nearest-gene and random controls.
+  significance: significant
+- claim_id: PMC8501976.c57
+  subject:
+    kind: variant
+    label: rs10973104
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: PAX5
+    id: ENSG00000196092
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: The trans-eQTL SNP rs10973104 is located in the gene body of PAX5, which is 3.6 Mb away from this locus.
+  notes: Within PAX5, 3.6 Mb from the target region.
+  significance: not_tested
+- claim_id: PMC8501976.c58
+  subject:
+    kind: variant
+    label: rs10973104
+  predicate: associated_with
+  object:
+    kind: rna
+    label: NOL6
+    id: ENSG00000165271
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: (H) Example of a trans-eQTL, i.e. rs10973104-NOL6 pair, supported by the predicted enhancer-mediated PAX5-NOL6
+      pair. The predicted enhancer-promoter interaction for NOL6 (black paired lines) is based on the prioritized TF PPI feature
+      PAX5-CTCF.
+  comparison:
+    type: continuous
+  notes: Reported trans-eQTL consistent with the predicted PAX5–CTCF link.
+  significance: not_reported
+- claim_id: PMC8501976.c59
+  subject:
+    kind: protein
+    label: CTCF
+    id: ENSG00000102974
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: NOL6 promoter
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: ChIP-seq signals (brown signal tracks) show a strong CTCF peak in the NOL6 promoter (red) and strong PAX5 peaks
+      in the linked enhancer (orange).
+  significance: not_tested
+- claim_id: PMC8501976.c60
+  subject:
+    kind: protein
+    label: PAX5
+    id: ENSG00000196092
+  predicate: binds
+  object:
+    kind: measured_outcome
+    label: predicted NOL6 enhancer
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: ChIP-seq signals (brown signal tracks) show a strong CTCF peak in the NOL6 promoter (red) and strong PAX5 peaks
+      in the linked enhancer (orange).
+  significance: not_tested
+- claim_id: PMC8501976.c61
+  subject:
+    kind: measured_outcome
+    label: conserved predicted PAX5 targets
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: mouse homologs
+  direction: present
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: By mapping the genes to their homology in the mouse genome (105), 6,744 enhancer-mediated target genes of PAX5
+      are conserved.
+  reported_stats:
+    numerator: 6744
+  significance: not_tested
+- claim_id: PMC8501976.c62
+  subject:
+    kind: measured_outcome
+    label: overlap with genes losing contacts in Pax5-deficient pro-B cells
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: predicted PAX5 targets
+  direction: increase
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: Strikingly, these genes are found to significantly overlap with the genes of weakened Hi-C interactions in PAX5-/-
+      pro-B cells (102) (hypergeometric P-value = 5.64 × 10-165, Figure 5G).
+  reported_stats:
+    p_value: 5.64e-165
+  comparison:
+    type: two_group
+    comparator:
+      label: chance expectation
+  significance: significant
+- claim_id: PMC8501976.c63
+  subject:
+    kind: measured_outcome
+    label: overlap with weakened contacts
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: random control sets
+  direction: decrease
+  context_id: ctx4
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: Both versions of negative controls show decreased overlap with genes of weakened Hi-C interactions in PAX5-/- pro-B
+      cells (P-value = 10-3), supporting the predicted trans-regulatory links between PAX5 and target genes by ProTECT.
+  reported_stats:
+    p_value: 0.001
+  comparison:
+    type: two_group
+    comparator:
+      label: predicted targets
+  significance: significant
+- claim_id: PMC8501976.c64
+  subject:
+    kind: measured_outcome
+    label: weakened chromatin contacts
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: Nol6
+    id: ENSMUSG00000028430
+    taxon: NCBITaxon:10090
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: Interestingly, NOL6 is linked with weakened Hi-C interactions in PAX5-/- pro-B cells.
+  notes: Mouse pro-B comparison of Pax5 knockout versus control.
+  significance: not_tested
