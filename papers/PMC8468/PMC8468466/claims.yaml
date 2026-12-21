@@ -1,0 +1,546 @@
+schema_version: '0.4'
+paper_id: PMC8468466
+claims:
+- claim_id: PMC8468466.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for gene expression
+  task:
+    label: Singular vectors associated with cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 10
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for dna methylation
+  task:
+    label: Singular vectors associated with cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 7
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 3
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for dna accessibility
+  task:
+    label: Singular vectors associated with cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 1
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 9
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition for methylation with accessibility
+  task:
+    label: Singular vectors associated with cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 10
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 10
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition for all three modalities
+  task:
+    label: Singular vectors associated with cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 18
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 12
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition with UMAP
+  task:
+    label: Visualization of cell classes
+  comparison_outcome: standalone
+  metrics:
+  - name: classification-associated vectors before embedding
+    higher_is_better: true
+    method_value: 18
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: To further validate the successful integration of singular-value vectors, we applied UMAP to 20 or 30 singular-value
+      vectors obtained by HOSVD (Figure 1). It is obvious that the integration of all three omics datasets (lower) was more
+      coincident with classification than that of the integration of the two omics datasets, DNA methylation, and accessibility
+      (upper). This suggests the usefulness of integrating the three omics datasets. In fact, single omics data cannot provide
+      two-dimensional embedding coinciding with classification (Figure S1). We also attempted to validate biological outcomes
+      when all three omics datasets were integrated. We selected 47 genes associated with adjusted Pi less than 0.01, as described
+      in Section 2.7 using u1i because u1i is associated with the largest:(11)∑ℓ2∑ℓ3=13G2(ℓ1ℓ2ℓ3), where the summation of
+      ℓ2 is taken over only 18 ℓ2s coincident with the classification (Table 3).
+  notes: Authors judged visual separation better after adding expression. The count is from component testing before visualization.
+    No external classification metric was reported. The expression and accessibility pair was comparable in supplementary
+    analysis.
+- claim_id: PMC8468466.c07
+  subject:
+    kind: gene_set
+    label: cell classes signature
+    defined_as: 47 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: H3K36me3-associated genes
+    defined_as: Enrichr reference group for H3K36me3-associated genes from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S1
+    quote: Forty-seven genes were enriched by H3K36me3 based on "ENCODE Histone Modifications 2015"; H3K36m3 is known to play
+      critical roles during oocyte maturation [12].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c08
+  subject:
+    kind: gene_set
+    label: cell classes signature
+    defined_as: 47 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: MYC targets
+    defined_as: Enrichr reference group for MYC targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S1
+    quote: Forty-seven genes were also targeted by MYC based on "ENCODE and ChEA Consensus TFs from ChIP-X"; Myc is known
+      to play critical roles in oogenesis [13].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c09
+  subject:
+    kind: gene_set
+    label: cell classes signature
+    defined_as: 47 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: TAF7 targets
+    defined_as: Enrichr reference group for TAF7 targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S1
+    quote: Forty-seven genes were also targeted by TAF7 based on "ENCODE and ChEA Consensus TFs from ChIP-X" and "ENCODE TF
+      ChIP-seq 2015"; TAF7 is known to play critical roles during oocyte growth [14].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c10
+  subject:
+    kind: gene_set
+    label: cell classes signature
+    defined_as: 47 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: ATF2 targets
+    defined_as: Enrichr reference group for ATF2 targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S1
+    quote: Forty-seven genes were also targeted by ATF2 based on "ENCODE and ChEA Consensus TFs from ChIP-X"; the expression
+      of ATF2 is known to be altered during oocyte development [15].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for gene expression
+  task:
+    label: Singular vectors associated with developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 10
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e08
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for dna methylation
+  task:
+    label: Singular vectors associated with developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 7
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 3
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e09
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SVD for dna accessibility
+  task:
+    label: Singular vectors associated with developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 5
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 5
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e10
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition for methylation with accessibility
+  task:
+    label: Singular vectors associated with developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 10
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 10
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e11
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition for all three modalities
+  task:
+    label: Singular vectors associated with developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: vectors below adjusted P of 0.01
+    higher_is_better: true
+    method_value: 18
+  - name: vectors at or above adjusted P of 0.01
+    higher_is_better: false
+    method_value: 12
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e12
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: In-sample yield. The number of available vectors depends on modality count.
+- claim_id: PMC8468466.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Tensor decomposition with UMAP
+  task:
+    label: Visualization of developmental stages
+  comparison_outcome: standalone
+  metrics:
+  - name: classification-associated vectors before embedding
+    higher_is_better: true
+    method_value: 18
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: To further validate the successful integration of singular-value vectors, we applied UMAP to 20 or 30 singular-value
+      vectors obtained by HOSVD (Figure 2). It is obvious that the integration of all three omics datasets (lower) was more
+      coincident with classification than that of the integration of the two omics datasets, DNA methylation, and DNA accessibility
+      (upper), as can be seen in Figure 2. This again confirms the usefulness of integrating the three omics datasets. In
+      fact, single omics data cannot provide two-dimensional embedding coinciding with classification (Figure S2). We also
+      attempted to validate biological outcomes when all three omics datasets were integrated. We selected 175 genes associated
+      with adjusted Pi less than 0.01, as described in Section 2.7 using u1i because u1i is associated with the largest:(12)∑ℓ2∑ℓ3=13G2(ℓ1ℓ2ℓ3)
+      where the summation of ℓ2 is taken over only 18 ℓ2s coincident with the classification (Table 4).
+  notes: Authors judged visual separation better after adding expression. The count is from component testing before visualization.
+    No external classification metric was reported. Full integration used only shared cells.
+- claim_id: PMC8468466.c17
+  subject:
+    kind: gene_set
+    label: developmental stages signature
+    defined_as: 175 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: H3K36me3-associated genes
+    defined_as: Enrichr reference group for H3K36me3-associated genes from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S2
+    quote: One-hundred and seventy-five genes were enriched by H3K36me3 based on "ENCODE Histone Modifications 2015"; H3K36m3
+      is known to play critical roles during gastrulation [17].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c18
+  subject:
+    kind: gene_set
+    label: developmental stages signature
+    defined_as: 175 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: MYC targets
+    defined_as: Enrichr reference group for MYC targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S2
+    quote: One-hundred and seventy-five genes were also targeted by MYC based on "ENCODE and ChEA Consensus TFs from ChIP-X";
+      Myc is also known to play critical roles in gastrulation [18].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c19
+  subject:
+    kind: gene_set
+    label: developmental stages signature
+    defined_as: 175 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: TAF7 targets
+    defined_as: Enrichr reference group for TAF7 targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S2
+    quote: One hundred and seventy-five genes were also targeted by TAF7 based on "ENCODE and ChEA Consensus TFs from ChIP-X"
+      and "ENCODE TF ChIP-seq 2015"; TAF7 is known to play critical roles during gastrulation [19].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+- claim_id: PMC8468466.c20
+  subject:
+    kind: gene_set
+    label: developmental stages signature
+    defined_as: 175 genes selected at adjusted P below 0.01 on the first gene component
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: ATF2 targets
+    defined_as: Enrichr reference group for ATF2 targets from ENCODE or consensus ChIP annotations
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Data S2
+    quote: One-hundred and seventy-five genes were also targeted by ATF2 based on "ENCODE and ChEA Consensus TFs from ChIP-X";
+      the expression of ATF2 is known to be maintained during gastrulation [20].
+  comparison:
+    type: multi_level
+  notes: Reference gene-set overlap cannot establish direct regulation in the sampled cells.
+  significance: not_reported
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC8468466.c15
+  statements:
+  - locator:
+      section: Methods
+    quote: The multiomics dataset [7] retrieved from GEO ID GSE154762, which is denoted as Dataset 2 in this study, is composed
+      of 852 single cells for which DNA methylation and DNA accessibility were measured, as well as 758 single cells for which
+      gene expression was measured.
+  - locator:
+      section: Data Availability
+    quote: The data used in this study are available in GEO ID GSE154762 and GSE121708.
