@@ -1,0 +1,1234 @@
+schema_version: '0.4'
+paper_id: PMC12309597
+claims:
+- claim_id: PMC12309597.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: expert grading
+  task:
+    label: Intergrader reliability of gradability labels
+  comparison_outcome: standalone
+  metrics:
+  - name: cohen_kappa
+    higher_is_better: true
+    method_value: 0.69
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The average intergrader agreement was 0.69 (substantial agreement) as measured by Cohen kappa.19 A full breakdown
+      of intergrader agreement is given in Table S2 (available at www.ophthalmologyscience.org).
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: false
+- claim_id: PMC12309597.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Agreement with expert gradability labels
+  comparison_outcome: equivalent
+  metrics:
+  - name: cohen_kappa
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.69
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: Model-grader agreement (Cohen-Kappa) was 0.69 (substantial agreement), which was comparable to the intergrader
+      agreement.
+  notes: The reported intergrader mean equals model-grader agreement. No formal equivalence margin is given.
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: intergrader agreement
+- claim_id: PMC12309597.c03
+  subject:
+    kind: measured_outcome
+    label: anatomical or pathological Grad-CAM focus
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected gradable images
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Gradient-weighted Class Activation Mapping was applied to the trained model.20 The resulting Gradient-weighted
+      Class Activation Mapping maps demonstrate that the trained model tends to focus on anatomical and pathological features
+      in gradable images but shows diffuse focus for ungradable images (Fig 2).Figure 1Example images annotated as (A), (B),
+      and (C) gradable (acceptable quality), and (D), (E), and (F) ungradable (poor quality).Figure 2Grad-CAM plot for Retinograd-AI
+      for selected ungradable (A and B) and gradable (C and D) images.
+  significance: not_tested
+- claim_id: PMC12309597.c04
+  subject:
+    kind: measured_outcome
+    label: diffuse Grad-CAM focus
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected ungradable images
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Gradient-weighted Class Activation Mapping was applied to the trained model.20 The resulting Gradient-weighted
+      Class Activation Mapping maps demonstrate that the trained model tends to focus on anatomical and pathological features
+      in gradable images but shows diffuse focus for ungradable images (Fig 2).Figure 1Example images annotated as (A), (B),
+      and (C) gradable (acceptable quality), and (D), (E), and (F) ungradable (poor quality).Figure 2Grad-CAM plot for Retinograd-AI
+      for selected ungradable (A and B) and gradable (C and D) images.
+  significance: not_tested
+- claim_id: PMC12309597.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Gradable image detection
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 0.91
+    uncertainty:
+      ci:
+        low: 0.857
+        high: 0.955
+        level: 95
+  - name: precision
+    higher_is_better: true
+    method_value: 0.96
+    uncertainty:
+      ci:
+        low: 0.923
+        high: 0.991
+        level: 95
+  - name: recall
+    higher_is_better: true
+    method_value: 0.93
+    uncertainty:
+      ci:
+        low: 0.873
+        high: 0.973
+        level: 95
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The model achieved an accuracy of 91% (CI95 = 85.7-95.5%) on the held-out test set, with precision of 0.96 (0.923-0.991)
+      and recall of 0.93 (0.873-0.973).
+  notes: Gradable is the positive class. Original intervals are reported in mixed percentage and proportion units.
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+- claim_id: PMC12309597.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Gradability confusion matrix
+  comparison_outcome: standalone
+  metrics:
+  - name: true_positive
+    higher_is_better: true
+    method_value: 104
+    read_from_figure: true
+  - name: false_negative
+    higher_is_better: false
+    method_value: 8
+    read_from_figure: true
+  - name: false_positive
+    higher_is_better: false
+    method_value: 4
+    read_from_figure: true
+  - name: true_negative
+    higher_is_better: true
+    method_value: 17
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+- claim_id: PMC12309597.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Held-out discrimination of gradability
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.94
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: The area under the receiver-operator characteristic curve was 0.94 (Fig 3).
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+- claim_id: PMC12309597.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Held-out precision-recall curve for gradability
+  comparison_outcome: standalone
+  metrics:
+  - name: average_precision
+    higher_is_better: true
+    method_value: 0.99
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+- claim_id: PMC12309597.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Agreement with expert gradability labels
+  comparison_outcome: outperforms
+  metrics:
+  - name: cohen_kappa
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.252
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The Cohen-Kappa coefficient compared with the grader annotations for SNR score was 0.252 (fair agreement).
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: SNR
+- claim_id: PMC12309597.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Retinograd-AI
+  task:
+    label: Agreement with expert gradability labels
+  comparison_outcome: outperforms
+  metrics:
+  - name: cohen_kappa
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: -0.181
+  significance: not_tested
+  evaluation_split: held_out_internal
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: For the BRISQUE score, the Cohen-Kappa coefficient compared with the grader annotations was −0.181, indicative
+      of slight agreement.
+  notes: Lower BRISQUE represents better quality. Direction of coding complicates interpretation.
+  split_notes: 133 images from patients separate from model training. Majority grading by three readers.
+  is_authors_own_method: true
+  comparator:
+    kind: method
+    label: BRISQUE
+- claim_id: PMC12309597.c11
+  subject:
+    kind: measured_outcome
+    label: correct rejection despite favorable SNR and BRISQUE
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected ungradable examples
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-C
+    quote: AP = average precision; AUC = area under the curve; CI = confidence interval.Figure 4A, B, and C are examples of
+      images that Retinograd-AI correctly classifies as not gradable but would be marked as gradable by SNR (>8) and Brisque
+      (<28).
+  significance: not_tested
+- claim_id: PMC12309597.c12
+  subject:
+    kind: measured_outcome
+    label: correct acceptance despite unfavorable SNR and BRISQUE
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected gradable examples
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D-F
+    quote: Conversely, (D), (E), and (F) are examples of images that Retinograd-AI correctly classifies as gradable (given
+      that the optic disc and vascular arcades are discernible) but would be marked as ungradable by SNR (<4) and Brisque
+      (>58).
+  significance: not_tested
+- claim_id: PMC12309597.c13
+  subject:
+    kind: measured_outcome
+    label: age
+    id: EFO:0000246
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: We observed a small but significant effect of age on Retinograd-AI-assessed image quality (ß = 0.002, P < 0.001),
+      with the highest proportions of gradable images in the 30+-year-old patients and significantly higher proportions of
+      ungradable images in younger patients, particularly in the under-15s (Table 3).
+  reported_stats:
+    beta: 0.002
+    p_value:
+      value: 0.001
+      relation: below
+  comparison:
+    type: continuous
+  notes: 136631 images from 4554 patients. Age-band proportions peak at 30 to 50 years. Adjustment for repeated imaging is
+    unclear.
+  significance: significant
+- claim_id: PMC12309597.c14
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: 0–15 years
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    percent: 39
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC12309597.c15
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: 15–30 years
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    percent: 66.2
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC12309597.c16
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: 30–50 years
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    percent: 82.5
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC12309597.c17
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: 50–70 years
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    percent: 80.2
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC12309597.c18
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: 70+ years
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    percent: 79.2
+    read_from_figure: true
+  significance: not_tested
+- claim_id: PMC12309597.c19
+  subject:
+    kind: measured_outcome
+    label: ethnicity
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  direction: not_stated
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: There were significant differences between ethnicities in the proportion of gradable images by patient (P < 0.001)
+      (Table 4).
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  comparison:
+    type: multi_level
+  notes: Reported omnibus difference. No specific pairwise tests given.
+  significance: significant
+- claim_id: PMC12309597.c20
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category Asian or Asian British
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Asian and mixed patients showed the lowest proportion of gradable images (67.7%), while the highest proportion
+      was seen in White patients (80.2%) and patients of unknown or undisclosed ethnicity (82.6%), which represented a significant
+      fraction of cases.
+  reported_stats:
+    percent: 67.7
+    reported_margin: 4.1
+    n: 293
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c21
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category Black or Black British
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  reported_stats:
+    percent: 74.5
+    reported_margin: 6.9
+    n: 89
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c22
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category Mixed
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Asian and mixed patients showed the lowest proportion of gradable images (67.7%), while the highest proportion
+      was seen in White patients (80.2%) and patients of unknown or undisclosed ethnicity (82.6%), which represented a significant
+      fraction of cases.
+  reported_stats:
+    percent: 67.8
+    reported_margin: 14
+    n: 30
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c23
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category Other
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  reported_stats:
+    percent: 78.9
+    reported_margin: 3.7
+    n: 278
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c24
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category Unknown
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Asian and mixed patients showed the lowest proportion of gradable images (67.7%), while the highest proportion
+      was seen in White patients (80.2%) and patients of unknown or undisclosed ethnicity (82.6%), which represented a significant
+      fraction of cases.
+  reported_stats:
+    percent: 82.6
+    reported_margin: 3.7
+    n: 240
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c25
+  subject:
+    kind: measured_outcome
+    label: patient mean fraction of images graded acceptable
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ethnicity category White
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Asian and mixed patients showed the lowest proportion of gradable images (67.7%), while the highest proportion
+      was seen in White patients (80.2%) and patients of unknown or undisclosed ethnicity (82.6%), which represented a significant
+      fraction of cases.
+  reported_stats:
+    percent: 80.2
+    reported_margin: 1.8
+    n: 991
+    read_from_figure: true
+  notes: Plus-minus quantity is not defined.
+  significance: not_tested
+- claim_id: PMC12309597.c26
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: female patients
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: There was also a significant difference between male and female patients (excluding patients with X-linked genes)
+      with images being rated as gradable 77.1% of the time for male patients and 82.3% for female patients (odds ratio =
+      1.43, P < 0.001).
+  reported_stats:
+    odds_ratio: 1.43
+    female_percent: 82.3
+    male_percent: 77.1
+    p_value:
+      value: 0.001
+      relation: below
+  comparison:
+    type: two_group
+    comparator:
+      label: male patients
+  notes: X-linked cases excluded. Proportions concern images.
+  significance: significant
+- claim_id: PMC12309597.c27
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: PRPH2
+    id: ENSG00000112619
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: There was also substantial variation in image quality across different patient genotypes, with the highest proportion
+      of gradable images found in patients with a disease-causing variant in PRPH2, with 93.1% of images rated as gradable,
+      and the lowest being RDH12, where only 27.1% of images were rated as gradable (Fig 5).Table 3Comparison of Patient Age
+      with GradabilityAge Range% Gradable0-1539.0%15-3066.2%30-5082.5%50-7080.2%70+79.2%Table 4Comparison of Ethnicity with
+      Mean Percentage of Gradable Images by PatientEthnicityN% GradableAsian or Asian British29367.7% (±4.1)Black or Black
+      British8974.5% (±6.9)Mixed3067.8% (±14.0)Other ethnic groups27878.9% (±3.7)Unknown24082.6% (±3.7)White99180.2% (±1.8)Figure
+      5Percentage of images rated as gradable by Retinograd-AI across the 20 most common genetic diagnoses. Significant differences
+      can be seen between certain genes, with most high- and low-gradeability genes (e.g., PRPH2 and ABCA4) showing statistically
+      significant P value (P < 0.05) above/below the mean with a chi-square test.
+  reported_stats:
+    percent: 93.1
+    threshold_p: 0.05
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: significant
+- claim_id: PMC12309597.c28
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: ABCA4
+    id: ENSG00000198691
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Significant differences can be seen between certain genes, with most high- and low-gradeability genes (e.g., PRPH2
+      and ABCA4) showing statistically significant P value (P < 0.05) above/below the mean with a chi-square test.
+  reported_stats:
+    percent: 89.2
+    read_from_figure: true
+    threshold_p: 0.05
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: significant
+- claim_id: PMC12309597.c29
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: RDH12
+    id: ENSG00000139988
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: There was also substantial variation in image quality across different patient genotypes, with the highest proportion
+      of gradable images found in patients with a disease-causing variant in PRPH2, with 93.1% of images rated as gradable,
+      and the lowest being RDH12, where only 27.1% of images were rated as gradable (Fig 5).Table 3Comparison of Patient Age
+      with GradabilityAge Range% Gradable0-1539.0%15-3066.2%30-5082.5%50-7080.2%70+79.2%Table 4Comparison of Ethnicity with
+      Mean Percentage of Gradable Images by PatientEthnicityN% GradableAsian or Asian British29367.7% (±4.1)Black or Black
+      British8974.5% (±6.9)Mixed3067.8% (±14.0)Other ethnic groups27878.9% (±3.7)Unknown24082.6% (±3.7)White99180.2% (±1.8)Figure
+      5Percentage of images rated as gradable by Retinograd-AI across the 20 most common genetic diagnoses.
+  reported_stats:
+    percent: 27.1
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c30
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: CRB1
+    id: ENSG00000134376
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 5
+    quote: For IRD genotypes, we found that genotypes that are earlier onset, affecting the posterior pole, such as RDH12,
+      or causing widespread degeneration, such as CRB1, had a lower proportion of gradable images, as did genotypes that tend
+      to present with secondary cataract, severe phenotypes, or high myopia, such as MYO7A, NR2E3, and CACNA1F.
+  reported_stats:
+    percent: 33.5
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c31
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: MYO7A
+    id: ENSG00000137474
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 5
+    quote: For IRD genotypes, we found that genotypes that are earlier onset, affecting the posterior pole, such as RDH12,
+      or causing widespread degeneration, such as CRB1, had a lower proportion of gradable images, as did genotypes that tend
+      to present with secondary cataract, severe phenotypes, or high myopia, such as MYO7A, NR2E3, and CACNA1F.
+  reported_stats:
+    percent: 61
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c32
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: NR2E3
+    id: ENSG00000278570
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: For IRD genotypes, we found that genotypes that are earlier onset, affecting the posterior pole, such as RDH12,
+      or causing widespread degeneration, such as CRB1, had a lower proportion of gradable images, as did genotypes that tend
+      to present with secondary cataract, severe phenotypes, or high myopia, such as MYO7A, NR2E3, and CACNA1F.
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c33
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: CACNA1F
+    id: ENSG00000102001
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 5
+    quote: For IRD genotypes, we found that genotypes that are earlier onset, affecting the posterior pole, such as RDH12,
+      or causing widespread degeneration, such as CRB1, had a lower proportion of gradable images, as did genotypes that tend
+      to present with secondary cataract, severe phenotypes, or high myopia, such as MYO7A, NR2E3, and CACNA1F.
+  reported_stats:
+    percent: 58.2
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c34
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: CNGB3
+    id: ENSG00000170289
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 5
+    quote: Achromatopsia genotypes such as CNGB3 and CNGBA3 often have nystagmus and photo aversion, which could also explain
+      a lower proportion of gradable images in those genotypes.
+  reported_stats:
+    percent: 75.1
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c35
+  subject:
+    kind: measured_outcome
+    label: model-assessed image gradability
+  predicate: differs_between
+  object:
+    kind: gene
+    label: CNGA3
+    id: ENSG00000144191
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 5
+    quote: Achromatopsia genotypes such as CNGB3 and CNGBA3 often have nystagmus and photo aversion, which could also explain
+      a lower proportion of gradable images in those genotypes.
+  reported_stats:
+    percent: 62.5
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: archive average
+  notes: Association with a molecular diagnosis. No causal effect of genotype on the classifier is inferred.
+  significance: not_reported
+- claim_id: PMC12309597.c36
+  subject:
+    kind: measured_outcome
+    label: lower gradability in achromatopsia
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: nystagmus and photo aversion
+  direction: not_stated
+  context_id: ctx2
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Achromatopsia genotypes such as CNGB3 and CNGBA3 often have nystagmus and photo aversion, which could also explain
+      a lower proportion of gradable images in those genotypes.
+  supported_by_claims:
+  - PMC12309597.c35
+  - PMC12309597.c34
+  notes: Proposed explanation for between-diagnosis variation. Acquisition challenges were not measured directly.
+- claim_id: PMC12309597.c37
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Eye2Gene single-image FAF module
+  task:
+    label: Top five gene prediction stratified by Retinograd-AI gradability
+  comparison_outcome: standalone
+  metrics:
+  - name: gradable_accuracy
+    higher_is_better: true
+    method_value: 0.689
+  - name: ungradable_accuracy
+    higher_is_better: true
+    method_value: 0.338
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: To assess how image gradability affects the performance of AI models, we compared the Retinograd-AI-assessed image
+      gradability to the gene-classification accuracy of a single FAF module of Eye2Gene,6,7 evaluating at the image-level
+      rather than the patient-level. We found that images classified as gradable by Retinograd-AI had a top-5 gene classification
+      accuracy of 68.9%, while images classified as ungradable had a substantially lower accuracy of 33.8%.
+  notes: Text compares binary groups, while the graph shows five probability buckets with these values at the extremes. The
+    analysis is at image level and is not a randomized filtering comparison.
+- claim_id: PMC12309597.c38
+  subject:
+    kind: measured_outcome
+    label: gradability probability
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: top five gene prediction accuracy
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Figure 6 shows how gene-classification accuracy compares with the raw probability output of Retinograd-AI, showing
+      that higher-gradability score corresponds with higher gene-classification accuracy.Figure 6Comparison of Eye2Gene single-image
+      FAF module top-5 gene classification accuracy compared with gradability probability (gradability score) from Retinograd-AI.
+  comparison:
+    type: continuous
+  notes: Middle bins have similar point estimates. No significance test reported.
+  significance: not_tested
+- claim_id: PMC12309597.c39
+  subject:
+    kind: measured_outcome
+    label: quality filtering
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: inflated model performance estimates
+  direction: not_stated
+  context_id: ctx2
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: The accuracy of a given model can be substantially different depending on the quality of the data in the evaluation
+      set, meaning aggressive quality filtering can lead to artificially inflated accuracy (and other metrics), which may
+      not be representative of the performance on routine clinical care datasets.
+  supported_by_claims:
+  - PMC12309597.c38
+  notes: The authors caution that selective evaluation on high-quality images may overestimate routine accuracy.
+- claim_id: PMC12309597.c40
+  subject:
+    kind: measured_outcome
+    label: quality filtering
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: differential representation of patient groups
+  direction: not_stated
+  context_id: ctx2
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Furthermore, as we have demonstrated, filtering for quality can risk disproportionately filtering out patients
+      with certain genes, age groups, sexes, and ethnicities.
+  supported_by_claims:
+  - PMC12309597.c13
+  - PMC12309597.c19
+  - PMC12309597.c26
+  - PMC12309597.c27
+  - PMC12309597.c29
+  notes: Differences in measured gradability could lead to selective exclusion by age, diagnosis, sex or reported ethnicity.
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c22
+  statements:
+  - locator:
+      section: Results
+    quote: Asian and mixed patients showed the lowest proportion of gradable images (67.7%), while the highest proportion
+      was seen in White patients (80.2%) and patients of unknown or undisclosed ethnicity (82.6%), which represented a significant
+      fraction of cases.
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: Mixed 30 67.8% (±14.0)
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c27
+  statements:
+  - locator:
+      section: Results
+    quote: There was also substantial variation in image quality across different patient genotypes, with the highest proportion
+      of gradable images found in patients with a disease-causing variant in PRPH2, with 93.1% of images rated as gradable,
+      and the lowest being RDH12, where only 27.1% of images were rated as gradable (Fig 5).Table 3Comparison of Patient Age
+      with GradabilityAge Range% Gradable0-1539.0%15-3066.2%30-5082.5%50-7080.2%70+79.2%Table 4Comparison of Ethnicity with
+      Mean Percentage of Gradable Images by PatientEthnicityN% GradableAsian or Asian British29367.7% (±4.1)Black or Black
+      British8974.5% (±6.9)Mixed3067.8% (±14.0)Other ethnic groups27878.9% (±3.7)Unknown24082.6% (±3.7)White99180.2% (±1.8)Figure
+      5Percentage of images rated as gradable by Retinograd-AI across the 20 most common genetic diagnoses.
+  - locator:
+      section: Results
+      figure_or_table: Figure 5
+    quote: PRPH2 is labelled 94.5% in the chart.
+    read_from_figure: true
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c27
+  statements:
+  - locator:
+      section: Results
+    quote: By genotype, from the 30 most common genetic diagnoses in our dataset, the highest proportion of gradable images
+      was in patients with disease-causing variants in PRPH2 (93.1%), while the lowest was in RDH12 (27.1%).
+  - locator:
+      section: Results
+      figure_or_table: Figure 5
+    quote: The bar chart displays 20 molecular diagnoses.
+    read_from_figure: true
+- discrepancy_id: d4
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c29
+  statements:
+  - locator:
+      section: Results
+    quote: There was also substantial variation in image quality across different patient genotypes, with the highest proportion
+      of gradable images found in patients with a disease-causing variant in PRPH2, with 93.1% of images rated as gradable,
+      and the lowest being RDH12, where only 27.1% of images were rated as gradable (Fig 5).Table 3Comparison of Patient Age
+      with GradabilityAge Range% Gradable0-1539.0%15-3066.2%30-5082.5%50-7080.2%70+79.2%Table 4Comparison of Ethnicity with
+      Mean Percentage of Gradable Images by PatientEthnicityN% GradableAsian or Asian British29367.7% (±4.1)Black or Black
+      British8974.5% (±6.9)Mixed3067.8% (±14.0)Other ethnic groups27878.9% (±3.7)Unknown24082.6% (±3.7)White99180.2% (±1.8)Figure
+      5Percentage of images rated as gradable by Retinograd-AI across the 20 most common genetic diagnoses.
+  - locator:
+      section: Results
+      figure_or_table: Figure 5
+    quote: RDH12 is labelled 25.4% in the chart.
+    read_from_figure: true
+- discrepancy_id: d5
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c35
+  statements:
+  - locator:
+      section: Results
+    quote: Achromatopsia genotypes such as CNGB3 and CNGBA3 often have nystagmus and photo aversion, which could also explain
+      a lower proportion of gradable images in those genotypes.
+  - locator:
+      section: Results
+      figure_or_table: Figure 5
+    quote: The chart names CNGA3.
+    read_from_figure: true
+- discrepancy_id: d6
+  kind: within_paper
+  claim_ids:
+  - PMC12309597.c37
+  statements:
+  - locator:
+      section: Results
+    quote: We found that images classified as gradable by Retinograd-AI had a top-5 gene classification accuracy of 68.9%,
+      while images classified as ungradable had a substantially lower accuracy of 33.8%.
+  - locator:
+      section: Results
+      figure_or_table: Figure 6
+    quote: All images were ranked by the probability output of Retinograd-AI and divided into 5 buckets.
