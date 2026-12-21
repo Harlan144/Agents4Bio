@@ -1,0 +1,942 @@
+schema_version: '0.4'
+paper_id: PMC3990705
+claims:
+- claim_id: PMC3990705.c01
+  subject:
+    kind: measured_outcome
+    label: MK2-EGFP fluorescence intensity
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: nucleus
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Introduction
+    figure_or_table: Figure 2A
+    quote: In the ground state U2OS cells stably expressing MK2-EGFP shows a slightly higher fluorescent intensity in the
+      nucleus compared to the cytoplasm.
+  comparison:
+    type: two_group
+    comparator:
+      label: cytoplasm
+  notes: Slightly greater nuclear signal at rest.
+  significance: not_tested
+- claim_id: PMC3990705.c02
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: hyperosmotic stress
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: MK2-EGFP nuclear export
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: Time lapse analysis indicated a complete translocation of MK2-EGFP from the nucleus within 30 min after activation
+      of the Rac/p38 pathway upon hyperosmotic treatment.
+  comparison:
+    type: two_group
+    comparator:
+      label: resting cells
+  notes: Export complete within 30 minutes.
+  significance: not_reported
+- claim_id: PMC3990705.c03
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: hyperosmotic stress
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cell viability
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: Activation with 175 mM NaCl (350 mM Osm) induces no observable side effects and has no impact on the cellular viability
+      compared to treatment with anisomycin (data not shown).
+  comparison:
+    type: two_group
+    comparator:
+      label: anisomycin stimulation
+  notes: Qualitative comparison reported without a plot.
+  significance: not_reported
+- claim_id: PMC3990705.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SB203580
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: MK2-EGFP nuclear export
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: For initial testing we use SB203580 and the recently identified highly selective p38 inhibitor Skepinone-L [34].
+      Our results show that treatment of the cells with 10 µM of each compound abolishes nuclear export of MK2-EGFP in our
+      cellular model significantly (Figure S2, Movie S1).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Main text and supplementary caption differ over concentration.
+  significance: significant
+- claim_id: PMC3990705.c05
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Skepinone-L
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: MK2-EGFP nuclear export
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2
+    quote: For initial testing we use SB203580 and the recently identified highly selective p38 inhibitor Skepinone-L [34].
+      Our results show that treatment of the cells with 10 µM of each compound abolishes nuclear export of MK2-EGFP in our
+      cellular model significantly (Figure S2, Movie S1).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Main text and supplementary caption differ over concentration.
+  significance: significant
+- claim_id: PMC3990705.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MK2-EGFP translocation assay
+  task:
+    label: Separate control groups by reporter signal
+  comparison_outcome: standalone
+  metrics:
+  - name: z_prime_lower_bound
+    higher_is_better: true
+    method_value: 0.5
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: By measuring the nuclear/cytoplasmic fluorescent intensity ratio of pre-activated cells treated either with DMSO
+      (negative control) or the p38 inhibitor SB203580 (positive control) we were able to determine appropriate z' factors
+      above 0.5 [29].
+  notes: The value exceeded 0.5. The bound is not a point estimate.
+- claim_id: PMC3990705.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MK2-EGFP translocation assay
+  task:
+    label: Reproduce the primary library ranking
+  comparison_outcome: standalone
+  metrics:
+  - name: rank_r_squared_lower_bound
+    higher_is_better: true
+    method_value: 0.85
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Reproducibility showed good confidence between biological replica 1 and 2, as indicated by R2>0.85 in the rank-rank
+      comparison (Figure 2 E).
+  notes: The reported coefficient of determination exceeded 0.85 in biological duplicates.
+- claim_id: PMC3990705.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MK2-EGFP translocation assay
+  task:
+    label: Confirm primary hits in first validation round
+  comparison_outcome: standalone
+  metrics:
+  - name: validation_percent_lower_bound
+    higher_is_better: true
+    method_value: 70
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Notably, the first validation round of 378 selected compounds at 1.5 µM revealed high validation rates of above
+      70% of the hit list obtained in the primary screen.
+  notes: More than 70 percent of 378 selected hits confirmed.
+- claim_id: PMC3990705.c09
+  subject:
+    kind: measured_outcome
+    label: strong cellular inhibition at 150 nM
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected compounds in second validation round
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: The second validation round of the 378 hits at 150 nM still yielded approximately 200 compounds with strong p38
+      inhibition indicated by nucleocytoplasmic ratios of above 0.95 compared to DMSO (0.65).
+  reported_stats:
+    approximate: true
+    numerator: 200
+    denominator: 378
+  notes: Nuclear to cytoplasmic ratios above 0.95 compared with 0.65 for vehicle.
+  significance: not_tested
+- claim_id: PMC3990705.c10
+  subject:
+    kind: measured_outcome
+    label: cellular activity comparable to Skepinone-L
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top compounds in second validation round
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'Figure 3 B highlights the top 41 inhibitors revealing 23 substances with comparable activity to Skepinone-L (nuc/cyt
+      ratios: 1.37-1.48).'
+  reported_stats:
+    numerator: 23
+    denominator: 41
+  notes: The text says 41 compounds. The caption describes 40 inhibitors.
+  significance: not_tested
+- claim_id: PMC3990705.c11
+  subject:
+    kind: measured_outcome
+    label: significant reporter export blockade at 15 nM
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: selected inhibitors
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: After lowering the compound concentration to 15 nM we still re-identified 27 compounds which significantly block
+      translocation of MK2-EGFP indicating a high potency to inhibit p38 MAPK (Figure 3 C).
+  reported_stats:
+    numerator: 27
+    denominator: 378
+  significance: significant
+- claim_id: PMC3990705.c12
+  subject:
+    kind: chemical
+    label: RN4296
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: highest potency rank in translocation assay
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: Here we identified RN4296 as the most potent compound towards p38 inhibition (Figure 3 A-D) in the translocation
+      screen.
+  notes: This ranking applies to cellular reporter activity only.
+  significance: not_tested
+- claim_id: PMC3990705.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1637
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: MK2-EGFP nuclear to cytoplasmic ratio
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'Detailed analysis reveal that some of the identified compounds like LN1637 exhibit a high inhibitory potency in
+      all tested screening approaches (TA: 15 nM; WBA, IC50∶6 nM; BAA, IC50∶5 nM).'
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  reported_stats:
+    nuclear_cytoplasmic_ratio: 1.206
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Ratio at 15 nM.
+  significance: not_reported
+- claim_id: PMC3990705.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1637
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: TNF release
+  direction: decrease
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'Detailed analysis reveal that some of the identified compounds like LN1637 exhibit a high inhibitory potency in
+      all tested screening approaches (TA: 15 nM; WBA, IC50∶6 nM; BAA, IC50∶5 nM).'
+  reported_stats:
+    ic50_nM: 6
+  comparison:
+    type: two_group
+    comparator:
+      label: stimulated control
+  notes: IC50 from narrative. The whole blood column label and values conflict with those units. Replicate count does not
+    imply independent donors.
+  significance: not_reported
+- claim_id: PMC3990705.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1637
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: p38 alpha kinase activity
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'Detailed analysis reveal that some of the identified compounds like LN1637 exhibit a high inhibitory potency in
+      all tested screening approaches (TA: 15 nM; WBA, IC50∶6 nM; BAA, IC50∶5 nM).'
+  reported_stats:
+    ic50_nM: 5
+  comparison:
+    type: two_group
+    comparator:
+      label: uninhibited kinase
+  notes: ATF2 phosphorylation readout. Used the IC50 given in text.
+  significance: not_reported
+- claim_id: PMC3990705.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1499
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: MK2-EGFP nuclear to cytoplasmic ratio
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'In contrast, other substances like LN1499 (TA: 15 nM; WBA, IC50∶0.5 µM; BAA, IC50∶98 nM) have a strong impact
+      on MK2-EGFP translocation in living cells but show less activity in the other test systems.'
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  reported_stats:
+    nuclear_cytoplasmic_ratio: 0.973
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Ratio at 15 nM.
+  significance: not_reported
+- claim_id: PMC3990705.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1499
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: TNF release
+  direction: decrease
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'In contrast, other substances like LN1499 (TA: 15 nM; WBA, IC50∶0.5 µM; BAA, IC50∶98 nM) have a strong impact
+      on MK2-EGFP translocation in living cells but show less activity in the other test systems.'
+  reported_stats:
+    ic50_nM: 500
+  comparison:
+    type: two_group
+    comparator:
+      label: stimulated control
+  notes: IC50 from narrative. The whole blood column label and values conflict with those units. Replicate count does not
+    imply independent donors.
+  significance: not_reported
+- claim_id: PMC3990705.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LN1499
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: p38 alpha kinase activity
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'In contrast, other substances like LN1499 (TA: 15 nM; WBA, IC50∶0.5 µM; BAA, IC50∶98 nM) have a strong impact
+      on MK2-EGFP translocation in living cells but show less activity in the other test systems.'
+  reported_stats:
+    ic50_nM: 98
+  comparison:
+    type: two_group
+    comparator:
+      label: uninhibited kinase
+  notes: ATF2 phosphorylation readout. Used the IC50 given in text.
+  significance: not_reported
+- claim_id: PMC3990705.c19
+  subject:
+    kind: measured_outcome
+    label: dibenzosuberone scaffold
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ten leading cellular inhibitors
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: An analysis of the chemical structures of the 10 most potent inhibitors identified from the MK2-EGFP translocation
+      screen revealed that six compounds belong to the class of dibenzosuberones.
+  reported_stats:
+    numerator: 6
+    denominator: 10
+  significance: not_tested
+- claim_id: PMC3990705.c20
+  subject:
+    kind: measured_outcome
+    label: first generation imidazole scaffold
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ten leading cellular inhibitors
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Interestingly we identified four compounds - including the most potent compound RN4296 - as members of the first
+      generation imidazole-based structural class (Figure 4).
+  reported_stats:
+    numerator: 4
+    denominator: 10
+  significance: not_tested
+- claim_id: PMC3990705.c21
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: serial dilution of SB203580
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cellular p38 inhibition
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5A-B
+    quote: Comparing the classical imidazole-based p38 inhibitor SB203580 and the dibenzosuberone based Skepinone-L, we observed
+      a steadily decline of cellular effectiveness of SB203580 in log-dilution experiments.
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  comparison:
+    type: two_group
+    comparator:
+      label: less dilute SB203580
+  notes: Effect declined as SB203580 was diluted.
+  significance: not_reported
+- claim_id: PMC3990705.c22
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Skepinone-L
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: p38 activity
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5A-B
+    quote: On the contrary, our results show that Skepinone-L inhibits p38 from 10 nM -1 µM in living cells (Figure 5 A and
+      B), probably due to an Gly110 peptide flip binding mode that involves the small gate keeper with a carbonyl oxygen,
+      as found in the X-ray crystal structure [34].
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: hyperosmotic stress
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Inhibition reported across 10 nM to 1 micromolar.
+  significance: not_reported
+- claim_id: PMC3990705.c23
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SP600125
+  predicate: decreases
+  object:
+    kind: protein
+    label: JUN
+    id: ENSG00000177606
+    form:
+      modifications:
+      - type: phosphorylation
+        residue: S
+        position: 63
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Selective inhibition of JNK3 activity could be achieved by adding SP600125 - an anthrapyrazolone type JNK3 inhibitor
+      - which served as a positive control.
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: pathway stimulation
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Proxy for JNK3 activity in stimulated cells. The two p38 reference compounds were described without data.
+  significance: not_reported
+- claim_id: PMC3990705.c24
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SB203580
+  predicate: decreases
+  object:
+    kind: protein
+    label: JUN
+    id: ENSG00000177606
+    form:
+      modifications:
+      - type: phosphorylation
+        residue: S
+        position: 63
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    quote: Treatment with SB203580 resulted in dual inhibition of p38 and JNK3 whereas Skepinone-L only inhibited p38 in all
+      relevant dosages proving the excellence performance and zero cross reactivity (data not shown).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: pathway stimulation
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Proxy for JNK3 activity in stimulated cells. The two p38 reference compounds were described without data.
+  significance: not_reported
+- claim_id: PMC3990705.c25
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Skepinone-L
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: JUN
+    id: ENSG00000177606
+    form:
+      modifications:
+      - type: phosphorylation
+        residue: S
+        position: 63
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: text
+  locator:
+    section: Results
+    quote: Treatment with SB203580 resulted in dual inhibition of p38 and JNK3 whereas Skepinone-L only inhibited p38 in all
+      relevant dosages proving the excellence performance and zero cross reactivity (data not shown).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: pathway stimulation
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Proxy for JNK3 activity in stimulated cells. The two p38 reference compounds were described without data.
+  significance: not_reported
+- claim_id: PMC3990705.c26
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: top ten p38 inhibitors tested individually
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: JNK3 activity at or below 15 micromolar
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: None of the selected substances showed JNK3 inhibition at physiological relevant concentrations (< = 15 µM) (Figure
+      6).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: pathway stimulation
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: No inhibition for any lead by the c-Jun phosphorylation readout.
+  significance: not_reported
+- claim_id: PMC3990705.c27
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: top ten p38 inhibitors tested individually
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: JNK3 activity at high concentrations
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Significant effects (* p<0.05) for several p38 inhibitors are detected at very high concentrations (> = 150 µM).
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: exposure
+        label: pathway stimulation
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: Several inhibitors affected the readout at 150 micromolar or more.
+  significance: significant
+- claim_id: PMC3990705.c28
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: top ten p38 inhibitors tested individually
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: metabolic viability after 24 hours
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: Our results show that treatment of the U2OS MK2-EGFP cells for 24 h with the top 10 lead compounds revealed no
+      cytotoxic effects at any tested concentration levels (15 nM-15 µM) (Figure 7).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle
+  notes: No cytotoxicity detected across 15 nM to 15 micromolar. This does not establish systemic safety.
+  significance: not_reported
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC3990705.c04
+  statements:
+  - locator:
+      section: Results
+    quote: Our results show that treatment of the cells with 10 µM of each compound abolishes nuclear export of MK2-EGFP in
+      our cellular model significantly (Figure S2, Movie S1).
+  - locator:
+      section: Results
+      figure_or_table: Supplementary Figure S2
+    quote: Activated U2OS MK2-EGFP cells were either treated with DMSO or incubated with the p38 inhibitors SB203580 or Skepinone-L
+      (15 µM each) respectively.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC3990705.c14
+  statements:
+  - locator:
+      section: Results
+    quote: 'Detailed analysis reveal that some of the identified compounds like LN1637 exhibit a high inhibitory potency in
+      all tested screening approaches (TA: 15 nM; WBA, IC50∶6 nM; BAA, IC50∶5 nM).'
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: The whole blood column is labelled nM and lists 0,006±0,001 for LN1637.
+    read_from_figure: true
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC3990705.c15
+  statements:
+  - locator:
+      section: Results
+    quote: 'Detailed analysis reveal that some of the identified compounds like LN1637 exhibit a high inhibitory potency in
+      all tested screening approaches (TA: 15 nM; WBA, IC50∶6 nM; BAA, IC50∶5 nM).'
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: The biochemical IC50 in Table 1 is 0.0005 micromolar.
+    read_from_figure: true
+- discrepancy_id: d4
+  kind: within_paper
+  claim_ids:
+  - PMC3990705.c17
+  statements:
+  - locator:
+      section: Results
+    quote: 'In contrast, other substances like LN1499 (TA: 15 nM; WBA, IC50∶0.5 µM; BAA, IC50∶98 nM) have a strong impact
+      on MK2-EGFP translocation in living cells but show less activity in the other test systems.'
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: The whole blood column is labelled nM and lists 0,573±0,198 for LN1499.
+    read_from_figure: true
