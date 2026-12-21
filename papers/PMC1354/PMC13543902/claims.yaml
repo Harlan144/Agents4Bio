@@ -1,29 +1,8 @@
 schema_version: "0.4"
 paper_id: "PMC13543902"
 claims:
-  # Raptor (mTORC1) loss increases liver injury in PiZ mice
+  # Figure 1: mTOR loss increases liver injury
   - claim_id: "PMC13543902.c01"
-    subject: {kind: gene, label: RAPTOR, id: "ENSMUSG00000056148"}
-    predicate: increases
-    object: {kind: phenotype, label: "liver injury"}
-    direction: increase
-    context_id: ctx_hepatocytes
-    claim_type: qualitative_result
-    asserted_strength: causal
-    author_certainty: demonstrated
-    backed_by: [exp_bulk_proteomics, exp_liver_enzymes, exp_survival]
-    rests_on: both
-    locator:
-      section: Results
-      figure_or_table: "Figure 4A, 4C"
-      quote: "PiZ-RaptorΔhep animals displayed increased levels of the proapoptotic protein C/EBP homologous protein, but C/EBP homologous protein ablation did not rescue the phenotype."
-    comparison:
-      type: two_group
-      comparator: {label: PiZ-control}
-    significance: nominal
-    notes: Raptor knockout in hepatocytes leads to increased liver injury.
-  # MTOR loss causes similar phenotype
-  - claim_id: "PMC13543902.c02"
     subject: {kind: gene, label: MTOR, id: "ENSMUSG00000028991"}
     predicate: increases
     object: {kind: phenotype, label: "liver injury"}
@@ -32,16 +11,39 @@ claims:
     claim_type: qualitative_result
     asserted_strength: causal
     author_certainty: demonstrated
-    backed_by: [exp_survival, exp_bulk_proteomics]
-    rests_on: text
+    backed_by: [exp_liver_enzymes]
+    rests_on: figure
     locator:
       section: Results
-      quote: "PiZ-mTORΔhep and PiZ-RaptorΔhep but not PiZ-RictorΔhep mice showed signs of increased liver injury and mortality despite diminished hepatic alpha-1 antitrypsin accumulation."
+      figure_or_table: "Figure 1A"
+      quote: "At 2 months of age, PiZ-mTORΔhep mice displayed significantly elevated aspartate aminotransferase (AST) and alanine aminotransferase serum levels, but no changes in alkaline phosphatase (Figure 1A)."
     comparison:
       type: two_group
       comparator: {label: PiZ-control}
     significance: nominal
-  # Rictor loss does NOT cause phenotype
+
+  # Figure 2: mTOR loss increases apoptosis
+  - claim_id: "PMC13543902.c02"
+    subject: {kind: gene, label: MTOR, id: "ENSMUSG00000028991"}
+    predicate: increases
+    object: {kind: phenotype, label: "apoptosis"}
+    direction: increase
+    context_id: ctx_hepatocytes
+    claim_type: qualitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by: [exp_bulk_proteomics]
+    rests_on: figure
+    locator:
+      section: Results
+      figure_or_table: "Figure 2A"
+      quote: "Terminal deoxynucleotidyl transferase dUTP nick end labeling (TUNEL) demonstrated a significant increase of TUNEL-positive nuclei in PiZ-mTORΔhep livers (Figure 2A) that was in line with increased cleaved caspase (Figure 2B-E)."
+    comparison:
+      type: two_group
+      comparator: {label: PiZ-control}
+    significance: nominal
+
+  # Figure 3: Rictor loss does NOT alter liver markers
   - claim_id: "PMC13543902.c03"
     subject: {kind: gene, label: RICTOR, id: "ENSMUSG00000050310"}
     predicate: not_associated_with
@@ -51,30 +53,54 @@ claims:
     claim_type: qualitative_result
     asserted_strength: causal
     author_certainty: demonstrated
-    backed_by: [exp_survival]
-    rests_on: text
+    backed_by: [exp_liver_enzymes]
+    rests_on: figure
     locator:
       section: Results
+      figure_or_table: "Figure 3A"
       quote: "Two-month-old PiZ-RictorΔhep mice did not display significant differences in liver injury markers AST, alanine aminotransferase, and alkaline phosphatase (Figure 3A), liver pathology (Figure 3B), number of PAS-D-positive globules, SERPINA1 expression, and AAT production/accumulation (Figure 3C-G)."
     comparison:
       type: two_group
       comparator: {label: PiZ-control}
     significance: not_significant
-  # Spatial proteomics: altered liver zonation
+
+  # Figure 4: Raptor loss increases liver injury
   - claim_id: "PMC13543902.c04"
-    subject: {kind: organism, label: "PiZ-RaptorΔhep mouse"}
-    predicate: differs_between
-    object: {kind: anatomy, label: "liver zonation"}
+    subject: {kind: gene, label: RAPTOR, id: "ENSMUSG00000056148"}
+    predicate: increases
+    object: {kind: phenotype, label: "liver injury"}
+    direction: increase
+    context_id: ctx_hepatocytes
+    claim_type: qualitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by: [exp_liver_enzymes, exp_survival]
+    rests_on: figure
+    locator:
+      section: Results
+      figure_or_table: "Figure 4A"
+      quote: "In contrast, PiZ-RaptorΔhep mice exhibited increased serum liver enzymes (Figure 4A), whereas total bilirubin levels and liver-to-body weight ratios remained unchanged between PiZ and PiZ-RaptorΔhep mice (Figure 4A and B)."
+    comparison:
+      type: two_group
+      comparator: {label: PiZ-control}
+    significance: nominal
+
+  # Figure 5: Raptor loss reduces AAT levels
+  - claim_id: "PMC13543902.c05"
+    subject: {kind: gene, label: RAPTOR, id: "ENSMUSG00000056148"}
+    predicate: decreases
+    object: {kind: phenotype, label: "AAT protein levels"}
     direction: decrease
     context_id: ctx_hepatocytes
     claim_type: qualitative_result
     asserted_strength: causal
     author_certainty: demonstrated
     backed_by: [exp_bulk_proteomics]
-    rests_on: text
+    rests_on: figure
     locator:
       section: Results
-      quote: "Spatial proteomics revealed alterations in liver zonation with increased ammonia levels as the likely cause of death in PiZ-RaptorΔhep animals."
+      figure_or_table: "Figure 5D"
+      quote: "In contrast, PiZ-RaptorΔhep livers harbored decreased SERPINA1 messenger RNA and AAT protein levels (Figure 5D and E)."
     comparison:
       type: two_group
       comparator: {label: PiZ-control}
