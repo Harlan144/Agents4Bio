@@ -1,0 +1,1088 @@
+schema_version: '0.4'
+paper_id: PMC8254903
+claims:
+- claim_id: PMC8254903.c01
+  subject:
+    kind: measured_outcome
+    label: feed conversion ratio
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: low residual feed intake line
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: The FCR averaged 2.85 kg feed/kg BW, and covered a large range of values (Min = 1.92; Max = 5.00). It was generally
+      lower for pigs of the low RFI line than for pigs of the high RFI line, but there was an interpenetration between the
+      two lines within each experiment and between experiments.
+  comparison:
+    type: two_group
+    comparator:
+      label: high residual feed intake line
+  notes: Ranges overlapped. Overall mean 2.85 kg feed per kg body weight, range 1.92 to 5.00.
+  significance: not_reported
+- claim_id: PMC8254903.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Residual feed intake classification with 50 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy_percent
+    method_value: 96.0
+    higher_is_better: true
+  - name: high_class_accuracy_percent
+    method_value: 94.74
+    higher_is_better: true
+  - name: low_class_accuracy_percent
+    method_value: 97.22
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Iterative steps allowed to obtain the best model (96% of success on average) with a subset of 50 molecular probes
+      (out of the 328 VIP). It provided a good prediction for 94.74% of the high RFI pigs and 97.22% of the low RFI pigs,
+      respectively (Table 1), so that the prediction accuracy was similar for the two RFI lines (chi2 = 0.59).
+  notes: 36 of 38 high and 35 of 36 low correctly classified. The validation set was used during predictor selection.
+- claim_id: PMC8254903.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Residual feed intake classification with 50 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy_percent
+    method_value: 100.0
+    higher_is_better: true
+  - name: high_class_accuracy_percent
+    method_value: 100.0
+    higher_is_better: true
+  - name: low_class_accuracy_percent
+    method_value: 100.0
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Gradient Tree Boosting procedure High RFI 38 100% 38 0 Low RFI 36 100% 0 36 Total 74 Overall %Correct 100%
+  notes: 38 of 38 high and 36 of 36 low correctly classified. The validation set was used during predictor selection.
+- claim_id: PMC8254903.c04
+  subject:
+    kind: measured_outcome
+    label: random forest classification accuracy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: high residual feed intake
+  direction: 'null'
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: It provided a good prediction for 94.74% of the high RFI pigs and 97.22% of the low RFI pigs, respectively (Table
+      1), so that the prediction accuracy was similar for the two RFI lines (chi2 = 0.59).
+  reported_stats:
+    chi_squared: 0.59
+  comparison:
+    type: two_group
+    comparator:
+      label: low residual feed intake
+  notes: Reported as similar. No explicit p value.
+  significance: not_reported
+- claim_id: PMC8254903.c05
+  subject:
+    kind: rna
+    label: PSEN1
+    id: ENSSSCG00000002340
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual feed intake classifier
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: A_72_P304024 PSEN1 presenilin 1 100
+  reported_stats:
+    importance_score: 100.0
+  notes: One of five top ranked transcripts highlighted in Results. Model importance gives no direction of expression.
+  significance: not_tested
+- claim_id: PMC8254903.c06
+  subject:
+    kind: rna
+    label: SERPINF1
+    id: ENSSSCG00000017818
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual feed intake classifier
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: A_72_P008221 SERPINF1 serpin peptidase inhibitor, clade F (alpha-2 antiplasmin, pigment epithelium der 87.7
+  reported_stats:
+    importance_score: 87.7
+  notes: One of five top ranked transcripts highlighted in Results. Model importance gives no direction of expression.
+  significance: not_tested
+- claim_id: PMC8254903.c07
+  subject:
+    kind: rna
+    label: TMEM63B
+    id: ENSSSCG00000001697
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual feed intake classifier
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: A_72_P047696 TMEM63B transmembrane protein 63B 60.8
+  reported_stats:
+    importance_score: 60.8
+  notes: One of five top ranked transcripts highlighted in Results. Model importance gives no direction of expression.
+  significance: not_tested
+- claim_id: PMC8254903.c08
+  subject:
+    kind: rna
+    label: EPAS1
+    id: ENSSSCG00000008443
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual feed intake classifier
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: A_72_P035801 EPAS1 endothelial PAS domain protein 1 59.9
+  reported_stats:
+    importance_score: 59.9
+  notes: One of five top ranked transcripts highlighted in Results. Model importance gives no direction of expression.
+  significance: not_tested
+- claim_id: PMC8254903.c09
+  subject:
+    kind: rna
+    label: MX1
+    id: ENSSSCG00000012077
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual feed intake classifier
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: A_72_P010326 MX1 myxovirus (influenza virus) resistance 1, interferon-inducible protein p78 (mous 59.2
+  reported_stats:
+    importance_score: 59.2
+  notes: One of five top ranked transcripts highlighted in Results. Model importance gives no direction of expression.
+  significance: not_tested
+- claim_id: PMC8254903.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Feed conversion ratio from 604 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.42
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.366
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: FCR 604 411 0.42 0.366
+  notes: 411 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Feed conversion ratio from 100 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.62
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.301
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 100 58 0.62 0.301
+  notes: 58 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Feed conversion ratio from 50 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.65
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.293
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 50 30 0.65 0.293
+  notes: 30 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Feed conversion ratio from 25 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.67
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.281
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 25 17 0.67 0.281
+  notes: 17 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Random forest
+  task:
+    label: Feed conversion ratio from 10 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.68
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.278
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 10 8 0.68 0.278
+  notes: 8 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Feed conversion ratio from 728 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.78
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.241
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: FCR 728 477 0.78 0.241
+  notes: 477 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Feed conversion ratio from 100 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.79
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.235
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 100 56 0.79 0.235
+  notes: 56 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c17
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Feed conversion ratio from 50 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.8
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.234
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 50 27 0.80 0.234
+  notes: 27 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Feed conversion ratio from 25 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.81
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.229
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 25 12 0.81 0.229
+  notes: 12 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c19
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting
+  task:
+    label: Feed conversion ratio from 10 probes
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.8
+    higher_is_better: true
+  - name: rmse
+    method_value: 0.223
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 10 5 0.80 0.223
+  notes: 5 unique genes. Model reduction evaluated on the same internal split.
+- claim_id: PMC8254903.c20
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting with 50 probes
+  task:
+    label: Feed conversion ratio prediction
+  comparison_outcome: standalone
+  metrics:
+  - name: rmsep
+    method_value: 0.15
+    higher_is_better: false
+  - name: mean_error_percent
+    method_value: 7.0
+    higher_is_better: false
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Finally, the predicted (X) values were compared with the observed (Y) values for the pigs included in the validation
+      set (n = 74). The quality of the relationships was evaluated based on the RMSE of prediction (RMSEP) obtained by a leave-one-out
+      cross-validation from the value of the predicted residual sum of squares. Observed and predicted values for FCR were
+      very close (R2 = 0.80, RMSEP = 0.15; Fig. 2). The mean of predicted FCR values was 2.83 and the mean for observed FCR
+      values was 2.85, respectively, and the error made by the model was evaluated at 7% on the average.
+  notes: Predicted mean 2.83 versus observed mean 2.85. Leave one out residual analysis within validation.
+- claim_id: PMC8254903.c21
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Gradient tree boosting with 50 probes
+  task:
+    label: Feed conversion after excluding five large residuals
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    method_value: 0.94
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: held_out_internal
+  context_id: ctx2
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: The samples (n = 5) having the highest residual (> 0.15) all corresponded to pigs of the high RFI line but from
+      different experiments (1 pig from experiment 1, 1 pig from experiment 2, and 3 pigs from experiment 3, Supp. Fig. S1),
+      suggesting no bias due to the independent datasets. Without these few samples (5 out of 74), the prediction accuracy
+      was improved (R2 = 0.94).
+  notes: Sensitivity analysis after removal of five high RFI pigs from the validation set.
+- claim_id: PMC8254903.c22
+  subject:
+    kind: measured_outcome
+    label: five largest residuals
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: high residual feed intake line
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S1
+    quote: The samples (n = 5) having the highest residual (> 0.15) all corresponded to pigs of the high RFI line but from
+      different experiments (1 pig from experiment 1, 1 pig from experiment 2, and 3 pigs from experiment 3, Supp.
+  reported_stats:
+    numerator: 5
+    denominator: 5
+  notes: Represented all three source experiments.
+  significance: not_tested
+- claim_id: PMC8254903.c23
+  subject:
+    kind: measured_outcome
+    label: systematic prediction bias
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: high residual feed intake
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: No specific bias in prediction was observed due to RFI line
+  comparison:
+    type: two_group
+    comparator:
+      label: low residual feed intake
+  significance: not_reported
+- claim_id: PMC8254903.c24
+  subject:
+    kind: measured_outcome
+    label: feed conversion prediction accuracy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: net energy definition
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Indeed, we did not observe any marked changes in the accuracy of prediction model for FCR reasoned on (net) energy
+      intake or feed intake [26].
+  comparison:
+    type: two_group
+    comparator:
+      label: feed intake definition
+  significance: not_reported
+- claim_id: PMC8254903.c25
+  subject:
+    kind: gene_set
+    label: RFI predictor genes
+    defined_as: 253 genes represented by the 391 classification probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: membrane lipid metabolic process
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0006643 ~ membrane lipid metabolic process 6 1.93 0.004 TEX2, SPTLC2, PSAP, COL4A3BP, UGCG, SMPD3
+  reported_stats:
+    p_value: 0.004
+    enrichment_score: 1.93
+    numerator: 6
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c26
+  subject:
+    kind: gene_set
+    label: RFI predictor genes
+    defined_as: 253 genes represented by the 391 classification probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: response to oxidative stress
+    id: GO:0006979
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0006979 ~ response to oxidative stress 8 1.66 0.006 PLA2G4A, PSEN1, EPAS1, CLU, GPX3, JAK2, ADAM9, DHCR24
+  reported_stats:
+    p_value: 0.006
+    enrichment_score: 1.66
+    numerator: 8
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c27
+  subject:
+    kind: gene_set
+    label: RFI predictor genes
+    defined_as: 253 genes represented by the 391 classification probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: lipid transport
+    id: GO:0006869
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0006869 ~ lipid transport 8 1.59 0.003 OSBPL3, PSAP, COL4A3BP, CLU, PCTP, ABCA1, APOM, CROT
+  reported_stats:
+    p_value: 0.003
+    enrichment_score: 1.59
+    numerator: 8
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c28
+  subject:
+    kind: gene_set
+    label: RFI predictor genes
+    defined_as: 253 genes represented by the 391 classification probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: phosphorylation
+    id: GO:0016310
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0016310 ~ phosphorylation 20 1.55 0.010 IRAK2, FCER1A, ND2, TGFBR1, BMPR2, EIF2A, ULK4, GALK2, NDUFV3, VRK1,
+      PSEN1, GCK, COL4A3BP, TGFBR3, JAK2, ATP5O, CIT, THBS1, MYLK, ADAM9
+  reported_stats:
+    p_value: 0.01
+    enrichment_score: 1.55
+    numerator: 20
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c29
+  subject:
+    kind: gene_set
+    label: RFI predictor genes
+    defined_as: 253 genes represented by the 391 classification probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: positive regulation of defense response
+    id: GO:0031349
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0031349 ~ positive regulation of defense response 6 1.34 0.003 FCER1A, IRAK2, PLA2G4A, CADM1, IL6ST, JAK2
+  reported_stats:
+    p_value: 0.003
+    enrichment_score: 1.34
+    numerator: 6
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c30
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of leukocyte activation
+    id: GO:0002694
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0002694 ~ regulation of leukocyte activation 13 1.89 0.002 CD83, CD86, CD80, STAT5A, IL27, IL4R, IL1B, CD4,
+      IL15, CD40, PAG1, THY1, SYK
+  reported_stats:
+    p_value: 0.002
+    enrichment_score: 1.89
+    numerator: 13
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c31
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: glycoprotein metabolic process
+    id: GO:0009100
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0009100 ~ glycoprotein metabolic process 14 1.79 0.003 ATP7A, B3GNT9, MGAT4A, GALNT1, TRAK2, HPSE, CHST11, ACAN,
+      CD4, FUT1, OGT, UGGT2, ST6GALNAC2, DHCR24
+  reported_stats:
+    p_value: 0.003
+    enrichment_score: 1.79
+    numerator: 14
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c32
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of cytokine production
+    id: GO:0001817
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0001817 ~ regulation of cytokine production 15 1.65 0.000 CADM1, PANX1, IGF2, STAT5A, IL27, CD40, NLRP3, DDX58,
+      CD83, CD86, CD80, IL1B, CD4, CLEC7A, SYK
+  reported_stats:
+    p_value: 0.0
+    enrichment_score: 1.65
+    numerator: 15
+  comparison:
+    type: multi_level
+  notes: P printed as 0.000 after rounding.
+  significance: significant
+- claim_id: PMC8254903.c33
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of protein transport
+    id: GO:0051223
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0051223 ~ regulation of protein transport 8 1.65 0.034 CADM1, PANX1, IGF2, ANG, IL1B, CD40, NLRP3, DNAJC1
+  reported_stats:
+    p_value: 0.034
+    enrichment_score: 1.65
+    numerator: 8
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c34
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of acute inflammatory response
+    id: GO:0002673
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0002673 ~ regulation of acute inflammatory response 5 1.51 0.002 PLA2G4A, C3, IGF2, SERPING1, CCL5
+  reported_stats:
+    p_value: 0.002
+    enrichment_score: 1.51
+    numerator: 5
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c35
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of peptidase activity
+    id: GO:0052547
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0052547 ~ regulation of peptidase activity 7 1.39 0.028 SLC11A2, CYCS, BCL2L13, HBXIP, NLRP3, EIF2AK3, DHCR24
+  reported_stats:
+    p_value: 0.028
+    enrichment_score: 1.39
+    numerator: 7
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c36
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: not_associated_with
+  object:
+    kind: pathway_or_process
+    label: protein amino acid autophosphorylation
+    id: GO:0046777
+  direction: 'null'
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0046777 ~ protein amino acid autophosphorylation 6 1.32 0.079 FYN, CLK4, KIT, LRRK2, EIF2AK3, SYK
+  reported_stats:
+    p_value: 0.079
+    enrichment_score: 1.32
+    numerator: 6
+  comparison:
+    type: multi_level
+  significance: not_significant
+- claim_id: PMC8254903.c37
+  subject:
+    kind: gene_set
+    label: FCR predictor genes
+    defined_as: 477 genes represented by the 728 initial regression probes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: positive regulation of immune response
+    id: GO:0050778
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: GO:0050778 ~ positive regulation of immune response 10 1.15 0.017 CADM1, C3, FYN, STAT5A, IL1B, SERPING1, IL15,
+      CLEC7A, THY1, SYK
+  reported_stats:
+    p_value: 0.017
+    enrichment_score: 1.15
+    numerator: 10
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC8254903.c38
+  subject:
+    kind: gene_set
+    label: Reduced FCR model
+    defined_as: Fifty probes representing 27 unique annotated genes, including CD84, PSMB9, CYP51A1 and SLC36A4
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: immune, metabolic, redox and transport functions
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: The subset of the 50 best VIP to predict FCR values are participating in a variety of pathways, such as the regulation
+      of immune system response (CD84, IGF2, PSMB9, TRIM38, PIKFYVE, KLF1, IRF2BP2), protein metabolism and especially ubiquitination
+      process (SHPRH, PSMB9, FEM1C, TRIM38), response to peptides and organic substances (GNG12, KLF1, IGF2, PSMB9, TRIM38),
+      lipid and cholesterol metabolic process (MORC2 CYP51A1, DHCR24), oxido-reduction (SDR39U1) or intracellular transport
+      (CD84, GEMIN5, PIKFVE, AAGAB, SLC36A4).
+  notes: Functional description of the reduced panel, separate from enrichment testing on the larger input list.
+  significance: not_tested
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC8254903.c17
+  statements:
+  - locator:
+      section: Abstract
+    quote: With the GTB algorithm, simpler models were proposed combining 34 expressed unique genes to classify pigs into
+      RFI groups (100% of success), and 25 expressed unique genes to predict FCR values (R2 = 0.80, RMSE = 8%).
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: These 50 probes corresponded to 27 unique annotated genes (Table 4).
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC8254903.c17
+  statements:
+  - locator:
+      section: Discussion
+    quote: Moreover, it was possible to predict individual FCR, and not only the assignment of animals to divergent groups,
+      by using another subset of 50 transcripts corresponding to 25 unique annotated genes with a good (~ 0.65; RF model)
+      and very good (~ 0.80; GTB model) accuracy.
+  - locator:
+      section: Results
+      figure_or_table: Table 3
+    quote: 50 27 0.80 0.234
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC8254903.c36
+  statements:
+  - locator:
+      section: Results
+    quote: Significant pathways were related to immune and defense response (regulation of leukocyte activation, regulation
+      of cytokine production, regulation of acute inflammatory response and positive regulation of immune response), glycoprotein
+      metabolic process, regulations of protein transport and of peptidase activity, and protein amino acid auto-phosphorylation.
+  - locator:
+      section: Results
+      figure_or_table: Table 5
+    quote: GO:0046777 ~ protein amino acid autophosphorylation 6 1.32 0.079 FYN, CLK4, KIT, LRRK2, EIF2AK3, SYK
