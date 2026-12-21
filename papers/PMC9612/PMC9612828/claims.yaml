@@ -1,0 +1,1962 @@
+schema_version: '0.4'
+paper_id: PMC9612828
+claims:
+- claim_id: PMC9612828.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Recover prostate cancer genes among 20 highest scores
+  comparison_outcome: standalone
+  metrics:
+  - name: true positives in top 20
+    higher_is_better: true
+    method_value: 12
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx2
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The analysis in this part showed that the set of 20 high-score genes contains 12 genes related to prostate cancer
+      (mTOR, PTEN, P27, NKX3.1, TP53, EP300, AR, KRAS, PIK3CA, KMT2D, APC, ARID1A).
+  notes: The simulation assigned 20 disease genes and 80 other genes at different rates across 200 simulated cases.
+- claim_id: PMC9612828.c02
+  subject:
+    kind: measured_outcome
+    label: highest topological feature Laplacian score
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: betweenness centrality
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+  reported_stats:
+    laplacian_score: 0.992
+    read_from_figure: true
+  notes: Highest of six reported features. The smallest score was 0.04 for eigenvector centrality.
+  significance: not_tested
+- claim_id: PMC9612828.c03
+  subject:
+    kind: measured_outcome
+    label: genes with fewer than 100 mutations
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Among 200 high-score genes, 25 genes were infrequently mutated genes, and among these 25 infrequently mutated genes,
+      18 genes had a high LS.
+  reported_stats:
+    numerator: 25
+    denominator: 200
+  notes: The text also singles out 18 of these 25 as high LS despite calling all 200 high scoring.
+  significance: not_tested
+- claim_id: PMC9612828.c04
+  subject:
+    kind: measured_outcome
+    label: infrequently mutated genes highlighted for high LS
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: low-frequency subset of the selected genes
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Among 200 high-score genes, 25 genes were infrequently mutated genes, and among these 25 infrequently mutated genes,
+      18 genes had a high LS.
+  reported_stats:
+    numerator: 18
+    denominator: 25
+  significance: not_tested
+- claim_id: PMC9612828.c05
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: FoxO signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: The first pathway with the highest score in Table 3 is the FoxO pathway.
+  reported_stats:
+    numerator: 10
+    mean_laplacian_score: 314.4
+    p_value: 0.0016
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID enrichment. Counts refer to pathway members.
+  significance: significant
+- claim_id: PMC9612828.c06
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: MAPK signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    numerator: 15
+    mean_laplacian_score: 308.8
+    p_value: 0.00044
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID results. Counts refer to pathway members. The MAPK identifier in prose differs from the table.
+  significance: significant
+- claim_id: PMC9612828.c07
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: PI3K-Akt signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    numerator: 20
+    mean_laplacian_score: 302.3
+    p_value: 6.6e-06
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID enrichment. Counts refer to pathway members.
+  significance: significant
+- claim_id: PMC9612828.c08
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Ras signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    numerator: 16
+    mean_laplacian_score: 299.7
+    p_value: 7.4e-06
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID enrichment. Counts refer to pathway members.
+  significance: significant
+- claim_id: PMC9612828.c09
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: ERBB signaling pathway
+    id: GO:0038127
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    numerator: 10
+    mean_laplacian_score: 295
+    p_value: 1.1e-05
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID enrichment. Counts refer to pathway members.
+  significance: significant
+- claim_id: PMC9612828.c10
+  subject:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mTOR signaling pathway
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 3
+  reported_stats:
+    numerator: 9
+    mean_laplacian_score: 290.8
+    p_value: 0.047
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: DAVID enrichment. Counts refer to pathway members.
+  significance: significant
+- claim_id: PMC9612828.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against ShiBench within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.385
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.383
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.384
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 77
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 251
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 123
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 124
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: After that, the ShiBench set, a filtered set of seven data sets and more reliable than the others, has the highest
+      agreement.
+  notes: Agreement against an intersected reference set. No independent test split is described.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against CGC within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.89
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.5
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.64
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 187
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 40
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 22
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 178
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Table 4 indicates that the LSFS algorithm with an F-measure value of 0.640 has the most agreement with the CGC
+      set.
+  notes: CGC counts sum to 427 and imply 209 predicted positives, inconsistent with 576 candidates and 200 selections. Metrics
+    retained as published.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against CGCpointMut within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.21
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.375
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.269
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 42
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 305
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 158
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 70
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: Agreement against an intersected reference set. No independent test split is described.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against CTAT within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.29
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.373
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.329
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 59
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 276
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 141
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 99
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: Agreement against an intersected reference set. No independent test split is described.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against HCD within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.315
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.425
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.362
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 63
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 290
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 137
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 85
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: Agreement against an intersected reference set. No independent test split is described.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Identify cancer driver genes against Rule within the TCGA candidate set
+  comparison_outcome: standalone
+  metrics:
+  - name: precision
+    higher_is_better: true
+    method_value: 0.215
+    read_from_figure: true
+  - name: recall
+    higher_is_better: true
+    method_value: 0.383
+    read_from_figure: true
+  - name: F1
+    higher_is_better: true
+    method_value: 0.275
+    read_from_figure: true
+  - name: true_positives
+    higher_is_better: true
+    method_value: 43
+    read_from_figure: true
+  - name: true_negatives
+    higher_is_better: true
+    method_value: 306
+    read_from_figure: true
+  - name: false_positives
+    higher_is_better: false
+    method_value: 157
+    read_from_figure: true
+  - name: false_negatives
+    higher_is_better: false
+    method_value: 69
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+  notes: Agreement against an intersected reference set. No independent test split is described.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c17
+  subject:
+    kind: measured_outcome
+    label: recognition by at least four other algorithms
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: High-score mutated genes
+    defined_as: 200 of 576 candidates above the mean Laplacian score across 15 cancer types. Examples include frequent TP53,
+      FAT4 and KMT2C, less frequent FSTL3, SSX2 and MDS2 and pathway hits CTCF, MET, KIT, EGFR, ERBB3, PTEN, MTOR, KRAS and
+      CBLB.
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Fig 4 shows that except for KMT2D, KMT2C, ATRX, KMT2A, ZCCHC8, MDS2, and SSX2 genes, the rest of the genes are
+      recognized as driver genes for at least one of the cancer types by at least four other algorithms.
+  reported_stats:
+    exceptions: 7
+  notes: Exceptions were KMT2D, KMT2C, ATRX, KMT2A, ZCCHC8, MDS2 and SSX2.
+  significance: not_tested
+- claim_id: PMC9612828.c18
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: LSFS
+  task:
+    label: Site-specific recovery of reference drivers compared with nCOP
+  comparison_outcome: mixed
+  metrics:
+  - name: lung CGCpointMut F1
+    higher_is_better: true
+    method_value: 0.46
+    comparator_value: 0.31
+    approximate: true
+    read_from_figure: true
+  - name: colon HCD F1
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.65
+    approximate: true
+    read_from_figure: true
+  significance: asserted_without_test
+  evaluation_split: unclear
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Fig 5 shows the significant superiority of the nCOP and LSFS algorithms based on the F-measure. However, the superiority
+      of LSFS is apparent in most cancers and all benchmarks.
+  notes: Representative comparisons from the plotted bars show a reversal by site and benchmark. The lung panel occurs twice.
+    No inferential test is given.
+  comparator:
+    kind: method
+    label: nCOP
+  is_authors_own_method: true
+- claim_id: PMC9612828.c19
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MG
+  task:
+    label: Identify dense high-scoring candidate driver modules against 1000 random subsets per module
+  comparison_outcome: standalone
+  metrics:
+  - name: module 1 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 2 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 3 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 4 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 5 exceeding value
+    higher_is_better: false
+    method_value: 0.002
+    read_from_figure: true
+  - name: module 6 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 7 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  - name: module 8 exceeding value
+    higher_is_better: false
+    method_value: 0.001
+    read_from_figure: true
+  significance: significant
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 5
+    quote: The values in Table 5 show that the selected sets represent significantly better than the random sets.
+  notes: The text first says seven modules, but the table and individual descriptions show eight. Random sets must exceed
+    both mean score and density.
+  is_authors_own_method: true
+- claim_id: PMC9612828.c20
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: selected MG modules
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6a
+    quote: Fig 6 shows that our selected modules have a high mean value of LS and significantly high density.
+  comparison:
+    type: two_group
+    comparator:
+      label: size-matched random modules
+  significance: not_reported
+- claim_id: PMC9612828.c21
+  subject:
+    kind: measured_outcome
+    label: module density
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: selected MG modules
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6b
+    quote: Fig 6 shows that our selected modules have a high mean value of LS and significantly high density.
+  comparison:
+    type: two_group
+    comparator:
+      label: size-matched random modules
+  notes: The joint exceedance measure is reported separately and does not test density alone.
+  significance: asserted_without_test
+- claim_id: PMC9612828.c22
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 1
+    defined_as: Seed followed by the reported additional genes. TP53 PTEN ARID1A APC KMT2A ERBB4 CREBBP
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: The MG algorithm for the first driver module as the most important driver module selects the TP53 gene as a seed
+      and expands this module by adding PTEN, ARID1A, APC, KMT2A, ERBB4, and CREBBP genes. The average LS of genes in this
+      module is 360.58.
+  reported_stats:
+    mean_laplacian_score: 360.58
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c23
+  subject:
+    kind: gene_set
+    label: MG module 1
+    defined_as: Seed followed by the reported additional genes. TP53 PTEN ARID1A APC KMT2A ERBB4 CREBBP
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: apoptotic process
+    id: GO:0006915
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: These genes are active in many biological processes, some mentioned in Fig 7(a), including GO:0006915 ∼ apoptotic
+      process and GO:0012501 ∼ programmed cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c24
+  subject:
+    kind: gene_set
+    label: MG module 1
+    defined_as: Seed followed by the reported additional genes. TP53 PTEN ARID1A APC KMT2A ERBB4 CREBBP
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: programmed cell death
+    id: GO:0012501
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: These genes are active in many biological processes, some mentioned in Fig 7(a), including GO:0006915 ∼ apoptotic
+      process and GO:0012501 ∼ programmed cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c25
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: The MG algorithm for the second driver module selects the PIK3CA gene as a seed and expands this module by adding
+      KMT2D, ATM, EP300, NCOR1, NSD1, and POLE genes. The average LS of genes in this module is 320.75.
+  reported_stats:
+    mean_laplacian_score: 320.75
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c26
+  subject:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell activation
+    id: GO:0001775
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: These genes are involved in critical biological processes such as GO:0001775 ∼ cell activation, GO:0048589 developmental
+      growth, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c27
+  subject:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: developmental growth
+    id: GO:0048589
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: These genes are involved in critical biological processes such as GO:0001775 ∼ cell activation, GO:0048589 developmental
+      growth, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c28
+  subject:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell death
+    id: GO:0008219
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: These genes are involved in critical biological processes such as GO:0001775 ∼ cell activation, GO:0048589 developmental
+      growth, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c29
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 3
+    defined_as: Seed followed by the reported additional genes. FAT1 FBXW7 MED12 POUF1 LMO1 SSX2
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: The MG algorithm for the third driver module selects the FAT1 gene as a seed and expands this module by adding
+      FBXW7, MED12, POUF1, LMO1, and SSX2 genes. The average LS of genes in this module is 315.48.
+  reported_stats:
+    mean_laplacian_score: 315.48
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first. POUF1 is retained as printed
+    and is spelled differently in Table 7.
+  significance: not_tested
+- claim_id: PMC9612828.c30
+  subject:
+    kind: gene_set
+    label: MG module 3
+    defined_as: Seed followed by the reported additional genes. FAT1 FBXW7 MED12 POUF1 LMO1 SSX2
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of biological process
+    id: GO:0050789
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: All genes in this module are known as regulators of biological processes and play a role in signal transmission.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c31
+  subject:
+    kind: gene_set
+    label: MG module 3
+    defined_as: Seed followed by the reported additional genes. FAT1 FBXW7 MED12 POUF1 LMO1 SSX2
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: signal transmission
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: All genes in this module are known as regulators of biological processes and play a role in signal transmission.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c32
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: The MG algorithm for the fourth module selects the NF1 gene as a seed and expands this module by adding PIK3R1
+      and NOTCH1 genes. The average LS of genes in this module is 301.88.
+  reported_stats:
+    mean_laplacian_score: 301.88
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c33
+  subject:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell migration
+    id: GO:0016477
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: These genes are also involved in critical biological processes such as GO:0016477 ∼ cell migration, GO:0048468
+      ∼ cell development, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c34
+  subject:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell development
+    id: GO:0048468
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: These genes are also involved in critical biological processes such as GO:0016477 ∼ cell migration, GO:0048468
+      ∼ cell development, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c35
+  subject:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell death
+    id: GO:0008219
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: These genes are also involved in critical biological processes such as GO:0016477 ∼ cell migration, GO:0048468
+      ∼ cell development, and GO:0008219 ∼ cell death.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c36
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 5
+    defined_as: Seed followed by the reported additional genes. KRAS PIK3CA EGFR MTOR ERBB3 PTCH1 KIT MET TSC1 CD274 PDCD1LG2
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7e
+    quote: The MG algorithm for the fifth driver module selects the KRAS gene as a seed and expands this module by adding
+      PIK3CA, EGFR, mTOR, ERBB3, PTCH1, KIT, MET, TSC1, CD274, PDCD1LG2 genes. The average LS of genes in this module is 286.72.
+  reported_stats:
+    mean_laplacian_score: 286.72
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c37
+  subject:
+    kind: gene_set
+    label: MG module 5
+    defined_as: Seed followed by the reported additional genes. KRAS PIK3CA EGFR MTOR ERBB3 PTCH1 KIT MET TSC1 CD274 PDCD1LG2
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: adaptive immune response
+    id: GO:0002250
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7e
+    quote: These genes are involved in critical biological processes such as GO:0002250 ∼ adaptive immune response, GO:0008219
+      ∼ cell death, and GO:0042127 ∼ regulation of cell proliferation.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c38
+  subject:
+    kind: gene_set
+    label: MG module 5
+    defined_as: Seed followed by the reported additional genes. KRAS PIK3CA EGFR MTOR ERBB3 PTCH1 KIT MET TSC1 CD274 PDCD1LG2
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell death
+    id: GO:0008219
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7e
+    quote: These genes are involved in critical biological processes such as GO:0002250 ∼ adaptive immune response, GO:0008219
+      ∼ cell death, and GO:0042127 ∼ regulation of cell proliferation.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c39
+  subject:
+    kind: gene_set
+    label: MG module 5
+    defined_as: Seed followed by the reported additional genes. KRAS PIK3CA EGFR MTOR ERBB3 PTCH1 KIT MET TSC1 CD274 PDCD1LG2
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of cell proliferation
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7e
+    quote: These genes are involved in critical biological processes such as GO:0002250 ∼ adaptive immune response, GO:0008219
+      ∼ cell death, and GO:0042127 ∼ regulation of cell proliferation.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c40
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 6
+    defined_as: Seed followed by the reported additional genes. SETD2 TP53 RB1 CTCF HMGA1
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7f
+    quote: The MG algorithm for the sixth driver module selects the SETD2 gene as a seed and expands this module by adding
+      TP53, RB1, CTCF, and HMGA1 genes. The average LS of genes in this module is 292.53.
+  reported_stats:
+    mean_laplacian_score: 292.53
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c41
+  subject:
+    kind: gene_set
+    label: MG module 6
+    defined_as: Seed followed by the reported additional genes. SETD2 TP53 RB1 CTCF HMGA1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of cell proliferation
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7f
+    quote: These genes are involved in critical biological processes such as GO:0042127 ∼ regulation of cell proliferation
+      and GO:0007049 ∼ cell cycle.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c42
+  subject:
+    kind: gene_set
+    label: MG module 6
+    defined_as: Seed followed by the reported additional genes. SETD2 TP53 RB1 CTCF HMGA1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell cycle
+    id: GO:0007049
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7f
+    quote: These genes are involved in critical biological processes such as GO:0042127 ∼ regulation of cell proliferation
+      and GO:0007049 ∼ cell cycle.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c43
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 7
+    defined_as: Seed followed by the reported additional genes. CREBBP ZNF521 MECOM ATF1 SRSF3 ZRSR2 U2AF1
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: The MG algorithm for the seventh driver module selects the CREBBP gene as a seed and expands this module by adding
+      ZNF521, MECOM, ATF1, SRSF3, ZRSR2, and U2AF1 genes. The average LS of genes in this module is 284.07.
+  reported_stats:
+    mean_laplacian_score: 284.07
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c44
+  subject:
+    kind: gene_set
+    label: MG module 7
+    defined_as: Seed followed by the reported additional genes. CREBBP ZNF521 MECOM ATF1 SRSF3 ZRSR2 U2AF1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: positive regulation of biological process
+    id: GO:0048518
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: These genes are involved in critical biological processes such as GO:0048518 ∼ positive regulation of biological
+      process and GO:0048731∼ system development.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c45
+  subject:
+    kind: gene_set
+    label: MG module 7
+    defined_as: Seed followed by the reported additional genes. CREBBP ZNF521 MECOM ATF1 SRSF3 ZRSR2 U2AF1
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: system development
+    id: GO:0048731
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: These genes are involved in critical biological processes such as GO:0048518 ∼ positive regulation of biological
+      process and GO:0048731∼ system development.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c46
+  subject:
+    kind: measured_outcome
+    label: mean Laplacian score
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7h
+    quote: The MG algorithm for the eighth driver module selects the BRCA2 gene as a seed and expands this module by adding
+      ATM, EP300, CHD4, and ATR genes. The average LS of genes in this module is 300.52.
+  reported_stats:
+    mean_laplacian_score: 300.52
+  notes: The reported mean score refers to the whole module, whose definition lists the seed first.
+  significance: not_tested
+- claim_id: PMC9612828.c47
+  subject:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: growth
+    id: GO:0040007
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7h
+    quote: The accumulation of these genes is more in the chromosome and cytoplasm regions and they are involved in critical
+      biological processes such as GO:0040007 ∼ growth and GO:0002376 ∼ immune system process.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c48
+  subject:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune system process
+    id: GO:0002376
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7h
+    quote: The accumulation of these genes is more in the chromosome and cytoplasm regions and they are involved in critical
+      biological processes such as GO:0040007 ∼ growth and GO:0002376 ∼ immune system process.
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID background
+  notes: Reported GO annotation among significant DAVID terms. No individual probability is printed in the text.
+  significance: significant
+- claim_id: PMC9612828.c49
+  subject:
+    kind: gene_set
+    label: MG module 1
+    defined_as: Seed followed by the reported additional genes. TP53 PTEN ARID1A APC KMT2A ERBB4 CREBBP
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: nucleoplasm
+    id: GO:0005654
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: The accumulation of these genes is higher in the nucleoplasm and nuclear lumen region.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c50
+  subject:
+    kind: gene_set
+    label: MG module 1
+    defined_as: Seed followed by the reported additional genes. TP53 PTEN ARID1A APC KMT2A ERBB4 CREBBP
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: nuclear lumen
+    id: GO:0031981
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: The accumulation of these genes is higher in the nucleoplasm and nuclear lumen region.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c51
+  subject:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: intracellular organelle lumen
+    id: GO:0070013
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: Most of these genes are concentrated in the intracellular organelle lumen or cytoplasm, and all of them have an
+      activity of GO:0003676 ∼ nucleic acid-binding.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c52
+  subject:
+    kind: gene_set
+    label: MG module 2
+    defined_as: Seed followed by the reported additional genes. PIK3CA KMT2D ATM EP300 NCOR1 NSD1 POLE
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: Most of these genes are concentrated in the intracellular organelle lumen or cytoplasm, and all of them have an
+      activity of GO:0003676 ∼ nucleic acid-binding.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c53
+  subject:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: The accumulation of these genes is cytoplasm and an intracellular membrane-bounded organelle.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c54
+  subject:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: intracellular membrane-bounded organelle
+    id: GO:0043231
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7d
+    quote: The accumulation of these genes is cytoplasm and an intracellular membrane-bounded organelle.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c55
+  subject:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: chromosome
+    id: GO:0005694
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7h
+    quote: The accumulation of these genes is more in the chromosome and cytoplasm regions and they are involved in critical
+      biological processes such as GO:0040007 ∼ growth and GO:0002376 ∼ immune system process.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c56
+  subject:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7h
+    quote: The accumulation of these genes is more in the chromosome and cytoplasm regions and they are involved in critical
+      biological processes such as GO:0040007 ∼ growth and GO:0002376 ∼ immune system process.
+  comparison:
+    type: multi_level
+  significance: not_reported
+- claim_id: PMC9612828.c57
+  subject:
+    kind: measured_outcome
+    label: mutation count
+  predicate: differs_between
+  object:
+    kind: gene
+    label: ATF1
+    id: ENSG00000123268
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: In this cluster, some genes, such as ATF1, SRSF3, and ZRSR2, have fewer mutations than other genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: other members of module 7
+  significance: not_tested
+- claim_id: PMC9612828.c58
+  subject:
+    kind: measured_outcome
+    label: mutation count
+  predicate: differs_between
+  object:
+    kind: gene
+    label: SRSF3
+    id: ENSG00000112081
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: In this cluster, some genes, such as ATF1, SRSF3, and ZRSR2, have fewer mutations than other genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: other members of module 7
+  significance: not_tested
+- claim_id: PMC9612828.c59
+  subject:
+    kind: measured_outcome
+    label: mutation count
+  predicate: differs_between
+  object:
+    kind: gene
+    label: ZRSR2
+    id: ENSG00000169249
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7g
+    quote: In this cluster, some genes, such as ATF1, SRSF3, and ZRSR2, have fewer mutations than other genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: other members of module 7
+  significance: not_tested
+- claim_id: PMC9612828.c60
+  subject:
+    kind: measured_outcome
+    label: candidate modules with at least one reported pathway P below 0.05
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: MG modules in the panel of eleven pathways
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 6
+    quote: We have highlighted the p − value of less than 0.05 corresponding to each pathway in Table 6 for each driver module.
+  reported_stats:
+    numerator: 8
+    denominator: 8
+    read_from_figure: true
+  notes: All columns have a value below the threshold. Module 4 mTOR is highlighted at 0.09 despite exceeding the stated threshold.
+    Equation 17 gives a point probability. No multiplicity adjustment is specified.
+  significance: not_tested
+- claim_id: PMC9612828.c61
+  subject:
+    kind: measured_outcome
+    label: cases with simultaneous mutations
+  predicate: differs_between
+  object:
+    kind: gene_set
+    label: MG module 3
+    defined_as: Seed followed by the reported additional genes. FAT1 FBXW7 MED12 POUF1 LMO1 SSX2
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: For example, modules 3, 4, and 8 are found in more cases than the other five modules.
+  comparison:
+    type: two_group
+    comparator:
+      label: five modules outside the highlighted group
+  significance: not_tested
+- claim_id: PMC9612828.c62
+  subject:
+    kind: measured_outcome
+    label: cases with simultaneous mutations
+  predicate: differs_between
+  object:
+    kind: gene_set
+    label: MG module 4
+    defined_as: Seed followed by the reported additional genes. NF1 PIK3R1 NOTCH1
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: For example, modules 3, 4, and 8 are found in more cases than the other five modules.
+  comparison:
+    type: two_group
+    comparator:
+      label: five modules outside the highlighted group
+  significance: not_tested
+- claim_id: PMC9612828.c63
+  subject:
+    kind: measured_outcome
+    label: cases with simultaneous mutations
+  predicate: differs_between
+  object:
+    kind: gene_set
+    label: MG module 8
+    defined_as: Seed followed by the reported additional genes. BRCA2 ATM EP300 CHD4 ATR
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: For example, modules 3, 4, and 8 are found in more cases than the other five modules.
+  comparison:
+    type: two_group
+    comparator:
+      label: five modules outside the highlighted group
+  significance: not_tested
+- claim_id: PMC9612828.c64
+  subject:
+    kind: variant
+    label: NCOR1 mutation
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: breast cancer
+    id: MONDO:0007254
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 7
+    quote: For example, among 1379 patients with breast cancer, 65 patients in module 2 had mutations in the NCOR1 gene.
+  reported_stats:
+    numerator: 65
+    denominator: 1379
+  significance: not_tested
+- claim_id: PMC9612828.c65
+  subject:
+    kind: variant
+    label: PIK3CA mutation
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: breast tumors with NCOR1 mutations
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 7
+    quote: For example, among 1379 patients with breast cancer, 65 patients in module 2 had mutations in the NCOR1 gene. Of
+      these 65 patients, 38 patients had mutations in NCOR1 and PIK3CA genes simultaneously.
+  reported_stats:
+    numerator: 38
+    denominator: 65
+  notes: Conditional co-occurrence. The table supplies gene names and the text gives counts.
+  significance: not_tested
