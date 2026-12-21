@@ -1,0 +1,63 @@
+schema_version: "0.4"
+paper_id: "PMC13543902"
+models:
+  - model_id: "m1"
+    taxon: "NCBITaxon:10090"
+    perturbations:
+      - action: knockout
+        entity: {kind: gene, label: RAPTOR, id: "ENSMUSG00000056148"}
+        detail: hepatocyte-specific deletion via albumin-Cre
+    delivery:
+      mode: conditional
+      driver:
+        label: albumin promoter
+    models_disease: []
+contexts:
+  - context_id: "ctx_hepatocytes"
+    taxon: "NCBITaxon:10090"
+    anatomy: [{kind: anatomy, label: liver, id: "UBERON:0002107"}]
+    cell_type: [{kind: cell_type, label: hepatocyte, id: "CL:0000182"}]
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: adult
+    strain_or_population: "PiZ"
+experiments:
+  - experiment_id: "exp_bulk_proteomics"
+    locator: "Methods: Proteomics"
+    assay: "OBI:0000470"
+    design: comparative_phylogenetic
+    context_id: ctx_hepatocytes
+    reported_n: 5
+    reported_unit: animal
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "PXD061881"
+    datasets:
+      - dataset_id: "PXD061881"
+        repository: "pride"
+        use: deposited
+        described_as: "Liver bulk proteomics"
+        source_kind: repository
+        locatable: true
+  - experiment_id: "exp_survival"
+    locator: "Results"
+    assay: "OBI:0001271"
+    design: comparative_phylogenetic
+    context_id: ctx_hepatocytes
+    reported_n: 10
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets: []
+  - experiment_id: "exp_liver_enzymes"
+    locator: "Results"
+    assay: "UNRESOLVED:ALT AST assay"
+    design: comparative_phylogenetic
+    context_id: ctx_hepatocytes
+    reported_n: 10
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets: []
