@@ -1,0 +1,266 @@
+schema_version: '0.4'
+paper_id: PMC9083222
+claims:
+- claim_id: PMC9083222.c01
+  subject:
+    kind: measured_outcome
+    label: mean PANSS negative symptom factor score
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: week 26 in the pooled trial arms
+  direction: decrease
+  context_id: ctx01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: A total of 454 patients from the intent-to-treat population with at least one post-baseline PANSS assessment were pooled for this analysis from both the cariprazine and risperidone
+      treatment groups; the mean factor score on the PANSS-FSNS at baseline was 27.6, with points decreasing to 19.0 points at week 26.
+  notes: Scores fell across the pooled cariprazine and risperidone arms. The analysis included participants with a postbaseline assessment.
+  comparison:
+    type: two_group
+    comparator:
+      label: pretreatment baseline
+  reported_stats:
+    mean: 19
+    comparator_mean: 27.6
+- claim_id: PMC9083222.c02
+  subject:
+    kind: measured_outcome
+    label: PANSS negative symptom factor score change from baseline
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: minimally improved ratings at week 26
+  direction: decrease
+  context_id: ctx02
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: Minimal improvement on the clinical global impression scale (CGI-I = 3) was associated with PANSS-FSNS changes ranging from −2.5 points (Week 1) to −7.1 points (Week 26),
+      consistent with our hypothesis of the MCID to be smaller at its earliest occurrence (Figure 1).
+    figure_or_table: Figure 1
+  notes: The same clinician rating of minimal improvement corresponded to a larger symptom score reduction later in the trial.
+  comparison:
+    type: two_group
+    comparator:
+      label: minimally improved ratings at week one
+  reported_stats:
+    change: -7.1
+    comparator_change: -2.5
+- claim_id: PMC9083222.c03
+  subject:
+    kind: measured_outcome
+    label: PANSS negative symptom factor score
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: first CGI-I rating of minimal improvement
+  direction: decrease
+  context_id: ctx03
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Abstract
+    quote: The MCID1 and MCID2 resulted in, respectively, a 3.8-point (18.5%) and a 1.5-point (7.3%) decrease from baseline severity on the PANSS-FSNS.
+    figure_or_table: Table 1
+  notes: The first anchor estimate uses the mean fall from baseline. The percent calculation subtracts the scale floor of seven from the baseline denominator.
+  comparison:
+    type: two_group
+    comparator:
+      label: pretreatment baseline
+  reported_stats:
+    point_reduction: 3.8
+    percent_reduction: 18.5
+- claim_id: PMC9083222.c04
+  subject:
+    kind: measured_outcome
+    label: PANSS negative symptom factor score change from baseline
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: first minimally improved CGI-I rating
+  direction: decrease
+  context_id: ctx04
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    quote: The mean PANSS-FSNS change from baseline corresponding to the first occurrence of minimal improvement (CGI-I = 3) and the last recorded unchanged status across all visits
+      were −3.8 and −2.3 points, respectively.
+    figure_or_table: Table 1
+  notes: The arithmetic gap was 1.5 points, or 7.3% after scale-floor adjustment. The significance test used a repeated-measures model.
+  comparison:
+    type: two_group
+    comparator:
+      label: last unchanged CGI-I rating
+  reported_stats:
+    mean_change: -3.8
+    comparator_change: -2.3
+    difference: -1.5
+    p_value:
+      value: 0.0001
+      relation: below
+- claim_id: PMC9083222.c05
+  subject:
+    kind: measured_outcome
+    label: standardized change in PANSS negative symptom factor score
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: first minimally improved CGI-I rating
+  direction: decrease
+  context_id: ctx04
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Our computation resulted in a standardized effect size for the improvement with a value of 0.6 [i.e., −3.8 - (−2.3)/2.5 = −1.5/ 2.5 = −0.6].
+  notes: The difference between the two clinical states amounted to six tenths of a pooled standard deviation.
+  comparison:
+    type: two_group
+    comparator:
+      label: last unchanged CGI-I rating
+  reported_stats:
+    standardized_difference: -0.6
+    pooled_sd: 2.5
+- claim_id: PMC9083222.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: PANSS negative symptom change logistic model
+  task:
+    label: Discriminate minimal CGI-I improvement from unchanged status
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    higher_is_better: true
+    method_value: 0.7232
+  significance: not_reported
+  evaluation_split: authors_own_data
+  context_id: ctx05
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: Please note that the ROC curve for differentiating the minimally improved from the clinically unchanged status based on the PANSS-FSNS (ROC model, depicted in blue in the
+      figure) significantly outperforms the random classification (ROC1 model, in red), with an area under the curve (AUC, labeled as "Area") value of 0.7232 vs.
+    figure_or_table: Figure 2
+  notes: The fitted model discriminated the two clinician ratings above chance in the trial sample. No independent evaluation cohort was used.
+- claim_id: PMC9083222.c07
+  subject:
+    kind: measured_outcome
+    label: PANSS negative symptom score change at maximal Youden index
+  predicate: occurs_in
+  object:
+    kind: exposure
+    label: observations rated minimally improved or unchanged
+  direction: present
+  context_id: ctx05
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: Based on the maximal Youden's index method (29) we identified a −3 point decrease from the PANSS-FSNS at baseline as the cut-off value most effectively differentiated between
+      true positive and false positive classifications, i.e., minimally improved and unchanged statuses (Figure 3).
+    figure_or_table: Figure 3
+  notes: The selected threshold was a three-point decrease from baseline, distinct from the mean difference between the two anchor states.
+  reported_stats:
+    cutoff_points: -3
+- claim_id: PMC9083222.c08
+  subject:
+    kind: measured_outcome
+    label: 1.7-point decrease in PANSS negative symptom factor score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: odds of minimal clinical improvement versus unchanged status
+  direction: increase
+  context_id: ctx05
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: For the −1.7 shift in FSNS obtained above as estimated MCID based on the Least Squares Mean Difference (LSMD), the OR is 1.86 (95% CI 1.62, 2.13; p < 0.05) favoring CGI-I
+      = 3 vs.
+  notes: The logistic estimate used the magnitude of the model-adjusted contrast between clinical states.
+  comparison:
+    type: continuous
+  reported_stats:
+    odds_ratio: 1.86
+    ci:
+      low: 1.62
+      high: 2.13
+    p_value:
+      value: 0.05
+      relation: below
+- claim_id: PMC9083222.c09
+  subject:
+    kind: measured_outcome
+    label: two-point decrease in PANSS negative symptom factor score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: odds of minimal clinical improvement versus unchanged status
+  direction: increase
+  context_id: ctx05
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: 4, The logistic regression analysis described above yielded an estimated OR of 2.07 (95% CI = 1.76 - 2.44; p < 0.05) for a 2-point decrease in the PANSS-FSNS factor score
+      during the study.
+  notes: A two-point decrease corresponded to more than double the odds after accounting for the baseline score.
+  comparison:
+    type: continuous
+  reported_stats:
+    odds_ratio: 2.07
+    ci:
+      low: 1.76
+      high: 2.44
+    p_value:
+      value: 0.05
+      relation: below
