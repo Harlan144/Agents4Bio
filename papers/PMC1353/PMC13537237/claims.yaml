@@ -1,0 +1,723 @@
+schema_version: '0.4'
+paper_id: PMC13537237
+claims:
+- claim_id: PMC13537237.c01
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: increases
+  object:
+    kind: gene_set
+    label: TGF-beta1 responsive genes
+    defined_as: Genes significantly modulated by TGF-beta1 in pHLFs (adjusted P < 0.05, fold change > 1.5)
+  direction: increase
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A
+    quote: The differential gene expression analysis of pHLFs identified 4911 genes that were significantly modulated in response to TGF-β1, of which 2258 genes were significantly (adjusted P value <0.05) up-regulated with fold change > 1.5 and 2653 genes were significantly down-regulated with fold change < −1.5.
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated pHLFs
+  reported_stats:
+    numerator: 2258
+    denominator: 4911
+  significance: significant
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+- claim_id: PMC13537237.c02
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: modifies
+  object:
+    kind: gene_set
+    label: AZD8055-sensitive TGF-beta1 responsive genes
+    defined_as: TGF-beta1 responsive genes whose induction is sensitive to dual mTOR inhibition by AZD8055
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A
+    quote: Within the TGF-β1 responsive genes, we identified 1203 genes that exhibited sensitivity to AZD8055 through standard interaction analysis (Fig. 1A), indicating that up to 24.5% of genes affected by TGF-β1 are likely under mTOR regulatory control
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 without AZD8055
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: AZD-8055
+        id: CHEBI:91329
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  reported_stats:
+    numerator: 1203
+    denominator: 4911
+  significance: significant
+- claim_id: PMC13537237.c03
+  subject:
+    kind: gene_set
+    label: AZD8055-sensitive TGF-beta1 responsive genes
+    defined_as: TGF-beta1 responsive genes whose induction is sensitive to AZD8055
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: extracellular matrix organization
+    id: GO:0030198
+  direction: increase
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1B
+    quote: The pathways analysis of these differentially expressed genes (DEGs) revealed that the most overrepresented AZD8055-sensitive pathways were critically linked to the fibrotic response (Fig. 1B). The top pathway, extracellular matrix organization, encompassed more than 60 ECM and ECM-related genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: all TGF-beta1 responsive genes
+  significance: significant
+- claim_id: PMC13537237.c04
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: modifies
+  object:
+    kind: gene_set
+    label: rapamycin-sensitive TGF-beta1 responsive genes
+    defined_as: TGF-beta1 responsive genes sensitive to partial mTORC1 allosteric inhibition by rapamycin
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1F
+    quote: The exploration of the effect of the partial mTORC1 allosteric inhibitor, rapamycin, on the TGF-β1–induced ECM in the same dataset (GSE102674) revealed that only 137 TGF-β1–responsive genes were found to be sensitive to rapamycin. This represents just 2.5% of the total TGF-β1–responsive genes
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 without rapamycin
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sirolimus
+        id: CHEBI:9168
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  reported_stats:
+    numerator: 137
+    denominator: 4911
+  significance: significant
+- claim_id: PMC13537237.c05
+  subject:
+    kind: gene
+    label: RPTOR
+    id: ENSG00000141564
+  predicate: required_for
+  object:
+    kind: gene_set
+    label: mTORC1-dependent TGF-beta1 responsive genes
+    defined_as: TGF-beta1 responsive genes counter-modulated in CRISPR RPTOR gene-edited pHLFs
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: In contrast, 1438 of the TGF-β1–responsive genes (Fig. 1A) were mTORC1 dependent (Fig. 2A; for a full gene list, please see interactive Supplementary Tables).
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  reported_stats:
+    numerator: 1438
+    denominator: 4911
+  significance: significant
+- claim_id: PMC13537237.c06
+  subject:
+    kind: gene
+    label: RICTOR
+    id: ENSG00000164327
+  predicate: no_effect_on
+  object:
+    kind: gene_set
+    label: TGF-beta1 responsive genes
+    defined_as: Genes significantly modulated by TGF-beta1 in pHLFs
+  direction: 'null'
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: Differential gene expression analysis revealed that of the genes regulated at the transcriptional level by TGF-β1, only 13 genes were mTORC2 dependent (for a list of these genes please see interactive, Supplementary Tables), and there were no significant mTORC2-dependent pathways identified through pathways analysis.
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: not_significant
+- claim_id: PMC13537237.c07
+  subject:
+    kind: gene
+    label: RPTOR
+    id: ENSG00000141564
+  predicate: required_for
+  object:
+    kind: pathway_or_process
+    label: extracellular matrix organization
+    id: GO:0030198
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B-C
+    quote: The top overrepresented 15 mTORC1-dependent pathways comprise those critical to fibrogenesis (Fig. 2B), including the top pathway of extracellular matrix organization with 60 associated genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c08
+  subject:
+    kind: gene
+    label: RPTOR
+    id: ENSG00000141564
+  predicate: required_for
+  object:
+    kind: gene
+    label: COL1A1
+    id: ENSG00000108821
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: When classifying these genes as either matrisome or nonmatrisome genes, we found that of the TGF-β1–dependent matrisome genes, 35% were under mTORC1-dependent transcriptional control (Fig. 2D). This includes genes encoding the pro-alpha 1 chain of the two most prevalent collagen types within the ECM, COL1A1 and COL3A1, and other fibrillar collagens (e.g., COL5A1, COL5A2, and COL11A1), as well as several collagen cross-linking genes (e.g., PLOD2, LOX, and LOXL2).
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c09
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: increases
+  object:
+    kind: gene
+    label: CTHRC1
+    id: ENSG00000164932
+  direction: increase
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G
+    quote: In contrast, the transcriptome of TGF-β1–stimulated pHLFs overlaps with cells within a population of fibroblasts unique to IPF, characterized by the high expression of CTHRC1 and COL1A1 (Scissor+ cells from the nontargeting CRISPR-Cas9 control group; Fig. 3G).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated pHLFs
+  significance: significant
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+- claim_id: PMC13537237.c10
+  subject:
+    kind: gene
+    label: RPTOR
+    id: ENSG00000141564
+  predicate: required_for
+  object:
+    kind: phenotype
+    label: TGF-beta1-induced CTHRC1+ fibroblast transcriptional identity
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3H
+    quote: Strikingly, the transcriptome of TGF-β1–stimulated pHLFs in which mTORC1 signaling has been disabled (Scissor+ cells from the CRISPR-Cas9 RPTOR gene-edited group; Fig. 3H), no longer maps to the CTHRC1+ fibroblast population or any other fibroblast population present in human lungs captured through scRNA-Seq
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c11
+  subject:
+    kind: gene
+    label: RICTOR
+    id: ENSG00000164327
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: TGF-beta1-induced CTHRC1+ fibroblast transcriptional identity
+  direction: 'null'
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3I
+    quote: Moreover, the TGF-β1–stimulated RICTOR CRISPR-Cas9 group (Scissor+ cells from the CRISPR-Cas9 RICTOR gene-edited group, Fig. 3I) in turn maps to the high CTHRC1+ group, suggesting that mTORC2 is dispensable for the acquisition of the pathological CTHRC1+ fibroblast phenotype.
+  comparison:
+    type: two_group
+    comparator:
+      label: TGF-beta1 in nontargeting CRISPR control pHLFs
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: not_significant
+- claim_id: PMC13537237.c12
+  subject:
+    kind: gene
+    label: CTHRC1
+    id: ENSG00000164932
+  predicate: marker_of
+  object:
+    kind: cell_type
+    label: CTHRC1+ pathologic fibroblast
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C-D
+    quote: We identified six genes with the highest positive fold changes that define the transcriptional identity of the CTHRC1+ fibroblast population, including CTHRC1 and COL1A1, as expected (Fig. 4, C and D), as well as ASPN, POSTN, ADAM12, and TGFBI (Fig. 4, E to H).
+  comparison:
+    type: two_group
+    comparator:
+      label: all other fibroblasts in human lung
+  significance: significant
+- claim_id: PMC13537237.c13
+  subject:
+    kind: gene_set
+    label: CTHRC1+ fibroblast signature genes (ASPN, POSTN, ADAM12, TGFBI)
+    defined_as: Four genes with highest positive fold changes defining the CTHRC1+ population alongside CTHRC1 and COL1A1
+  predicate: differs_between
+  object:
+    kind: cell_type
+    label: CTHRC1+ pathologic fibroblast
+  direction: not_stated
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E-H
+    quote: The six genes are significantly up-regulated upon TGF-β1 stimulation and counter-modulated in CRISPR-Cas9 RPTOR gene-edited cells (table S2), suggesting that these genes form part of the mTORC1-dependent signature of CTHRC1+ fibroblasts.
+  comparison:
+    type: two_group
+    comparator:
+      label: all other fibroblasts in human lung
+  significance: significant
+- claim_id: PMC13537237.c14
+  subject:
+    kind: gene
+    label: CTHRC1
+    id: ENSG00000164932
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: procollagen production
+  direction: 'null'
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: To clarify if there is a functional role for CTHRC1 in regulating TGF-β1–induced collagen hypersynthetic phenotype, we used an siRNA approach to silence CTHRC1 and found that siRNA-mediated knockdown of CTHRC1 had no effect on baseline or TGF-β1–up-regulated procollagen production (fig. S7), indicating that CTHRC1 expression is a marker of this population but does not regulate the acquisition of the ECM hypersynthetic phenotype in response to TGF-β1 stimulation.
+  comparison:
+    type: two_group
+    comparator:
+      label: siRNA control
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: not_significant
+- claim_id: PMC13537237.c15
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: TGF-beta1-induced procollagen synthesis
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: The evaluation of the effect of RMC-5552 on the TGF-β1–induced collagen response revealed that RMC-5552 inhibited TGF-β1–induced procollagen synthesis (based on hydroxyproline levels) at subnanomolar concentrations [median inhibitory concentration (IC50) = 5.658 × 10−10 M (95% confidence interval = 2.383 × 10−10 to 1.388 × 10−09 M) (Fig. 5A) in pHLFs (Fig. 5A).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle with TGF-beta1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: RMC-5552
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  significance: significant
+- claim_id: PMC13537237.c16
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: TGF-beta1-induced collagen deposition
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B-D
+    quote: We also examined the effect of RMC-5552 on TGF-β1–induced collagen deposition in macromolecular crowding conditions in additional fibroblast lines derived from control lungs and from patients with IPF and from patients with lung adenocarcinoma (CAFs). All cell lines were responsive to TGF-β1, and this response was inhibited in a concentration-dependent manner in cells exposed to RMC-5552.
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle with TGF-beta1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: RMC-5552
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c17
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: decreases
+  object:
+    kind: protein
+    label: EIF4EBP1
+    id: ENSG00000187840
+    form:
+      modifications:
+      - type: phosphorylation
+      relative_to_total: true
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E-G
+    quote: Consistent with this compound acting via selective inhibition of mTORC1, Western blot analysis demonstrated that RMC-5552 inhibited TGF-β1–induced 4E-BP1 phosphorylation and had no impact on the phosphorylation of the mTORC2 substrate, Akt (Ser473) (Fig. 5, E to G, and fig. S9).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle with TGF-beta1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: RMC-5552
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c18
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: AKT1
+    id: ENSG00000142208
+    form:
+      modifications:
+      - type: phosphorylation
+        residue: S
+        position: 473
+      relative_to_total: true
+  direction: 'null'
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E-G
+    quote: Consistent with this compound acting via selective inhibition of mTORC1, Western blot analysis demonstrated that RMC-5552 inhibited TGF-β1–induced 4E-BP1 phosphorylation and had no impact on the phosphorylation of the mTORC2 substrate, Akt (Ser473) (Fig. 5, E to G, and fig. S9).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle with TGF-beta1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: RMC-5552
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: not_significant
+- claim_id: PMC13537237.c19
+  subject:
+    kind: cell_type
+    label: fibroblast of lung
+    id: CL:0002553
+  predicate: decreases
+  object:
+    kind: gene
+    label: CTHRC1
+    id: ENSG00000164932
+  direction: decrease
+  context_id: ctx_pHLF
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5H-I
+    quote: We next examined the effect of this inhibitor on TGF-β1–increased COL1A1 and CTHRC1 mRNA levels in multiple fibroblast lines derived from control lungs and from patients with IPF and found that RMC-5552 significantly inhibited these transcriptional responses at the lowest concentration required to inhibit mTORC1 activity (Fig. 5, F and G).
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle with TGF-beta1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: RMC-5552
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: TGFB1
+  significance: significant
+- claim_id: PMC13537237.c20
+  subject:
+    kind: gene
+    label: RPTOR
+    id: ENSG00000141564
+  predicate: mediates
+  object:
+    kind: phenotype
+    label: TGF-beta1-induced collagen-high CTHRC1+ fibroblast identity
+  direction: present
+  context_id: ctx_pHLF
+  claim_type: interpretation
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  - e06
+  - e08
+  supported_by_claims:
+  - PMC13537237.c10
+  - PMC13537237.c15
+  - PMC13537237.c19
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 6
+    quote: using the clinical stage bisteric mTORC1-selective inhibitor from the oncology setting, RMC-5552, we provide evidence for a direct functional link between mTORC1 and the regulation of TGF-β1–induced COL1A1 and CTHRC1 gene expression, two key characteristics that define the pathological CTHRC1+ fibroblast population in the setting of IPF
+  comparison:
+    type: two_group
+    comparator:
+      label: mTORC1-competent fibroblasts with TGF-beta1
+  significance: not_reported
