@@ -1,0 +1,519 @@
+schema_version: '0.4'
+paper_id: PMC6324082
+claims:
+- claim_id: PMC6324082.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: XGBoost with ontology features
+  task:
+    label: Classify translocating proteins
+  comparison_outcome: standalone
+  metrics:
+  - name: mean ROC AUC
+    higher_is_better: true
+    method_value: 0.916
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: With this generally applied XGBoost procedure we reached an average AUC of 0.916 (±0.0046 standard deviation) with
+      only 15 GO features left from the initial 21 020 (see Table 1).
+  notes: Fifteen ontology features. Standard deviation 0.0046.
+  is_authors_own_method: true
+- claim_id: PMC6324082.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: XGBoost with ontology and network features
+  task:
+    label: Classify translocating proteins
+  comparison_outcome: standalone
+  metrics:
+  - name: mean ROC AUC
+    higher_is_better: true
+    method_value: 0.9207
+  - name: minimum ROC AUC
+    higher_is_better: true
+    method_value: 0.9047
+  - name: maximum ROC AUC
+    higher_is_better: true
+    method_value: 0.9333
+  significance: not_tested
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1C
+    quote: The inclusion of the two network-related features produced an average AUC of 0.9207 (±0.0056 standard deviation),
+      showing a further increase from the average AUC of 0.916 and implying a high performance. We show the ROC curves of
+      100 five-fold cross-validation runs of the final feature set on Figure 1C having a minimal, average and maximal AUC
+      of 0.9047, 0.9207 and 0.9333, respectively.
+  notes: One hundred five-fold evaluations on the selected features. The text and caption report different standard deviations.
+  is_authors_own_method: true
+- claim_id: PMC6324082.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Translocation evidence score
+  task:
+    label: Specificity against training negatives
+  comparison_outcome: standalone
+  metrics:
+  - name: error count above 0.6167
+    higher_is_better: false
+    method_value: 0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4
+    quote: We set this value as 0.6167, since above this threshold there were not any negative set proteins.
+  notes: No negative set proteins above that threshold. Independent performance is unknown. F1 optimized at 0.4487.
+  is_authors_own_method: true
+- claim_id: PMC6324082.c04
+  subject:
+    kind: measured_outcome
+    label: already in the core database
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: highest scores
+    defined_as: top 25 proteins by model score
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'They fall into four categories: (A) were already included in the manually curated 213 translocating protein set
+      (12 proteins: PTEN, PTK2, FOXO3, GMNN, ATF2, MAPK1, GLI3, HRAS, AR, SMAD3, SMAD2 and HSP90AB1); (B) were previously
+      shown to be translocating proteins but have not appeared in our Core Data of 213 proteins collected from keyword-based
+      searches (11 proteins: NF2, TULP3, SNCA, FGFR2, MTOR, GSK3B, EIF6, HDAC1, CARM1, CUL1 and RARB; see Supplementary Table
+      S4); (C) have not been described as translocating proteins yet, but from the literature we can conclude that their translocation
+      is probable (one protein: TP63); (D) there is no information in the literature about their translocation (one protein:
+      PRKRA).'
+  reported_stats:
+    numerator: 12
+    denominator: 25
+  notes: Literature support for translocation. Core proteins can overlap the training set.
+  significance: not_tested
+- claim_id: PMC6324082.c05
+  subject:
+    kind: measured_outcome
+    label: supported outside the core database
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: highest scores
+    defined_as: top 25 proteins by model score
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'They fall into four categories: (A) were already included in the manually curated 213 translocating protein set
+      (12 proteins: PTEN, PTK2, FOXO3, GMNN, ATF2, MAPK1, GLI3, HRAS, AR, SMAD3, SMAD2 and HSP90AB1); (B) were previously
+      shown to be translocating proteins but have not appeared in our Core Data of 213 proteins collected from keyword-based
+      searches (11 proteins: NF2, TULP3, SNCA, FGFR2, MTOR, GSK3B, EIF6, HDAC1, CARM1, CUL1 and RARB; see Supplementary Table
+      S4); (C) have not been described as translocating proteins yet, but from the literature we can conclude that their translocation
+      is probable (one protein: TP63); (D) there is no information in the literature about their translocation (one protein:
+      PRKRA).'
+  reported_stats:
+    numerator: 11
+    denominator: 25
+  notes: Literature support for translocation. Core proteins can overlap the training set.
+  significance: not_tested
+- claim_id: PMC6324082.c06
+  subject:
+    kind: measured_outcome
+    label: indirect support
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: highest scores
+    defined_as: top 25 proteins by model score
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'They fall into four categories: (A) were already included in the manually curated 213 translocating protein set
+      (12 proteins: PTEN, PTK2, FOXO3, GMNN, ATF2, MAPK1, GLI3, HRAS, AR, SMAD3, SMAD2 and HSP90AB1); (B) were previously
+      shown to be translocating proteins but have not appeared in our Core Data of 213 proteins collected from keyword-based
+      searches (11 proteins: NF2, TULP3, SNCA, FGFR2, MTOR, GSK3B, EIF6, HDAC1, CARM1, CUL1 and RARB; see Supplementary Table
+      S4); (C) have not been described as translocating proteins yet, but from the literature we can conclude that their translocation
+      is probable (one protein: TP63); (D) there is no information in the literature about their translocation (one protein:
+      PRKRA).'
+  reported_stats:
+    numerator: 1
+    denominator: 25
+  notes: Literature support for translocation. Core proteins can overlap the training set.
+  significance: not_tested
+- claim_id: PMC6324082.c07
+  subject:
+    kind: measured_outcome
+    label: no support located
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: highest scores
+    defined_as: top 25 proteins by model score
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'They fall into four categories: (A) were already included in the manually curated 213 translocating protein set
+      (12 proteins: PTEN, PTK2, FOXO3, GMNN, ATF2, MAPK1, GLI3, HRAS, AR, SMAD3, SMAD2 and HSP90AB1); (B) were previously
+      shown to be translocating proteins but have not appeared in our Core Data of 213 proteins collected from keyword-based
+      searches (11 proteins: NF2, TULP3, SNCA, FGFR2, MTOR, GSK3B, EIF6, HDAC1, CARM1, CUL1 and RARB; see Supplementary Table
+      S4); (C) have not been described as translocating proteins yet, but from the literature we can conclude that their translocation
+      is probable (one protein: TP63); (D) there is no information in the literature about their translocation (one protein:
+      PRKRA).'
+  reported_stats:
+    numerator: 1
+    denominator: 25
+  notes: Literature support for translocation. Core proteins can overlap the training set.
+  significance: not_tested
+- claim_id: PMC6324082.c08
+  subject:
+    kind: protein
+    label: TP63
+    id: ENSG00000073282
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: final model features present
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: Out of the 17 features the p63 protein is characterized by 6 GO features and a large degree.
+  reported_stats:
+    ontology_features: 6
+  notes: Additional network feature of high degree. Localization alone cannot prove translocation.
+  significance: not_tested
+- claim_id: PMC6324082.c09
+  subject:
+    kind: protein
+    label: NF2
+    id: ENSG00000186575
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: final ontology features present
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: NF2 is a hub having 48 neighbours and was characterized by 6 out of the 15 Gene Ontology terms that were important
+      according to the best XGBoost model predicting translocation.
+  reported_stats:
+    numerator: 6
+    denominator: 15
+  notes: Reported network degree of 48.
+  significance: not_tested
+- claim_id: PMC6324082.c10
+  subject:
+    kind: protein
+    label: TP63
+    id: ENSG00000073282
+  predicate: associated_with
+  object:
+    kind: cellular_component
+    label: intracellular anatomical structure
+    id: GO:0005622
+  direction: not_stated
+  context_id: ctx1
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Application examples
+    quote: Proteins of categories (C) and (D) are good candidates for further experimental studies verifying their translocation.
+  notes: Does this candidate undergo regulated intracellular translocation?
+- claim_id: PMC6324082.c11
+  subject:
+    kind: protein
+    label: PRKRA
+    id: ENSG00000180228
+  predicate: associated_with
+  object:
+    kind: cellular_component
+    label: intracellular anatomical structure
+    id: GO:0005622
+  direction: not_stated
+  context_id: ctx1
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Application examples
+    quote: Proteins of categories (C) and (D) are good candidates for further experimental studies verifying their translocation.
+  notes: Does this candidate undergo regulated intracellular translocation?
+- claim_id: PMC6324082.c12
+  subject:
+    kind: measured_outcome
+    label: regulated translocation
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MoonProt
+    defined_as: 75 human moonlighting proteins
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Out of the 75 human proteins of the latest, 2.0 version of the MoonProt database (accessed on 04/01/2018), 55 proteins
+      were shown in the literature to translocate in a regulated manner (and were included to the Translocatome).
+  reported_stats:
+    numerator: 55
+    denominator: 75
+  significance: not_tested
+- claim_id: PMC6324082.c13
+  subject:
+    kind: measured_outcome
+    label: function in one compartment
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: MoonProt
+    defined_as: 75 human moonlighting proteins
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: The other 20 human moonlighting proteins achieve their multiple functions in the same cellular compartment.
+  reported_stats:
+    numerator: 20
+    denominator: 75
+  significance: not_tested
+- claim_id: PMC6324082.c14
+  subject:
+    kind: measured_outcome
+    label: apparent translocation annotation
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: human UniProt
+    defined_as: human proteins in November 2017
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Out of the total number of 20 239 human UniProt proteins (accessed on 17 November 2017), we can presume a translocation
+      in 1013 cases based on their UniProt description or subcellular location data.
+  reported_stats:
+    numerator: 1013
+    denominator: 20239
+  significance: not_tested
+- claim_id: PMC6324082.c15
+  subject:
+    kind: measured_outcome
+    label: overlap with UniProt candidates
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: manually curated core
+    defined_as: 213 literature-supported translocators
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: As only 75 (35%) of the 213 Translocatome gold standard proteins were included in the 1013 presumably translocating
+      UniProt proteins, the Translocatome database can greatly supplement this aspect of the UniProt database.
+  reported_stats:
+    numerator: 75
+    denominator: 213
+  significance: not_tested
+- claim_id: PMC6324082.c16
+  subject:
+    kind: measured_outcome
+    label: high confidence calls
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: other UniProt candidates
+    defined_as: 938 UniProt candidates outside the core
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: From the residual 938 UniProt translocation candidates 25% and 34% were predicted in the Translocatome as high-
+      and low-confidence translocating proteins, respectively.
+  reported_stats:
+    percent: 25
+  significance: not_tested
+- claim_id: PMC6324082.c17
+  subject:
+    kind: measured_outcome
+    label: low confidence calls
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: other UniProt candidates
+    defined_as: 938 UniProt candidates outside the core
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: From the residual 938 UniProt translocation candidates 25% and 34% were predicted in the Translocatome as high-
+      and low-confidence translocating proteins, respectively.
+  reported_stats:
+    percent: 34
+  significance: not_tested
+- claim_id: PMC6324082.c18
+  subject:
+    kind: measured_outcome
+    label: negative calls
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: other UniProt candidates
+    defined_as: 938 UniProt candidates outside the core
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: 31% of the 938 UniProt proteins was predicted as non-translocating while 10% of them was not part of the Translocatome
+      database.
+  reported_stats:
+    percent: 31
+  significance: not_tested
+- claim_id: PMC6324082.c19
+  subject:
+    kind: measured_outcome
+    label: outside Translocatome
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: other UniProt candidates
+    defined_as: 938 UniProt candidates outside the core
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: 31% of the 938 UniProt proteins was predicted as non-translocating while 10% of them was not part of the Translocatome
+      database.
+  reported_stats:
+    percent: 10
+  significance: not_tested
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC6324082.c02
+  statements:
+  - locator:
+      section: Results
+    quote: The inclusion of the two network-related features produced an average AUC of 0.9207 (±0.0056 standard deviation),
+      showing a further increase from the average AUC of 0.916 and implying a high performance.
+  - locator:
+      section: Results
+      figure_or_table: Figure 1C
+    quote: The minimal, maximal and average area under the curve (AUC) were 0.9047, 0.9333 and 0.9207 (±0.0061 standard deviation),
+      respectively.
