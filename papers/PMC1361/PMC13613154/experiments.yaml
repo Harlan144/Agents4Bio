@@ -1,0 +1,170 @@
+schema_version: '0.4'
+paper_id: PMC13613154
+models:
+- model_id: pan_neuronal_asyn
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: Native wild-type human alpha-synuclein transgene described as UAS-a-syn
+      wt-eGFP, activated by the constitutive pan-neuronal elav-GAL4 driver. This study
+      does not use the cited A30P mutant.
+  delivery:
+    mode: conditional
+    driver:
+      label: Constitutive pan-neuronal elav-GAL4, source line (Gal4-Elav.L)2/CyO,
+        BDSC 8765
+      cell_type:
+      - kind: cell_type
+        label: neuron
+        id: CL:0000540
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson disease
+      id: MONDO:0005180
+    quote: Genipin Alleviates Sleep Deficiencies Caused by α-Synuclein Toxicity in
+      a Drosophila melanogaster Model of Parkinson’s Disease
+- model_id: uas_asyn_genetic_control
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: The UAS native-human-alpha-synuclein-eGFP transgenic line crossed to w1118
+      as the genetic control, without the experimental elav-GAL4 driver. It is not
+      an unmodified w1118-only control.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: asyn_untreated
+  model_id: pan_neuronal_asyn
+  taxon: NCBITaxon:7227
+  strain_or_population: elav-gal4 > human alpha-synuclein, without genipin
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Figure reports 7-10-day-old males; Methods describes collection at
+    0-2 days post-eclosion followed by seven days of feeding before the sleep assay
+- context_id: asyn_genipin
+  model_id: pan_neuronal_asyn
+  taxon: NCBITaxon:7227
+  strain_or_population: elav-gal4 > human alpha-synuclein, with 2 mM genipin
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Figure reports 7-10-day-old males; Methods describes collection at
+    0-2 days post-eclosion followed by seven days of feeding before the sleep assay
+- context_id: genetic_control_untreated
+  model_id: uas_asyn_genetic_control
+  taxon: NCBITaxon:7227
+  strain_or_population: UAS native-human-alpha-synuclein-eGFP / w1118 genetic control,
+    without genipin
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Figure reports 7-10-day-old males; Methods describes collection at
+    0-2 days post-eclosion followed by seven days of feeding before the sleep assay
+- context_id: genetic_control_genipin
+  model_id: uas_asyn_genetic_control
+  taxon: NCBITaxon:7227
+  strain_or_population: UAS native-human-alpha-synuclein-eGFP / w1118 genetic control,
+    with 2 mM genipin
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Figure reports 7-10-day-old males; Methods describes collection at
+    0-2 days post-eclosion followed by seven days of feeding before the sleep assay
+experiments:
+- experiment_id: dam_asyn_untreated
+  locator: 'Figure 1A-D; Methods: Activity Monitoring and Data Analysis. Three analyzed
+    days under 12 h light/12 h dark at 25 degrees Celsius; panels B-D quantify nighttime
+    ZT12-24. Total recording lasted 20 days.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: asyn_untreated
+  reported_n: 74 individual males across three combined biological replicates; plotted
+    endpoint means span three days, which are not additional biological replicates.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: dam_asyn_genipin
+  locator: 'Figure 1A-D; Methods: Activity Monitoring and Data Analysis. Three analyzed
+    days under 12 h light/12 h dark at 25 degrees Celsius; panels B-D quantify nighttime
+    ZT12-24. Total recording lasted 20 days.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: asyn_genipin
+  reported_n: 76 individual males across three combined biological replicates; plotted
+    endpoint means span three days, which are not additional biological replicates.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: genipin
+    detail: Oral genipin supplied in standard food for seven days after collection
+      and continued in sleep-monitor food containing 5% sucrose and 1% agarose. Genipin
+      was dissolved in water. Equal-volume water matching for untreated food is not
+      stated.
+    dose:
+      value: 2
+      unit: mM
+    delivery:
+      mode: systemic
+- experiment_id: dam_control_untreated
+  locator: 'Figure 1A-D; Methods: Activity Monitoring and Data Analysis. Three analyzed
+    days under 12 h light/12 h dark at 25 degrees Celsius; panels B-D quantify nighttime
+    ZT12-24. Total recording lasted 20 days.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: genetic_control_untreated
+  reported_n: 72 individual males across three combined biological replicates; plotted
+    endpoint means span three days, which are not additional biological replicates.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: dam_control_genipin
+  locator: 'Figure 1A-D; Methods: Activity Monitoring and Data Analysis. Three analyzed
+    days under 12 h light/12 h dark at 25 degrees Celsius; panels B-D quantify nighttime
+    ZT12-24. Total recording lasted 20 days.'
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: genetic_control_genipin
+  reported_n: 58 individual males across three combined biological replicates; plotted
+    endpoint means span three days, which are not additional biological replicates.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: genipin
+    detail: Oral genipin supplied in standard food for seven days after collection
+      and continued in sleep-monitor food containing 5% sucrose and 1% agarose. Genipin
+      was dissolved in water. Equal-volume water matching for untreated food is not
+      stated.
+    dose:
+      value: 2
+      unit: mM
+    delivery:
+      mode: systemic
