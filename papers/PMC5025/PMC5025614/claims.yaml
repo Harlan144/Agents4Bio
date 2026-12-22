@@ -1,0 +1,649 @@
+schema_version: '0.4'
+paper_id: PMC5025614
+claims:
+- claim_id: PMC5025614.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Sierra Platinum
+  task:
+    label: Noise-free peak detection
+  comparison_outcome: standalone
+  metrics:
+  - name: recall_rank
+    higher_is_better: false
+    method_value: 1
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 2), Sierra Platinum has the highest recall, followed by both variations of MACS having more than 10 % less recall,
+      while PePr has a recall of ≈30 % less.
+  notes: Highest reported recall. Both MACS approaches had over 10% lower recall and PePr approximately 30% lower. PPV and
+    FDR also favored Sierra Platinum.
+- claim_id: PMC5025614.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: PePr
+  task:
+    label: Two over-sequenced replicates compared with one
+  comparison_outcome: standalone
+  metrics:
+  - name: recall_gain_percent
+    higher_is_better: true
+    method_value: 10
+  - name: positive_predictive_value_gain_percent
+    higher_is_better: true
+    method_value: 10
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: Surprisingly, two replicates with a high sequencing depth produce better results than just one replicate with too
+      many reads in the case of PePr (recall and PPV increase by about 10 %).
+  notes: Both gains are approximate. For Sierra Platinum removing these replicates increased PPV at a slight cost to recall.
+- claim_id: PMC5025614.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MACS-SA
+  task:
+    label: Increase in false discovery rate under noise
+  comparison_outcome: standalone
+  metrics:
+  - name: rank_by_FDR_increase
+    higher_is_better: true
+    method_value: 1
+  significance: not_reported
+  evaluation_split: synthetic_or_simulation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: The strongest increase of the FDR is found for MACS-SA since the peaks of all replicates are simply merged.
+  notes: Rank one means the largest increase. Recall fell with increasing noise for all callers.
+- claim_id: PMC5025614.c04
+  subject:
+    kind: measured_outcome
+    label: shared H3K4me3 peaks
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: Sierra Platinum, PePr and MACS predictions
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: A large amount of the peaks are predicted by both MACS approaches, PePr, and Sierra Platinum.
+  notes: Substantial overlap in this comparison.
+  significance: not_tested
+- claim_id: PMC5025614.c05
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 peak overlap
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: csaw
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Only csaw does not show a significant overlap with the peak prediction of the other peak caller.
+  comparison:
+    type: two_group
+    comparator:
+      label: the other peak callers
+  notes: No significant overlap with the other callers. The authors note that csaw was designed for differential binding.
+  significance: not_significant
+- claim_id: PMC5025614.c06
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 peak agreement
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: stem cell marker promoters
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: In particular, they have very similar peaks for H3K4me3 (light and middle green) but also for H3K9ac (light and
+      dark pink) the agreement of H1 and ESCs peaks is large.
+  notes: H1 and ESC predictions were similar.
+  significance: not_tested
+- claim_id: PMC5025614.c07
+  subject:
+    kind: measured_outcome
+    label: H3K9ac peak agreement
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: stem cell marker promoters
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: In particular, they have very similar peaks for H3K4me3 (light and middle green) but also for H3K9ac (light and
+      dark pink) the agreement of H1 and ESCs peaks is large.
+  notes: H1 and ESC predictions were similar.
+  significance: not_tested
+- claim_id: PMC5025614.c08
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 peak
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: All three activating marks, namely H3K4me3, H3K27ac, and H3K9ac, are present in the epigenomic states of H1 and
+      ESCs if this modification was included in the epigenomic state.
+  notes: Activating mark at the SNF5 promoter in H1 and ESC where assayed.
+  significance: not_tested
+- claim_id: PMC5025614.c09
+  subject:
+    kind: measured_outcome
+    label: H3K9ac peak
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: All three activating marks, namely H3K4me3, H3K27ac, and H3K9ac, are present in the epigenomic states of H1 and
+      ESCs if this modification was included in the epigenomic state.
+  notes: Activating mark at the SNF5 promoter in H1 and ESC where assayed.
+  significance: not_tested
+- claim_id: PMC5025614.c10
+  subject:
+    kind: measured_outcome
+    label: H3K27ac peak
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: All three activating marks, namely H3K4me3, H3K27ac, and H3K9ac, are present in the epigenomic states of H1 and
+      ESCs if this modification was included in the epigenomic state.
+  notes: Activating mark at the SNF5 promoter in H1 and ESC where assayed.
+  significance: not_tested
+- claim_id: PMC5025614.c11
+  subject:
+    kind: measured_outcome
+    label: H3K27me3 peaks
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: Only in the ESCs epigenome there are two H3K27me3 peaks. One peak locates 5' of the promoter of SNF5 (SMARCB1)
+      and thus, probably does not influence the transcription. The second peak is located nearby the alternative transcription
+      start site and may repress transcription from the corresponding alternative promoter.
+  reported_stats:
+    numerator: 2
+  notes: Only ESC profiles included both peaks. One was near the alternative start site.
+  significance: not_tested
+- claim_id: PMC5025614.c12
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 peak in E003
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: The promoter of SNF5 is at least poised according to E003, i.e., there are peaks for H3K4me3 and H3K27me3.
+  notes: Roadmap consolidated H1 prediction.
+  significance: not_tested
+- claim_id: PMC5025614.c13
+  subject:
+    kind: measured_outcome
+    label: H3K27me3 peak in E003
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: The promoter of SNF5 is at least poised according to E003, i.e., there are peaks for H3K4me3 and H3K27me3.
+  notes: Roadmap consolidated H1 prediction.
+  significance: not_tested
+- claim_id: PMC5025614.c14
+  subject:
+    kind: measured_outcome
+    label: H3K9me3 peak in E003
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: SMARCB1
+    id: ENSG00000099956
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6
+    quote: There is even a small H3K9me3 peak at the transcription start site.
+  notes: Roadmap consolidated H1 prediction.
+  significance: not_tested
+- claim_id: PMC5025614.c15
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 promoter overlap
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: H1, ESC and E003
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: Association with H3K4me3 shows the strongest agreement. All circles have a similar size and the overlap of all
+      three data sets is large (> 46 %).
+  notes: More than 46% shared by all three profiles.
+  significance: not_tested
+- claim_id: PMC5025614.c16
+  subject:
+    kind: measured_outcome
+    label: H3K4me3 genomic coverage
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: E003
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: Indeed, E003 has a much higher coverage for each of the modifications. The difference for H3K4me3 is the lowest
+      but still, E003 assigns this modification to more nucleotides than H1 and ESC. The effect is most extreme for H3K9me3
+      in E003.
+  comparison:
+    type: two_group
+    comparator:
+      label: H1 and ESC predictions
+  notes: Difference greatest for H3K9me3.
+  significance: not_reported
+- claim_id: PMC5025614.c17
+  subject:
+    kind: measured_outcome
+    label: H3K27me3 promoter overlap
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: H1, ESC and E003
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: For H3K27me3 and H3K9me3, this region represents less than 2 % and less than 1 %, respectively.
+  notes: Less than 2% shared by all three profiles.
+  significance: not_tested
+- claim_id: PMC5025614.c18
+  subject:
+    kind: measured_outcome
+    label: H3K27me3 genomic coverage
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: E003
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: Indeed, E003 has a much higher coverage for each of the modifications. The difference for H3K4me3 is the lowest
+      but still, E003 assigns this modification to more nucleotides than H1 and ESC. The effect is most extreme for H3K9me3
+      in E003.
+  comparison:
+    type: two_group
+    comparator:
+      label: H1 and ESC predictions
+  notes: Difference greatest for H3K9me3.
+  significance: not_reported
+- claim_id: PMC5025614.c19
+  subject:
+    kind: measured_outcome
+    label: H3K9me3 promoter overlap
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: H1, ESC and E003
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: For H3K27me3 and H3K9me3, this region represents less than 2 % and less than 1 %, respectively.
+  notes: Less than 1% shared by all three profiles.
+  significance: not_tested
+- claim_id: PMC5025614.c20
+  subject:
+    kind: measured_outcome
+    label: H3K9me3 genomic coverage
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: E003
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 8
+    quote: Indeed, E003 has a much higher coverage for each of the modifications. The difference for H3K4me3 is the lowest
+      but still, E003 assigns this modification to more nucleotides than H1 and ESC. The effect is most extreme for H3K9me3
+      in E003.
+  comparison:
+    type: two_group
+    comparator:
+      label: H1 and ESC predictions
+  notes: Difference greatest for H3K9me3.
+  significance: not_reported
+- claim_id: PMC5025614.c21
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Sierra Platinum
+  task:
+    label: H1 H3K4me3 peak calls, larger windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 20
+    read_from_figure: true
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 1396
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, Sierra Platinum, larger windows, runtime and peak memory
+  notes: Runtime converted from minutes and seconds. MACS timings exclude pre- and postprocessing.
+- claim_id: PMC5025614.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Sierra Platinum
+  task:
+    label: H1 H3K4me3 peak calls, smaller windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 24
+    read_from_figure: true
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 2926
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, Sierra Platinum, smaller windows, runtime and peak memory
+  notes: Runtime converted from minutes and seconds. MACS timings exclude pre- and postprocessing.
+- claim_id: PMC5025614.c23
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MACS-CR
+  task:
+    label: H1 H3K4me3 peak calls, larger windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 3.4
+    read_from_figure: true
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 1847
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, MACS-CR, larger windows, runtime and peak memory
+  notes: Runtime converted from minutes and seconds. MACS timings exclude pre- and postprocessing.
+- claim_id: PMC5025614.c24
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MACS-CR
+  task:
+    label: H1 H3K4me3 peak calls, smaller windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 3.26
+    read_from_figure: true
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 1815
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, MACS-CR, smaller windows, runtime and peak memory
+  notes: Runtime converted from minutes and seconds. MACS timings exclude pre- and postprocessing.
+- claim_id: PMC5025614.c25
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MACS-SA
+  task:
+    label: H1 H3K4me3 peak calls, larger windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 1
+    read_from_figure: true
+  - name: runtime_seconds
+    higher_is_better: false
+    method_value: 2003
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, MACS-SA, larger windows, runtime and peak memory
+  notes: Runtime converted from minutes and seconds. MACS timings exclude pre- and postprocessing.
+- claim_id: PMC5025614.c26
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MACS-SA
+  task:
+    label: H1 H3K4me3 peak calls, smaller windows
+  comparison_outcome: standalone
+  metrics:
+  - name: maximum_GB
+    higher_is_better: false
+    method_value: 0.96
+    read_from_figure: true
+  significance: not_reported
+  evaluation_split: unclear
+  context_id: ctx3
+  backed_by:
+  - e04
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1, MACS-SA, smaller windows, runtime and peak memory
+  notes: The second MACS-SA time uses a decimal point. Only memory was retained.
