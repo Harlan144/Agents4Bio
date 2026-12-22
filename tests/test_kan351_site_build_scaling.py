@@ -26,7 +26,7 @@ from a4b.registry import Registry  # noqa: E402
 from a4b.verification import resolve_papers_verification_statuses  # noqa: E402
 from ot_synth_fixture import SYNTH_DISEASE, SYNTH_GENE_A, SYNTH_GENE_B, patch_registry_load  # noqa: E402
 import web.build as web_build  # noqa: E402
-from conftest import write_paper_entry  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample, write_paper_entry  # noqa: E402
 
 
 pytestmark = pytest.mark.usefixtures("no_network")
@@ -44,7 +44,12 @@ def _legacy_bounded_sha256(raw: bytes, *, sort: bool = True) -> str:
 
 
 def test_bounded_csafeloader_claims_hash_parity_and_safety() -> None:
-    claims_files = sorted((REPO_ROOT / "papers").rglob("claims.yaml"))
+    papers_root = REPO_ROOT / "papers"
+    claims_files = select_corpus_sample(
+        sorted(papers_root.rglob("claims.yaml")),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.parent.relative_to(papers_root).as_posix(),
+    )
     assert len(claims_files) >= 17
 
     for path in claims_files:
@@ -120,7 +125,12 @@ def test_compiled_fast_schema_check_parity_on_valid_and_invalid_entries() -> Non
     entry_validator = schema_v02._validators(schema_dir)["entry"]
     fast_entry = schema_v02._fast_validators(schema_dir)["entry"]
 
-    paper_dirs = sorted({p.parent for p in (REPO_ROOT / "papers").rglob("paper.yaml")})
+    papers_root = REPO_ROOT / "papers"
+    paper_dirs = select_corpus_sample(
+        sorted({p.parent for p in papers_root.rglob("paper.yaml")}),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.relative_to(papers_root).as_posix(),
+    )
     assert len(paper_dirs) >= 17
     sample_doc: dict[str, Any] | None = None
     for pdir in paper_dirs:

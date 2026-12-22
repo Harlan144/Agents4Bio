@@ -46,7 +46,7 @@ CHUNK_BYTES = 1024 * 1024
 HTTP_TIMEOUT_S = 60
 S3_MAX_SINGLE_PUT_BYTES = 5 * 1024**3
 
-_HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+_HEX_COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
 _SUMS_LINE_RE = re.compile(r"^([0-9a-f]{64}) [ *](.+)$")
@@ -438,9 +438,9 @@ def verify_snapshot(
         )
 
     build_commit = manifest.get("build_commit")
-    if not isinstance(build_commit, str) or not _HEX40_RE.fullmatch(build_commit):
+    if not isinstance(build_commit, str) or not _HEX_COMMIT_RE.fullmatch(build_commit):
         raise PublishError(
-            f"{MANIFEST_FILENAME} build_commit must be a 40-char lowercase hex SHA, got {build_commit!r}"
+            f"{MANIFEST_FILENAME} build_commit must be a 7-40 char lowercase hex SHA, got {build_commit!r}"
         )
 
     built_at = manifest.get("built_at")

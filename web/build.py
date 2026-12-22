@@ -411,6 +411,7 @@ def build_first_slice(
     papers_root: str | Path | None = None,
     skip_git_history: bool = False,
     quests_path: str | Path | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Validate `export_dir` + KAN-163 fixture and write the multi-page static site into `out_dir`."""
     if theme not in CANDIDATE_THEMES:
@@ -467,7 +468,9 @@ def build_first_slice(
         }
     resolved_papers_dir = _resolve_papers_root(exp_path, root, papers_root)
     shared_yaml_cache: dict[Path, Any] = {}
-    papers_meta = _load_papers_metadata(export, resolved_papers_dir, root, yaml_cache=shared_yaml_cache)
+    papers_meta = _load_papers_metadata(
+        export, resolved_papers_dir, root, yaml_cache=shared_yaml_cache, cache_dir=cache_dir
+    )
     unlisted_models = papers_meta.get("unlisted_models") or {}
     if unlisted_models:
         summary = ", ".join(
@@ -478,6 +481,13 @@ def build_first_slice(
     timeline = _collect_cumulative_timeline(export, resolved_papers_dir, skip_git_history=skip_git_history)
     if skip_git_history:
         paper_timestamps, git_ts_available = {}, False
+    elif cache_dir is not None:
+        _ensure_src_on_path(root)
+        from a4b._build_cache import collect_paper_first_commit_timestamps_cached
+
+        paper_timestamps, git_ts_available = collect_paper_first_commit_timestamps_cached(
+            resolved_papers_dir, cache_dir
+        )
     else:
         paper_timestamps, git_ts_available = _gamification.collect_paper_first_commit_timestamps(resolved_papers_dir)
     fallback_ts = max(paper_timestamps.values()) if paper_timestamps else None
@@ -558,6 +568,7 @@ def build_first_slice(
         format_provenance_fn=_format_provenance_labels,
         unreadable_out=shard_unreadable,
         yaml_cache=shared_yaml_cache,
+        cache_dir=cache_dir,
     )
     _merge_unreadable_entries(papers_meta, export, shard_unreadable)
     paper_pages.validate_paper_shards(shards_files, export=export)
@@ -1283,6 +1294,11 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Write self-contained single-file claims_map.html, home.html, and walkthrough.html into this folder.",
     )
+    parser.add_argument(
+        "--cache-dir",
+        default=None,
+        help="Optional content-addressed directory for cached paper metadata, shards, and git timestamps.",
+    )
     parser.add_argument("--out-dir", default=None, help="Output folder for multi-page build (default: web/dist).")
     args = parser.parse_args(argv)
 
@@ -1297,6 +1313,7 @@ def main(argv: list[str] | None = None) -> int:
     cm_override = Path(args.claims_map_json) if args.claims_map_json else None
     in_progress_path = Path(args.in_progress_json) if args.in_progress_json else None
     map_release_meta_path = Path(args.map_release_meta) if args.map_release_meta else None
+    cache_dir_path = Path(args.cache_dir) if args.cache_dir else None
 
     def _run(exp_dir: Path, p_root: Path | None = None) -> dict[str, Any]:
         if args.build_specimens:
@@ -1320,6 +1337,7 @@ def main(argv: list[str] | None = None) -> int:
             in_progress_json=in_progress_path,
             map_release_meta=map_release_meta_path,
             papers_root=p_root,
+            cache_dir=cache_dir_path,
         )
 
     if args.export_dir:
@@ -1339,6 +1357,7 @@ def main(argv: list[str] | None = None) -> int:
                 views_dir=Path(args.views_dir),
                 out_dir=Path(tmp_exp),
                 include_share_alike=bool(args.include_share_alike),
+                cache_dir=cache_dir_path,
             )
             summary = _run(Path(tmp_exp), papers_root)
 

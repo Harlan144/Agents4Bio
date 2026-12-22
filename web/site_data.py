@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import functools
+import hashlib
 import importlib.util
 import json
 import math
@@ -1328,12 +1329,63 @@ def _safe_entry_dir(papers_root: Path, resolved_root: Path, entry_rel: str | Non
     return cur
 
 
+def _paper_meta_cache_env_digest(repo_root: Path) -> str:
+    h = hashlib.sha256()
+    h.update(b"a4b-paper-meta-cache-v2\0")
+    for rel in (
+        "web/site_data.py",
+        "src/a4b/data_tables.py",
+        "src/a4b/yaml_bounds.py",
+        "src/a4b/schema_v02.py",
+        "schema/data_v0.1/data.schema.json",
+        "schema/data_v0.1/reproduction.schema.json",
+    ):
+        p = repo_root / rel
+        if p.is_file() and not p.is_symlink():
+            raw = p.read_bytes()
+            h.update(rel.encode("utf-8") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+    return h.hexdigest()
+
+
+def _paper_meta_cache_key(env_digest: str, pid: str, entry_rel: str, entry_dir: Path) -> str | None:
+    if entry_dir.is_symlink():
+        return None
+    h = hashlib.sha256()
+    h.update(env_digest.encode("ascii"))
+    h.update(b"\0" + pid.encode("utf-8") + b"\0" + entry_rel.encode("utf-8") + b"\0")
+    for fname in ("claims.yaml", "paper.yaml", "data.yaml"):
+        fpath = entry_dir / fname
+        if fpath.is_symlink():
+            return None
+        if fpath.is_file():
+            raw = fpath.read_bytes()
+            h.update(b"1\0" + fname.encode("ascii") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+        elif fpath.exists():
+            return None
+        else:
+            h.update(b"0\0" + fname.encode("ascii") + b"\0")
+    repro_dir = entry_dir / "reproductions"
+    if repro_dir.is_symlink():
+        return None
+    if repro_dir.is_dir():
+        for rpath in sorted(repro_dir.iterdir(), key=lambda p: p.name):
+            if rpath.is_symlink() or not rpath.is_file():
+                return None
+            raw = rpath.read_bytes()
+            h.update(b"R\0" + rpath.name.encode("utf-8") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+    return h.hexdigest()
+
+
 def _load_papers_metadata(
     export: dict[str, Any],
     papers_root: Path | None,
     repo_root: Path,
     *,
     yaml_cache: dict[Path, Any] | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Safely inspect `claims.yaml` (`rests_on`), `paper.yaml` (`provenance`), and `data.yaml` for validated exported papers."""
     _ensure_src_on_path(repo_root)
@@ -1345,6 +1397,15 @@ def _load_papers_metadata(
         if (repo_root / "schema" / "data_v0.1" / "data.schema.json").is_file()
         else _repo_root()
     )
+
+    build_cache: Any = None
+    meta_env_digest: str | None = None
+    if cache_dir is not None and papers_root is not None:
+        from a4b._build_cache import BuildCache
+
+        build_cache = BuildCache(cache_dir)
+        meta_env_digest = _paper_meta_cache_env_digest(schema_root)
+        build_cache.ensure_namespace_digest("paper_meta", meta_env_digest)
 
     paper_refs: dict[str, dict[str, Any]] = {}
     for p in export.get("papers", []):
@@ -1403,141 +1464,198 @@ def _load_papers_metadata(
             },
         )
 
-    for pid, ref in paper_refs.items():
-        depth = "Text"
-        total_claims = 0
-        figure_claims = 0
-        has_provenance = False
-        model_family: str | None = None
-        model_label: str | None = None
-        unlisted_raw: str | None = None
-        agent_tool: str | None = None
-        paper_doi: str | None = None
-        entry_errors: list[dict[str, str]] = []
+    used_meta_keys: set[str] = set()
+    meta_to_store: list[tuple[str, Any]] = []
+    entry_dirs_by_pid: dict[str, Path | None] = {}
+    meta_keys_by_pid: dict[str, str | None] = {}
+    cache_lookup_keys: list[str] = []
+    if build_cache is not None and meta_env_digest is not None and resolved_root is not None:
+        for pid, ref in paper_refs.items():
+            if not ref["entry_rel"]:
+                entry_dirs_by_pid[pid] = None
+                meta_keys_by_pid[pid] = None
+                continue
+            edir = _safe_entry_dir(papers_root, resolved_root, ref["entry_rel"])
+            entry_dirs_by_pid[pid] = edir
+            ck = _paper_meta_cache_key(meta_env_digest, pid, ref["entry_rel"], edir) if edir is not None else None
+            meta_keys_by_pid[pid] = ck
+            if ck is not None:
+                cache_lookup_keys.append(ck)
+    cached_meta: dict[str, Any] = (
+        build_cache.get_many_json("paper_meta", cache_lookup_keys)
+        if (build_cache is not None and cache_lookup_keys)
+        else {}
+    )
 
-        if papers_root is not None and resolved_root is not None and ref["entry_rel"]:
-            entry_dir = _safe_entry_dir(papers_root, resolved_root, ref["entry_rel"])
-            if entry_dir is not None:
-                claims_path = entry_dir / "claims.yaml"
-                if claims_path.is_file() and not claims_path.is_symlink():
-                    try:
-                        c_doc = (
-                            yaml_cache[claims_path]
-                            if yaml_cache is not None and claims_path in yaml_cache
-                            else safe_yaml_load(claims_path.read_text(encoding="utf-8"))
-                        )
-                    except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError):
-                        c_doc = None
-                        entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "unreadable_yaml"})
-                    else:
-                        if yaml_cache is not None and claims_path not in yaml_cache:
-                            yaml_cache[claims_path] = c_doc
-                        if not isinstance(c_doc, dict):
-                            entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "invalid_structure"})
-                        else:
-                            raw_claims = c_doc.get("claims")
-                            if raw_claims is None:
-                                pass
-                            elif isinstance(raw_claims, list):
-                                finding_claims = [
-                                    cl
-                                    for cl in raw_claims
-                                    if not (isinstance(cl, dict) and cl.get("claim_type") == "open_question")
-                                ]
-                                total_claims = len(finding_claims)
-                                figure_claims = sum(
-                                    1
-                                    for cl in finding_claims
-                                    if isinstance(cl, dict) and cl.get("rests_on") in ("figure", "both")
+    try:
+        for pid, ref in paper_refs.items():
+            depth = "Text"
+            total_claims = 0
+            figure_claims = 0
+            has_provenance = False
+            model_family: str | None = None
+            model_label: str | None = None
+            unlisted_raw: str | None = None
+            agent_tool: str | None = None
+            paper_doi: str | None = None
+            entry_errors: list[dict[str, str]] = []
+
+            meta_ck = meta_keys_by_pid.get(pid)
+            cached_entry = cached_meta.get(meta_ck) if meta_ck is not None else None
+            if isinstance(cached_entry, dict) and isinstance(cached_entry.get("rec"), dict):
+                rec = dict(cached_entry["rec"])
+                rec["in_export_papers"] = bool(ref["in_export_papers"])
+                by_paper[pid] = rec
+                has_provenance = bool(rec.get("has_provenance"))
+                model_family = rec.get("model_family")
+                model_label = rec.get("model_label")
+                agent_tool = rec.get("agent_tool")
+                depth = str(rec.get("depth") or "Text")
+                unlisted_raw = cached_entry.get("unlisted_raw")
+                assert meta_ck is not None
+                used_meta_keys.add(meta_ck)
+            else:
+                if papers_root is not None and resolved_root is not None and ref["entry_rel"]:
+                    entry_dir = (
+                        entry_dirs_by_pid[pid]
+                        if pid in entry_dirs_by_pid
+                        else _safe_entry_dir(papers_root, resolved_root, ref["entry_rel"])
+                    )
+                    if entry_dir is not None:
+                        claims_path = entry_dir / "claims.yaml"
+                        if claims_path.is_file() and not claims_path.is_symlink():
+                            try:
+                                c_doc = (
+                                    yaml_cache[claims_path]
+                                    if yaml_cache is not None and claims_path in yaml_cache
+                                    else safe_yaml_load(claims_path.read_text(encoding="utf-8"))
                                 )
-                                if figure_claims > 0:
-                                    depth = "Text + Figures"
+                            except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError):
+                                c_doc = None
+                                entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "unreadable_yaml"})
                             else:
-                                entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "invalid_structure"})
+                                if yaml_cache is not None and claims_path not in yaml_cache:
+                                    yaml_cache[claims_path] = c_doc
+                                if not isinstance(c_doc, dict):
+                                    entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "invalid_structure"})
+                                else:
+                                    raw_claims = c_doc.get("claims")
+                                    if raw_claims is None:
+                                        pass
+                                    elif isinstance(raw_claims, list):
+                                        finding_claims = [
+                                            cl
+                                            for cl in raw_claims
+                                            if not (isinstance(cl, dict) and cl.get("claim_type") == "open_question")
+                                        ]
+                                        total_claims = len(finding_claims)
+                                        figure_claims = sum(
+                                            1
+                                            for cl in finding_claims
+                                            if isinstance(cl, dict) and cl.get("rests_on") in ("figure", "both")
+                                        )
+                                        if figure_claims > 0:
+                                            depth = "Text + Figures"
+                                    else:
+                                        entry_errors.append({"paper_id": pid, "file": "claims.yaml", "reason": "invalid_structure"})
 
-                paper_path = entry_dir / "paper.yaml"
-                if paper_path.is_file() and not paper_path.is_symlink():
-                    try:
-                        p_doc = (
-                            yaml_cache[paper_path]
-                            if yaml_cache is not None and paper_path in yaml_cache
-                            else safe_yaml_load(paper_path.read_text(encoding="utf-8"))
-                        )
-                    except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError):
-                        p_doc = None
-                        entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "unreadable_yaml"})
-                    else:
-                        if yaml_cache is not None and paper_path not in yaml_cache:
-                            yaml_cache[paper_path] = p_doc
-                        if not isinstance(p_doc, dict):
-                            entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
-                        else:
-                            paper_doi = _normalize_paper_doi(p_doc.get("doi"))
-                            raw_prov = p_doc.get("provenance")
-                            if raw_prov is None:
-                                pass
-                            elif isinstance(raw_prov, dict):
-                                has_provenance = True
-                                model_cls = _classify_model(raw_prov.get("model"))
-                                model_family = model_cls["maker"]
-                                model_label = model_cls["label"]
-                                unlisted_raw = model_cls["unlisted_raw"]
-                                agent_tool = _classify_agent_tool(raw_prov.get("agent"))
+                        paper_path = entry_dir / "paper.yaml"
+                        if paper_path.is_file() and not paper_path.is_symlink():
+                            try:
+                                p_doc = (
+                                    yaml_cache[paper_path]
+                                    if yaml_cache is not None and paper_path in yaml_cache
+                                    else safe_yaml_load(paper_path.read_text(encoding="utf-8"))
+                                )
+                            except (OSError, UnicodeDecodeError, yaml.YAMLError, ValueError):
+                                p_doc = None
+                                entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "unreadable_yaml"})
                             else:
-                                entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
+                                if yaml_cache is not None and paper_path not in yaml_cache:
+                                    yaml_cache[paper_path] = p_doc
+                                if not isinstance(p_doc, dict):
+                                    entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
+                                else:
+                                    paper_doi = _normalize_paper_doi(p_doc.get("doi"))
+                                    raw_prov = p_doc.get("provenance")
+                                    if raw_prov is None:
+                                        pass
+                                    elif isinstance(raw_prov, dict):
+                                        has_provenance = True
+                                        model_cls = _classify_model(raw_prov.get("model"))
+                                        model_family = model_cls["maker"]
+                                        model_label = model_cls["label"]
+                                        unlisted_raw = model_cls["unlisted_raw"]
+                                        agent_tool = _classify_agent_tool(raw_prov.get("agent"))
+                                    else:
+                                        entry_errors.append({"paper_id": pid, "file": "paper.yaml", "reason": "invalid_structure"})
 
-                data_path = entry_dir / "data.yaml"
-                if data_path.exists() or data_path.is_symlink():
-                    dres = check_data_entry(entry_dir, verify_sources=False, repo_root=schema_root)
-                    if not dres.get("passed"):
-                        entry_errors.append({"paper_id": pid, "file": "data.yaml", "reason": "invalid_data"})
-                    else:
-                        statuses = [str(v.get("status") or "") for v in (dres.get("verification_status") or {}).values()]
-                        if statuses and "disputed" not in statuses:
-                            if all(s in ("reproduced", "audited") for s in statuses):
-                                depth = f"{depth} + Data (Reproduced)"
+                        data_path = entry_dir / "data.yaml"
+                        if data_path.exists() or data_path.is_symlink():
+                            dres = check_data_entry(entry_dir, verify_sources=False, repo_root=schema_root)
+                            if not dres.get("passed"):
+                                entry_errors.append({"paper_id": pid, "file": "data.yaml", "reason": "invalid_data"})
                             else:
-                                depth = f"{depth} + Data"
+                                statuses = [str(v.get("status") or "") for v in (dres.get("verification_status") or {}).values()]
+                                if statuses and "disputed" not in statuses:
+                                    if all(s in ("reproduced", "audited") for s in statuses):
+                                        depth = f"{depth} + Data (Reproduced)"
+                                    else:
+                                        depth = f"{depth} + Data"
 
-        by_paper[pid] = {
-            "depth": depth,
-            "doi": paper_doi,
-            "has_provenance": has_provenance,
-            "model_family": model_family,
-            "model_label": model_label,
-            "agent_tool": agent_tool,
-            "total_claims": total_claims,
-            "figure_claims": figure_claims,
-            "has_data": "+ Data" in depth,
-            "has_data_reproduced": "(Reproduced)" in depth,
-            "in_export_papers": bool(ref["in_export_papers"]),
-        }
+                rec = {
+                    "depth": depth,
+                    "doi": paper_doi,
+                    "has_provenance": has_provenance,
+                    "model_family": model_family,
+                    "model_label": model_label,
+                    "agent_tool": agent_tool,
+                    "total_claims": total_claims,
+                    "figure_claims": figure_claims,
+                    "has_data": "+ Data" in depth,
+                    "has_data_reproduced": "(Reproduced)" in depth,
+                    "in_export_papers": bool(ref["in_export_papers"]),
+                }
+                by_paper[pid] = rec
+                if meta_ck is not None and build_cache is not None and not entry_errors:
+                    storable_rec = {k: v for k, v in rec.items() if k != "in_export_papers"}
+                    meta_to_store.append((meta_ck, {"rec": storable_rec, "unlisted_raw": unlisted_raw}))
+                    used_meta_keys.add(meta_ck)
 
-        if ref["in_export_papers"]:
-            overall["depth_counts"][depth] += 1
-            if has_provenance and model_family is not None and agent_tool is not None:
-                overall["provenance_papers"] += 1
-                overall["model_counts"][model_family] += 1
-                if model_label:
-                    dmap = overall["model_detail_counts"][model_family]
-                    dmap[model_label] = int(dmap.get(model_label, 0)) + 1
-                if unlisted_raw:
-                    unlisted_models[unlisted_raw] = int(unlisted_models.get(unlisted_raw, 0)) + 1
-                overall["agent_counts"][agent_tool] += 1
-            unreadable_entries.extend(entry_errors)
+            if ref["in_export_papers"]:
+                overall["depth_counts"][depth] += 1
+                if has_provenance and model_family is not None and agent_tool is not None:
+                    overall["provenance_papers"] += 1
+                    overall["model_counts"][model_family] += 1
+                    if model_label:
+                        dmap = overall["model_detail_counts"][model_family]
+                        dmap[model_label] = int(dmap.get(model_label, 0)) + 1
+                    if unlisted_raw:
+                        unlisted_models[unlisted_raw] = int(unlisted_models.get(unlisted_raw, 0)) + 1
+                    overall["agent_counts"][agent_tool] += 1
+                unreadable_entries.extend(entry_errors)
 
-        cname = ref.get("contributor")
-        if isinstance(cname, str) and cname.strip():
-            cb = _contrib_bucket(cname)
-            cb["depth_counts"][depth] += 1
-            if has_provenance and model_family is not None and agent_tool is not None:
-                cb["provenance_papers"] += 1
-                cb["model_counts"][model_family] += 1
-                if model_label:
-                    dmap = cb["model_detail_counts"][model_family]
-                    dmap[model_label] = int(dmap.get(model_label, 0)) + 1
-                cb["agent_counts"][agent_tool] += 1
-            cb["unreadable_entries"].extend(entry_errors)
+            cname = ref.get("contributor")
+            if isinstance(cname, str) and cname.strip():
+                cb = _contrib_bucket(cname)
+                cb["depth_counts"][depth] += 1
+                if has_provenance and model_family is not None and agent_tool is not None:
+                    cb["provenance_papers"] += 1
+                    cb["model_counts"][model_family] += 1
+                    if model_label:
+                        dmap = cb["model_detail_counts"][model_family]
+                        dmap[model_label] = int(dmap.get(model_label, 0)) + 1
+                    cb["agent_counts"][agent_tool] += 1
+                cb["unreadable_entries"].extend(entry_errors)
+
+        if build_cache is not None:
+            if meta_to_store:
+                build_cache.put_many_json("paper_meta", meta_to_store)
+            if used_meta_keys:
+                build_cache.prune("paper_meta", used_meta_keys)
+    finally:
+        if build_cache is not None:
+            build_cache.close()
 
     return {
         "by_paper": by_paper,

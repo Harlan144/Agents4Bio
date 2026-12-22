@@ -62,6 +62,7 @@ FAILED_ENTRY_TTL_SECS = 24 * 3600
 DEFAULT_SMOKE_PORT = 8091
 DEFAULT_SERVE_PORT = 8090
 DEFAULT_HEALTH_TIMEOUT = 30
+DEFAULT_FTS_TIMEOUT = 600
 DEFAULT_PYTHON_BIN = "/usr/bin/python3"
 DEFAULT_PINNED_LOCK = Path(__file__).resolve().parent / "server-lock.txt"
 _CHUNK_BYTES = 1 << 20
@@ -1121,8 +1122,14 @@ def _smoke_check_unpacked(staging_dir: Path, manifest: dict[str, Any], *, venv_p
             raise SmokeCheckError(f"smoke check failed: Python sqlite3 lacks FTS5: {exc}") from exc
 
 
-def _build_release_fts_index(staging_dir: Path, *, venv_python: Path) -> Path | None:
+def _build_release_fts_index(
+    staging_dir: Path,
+    *,
+    venv_python: Path,
+    fts_timeout: int = DEFAULT_FTS_TIMEOUT,
+) -> Path | None:
     """Build read-only FTS5 index `map/a4b_map_fts.sqlite` inside staging_dir when map tables exist."""
+    _validate_positive_int(fts_timeout, "--fts-timeout")
     db_path = staging_dir / "map" / "a4b_map.sqlite"
     fts_path = staging_dir / "map" / "a4b_map_fts.sqlite"
     if fts_path.is_symlink():
@@ -1159,10 +1166,10 @@ def _build_release_fts_index(staging_dir: Path, *, venv_python: Path) -> Path | 
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=fts_timeout,
         )
     except subprocess.TimeoutExpired as exc:
-        raise SmokeCheckError("smoke check failed: FTS5 index build timed out after 120s") from exc
+        raise SmokeCheckError(f"smoke check failed: FTS5 index build timed out after {fts_timeout}s") from exc
 
     if proc.returncode != 0:
         detail = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
@@ -1496,6 +1503,12 @@ def _validate_port(port: int, label: str) -> int:
     return port
 
 
+def _validate_positive_int(value: int, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise DeployError(f"invalid {label}: {value!r}")
+    return value
+
+
 def deploy_site(
     root: str | Path,
     *,
@@ -1507,6 +1520,7 @@ def deploy_site(
     smoke_port: int = DEFAULT_SMOKE_PORT,
     serve_port: int = DEFAULT_SERVE_PORT,
     health_timeout: int = DEFAULT_HEALTH_TIMEOUT,
+    fts_timeout: int = DEFAULT_FTS_TIMEOUT,
     restart_cmd: list[str] | None = None,
     skip_restart: bool = False,
     pinned_lock: str | Path | None = None,
@@ -1521,6 +1535,7 @@ def deploy_site(
         _load_pinned_lock(Path(pinned_lock))
     _validate_port(smoke_port, "--smoke-port")
     _validate_port(serve_port, "--serve-port")
+    _validate_positive_int(fts_timeout, "--fts-timeout")
     if smoke_port == serve_port:
         raise DeployError(f"--smoke-port and --serve-port must differ (got {smoke_port})")
 
@@ -1650,7 +1665,7 @@ def deploy_site(
             else:
                 venv_python = _install_release_venv(staging_dir, python_bin=python_bin)
             _smoke_check_unpacked(staging_dir, manifest, venv_python=venv_python)
-            _build_release_fts_index(staging_dir, venv_python=venv_python)
+            _build_release_fts_index(staging_dir, venv_python=venv_python, fts_timeout=fts_timeout)
             _smoke_check_server(
                 staging_dir,
                 manifest,
@@ -2042,6 +2057,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--smoke-port", type=int, default=DEFAULT_SMOKE_PORT, help="Smoke-check port (default: 8091)")
     parser.add_argument("--serve-port", type=int, default=DEFAULT_SERVE_PORT, help="Live server port (default: 8090)")
     parser.add_argument("--health-timeout", type=int, default=DEFAULT_HEALTH_TIMEOUT, help="Live /health timeout in seconds (default: 30)")
+    parser.add_argument(
+        "--fts-timeout",
+        type=int,
+        default=DEFAULT_FTS_TIMEOUT,
+        help=f"FTS5 index build timeout in seconds (default: {DEFAULT_FTS_TIMEOUT})",
+    )
     parser.add_argument("--restart-cmd", default=None, help="Optional shell-quoted restart command replacing systemctl --user restart")
     parser.add_argument("--skip-restart", action="store_true", help="Skip restarting the live server and polling --serve-port")
     parser.add_argument(
@@ -2063,6 +2084,7 @@ def main(argv: list[str] | None = None) -> int:
             smoke_port=args.smoke_port,
             serve_port=args.serve_port,
             health_timeout=args.health_timeout,
+            fts_timeout=args.fts_timeout,
             restart_cmd=restart_cmd,
             skip_restart=args.skip_restart,
             pinned_lock=args.pinned_lock,

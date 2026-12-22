@@ -985,7 +985,8 @@ def test_daily_issue_triage_workflow_security_and_pin_invariants() -> None:
             assert "${{" not in step["run"], f"raw GitHub expression inside run block: {step['run']}"
 
     full_run = "\n".join(s.get("run", "") for s in job["steps"])
-    assert "scripts/verify_ci_lockfile.py --lockfile requirements/ci-core-lock.txt" in full_run
+    assert "scripts/verify_ci_lockfile.py --lockfile requirements/ci-datasets-lock.txt --pyproject pyproject.toml --extras datasets --include-build-system" in full_run
+    assert "pip install --only-binary=:all: --require-hashes -r requirements/ci-datasets-lock.txt" in full_run
     assert "scripts/triage_intake.py" in full_run
     assert "--open-or-update-summary" in full_run
     assert "sha256sum -c a4b_map.sqlite.gz.sha256" in full_run

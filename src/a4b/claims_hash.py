@@ -19,7 +19,7 @@ import yaml
 from a4b.yaml_bounds import BoundedSafeLoader, bounded_load  # noqa: F401
 
 
-_CONTENT_SHA_CACHE_MAXSIZE = 4096
+_CONTENT_SHA_CACHE_MAXSIZE = 16384
 _CONTENT_SHA_CACHE: collections.OrderedDict[tuple[bytes, bool], str] = collections.OrderedDict()
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")

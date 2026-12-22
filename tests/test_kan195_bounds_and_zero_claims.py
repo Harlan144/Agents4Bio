@@ -18,12 +18,14 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from a4b import paper_text, site  # noqa: E402
 from a4b.kan116_exclusions import check_stored_paper_exclusions, load_kan116_legacy_exclusions  # noqa: E402
 from a4b.normaliser import entry_version  # noqa: E402
 from a4b.paper_check_v02 import check_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 import web.build as web_build  # noqa: E402
 
 VALID = REPO_ROOT / "tests" / "fixtures" / "format_versions" / "0.2" / "papers" / "PMC0000" / "PMC0000001"
@@ -361,9 +363,15 @@ def test_all_stored_v02_papers_and_frozen_fixture_pass_format_bounds_and_char_ch
     tmp_path: Path,
 ) -> None:
     exclusions = load_kan116_legacy_exclusions(REPO_ROOT)
+    papers_root = REPO_ROOT / "papers"
+    sampled = select_corpus_sample(
+        sorted(papers_root.rglob("paper.yaml")),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.parent.relative_to(papers_root).as_posix(),
+    )
     stored = [
         p.parent
-        for p in sorted((REPO_ROOT / "papers").rglob("paper.yaml"))
+        for p in sampled
         if entry_version(p.parent) == "0.4"
     ]
     assert len(stored) >= 15

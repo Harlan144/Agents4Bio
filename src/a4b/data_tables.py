@@ -37,7 +37,7 @@ import yaml
 
 from a4b._common import epmc_request_slot, import_datasets_module, read_regular_file
 from a4b.paper_text import article_ids
-from a4b.yaml_bounds import BoundedSafeLoader
+from a4b.yaml_bounds import BoundedSafeLoader, strict_bounded_load
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import qualified_id
 
@@ -635,6 +635,14 @@ class _StrictDataYamlLoader(BoundedSafeLoader):
 
 
 def _safe_load_no_aliases(text: str) -> Any:
+    if (
+        isinstance(text, str)
+        and "<<" not in text
+        and "!!merge" not in text
+        and "\ufeff" not in text
+        and not ("?" in text and ("[" in text or "{" in text))
+    ):
+        return strict_bounded_load(text)
     return yaml.load(text, Loader=_StrictDataYamlLoader)
 
 
@@ -4918,8 +4926,18 @@ def _load_data_schema(filename: str, repo_root: Path | None = None) -> dict[str,
     return json.loads(schema_path.read_text(encoding="utf-8"))
 
 
+_JSON_SCHEMA_VALIDATOR_CACHE: dict[str, Any] = {}
+_JSON_SCHEMA_VALIDATOR_CACHE_MAX = 32
+
+
 def _validate_json_schema(instance: Any, schema: dict[str, Any]) -> list[str]:
-    validator = jsonschema.Draft202012Validator(schema)
+    cache_key = json.dumps(schema, sort_keys=True, separators=(",", ":"))
+    validator = _JSON_SCHEMA_VALIDATOR_CACHE.get(cache_key)
+    if validator is None:
+        validator = jsonschema.Draft202012Validator(schema)
+        if len(_JSON_SCHEMA_VALIDATOR_CACHE) >= _JSON_SCHEMA_VALIDATOR_CACHE_MAX:
+            _JSON_SCHEMA_VALIDATOR_CACHE.clear()
+        _JSON_SCHEMA_VALIDATOR_CACHE[cache_key] = validator
     errs: list[str] = []
     for error in sorted(validator.iter_errors(instance), key=lambda e: list(e.path)):
         loc = ".".join(str(p) for p in error.path) or "$"

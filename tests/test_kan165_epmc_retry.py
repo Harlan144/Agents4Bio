@@ -1,4 +1,4 @@
-"""One retry per Europe PMC search page (KAN-165): a single slow or dropped answer must not lose a feed run."""
+"""Retries per Europe PMC search page (KAN-165, updated KAN-402): transient failures retry up to three attempts."""
 
 from __future__ import annotations
 
@@ -32,15 +32,23 @@ def test_one_timeout_is_retried_and_the_page_is_returned(monkeypatch) -> None:
     assert len(calls) == 2 and calls[0] == calls[1]
 
 
-def test_two_timeouts_fail_after_exactly_two_tries(monkeypatch) -> None:
-    calls = _serve(monkeypatch, [TimeoutError("slow"), ConnectionResetError("dropped"), GOOD])
-    with pytest.raises(paper_search.SearchError, match="could not be reached: ConnectionResetError"):
+def test_three_timeouts_fail_after_three_tries(monkeypatch) -> None:
+    calls = _serve(monkeypatch, [TimeoutError("slow"), ConnectionResetError("dropped"), TimeoutError("again"), GOOD])
+    with pytest.raises(paper_search.SearchError, match="could not be reached: TimeoutError"):
         paper_search._page("q", "*", 10)
-    assert len(calls) == 2
+    assert len(calls) == 3
 
 
-def test_an_http_error_status_is_not_retried(monkeypatch) -> None:
-    calls = _serve(monkeypatch, [urllib.error.HTTPError("u", 503, "Service Unavailable", None, None), GOOD])
+def test_a_transient_http_503_retries_up_to_three_tries(monkeypatch) -> None:
+    answers = [urllib.error.HTTPError("u", 503, "Service Unavailable", None, None) for _ in range(3)] + [GOOD]
+    calls = _serve(monkeypatch, answers)
+    with pytest.raises(paper_search.SearchError, match="could not be reached: HTTPError: HTTP Error 503"):
+        paper_search._page("q", "*", 10)
+    assert len(calls) == 3
+
+
+def test_a_non_transient_http_404_is_not_retried(monkeypatch) -> None:
+    calls = _serve(monkeypatch, [urllib.error.HTTPError("u", 404, "Not Found", None, None), GOOD])
     with pytest.raises(paper_search.SearchError, match="could not be reached"):
         paper_search._page("q", "*", 10)
     assert len(calls) == 1

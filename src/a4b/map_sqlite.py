@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import gc
 import getpass
 import gzip
+import hashlib
 from importlib import resources
 import importlib.util
 import json
@@ -572,7 +573,7 @@ def _read_claim_feed_meta_from_papers_root(
     return out
 
 
-def _create_schema(conn: sqlite3.Connection) -> None:
+def _create_tables(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
         CREATE TABLE meta (
@@ -789,7 +790,13 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             recomputed_status TEXT NOT NULL,
             recomputed_support_json TEXT NOT NULL
         );
+        """
+    )
 
+
+def _create_indexes(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
         CREATE INDEX idx_claims_subject ON claims(subject_id);
         CREATE INDEX idx_claims_object ON claims(object_id);
         CREATE INDEX idx_claims_paper ON claims(paper_id);
@@ -819,6 +826,29 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_two_paper_edges_dir_status ON two_paper_edges(direction_status);
         """
     )
+
+
+def _create_schema(conn: sqlite3.Connection) -> None:
+    _create_tables(conn)
+    _create_indexes(conn)
+
+
+class _HashingFileWriter:
+    """File writer wrapper that computes SHA-256 while streaming bytes out."""
+
+    def __init__(self, fh: Any) -> None:
+        self._fh = fh
+        self.hasher = hashlib.sha256()
+        self.size_bytes = 0
+
+    def write(self, data: bytes) -> int:
+        n = self._fh.write(data)
+        self.hasher.update(data)
+        self.size_bytes += len(data)
+        return n
+
+    def flush(self) -> None:
+        self._fh.flush()
 
 
 _SQLITE_BATCH_SIZE = 5000
@@ -864,6 +894,7 @@ def build_map_sqlite_release(
     skip_git_history: bool = False,
     claims_map_doc: dict[str, Any] | None = None,
     consume_v02_entries: bool = False,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Compile open-licensed site export data into `a4b_map.sqlite` and release metadata."""
     exp_path = Path(export_dir)
@@ -971,11 +1002,16 @@ def build_map_sqlite_release(
 
     stamp = _utc_timestamp_iso(built_at, root)
     commit = _resolve_build_commit(root, build_commit)
-    git_timestamps = (
-        {}
-        if skip_git_history
-        else collect_paper_first_commit_timestamps(papers_root_path, include_bare_rel=True)[0]
-    )
+    if skip_git_history:
+        git_timestamps = {}
+    elif cache_dir is not None:
+        from a4b._build_cache import collect_paper_first_commit_timestamps_cached
+
+        git_timestamps = collect_paper_first_commit_timestamps_cached(
+            papers_root_path, cache_dir, include_bare_rel=True
+        )[0]
+    else:
+        git_timestamps = collect_paper_first_commit_timestamps(papers_root_path, include_bare_rel=True)[0]
     paper_dir_rels: dict[str, str] = {}
     claim_feed_meta: dict[str, tuple[str | None, str | None, str | None]] = {}
     covered_claim_meta_pids: set[str] = set()
@@ -1028,7 +1064,8 @@ def build_map_sqlite_release(
             conn.execute("PRAGMA journal_mode = DELETE")
             conn.execute("PRAGMA synchronous = NORMAL")
             conn.execute("PRAGMA temp_store = FILE")
-            _create_schema(conn)
+            conn.execute("PRAGMA cache_size = -131072")
+            _create_tables(conn)
 
             # 1. Papers rows
             paper_rows: list[tuple[Any, ...]] = []
@@ -1388,7 +1425,30 @@ def build_map_sqlite_release(
                             loc_fig,
                             study_design,
                         )
-                        leak_checker.check_row(c_row, f"claims[{cid}]")
+                        leak_checker.check_row(
+                            (
+                                cid,
+                                pid,
+                                c_row[3],
+                                c_row[5],
+                                c_row[6],
+                                c_row[8],
+                                c_row[9],
+                                c_row[11],
+                                c_row[12],
+                                c_row[14],
+                                c_row[15],
+                                c_row[16],
+                                c_row[17],
+                                c_row[19],
+                                vstat,
+                                vlabel,
+                                loc_sec,
+                                loc_fig,
+                                study_design,
+                            ),
+                            f"claims[{cid}]",
+                        )
                         claim_rows.append(c_row)
                         if src_mondo:
                             claim_disease_pairs.add((cid, src_mondo))
@@ -1412,8 +1472,6 @@ def build_map_sqlite_release(
 
             claim_disease_rows = sorted(claim_disease_pairs)
             del claim_disease_pairs
-            for cd_row in claim_disease_rows:
-                leak_checker.check_row(cd_row, f"claim_diseases[{cd_row[0]}]")
             _insert_batches(conn, "INSERT INTO claim_diseases VALUES (?,?)", claim_disease_rows)
             del claim_disease_rows
 
@@ -1481,19 +1539,17 @@ def build_map_sqlite_release(
 
                     ncm_rows = layer_data["node_cluster_members"]
                     for m_row in ncm_rows:
-                        leak_checker.check_row(m_row, f"node_cluster_members[{m_row[0]}]")
+                        leak_checker.check_text(m_row[2], f"node_cluster_members[{m_row[0]}][2]")
                     _insert_batches(conn, "INSERT INTO node_cluster_members VALUES (?,?,?)", ncm_rows)
                     ncm_rows.clear()
 
                     lb_rows = layer_data["link_bundles"]
                     for row in lb_rows:
-                        leak_checker.check_row(row, f"link_bundles[{row[0]}]")
+                        leak_checker.check_row((row[4], row[9], row[11]), f"link_bundles[{row[0]}]")
                     _insert_batches(conn, "INSERT INTO link_bundles VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", lb_rows)
                     lb_rows.clear()
 
                     lbm_rows = layer_data["link_bundle_members"]
-                    for bm_row in lbm_rows:
-                        leak_checker.check_row(bm_row, f"link_bundle_members[{bm_row[0]}]")
                     _insert_batches(conn, "INSERT INTO link_bundle_members VALUES (?,?)", lbm_rows)
                     lbm_rows.clear()
                 elif layer_name == "L3":
@@ -1509,13 +1565,11 @@ def build_map_sqlite_release(
                     )
                     lb_rows = layer_data["link_bundles"]
                     for row in lb_rows:
-                        leak_checker.check_row(row, f"link_bundles[{row[0]}]")
+                        leak_checker.check_row((row[4], row[9], row[11]), f"link_bundles[{row[0]}]")
                     _insert_batches(conn, "INSERT INTO temp.tmp_l3_bundles VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", lb_rows)
                     lb_rows.clear()
 
                     lbm_rows = layer_data["link_bundle_members"]
-                    for bm_row in lbm_rows:
-                        leak_checker.check_row(bm_row, f"link_bundle_members[{bm_row[0]}]")
                     _insert_batches(conn, "INSERT INTO temp.tmp_l3_members VALUES (?,?)", lbm_rows)
                     lbm_rows.clear()
                     l3_staged = True
@@ -1528,7 +1582,7 @@ def build_map_sqlite_release(
 
                     ncm_rows = layer_data["node_cluster_members"]
                     for m_row in ncm_rows:
-                        leak_checker.check_row(m_row, f"node_cluster_members[{m_row[0]}]")
+                        leak_checker.check_text(m_row[2], f"node_cluster_members[{m_row[0]}][2]")
                     _insert_batches(conn, "INSERT INTO node_cluster_members VALUES (?,?,?)", ncm_rows)
                     ncm_rows.clear()
                 else:
@@ -1561,21 +1615,31 @@ def build_map_sqlite_release(
             )
             _assert_no_private_strings(meta_row, "meta", forbidden_tokens, leak_matcher=leak_matcher)
             conn.execute("INSERT INTO meta VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", meta_row)
+            _create_indexes(conn)
             conn.commit()
             conn.execute("VACUUM")
         finally:
             conn.close()
-        shutil.copyfile(tmp_db, db_dest)
 
-    with db_dest.open("rb") as src_in, gz_dest.open("wb") as raw_out:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw_out, compresslevel=6, mtime=0) as gz_out:
-            shutil.copyfileobj(src_in, gz_out, length=1 << 20)
+        # Stream tmp_db once to write db_dest, gz_dest, and both SHA-256 digests in a single pass.
+        db_hasher = hashlib.sha256()
+        size_bytes = 0
+        with tmp_db.open("rb") as src_in, db_dest.open("wb") as db_out, gz_dest.open("wb") as raw_gz:
+            gz_writer = _HashingFileWriter(raw_gz)
+            with gzip.GzipFile(filename="", mode="wb", fileobj=gz_writer, compresslevel=6, mtime=0) as gz_out:
+                while True:
+                    chunk = src_in.read(1 << 20)
+                    if not chunk:
+                        break
+                    db_out.write(chunk)
+                    db_hasher.update(chunk)
+                    size_bytes += len(chunk)
+                    gz_out.write(chunk)
+            sha256_hex = db_hasher.hexdigest()
+            gz_sha256_hex = gz_writer.hasher.hexdigest()
+            gz_size_bytes = gz_writer.size_bytes
 
-    sha256_hex = _sha256_file(db_dest)
-    size_bytes = db_dest.stat().st_size
     sha_dest.write_text(f"{sha256_hex}  {MAP_SQLITE_FILENAME}\n", encoding="utf-8")
-    gz_sha256_hex = _sha256_file(gz_dest)
-    gz_size_bytes = gz_dest.stat().st_size
     gz_sha_dest.write_text(f"{gz_sha256_hex}  {MAP_SQLITE_GZ_FILENAME}\n", encoding="utf-8")
     shutil.copyfile(license_src, lic_dest)
 

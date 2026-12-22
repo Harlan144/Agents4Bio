@@ -147,7 +147,7 @@ def fetch_epmc_licence(pmcid: str) -> str | None:
     """Fetch the ``license`` field from Europe PMC's own search record for ``pmcid``."""
     if not isinstance(pmcid, str) or not PMCID.fullmatch(pmcid):
         raise SearchError(f"{pmcid!r}: not a PMCID (PMC followed by ASCII digits)")
-    payload = _page(f"PMCID:{pmcid}", "*", 5)
+    payload = _page(f"PMCID:{pmcid}", "*", 5, max_attempts=2)
     results = payload["resultList"]["result"]
     for record in results:
         if isinstance(record, dict) and record.get("pmcid") == pmcid:
@@ -396,6 +396,23 @@ class _RefuseRedirect(urllib.request.HTTPRedirectHandler):
 
 _CATALOGUE_GET = catalogue.http_get
 REQUEST_TIMEOUT_SECONDS = 60
+PAGE_MAX_ATTEMPTS = 3
+PAGE_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+PAGE_RETRY_BASE_SECONDS = 1.0
+PAGE_RETRY_MAX_SECONDS = 15.0
+
+
+def _retry_delay_seconds(attempt: int, exc: Exception) -> float:
+    if isinstance(exc, urllib.error.HTTPError) and exc.headers is not None:
+        raw = exc.headers.get("Retry-After")
+        if isinstance(raw, str):
+            try:
+                value = float(raw.strip())
+            except ValueError:
+                value = -1.0
+            if math.isfinite(value) and value >= 0.0:
+                return min(PAGE_RETRY_MAX_SECONDS, value)
+    return min(PAGE_RETRY_MAX_SECONDS, PAGE_RETRY_BASE_SECONDS * (2 ** max(0, attempt - 1)))
 
 
 def _get(url: str) -> bytes:
@@ -413,23 +430,31 @@ def _get(url: str) -> bytes:
     return body
 
 
-def _page(query: str, cursor: str, size: int) -> dict:
+def _page(query: str, cursor: str, size: int, *, max_attempts: int = PAGE_MAX_ATTEMPTS) -> dict:
+    if max_attempts < 1:
+        raise ValueError(f"max_attempts must be at least 1, not {max_attempts!r}")
     url = catalogue.EPMC_SEARCH + "?" + urllib.parse.urlencode(
         {"query": query, "format": "json", "resultType": "core", "pageSize": size, "cursorMark": cursor,
          "sort": SORT})
-    try:
+    for attempt in range(1, max_attempts + 1):
         try:
             with epmc_request_slot():
                 body = _get(url)
-        except urllib.error.HTTPError:
-            raise
-        except (OSError, http.client.HTTPException):
-            # One slow or dropped answer must not lose a whole run; an HTTP error status is not retried.
-            with epmc_request_slot():
-                body = _get(url)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in PAGE_RETRY_STATUSES and attempt < max_attempts:
+                delay = _retry_delay_seconds(attempt, e)
+                e.close()
+                time.sleep(delay)
+                continue
+            raise SearchError(f"Europe PMC could not be reached: {type(e).__name__}: {e}") from e
+        except (OSError, http.client.HTTPException) as e:
+            if attempt < max_attempts:
+                time.sleep(_retry_delay_seconds(attempt, e))
+                continue
+            raise SearchError(f"Europe PMC could not be reached: {type(e).__name__}: {e}") from e
+    try:
         payload = json.loads(body)
-    except (OSError, http.client.HTTPException) as e:
-        raise SearchError(f"Europe PMC could not be reached: {type(e).__name__}: {e}") from e
     except ValueError as e:
         raise SearchError(f"unexpected response: not JSON ({e})") from e
     if (not isinstance(payload, dict) or type(payload.get("hitCount")) is not int or payload["hitCount"] < 0

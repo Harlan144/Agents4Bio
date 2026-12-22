@@ -4063,6 +4063,7 @@ _ENTRY_CACHE_VERSION = "a4b-site-entry-cache-v2"
 _ENTRY_CACHE_YAML_NAMES = ("paper.yaml", "experiments.yaml", "claims.yaml", "links.yaml")
 _ENTRY_CACHE_FILE_RE = re.compile(r"^[0-9a-f]{64}\.json$")
 _ENTRY_CACHE_MODULES = (
+    "src/a4b/_build_cache.py",
     "src/a4b/_common.py",
     "src/a4b/charset.py",
     "src/a4b/contributors.py",
@@ -4211,12 +4212,25 @@ def _paper_id_from_doc(doc: Any, fallback: str) -> str:
     return fallback
 
 
+def _check_demo_doc(entry_dir: Path, doc: Any, demo_root: Path, demo_ids: set[str]) -> None:
+    resolved_parent = entry_dir.resolve()
+    if demo_root == resolved_parent or demo_root in resolved_parent.parents:
+        raise ValueError(f"{entry_dir} is a demo entry; the site never renders demo entries")
+    if not isinstance(doc, dict):
+        return
+    contributor = (doc.get("provenance") or {}).get("contributor")
+    if contributor == "demo_seed" or str(doc.get("paper_id")) in demo_ids:
+        raise ValueError(f"{entry_dir} is a demo entry; the site never renders demo entries")
+
+
 def _load_site_entries(
     papers_root: Path,
     reg: Registry,
     preloaded_papers: dict[Path, Any] | None = None,
     cache_dir: str | Path | None = None,
     only_dirs: set[Path] | None = None,
+    *,
+    check_demo: bool = False,
 ) -> dict[str, Any]:
     """Load stored entries under ``papers_root`` with per-entry validation isolation.
 
@@ -4242,95 +4256,161 @@ def _load_site_entries(
         raise FileNotFoundError(f"no paper.yaml under {papers_root}")
 
     repo = find_repo_root()
+    demo_root: Path | None = None
+    demo_ids: set[str] = set()
+    if check_demo:
+        demo_root = _demo_root()
+        demo_ids = {
+            str(safe_yaml_load(p.read_text(encoding="utf-8")).get("paper_id"))
+            for p in demo_root.rglob("paper.yaml")
+        }
+
     cache_path: Path | None = None
     env_digest: str | None = None
     used_cache_keys: set[str] = set()
+    build_cache: Any = None
     if cache_dir is not None:
+        from a4b._build_cache import BuildCache
+
         cache_path = Path(cache_dir)
         if cache_path.is_symlink():
             raise ValueError(f"cache_dir must not be a symbolic link: {cache_path}")
         cache_path.mkdir(parents=True, exist_ok=True)
         env_digest = _entry_cache_env_digest(repo, reg)
+        build_cache = BuildCache(cache_path)
+        build_cache.ensure_namespace_digest("parsed_entries", env_digest)
 
     view_entries: list[dict[str, Any]] = []
     paper_docs: dict[str, dict[str, Any]] = {}
     v02_entries: list[dict[str, Any]] = []
     excluded_entries: list[dict[str, str]] = []
     first_exc: Exception | None = None
+    parsed_to_store: list[tuple[str, Any]] = []
 
-    for entry_dir in entry_dirs:
-        rel_dir = entry_dir.relative_to(papers_root).as_posix() if entry_dir != papers_root else entry_dir.name
-        cache_key: str | None = None
-        cache_file: Path | None = None
-        cached_kind: str | None = None
-        if cache_path is not None and env_digest is not None:
-            cache_key = _entry_cache_key(env_digest, rel_dir, entry_dir)
-            if cache_key is not None:
-                cache_file = cache_path / cache_key[:2] / f"{cache_key}.json"
-                cached_kind = _read_entry_cache(cache_path, cache_file, cache_key)
+    try:
+        key_plan: list[tuple[Path, str, str | None, Path | None, str | None]] = []
+        receipt_hit_keys: list[str] = []
+        for entry_dir in entry_dirs:
+            rel_dir = entry_dir.relative_to(papers_root).as_posix() if entry_dir != papers_root else entry_dir.name
+            cache_key: str | None = None
+            cache_file: Path | None = None
+            cached_kind: str | None = None
+            if cache_path is not None and env_digest is not None:
+                cache_key = _entry_cache_key(env_digest, rel_dir, entry_dir)
+                if cache_key is not None:
+                    cache_file = cache_path / cache_key[:2] / f"{cache_key}.json"
+                    cached_kind = _read_entry_cache(cache_path, cache_file, cache_key)
+                    if cached_kind == "v02":
+                        receipt_hit_keys.append(cache_key)
+            key_plan.append((entry_dir, rel_dir, cache_key, cache_file, cached_kind))
 
-        paper_yaml = entry_dir / "paper.yaml"
-        paper_doc: Any = _UNSET
-        if not paper_yaml.is_symlink() and paper_yaml.is_file():
-            resolved_paper_yaml = paper_yaml.resolve()
-            if preloaded_papers is not None and resolved_paper_yaml in preloaded_papers:
-                paper_doc = preloaded_papers[resolved_paper_yaml]
-            else:
-                try:
-                    paper_doc = safe_yaml_load(paper_yaml.read_text(encoding="utf-8"))
-                except (OSError, UnicodeDecodeError, yaml.YAMLError):
-                    paper_doc = _UNSET
-        paper_id = _paper_id_from_doc(paper_doc, entry_dir.name)
-        stage = "load"
-        entry_cache_pending: tuple[Path, str, str] | None = None
-        try:
-            if paper_yaml.is_symlink():
-                raise ValueError(f"{paper_yaml} is a symbolic link, not a regular file")
-            if not paper_yaml.is_file():
-                raise FileNotFoundError(f"{paper_yaml} is missing")
-            entry_version(entry_dir, paper_doc=paper_doc)
-            stage = "validate"
-            for name in V02_ENTRY_FILES:
-                fpath = entry_dir / f"{name}.yaml"
-                if fpath.is_symlink():
-                    raise ValueError(f"{fpath} is a symbolic link, not a regular file")
-            skip_validation = cached_kind == "v02"
-            read_doc = read_entry(entry_dir, reg, repo, paper_doc=paper_doc, skip_validation=skip_validation)
-            _entry_contributor_key({"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]})
-            view_doc = view_from_entry(read_doc)
-            view_entries.append(view_doc)
-            v02_entries.append(read_doc)
-            paper_docs[read_doc["paper_id"]] = read_doc["paper"]
-            if skip_validation and cache_key is not None:
-                used_cache_keys.add(cache_key)
-            elif cache_file is not None and cache_key is not None:
-                entry_cache_pending = (cache_file, cache_key, "v02")
-        except _ENTRY_LOAD_ERRORS as exc:
-            if first_exc is None:
-                first_exc = exc
-            excluded_entries.append({
-                "paper_id": paper_id,
-                "folder": rel_dir,
-                "stage": stage,
-                "reason": str(exc) or type(exc).__name__,
-            })
-        if cache_path is not None and entry_cache_pending is not None:
-            pending_file, pending_key, pending_kind = entry_cache_pending
-            try:
-                _write_entry_cache(cache_path, pending_file, pending_key, pending_kind)
-                used_cache_keys.add(pending_key)
-            except (OSError, ValueError, UnicodeEncodeError) as exc:
-                sys.stderr.write(
-                    f"warning: skipping entry cache write for {paper_id}: {type(exc).__name__}\n"
+        cached_parsed: dict[str, Any] = (
+            build_cache.get_many_json("parsed_entries", receipt_hit_keys)
+            if (build_cache is not None and receipt_hit_keys)
+            else {}
+        )
+
+        for entry_dir, rel_dir, cache_key, cache_file, cached_kind in key_plan:
+            paper_yaml = entry_dir / "paper.yaml"
+            cached_doc = cached_parsed.get(cache_key) if (cache_key is not None and cached_kind == "v02") else None
+            if (
+                isinstance(cached_doc, dict)
+                and isinstance(cached_doc.get("paper_id"), str)
+                and isinstance(cached_doc.get("paper"), dict)
+            ):
+                if check_demo and demo_root is not None:
+                    _check_demo_doc(entry_dir, cached_doc["paper"], demo_root, demo_ids)
+                if paper_yaml.is_symlink():
+                    raise ValueError(f"{paper_yaml} is a symbolic link, not a regular file")
+                read_doc = dict(cached_doc)
+                read_doc["dir"] = str(entry_dir)
+                _entry_contributor_key(
+                    {"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]}
                 )
+                view_doc = view_from_entry(read_doc)
+                view_entries.append(view_doc)
+                v02_entries.append(read_doc)
+                paper_docs[read_doc["paper_id"]] = read_doc["paper"]
+                assert cache_key is not None
+                used_cache_keys.add(cache_key)
+                continue
 
-    if not view_entries:
-        if len(excluded_entries) == 1 and first_exc is not None:
-            raise first_exc
-        summary = "; ".join(f"{x['paper_id']} ({x['reason']})" for x in excluded_entries)
-        raise ValueError(f"all {len(excluded_entries)} stored entries under {papers_root} failed validation: {summary}")
+            paper_doc: Any = _UNSET
+            if not paper_yaml.is_symlink() and paper_yaml.is_file():
+                resolved_paper_yaml = paper_yaml.resolve()
+                if preloaded_papers is not None and resolved_paper_yaml in preloaded_papers:
+                    paper_doc = preloaded_papers[resolved_paper_yaml]
+                else:
+                    try:
+                        paper_doc = safe_yaml_load(paper_yaml.read_text(encoding="utf-8"))
+                    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+                        paper_doc = _UNSET
+            if check_demo and demo_root is not None:
+                _check_demo_doc(entry_dir, None if paper_doc is _UNSET else paper_doc, demo_root, demo_ids)
+            paper_id = _paper_id_from_doc(paper_doc, entry_dir.name)
+            stage = "load"
+            entry_cache_pending: tuple[Path, str, str] | None = None
+            try:
+                if paper_yaml.is_symlink():
+                    raise ValueError(f"{paper_yaml} is a symbolic link, not a regular file")
+                if not paper_yaml.is_file():
+                    raise FileNotFoundError(f"{paper_yaml} is missing")
+                entry_version(entry_dir, paper_doc=paper_doc)
+                stage = "validate"
+                for name in V02_ENTRY_FILES:
+                    fpath = entry_dir / f"{name}.yaml"
+                    if fpath.is_symlink():
+                        raise ValueError(f"{fpath} is a symbolic link, not a regular file")
+                skip_validation = cached_kind == "v02"
+                read_doc = read_entry(entry_dir, reg, repo, paper_doc=paper_doc, skip_validation=skip_validation)
+                _entry_contributor_key({"dir": str(entry_dir), "paper_id": read_doc["paper_id"], "paper": read_doc["paper"]})
+                view_doc = view_from_entry(read_doc)
+                view_entries.append(view_doc)
+                v02_entries.append(read_doc)
+                paper_docs[read_doc["paper_id"]] = read_doc["paper"]
+                if cache_key is not None and build_cache is not None:
+                    storable = dict(read_doc)
+                    storable["dir"] = ""
+                    parsed_to_store.append((cache_key, storable))
+                if skip_validation and cache_key is not None:
+                    used_cache_keys.add(cache_key)
+                elif cache_file is not None and cache_key is not None:
+                    entry_cache_pending = (cache_file, cache_key, "v02")
+            except _ENTRY_LOAD_ERRORS as exc:
+                if first_exc is None:
+                    first_exc = exc
+                excluded_entries.append({
+                    "paper_id": paper_id,
+                    "folder": rel_dir,
+                    "stage": stage,
+                    "reason": str(exc) or type(exc).__name__,
+                })
+            if cache_path is not None and entry_cache_pending is not None:
+                pending_file, pending_key, pending_kind = entry_cache_pending
+                try:
+                    _write_entry_cache(cache_path, pending_file, pending_key, pending_kind)
+                    used_cache_keys.add(pending_key)
+                except (OSError, ValueError, UnicodeEncodeError) as exc:
+                    sys.stderr.write(
+                        f"warning: skipping entry cache write for {paper_id}: {type(exc).__name__}\n"
+                    )
 
-    if cache_path is not None and used_cache_keys:
+        if not view_entries:
+            if len(excluded_entries) == 1 and first_exc is not None:
+                raise first_exc
+            summary = "; ".join(f"{x['paper_id']} ({x['reason']})" for x in excluded_entries)
+            raise ValueError(f"all {len(excluded_entries)} stored entries under {papers_root} failed validation: {summary}")
+
+        if build_cache is not None:
+            if parsed_to_store:
+                build_cache.put_many_json("parsed_entries", parsed_to_store)
+            if used_cache_keys and only_dirs is None:
+                build_cache.prune("parsed_entries", used_cache_keys)
+    finally:
+        if build_cache is not None:
+            build_cache.close()
+
+    if cache_path is not None and used_cache_keys and only_dirs is None:
         for shard in cache_path.iterdir():
             if shard.is_symlink() or not shard.is_dir() or len(shard.name) != 2:
                 continue
@@ -4534,12 +4614,48 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         for e in loaded["view_entries"]:
             contrib = _entry_contributor_key({"dir": e.get("dir"), "paper_id": e["paper_id"], "paper": loaded["paper_docs"].get(e["paper_id"])})
             corpus_index.check_contributor_slug_collisions(contrib, exclude_rel_dirs=exclude_rel_dirs)
+    elif cache_dir is not None:
+        loaded = _load_site_entries(papers_path, reg, cache_dir=cache_dir, check_demo=True)
     else:
         preloaded_papers = _refuse_demo(papers_path)
         loaded = _load_site_entries(papers_path, reg, preloaded_papers=preloaded_papers, cache_dir=cache_dir)
     v02_entries = loaded["v02_entries"]
     excluded_entries = loaded["excluded_entries"]
     from a4b.reviews import review_disagreement
+
+    claims_hash_env: str | None = None
+    claims_hash_before: set[tuple[bytes, bool]] = set()
+    if cache_dir is not None:
+        from a4b import claims_hash as _ch, yaml_bounds as _yb
+        from a4b._build_cache import BuildCache
+        import zlib as _zlib
+
+        _hh = hashlib.sha256(b"a4b-claims-hash-cache-v2\0")
+        for _mod in (_ch, _yb):
+            _p = Path(_mod.__file__).resolve()
+            if _p.is_symlink() or not _p.is_file():
+                raise ValueError(f"expected regular module file for claims hash cache digest: {_p}")
+            _raw = _p.read_bytes()
+            _hh.update(_p.name.encode("utf-8") + b"\0" + str(len(_raw)).encode("ascii") + b"\0")
+            _hh.update(_raw)
+        claims_hash_env = _hh.hexdigest()
+        _ch_key_re = re.compile(r"^[01]:[0-9a-f]{64}$")
+        _ch_val_re = re.compile(r"^[0-9a-f]{64}$")
+        with BuildCache(cache_dir) as _bc:
+            _bc.ensure_namespace_digest("claims_hashes", claims_hash_env)
+            _rows = _bc._conn.execute("SELECT key, payload FROM claims_hashes").fetchall()
+            for _k, _blob in _rows:
+                if not isinstance(_k, str) or not _ch_key_re.fullmatch(_k):
+                    raise ValueError(f"corrupt build cache entry claims_hashes[{str(_k)[:16]!r}]")
+                try:
+                    _rec = json.loads(_zlib.decompress(_blob).decode("utf-8"))
+                except (ValueError, UnicodeDecodeError, _zlib.error) as exc:
+                    raise ValueError(f"corrupt build cache entry claims_hashes[{_k[:16]}]: {exc}") from exc
+                if not isinstance(_rec, str) or not _ch_val_re.fullmatch(_rec):
+                    raise ValueError(f"corrupt build cache entry claims_hashes[{_k[:16]}]: invalid digest value")
+                _pair = (bytes.fromhex(_k[2:]), _k.startswith("1:"))
+                _ch._CONTENT_SHA_CACHE[_pair] = _rec
+        claims_hash_before = set(_ch._CONTENT_SHA_CACHE.keys())
 
     stale_reviews: list[dict[str, str]] = []
     tallies = review_and_rerun_tallies(
@@ -4567,7 +4683,20 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         verdicts_by_paper=verdicts_by_paper,
         access_statuses=_paper_access_statuses(loaded["paper_docs"]),
         loaded_verifications_out=loaded_verifications,
+        cache_dir=cache_dir,
     )
+    if cache_dir is not None and claims_hash_env is not None:
+        from a4b import claims_hash as _ch
+        from a4b._build_cache import BuildCache
+
+        _new_items: list[tuple[str, str]] = []
+        for (_raw_dig, _sort_flag), _val in _ch._CONTENT_SHA_CACHE.items():
+            if (_raw_dig, _sort_flag) not in claims_hash_before:
+                _new_items.append((f"{int(_sort_flag)}:{_raw_dig.hex()}", _val))
+        if _new_items:
+            with BuildCache(cache_dir) as _bc:
+                _bc.put_many_json("claims_hashes", _new_items)
+
     stage1_excluded: list[dict[str, str]] = []
     recomputed_by_claim = stage1_claim_evidence_for_dirs(
         [Path(e["dir"]) for e in v02_entries if e.get("dir")],
@@ -4663,6 +4792,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
         persist=False,
         reg=reg,
         repo_root=repo_root,
+        cache_dir=cache_dir,
     )
     quests_doc = quests_summary(
         v02_entries,
@@ -4786,6 +4916,7 @@ def export_site_data(disease_ids: list[str], papers_root: str | Path, views_dir:
             skip_git_history=skip_git_history,
             claims_map_doc=claims,
             consume_v02_entries=True,
+            cache_dir=cache_dir,
         )
         del claims, v02_entries
     return summary

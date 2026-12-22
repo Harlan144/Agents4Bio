@@ -7,6 +7,7 @@ import decimal
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -40,6 +41,7 @@ from a4b.normaliser import read_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.schema_v02 import association_key, entry_marks, label_modification_cue, validate_entry  # noqa: E402
 from a4b.site import claims_map, claims_map_input  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 from ot_synth_fixture import (  # noqa: E402
     HUMAN,
     MOUSE,
@@ -72,8 +74,20 @@ def reg() -> Registry:
 
 
 @pytest.fixture(scope="module")
-def corpus_data(reg: Registry) -> dict[str, Any]:
-    rows, years, left_out = claims_map_input(PAPERS_DIR, reg)
+def corpus_data(reg: Registry, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    all_paper_dirs = sorted(p.parent for p in PAPERS_DIR.glob("*/*/paper.yaml"))
+    sampled_dirs = select_corpus_sample(
+        all_paper_dirs,
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.relative_to(PAPERS_DIR).as_posix(),
+    )
+    if len(sampled_dirs) == len(all_paper_dirs):
+        papers_root = PAPERS_DIR
+    else:
+        papers_root = tmp_path_factory.mktemp("kan146_papers")
+        for src_dir in sampled_dirs:
+            shutil.copytree(src_dir, papers_root / src_dir.relative_to(PAPERS_DIR))
+    rows, years, left_out = claims_map_input(papers_root, reg)
     cm = claims_map(rows, years, left_out, reg)
     by_cid = {r["claim_id"]: r for r in rows}
     return {"rows": rows, "years": years, "left_out": left_out, "cm": cm, "by_cid": by_cid}

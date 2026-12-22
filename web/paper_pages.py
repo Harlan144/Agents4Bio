@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from html import escape as _html_escape
 import json
 import math
@@ -712,6 +713,66 @@ def _empty_shards_output() -> dict[str, str]:
     return validate_paper_shards(out)
 
 
+def _paper_shard_cache_env_digest(repo_root: Path) -> str:
+    h = hashlib.sha256()
+    h.update(b"a4b-paper-shard-cache-v1\0")
+    for rel in (
+        "web/paper_pages.py",
+        "web/site_data.py",
+        "src/a4b/_formatting.py",
+    ):
+        p = repo_root / rel
+        if p.is_file() and not p.is_symlink():
+            raw = p.read_bytes()
+            h.update(rel.encode("utf-8") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+    return h.hexdigest()
+
+
+def _paper_shard_cache_key(
+    env_digest: str,
+    paper_id: str,
+    entry_rel: str,
+    entry_dir: Path,
+    clean_repo: str,
+    exp_paper: dict[str, Any],
+    meta_rec: dict[str, Any],
+    reviews_for_paper: Any,
+    claim_statuses_for_paper: dict[str, str],
+) -> str | None:
+    if entry_dir.is_symlink():
+        return None
+    h = hashlib.sha256()
+    h.update(env_digest.encode("ascii"))
+    h.update(b"\0" + paper_id.encode("utf-8") + b"\0" + entry_rel.encode("utf-8") + b"\0" + clean_repo.encode("utf-8") + b"\0")
+    for fname in ("paper.yaml", "experiments.yaml", "claims.yaml"):
+        fpath = entry_dir / fname
+        if fpath.is_symlink():
+            return None
+        if fpath.is_file():
+            raw = fpath.read_bytes()
+            h.update(b"1\0" + fname.encode("ascii") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+        elif fpath.exists():
+            return None
+        else:
+            h.update(b"0\0" + fname.encode("ascii") + b"\0")
+    h.update(
+        json.dumps(
+            {
+                "ep": exp_paper,
+                "meta": meta_rec,
+                "rev": reviews_for_paper,
+                "st": claim_statuses_for_paper,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode("utf-8")
+    )
+    return h.hexdigest()
+
+
 def build_paper_shards(
     export: dict[str, Any],
     papers_root: Path | None,
@@ -722,6 +783,7 @@ def build_paper_shards(
     format_provenance_fn: Any = None,
     unreadable_out: list[dict[str, str]] | None = None,
     yaml_cache: dict[Path, Any] | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, str]:
     """Build FNV-1a sharded JSON files (`papers/shards/<hh>.json` and `manifest.json`) for exported papers."""
     if papers_root is None:
@@ -757,172 +819,235 @@ def build_paper_shards(
 
     shards: dict[str, dict[str, dict[str, Any]]] = {}
     paper_count = 0
+    build_cache: Any = None
+    shard_env_digest: str | None = None
+    used_shard_keys: set[str] = set()
+    shards_to_store: list[tuple[str, Any]] = []
+    if cache_dir is not None:
+        from a4b._build_cache import BuildCache
+        from a4b.registry import find_repo_root
 
-    for exp_paper in listed_papers:
-        raw_pid = str(exp_paper.get("paper_id") or "").strip()
-        paper_id = _clean_text(raw_pid)
-        if (
-            not paper_id
-            or paper_id in DEMO_PAPER_IDS
-            or paper_id.startswith("PMC_DEMO")
-            or raw_pid in excluded_ids
-            or paper_id in excluded_ids
-        ):
-            continue
+        build_cache = BuildCache(cache_dir)
+        shard_env_digest = _paper_shard_cache_env_digest(find_repo_root(Path(__file__).resolve().parent))
+        build_cache.ensure_namespace_digest("paper_shards", shard_env_digest)
 
-        entry_rel = _safe_entry_rel(exp_paper.get("entry_rel"))
-        if entry_rel is None:
-            raise ValueError(f"listed paper {paper_id!r} has missing or unsafe entry_rel: {exp_paper.get('entry_rel')!r}")
+    status_by_paper: dict[str, dict[str, str]] = {}
+    if build_cache is not None:
+        for qcid, vstat in claim_statuses.items():
+            pid_part = qcid.split(".", 1)[0]
+            status_by_paper.setdefault(pid_part, {})[qcid] = vstat
 
-        entry_dir = _safe_entry_dir(root_path, resolved_root, entry_rel)
-        if entry_dir is None:
-            continue
-        entry_errors: list[dict[str, str]] = []
-        p_doc = _read_entry_yaml(
-            entry_dir / "paper.yaml", paper_id=paper_id, required=True, errors=entry_errors, yaml_cache=yaml_cache
-        )
-        e_doc = _read_entry_yaml(
-            entry_dir / "experiments.yaml", paper_id=paper_id, required=False, errors=entry_errors, yaml_cache=yaml_cache
-        )
-        c_doc = _read_entry_yaml(
-            entry_dir / "claims.yaml", paper_id=paper_id, required=False, errors=entry_errors, yaml_cache=yaml_cache
-        )
-
-        contexts_by_id: dict[str, dict[str, Any]] = {}
-        if e_doc is not None:
-            raw_contexts = e_doc.get("contexts")
-            if raw_contexts is not None and not isinstance(raw_contexts, list):
-                entry_errors.append({"paper_id": paper_id, "file": "experiments.yaml", "reason": "invalid_structure"})
-            else:
-                for ctx in raw_contexts or []:
-                    if isinstance(ctx, dict) and ctx.get("context_id"):
-                        contexts_by_id[str(ctx["context_id"])] = ctx
-
-        raw_claims_list: list[Any] = []
-        if c_doc is not None:
-            raw_claims = c_doc.get("claims")
-            if raw_claims is not None and not isinstance(raw_claims, list):
-                entry_errors.append({"paper_id": paper_id, "file": "claims.yaml", "reason": "invalid_structure"})
-            elif isinstance(raw_claims, list):
-                raw_claims_list = raw_claims
-
-        if entry_errors or p_doc is None:
-            if unreadable_out is not None:
-                unreadable_out.extend(entry_errors)
-            continue
-
-        prov = p_doc.get("provenance") if isinstance(p_doc.get("provenance"), dict) else {}
-        contributor = _clean_text(prov.get("contributor"))
-        if contributor == "demo_seed":
-            continue
-        if not contributor:
-            contributor = _clean_text(exp_paper.get("contributor"))
-        meta_rec = meta_by_paper.get(paper_id) or {}
-        if meta_rec.get("has_provenance"):
-            agent = meta_rec.get("agent_tool") if prov.get("agent") is not None else None
-            fam = meta_rec.get("model_family")
-            lbl = meta_rec.get("model_label")
-            if lbl in ("unlisted version", "version not given") and fam:
-                model = f"{fam} ({lbl})"
-            elif lbl:
-                model = lbl
-            else:
-                model = fam
-        elif format_provenance_fn is not None and prov:
-            agent, model = format_provenance_fn(prov)
-        else:
-            agent = _clean_text(prov.get("agent"))
-            model = _clean_text(prov.get("model"))
-
-        access_status = _clean_text(p_doc.get("access_status"))
-
-        missing = any(
-            isinstance(rc, dict)
-            and (rcid := _clean_text(rc.get("claim_id")))
-            and qualified_id(paper_id, rcid) not in claim_statuses
-            for rc in raw_claims_list
-        )
-        if missing:
-            for k, v in resolve_papers_verification_statuses(
-                root_path, only_dirs={entry_dir.resolve()}
-            ).items():
-                claim_statuses.setdefault(k, v)
-
-        claims_out: list[dict[str, Any]] = []
-        for raw_claim in raw_claims_list:
-            if not isinstance(raw_claim, dict):
+    try:
+        shard_plan: list[tuple[dict[str, Any], str, str, Path, str | None]] = []
+        lookup_shard_keys: list[str] = []
+        for exp_paper in listed_papers:
+            raw_pid = str(exp_paper.get("paper_id") or "").strip()
+            paper_id = _clean_text(raw_pid)
+            if (
+                not paper_id
+                or paper_id in DEMO_PAPER_IDS
+                or paper_id.startswith("PMC_DEMO")
+                or raw_pid in excluded_ids
+                or paper_id in excluded_ids
+            ):
                 continue
-            cid = _clean_text(raw_claim.get("claim_id")) or ""
-            ctx_id = _clean_text(raw_claim.get("context_id"))
-            raw_ctx = contexts_by_id.get(ctx_id) if ctx_id else None
-            raw_loc = raw_claim.get("locator")
-            claim_rec: dict[str, Any] = {
-                "id": cid,
-                "sentence": _format_claim_sentence(raw_claim),
-                "direction": _clean_text(raw_claim.get("direction")) or "not_stated",
-                "significance": _clean_text(raw_claim.get("significance")) or "not_reported",
-                "claim_type": _clean_text(raw_claim.get("claim_type")) or "",
-                "author_certainty": _clean_text(raw_claim.get("author_certainty")) or "",
-                "verification_status": claim_statuses.get(
-                    qualified_id(paper_id, cid),
-                    "unverified",
-                ),
-                "qualifiers": _format_qualifiers(raw_claim.get("qualifiers")),
-                "context": _format_claim_context(raw_ctx, format_context_fn),
-                "locator": _format_locator(raw_loc),
-                "stats": _format_stats(raw_claim.get("reported_stats")),
-            }
-            claims_out.append(claim_rec)
+            entry_rel = _safe_entry_rel(exp_paper.get("entry_rel"))
+            if entry_rel is None:
+                raise ValueError(f"listed paper {paper_id!r} has missing or unsafe entry_rel: {exp_paper.get('entry_rel')!r}")
+            entry_dir = _safe_entry_dir(root_path, resolved_root, entry_rel)
+            if entry_dir is None:
+                continue
+            s_ck: str | None = None
+            if build_cache is not None and shard_env_digest is not None:
+                s_ck = _paper_shard_cache_key(
+                    shard_env_digest,
+                    paper_id,
+                    entry_rel,
+                    entry_dir,
+                    clean_repo,
+                    exp_paper,
+                    meta_by_paper.get(paper_id) or {},
+                    reviews_by_paper.get(paper_id),
+                    status_by_paper.get(paper_id) or {},
+                )
+                if s_ck is not None:
+                    lookup_shard_keys.append(s_ck)
+            shard_plan.append((exp_paper, paper_id, entry_rel, entry_dir, s_ck))
 
-        pmcid = _clean_text(p_doc.get("pmcid")) or (paper_id if SAFE_PMCID_RE.fullmatch(paper_id) else None)
-        epmc_url = (
-            _validate_https_prefix(f"https://europepmc.org/article/PMC/{pmcid}", "https://europepmc.org/")
-            if pmcid and SAFE_PMCID_RE.fullmatch(pmcid)
-            else None
+        cached_shards: dict[str, Any] = (
+            build_cache.get_many_json("paper_shards", lookup_shard_keys)
+            if (build_cache is not None and lookup_shard_keys)
+            else {}
         )
-        github_url = (
-            _validate_https_prefix(
-                f"https://github.com/{clean_repo}/tree/main/{entry_rel}",
-                "https://github.com/",
+
+        for exp_paper, paper_id, entry_rel, entry_dir, s_ck in shard_plan:
+            cached_rec = cached_shards.get(s_ck) if s_ck is not None else None
+            if isinstance(cached_rec, dict) and isinstance(cached_rec.get("record"), dict):
+                shard_key = paper_shard_key(paper_id)
+                shards.setdefault(shard_key, {})[paper_id] = cached_rec["record"]
+                paper_count += 1
+                assert s_ck is not None
+                used_shard_keys.add(s_ck)
+                continue
+
+            entry_errors: list[dict[str, str]] = []
+            p_doc = _read_entry_yaml(
+                entry_dir / "paper.yaml", paper_id=paper_id, required=True, errors=entry_errors, yaml_cache=yaml_cache
             )
-            if clean_repo
-            else None
-        )
-        raw_doi = _clean_text(p_doc.get("doi"))
-        doi = raw_doi if raw_doi and DOI_RE.fullmatch(raw_doi) else None
-        raw_year = p_doc.get("year")
-        year = raw_year if isinstance(raw_year, int) and not isinstance(raw_year, bool) else None
-        raw_license = p_doc.get("license")
-        if raw_license is None:
-            raw_license = p_doc.get("licence")
-        license_txt = _clean_text(raw_license)
-        retracted = bool(p_doc.get("retracted") is True or exp_paper.get("retracted") is True)
-        depth = str(meta_rec.get("depth") or "Text")
+            e_doc = _read_entry_yaml(
+                entry_dir / "experiments.yaml", paper_id=paper_id, required=False, errors=entry_errors, yaml_cache=yaml_cache
+            )
+            c_doc = _read_entry_yaml(
+                entry_dir / "claims.yaml", paper_id=paper_id, required=False, errors=entry_errors, yaml_cache=yaml_cache
+            )
 
-        record: dict[str, Any] = {
-            "paper_id": paper_id,
-            "title": _clean_text(p_doc.get("title")) or _clean_text(exp_paper.get("title")) or paper_id,
-            "authors": _format_authors(p_doc.get("authors")),
-            "year": year,
-            "journal": _clean_text(p_doc.get("journal")) or _clean_text(exp_paper.get("journal")),
-            "doi": doi,
-            "access_status": access_status,
-            "license": license_txt,
-            "retracted": retracted,
-            "entry_rel": entry_rel,
-            "github_url": github_url,
-            "epmc_url": epmc_url,
-            "contributor": contributor,
-            "agent": agent,
-            "model": model,
-            "depth": depth,
-            "reviews": _summarize_reviews(reviews_by_paper.get(paper_id)),
-            "claims": claims_out,
-        }
+            contexts_by_id: dict[str, dict[str, Any]] = {}
+            if e_doc is not None:
+                raw_contexts = e_doc.get("contexts")
+                if raw_contexts is not None and not isinstance(raw_contexts, list):
+                    entry_errors.append({"paper_id": paper_id, "file": "experiments.yaml", "reason": "invalid_structure"})
+                else:
+                    for ctx in raw_contexts or []:
+                        if isinstance(ctx, dict) and ctx.get("context_id"):
+                            contexts_by_id[str(ctx["context_id"])] = ctx
 
-        shard_key = paper_shard_key(paper_id)
-        shards.setdefault(shard_key, {})[paper_id] = record
-        paper_count += 1
+            raw_claims_list: list[Any] = []
+            if c_doc is not None:
+                raw_claims = c_doc.get("claims")
+                if raw_claims is not None and not isinstance(raw_claims, list):
+                    entry_errors.append({"paper_id": paper_id, "file": "claims.yaml", "reason": "invalid_structure"})
+                elif isinstance(raw_claims, list):
+                    raw_claims_list = raw_claims
+
+            if entry_errors or p_doc is None:
+                if unreadable_out is not None:
+                    unreadable_out.extend(entry_errors)
+                continue
+
+            prov = p_doc.get("provenance") if isinstance(p_doc.get("provenance"), dict) else {}
+            contributor = _clean_text(prov.get("contributor"))
+            if contributor == "demo_seed":
+                continue
+            if not contributor:
+                contributor = _clean_text(exp_paper.get("contributor"))
+            meta_rec = meta_by_paper.get(paper_id) or {}
+            if meta_rec.get("has_provenance"):
+                agent = meta_rec.get("agent_tool") if prov.get("agent") is not None else None
+                fam = meta_rec.get("model_family")
+                lbl = meta_rec.get("model_label")
+                if lbl in ("unlisted version", "version not given") and fam:
+                    model = f"{fam} ({lbl})"
+                elif lbl:
+                    model = lbl
+                else:
+                    model = fam
+            elif format_provenance_fn is not None and prov:
+                agent, model = format_provenance_fn(prov)
+            else:
+                agent = _clean_text(prov.get("agent"))
+                model = _clean_text(prov.get("model"))
+
+            access_status = _clean_text(p_doc.get("access_status"))
+
+            missing = any(
+                isinstance(rc, dict)
+                and (rcid := _clean_text(rc.get("claim_id")))
+                and qualified_id(paper_id, rcid) not in claim_statuses
+                for rc in raw_claims_list
+            )
+            if missing:
+                for k, v in resolve_papers_verification_statuses(
+                    root_path, only_dirs={entry_dir.resolve()}
+                ).items():
+                    claim_statuses.setdefault(k, v)
+
+            claims_out: list[dict[str, Any]] = []
+            for raw_claim in raw_claims_list:
+                if not isinstance(raw_claim, dict):
+                    continue
+                cid = _clean_text(raw_claim.get("claim_id")) or ""
+                ctx_id = _clean_text(raw_claim.get("context_id"))
+                raw_ctx = contexts_by_id.get(ctx_id) if ctx_id else None
+                raw_loc = raw_claim.get("locator")
+                claim_rec: dict[str, Any] = {
+                    "id": cid,
+                    "sentence": _format_claim_sentence(raw_claim),
+                    "direction": _clean_text(raw_claim.get("direction")) or "not_stated",
+                    "significance": _clean_text(raw_claim.get("significance")) or "not_reported",
+                    "claim_type": _clean_text(raw_claim.get("claim_type")) or "",
+                    "author_certainty": _clean_text(raw_claim.get("author_certainty")) or "",
+                    "verification_status": claim_statuses.get(
+                        qualified_id(paper_id, cid),
+                        "unverified",
+                    ),
+                    "qualifiers": _format_qualifiers(raw_claim.get("qualifiers")),
+                    "context": _format_claim_context(raw_ctx, format_context_fn),
+                    "locator": _format_locator(raw_loc),
+                    "stats": _format_stats(raw_claim.get("reported_stats")),
+                }
+                claims_out.append(claim_rec)
+
+            pmcid = _clean_text(p_doc.get("pmcid")) or (paper_id if SAFE_PMCID_RE.fullmatch(paper_id) else None)
+            epmc_url = (
+                _validate_https_prefix(f"https://europepmc.org/article/PMC/{pmcid}", "https://europepmc.org/")
+                if pmcid and SAFE_PMCID_RE.fullmatch(pmcid)
+                else None
+            )
+            github_url = (
+                _validate_https_prefix(
+                    f"https://github.com/{clean_repo}/tree/main/{entry_rel}",
+                    "https://github.com/",
+                )
+                if clean_repo
+                else None
+            )
+            raw_doi = _clean_text(p_doc.get("doi"))
+            doi = raw_doi if raw_doi and DOI_RE.fullmatch(raw_doi) else None
+            raw_year = p_doc.get("year")
+            year = raw_year if isinstance(raw_year, int) and not isinstance(raw_year, bool) else None
+            raw_license = p_doc.get("license")
+            if raw_license is None:
+                raw_license = p_doc.get("licence")
+            license_txt = _clean_text(raw_license)
+            retracted = bool(p_doc.get("retracted") is True or exp_paper.get("retracted") is True)
+            depth = str(meta_rec.get("depth") or "Text")
+
+            record: dict[str, Any] = {
+                "paper_id": paper_id,
+                "title": _clean_text(p_doc.get("title")) or _clean_text(exp_paper.get("title")) or paper_id,
+                "authors": _format_authors(p_doc.get("authors")),
+                "year": year,
+                "journal": _clean_text(p_doc.get("journal")) or _clean_text(exp_paper.get("journal")),
+                "doi": doi,
+                "access_status": access_status,
+                "license": license_txt,
+                "retracted": retracted,
+                "entry_rel": entry_rel,
+                "github_url": github_url,
+                "epmc_url": epmc_url,
+                "contributor": contributor,
+                "agent": agent,
+                "model": model,
+                "depth": depth,
+                "reviews": _summarize_reviews(reviews_by_paper.get(paper_id)),
+                "claims": claims_out,
+            }
+
+            shard_key = paper_shard_key(paper_id)
+            shards.setdefault(shard_key, {})[paper_id] = record
+            paper_count += 1
+            if s_ck is not None and build_cache is not None and not missing:
+                shards_to_store.append((s_ck, {"record": record}))
+                used_shard_keys.add(s_ck)
+
+        if build_cache is not None:
+            if shards_to_store:
+                build_cache.put_many_json("paper_shards", shards_to_store)
+            if used_shard_keys:
+                build_cache.prune("paper_shards", used_shard_keys)
+    finally:
+        if build_cache is not None:
+            build_cache.close()
 
     out: dict[str, str] = {}
     for shard_key in sorted(shards):

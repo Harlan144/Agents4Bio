@@ -759,6 +759,47 @@ def unverified_claim_ids(statuses: dict[str, str]) -> list[str]:
     return [qid for qid, status in statuses.items() if status == DEFAULT_VERIFICATION_STATUS]
 
 
+def _verif_cache_env_digest(repo_root: Path | None) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    h.update(b"a4b-verif-cache-v1\0")
+    root = Path(repo_root) if repo_root is not None else find_repo_root()
+    for rel in (
+        "src/a4b/verification.py",
+        "src/a4b/claims_hash.py",
+        "src/a4b/yaml_bounds.py",
+    ):
+        p = root / rel
+        if p.is_file() and not p.is_symlink():
+            raw = p.read_bytes()
+            h.update(rel.encode("utf-8") + b"\0" + str(len(raw)).encode("ascii") + b"\0")
+            h.update(raw)
+    return h.hexdigest()
+
+
+def _verif_cache_key(
+    env_digest: str,
+    paper_id: str,
+    access_status: str,
+    v_raw: bytes,
+    claims_raw: bytes | None,
+) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    h.update(env_digest.encode("ascii"))
+    h.update(b"\0" + paper_id.encode("utf-8") + b"\0" + access_status.encode("utf-8") + b"\0")
+    h.update(str(len(v_raw)).encode("ascii") + b"\0")
+    h.update(v_raw)
+    if claims_raw is None:
+        h.update(b"\0N\0")
+    else:
+        h.update(b"\0C" + str(len(claims_raw)).encode("ascii") + b"\0")
+        h.update(claims_raw)
+    return h.hexdigest()
+
+
 def resolve_papers_verification_statuses(
     papers_root: str | Path | None,
     entries: list[dict[str, Any]] | None = None,
@@ -771,6 +812,7 @@ def resolve_papers_verification_statuses(
     confirmations_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
     access_statuses: dict[str, str] | None = None,
     loaded_verifications_out: dict[tuple[str, str, str, str | None], dict[str, Any] | None] | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, str]:
     """Compute `{qualified_claim_id: verification_status}` from system artifacts, reviews, and hash confirmations."""
     from a4b.confirmations import paper_confirmation_verdicts
@@ -804,39 +846,132 @@ def resolve_papers_verification_statuses(
     if entries is not None:
         vdir_str = str(vdir) if vdir is not None else None
         seen_machine: dict[tuple[str, str | None, str], set[str]] = {}
-        for entry in entries:
-            paper_id, qids, pdir = _entry_claim_ids(entry)
-            if not paper_id:
-                continue
-            access_status = _entry_access_status(
-                pdir, entry, paper_id=paper_id, access_statuses=access_statuses
-            )
-            cache_key = (paper_id, str(pdir) if pdir is not None else None, access_status)
-            machine_set = seen_machine.get(cache_key)
-            if machine_set is None:
-                if vdir is not None:
-                    claims_raw: bytes | None = None
+        build_cache: Any = None
+        verif_env_digest: str | None = None
+        used_verif_keys: set[str] = set()
+        verif_to_store: list[tuple[str, Any]] = []
+        cached_verif_map: dict[str, Any] = {}
+        pending_plans: dict[tuple[str, str | None, str], tuple[str, list[str], Path | None, str, str | None, bytes | None, bytes | None]] = {}
+
+        if cache_dir is not None and vdir is not None:
+            from a4b._build_cache import BuildCache
+
+            build_cache = BuildCache(cache_dir)
+            verif_env_digest = _verif_cache_env_digest(Path(repo_root) if repo_root is not None else None)
+            build_cache.ensure_namespace_digest("verif_state", verif_env_digest)
+
+        try:
+            # First pass: read raw bytes only for unique entries when cache is enabled so we batch SQLite lookups.
+            if build_cache is not None and vdir is not None and verif_env_digest is not None:
+                vdir_path = Path(vdir)
+                lookup_keys: list[str] = []
+                for entry in entries:
+                    paper_id, _qids, pdir = _entry_claim_ids(entry)
+                    if not paper_id:
+                        continue
+                    access_status = _entry_access_status(
+                        pdir, entry, paper_id=paper_id, access_statuses=access_statuses
+                    )
+                    ck = (paper_id, str(pdir) if pdir is not None else None, access_status)
+                    if ck in pending_plans:
+                        continue
+                    if not isinstance(paper_id, str) or not _SAFE_PAPER_ID_RE.fullmatch(paper_id):
+                        pending_plans[ck] = (paper_id, [], pdir, access_status, None, None, None)
+                        continue
+                    if vdir_path.is_symlink():
+                        raise ValueError(f"verifications_dir must not be a symbolic link: {vdir_path}")
+                    vpath = vdir_path / f"{paper_id}.claims.json"
+                    if vpath.is_symlink():
+                        raise ValueError(f"verification artifact must not be a symbolic link: {vpath}")
+                    if not vpath.exists():
+                        pending_plans[ck] = (paper_id, [], pdir, access_status, None, None, None)
+                        continue
+                    v_raw = read_regular_file(vpath, max_bytes=MAX_VERIFICATION_JSON_BYTES)
+                    claims_raw_val: bytes | None = None
                     if pdir is not None:
                         cpath = pdir / "claims.yaml"
                         if cpath.is_file() and not cpath.is_symlink():
-                            claims_raw = read_regular_file(cpath, max_bytes=5_000_000)
-                    loaded = load_claim_verifications(
-                        paper_id, vdir, claims_raw=claims_raw, access_status=access_status
-                    )
-                    if loaded_verifications_out is not None and vdir_str is not None:
-                        loaded_verifications_out[
-                            (paper_id, str(pdir) if pdir is not None else "", vdir_str, access_status or None)
-                        ] = loaded
-                    machine_set = loaded["machine_verified"] if loaded is not None else set()
-                else:
-                    machine_set = set()
-                seen_machine[cache_key] = machine_set
-            paper_verdicts = combined_verdicts.get(paper_id, {})
-            for qid in qids:
-                statuses[qid] = derive_claim_verification_status(
-                    machine_verified=qid in machine_set,
-                    verdicts=paper_verdicts.get(qid, []),
+                            claims_raw_val = read_regular_file(cpath, max_bytes=5_000_000)
+                    v_ck = _verif_cache_key(verif_env_digest, paper_id, access_status, v_raw, claims_raw_val)
+                    pending_plans[ck] = (paper_id, [], pdir, access_status, v_ck, v_raw, claims_raw_val)
+                    lookup_keys.append(v_ck)
+                if lookup_keys:
+                    cached_verif_map = build_cache.get_many_json("verif_state", lookup_keys)
+
+            for entry in entries:
+                paper_id, qids, pdir = _entry_claim_ids(entry)
+                if not paper_id:
+                    continue
+                access_status = _entry_access_status(
+                    pdir, entry, paper_id=paper_id, access_statuses=access_statuses
                 )
+                cache_key = (paper_id, str(pdir) if pdir is not None else None, access_status)
+                machine_set = seen_machine.get(cache_key)
+                if machine_set is None:
+                    if vdir is not None:
+                        plan = pending_plans.get(cache_key)
+                        if plan is not None and plan[4] is not None:
+                            v_ck = plan[4]
+                            cached_loaded = cached_verif_map.get(v_ck)
+                            if isinstance(cached_loaded, dict) and cached_loaded.get("paper_id") == paper_id:
+                                loaded = {
+                                    **cached_loaded,
+                                    "machine_verified": set(cached_loaded.get("machine_verified") or ()),
+                                }
+                                used_verif_keys.add(v_ck)
+                            else:
+                                loaded = load_claim_verifications(
+                                    paper_id, vdir, claims_raw=plan[6], access_status=access_status
+                                )
+                                if loaded is not None:
+                                    verif_to_store.append(
+                                        (
+                                            v_ck,
+                                            {
+                                                **loaded,
+                                                "machine_verified": sorted(loaded["machine_verified"]),
+                                            },
+                                        )
+                                    )
+                                    used_verif_keys.add(v_ck)
+                        elif plan is not None and plan[4] is None:
+                            loaded = None
+                        else:
+                            vpath = Path(vdir) / f"{paper_id}.claims.json"
+                            if not Path(vdir).is_symlink() and not vpath.exists() and not vpath.is_symlink():
+                                loaded = None
+                            else:
+                                claims_raw: bytes | None = None
+                                if pdir is not None:
+                                    cpath = pdir / "claims.yaml"
+                                    if cpath.is_file() and not cpath.is_symlink():
+                                        claims_raw = read_regular_file(cpath, max_bytes=5_000_000)
+                                loaded = load_claim_verifications(
+                                    paper_id, vdir, claims_raw=claims_raw, access_status=access_status
+                                )
+                        if loaded_verifications_out is not None and vdir_str is not None:
+                            loaded_verifications_out[
+                                (paper_id, str(pdir) if pdir is not None else "", vdir_str, access_status or None)
+                            ] = loaded
+                        machine_set = loaded["machine_verified"] if loaded is not None else set()
+                    else:
+                        machine_set = set()
+                    seen_machine[cache_key] = machine_set
+                paper_verdicts = combined_verdicts.get(paper_id, {})
+                for qid in qids:
+                    statuses[qid] = derive_claim_verification_status(
+                        machine_verified=qid in machine_set,
+                        verdicts=paper_verdicts.get(qid, []),
+                    )
+
+            if build_cache is not None:
+                if verif_to_store:
+                    build_cache.put_many_json("verif_state", verif_to_store)
+                if used_verif_keys and only_dirs is None:
+                    build_cache.prune("verif_state", used_verif_keys)
+        finally:
+            if build_cache is not None:
+                build_cache.close()
         return statuses
 
     if root_path is None or not root_path.is_dir():

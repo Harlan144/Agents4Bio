@@ -8,10 +8,12 @@ on:
     branches:
       - main
   # A pull request that only touches papers/ is left to the paper gate, which runs the paper and data checkers, the
-  # path-leak check and a site export dry run itself.
+  # path-leak check and a site export dry run itself. A pull request that only touches trusted_verifications/ is
+  # published by trusted_verifications.yml, which validates the schema and runs the path-leak check before merging.
   pull_request:
     paths-ignore:
       - "papers/**"
+      - "trusted_verifications/**"
 
 concurrency:
   group: ci-${{ github.ref }}

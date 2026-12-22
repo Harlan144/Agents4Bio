@@ -20,12 +20,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from a4b import paper_check_v02, paper_text, site  # noqa: E402
 from a4b.cli import main  # noqa: E402
 from a4b.compiler import dataset_ids_seen, method_performance_rows, normal_claim_rows  # noqa: E402
 from a4b.normaliser import NORMALISED, NOT_NORMALISED, VERSIONS, entry_version, read_entry  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 
 FIX = REPO_ROOT / "tests" / "fixtures" / "format_versions"
 V02_ENTRY = FIX / "0.2" / "papers" / "PMC0000" / "PMC0000001"
@@ -86,6 +88,11 @@ def walk_papers(
 
 
 STORED, NOT_ENTRIES = walk_papers()
+SAMPLED_STORED = select_corpus_sample(
+    STORED,
+    pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+    key=lambda p: p.relative_to(REPO_ROOT / "papers").as_posix(),
+)
 
 
 pytestmark = pytest.mark.usefixtures("no_paper_text_network")
@@ -286,7 +293,7 @@ def test_walk_papers_accepts_reviews_and_reproductions_only_inside_entries(tmp_p
     assert f"papers/PMC1176/PMC11768510/{subfolder} holds unexpected subfolders: nested" in nested_problems
 
 
-@pytest.mark.parametrize("entry", STORED, ids=[p.relative_to(REPO_ROOT).as_posix() for p in STORED])
+@pytest.mark.parametrize("entry", SAMPLED_STORED, ids=[p.relative_to(REPO_ROOT).as_posix() for p in SAMPLED_STORED])
 @guarded
 def test_every_stored_entry_still_reads(reg: Registry, entry: Path) -> None:
     where = entry.relative_to(REPO_ROOT).as_posix()

@@ -80,11 +80,19 @@ from a4b.server.fts import (
     validate_fts_db,
     validate_map_sqlite_no_quotes,
 )
+from a4b.server.entity_disease_api import (
+    DatabaseUnavailableError,
+    get_disease,
+    get_node,
+    list_diseases,
+    validate_disease_sort,
+)
 from a4b.server.paper_api import (
     DEFAULT_LIMIT as PAPER_API_DEFAULT_LIMIT,
     get_contributor,
     get_paper,
     list_papers,
+    validate_substring_query,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -388,6 +396,30 @@ _API_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"
 
 def _api_json(status_code: int, content: dict[str, Any]) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=content, headers=_API_HEADERS)
+
+
+def _cached_api_json_response(
+    request: Request,
+    *,
+    etag_commit: str,
+    route_key: str,
+    payload: dict[str, Any],
+) -> Response:
+    etag = compute_feed_etag(etag_commit, route_key)
+    cache_headers = {
+        "ETag": etag,
+        "Cache-Control": CACHE_CONTROL_PUBLIC,
+        "X-Content-Type-Options": "nosniff",
+    }
+    if etag_matches(request.headers.get("if-none-match"), etag):
+        return Response(content=b"", status_code=304, headers=cache_headers)
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    return Response(
+        content=b"" if request.method == "HEAD" else body,
+        status_code=200,
+        media_type="application/json",
+        headers={**cache_headers, "Content-Length": str(len(body))},
+    )
 
 
 def _resolve_fts_db_path(
@@ -854,6 +886,92 @@ def create_app(
             if result is None:
                 return _api_json(404, {"error": "contributor not found"})
             return _api_json(200, result)
+
+        @fastapi_app.api_route("/api/v1/diseases", methods=["GET", "HEAD"])
+        def api_v1_diseases(request: Request) -> Response:
+            qp = request.query_params
+            try:
+                raw_q = qp.get("q")
+                norm_q = validate_substring_query(raw_q) or ""
+                norm_sort = validate_disease_sort(qp.get("sort", "claims"))
+                commit, result = list_diseases(
+                    db_path,
+                    q=raw_q,
+                    sort=norm_sort,
+                    limit=qp.get("limit", PAPER_API_DEFAULT_LIMIT),
+                    offset=qp.get("offset", 0),
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except DatabaseUnavailableError as exc:
+                return _api_json(503, {"error": str(exc)})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            route_key = (
+                f"/api/v1/diseases?limit={result['limit']}&offset={result['offset']}"
+                f"&q={urllib.parse.quote(norm_q, safe='')}&sort={result['sort']}"
+            )
+            return _cached_api_json_response(request, etag_commit=commit, route_key=route_key, payload=result)
+
+        @fastapi_app.api_route("/api/v1/diseases/{disease_id}", methods=["GET", "HEAD"])
+        def api_v1_disease_detail(request: Request, disease_id: str) -> Response:
+            qp = request.query_params
+            try:
+                commit, result = get_disease(
+                    db_path,
+                    disease_id,
+                    limit=qp.get("limit", PAPER_API_DEFAULT_LIMIT),
+                    offset=qp.get("offset", 0),
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except DatabaseUnavailableError as exc:
+                return _api_json(503, {"error": str(exc)})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            if result is None:
+                return _api_json(404, {"error": "disease not found"})
+            route_key = (
+                f"/api/v1/diseases/{result['disease_id']}"
+                f"?limit={result['limit']}&offset={result['offset']}"
+            )
+            return _cached_api_json_response(request, etag_commit=commit, route_key=route_key, payload=result)
+
+        @fastapi_app.api_route("/api/v1/nodes/{node_id}", methods=["GET", "HEAD"])
+        def api_v1_node_detail(request: Request, node_id: str) -> Response:
+            qp = request.query_params
+            try:
+                commit, result = get_node(
+                    db_path,
+                    node_id,
+                    limit=qp.get("limit", PAPER_API_DEFAULT_LIMIT),
+                    offset=qp.get("offset", 0),
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except DatabaseUnavailableError as exc:
+                return _api_json(503, {"error": str(exc)})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            if result is None:
+                return _api_json(404, {"error": "node not found"})
+            route_key = (
+                f"/api/v1/nodes/{result['node_id']}"
+                f"?limit={result['limit']}&offset={result['offset']}"
+            )
+            return _cached_api_json_response(request, etag_commit=commit, route_key=route_key, payload=result)
 
     if disease_service is not None:
         @fastapi_app.api_route("/api/disease", methods=["GET", "HEAD"])

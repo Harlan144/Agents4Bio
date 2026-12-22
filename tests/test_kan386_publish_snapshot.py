@@ -300,11 +300,19 @@ def test_bad_schema_version_rejected(tmp_path: Path, bad_schema: object) -> None
         pps.verify_snapshot(snap_dir)
 
 
-@pytest.mark.parametrize("bad_commit", ["abc123", COMMIT_A.upper(), "z" * 40])
+@pytest.mark.parametrize("bad_commit", ["", "abc123", "abcdefg", "a" * 41, COMMIT_A.upper(), "z" * 40])
 def test_bad_build_commit_rejected(tmp_path: Path, bad_commit: str) -> None:
     snap_dir = _write_snapshot(tmp_path / "snap", build_commit=bad_commit)
     with pytest.raises(pps.PublishError, match="build_commit"):
         pps.verify_snapshot(snap_dir)
+
+
+@pytest.mark.parametrize("good_commit", ["1a46cda", "1a46cda09876", COMMIT_A])
+def test_short_to_full_build_commit_accepted(tmp_path: Path, good_commit: str) -> None:
+    snap_dir = _write_snapshot(tmp_path / "snap", build_commit=good_commit)
+    snap = pps.verify_snapshot(snap_dir)
+    assert snap.build_commit == good_commit
+    assert snap.commit_short == good_commit[:12]
 
 
 def test_self_listing_rejected(tmp_path: Path) -> None:
@@ -316,6 +324,16 @@ def test_self_listing_rejected(tmp_path: Path) -> None:
     (snap_dir / "snapshot_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(pps.PublishError, match="must not list"):
         pps.verify_snapshot(snap_dir)
+
+    snap_dir2 = _write_snapshot(tmp_path / "snap_sums_manifest")
+    sums = (snap_dir2 / "SHA256SUMS").read_text(encoding="utf-8")
+    manifest_sha = hashlib.sha256((snap_dir2 / "snapshot_manifest.json").read_bytes()).hexdigest()
+    (snap_dir2 / "SHA256SUMS").write_text(
+        sums + f"{manifest_sha}  snapshot_manifest.json\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(pps.PublishError, match="must not list"):
+        pps.verify_snapshot(snap_dir2)
 
 
 def test_cli_verify_failure_never_invokes_upload(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1002,3 +1020,87 @@ def test_s3_single_put_limit_enforced(tmp_path: Path, monkeypatch: pytest.Monkey
     )
     with pytest.raises(pps.PublishError, match="single-part SHA-256 upload limit"):
         uploader.upload_object("a4b-public-snapshots", "snap/huge.parquet", oversized)
+
+
+def _load_test_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize(
+    "build_commit_override,expected_commit",
+    [
+        (None, "abcdef1"),
+        (COMMIT_A, COMMIT_A),
+    ],
+)
+def test_end_to_end_export_verify_and_publish_dry_run(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    build_commit_override: str | None,
+    expected_commit: str,
+) -> None:
+    exporter = _load_test_module(
+        "export_public_snapshot",
+        REPO_ROOT / "scripts" / "export_public_snapshot.py",
+    )
+    export_tests = _load_test_module(
+        "test_kan383_snapshot_export_helpers",
+        REPO_ROOT / "tests" / "test_kan383_snapshot_export.py",
+    )
+
+    db_path = tmp_path / "a4b_map.sqlite"
+    lic_path = tmp_path / "LICENSE-DATA.md"
+    papers_root = tmp_path / "papers"
+    out_dir = tmp_path / "snapshot_out"
+    export_tests._create_fixture_db(db_path)
+    export_tests._create_license(lic_path)
+    export_tests._create_fixture_papers(papers_root, count=2)
+
+    summary = exporter.export_public_snapshot(
+        sqlite_path=db_path,
+        license_file=lic_path,
+        out_dir=out_dir,
+        papers_root=papers_root,
+        shard_size=1,
+        include_sqlite_gz=True,
+        build_commit=build_commit_override,
+    )
+    assert summary["build_commit"] == expected_commit
+
+    verified = pps.verify_snapshot(out_dir)
+    assert verified.build_commit == expected_commit
+    assert verified.commit_short == expected_commit[:12]
+    assert len(verified.files) == summary["file_count"]
+
+    target_arg_sets = [
+        (["--target", "huggingface", "--hf-repo", "example-org/a4b-snapshot"], "huggingface"),
+        (["--target", "zenodo", "--zenodo-sandbox"], "zenodo"),
+        (
+            [
+                "--target",
+                "s3",
+                "--s3-bucket",
+                "a4b-public-snapshots",
+                "--s3-prefix",
+                "snapshots/v1",
+                "--s3-endpoint",
+                "https://r2.example.org",
+            ],
+            "s3",
+        ),
+    ]
+    for extra_args, expected_target in target_arg_sets:
+        rc = pps.main(["--snapshot-dir", str(out_dir), "--dry-run", *extra_args])
+        assert rc == 0
+        plan = json.loads(capsys.readouterr().out)
+        assert plan["dry_run"] is True
+        assert plan["target"] == expected_target
+        assert plan["build_commit"] == expected_commit
+        assert plan["manifest_sha256"] == verified.manifest_sha256
+        if expected_target == "s3":
+            assert plan["version_prefix"] == f"snapshots/v1/{expected_commit[:12]}"

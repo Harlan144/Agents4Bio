@@ -1638,9 +1638,9 @@ def test_pages_workflow_systemd_install_sh_and_nginx(tmp_path: Path) -> None:
     assert "PrivateTmp=yes" in deploy_svc
     assert re.findall(r"^ProtectHome=(.*)$", deploy_svc, flags=re.M) == ["read-only"]
     assert re.findall(r"^ReadWritePaths=(.*)$", deploy_svc, flags=re.M) == ["%h/a4b-site"]
-    assert re.findall(r"^TimeoutStartSec=(.+)$", deploy_svc, flags=re.M) == ["300"]
+    assert re.findall(r"^TimeoutStartSec=(.+)$", deploy_svc, flags=re.M) == ["900"]
     assert re.findall(r"^TimeoutStopSec=(.+)$", deploy_svc, flags=re.M) == ["120"]
-    assert "MemoryMax=1G" in deploy_svc
+    assert "MemoryMax=4G" in deploy_svc
     assert "TasksMax=256" in deploy_svc
     assert "Environment=A4B_PORT=8090" in deploy_svc
     assert "Environment=A4B_PINNED_LOCK=%h/a4b-server/server-lock.txt" in deploy_svc
@@ -4126,3 +4126,90 @@ def test_r4_host_pinned_lock_and_install_sh_server_lock(tmp_path: Path) -> None:
     assert "requirements/server-lock.txt" in readme_txt
     assert "--server-lock-sha256" in readme_txt
     assert "new `a4b` server code" in readme_txt
+
+
+def test_deploy_site_fts_timeout_default_override_and_validation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert deploy_site.DEFAULT_FTS_TIMEOUT == 600
+
+    stg = tmp_path / "stg_fts_timeout"
+    (stg / "map").mkdir(parents=True)
+    db_path = stg / "map" / "a4b_map.sqlite"
+    conn = sqlite3.connect(db_path)
+    try:
+        for tbl in ("meta", "papers", "nodes", "links", "claims"):
+            conn.execute(f"CREATE TABLE {tbl} (id TEXT)")
+        conn.commit()
+    finally:
+        conn.close()
+
+    py_bin = Path(sys.executable)
+    for bad in (0, -1, False, True):
+        with pytest.raises(deploy_site.DeployError, match="--fts-timeout"):
+            deploy_site.deploy_site(tmp_path / "root_bad", python_bin=str(py_bin), fts_timeout=bad, skip_restart=True)
+        with pytest.raises(deploy_site.DeployError, match="--fts-timeout"):
+            deploy_site._build_release_fts_index(stg, venv_python=py_bin, fts_timeout=bad)
+
+    assert (
+        deploy_site.main(
+            [
+                "--root",
+                str(tmp_path / "root_cli"),
+                "--python",
+                str(py_bin),
+                "--pinned-lock",
+                str(REPO_ROOT / "requirements" / "server-lock.txt"),
+                "--fts-timeout",
+                "0",
+            ]
+        )
+        == 1
+    )
+    assert "--fts-timeout" in capsys.readouterr().err
+
+    seen_timeouts: list[int | None] = []
+
+    def _timeout_run(*_args: Any, **kwargs: Any) -> Any:
+        seen_timeouts.append(kwargs.get("timeout"))
+        raise subprocess.TimeoutExpired(cmd=["python"], timeout=kwargs.get("timeout", 0))
+
+    with monkeypatch.context() as mp:
+        mp.setattr(deploy_site.subprocess, "run", _timeout_run)
+        with pytest.raises(deploy_site.SmokeCheckError, match="after 600s"):
+            deploy_site._build_release_fts_index(stg, venv_python=py_bin)
+        with pytest.raises(deploy_site.SmokeCheckError, match="after 42s"):
+            deploy_site._build_release_fts_index(stg, venv_python=py_bin, fts_timeout=42)
+
+    assert seen_timeouts == [600, 42]
+
+    captured_fts: list[int] = []
+
+    def _spy_build_fts(staging_dir: Path, *, venv_python: Path, fts_timeout: int = deploy_site.DEFAULT_FTS_TIMEOUT) -> None:
+        del staging_dir, venv_python
+        captured_fts.append(fts_timeout)
+
+    s_f, r_f, w_f = _make_site_release_and_wheels(tmp_path / "fts_cli_src", build_commit=COMMIT_A)
+    bundle_dir = tmp_path / "fts_cli_bundle"
+    pack_site_bundle.pack_site_bundle(s_f, r_f, w_f, bundle_dir, build_commit=COMMIT_A)
+    with monkeypatch.context() as mp:
+        mp.setattr(deploy_site, "_install_release_venv", lambda stg, **kw: py_bin)
+        mp.setattr(deploy_site, "_build_release_fts_index", _spy_build_fts)
+        mp.setattr(deploy_site, "_smoke_check_server", lambda *a, **kw: None)
+        rc = deploy_site.main(
+            [
+                "--root",
+                str(tmp_path / "fts_cli_root"),
+                "--source-dir",
+                str(bundle_dir),
+                "--python",
+                str(py_bin),
+                "--pinned-lock",
+                str(REPO_ROOT / "requirements" / "server-lock.txt"),
+                "--fts-timeout",
+                "420",
+                "--skip-restart",
+            ]
+        )
+    assert rc == 0, capsys.readouterr()
+    assert captured_fts == [420]
