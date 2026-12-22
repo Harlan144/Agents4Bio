@@ -1,0 +1,383 @@
+schema_version: '0.4'
+paper_id: PMC12869470
+claims:
+- claim_id: PMC12869470.c01
+  subject:
+    kind: rna
+    label: NCAM1
+    id: ENSG00000149294
+    taxon: NCBITaxon:9606
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: CD56 surface protein signal on NK cells
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e01
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  notes: CITE-seq on NK cells from 12 blood donors plus tonsil cells; the authors also note that NCR2 and B3GAT1 transcripts were below detection where the matching protein tags were clear, so transcript alone was not enough for identity.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C
+    quote: NCAM1 transcript and CD56 protein signal were correlated (p < 0.05, linear regression) such that CD56bright versus CD56dim NK cells could be clearly identified with either dataset.
+- claim_id: PMC12869470.c02
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at the NCAM1 promoter
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: CD56-dim NK cells
+    description: the CD56-dim peripheral blood NK cell subset
+  direction: 'null'
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-bright NK cells
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e02
+  notes: The authors expected more promoter accessibility in CD56-bright cells because they carry more NCAM1 transcript, and found none; two published datasets agreed in Figure 2D and 2E.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B, Figure 2C
+    quote: However, the NCAM1 promoter was statistically unchanged between different cluster groups in the three different donors (Figure 2B,C; Figure S2F,G).
+- claim_id: PMC12869470.c03
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at the NCAM1 distal regulatory element
+  predicate: differs_between
+  object:
+    kind: other
+    label: CD56-bright NK cells
+    description: the CD56-bright peripheral blood NK cell subset
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-dim NK cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e02
+  notes: The element sits 82 kb upstream of the NCAM1 promoter; the text reports the loss in CD56-dim clusters without a p value for this panel.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: Notably, an upstream region 82 kb from the promoter lost accessibility in the putative CD56dim NK cell clusters (Figure 2B; Figure S2B,D).
+- claim_id: PMC12869470.c04
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at M4 motif promoters
+  predicate: differs_between
+  object:
+    kind: other
+    label: CD56-dim NK cells
+    description: the CD56-dim peripheral blood NK cell subset
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-bright NK cells
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e04
+  notes: M4 is the hyperconserved lymphocyte promoter motif, scored here through the identical THAP11 motif.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Globally, snATAC‐seq data showed more M4 promoter accessibility in the CD56dim NK cell groups (Figure 3A; Figure S3A,C), and relatively more CTCF accessibility in CD56bright NK cell groups (Figure 3B; Figure S3B,D) that tend to be enriched at DREs.
+- claim_id: PMC12869470.c05
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at CTCF motif sites
+  predicate: differs_between
+  object:
+    kind: other
+    label: CD56-bright NK cells
+    description: the CD56-bright peripheral blood NK cell subset
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-dim NK cells
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: Globally, snATAC‐seq data showed more M4 promoter accessibility in the CD56dim NK cell groups (Figure 3A; Figure S3A,C), and relatively more CTCF accessibility in CD56bright NK cell groups (Figure 3B; Figure S3B,D) that tend to be enriched at DREs.
+- claim_id: PMC12869470.c06
+  subject:
+    kind: measured_outcome
+    label: ATAC read abundance at distal regulatory elements
+  predicate: differs_between
+  object:
+    kind: other
+    label: CD56-bright NK cells
+    description: the CD56-bright peripheral blood NK cell subset
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-dim NK cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e05
+  notes: Bulk ATAC-seq on sorted CD56-bright, CD56-dim CD57-negative and CD56-dim CD57-positive NK cells; the authors deliberately used a t-test rather than DESeq2 normalisation because the global shift breaks the assumption that fold changes centre on zero.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: The trend was opposite in distal regulatory elements; CD56bright NK cells had more DRE peak abundance than CD56dim NK cells (Figure 3E).
+- claim_id: PMC12869470.c07
+  subject:
+    kind: other
+    label: NCAM1 5-prime distal regulatory element
+    description: the NK-cell-specific accessible region 82 kb upstream of the NCAM1 promoter
+  predicate: localizes_to
+  object:
+    kind: other
+    label: chromatin loop with the NCAM1 promoter
+    description: Hi-C contact between the upstream element and the NCAM1 promoter
+  direction: present
+  context_id: ctx_pbnk
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e06
+  notes: ENCODE Hi-C; the loops were absent in dorsolateral prefrontal cortex neurons, where NCAM1 is highly expressed, and in CD8 T cells, which is the authors' argument for NK specificity.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A, Figure 4B, Figure 4C
+    quote: Hi‐C analysis revealed NK cell‐specific DNA interactions between the 5' cis‐regulatory element and the NCAM1 promoter (Figure 4A).
+- claim_id: PMC12869470.c08
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: NCAM1 enhancer reporter construct
+      description: the NCAM1 distal regulatory element cloned upstream of a CMV promoter driving GFP and nucleofected into YTS cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: GFP mean fluorescence intensity in YTS cells
+  direction: increase
+  context_id: ctx_yts
+  comparison:
+    type: two_group
+    comparator:
+      label: an equally sized inaccessible upstream region as control
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e07
+  notes: YTS is a transformed NK line, which the authors note often carries STAT3 and PRDM1 mutations.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E, Figure 4F
+    quote: Upon nucleofection, cells with the enhancer had significantly more GFP expression compared with the control, indicating that the NCAM1 DRE indeed acts as an enhancer in NK cells and can drive increased expression (Figure 4E, F).
+- claim_id: PMC12869470.c09
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: NCAM1 enhancer reporter construct carrying the rs77291736 minor allele
+      description: the NCAM1 distal regulatory element with the rs77291736 C to T substitution, which creates a BLIMP1/PRDM1 motif beside a STAT3 motif, cloned upstream of a CMV promoter driving GFP
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GFP mean fluorescence intensity in YTS cells
+  direction: 'null'
+  context_id: ctx_yts
+  comparison:
+    type: two_group
+    comparator:
+      label: the wild-type enhancer construct
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e07
+  notes: Under combined IL-12, IL-15, IL-18 and IL-21 stimulation the SNP construct did drive reporter expression above control (Figure 4G), so the loss is condition-dependent.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: In YTS cells, we find that the enhancer with the SNP does not increase GFP expression, unlike the WT enhancer without the SNP.
+- claim_id: PMC12869470.c10
+  subject:
+    kind: variant
+    label: rs77291736
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: CD56 surface staining on blood NK cells
+  direction: decrease
+  context_id: ctx_gwas
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e09
+  reported_stats:
+    p_value:
+      value: 1.0e-155
+      relation: below
+  magnitude: explains 20% of the variability in CD56 staining
+  notes: Data extracted from a published Sardinian GWAS; the authors could find no carriers of the minor allele in their own cohort, so the reporter work stands in for direct validation.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: In that regard, the SNP rs77291736 was most strongly linked to CD56 staining on NK cells in the blood (p < 1e‐155, explains 20% of variability) (Figure 4A).
+- claim_id: PMC12869470.c11
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at the KIR distal regulatory element
+  predicate: differs_between
+  object:
+    kind: other
+    label: CD56-dim NK cells
+    description: the CD56-dim peripheral blood NK cell subset
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: CD56-bright NK cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e10
+  notes: The element lies 76 kb upstream of KIR2DL1; two further published accessibility datasets agreed in Figure 5D and 5F.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A, Figure 5B
+    quote: Using bulk and snATAC‐seq accessibility, we identified a genomic region of interest that is 76 kb upstream of KIR2DL1, which is differentially accessible between CD56dim and CD56bright NK cells (Figure 5A, green rectangle top panel & Figure 5B).
+- claim_id: PMC12869470.c12
+  subject:
+    kind: other
+    label: KIR distal regulatory element
+    description: the NK-cell-specific accessible region 76 kb upstream of KIR2DL1
+  predicate: localizes_to
+  object:
+    kind: other
+    label: chromatin loops with several KIR gene promoters
+    description: Hi-C contacts between the upstream element and more than one KIR gene promoter
+  direction: present
+  context_id: ctx_pbnk
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e11
+  notes: CTCF ChIP-seq places binding near the borders of the looping region, which the authors read as the element acting inside one topologically associating domain.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B, Figure 5C
+    quote: Indeed, Hi‐C in NK cells revealed that there are DNA interactions from the accessible element to several KIR gene promoters that are absent in conventional CD8 T cells (Figure 5B,C; Figure S4C).
+- claim_id: PMC12869470.c13
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at the KIR distal regulatory element
+  predicate: differs_between
+  object:
+    kind: other
+    label: KIR-positive NK cells
+    description: NK cells labelled by at least one of the KIR3DL1, KIR2DL2-L3 and KIR2DL1-S1-S3-S5 antibody tags
+  direction: increase
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: NK cells negative for all three KIR antibody tags
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e12
+  notes: Reanalysis of published ASAP-seq, where surface KIR staining and accessibility are measured in the same cells.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: We find that the enhancer is significantly more accessible in NK cells labeled with one or more KIR receptors than in NK cells negative for KIR receptor staining (Figure 5D(left),F).
+- claim_id: PMC12869470.c14
+  subject:
+    kind: measured_outcome
+    label: chromatin accessibility at the KIR distal regulatory element
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: KIR-positive CD56-dim CD57-positive NK cells
+    description: sorted CD56-dim CD57-positive NK cells that stain for KIR receptors
+  direction: 'null'
+  context_id: ctx_pbnk
+  comparison:
+    type: two_group
+    comparator:
+      label: KIR-negative CD56-dim CD57-positive NK cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12869470.e12
+  notes: The authors suggest accessibility precedes KIR expression; this sits against the ASAP-seq result in Figure 5D, and they attribute the difference to single-cell versus sorted-bulk resolution.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: We found that the DRE is accessible in both CD56dimCD57+KIR− and CD56dimCD57+KIR+ and that the KIR+ do not have increased accessibility compared with the KIR− CD56dimCD57+ (Figure 5F).
