@@ -24,11 +24,12 @@ from __future__ import annotations
 
 import collections
 import functools
+import gc
 import hashlib
 import json
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Iterator
 import unicodedata
 import weakref
 
@@ -1026,7 +1027,8 @@ def _build_context_diff(
     for entry in member_entries:
         lk = entry["link"]
         ctx = lk.get("context") if isinstance(lk.get("context"), dict) else {}
-        _, end_objs, _, comp, conds = entry["key_parts"]
+        key_parts = entry.get("key_parts") or _parse_link_key_parts(str(lk["key"]))
+        _, end_objs, _, comp, conds = key_parts
         form_bits = [
             _format_form_compact(_extract_end_form(eobj))
             for eobj in end_objs
@@ -1481,6 +1483,8 @@ def _build_layer_projection(
     curated_lookup: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
     node_taxa: dict[str, set[str]] | None = None,
     parsed_link_keys: dict[str, tuple[str, list[dict[str, Any]], dict[str, Any], Any, list[Any]]] | None = None,
+    sql_only: bool = False,
+    compact_for_l3: bool = False,
 ) -> dict[str, Any]:
     """Project `cm` into `L1`, `L2`, or `L2_ortholog` clusters, links, and bundles."""
     raw_nodes = cm.get("nodes") or []
@@ -1508,7 +1512,7 @@ def _build_layer_projection(
         cid = desc["canon_id"]
         cmem = cluster_members.get(cid)
         if cmem is None:
-            cluster_members[cid] = {
+            cmem = {
                 "canon_id": cid,
                 "kind": desc["kind"],
                 "kind_label": desc["kind_label"],
@@ -1519,10 +1523,11 @@ def _build_layer_projection(
                 "members": [],
                 "modalities": set(),
                 "species_taxa": set(),
-                "claims": set(),
                 "papers": set(),
             }
-            cmem = cluster_members[cid]
+            if not sql_only:
+                cmem["claims"] = set()
+            cluster_members[cid] = cmem
         cmem["members"].append((nid, desc["modality"], str(node.get("label") or "")))
         if desc["modality"] in _GENE_KINDS:
             cmem["modalities"].add(desc["modality"])
@@ -1542,17 +1547,19 @@ def _build_layer_projection(
             if best_lbl:
                 cmem["label"] = best_lbl
 
-    # Track node claim/paper counts from member links & claims (exact count conservation)
-    for node in raw_nodes:
-        nid = str(node["id"])
-        cid = node_desc_by_strict[nid]["canon_id"]
-        cmem = cluster_members[cid]
-        # Store strict node counts fallback if a node had 0 links (shouldn't happen)
-        cmem.setdefault("strict_claims", 0)
-        cmem["strict_claims"] += int(node.get("n_claims") or 0)
+    if not sql_only:
+        # Track node claim/paper counts from member links & claims (exact count conservation)
+        for node in raw_nodes:
+            nid = str(node["id"])
+            cid = node_desc_by_strict[nid]["canon_id"]
+            cmem = cluster_members[cid]
+            # Store strict node counts fallback if a node had 0 links (shouldn't happen)
+            cmem.setdefault("strict_claims", 0)
+            cmem["strict_claims"] += int(node.get("n_claims") or 0)
 
     bundle_entries: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
-    noform_sibling_groups: dict[str, set[str]] = collections.defaultdict(set)
+    noform_first: dict[str, str] = {}
+    noform_multi: dict[str, set[str]] = {}
 
     for lk in raw_links:
         src_strict = str(lk["source"])
@@ -1563,11 +1570,12 @@ def _build_layer_projection(
         tgt_canon = tgt_desc["canon_id"]
 
         raw_lk_key = str(lk["key"])
-        family, end_objs, sig, comp, conds = (
+        key_parts = (
             parsed_link_keys[raw_lk_key]
             if parsed_link_keys is not None and raw_lk_key in parsed_link_keys
             else _parse_link_key_parts(raw_lk_key)
         )
+        family, end_objs, sig, comp, conds = key_parts
         if not family:
             family = str(lk.get("predicate_family") or "")
 
@@ -1612,19 +1620,29 @@ def _build_layer_projection(
                 [family, [eff_end_0, eff_end_1], sig, comp, conds],
                 sort_keys=True,
             )
+            has_form_0 = "form" in eff_dict_0 or (
+                isinstance(eff_dict_0.get("entity"), dict) and "form" in eff_dict_0["entity"]
+            )
+            has_form_1 = "form" in eff_dict_1 or (
+                isinstance(eff_dict_1.get("entity"), dict) and "form" in eff_dict_1["entity"]
+            )
             noform_0 = (
-                json.dumps(_strip_end_form(eff_dict_0), sort_keys=True)
-                if ("form" in eff_dict_0 or (isinstance(eff_dict_0.get("entity"), dict) and "form" in eff_dict_0["entity"]))
-                else eff_end_0
+                json.dumps(_strip_end_form(eff_dict_0), sort_keys=True) if has_form_0 else eff_end_0
             )
             noform_1 = (
-                json.dumps(_strip_end_form(eff_dict_1), sort_keys=True)
-                if ("form" in eff_dict_1 or (isinstance(eff_dict_1.get("entity"), dict) and "form" in eff_dict_1["entity"]))
-                else eff_end_1
+                json.dumps(_strip_end_form(eff_dict_1), sort_keys=True) if has_form_1 else eff_end_1
             )
             nf_ends = sorted([noform_0, noform_1]) if family in association_preds else [noform_0, noform_1]
             noform_key = json.dumps([family, nf_ends, sig, comp, conds], sort_keys=True)
-            noform_sibling_groups[noform_key].add(b_key)
+            prev_bk = noform_first.get(noform_key)
+            if prev_bk is None:
+                noform_first[noform_key] = b_key
+            elif prev_bk != b_key:
+                grp = noform_multi.get(noform_key)
+                if grp is None:
+                    noform_multi[noform_key] = {prev_bk, b_key}
+                else:
+                    grp.add(b_key)
         else:
             noform_key = ""
             b_key = json.dumps([family, eff_src, eff_tgt], sort_keys=True)
@@ -1634,20 +1652,20 @@ def _build_layer_projection(
             for sp in (src_desc.get("species_taxon"), tgt_desc.get("species_taxon"))
             if sp
         }
-        bundle_entries[b_key].append(
-            {
-                "link": lk,
-                "src_canon": eff_src,
-                "tgt_canon": eff_tgt,
-                "family": family,
-                "directed": family not in association_preds,
-                "modality_pair": (eff_mod_src, eff_mod_tgt),
-                "form_pair": (eff_form_src, eff_form_tgt),
-                "key_parts": (family, end_objs, sig, comp, conds),
-                "noform_key": noform_key,
-                "species_set": species_set,
-            }
-        )
+        ent_rec: dict[str, Any] = {
+            "link": lk,
+            "src_canon": eff_src,
+            "tgt_canon": eff_tgt,
+            "family": family,
+            "directed": family not in association_preds,
+            "modality_pair": (eff_mod_src, eff_mod_tgt),
+            "form_pair": (eff_form_src, eff_form_tgt),
+            "species_set": species_set,
+        }
+        if not sql_only:
+            ent_rec["key_parts"] = key_parts
+            ent_rec["noform_key"] = noform_key
+        bundle_entries[b_key].append(ent_rec)
 
         # Accumulate cluster paper/claim counts from finding claims (matching claims_map semantics)
         for p in lk.get("papers") or ():
@@ -1655,19 +1673,48 @@ def _build_layer_projection(
             for cl in p.get("claims") or ():
                 if cl.get("claim_type") == "open_question":
                     continue
-                cid_str = str(cl["claim_id"])
-                for endpoint in (src_canon, tgt_canon):
-                    cluster_members[endpoint]["claims"].add(cid_str)
+                if sql_only:
                     if pid:
-                        cluster_members[endpoint]["papers"].add(pid)
+                        cluster_members[src_canon]["papers"].add(pid)
+                        cluster_members[tgt_canon]["papers"].add(pid)
+                else:
+                    cid_str = str(cl["claim_id"])
+                    for endpoint in (src_canon, tgt_canon):
+                        cluster_members[endpoint]["claims"].add(cid_str)
+                        if pid:
+                            cluster_members[endpoint]["papers"].add(pid)
+
+    del node_desc_by_strict
+    noform_first.clear()
+
+    form_discordant_keys: set[str] = set()
+    if layer == "L1" and noform_multi:
+        for b_keys in noform_multi.values():
+            sib_dirs: set[str] = set()
+            for bk in b_keys:
+                f_dirs: set[str] = set()
+                a_dirs: set[str] = set()
+                for ent in bundle_entries[bk]:
+                    for p in ent["link"].get("papers") or ():
+                        for cl in p.get("claims") or ():
+                            d = str(cl["direction"])
+                            a_dirs.add(d)
+                            if cl.get("claim_type") != "open_question":
+                                f_dirs.add(d)
+                sib_dirs.update(f_dirs or a_dirs)
+                if len(sib_dirs) > 1:
+                    break
+            if len(sib_dirs) > 1:
+                form_discordant_keys.update(b_keys)
+    noform_multi.clear()
 
     bundles: list[dict[str, Any]] = []
-    bundle_by_key: dict[str, dict[str, Any]] = {}
-    bundle_rows_sql: list[dict[str, Any]] = []
+    bundle_rows_sql: list[Any] = []
     bundle_member_rows_sql: list[tuple[str, str]] = []
+    l3_inputs: list[dict[str, Any]] = []
 
     for b_key in sorted(bundle_entries):
-        entries = bundle_entries[b_key]
+        entries = bundle_entries.pop(b_key)
         e0 = entries[0]
         family = e0["family"]
         src_canon = e0["src_canon"]
@@ -1678,8 +1725,8 @@ def _build_layer_projection(
         all_claim_dirs: list[str] = []
         finding_claim_dirs: list[str] = []
         finding_pids: set[str] = set()
-        all_pids: set[str] = set()
-        by_paper: dict[str, dict[str, Any]] = {}
+        finding_cids: set[str] | None = set() if compact_for_l3 else None
+        by_paper: dict[str, dict[str, Any]] | None = None if sql_only else {}
         has_strict_edge = False
         strict_edge_pids: set[str] = set()
         has_diff_datasets = False
@@ -1695,24 +1742,25 @@ def _build_layer_projection(
                 has_diff_datasets = True
             for p in lk.get("papers") or ():
                 pid = str(p["paper_id"])
-                all_pids.add(pid)
                 if is_strict_edge and any(cl.get("claim_type") != "open_question" for cl in (p.get("claims") or ())):
                     strict_edge_pids.add(pid)
-                p_entry = by_paper.setdefault(
-                    pid,
-                    {
-                        "paper_id": pid,
-                        "year": p.get("year"),
-                        "dataset_ids": [] if p.get("dataset_ids") is not None else None,
-                        "claims": [],
-                        "_seen_cids": set(),
-                    },
-                )
-                if p.get("dataset_ids") is None:
-                    p_entry["dataset_ids"] = None
-                elif p_entry["dataset_ids"] is not None:
-                    merged_ds = set(p_entry["dataset_ids"]) | set(p.get("dataset_ids") or ())
-                    p_entry["dataset_ids"] = sorted(merged_ds)
+                p_entry: dict[str, Any] | None = None
+                if by_paper is not None:
+                    p_entry = by_paper.setdefault(
+                        pid,
+                        {
+                            "paper_id": pid,
+                            "year": p.get("year"),
+                            "dataset_ids": [] if p.get("dataset_ids") is not None else None,
+                            "claims": [],
+                            "_seen_cids": set(),
+                        },
+                    )
+                    if p.get("dataset_ids") is None:
+                        p_entry["dataset_ids"] = None
+                    elif p_entry["dataset_ids"] is not None:
+                        merged_ds = set(p_entry["dataset_ids"]) | set(p.get("dataset_ids") or ())
+                        p_entry["dataset_ids"] = sorted(merged_ds)
 
                 for cl in p.get("claims") or ():
                     cid = str(cl["claim_id"])
@@ -1725,6 +1773,8 @@ def _build_layer_projection(
                     else:
                         finding_claim_dirs.append(direction)
                         finding_pids.add(pid)
+                        if finding_cids is not None:
+                            finding_cids.add(cid)
                         claim_records.append(
                             {
                                 "claim_id": cid,
@@ -1733,7 +1783,7 @@ def _build_layer_projection(
                                 "form_pair": ent["form_pair"],
                             }
                         )
-                    if cid not in p_entry["_seen_cids"]:
+                    if p_entry is not None and cid not in p_entry["_seen_cids"]:
                         p_entry["_seen_cids"].add(cid)
                         p_entry["claims"].append(cl)
 
@@ -1755,11 +1805,70 @@ def _build_layer_projection(
         cross_mod_consistent, mod_discordant, form_discordant, mod_breakdown, gene_mods = (
             _classify_modality_and_form(claim_records)
         )
+        if b_key in form_discordant_keys:
+            form_discordant = True
         ctx_agreement = _compute_context_agreement(directions)
         context_diff = _build_context_diff(entries, labels_by_id=labels_by_id)
         bundle_status = "gene_unified_same_ctx" if layer == "L1" else "related_across_contexts"
         bundle_id = _bundle_hash_id(layer, b_key)
+        n_claims = len(finding_claim_dirs)
+        n_papers = len(finding_pids)
+        species_all = sorted({sp for ent in entries for sp in ent["species_set"] if sp})
+        member_link_keys = [str(ent["link"]["key"]) for ent in entries]
 
+        if sql_only:
+            src_cid = f"{layer}:{src_canon}"
+            tgt_cid = f"{layer}:{tgt_canon}"
+            diff_payload = {
+                **context_diff,
+                "bundle_status": bundle_status,
+                "has_strict_edge": has_strict_edge,
+                "strict_edge_papers": len(strict_edge_pids),
+                "cross_modality_consistent": cross_mod_consistent,
+                "modality_discordant": mod_discordant,
+                "form_discordant": form_discordant,
+                "modality_breakdown": mod_breakdown,
+                "gene_modalities": gene_mods,
+                "species": species_all,
+                "directions": directions,
+                "directions_agree": directions_agree,
+            }
+            bundle_rows_sql.append(
+                (
+                    bundle_id,
+                    layer,
+                    src_cid,
+                    tgt_cid,
+                    family,
+                    1 if directed else 0,
+                    n_papers,
+                    n_claims,
+                    len(entries),
+                    ctx_agreement,
+                    1 if mod_discordant else 0,
+                    json.dumps(diff_payload, ensure_ascii=False, sort_keys=True),
+                )
+            )
+            for lk_key in member_link_keys:
+                bundle_member_rows_sql.append((bundle_id, lk_key))
+            if compact_for_l3:
+                l3_inputs.append(
+                    {
+                        "source": src_canon,
+                        "target": tgt_canon,
+                        "paper_ids": finding_pids,
+                        "claim_ids": finding_cids or set(),
+                        "directions": directions,
+                        "predicate_family": family,
+                        "member_link_keys": member_link_keys,
+                        "modality_discordant": mod_discordant,
+                        "form_discordant": form_discordant,
+                        "context_diff_rows": context_diff.get("rows") or (),
+                    }
+                )
+            continue
+
+        assert by_paper is not None
         papers_list = []
         for pid in sorted(by_paper):
             pe = by_paper[pid]
@@ -1778,9 +1887,6 @@ def _build_layer_projection(
             or family.replace("_", " ")
         )
         first_ctx = entries[0]["link"].get("context") or {}
-        n_claims = sum(1 for _ in finding_claim_dirs)
-        n_papers = len(finding_pids)
-        species_all = sorted({sp for ent in entries for sp in ent["species_set"] if sp})
 
         bundle_obj = {
             "key": bundle_id,
@@ -1805,7 +1911,7 @@ def _build_layer_projection(
             "has_strict_edge": has_strict_edge,
             "strict_edge_papers": len(strict_edge_pids),
             "strict_link_count": len(entries),
-            "member_link_keys": [str(ent["link"]["key"]) for ent in entries],
+            "member_link_keys": member_link_keys,
             "cross_modality_consistent": cross_mod_consistent,
             "modality_discordant": mod_discordant,
             "form_discordant": form_discordant,
@@ -1820,93 +1926,105 @@ def _build_layer_projection(
             bundle_obj["open_question_papers"] = len(open_q_papers)
 
         bundles.append(bundle_obj)
-        bundle_by_key[b_key] = bundle_obj
 
-    # L1 sibling form_discordant check: flag L1 links that differ only by `form` and disagree in direction
-    if layer == "L1":
-        for nf_key, b_keys in noform_sibling_groups.items():
-            if len(b_keys) < 2:
-                continue
-            sibs = [bundle_by_key[bk] for bk in b_keys]
-            sib_dirs = {d for sb in sibs for d in sb["directions"]}
-            if len(sib_dirs) > 1:
-                for sb in sibs:
-                    sb["form_discordant"] = True
-
-    for b in bundles:
-        src_cid = f"{layer}:{b['source']}"
-        tgt_cid = f"{layer}:{b['target']}"
-        diff_payload = {
-            **b["context_diff"],
-            "bundle_status": b["bundle_status"],
-            "has_strict_edge": b["has_strict_edge"],
-            "strict_edge_papers": b["strict_edge_papers"],
-            "cross_modality_consistent": b["cross_modality_consistent"],
-            "modality_discordant": b["modality_discordant"],
-            "form_discordant": b["form_discordant"],
-            "modality_breakdown": b["modality_breakdown"],
-            "gene_modalities": b["gene_modalities"],
-            "species": b["species"],
-            "directions": b["directions"],
-            "directions_agree": b["directions_agree"],
-        }
-        bundle_rows_sql.append(
-            {
-                "bundle_id": b["key"],
-                "layer": layer,
-                "source_cluster_id": src_cid,
-                "target_cluster_id": tgt_cid,
-                "predicate_family": b["predicate_family"],
-                "directed": 1 if b["directed"] else 0,
-                "paper_count": b["n_papers"],
-                "claim_count": b["n_claims"],
-                "strict_link_count": b["strict_link_count"],
-                "context_agreement": b["context_agreement"],
-                "modality_discordant": 1 if b["modality_discordant"] else 0,
-                "context_diff_json": json.dumps(diff_payload, ensure_ascii=False, sort_keys=True),
+    if not sql_only:
+        for b in bundles:
+            src_cid = f"{layer}:{b['source']}"
+            tgt_cid = f"{layer}:{b['target']}"
+            diff_payload = {
+                **b["context_diff"],
+                "bundle_status": b["bundle_status"],
+                "has_strict_edge": b["has_strict_edge"],
+                "strict_edge_papers": b["strict_edge_papers"],
+                "cross_modality_consistent": b["cross_modality_consistent"],
+                "modality_discordant": b["modality_discordant"],
+                "form_discordant": b["form_discordant"],
+                "modality_breakdown": b["modality_breakdown"],
+                "gene_modalities": b["gene_modalities"],
+                "species": b["species"],
+                "directions": b["directions"],
+                "directions_agree": b["directions_agree"],
             }
-        )
-        for lk_key in b["member_link_keys"]:
-            bundle_member_rows_sql.append((b["key"], lk_key))
+            bundle_rows_sql.append(
+                {
+                    "bundle_id": b["key"],
+                    "layer": layer,
+                    "source_cluster_id": src_cid,
+                    "target_cluster_id": tgt_cid,
+                    "predicate_family": b["predicate_family"],
+                    "directed": 1 if b["directed"] else 0,
+                    "paper_count": b["n_papers"],
+                    "claim_count": b["n_claims"],
+                    "strict_link_count": b["strict_link_count"],
+                    "context_agreement": b["context_agreement"],
+                    "modality_discordant": 1 if b["modality_discordant"] else 0,
+                    "context_diff_json": json.dumps(diff_payload, ensure_ascii=False, sort_keys=True),
+                }
+            )
+            for lk_key in b["member_link_keys"]:
+                bundle_member_rows_sql.append((b["key"], lk_key))
 
     nodes_out: list[dict[str, Any]] = []
-    node_cluster_rows: list[dict[str, Any]] = []
+    node_cluster_rows: list[Any] = []
     node_member_rows: list[tuple[str, str, str]] = []
     for cid in sorted(cluster_members):
-        cmem = cluster_members[cid]
-        n_claims = len(cmem["claims"])
+        cmem = cluster_members.pop(cid)
         n_papers = len(cmem["papers"])
-        modalities = sorted(cmem["modalities"])
-        species = sorted(_COMMON_TAXON_NAMES.get(t, t) for t in cmem["species_taxa"] if t)
-        nodes_out.append(
-            {
-                "id": cid,
-                "kind": cmem["kind"],
-                "kind_label": cmem["kind_label"],
-                "key": cmem["key"],
-                "label": cmem["label"],
-                "has_registry_id": cmem["has_registry_id"],
-                "n_claims": n_claims,
-                "n_papers": n_papers,
-                "modalities": modalities,
-                "species": species,
-                "member_count": len(cmem["members"]),
-                "member_node_ids": [m[0] for m in sorted(cmem["members"])],
-            }
-        )
         sql_cid = f"{layer}:{cid}"
-        node_cluster_rows.append(
-            {
-                "cluster_id": sql_cid,
-                "layer": layer,
-                "canonical_label": cmem["label"],
-                "registry_id": cmem["registry_id"],
-                "member_count": len(cmem["members"]),
-                "paper_count": n_papers,
-            }
-        )
+        if sql_only:
+            node_cluster_rows.append(
+                (
+                    sql_cid,
+                    layer,
+                    str(cmem["label"]),
+                    str(cmem["registry_id"]) if cmem["registry_id"] is not None else None,
+                    len(cmem["members"]),
+                    n_papers,
+                )
+            )
+        else:
+            n_claims = len(cmem["claims"])
+            modalities = sorted(cmem["modalities"])
+            species = sorted(_COMMON_TAXON_NAMES.get(t, t) for t in cmem["species_taxa"] if t)
+            nodes_out.append(
+                {
+                    "id": cid,
+                    "kind": cmem["kind"],
+                    "kind_label": cmem["kind_label"],
+                    "key": cmem["key"],
+                    "label": cmem["label"],
+                    "has_registry_id": cmem["has_registry_id"],
+                    "n_claims": n_claims,
+                    "n_papers": n_papers,
+                    "modalities": modalities,
+                    "species": species,
+                    "member_count": len(cmem["members"]),
+                    "member_node_ids": [m[0] for m in sorted(cmem["members"])],
+                }
+            )
+            node_cluster_rows.append(
+                {
+                    "cluster_id": sql_cid,
+                    "layer": layer,
+                    "canonical_label": cmem["label"],
+                    "registry_id": cmem["registry_id"],
+                    "member_count": len(cmem["members"]),
+                    "paper_count": n_papers,
+                }
+            )
         for strict_nid, role, _ in sorted(cmem["members"]):
-            node_member_rows.append((sql_cid, strict_nid, role))
+            node_member_rows.append((sql_cid, str(strict_nid), str(role)))
+
+    if sql_only:
+        res: dict[str, Any] = {
+            "node_clusters": node_cluster_rows,
+            "node_cluster_members": node_member_rows,
+            "link_bundles": bundle_rows_sql,
+            "link_bundle_members": bundle_member_rows_sql,
+        }
+        if compact_for_l3:
+            res["l3_inputs"] = l3_inputs
+        return res
 
     stats = {
         "node_count": len(nodes_out),
@@ -1935,34 +2053,50 @@ def _build_l3_endpoint_bundles(
     l2_layer: dict[str, Any],
     *,
     labels_by_id: dict[str, str],
+    sql_only: bool = False,
 ) -> dict[str, Any]:
     """Build L3 endpoint-pair summaries aggregating all predicate families between two entities."""
     by_pair: dict[tuple[str, str], list[dict[str, Any]]] = collections.defaultdict(list)
-    for b in l2_layer["links"]:
+    items = l2_layer["links"] if "links" in l2_layer else l2_layer["l3_inputs"]
+    for b in items:
         s, t = str(b["source"]), str(b["target"])
         pair = (s, t) if s <= t else (t, s)
         by_pair[pair].append(b)
 
-    l3_bundles: list[dict[str, Any]] = []
+    l3_bundles: list[Any] = []
     l3_members: list[tuple[str, str]] = []
     for pair in sorted(by_pair):
-        members = by_pair[pair]
+        members = by_pair.pop(pair)
         b_key = json.dumps(["endpoint_pair", pair[0], pair[1]], sort_keys=True)
         bid = _bundle_hash_id("L3", b_key)
-        pids = {
-            p["paper_id"]
-            for m in members
-            for p in m["papers"]
-            if any(cl.get("claim_type") != "open_question" for cl in (p.get("claims") or ()))
-        }
-        cids = {cl["claim_id"] for m in members for p in m["papers"] for cl in p["claims"] if cl.get("claim_type") != "open_question"}
+        if "paper_ids" in members[0]:
+            pids: set[str] = set()
+            cids: set[str] = set()
+            for m in members:
+                pids.update(m["paper_ids"])
+                cids.update(m["claim_ids"])
+            combined_rows = [row for m in members for row in m["context_diff_rows"]]
+        else:
+            pids = {
+                p["paper_id"]
+                for m in members
+                for p in m["papers"]
+                if any(cl.get("claim_type") != "open_question" for cl in (p.get("claims") or ()))
+            }
+            cids = {
+                cl["claim_id"]
+                for m in members
+                for p in m["papers"]
+                for cl in p["claims"]
+                if cl.get("claim_type") != "open_question"
+            }
+            combined_rows = [row for m in members for row in (m["context_diff"].get("rows") or ())]
         dirs = sorted({d for m in members for d in m["directions"]})
         preds = sorted({m["predicate_family"] for m in members})
         strict_keys = sorted({lk_key for m in members for lk_key in m["member_link_keys"]})
         mod_disc = any(m["modality_discordant"] for m in members)
         form_disc = any(m["form_discordant"] for m in members)
         ctx_ag = _compute_context_agreement(dirs)
-        combined_rows = [row for m in members for row in (m["context_diff"].get("rows") or ())]
         l3_diff = {
             "predicates": preds,
             "rows": combined_rows,
@@ -1973,22 +2107,41 @@ def _build_l3_endpoint_bundles(
             "directions": dirs,
             "directions_agree": len(dirs) == 1,
         }
-        l3_bundles.append(
-            {
-                "bundle_id": bid,
-                "layer": "L3",
-                "source_cluster_id": f"L2:{pair[0]}",
-                "target_cluster_id": f"L2:{pair[1]}",
-                "predicate_family": "endpoint_pair",
-                "directed": 0,
-                "paper_count": len(pids),
-                "claim_count": len(cids),
-                "strict_link_count": len(strict_keys),
-                "context_agreement": ctx_ag,
-                "modality_discordant": 1 if mod_disc else 0,
-                "context_diff_json": json.dumps(l3_diff, ensure_ascii=False, sort_keys=True),
-            }
-        )
+        diff_json = json.dumps(l3_diff, ensure_ascii=False, sort_keys=True)
+        if sql_only:
+            l3_bundles.append(
+                (
+                    bid,
+                    "L3",
+                    f"L2:{pair[0]}",
+                    f"L2:{pair[1]}",
+                    "endpoint_pair",
+                    0,
+                    len(pids),
+                    len(cids),
+                    len(strict_keys),
+                    ctx_ag,
+                    1 if mod_disc else 0,
+                    diff_json,
+                )
+            )
+        else:
+            l3_bundles.append(
+                {
+                    "bundle_id": bid,
+                    "layer": "L3",
+                    "source_cluster_id": f"L2:{pair[0]}",
+                    "target_cluster_id": f"L2:{pair[1]}",
+                    "predicate_family": "endpoint_pair",
+                    "directed": 0,
+                    "paper_count": len(pids),
+                    "claim_count": len(cids),
+                    "strict_link_count": len(strict_keys),
+                    "context_agreement": ctx_ag,
+                    "modality_discordant": 1 if mod_disc else 0,
+                    "context_diff_json": diff_json,
+                }
+            )
         for lk_key in strict_keys:
             l3_members.append((bid, lk_key))
 
@@ -1999,6 +2152,7 @@ def _build_concept_groups(
     cm: dict[str, Any],
     *,
     aliases: dict[tuple[str, str], str],
+    sql_only: bool = False,
 ) -> dict[str, Any]:
     """Emit cross-kind soft links (`concept_group`) when `measured_outcome` and `pathway_or_process` share text."""
     by_surface: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
@@ -2026,35 +2180,46 @@ def _build_concept_groups(
         )
 
     groups: list[dict[str, Any]] = []
-    node_clusters: list[dict[str, Any]] = []
+    node_clusters: list[Any] = []
     node_cluster_members: list[tuple[str, str, str]] = []
     for surf in sorted(by_surface):
-        members = by_surface[surf]
+        members = by_surface.pop(surf)
         kinds = {m["kind"] for m in members}
         if len(kinds) < 2:
             continue
         cid = f"concept_group:{surf}"
         members_sorted = sorted(members, key=lambda m: (m["kind"], m["node_id"]))
-        groups.append(
-            {
-                "group_id": cid,
-                "canonical_label": surf,
-                "members": members_sorted,
-            }
-        )
-        node_clusters.append(
-            {
-                "cluster_id": cid,
-                "layer": "concept_group",
-                "canonical_label": surf,
-                "registry_id": None,
-                "member_count": len(members_sorted),
-                "paper_count": max(m["n_papers"] for m in members_sorted),
-            }
-        )
+        paper_count = max(m["n_papers"] for m in members_sorted)
+        if sql_only:
+            node_clusters.append(
+                (cid, "concept_group", surf, None, len(members_sorted), paper_count)
+            )
+        else:
+            groups.append(
+                {
+                    "group_id": cid,
+                    "canonical_label": surf,
+                    "members": members_sorted,
+                }
+            )
+            node_clusters.append(
+                {
+                    "cluster_id": cid,
+                    "layer": "concept_group",
+                    "canonical_label": surf,
+                    "registry_id": None,
+                    "member_count": len(members_sorted),
+                    "paper_count": paper_count,
+                }
+            )
         for m in members_sorted:
             node_cluster_members.append((cid, m["node_id"], m["kind"]))
 
+    if sql_only:
+        return {
+            "node_clusters": node_clusters,
+            "node_cluster_members": node_cluster_members,
+        }
     return {
         "groups": groups,
         "node_clusters": node_clusters,
@@ -2062,18 +2227,21 @@ def _build_concept_groups(
     }
 
 
-def postprocess_claims_map(
+def _prepare_postprocess_context(
     cm: dict[str, Any],
     *,
     reg: Registry | None = None,
     repo_root: Path | None = None,
     aliases: dict[tuple[str, str], str] | None = None,
-    v02_entries: list[dict[str, Any]] | None = None,
-    papers_root: Path | None = None,
-    allowed_paper_ids: set[str] | None = None,
-    excluded_folders: set[str] | None = None,
-) -> dict[str, Any]:
-    """Build all additive KAN-237 post-processing projections from canonical `claims_map.json`."""
+) -> tuple[
+    dict[tuple[str, str], str],
+    set[str],
+    dict[tuple[str, str], list[dict[str, Any]]],
+    dict[str, set[str]],
+    dict[str, str],
+    dict[str, str],
+    dict[str, dict[str, str]],
+]:
     loaded_aliases = aliases if aliases is not None else load_map_aliases(repo_root)
     association_preds = set(fixed_list("association_predicates", repo_root))
 
@@ -2124,6 +2292,133 @@ def postprocess_claims_map(
     id_aliases = build_id_aliases(reg, raw_gene_ids)
     canon_gene_ids = {id_aliases.get(gid, gid) for gid in raw_gene_ids}
     orthologs_1to1 = build_one_to_one_human_orthologs(reg, canon_gene_ids)
+    return loaded_aliases, association_preds, curated_lookup, node_taxa_all, labels_by_id, id_aliases, orthologs_1to1
+
+
+def iter_postprocess_layers(
+    cm: dict[str, Any],
+    *,
+    reg: Registry | None = None,
+    repo_root: Path | None = None,
+    aliases: dict[tuple[str, str], str] | None = None,
+    v02_entries: list[dict[str, Any]] | None = None,
+    papers_root: Path | None = None,
+    allowed_paper_ids: set[str] | None = None,
+    excluded_folders: set[str] | None = None,
+    include_unresolved: bool = True,
+) -> Iterator[tuple[str, Any]]:
+    """Yield SQLite-ready post-processing layers one at a time to bound peak RSS.
+
+    Yield order: optional `unresolved`, `L1`, `L2`, `L3`, `L2_ortholog`, `concept_groups`.
+    `unresolved` runs first so callers can release `v02_entries` before the layer projections.
+    """
+    loaded_aliases, association_preds, curated_lookup, node_taxa_all, labels_by_id, id_aliases, orthologs_1to1 = (
+        _prepare_postprocess_context(cm, reg=reg, repo_root=repo_root, aliases=aliases)
+    )
+
+    if include_unresolved:
+        unresolved = _collect_unresolved_candidates(
+            cm,
+            aliases=loaded_aliases,
+            curated_lookup=curated_lookup,
+            node_taxa=node_taxa_all,
+            v02_entries=v02_entries,
+            papers_root=papers_root,
+            allowed_paper_ids=allowed_paper_ids,
+            excluded_folders=excluded_folders,
+        )
+        v02_entries = None
+        yield "unresolved", unresolved
+        del unresolved
+        gc.collect()
+    else:
+        v02_entries = None
+
+    l1 = _build_layer_projection(
+        cm,
+        layer="L1",
+        reg=reg,
+        id_aliases=id_aliases,
+        aliases=loaded_aliases,
+        orthologs={},
+        association_preds=association_preds,
+        labels_by_id=labels_by_id,
+        curated_lookup=curated_lookup,
+        node_taxa=node_taxa_all,
+        sql_only=True,
+    )
+    yield "L1", l1
+    del l1
+    gc.collect()
+
+    l2 = _build_layer_projection(
+        cm,
+        layer="L2",
+        reg=reg,
+        id_aliases=id_aliases,
+        aliases=loaded_aliases,
+        orthologs={},
+        association_preds=association_preds,
+        labels_by_id=labels_by_id,
+        curated_lookup=curated_lookup,
+        node_taxa=node_taxa_all,
+        sql_only=True,
+        compact_for_l3=True,
+    )
+    l3_inputs = l2.pop("l3_inputs")
+    l3_labels = dict(labels_by_id)
+    for nc in l2["node_clusters"]:
+        cid_no_prefix = nc[0][3:]
+        lbl = nc[2]
+        if cid_no_prefix and lbl:
+            l3_labels[cid_no_prefix] = lbl
+    yield "L2", l2
+    del l2
+    gc.collect()
+
+    l3 = _build_l3_endpoint_bundles({"l3_inputs": l3_inputs}, labels_by_id=l3_labels, sql_only=True)
+    del l3_inputs, l3_labels
+    yield "L3", l3
+    del l3
+    gc.collect()
+
+    l2_orth = _build_layer_projection(
+        cm,
+        layer="L2_ortholog",
+        reg=reg,
+        id_aliases=id_aliases,
+        aliases=loaded_aliases,
+        orthologs=orthologs_1to1,
+        association_preds=association_preds,
+        labels_by_id=labels_by_id,
+        curated_lookup=curated_lookup,
+        node_taxa=node_taxa_all,
+        sql_only=True,
+    )
+    yield "L2_ortholog", l2_orth
+    del l2_orth, orthologs_1to1, id_aliases, labels_by_id, curated_lookup, node_taxa_all
+    gc.collect()
+
+    concept_groups = _build_concept_groups(cm, aliases=loaded_aliases, sql_only=True)
+    yield "concept_groups", concept_groups
+    del concept_groups
+
+
+def postprocess_claims_map(
+    cm: dict[str, Any],
+    *,
+    reg: Registry | None = None,
+    repo_root: Path | None = None,
+    aliases: dict[tuple[str, str], str] | None = None,
+    v02_entries: list[dict[str, Any]] | None = None,
+    papers_root: Path | None = None,
+    allowed_paper_ids: set[str] | None = None,
+    excluded_folders: set[str] | None = None,
+) -> dict[str, Any]:
+    """Build all additive KAN-237 post-processing projections from canonical `claims_map.json`."""
+    loaded_aliases, association_preds, curated_lookup, node_taxa_all, labels_by_id, id_aliases, orthologs_1to1 = (
+        _prepare_postprocess_context(cm, reg=reg, repo_root=repo_root, aliases=aliases)
+    )
     parsed_link_keys = {
         str(lk["key"]): _parse_link_key_parts(str(lk["key"]))
         for lk in (cm.get("links") or ())

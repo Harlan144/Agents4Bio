@@ -16,10 +16,12 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from a4b import paper_text  # noqa: E402
 from a4b._confusables import EXCLUDED_SCIENTIFIC_GREEK  # noqa: E402
 from a4b.kan116_exclusions import check_stored_paper_exclusions, load_kan116_legacy_exclusions  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 from a4b.grounding import (  # noqa: E402
     MAX_ANCHOR_WORDS,
     PaperLabelSkeletonIndex,
@@ -351,7 +353,12 @@ def test_open_access_reuse_entries_still_allow_quotes_and_full_sentences(tmp_pat
 @pytest.mark.slow
 def test_all_committed_entries_pass_check_entry_without_fetch() -> None:
     exclusions = load_kan116_legacy_exclusions(REPO_ROOT)
-    entries = sorted((REPO_ROOT / "papers").glob("*/*"))
+    papers_root = REPO_ROOT / "papers"
+    entries = select_corpus_sample(
+        sorted(p for p in papers_root.glob("*/*") if p.is_dir()),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.relative_to(papers_root).as_posix(),
+    )
     assert len(entries) >= 21
     for entry in entries:
         out = check_entry(entry, fetch=False)

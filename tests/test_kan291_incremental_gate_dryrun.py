@@ -40,6 +40,7 @@ from test_kan187_paper_gate import _git, _init_repo_with_main  # noqa: E402
 pytestmark = pytest.mark.usefixtures("no_network")
 
 MAX_REPRESENTATIVE_PAPERS = 8
+MAX_STAGED_PAPERS = 60
 
 
 @pytest.fixture(scope="module")
@@ -559,11 +560,26 @@ def test_incremental_gate_verdicts_match_full_dryrun_on_all_committed_papers(
     committed_papers = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))
     assert len(committed_papers) >= 17
 
+    # Bound the staged corpus on large public snapshots so 16 GB CI runners stay fast and within RAM;
+    # private main (<=60 papers) and A4B_KAN291_ALL_PAPERS=1 still run on every committed paper.
+    if os.environ.get("A4B_KAN291_ALL_PAPERS") != "1" and len(committed_papers) > MAX_STAGED_PAPERS:
+        staged_papers = _select_representative_committed_papers(
+            committed_papers, set(), max_papers=MAX_STAGED_PAPERS
+        )
+    else:
+        staged_papers = committed_papers
+
     reg = session_reg
-    # Stage a clean repo copy in tmp_path containing all committed papers and real OT views.
+    # Stage a clean repo copy in tmp_path containing the staged papers and real OT views.
     repo = tmp_path / "repo"
-    for rel in ("imports", "schema", "papers"):
+    for rel in ("imports", "schema"):
         shutil.copytree(REPO_ROOT / rel, repo / rel)
+    if len(staged_papers) == len(committed_papers):
+        shutil.copytree(REPO_ROOT / "papers", repo / "papers")
+    else:
+        for paper_yaml in staged_papers:
+            rel_dir = paper_yaml.parent.relative_to(REPO_ROOT)
+            shutil.copytree(paper_yaml.parent, repo / rel_dir)
     (repo / "scripts").mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO_ROOT / "scripts" / "check_path_leaks.py", repo / "scripts" / "check_path_leaks.py")
     shutil.copy2(REPO_ROOT / "LICENSE-DATA.md", repo / "LICENSE-DATA.md")
@@ -606,11 +622,11 @@ def test_incremental_gate_verdicts_match_full_dryrun_on_all_committed_papers(
     gate._run_site_build_dry_run(repo, full_export_dir, full_dist_dir, full_release_dir)
     full_excluded = {item["paper_id"] for item in full_summary.get("excluded_entries") or []}
 
-    # 1. Verify CorpusIndex status parity across 100% of committed papers (O(N), milliseconds).
+    # 1. Verify CorpusIndex status parity across 100% of staged papers (O(N), milliseconds).
     with sqlite3.connect(f"file:{idx_path}?mode=ro", uri=True) as iconn:
         indexed_rows = iconn.execute("SELECT folder_name, paper_id, status FROM paper_folders").fetchall()
     indexed_folders = {str(r[0]) for r in indexed_rows}
-    expected_folders = {p.parent.name for p in committed_papers}
+    expected_folders = {p.parent.name for p in staged_papers}
     assert indexed_folders == expected_folders
     indexed_excluded = {str(r[1]) for r in indexed_rows if r[2] == "excluded"}
     assert indexed_excluded == full_excluded
@@ -621,9 +637,9 @@ def test_incremental_gate_verdicts_match_full_dryrun_on_all_committed_papers(
         target_papers = committed_papers
     else:
         target_papers = _select_representative_committed_papers(
-            committed_papers, full_excluded, max_papers=MAX_REPRESENTATIVE_PAPERS
+            staged_papers, full_excluded, max_papers=MAX_REPRESENTATIVE_PAPERS
         )
-        assert len(target_papers) == min(len(committed_papers), MAX_REPRESENTATIVE_PAPERS)
+        assert len(target_papers) == min(len(staged_papers), MAX_REPRESENTATIVE_PAPERS)
 
     for paper_yaml in target_papers:
         pdir = paper_yaml.parent

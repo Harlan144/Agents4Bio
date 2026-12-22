@@ -14,9 +14,9 @@ import subprocess
 import sys
 import time
 import urllib.request
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import pytest
 import yaml
@@ -60,6 +60,57 @@ REAL_CORPUS_PINNED_DISEASES: tuple[str, ...] = (
     "MONDO:0005005",
     "MONDO:0005575",
 )
+FULL_CORPUS_TESTS_ENV = "A4B_FULL_CORPUS_TESTS"
+MAX_CORPUS_SAMPLE = 60
+_SampleT = TypeVar("_SampleT")
+
+
+def select_corpus_sample(
+    items: Sequence[_SampleT],
+    *,
+    max_items: int = MAX_CORPUS_SAMPLE,
+    full_corpus: bool | None = None,
+    pinned_keys: Collection[str] = (),
+    key: Callable[[_SampleT], str] | None = None,
+) -> list[_SampleT]:
+    """Return items unchanged on small corpora or when A4B_FULL_CORPUS_TESTS=1, else a deterministic sample.
+
+    When ``pinned_keys`` and ``key`` are supplied, matching items are always kept (in original order)
+    and any remaining budget up to ``max_items`` is filled by evenly spaced stride across the rest.
+    """
+    if max_items <= 0:
+        raise ValueError(f"max_items must be positive, got {max_items}")
+    ordered = list(items)
+    use_full = (
+        os.environ.get(FULL_CORPUS_TESTS_ENV, "").strip() == "1"
+        if full_corpus is None
+        else full_corpus
+    )
+    if use_full or len(ordered) <= max_items:
+        return ordered
+    if pinned_keys and key is None:
+        raise ValueError("key must be provided when pinned_keys is non-empty")
+    if pinned_keys and key is not None:
+        pin_set = set(pinned_keys)
+        pinned = [item for item in ordered if key(item) in pin_set]
+        if len(pinned) >= max_items:
+            return pinned
+        rest = [item for item in ordered if key(item) not in pin_set]
+        budget = max_items - len(pinned)
+        if len(rest) <= budget:
+            return ordered
+        if budget == 1:
+            selected_rest = [rest[0]]
+        else:
+            idxs = sorted({(i * (len(rest) - 1)) // (budget - 1) for i in range(budget)})
+            selected_rest = [rest[i] for i in idxs]
+        selected_ids = {id(item) for item in pinned} | {id(item) for item in selected_rest}
+        return [item for item in ordered if id(item) in selected_ids]
+    if max_items == 1:
+        return [ordered[0]]
+    n = len(ordered)
+    idxs = sorted({(i * (n - 1)) // (max_items - 1) for i in range(max_items)})
+    return [ordered[i] for i in idxs]
 
 
 @pytest.fixture(autouse=True)

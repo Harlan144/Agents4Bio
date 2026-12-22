@@ -104,9 +104,21 @@ def _load_yaml(path: Path, max_bytes: int) -> tuple[bytes, Any]:
         raise ReviewError(f"{path}: {exc}") from exc
 
 
+_REVIEW_SCHEMA_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+
 def _schema() -> dict[str, Any]:
     path = find_repo_root() / "schema" / "review_v0.1" / "review.schema.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    cached = _REVIEW_SCHEMA_CACHE.get(key)
+    if cached is not None:
+        return cached
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if len(_REVIEW_SCHEMA_CACHE) >= 8:
+        _REVIEW_SCHEMA_CACHE.clear()
+    _REVIEW_SCHEMA_CACHE[key] = doc
+    return doc
 
 
 def claim_ids_of(claims_doc: Any) -> list[str]:
@@ -593,6 +605,8 @@ def _accepted_reviews(
     accepted: list[_Accepted] = []
     pending_plant: list[tuple[_Accepted, dict[str, Any], list[dict[str, Any]], Any, bytes | None, Any, str | None, bool]] = []
     history: _FolderHistory | None = None
+    claims_by_dir: dict[Path, tuple[bytes, Any]] = {}
+    paper_by_dir: dict[Path, tuple[bytes, Any]] = {}
     review_paths = (
         _scoped_review_paths(papers_root, only_dirs)
         if only_dirs is not None
@@ -607,7 +621,11 @@ def _accepted_reviews(
             if errs:
                 raise ReviewError(f"{path}: " + "; ".join(errs))
             paper_dir = path.parent.parent
-            claims_raw, current_claims_doc = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+            cached_claims = claims_by_dir.get(paper_dir)
+            if cached_claims is None:
+                cached_claims = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+                claims_by_dir[paper_dir] = cached_claims
+            claims_raw, current_claims_doc = cached_claims
             exp_path = paper_dir / "experiments.yaml"
             if exp_path.is_symlink() or exp_path.exists():
                 current_exp_raw, current_exp_doc = _load_yaml(exp_path, MAX_CLAIMS_YAML_BYTES)
@@ -679,7 +697,11 @@ def _accepted_reviews(
                 elif data_changed:
                     data_changed_reviews.append({"path": str(path), "reason": DATA_CHANGED})
             backed = data_evidence(paper_dir, real_ids) if usable else {}
-            _, paper = _load_yaml(paper_dir / "paper.yaml", MAX_PAPER_YAML_BYTES)
+            cached_paper = paper_by_dir.get(paper_dir)
+            if cached_paper is None:
+                cached_paper = _load_yaml(paper_dir / "paper.yaml", MAX_PAPER_YAML_BYTES)
+                paper_by_dir[paper_dir] = cached_paper
+            _, paper = cached_paper
             if not isinstance(paper, dict):
                 raise ReviewError(f"{paper_dir / 'paper.yaml'}: not a mapping")
             try:
@@ -690,7 +712,9 @@ def _accepted_reviews(
                 skipped.append({"path": str(path), "reason": "paper.yaml names no contributor"})
                 continue
             problems = _semantic_problems(paper_dir, path, _judged_doc(doc, old), None, check_data=not data_changed,
-                                          check_experiments=False, claims_override=old, data_usable=usable)
+                                          check_experiments=False,
+                                          claims_override=old if old is not None else (claims_raw, current_claims_doc),
+                                          data_usable=usable)
             if problems:
                 raise ReviewError(f"{path}: " + "; ".join(problems))
             item = _Accepted(
@@ -877,15 +901,24 @@ def _first_filing(filings: "_FirstFilings", review: _Accepted) -> dict[str, Any]
 
 
 def _reviewer_agreement(
-    papers_root: Path, groups: dict[tuple[Path, tuple[str, str]], list[_Accepted]]
+    papers_root: Path,
+    groups: dict[tuple[Path, tuple[str, str]], list[_Accepted]],
+    *,
+    first_filings: "_FirstFilings | None" = None,
 ) -> dict[str, dict[str, Any]]:
     """Per reviewer (casefolded login), over every other review of the same claims: `shared` claims both first filings
     gave a verdict other than `cannot_check`, and `agreed`, how many of those agree in direction (both support or both
-    conflicts). One `_FirstFilings` is read, and only when some paper has two reviews of the same claims."""
+    conflicts). Reuses `first_filings` when it covers the multi-review paths; otherwise reads one `_FirstFilings`."""
     multi = [members for members in groups.values() if len(members) > 1]
     if not multi:
         return {}
-    filings = _FirstFilings(Path(papers_root), [review.path for members in multi for review in members])
+    needed_paths = [review.path for members in multi for review in members]
+    if first_filings is not None and (
+        first_filings.docs is None or set(needed_paths).issubset(first_filings._checked_paths)
+    ):
+        filings = first_filings
+    else:
+        filings = _FirstFilings(Path(papers_root), needed_paths)
     out: dict[str, dict[str, Any]] = {}
     for members in multi:
         filed = [(review, _first_filing(filings, review)) for review in members]
@@ -964,7 +997,7 @@ def review_disagreement(
     return {
         "papers": dict(sorted(papers.items())),
         "contributors": _contributor_counts(accepted, differ),
-        "reviewers": _reviewer_agreement(Path(papers_root), groups),
+        "reviewers": _reviewer_agreement(Path(papers_root), groups, first_filings=first_filings),
     }
 
 
@@ -1928,6 +1961,8 @@ def review_tally(
     out: dict[str, dict[str, Any]] = {}
     history: _FolderHistory | None = None
     filings: _FirstFilings | None = None
+    claims_by_dir: dict[Path, tuple[bytes, Any]] = {}
+    paper_by_dir: dict[Path, tuple[bytes, Any]] = {}
     paths = (
         _scoped_review_paths(papers_root, only_dirs)
         if only_dirs is not None
@@ -1949,12 +1984,20 @@ def review_tally(
                 raise ReviewError(str(exc)) from exc
             if login is None:
                 raise ReviewError(f"{path}: provenance.reviewer is empty")
-            claims_raw, claims_doc = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+            cached_claims = claims_by_dir.get(paper_dir)
+            if cached_claims is None:
+                cached_claims = _load_yaml(paper_dir / "claims.yaml", MAX_CLAIMS_YAML_BYTES)
+                claims_by_dir[paper_dir] = cached_claims
+            claims_raw, claims_doc = cached_claims
             key = _review_key(doc)
             fresh = _key_is_current(key, claims_raw)
             if fresh:
                 claim_ids_of(claims_doc)
-            _, paper = _load_yaml(paper_dir / "paper.yaml", MAX_PAPER_YAML_BYTES)
+            cached_paper = paper_by_dir.get(paper_dir)
+            if cached_paper is None:
+                cached_paper = _load_yaml(paper_dir / "paper.yaml", MAX_PAPER_YAML_BYTES)
+                paper_by_dir[paper_dir] = cached_paper
+            _, paper = cached_paper
             if not isinstance(paper, dict):
                 raise ReviewError(f"{paper_dir / 'paper.yaml'}: not a mapping")
             try:
@@ -1983,7 +2026,9 @@ def review_tally(
                 data_changed.append({"path": str(path), "reason": DATA_UNUSABLE})
             data_problems: list[str] = []
             problems = _semantic_problems(paper_dir, path, _judged_doc(doc, old), None, stale=not fresh and old is None,
-                                          allow_no_login=True, claims_override=old, check_experiments=False,
+                                          allow_no_login=True,
+                                          claims_override=old if old is not None else (claims_raw, claims_doc),
+                                          check_experiments=False,
                                           data_usable=usable, data_problems=data_problems)
             if problems:
                 raise ReviewError(f"{path}: " + "; ".join(problems))

@@ -280,6 +280,12 @@ def _sigterm_handler(_signum: int, _frame: Any) -> None:
     raise SystemExit(143)
 
 
+def _format_failure_detail(exc: BaseException) -> str:
+    if isinstance(exc, SystemExit):
+        return f"interrupted (SystemExit: {exc.code})"
+    return str(exc) or type(exc).__name__
+
+
 def _cleanup_stale_staging_dirs(releases_dir: Path) -> None:
     if not releases_dir.is_dir():
         return
@@ -670,19 +676,19 @@ def _build_local_site_locked(
         _preflight_build_python(py_bin, repo_root=repo_root, env=env, timeout=step_timeout)
 
         reusable_venv = None if skip_venv_link else _resolve_reusable_venv(deploy_root, releases_dir, py_bin)
-    except LocalBuildError as exc:
-        _record_build_failure(str(exc))
+    except BaseException as exc:
+        _record_build_failure(_format_failure_detail(exc))
         raise
 
-    _cleanup_stale_staging_dirs(releases_dir)
-
-    ts = _utc_stamp()
-    short_sha = head_commit[:12]
-    stage_dir: Path | None = Path(tempfile.mkdtemp(prefix=f".staging-{short_sha}-{ts}-", dir=releases_dir))
-    assert stage_dir is not None
-    os.chmod(stage_dir, 0o755)
+    stage_dir: Path | None = None
     activated = False
     try:
+        _cleanup_stale_staging_dirs(releases_dir)
+
+        ts = _utc_stamp()
+        short_sha = head_commit[:12]
+        stage_dir = Path(tempfile.mkdtemp(prefix=f".staging-{short_sha}-{ts}-", dir=releases_dir))
+        os.chmod(stage_dir, 0o755)
         work_dir = stage_dir / "work"
         views_dir = work_dir / "views"
         export_dir = work_dir / "export"
@@ -833,47 +839,58 @@ def _build_local_site_locked(
                 deployed_at=deployed_at,
                 release_dir=final_dir.name,
             )
-        except Exception as act_exc:
-            rollback_notes: list[str] = []
-            link_restored = False
+        except BaseException as act_exc:
+            in_main = threading.current_thread() is threading.main_thread()
+            prev_rb_sigterm: Any = None
+            if in_main:
+                prev_rb_sigterm = signal.getsignal(signal.SIGTERM)
+                signal.signal(signal.SIGTERM, signal.SIG_IGN)
             try:
-                _switch_current_symlink(deploy_root, current_link, prev_link_target)
-                link_restored = True
-            except Exception as rb_exc:
-                rollback_notes.append(f"symlink restore failed: {rb_exc}")
+                rollback_notes: list[str] = []
+                link_restored = False
+                try:
+                    _switch_current_symlink(deploy_root, current_link, prev_link_target)
+                    link_restored = True
+                except Exception as rb_exc:
+                    rollback_notes.append(f"symlink restore failed: {rb_exc}")
 
-            safe_to_delete = link_restored and not restarted
-            if link_restored and restarted and not no_restart:
-                if prev_link_target is not None:
-                    try:
-                        _run_restart(effective_restart_cmd)
-                        safe_to_delete = True
-                    except Exception as rb_restart_exc:
+                safe_to_delete = link_restored and not restarted
+                if link_restored and restarted and not no_restart:
+                    if prev_link_target is not None:
+                        try:
+                            _run_restart(effective_restart_cmd)
+                            safe_to_delete = True
+                        except Exception as rb_restart_exc:
+                            rollback_notes.append(
+                                f"rollback restart failed (keeping {final_dir.name} for running server): {rb_restart_exc}"
+                            )
+                    else:
                         rollback_notes.append(
-                            f"rollback restart failed (keeping {final_dir.name} for running server): {rb_restart_exc}"
+                            f"no prior release to restart onto (keeping {final_dir.name} for running server)"
                         )
-                else:
-                    rollback_notes.append(
-                        f"no prior release to restart onto (keeping {final_dir.name} for running server)"
-                    )
 
-            if safe_to_delete and (prev_resolved is None or final_dir.resolve() != prev_resolved):
-                shutil.rmtree(final_dir, ignore_errors=True)
-            note = f"; {'; '.join(rollback_notes)}" if rollback_notes else ""
-            try:
-                _write_status(
-                    deploy_root,
-                    last_deploy_result="failed",
-                    detail=f"rolled back {final_dir.name}: {act_exc}{note}",
-                    build_commit=current_commit or "",
-                    deployed_at=prior_deployed_at,
-                )
-            except Exception as status_exc:
-                status_note = f"rollback status.json write failed: {status_exc}"
-                rollback_notes.append(status_note)
-                print(f"build_local_site warning: {status_note}", file=sys.stderr)
-                note = f"; {'; '.join(rollback_notes)}"
-            raise LocalBuildError(f"activation failed for {final_dir.name}: {act_exc}{note}") from act_exc
+                if safe_to_delete and (prev_resolved is None or final_dir.resolve() != prev_resolved):
+                    shutil.rmtree(final_dir, ignore_errors=True)
+                note = f"; {'; '.join(rollback_notes)}" if rollback_notes else ""
+                try:
+                    _write_status(
+                        deploy_root,
+                        last_deploy_result="failed",
+                        detail=f"rolled back {final_dir.name}: {_format_failure_detail(act_exc)}{note}",
+                        build_commit=current_commit or "",
+                        deployed_at=prior_deployed_at,
+                    )
+                except Exception as status_exc:
+                    status_note = f"rollback status.json write failed: {status_exc}"
+                    rollback_notes.append(status_note)
+                    print(f"build_local_site warning: {status_note}", file=sys.stderr)
+                    note = f"; {'; '.join(rollback_notes)}"
+                if isinstance(act_exc, (KeyboardInterrupt, SystemExit)):
+                    raise act_exc
+                raise LocalBuildError(f"activation failed for {final_dir.name}: {act_exc}{note}") from act_exc
+            finally:
+                if in_main and prev_rb_sigterm is not None:
+                    signal.signal(signal.SIGTERM, prev_rb_sigterm)
 
         removed = _prune_old_releases(releases_dir, active_target=final_dir, keep=keep_releases)
         return 0, {
@@ -883,9 +900,9 @@ def _build_local_site_locked(
             "map_sqlite_sha256": val_info["map_sqlite_sha256"],
             "pruned": removed,
         }
-    except LocalBuildError as exc:
+    except BaseException as exc:
         if not activated:
-            _record_build_failure(str(exc))
+            _record_build_failure(_format_failure_detail(exc))
         raise
     finally:
         if stage_dir is not None and stage_dir.exists():

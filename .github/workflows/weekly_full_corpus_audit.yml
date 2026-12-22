@@ -1,0 +1,89 @@
+# Weekly full-corpus CI audit: runs corpus-bounded test suites against the complete papers/ tree.
+# Uses read-only permissions, zero secrets, and schedule/workflow_dispatch triggers only.
+name: Weekly full-corpus audit
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-full-corpus-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  audit:
+    name: full-corpus (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      A4B_FULL_CORPUS_TESTS: "1"
+      A4B_KAN291_ALL_PAPERS: "1"
+      A4B_TEST_FULL_CORPUS: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: cheap_invariants
+            tests: >-
+              tests/test_kan103_verification_status.py
+              tests/test_format_versions.py
+              tests/test_kan194_claim_id_collision.py
+              tests/test_kan195_bounds_and_zero_claims.py
+              tests/test_kan268_nonreuse_free_text.py
+              tests/test_kan351_site_build_scaling.py
+          - shard: kan146_kan197
+            tests: >-
+              tests/test_kan146_claim_equivalence.py
+              tests/test_kan197_pr1_export_speedups.py
+              tests/test_kan197_scale_export_and_map.py
+          - shard: kan291
+            tests: tests/test_kan291_incremental_gate_dryrun.py
+          - shard: full_corpus_bundle
+            tests: >-
+              tests/test_kan264_feeds.py
+              tests/test_kan355_real_corpus_bundle.py
+              tests/test_lab_server_p1.py
+    steps:
+      - name: Free runner disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup || true
+          df -h
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: registry/build/registry_v1.sqlite
+          key: a4b-registry-ci-${{ hashFiles('registry/registry_v1_*.gz', 'registry/species/*.gz', 'registry/seed_terms.yaml', 'registry/curated_synonyms.yaml', 'src/a4b/registry.py') }}
+      - name: Verify and install hash-pinned dev dependencies
+        run: |
+          python -I scripts/verify_ci_lockfile.py --lockfile requirements/ci-dev-lock.txt --pyproject pyproject.toml --extras dev --include-build-system
+          pip install --only-binary=:all: --require-hashes -r requirements/ci-dev-lock.txt
+          pip install --no-deps --no-build-isolation -e .
+      - name: Fetch prebuilt registry index (fallback to local build on miss)
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          a4b fetch-registry-index --repo "$GH_REPO"
+      - name: Run full-corpus audit shard
+        env:
+          SHARD_NAME: ${{ matrix.shard }}
+          TEST_FILES: ${{ matrix.tests }}
+        run: |
+          echo "Running full-corpus audit shard: $SHARD_NAME"
+          read -r -a files <<< "$TEST_FILES"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::No test files configured for shard $SHARD_NAME" >&2
+            exit 1
+          fi
+          python -m pytest -q -p no:cacheprovider -n 0 --tb=short "${files[@]}"

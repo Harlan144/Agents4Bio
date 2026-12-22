@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -46,13 +47,21 @@ def _write_v02_entry(papers_root: Path, paper_id: str, contributor: str = "fake_
     return write_paper_entry(papers_root, paper_id, contributor=contributor, disease_label="tuberous sclerosis")
 
 
+def _bounded_stored_papers(stored: list[Path], max_papers: int = 60) -> list[Path]:
+    if os.environ.get("A4B_FULL_CORPUS_TESTS") == "1" or len(stored) <= max_papers:
+        return stored
+    # Deterministic evenly spaced stride including first and last entries.
+    idxs = sorted({(i * (len(stored) - 1)) // (max_papers - 1) for i in range(max_papers)})
+    return [stored[i] for i in idxs]
+
+
 def test_csafeloader_identical_on_stored_papers_examples_and_hostile_yaml(tmp_path: Path) -> None:
     assert hasattr(yaml, "CSafeLoader")
     assert schema_v02._YAML_LOADER is yaml.CSafeLoader
 
-    yaml_files = sorted(
-        list((REPO_ROOT / "papers").rglob("*.yaml")) + list((REPO_ROOT / "examples").rglob("*.yaml"))
-    )
+    stored_papers = _bounded_stored_papers(sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml")))
+    paper_yamls = [p for paper_yaml in stored_papers for p in sorted(paper_yaml.parent.rglob("*.yaml"))]
+    yaml_files = sorted(paper_yamls + list((REPO_ROOT / "examples").rglob("*.yaml")))
     assert len(yaml_files) >= 50
     for path in yaml_files:
         text = path.read_text(encoding="utf-8")
@@ -369,17 +378,30 @@ def test_claims_map_short_circuit_and_schema_defs_cache(reg: Registry) -> None:
 @pytest.mark.slow
 def test_export_site_data_stored_papers_zero_exclusions(tmp_path: Path, views: Path, reg: Registry) -> None:
     # Contributors add papers through the gate, so the expected counts come from the folder, not fixed numbers.
-    stored = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))
+    all_stored = sorted((REPO_ROOT / "papers").glob("*/*/paper.yaml"))
+    assert len(all_stored) >= 17
+    selected = _bounded_stored_papers(all_stored)
+    if len(selected) == len(all_stored):
+        papers_root = REPO_ROOT / "papers"
+        stored = all_stored
+    else:
+        papers_root = tmp_path / "papers_subset"
+        stored = []
+        for paper_yaml in selected:
+            rel_dir = paper_yaml.parent.relative_to(REPO_ROOT / "papers")
+            dest = papers_root / rel_dir
+            shutil.copytree(paper_yaml.parent, dest)
+            stored.append(dest / "paper.yaml")
+
     claim_lists = [yaml.safe_load((p.parent / "claims.yaml").read_text(encoding="utf-8"))["claims"] for p in stored]
     n_claims = sum(len(cs) for cs in claim_lists)
     n_open_questions = sum(1 for cs in claim_lists for c in cs if site._is_open_question_item(c))
     n_scored_papers = sum(1 for cs in claim_lists if len(cs) == 0 or any(not site._is_open_question_item(c) for c in cs))
     n_bio_claims = sum(1 for cs in claim_lists for c in cs if not schema_v02.is_method_performance_claim(c))
-    assert len(stored) >= 17
 
     out_dir = tmp_path / "export_stored"
     t0 = time.perf_counter()
-    summary = site.export_site_data([DISEASE], REPO_ROOT / "papers", views, out_dir, reg=reg)
+    summary = site.export_site_data([DISEASE], papers_root, views, out_dir, reg=reg)
     elapsed = time.perf_counter() - t0
 
     points_doc = json.loads((out_dir / site.POINTS_FILE).read_text(encoding="utf-8"))

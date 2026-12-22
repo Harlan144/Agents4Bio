@@ -33,6 +33,7 @@ from a4b.claims_hash import claims_content_sha256  # noqa: E402
 from a4b.compiler import compile_edge_views, compile_map  # noqa: E402
 from a4b.disease_view import disease_view  # noqa: E402
 from a4b.imports import build_open_targets_tables  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 from a4b.map_sqlite import MAP_SQLITE_FILENAME  # noqa: E402
 from a4b.registry import Registry  # noqa: E402
 from a4b.reviews import FIRST_FILING_MERGE_COMMIT, planted_check, review_disagreement, review_tally, review_task  # noqa: E402
@@ -346,7 +347,12 @@ def test_contributor_claims_yaml_refuses_qualifier_named_verification_status(
 def test_checked_in_papers_never_declare_verification_status() -> None:
     papers_root = REPO_ROOT / "papers"
     offenders: list[str] = []
-    for cpath in sorted(papers_root.glob("*/*/claims.yaml")):
+    claims_files = select_corpus_sample(
+        sorted(papers_root.glob("*/*/claims.yaml")),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.parent.relative_to(papers_root).as_posix(),
+    )
+    for cpath in claims_files:
         doc = yaml.safe_load(cpath.read_text(encoding="utf-8")) or {}
         if "verification_status" in doc:
             offenders.append(str(cpath.relative_to(REPO_ROOT)))

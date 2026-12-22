@@ -1,0 +1,31 @@
+[Unit]
+Description=Agents for Biology daily local public snapshot exporter
+After=local-fs.target
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ReadWritePaths=/var/lib/a4b-snapshot
+InaccessiblePaths=-%h/.config/a4b/submit-flush.env -%h/.config/a4b/deploy.env -%h/.config/a4b/snapshot-publish.env -%h/a4b-submit/repo -%h/.git-credentials -%h/.netrc -%h/.ssh
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+TimeoutStartSec=1800
+TimeoutStopSec=120
+MemoryMax=4G
+TasksMax=256
+# Set A4B_EXPORT_PYTHON to a venv python with pyarrow installed.
+# Pass optional flags (e.g. --bundle-meta, --include-sqlite-gz, --shard-size, --keep, --force) via A4B_EXPORT_ARGS in snapshot-export.env.
+Environment=A4B_EXPORT_PYTHON=%h/a4b-build-venv/bin/python
+Environment=A4B_EXPORT_WRAPPER=%h/a4b-server/server/export_local_snapshot.py
+Environment=A4B_EXPORT_SQLITE=%h/a4b-site/current/map/a4b_map.sqlite
+Environment=A4B_EXPORT_LICENSE=%h/a4b-repo/LICENSE-DATA.md
+Environment=A4B_EXPORT_PAPERS_ROOT=%h/a4b-repo/papers
+Environment=A4B_EXPORT_SNAPSHOT_ROOT=/var/lib/a4b-snapshot
+Environment="A4B_EXPORT_ARGS=--resolve-input-symlinks"
+EnvironmentFile=-%h/.config/a4b/snapshot-export.env
+ExecStart=/bin/sh -c 'set -f; exec "$1" -I "$2" --sqlite "$3" --license-file "$4" --papers-root "$5" --snapshot-root "$6" $7' _ "${A4B_EXPORT_PYTHON}" "${A4B_EXPORT_WRAPPER}" "${A4B_EXPORT_SQLITE}" "${A4B_EXPORT_LICENSE}" "${A4B_EXPORT_PAPERS_ROOT}" "${A4B_EXPORT_SNAPSHOT_ROOT}" "${A4B_EXPORT_ARGS}"

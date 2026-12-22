@@ -27,6 +27,7 @@ CHUNK_ROWS = 50_000
 IO_CHUNK_BYTES = 1 << 20
 DEFAULT_SHARD_SIZE = 1000
 GZIP_COMPRESSLEVEL = 6
+_HEX_COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 
 REQUIRED_TABLES: tuple[str, ...] = (
     "meta",
@@ -641,6 +642,12 @@ def _render_readme(
     return "\n".join(lines)
 
 
+def _validate_build_commit(value: str, label: str) -> str:
+    if not isinstance(value, str) or not _HEX_COMMIT_RE.fullmatch(value):
+        raise ValueError(f"{label} must be a 7-40 char lowercase hex SHA, got {value!r}")
+    return value
+
+
 def export_public_snapshot(
     *,
     sqlite_path: Path,
@@ -649,6 +656,7 @@ def export_public_snapshot(
     papers_root: Path | None = None,
     shard_size: int = DEFAULT_SHARD_SIZE,
     include_sqlite_gz: bool = False,
+    build_commit: str | None = None,
 ) -> dict[str, Any]:
     _check_regular_file(sqlite_path, "sqlite input")
     _check_regular_file(license_file, "license file")
@@ -657,10 +665,17 @@ def export_public_snapshot(
         _check_not_symlink(papers_root, "papers_root")
     if shard_size < 1:
         raise ValueError(f"--shard-size must be >= 1, got {shard_size}")
+    if build_commit is not None:
+        _validate_build_commit(build_commit, "--build-commit")
 
     conn = _open_sqlite_readonly(sqlite_path)
     try:
-        build_commit, built_at, columns_by_table = _validate_sqlite(conn)
+        db_build_commit, built_at, columns_by_table = _validate_sqlite(conn)
+        resolved_commit = (
+            _validate_build_commit(db_build_commit, "meta.build_commit")
+            if build_commit is None
+            else build_commit
+        )
         _ensure_safe_dir(out_dir, "out_dir")
         data_dir = out_dir / "data"
         _ensure_safe_dir(data_dir, "out_dir/data")
@@ -714,7 +729,7 @@ def export_public_snapshot(
     produced_paths.append("LICENSE-DATA.md")
 
     readme_text = _render_readme(
-        build_commit=build_commit,
+        build_commit=resolved_commit,
         built_at=built_at,
         counts=counts,
         has_archives=papers_root is not None,
@@ -729,7 +744,7 @@ def export_public_snapshot(
     manifest_files: list[dict[str, Any]] = []
     for rel_path in sorted(produced_paths):
         digest, size_bytes = _sha256_file(out_dir / rel_path)
-        manifest_files.append({"path": rel_path, "bytes": size_bytes, "sha256": digest})
+        manifest_files.append({"path": rel_path, "size_bytes": size_bytes, "sha256": digest})
 
     manifest_counts: dict[str, int] = dict(counts)
     if papers_root is not None:
@@ -739,7 +754,7 @@ def export_public_snapshot(
 
     manifest: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
-        "build_commit": build_commit,
+        "build_commit": resolved_commit,
         "built_at": built_at,
         "pyarrow_version": pa.__version__,
         "counts": manifest_counts,
@@ -749,9 +764,7 @@ def export_public_snapshot(
     with _atomic_target(manifest_dest) as tmp_path:
         tmp_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    manifest_sha, manifest_bytes = _sha256_file(manifest_dest)
     checksum_entries = [(item["path"], item["sha256"]) for item in manifest_files]
-    checksum_entries.append(("snapshot_manifest.json", manifest_sha))
     checksum_entries.sort(key=lambda item: item[0])
 
     sums_dest = out_dir / "SHA256SUMS"
@@ -763,11 +776,11 @@ def export_public_snapshot(
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "build_commit": build_commit,
+        "build_commit": resolved_commit,
         "built_at": built_at,
         "counts": manifest_counts,
         "file_count": len(checksum_entries),
-        "total_bytes": sum(item["bytes"] for item in manifest_files) + manifest_bytes,
+        "total_bytes": sum(item["size_bytes"] for item in manifest_files),
     }
 
 
@@ -781,6 +794,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--papers-root", default=None, help="Optional papers/ root to pack into sharded tar.gz archives.")
     parser.add_argument("--shard-size", type=int, default=DEFAULT_SHARD_SIZE, help="Papers per tar.gz shard (default: 1000).")
     parser.add_argument("--include-sqlite-gz", action="store_true", help="Also emit deterministic a4b_map.sqlite.gz.")
+    parser.add_argument("--build-commit", default=None, help="Optional 7-40 char lowercase hex commit SHA overriding meta.build_commit.")
     return parser.parse_args(argv)
 
 
@@ -793,6 +807,7 @@ def main(argv: list[str] | None = None) -> int:
         papers_root=Path(args.papers_root) if args.papers_root is not None else None,
         shard_size=args.shard_size,
         include_sqlite_gz=bool(args.include_sqlite_gz),
+        build_commit=args.build_commit,
     )
     print(json.dumps(summary, sort_keys=True))
     return 0

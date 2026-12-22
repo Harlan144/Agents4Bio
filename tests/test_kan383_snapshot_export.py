@@ -260,7 +260,7 @@ def test_deterministic_export_and_parity(tmp_path: Path) -> None:
 
     out_a = tmp_path / "out_a"
     out_b = tmp_path / "out_b"
-    mod.export_public_snapshot(
+    summary_a = mod.export_public_snapshot(
         sqlite_path=db_path,
         license_file=lic_path,
         out_dir=out_a,
@@ -283,22 +283,31 @@ def test_deterministic_export_and_parity(tmp_path: Path) -> None:
     for rel, content in files_a.items():
         assert content == files_b[rel], f"non-deterministic bytes in {rel}"
 
-    # SHA256SUMS covers every file except itself.
+    # SHA256SUMS covers every listed data/doc file, excluding itself and snapshot_manifest.json.
     sums_lines = [ln for ln in (out_a / "SHA256SUMS").read_text(encoding="utf-8").splitlines() if ln]
     recorded = {}
     for ln in sums_lines:
         digest, rel = ln.split("  ", 1)
         recorded[rel] = digest
         assert _sha256(out_a / rel) == digest
-    expected_rel = {rel for rel in files_a if rel != "SHA256SUMS"}
+    expected_rel = {rel for rel in files_a if rel not in {"SHA256SUMS", "snapshot_manifest.json"}}
     assert set(recorded) == expected_rel
+    assert "snapshot_manifest.json" not in recorded
+    assert "SHA256SUMS" not in recorded
     assert [ln.split("  ", 1)[1] for ln in sums_lines] == sorted(expected_rel)
 
-    # Manifest matches schema and counts.
+    # Manifest matches schema, size_bytes entries, summary totals, and counts.
     manifest = json.loads((out_a / "snapshot_manifest.json").read_text(encoding="utf-8"))
     assert manifest["schema_version"] == 1
     assert manifest["build_commit"] == "abcdef1"
     assert manifest["built_at"] == "2026-12-01T00:00:00Z"
+    assert [entry["path"] for entry in manifest["files"]] == sorted(expected_rel)
+    for entry in manifest["files"]:
+        assert "bytes" not in entry
+        assert entry["size_bytes"] == len(files_a[entry["path"]])
+        assert entry["sha256"] == recorded[entry["path"]]
+    assert summary_a["file_count"] == len(manifest["files"]) == len(sums_lines)
+    assert summary_a["total_bytes"] == sum(entry["size_bytes"] for entry in manifest["files"])
     assert manifest["counts"]["papers"] == 2
     assert manifest["counts"]["claims"] == 2
     assert manifest["counts"]["nodes"] == 2
@@ -621,3 +630,66 @@ def test_empty_optional_tables_succeed(tmp_path: Path) -> None:
     mod.export_public_snapshot(sqlite_path=db_path, license_file=lic_path, out_dir=out)
     assert pq.read_table(out / "data" / "method_performance_claims.parquet").num_rows == 0
     assert pq.read_table(out / "data" / "two_paper_edges.parquet").num_rows == 0
+
+
+def test_build_commit_override_and_validation(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    mod = _load_exporter()
+    db_path = tmp_path / "a4b_map.sqlite"
+    lic_path = tmp_path / "LICENSE-DATA.md"
+    _create_fixture_db(db_path)
+    _create_license(lic_path)
+
+    full_sha = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+    out_cli = tmp_path / "out_cli"
+    rc = mod.main(
+        [
+            "--sqlite",
+            str(db_path),
+            "--license-file",
+            str(lic_path),
+            "--out-dir",
+            str(out_cli),
+            "--build-commit",
+            full_sha,
+        ]
+    )
+    assert rc == 0
+    summary = json.loads(capsys.readouterr().out)
+    manifest = json.loads((out_cli / "snapshot_manifest.json").read_text(encoding="utf-8"))
+    readme = (out_cli / "README.md").read_text(encoding="utf-8")
+    assert summary["build_commit"] == full_sha
+    assert manifest["build_commit"] == full_sha
+    assert f"`{full_sha}`" in readme
+
+    for bad_commit in ("", "abc123", "a" * 41, "ABCDEF1", "abcdefg"):
+        with pytest.raises(ValueError, match="build-commit"):
+            mod.export_public_snapshot(
+                sqlite_path=db_path,
+                license_file=lic_path,
+                out_dir=tmp_path / "out_bad",
+                build_commit=bad_commit,
+            )
+
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute("UPDATE meta SET build_commit = ?", ("abc123",))
+        conn.commit()
+    finally:
+        conn.close()
+    with pytest.raises(ValueError, match=r"meta\.build_commit"):
+        mod.export_public_snapshot(
+            sqlite_path=db_path,
+            license_file=lic_path,
+            out_dir=tmp_path / "out_bad_meta",
+        )
+    out_override = tmp_path / "out_override"
+    res = mod.export_public_snapshot(
+        sqlite_path=db_path,
+        license_file=lic_path,
+        out_dir=out_override,
+        build_commit="1a46cda",
+    )
+    assert res["build_commit"] == "1a46cda"

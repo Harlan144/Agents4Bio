@@ -907,3 +907,100 @@ def test_systemd_units_and_script_hygiene() -> None:
     assert "RandomizedDelaySec=60s" in tmr
     assert "Persistent=true" in tmr
     assert "Unit=a4b-local-build.service" in tmr
+
+
+def test_n1_failure_status_and_rollback_on_sigterm_and_oserror(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Probe 10: SIGTERM mid-build records failed status.json and preserves prior commit.
+    repo1, _ = _init_fake_repo(tmp_path / "p10")
+    deploy1 = tmp_path / "site1"
+    prior1 = _seed_prior_release(deploy1, "prev-rel", "1" * 40)
+    marker1 = tmp_path / "sleeping1.txt"
+    slow_py, _, _ = _make_stub_env(
+        tmp_path / "slow1", {"sleep_step": "ot-materialize-views", "sleep_secs": 30, "sleep_marker": str(marker1)}
+    )
+    script = str(REPO_ROOT / "server" / "build_local_site.py")
+    proc1 = subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            script,
+            "--repo-root",
+            str(repo1),
+            "--deploy-root",
+            str(deploy1),
+            "--python",
+            str(slow_py),
+            "--no-restart",
+            "--skip-venv-link",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    deadline = time.monotonic() + 20
+    while not marker1.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert marker1.exists()
+    os.killpg(proc1.pid, signal.SIGTERM)
+    proc1.wait(timeout=15)
+    st1 = json.loads((deploy1 / "status.json").read_text(encoding="utf-8"))
+    assert st1["last_deploy_result"] == "failed"
+    assert st1["build_commit"] == "1" * 40
+    assert (deploy1 / "current").resolve() == prior1.resolve()
+    assert list((deploy1 / "releases").glob(".staging-*")) == []
+
+    # Probe 12: OSError (ENOSPC) during mkdtemp records failed status.json and propagates OSError.
+    repo2, _ = _init_fake_repo(tmp_path / "p12")
+    deploy2 = tmp_path / "site2"
+    _seed_prior_release(deploy2, "prev-rel", "2" * 40)
+    ok_py, _, _ = _make_stub_env(tmp_path / "ok2")
+
+    def _enospc(*_args: Any, **_kwargs: Any) -> str:
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(build_local_site.tempfile, "mkdtemp", _enospc)
+        with pytest.raises(OSError, match="No space left on device"):
+            build_local_site.build_local_site(repo2, deploy2, python_bin=ok_py, no_restart=True, skip_venv_link=True)
+    st2 = json.loads((deploy2 / "status.json").read_text(encoding="utf-8"))
+    assert st2["last_deploy_result"] == "failed"
+    assert st2["build_commit"] == "2" * 40
+
+    # Probe 13: SIGTERM during activation restart rolls back current, deletes new release, and records failed status.
+    repo3, _ = _init_fake_repo(tmp_path / "p13")
+    deploy3 = tmp_path / "site3"
+    prior3 = _seed_prior_release(deploy3, "prev-rel", "3" * 40)
+    marker3 = tmp_path / "restarting3.txt"
+    slow_restart = f"{sys.executable} -c \"import pathlib,time; pathlib.Path('{marker3}').write_text('x'); time.sleep(30)\""
+    proc3 = subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            script,
+            "--repo-root",
+            str(repo3),
+            "--deploy-root",
+            str(deploy3),
+            "--python",
+            str(ok_py),
+            "--restart-cmd",
+            slow_restart,
+            "--skip-venv-link",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    deadline = time.monotonic() + 20
+    while not marker3.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert marker3.exists()
+    os.killpg(proc3.pid, signal.SIGTERM)
+    proc3.wait(timeout=15)
+    assert (deploy3 / "current").resolve() == prior3.resolve()
+    assert sorted(p.name for p in (deploy3 / "releases").iterdir()) == ["prev-rel"]
+    st3 = json.loads((deploy3 / "status.json").read_text(encoding="utf-8"))
+    assert st3["last_deploy_result"] == "failed"
+    assert st3["build_commit"] == "3" * 40

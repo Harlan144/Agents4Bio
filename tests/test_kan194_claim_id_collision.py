@@ -16,6 +16,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+sys.path.insert(0, str(REPO_ROOT / "tests"))
 
 from a4b import paper_text  # noqa: E402
 from a4b.cli import main  # noqa: E402
@@ -27,6 +28,7 @@ from a4b.schema_v02 import (  # noqa: E402
     check_unique_claim_ids, validate, validate_entry, validate_entry_docs,
 )
 from a4b.site import export_site_data  # noqa: E402
+from conftest import REAL_CORPUS_PINNED_PAPERS, select_corpus_sample  # noqa: E402
 from ot_synth_fixture import SYNTH_DISEASE  # noqa: E402
 
 OT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "kan123_open_targets_raw"
@@ -119,7 +121,13 @@ def _make_entry(root: Path, claim_ids: list[str], paper_id: str = PID) -> Path:
 
 
 def _stored_v02_papers() -> list[Path]:
-    return [p.parent for p in sorted((REPO_ROOT / "papers").rglob("paper.yaml")) if entry_version(p.parent) in ("0.2", "0.3", "0.4")]
+    papers_root = REPO_ROOT / "papers"
+    sampled = select_corpus_sample(
+        sorted(papers_root.rglob("paper.yaml")),
+        pinned_keys=REAL_CORPUS_PINNED_PAPERS,
+        key=lambda p: p.parent.relative_to(papers_root).as_posix(),
+    )
+    return [p.parent for p in sampled if entry_version(p.parent) in ("0.2", "0.3", "0.4")]
 
 
 @pytest.mark.parametrize("pair", [["c01", f"{PID}.c01"], [f"{PID}.c01", "c01"]])

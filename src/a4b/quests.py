@@ -1000,6 +1000,7 @@ def derive_quest_completions_from_git(
     reg: Any = None,
     repo_root: str | Path | None = None,
     rev: str = "HEAD",
+    cache_dir: str | Path | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Derive completion snapshots from the earliest commit on ``rev``'s first-parent line reaching goal_count.
 
@@ -1030,13 +1031,67 @@ def derive_quest_completions_from_git(
             )
         return {}
     try:
-        _resolve_git_commit(papers_path, rev)
+        cur_head = _resolve_git_commit(papers_path, rev)
     except QuestError:
         if rev != "HEAD":
             raise
         return {}
     if not candidates:
         return {}
+
+    q_cache_key: str | None = None
+    if cache_dir is not None and rev == "HEAD":
+        import hashlib as _hashlib
+        import json as _json
+        from a4b._build_cache import BuildCache, git_first_commits_env_digest
+
+        git_env_digest = git_first_commits_env_digest()
+        excl_sorted = sorted(h.casefold() for h in (excluded_contributors or ()))
+        cand_sig = _json.dumps(
+            {
+                "cands": candidates,
+                "existing": sorted(existing_slugs),
+                "excl": excl_sorted,
+                "reg": str(getattr(reg, "v1_snapshot_sha256", "") or ""),
+                "prefix": prefix or "",
+                "env": git_env_digest,
+                "v": "quests-git-v2",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        q_cache_key = "quests:" + _hashlib.sha256(cand_sig.encode("utf-8")).hexdigest()
+        target_pmcids_chk = {pmcid for q in candidates for pmcid in q["pmcids"]}
+        with BuildCache(cache_dir) as bc:
+            bc.ensure_namespace_digest("git_first_commits", git_env_digest)
+            cached = bc.get_json("git_first_commits", q_cache_key)
+            if isinstance(cached, dict) and isinstance(cached.get("head"), str) and isinstance(cached.get("derived"), dict):
+                old_head = cached["head"]
+                if old_head == cur_head:
+                    return cached["derived"]
+                anc = subprocess.run(
+                    ["git", "-C", str(papers_path), "merge-base", "--is-ancestor", old_head, cur_head],
+                    capture_output=True,
+                    timeout=10,
+                    check=False,
+                )
+                if anc.returncode == 0:
+                    diff_out = subprocess.run(
+                        ["git", "-C", str(papers_path), "diff", "--name-only", old_head, cur_head, "--", "."],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                        check=False,
+                    )
+                    if diff_out.returncode == 0:
+                        touched = False
+                        for line in diff_out.stdout.splitlines():
+                            if any(seg in target_pmcids_chk for seg in line.split("/")):
+                                touched = True
+                                break
+                        if not touched:
+                            bc.put_json("git_first_commits", q_cache_key, {"head": cur_head, "derived": cached["derived"]})
+                            return cached["derived"]
 
     log_out = _git_stdout(
         papers_path,
@@ -1255,6 +1310,11 @@ def derive_quest_completions_from_git(
         if len(remaining) != prev_remaining_len:
             active_target_pmcids = {p for q in remaining for p in q["pmcids"]}
 
+    if q_cache_key is not None and cache_dir is not None:
+        from a4b._build_cache import BuildCache
+
+        with BuildCache(cache_dir) as bc:
+            bc.put_json("git_first_commits", q_cache_key, {"head": cur_head, "derived": derived})
     return derived
 
 
@@ -1301,6 +1361,7 @@ def freeze_completed_quests(
     persist: bool = True,
     reg: Any = None,
     repo_root: str | Path | None = None,
+    cache_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Record any active quest newly reaching goal_count into quest_completions.yaml without altering existing entries."""
     quest_list = load_quests(quests_path) if quests is None else list(quests)
@@ -1322,6 +1383,7 @@ def freeze_completed_quests(
             existing_slugs=set(existing),
             reg=reg,
             repo_root=repo_root,
+            cache_dir=cache_dir,
         )
         _ensure_git_history_for_at_goal_candidates(
             quest_list,
