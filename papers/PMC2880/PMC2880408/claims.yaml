@@ -1,0 +1,370 @@
+schema_version: '0.4'
+paper_id: PMC2880408
+claims:
+- claim_id: PMC2880408.c01
+  subject:
+    kind: measured_outcome
+    label: predicted target overlap links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: functional microRNA network
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1A
+    quote: Following this strategy, and using microRNA-target dataset predicted by Probability of Interaction by Target Accessibility
+      (PITA) [53], we obtained a functionally related microRNA network that included 9,249 relationships (edges) between 514
+      microRNAs (nodes).
+  reported_stats:
+    links: 9249
+    microRNAs: 514
+  notes: Functional relatedness was inferred from target predictions.
+  significance: not_tested
+- claim_id: PMC2880408.c02
+  subject:
+    kind: measured_outcome
+    label: experimentally supported disease associations
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: integrated phenotype and microRNA network
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1B
+    quote: We subsequently constructed a hypothetical human phenome-microRNAome network by integrating the microRNA network
+      with a phenome network [1,12,20] using 270 experimentally verified microRNA-disease associations (Figure 1B).
+  reported_stats:
+    associations: 270
+  significance: not_tested
+- claim_id: PMC2880408.c03
+  subject:
+    kind: measured_outcome
+    label: phenotypic similarity
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: disease pairs sharing microRNAs
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: A total of 349 disease pairs were identified to be associated with common microRNAs, and 1,252 microRNA pairs were
+      found to be associated with common diseases. To evaluate the statistical significance of the phenotypic similarity between
+      diseases associated with common microRNAs, we generated 10,000 negative control sets and calculated an average phenotypic
+      similarity score for each set containing 349 disease pairs that were randomly sampled from the human phenome. The average
+      phenotypic similarity score between diseases associated with common microRNAs was significantly higher than the similarity
+      of randomly selected phenotype pairs from the human phenome (p < 10-4, Figure 2A).
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    pairs: 349
+  comparison:
+    type: two_group
+    comparator:
+      label: random disease pairs
+  significance: significant
+- claim_id: PMC2880408.c04
+  subject:
+    kind: measured_outcome
+    label: shared network neighbor count
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: microRNA pairs sharing diseases
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: In a similar manner, we generated another 10,000 negative control sets and calculated the average functional relatedness
+      for each set containing 1,252 microRNA pairs randomly sampled from the microRNA network. The microRNA pairs associated
+      with common diseases shared more common network neighbors (p < 10-4, Figure 2B), and were less distant from each other
+      in the microRNA network (p < 10-4, Figure 2C).
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    pairs: 1252
+  comparison:
+    type: two_group
+    comparator:
+      label: random microRNA pairs
+  significance: significant
+- claim_id: PMC2880408.c05
+  subject:
+    kind: measured_outcome
+    label: network distance
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: microRNA pairs sharing diseases
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: In a similar manner, we generated another 10,000 negative control sets and calculated the average functional relatedness
+      for each set containing 1,252 microRNA pairs randomly sampled from the microRNA network. The microRNA pairs associated
+      with common diseases shared more common network neighbors (p < 10-4, Figure 2B), and were less distant from each other
+      in the microRNA network (p < 10-4, Figure 2C).
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    pairs: 1252
+  comparison:
+    type: two_group
+    comparator:
+      label: random microRNA pairs
+  significance: significant
+- claim_id: PMC2880408.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Phenome–microRNAome network ranking
+  task:
+    label: Recovery of verified disease and microRNA pairs
+  comparison_outcome: standalone
+  metrics:
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.758
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: When our model was tested on 270 experimentally verified microRNA-disease associations, an AUC of 75.80% was achieved
+      (red curve in Figure 3), suggesting that our model can recover the known experimentally verified microRNA-disease associations,
+      and therefore has the potential to infer new microRNA-disease associations by prioritizing the microRNAome.
+  notes: The reference benchmark comprises 270 associations.
+  is_authors_own_method: true
+- claim_id: PMC2880408.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Phenome–microRNAome network ranking
+  task:
+    label: Recovery of randomly assigned microRNA links
+  comparison_outcome: standalone
+  metrics:
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.4981
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: In order to ensure that the prioritization represents biological significance, the model was tested on the 270
+      randomly generated microRNA-disease associations, which resulted in an AUC of 49.81% (green curve in Figure 3), approximate
+      to the uninformative AUC of 50% (dash line in Figure 3).
+  notes: The reference benchmark comprises 270 associations.
+  is_authors_own_method: true
+- claim_id: PMC2880408.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Phenome–microRNAome network ranking
+  task:
+    label: Ranking with all target disease associations withheld
+  comparison_outcome: standalone
+  metrics:
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.6951
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: To demonstrate that our model is applicable to the diseases without any known related microRNAs, we removed all
+      other experimentally verified microRNA-disease associations that are involved in the disease d, for each of the 270
+      known experimentally verified microRNA-disease associations, denoted as <m, d>. This step ensured that prioritizing
+      microRNAs for the disease d only took advantage of the information of other diseases having similar phenotypes with
+      the disease d. When our model was tested on this dataset, an AUC of 69.51% was obtained (blue curve in Figure 3), suggesting
+      that the model had the potential to achieve the goal of predicting potential microRNA-disease associations for the diseases
+      without any known related microRNAs.
+  notes: The reference benchmark comprises 270 associations.
+  is_authors_own_method: true
+- claim_id: PMC2880408.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Phenome–microRNAome network ranking
+  task:
+    label: Ranking with related family links to the disease withheld
+  comparison_outcome: standalone
+  metrics:
+  - name: ROC AUC
+    higher_is_better: true
+    method_value: 0.7139
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: To assess the possible effect of this confounding factor, we removed all other experimentally verified associations
+      between the disease d and microRNAs which belong to the same family as the microRNA m. Following this procedure, a slightly
+      reduced AUC of 71.39% was achieved (black curve in Figure 3), suggesting that microRNA families are not a main factor
+      leading to the good performance of our model.
+  notes: The reference benchmark comprises 270 associations.
+  is_authors_own_method: true
+- claim_id: PMC2880408.c10
+  subject:
+    kind: measured_outcome
+    label: predicted target overlap links
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: alternative TargetScan microRNA network
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: Herein, we examined the robustness of our model to another microRNA-target list predicted by TargetScan [54], one
+      of the leading target prediction tools. We constructed another functionally related microRNA network by retrieving the
+      15,000 most significant microRNA-microRNA relationships (edges) between 541 microRNAs (nodes). Based on this microRNA
+      network, we created another phenome-microRNAome network and obtained a comparable performance by testing the model on
+      the 270 known microRNA-disease associations, indicating that our model isn't limited to a specific target prediction
+      algorithm.
+  reported_stats:
+    links: 15000
+    microRNAs: 541
+  notes: The authors describe performance as comparable without reporting an AUC for this network.
+  significance: not_tested
+- claim_id: PMC2880408.c11
+  subject:
+    kind: measured_outcome
+    label: phenotypes with candidate rankings
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: phenotype similarity network
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: We thus obtained 1,599 disease phenotypes, which are similar to at least one of the disease phenotypes in the benchmark
+      dataset (see Additional file 1). We prioritized the entire microRNAome for 1,599 disease phenotypes according to score
+      derived from the scoring system. In addition, the top 100 microRNAs for each of the 1,599 phenotypes are publicly released
+      to facilitate the discovery of disease microRNAs (see Additional file 2).
+  reported_stats:
+    phenotypes: 1599
+    candidates_per_phenotype: 100
+  notes: Predicted associations only.
+  significance: not_tested
+- claim_id: PMC2880408.c12
+  subject:
+    kind: measured_outcome
+    label: previously supported contribution to breast cancer development
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top ranked breast cancer microRNAs
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    quote: We prioritized all microRNAs for breast cancer. Among the top 100 microRNAs, 17 have been confirmed to contribute
+      to the development of breast cancer, and 13 were verified to be deregulated in breast cancer cells.
+  reported_stats:
+    numerator: 17
+    denominator: 100
+  notes: Published evidence among ranked candidates, without independent prospective testing.
+  significance: not_tested
+- claim_id: PMC2880408.c13
+  subject:
+    kind: measured_outcome
+    label: previously reported dysregulation in breast cancer cells
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: top ranked breast cancer microRNAs
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    quote: We prioritized all microRNAs for breast cancer. Among the top 100 microRNAs, 17 have been confirmed to contribute
+      to the development of breast cancer, and 13 were verified to be deregulated in breast cancer cells.
+  reported_stats:
+    numerator: 13
+    denominator: 100
+  notes: Published evidence among ranked candidates, without independent prospective testing.
+  significance: not_tested
