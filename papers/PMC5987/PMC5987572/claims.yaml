@@ -1,0 +1,2190 @@
+schema_version: '0.4'
+paper_id: PMC5987572
+claims:
+- claim_id: PMC5987572.c01
+  subject:
+    kind: measured_outcome
+    label: positive coexpression
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: transcription factor and known target pairs
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2a-b
+    quote: From the distribution of Pearson correlation coefficients (PCCs), there was much stronger positive co-expression
+      than the background (Fig. 2a, b), implicating the rationality of co-expression-based TF-target prediction.
+  comparison:
+    type: two_group
+    comparator:
+      label: background gene pairs
+  significance: not_reported
+- claim_id: PMC5987572.c02
+  subject:
+    kind: measured_outcome
+    label: positive coexpression
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: factor neighbors and target genes
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2a-b
+    quote: In addition, the TF-interacting proteins displayed a positive but weaker co-expression with target genes.
+  comparison:
+    type: two_group
+    comparator:
+      label: direct factor and target gene pairs
+  notes: Weaker but still positive association.
+  significance: not_reported
+- claim_id: PMC5987572.c03
+  subject:
+    kind: gene
+    label: JUND
+    id: ENSG00000130522
+  predicate: not_associated_with
+  object:
+    kind: gene
+    label: GADD45A
+    id: ENSG00000116717
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2c-d
+    quote: Although JUND itself did not show clear co-expression with GADD45A, its interacting proteins indeed showed strong
+      positive co-expression with GADD45A.
+  comparison:
+    type: continuous
+  notes: No clear coexpression reported.
+  significance: not_reported
+- claim_id: PMC5987572.c04
+  subject:
+    kind: measured_outcome
+    label: JUND interaction neighborhood
+  predicate: positively_associated_with
+  object:
+    kind: gene
+    label: GADD45A
+    id: ENSG00000116717
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2c-d
+    quote: Although JUND itself did not show clear co-expression with GADD45A, its interacting proteins indeed showed strong
+      positive co-expression with GADD45A.
+  comparison:
+    type: continuous
+  significance: not_reported
+- claim_id: PMC5987572.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: One-class support vector machine
+  task:
+    label: Predict transcription factor targets
+  comparison_outcome: standalone
+  metrics:
+  - name: sensitivity_percent
+    higher_is_better: true
+    method_value: 50
+  - name: false_positive_rate_percent
+    higher_is_better: false
+    method_value: 0.2
+  significance: not_reported
+  evaluation_split: cross_validation
+  context_id: ctx1
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: Based on the cross-validation and real dataset evaluations above, we chose an appropriate parameter combination
+      (nu=0.5 and log2gamma=-5) to balance our specific requirements of sensitivity (~50%) and FPR (~0.2%).
+  notes: Approximate operating point with synthetic negatives. The alternative ROC summary conflates sensitivity with true-positive
+    rate.
+- claim_id: PMC5987572.c06
+  subject:
+    kind: measured_outcome
+    label: predicted transcriptional regulatory network
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: human gene catalog
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: This resulted in a predicted network of 325 TFs and 18724 protein-coding target genes (Fig. 3b). The numbers of
+      target genes for TFs are 7332 in median (ranging from 338 to 15929), and the numbers of regulatory TFs for genes are
+      139 in median (ranging from 0 to 244), indicating the network was quite general and should be narrowed down for identification
+      of condition-specific regulation.Fig.
+  reported_stats:
+    factors: 325
+    target_genes: 18724
+    median_targets_per_factor: 7332
+    median_factors_per_gene: 139
+  significance: not_tested
+- claim_id: PMC5987572.c07
+  subject:
+    kind: measured_outcome
+    label: replicated upregulated factor calls
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: present
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4a
+    quote: We identified 26 up-regulated TFs in LUSC, 21 of which were also identified in the LUSC2 dataset independently,
+      suggesting a good agreement between different datasets (Fig.
+  reported_stats:
+    numerator: 21
+    denominator: 26
+  significance: not_tested
+- claim_id: PMC5987572.c08
+  subject:
+    kind: rna
+    label: TP63
+    id: ENSG00000073282
+  predicate: differs_between
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4 and Figure 7c
+    quote: Furthermore, a comparison with the other two lung cancer subtypes revealed that, the TP63/SOX2/DMRT3 circuit was
+      among the TFs up-regulated in a LUSC-specific manner (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c09
+  subject:
+    kind: rna
+    label: SOX2
+    id: ENSG00000181449
+  predicate: differs_between
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4 and Figure 7c
+    quote: Furthermore, a comparison with the other two lung cancer subtypes revealed that, the TP63/SOX2/DMRT3 circuit was
+      among the TFs up-regulated in a LUSC-specific manner (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c10
+  subject:
+    kind: rna
+    label: DMRT3
+    id: ENSG00000064218
+  predicate: differs_between
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4 and Figure 7c
+    quote: Furthermore, a comparison with the other two lung cancer subtypes revealed that, the TP63/SOX2/DMRT3 circuit was
+      among the TFs up-regulated in a LUSC-specific manner (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c11
+  subject:
+    kind: rna
+    label: DMRT3
+    id: ENSG00000064218
+  predicate: differs_between
+  object:
+    kind: variant
+    label: retained DMRT3 locus
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: 'We found that the copy number status of DMRT3 was heterogeneous in LUSC, with tumors not bearing DMRT3 deletions
+      having significantly higher DMRT3 expression, as well as significantly increased TP63/SOX2 expression (Additional file
+      3: Figure S2C-E).'
+  comparison:
+    type: two_group
+    comparator:
+      label: tumors with DMRT3 deletion
+  significance: significant
+- claim_id: PMC5987572.c12
+  subject:
+    kind: rna
+    label: SOX2
+    id: ENSG00000181449
+  predicate: differs_between
+  object:
+    kind: variant
+    label: retained DMRT3 locus
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: 'We found that the copy number status of DMRT3 was heterogeneous in LUSC, with tumors not bearing DMRT3 deletions
+      having significantly higher DMRT3 expression, as well as significantly increased TP63/SOX2 expression (Additional file
+      3: Figure S2C-E).'
+  comparison:
+    type: two_group
+    comparator:
+      label: tumors with DMRT3 deletion
+  significance: significant
+- claim_id: PMC5987572.c13
+  subject:
+    kind: rna
+    label: TP63
+    id: ENSG00000073282
+  predicate: differs_between
+  object:
+    kind: variant
+    label: retained DMRT3 locus
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: 'We found that the copy number status of DMRT3 was heterogeneous in LUSC, with tumors not bearing DMRT3 deletions
+      having significantly higher DMRT3 expression, as well as significantly increased TP63/SOX2 expression (Additional file
+      3: Figure S2C-E).'
+  comparison:
+    type: two_group
+    comparator:
+      label: tumors with DMRT3 deletion
+  significance: significant
+- claim_id: PMC5987572.c14
+  subject:
+    kind: gene
+    label: TP63
+    id: ENSG00000073282
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: SOX2 promoter targets
+    defined_as: Inferred gene targets for SOX2
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: 'In addition, both SOX2 and DMRT3 targeted the TP63 promoter (Additional file 3: Figure S2F), and these three factors
+      altogether co-regulated a common subset of genes involved in epithelial cell differentiation (Fig.'
+  notes: Computational promoter assignment.
+  significance: not_tested
+- claim_id: PMC5987572.c15
+  subject:
+    kind: gene
+    label: TP63
+    id: ENSG00000073282
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: DMRT3 promoter targets
+    defined_as: Inferred gene targets for DMRT3
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: 'In addition, both SOX2 and DMRT3 targeted the TP63 promoter (Additional file 3: Figure S2F), and these three factors
+      altogether co-regulated a common subset of genes involved in epithelial cell differentiation (Fig.'
+  notes: Computational promoter assignment.
+  significance: not_tested
+- claim_id: PMC5987572.c16
+  subject:
+    kind: gene_set
+    label: TP63, SOX2 and DMRT3 shared targets
+    defined_as: Inferred common target genes in squamous tumors
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial cell differentiation
+    id: GO:0030855
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4e
+    quote: 'In addition, both SOX2 and DMRT3 targeted the TP63 promoter (Additional file 3: Figure S2F), and these three factors
+      altogether co-regulated a common subset of genes involved in epithelial cell differentiation (Fig.'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c17
+  subject:
+    kind: gene
+    label: DMRT3
+    id: ENSG00000064218
+  predicate: associated_with
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: not_stated
+  context_id: ctx2
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: Future experimental studies are worth to fully characterize the implication of DMRT3 with SOX2/TP63 in augmenting
+      LUSC epithelial survival.
+  notes: Does DMRT3 cooperate with SOX2 and TP63 to support epithelial survival?
+- claim_id: PMC5987572.c18
+  subject:
+    kind: rna
+    label: LEF1
+    id: ENSG00000138795
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5 and Figure 7c
+    quote: Other TFs such as LEF1 (Lymphoid Enhancer-binding Factor 1) and MSC (Musculin, also Activated B-Cell Factor 1)
+      were specific to LUAD and not present in LUSC or SCLC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c19
+  subject:
+    kind: rna
+    label: MSC
+    id: ENSG00000178860
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5 and Figure 7c
+    quote: Other TFs such as LEF1 (Lymphoid Enhancer-binding Factor 1) and MSC (Musculin, also Activated B-Cell Factor 1)
+      were specific to LUAD and not present in LUSC or SCLC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c20
+  subject:
+    kind: gene_set
+    label: MSC and LEF1 shared targets
+    defined_as: Adenocarcinoma genes assigned to both transcription factors
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: extracellular matrix organization
+    id: GO:0030198
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5c-d
+    quote: Furthermore, analyses of these genes co-regulated by MSC and LEF1 revealed significant enrichment of terms such
+      as extracellular matrix (ECM) organization and cell-ECM interactions, which were related to EMT (Fig.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c21
+  subject:
+    kind: gene_set
+    label: MSC and LEF1 shared targets
+    defined_as: Adenocarcinoma genes assigned to both transcription factors
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell-matrix interaction
+  direction: present
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 5c-d
+    quote: Furthermore, analyses of these genes co-regulated by MSC and LEF1 revealed significant enrichment of terms such
+      as extracellular matrix (ECM) organization and cell-ECM interactions, which were related to EMT (Fig.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c22
+  subject:
+    kind: measured_outcome
+    label: LEF1 and MSC target overlap
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: epithelial to mesenchymal transition
+    id: GO:0001837
+  direction: not_stated
+  context_id: ctx3
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    quote: Together, our data showed that two LUAD-specific TFs, MSC and LEF1, might synergize in promotion of lung cancer
+      malignant progression through EMT process.Fig.
+  supported_by_claims:
+  - PMC5987572.c21
+  - PMC5987572.c20
+  notes: The authors infer cooperation in tumor progression from the functional enrichment.
+- claim_id: PMC5987572.c23
+  subject:
+    kind: rna
+    label: NKX2-1
+    id: ENSG00000136352
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S3
+    quote: 'Surprisingly, NKX2-1, a TF amplified in about 12% of LUAD [43], turned out to be a down-regulated regulator in
+      the TCGA LUAD dataset, and not identified in the LUAD2 dataset (Additional file 4: Figure S3B, Additional file 5: Figure
+      S4, Additional file 2: Table S1).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Only in the TCGA analysis. The independent series did not identify the factor.
+  significance: not_reported
+- claim_id: PMC5987572.c24
+  subject:
+    kind: rna
+    label: NKX2-1
+    id: ENSG00000136352
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: advancing adenocarcinoma stage
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S3
+    quote: 'Second, NKX2-1 expression showed a stage-dependent manner, with up-regulation in stage I and gradual down-regulation
+      from stage II to IV (Additional file 4: Figure S3D), in consistent with previous publication [44].'
+  comparison:
+    type: multi_level
+  notes: Up in stage I and progressively lower from stages II to IV.
+  significance: not_reported
+- claim_id: PMC5987572.c25
+  subject:
+    kind: rna
+    label: ASCL1
+    id: ENSG00000139352
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c26
+  subject:
+    kind: rna
+    label: CENPB
+    id: ENSG00000125817
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c27
+  subject:
+    kind: rna
+    label: HSF2
+    id: ENSG00000025156
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c28
+  subject:
+    kind: rna
+    label: ZNF143
+    id: ENSG00000166478
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c29
+  subject:
+    kind: rna
+    label: STAT3
+    id: ENSG00000168610
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c30
+  subject:
+    kind: rna
+    label: REST
+    id: ENSG00000084093
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c31
+  subject:
+    kind: rna
+    label: NFKB1
+    id: ENSG00000109320
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6 and Figure 7c
+    quote: In SCLC, we found those uniquely up-regulated TFs such as ASCL1, CENPB, HSF2, ZNF143 and down-regulated TFs such
+      as STAT3, REST, NFKB1, different from those in LUAD and LUSC (Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c32
+  subject:
+    kind: rna
+    label: ID2
+    id: ENSG00000115738
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c33
+  subject:
+    kind: rna
+    label: FOXA2
+    id: ENSG00000125798
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c34
+  subject:
+    kind: rna
+    label: ID4
+    id: ENSG00000172201
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: increase
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c35
+  subject:
+    kind: rna
+    label: TP63
+    id: ENSG00000073282
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c36
+  subject:
+    kind: rna
+    label: RARG
+    id: ENSG00000172819
+  predicate: differs_between
+  object:
+    kind: disease
+    label: small cell lung carcinoma
+    id: MONDO:0008433
+  direction: decrease
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c37
+  subject:
+    kind: rna
+    label: RARG
+    id: ENSG00000172819
+  predicate: differs_between
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c). We next explored the potentially opposite roles
+      of ID2 in SCLC and LUSC. In SCLC, ID2 regulates mitochondrion organization, mitochondrion protein translations and ATP
+      synthesis (Fig. 6c), and its up-regulation probably assisted SCLC cells in gaining sufficient energy to support fast
+      mitosis and proliferation. However, in LUSC, ID2 conditionally regulated another set of genes involved in positive regulation
+      of immune response, leukocyte cell activation and immune signaling (Fig. 6d), and down-regulation of ID2 and its target
+      genes help LUSC cells to escape immune surveillance.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c38
+  subject:
+    kind: rna
+    label: ID2
+    id: ENSG00000115738
+  predicate: differs_between
+  object:
+    kind: disease
+    label: squamous cell lung carcinoma
+    id: MONDO:0005097
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7c
+    quote: For example, ID2, FOXA2 and ID4 were up-regulated in SCLC but down-regulated in LUAD and/or LUSC. Similarly, TP63
+      and RARG were down-regulated in SCLC but up-regulated in LUSC (Fig. 7c). We next explored the potentially opposite roles
+      of ID2 in SCLC and LUSC. In SCLC, ID2 regulates mitochondrion organization, mitochondrion protein translations and ATP
+      synthesis (Fig. 6c), and its up-regulation probably assisted SCLC cells in gaining sufficient energy to support fast
+      mitosis and proliferation. However, in LUSC, ID2 conditionally regulated another set of genes involved in positive regulation
+      of immune response, leukocyte cell activation and immune signaling (Fig. 6d), and down-regulation of ID2 and its target
+      genes help LUSC cells to escape immune surveillance.
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Direction of inferred transcription factor regulation, combining transcript levels with coordinated targets.
+  significance: not_reported
+- claim_id: PMC5987572.c39
+  subject:
+    kind: gene_set
+    label: ASCL1 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of neurotransmitter levels
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'ASCL1 target genes showed an involvement in regulation of neurotransmitter levels and presynaptic process related
+      to synaptic transmission (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c40
+  subject:
+    kind: gene_set
+    label: ASCL1 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: presynaptic process involved in synaptic transmission
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'ASCL1 target genes showed an involvement in regulation of neurotransmitter levels and presynaptic process related
+      to synaptic transmission (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c41
+  subject:
+    kind: gene_set
+    label: FOXA2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: generation of neurons
+    id: GO:0048699
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Moreover, the target genes of ASCL1 were significantly shared by FOXA2, whose target genes were also enriched
+      for neural-related functions including neuronal generation and cell migration (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c42
+  subject:
+    kind: gene_set
+    label: FOXA2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell migration
+    id: GO:0016477
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Moreover, the target genes of ASCL1 were significantly shared by FOXA2, whose target genes were also enriched
+      for neural-related functions including neuronal generation and cell migration (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c43
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mitochondrion organization
+    id: GO:0007005
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6c
+    quote: In SCLC, ID2 regulates mitochondrion organization, mitochondrion protein translations and ATP synthesis (Fig. 6c),
+      and its up-regulation probably assisted SCLC cells in gaining sufficient energy to support fast mitosis and proliferation.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c44
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mitochondrial translation
+    id: GO:0032543
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6c
+    quote: In SCLC, ID2 regulates mitochondrion organization, mitochondrion protein translations and ATP synthesis (Fig. 6c),
+      and its up-regulation probably assisted SCLC cells in gaining sufficient energy to support fast mitosis and proliferation.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c45
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: ATP synthesis
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6c
+    quote: In SCLC, ID2 regulates mitochondrion organization, mitochondrion protein translations and ATP synthesis (Fig. 6c),
+      and its up-regulation probably assisted SCLC cells in gaining sufficient energy to support fast mitosis and proliferation.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c46
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: positive regulation of immune response
+    id: GO:0050778
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6d
+    quote: However, in LUSC, ID2 conditionally regulated another set of genes involved in positive regulation of immune response,
+      leukocyte cell activation and immune signaling (Fig. 6d), and down-regulation of ID2 and its target genes help LUSC
+      cells to escape immune surveillance.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c47
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: leukocyte activation
+    id: GO:0045321
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6d
+    quote: However, in LUSC, ID2 conditionally regulated another set of genes involved in positive regulation of immune response,
+      leukocyte cell activation and immune signaling (Fig. 6d), and down-regulation of ID2 and its target genes help LUSC
+      cells to escape immune surveillance.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c48
+  subject:
+    kind: gene_set
+    label: ID2 target genes
+    defined_as: Inferred targets in the indicated tumor subtype
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune signaling
+  direction: present
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 6d
+    quote: However, in LUSC, ID2 conditionally regulated another set of genes involved in positive regulation of immune response,
+      leukocyte cell activation and immune signaling (Fig. 6d), and down-regulation of ID2 and its target genes help LUSC
+      cells to escape immune surveillance.
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c49
+  subject:
+    kind: measured_outcome
+    label: significant target overlap
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: ASCL1 and FOXA2 modules
+  direction: present
+  context_id: ctx4
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Moreover, the target genes of ASCL1 were significantly shared by FOXA2, whose target genes were also enriched
+      for neural-related functions including neuronal generation and cell migration (Additional file 2: Table S2).'
+  significance: significant
+- claim_id: PMC5987572.c50
+  subject:
+    kind: rna
+    label: E2F1
+    id: ENSG00000101412
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: increase
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: For example, two TFs, E2F1 and TCF3, were up-regulated in all three subtypes (Fig. 7a, c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Upregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c51
+  subject:
+    kind: rna
+    label: TCF3
+    id: ENSG00000071564
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: increase
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7a
+    quote: For example, two TFs, E2F1 and TCF3, were up-regulated in all three subtypes (Fig. 7a, c).
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Upregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c52
+  subject:
+    kind: rna
+    label: FOS
+    id: ENSG00000170345
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: 'Moreover, five TFs were found to be down-regulated in all three subtypes: FOS, GATA2, SOX17, TBX5, TCF21 (Fig.
+      7b, c).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Downregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c53
+  subject:
+    kind: rna
+    label: GATA2
+    id: ENSG00000179348
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: 'Moreover, five TFs were found to be down-regulated in all three subtypes: FOS, GATA2, SOX17, TBX5, TCF21 (Fig.
+      7b, c).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Downregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c54
+  subject:
+    kind: rna
+    label: SOX17
+    id: ENSG00000164736
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: 'Moreover, five TFs were found to be down-regulated in all three subtypes: FOS, GATA2, SOX17, TBX5, TCF21 (Fig.
+      7b, c).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Downregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c55
+  subject:
+    kind: rna
+    label: TBX5
+    id: ENSG00000089225
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: 'Moreover, five TFs were found to be down-regulated in all three subtypes: FOS, GATA2, SOX17, TBX5, TCF21 (Fig.
+      7b, c).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Downregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c56
+  subject:
+    kind: rna
+    label: TCF21
+    id: ENSG00000118526
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung cancer
+    id: MONDO:0008903
+  direction: decrease
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7b
+    quote: 'Moreover, five TFs were found to be down-regulated in all three subtypes: FOS, GATA2, SOX17, TBX5, TCF21 (Fig.
+      7b, c).'
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmalignant lung tissue
+  notes: Downregulated in all three subtypes.
+  significance: not_reported
+- claim_id: PMC5987572.c57
+  subject:
+    kind: gene
+    label: CCNF
+    id: ENSG00000162063
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: Shared E2F1 targets
+    defined_as: Predicted cell division targets shared across all three subtypes
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'We found that E2F1 regulated genes enriched in ''cell division'' across all three subtypes, with three target
+      genes in the GO term commonly regulated in lung cancers: CCNF (cyclin F), NCAPH (Non-SMC Condensin I Complex Subunit
+      H), SPAG5 (Sperm Associated Antigen 5).'
+  significance: not_tested
+- claim_id: PMC5987572.c58
+  subject:
+    kind: gene
+    label: NCAPH
+    id: ENSG00000121152
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: Shared E2F1 targets
+    defined_as: Predicted cell division targets shared across all three subtypes
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'We found that E2F1 regulated genes enriched in ''cell division'' across all three subtypes, with three target
+      genes in the GO term commonly regulated in lung cancers: CCNF (cyclin F), NCAPH (Non-SMC Condensin I Complex Subunit
+      H), SPAG5 (Sperm Associated Antigen 5).'
+  significance: not_tested
+- claim_id: PMC5987572.c59
+  subject:
+    kind: gene
+    label: SPAG5
+    id: ENSG00000076382
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: Shared E2F1 targets
+    defined_as: Predicted cell division targets shared across all three subtypes
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'We found that E2F1 regulated genes enriched in ''cell division'' across all three subtypes, with three target
+      genes in the GO term commonly regulated in lung cancers: CCNF (cyclin F), NCAPH (Non-SMC Condensin I Complex Subunit
+      H), SPAG5 (Sperm Associated Antigen 5).'
+  significance: not_tested
+- claim_id: PMC5987572.c60
+  subject:
+    kind: gene
+    label: CCRL2
+    id: ENSG00000121797
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: Shared FLI1 targets
+    defined_as: Putative FLI1 targets in all three subtypes
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: Some TFs shared the same target genes across the different subtypes, e.g., FLI1 probably targets CCRL2 (Chemokine/C-C
+      Motif Receptor-Like 2), an essential regulator of leukocyte recruitment in the lung [50], in all three subtypes.
+  significance: not_tested
+- claim_id: PMC5987572.c61
+  subject:
+    kind: measured_outcome
+    label: shared regulatory factors
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: adenocarcinoma and squamous carcinoma
+  direction: present
+  context_id: ctx5
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 7
+    quote: LUAD and LUSC shared 5 up-regulated (TFAP4, OTX1, E2F8, E2F1, TCF3) and 21 down-regulated factors (ID4, RXRG, JDP2,
+      MITF, SPI1, NFIX, NR2F1, ZEB1, ZNF423, ERG, TFEC, ETS1, HOXA5, PKNOX2, TCF21, FLI1, SOX17, TBX5, IRF8, FOS, GATA2).
+  reported_stats:
+    up: 5
+    down: 21
+  significance: not_tested
+- claim_id: PMC5987572.c62
+  subject:
+    kind: gene_set
+    label: Common induced NSCLC target genes
+    defined_as: Targets assigned to the Common induced NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell division
+    id: GO:0051301
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c63
+  subject:
+    kind: gene_set
+    label: Common induced NSCLC target genes
+    defined_as: Targets assigned to the Common induced NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: DNA repair
+    id: GO:0006281
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c64
+  subject:
+    kind: gene_set
+    label: Common induced NSCLC target genes
+    defined_as: Targets assigned to the Common induced NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: G1/S transition of mitotic cell cycle
+    id: GO:0000082
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c65
+  subject:
+    kind: gene_set
+    label: Common repressed NSCLC target genes
+    defined_as: Targets assigned to the Common repressed NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mesenchymal cell differentiation
+    id: GO:0048762
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c66
+  subject:
+    kind: gene_set
+    label: Common repressed NSCLC target genes
+    defined_as: Targets assigned to the Common repressed NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: lung development
+    id: GO:0030324
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c67
+  subject:
+    kind: gene_set
+    label: Common repressed NSCLC target genes
+    defined_as: Targets assigned to the Common repressed NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: negative regulation of cell proliferation
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c68
+  subject:
+    kind: gene_set
+    label: Common repressed NSCLC target genes
+    defined_as: Targets assigned to the Common repressed NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: inflammatory response
+    id: GO:0006954
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c69
+  subject:
+    kind: gene_set
+    label: Common repressed NSCLC target genes
+    defined_as: Targets assigned to the Common repressed NSCLC transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: T cell proliferation
+    id: GO:0042098
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'The up-regulated TFs mainly regulated cell proliferation (''mitotic nuclear division'', ''cell division'', ''G1/S
+      transition of mitotic cell cycle'' and ''DNA repair''), and the down-regulated TFs mainly regulated cell differentiation
+      (''mesenchymal cell differentiation'', ''lung development'', ''embryonic morphogenesis'', ''pattern specification process''),
+      cell proliferation (''negative regulation of cell proliferation'') and immune responses (''inflammatory response'',
+      ''T cell proliferation'', ''T cell aggregation'') (Additional file 2: Table S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c70
+  subject:
+    kind: gene_set
+    label: Small cell induced target genes
+    defined_as: Targets assigned to the Small cell induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: neuron development
+    id: GO:0048666
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: SCLC specifically up-regulated a series of TFs (ASCL1, FOXA2, ID2, ID4, THAP1, ATF4, CENPB, ZNF143, HSF2, ESRRA,
+      TBP, INSM1, PKNOX1) that functioned in neural functions ('regulation of neurotransmitter levels', 'presynaptic process',
+      'generation of neurons', 'neuron development', 'neurological system process'), mitochondrial activities ('mitochondrion
+      organization', 'mitochondrial translational elongation'), protein synthesis ('translation', 'rRNA processing'), metabolism
+      ('purine ribonucleoside metabolic process') and cell proliferation ('mitotic cell cycle process', 'cell division').
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c71
+  subject:
+    kind: gene_set
+    label: Small cell induced target genes
+    defined_as: Targets assigned to the Small cell induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mitochondrial translational elongation
+    id: GO:0070125
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: SCLC specifically up-regulated a series of TFs (ASCL1, FOXA2, ID2, ID4, THAP1, ATF4, CENPB, ZNF143, HSF2, ESRRA,
+      TBP, INSM1, PKNOX1) that functioned in neural functions ('regulation of neurotransmitter levels', 'presynaptic process',
+      'generation of neurons', 'neuron development', 'neurological system process'), mitochondrial activities ('mitochondrion
+      organization', 'mitochondrial translational elongation'), protein synthesis ('translation', 'rRNA processing'), metabolism
+      ('purine ribonucleoside metabolic process') and cell proliferation ('mitotic cell cycle process', 'cell division').
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c72
+  subject:
+    kind: gene_set
+    label: Small cell induced target genes
+    defined_as: Targets assigned to the Small cell induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: rRNA processing
+    id: GO:0006364
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: SCLC specifically up-regulated a series of TFs (ASCL1, FOXA2, ID2, ID4, THAP1, ATF4, CENPB, ZNF143, HSF2, ESRRA,
+      TBP, INSM1, PKNOX1) that functioned in neural functions ('regulation of neurotransmitter levels', 'presynaptic process',
+      'generation of neurons', 'neuron development', 'neurological system process'), mitochondrial activities ('mitochondrion
+      organization', 'mitochondrial translational elongation'), protein synthesis ('translation', 'rRNA processing'), metabolism
+      ('purine ribonucleoside metabolic process') and cell proliferation ('mitotic cell cycle process', 'cell division').
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c73
+  subject:
+    kind: gene_set
+    label: Small cell induced target genes
+    defined_as: Targets assigned to the Small cell induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: mitotic cell cycle process
+    id: GO:1903047
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: SCLC specifically up-regulated a series of TFs (ASCL1, FOXA2, ID2, ID4, THAP1, ATF4, CENPB, ZNF143, HSF2, ESRRA,
+      TBP, INSM1, PKNOX1) that functioned in neural functions ('regulation of neurotransmitter levels', 'presynaptic process',
+      'generation of neurons', 'neuron development', 'neurological system process'), mitochondrial activities ('mitochondrion
+      organization', 'mitochondrial translational elongation'), protein synthesis ('translation', 'rRNA processing'), metabolism
+      ('purine ribonucleoside metabolic process') and cell proliferation ('mitotic cell cycle process', 'cell division').
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c74
+  subject:
+    kind: gene_set
+    label: Small cell repressed target genes
+    defined_as: Targets assigned to the Small cell repressed transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial cell differentiation
+    id: GO:0030855
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Those down-regulated TFs in SCLC (JUNB, NFKB1, VENTX, CREB3L1, REST, RARB, FOXO1, EGR1, TP63, ZBTB7A, STAT3, MEOX1,
+      FOSL2, RARG, GATA5, RXRA, NPAS2, LEF1, BCL6, TCF12) were functionally linked to cell differentiation (''positive regulation
+      of cell differentiation'', ''epithelial cell differentiation'') and immune responses (''inflammatory response'', ''T
+      cell aggregation'', ''positive regulation of cytokine production, ''leukocyte migration'') (Additional file 2: Table
+      S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c75
+  subject:
+    kind: gene_set
+    label: Small cell repressed target genes
+    defined_as: Targets assigned to the Small cell repressed transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: inflammatory response
+    id: GO:0006954
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Those down-regulated TFs in SCLC (JUNB, NFKB1, VENTX, CREB3L1, REST, RARB, FOXO1, EGR1, TP63, ZBTB7A, STAT3, MEOX1,
+      FOSL2, RARG, GATA5, RXRA, NPAS2, LEF1, BCL6, TCF12) were functionally linked to cell differentiation (''positive regulation
+      of cell differentiation'', ''epithelial cell differentiation'') and immune responses (''inflammatory response'', ''T
+      cell aggregation'', ''positive regulation of cytokine production, ''leukocyte migration'') (Additional file 2: Table
+      S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c76
+  subject:
+    kind: gene_set
+    label: Small cell repressed target genes
+    defined_as: Targets assigned to the Small cell repressed transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: leukocyte migration
+    id: GO:0050900
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Those down-regulated TFs in SCLC (JUNB, NFKB1, VENTX, CREB3L1, REST, RARB, FOXO1, EGR1, TP63, ZBTB7A, STAT3, MEOX1,
+      FOSL2, RARG, GATA5, RXRA, NPAS2, LEF1, BCL6, TCF12) were functionally linked to cell differentiation (''positive regulation
+      of cell differentiation'', ''epithelial cell differentiation'') and immune responses (''inflammatory response'', ''T
+      cell aggregation'', ''positive regulation of cytokine production, ''leukocyte migration'') (Additional file 2: Table
+      S2).'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c77
+  subject:
+    kind: gene_set
+    label: Squamous-specific induced target genes
+    defined_as: Targets assigned to the Squamous-specific induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial cell differentiation
+    id: GO:0030855
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Besides the common function enriched for these two up-regulated sets of LUAD- and LUSC-specific TFs (''mitotic
+      nuclear division'', ''cell proliferation''), there were unique functions enriched for LUSC (''epithelial cell differentiation'',
+      ''epidermis development'', ''skin development'') (Additional file 2: Table S2), and the TP63/SOX2/DMRT3 cluster was
+      closely related to this squamous differentiation program.'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c78
+  subject:
+    kind: gene_set
+    label: Squamous-specific induced target genes
+    defined_as: Targets assigned to the Squamous-specific induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epidermis development
+    id: GO:0008544
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Besides the common function enriched for these two up-regulated sets of LUAD- and LUSC-specific TFs (''mitotic
+      nuclear division'', ''cell proliferation''), there were unique functions enriched for LUSC (''epithelial cell differentiation'',
+      ''epidermis development'', ''skin development'') (Additional file 2: Table S2), and the TP63/SOX2/DMRT3 cluster was
+      closely related to this squamous differentiation program.'
+  comparison:
+    type: multi_level
+  significance: significant
+- claim_id: PMC5987572.c79
+  subject:
+    kind: gene_set
+    label: Squamous-specific induced target genes
+    defined_as: Targets assigned to the Squamous-specific induced transcription factor group
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: skin development
+    id: GO:0043588
+  direction: present
+  context_id: ctx5
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: 'Besides the common function enriched for these two up-regulated sets of LUAD- and LUSC-specific TFs (''mitotic
+      nuclear division'', ''cell proliferation''), there were unique functions enriched for LUSC (''epithelial cell differentiation'',
+      ''epidermis development'', ''skin development'') (Additional file 2: Table S2), and the TP63/SOX2/DMRT3 cluster was
+      closely related to this squamous differentiation program.'
+  comparison:
+    type: multi_level
+  significance: significant
