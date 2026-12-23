@@ -1,0 +1,231 @@
+schema_version: '0.4'
+paper_id: PMC8405698
+claims:
+- backed_by:
+  - baseline
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: differs_between
+  object:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: At baseline, NLR was higher in the HCC cohort compared to the control subjects (2.79 vs 2). Although this difference
+      was statistically significant (P < 0.0001), it was unlikely to be of any clinical significance.
+  comparison:
+    type: two_group
+    comparator:
+      label: chronic liver disease without HCC
+  reported_stats:
+    hcc: 2.79
+    control: 2
+    p_value:
+      value: 0.0001
+      relation: below
+  notes: Statistical separation was judged of limited clinical importance.
+  significance: significant
+  claim_id: PMC8405698.c01
+  context_id: both
+- backed_by:
+  - baseline
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: predicts
+  object:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+  direction: present
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The corresponding AUROC estimate was 0.65 (95% CI 0.62, 0.69), showing that NLR is only very weakly diagnostic.
+  comparison:
+    type: two_group
+    comparator:
+      label: chronic liver disease without HCC
+  reported_stats:
+    auc: 0.65
+    ci:
+      low: 0.62
+      high: 0.69
+      level: 95
+  notes: Weak discrimination in this cohort.
+  significance: not_reported
+  claim_id: PMC8405698.c02
+  context_id: both
+- backed_by:
+  - followup
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: last visit or pre-death measurement
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: However, when baseline NLR of the HCC patients was compared to the levels taken closest to last visit or death,
+      it became apparent that NLR rose significantly (from 2.79 to 4.59, P < 0.0001) (Supplementary Fig. 1).
+  comparison:
+    type: two_group
+    comparator:
+      label: pretreatment baseline
+  reported_stats:
+    baseline: 2.79
+    last: 4.59
+    p_value:
+      value: 0.0001
+      relation: below
+  notes: HCC cohort size recorded. Paired denominator and treatment-specific changes not detailed in the main text.
+  significance: significant
+  claim_id: PMC8405698.c03
+  context_id: hcc
+- backed_by:
+  - hos
+  subject:
+    kind: measured_outcome
+    label: log neutrophil-to-lymphocyte ratio
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: not_stated
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Univariable Cox regressions have shown that NLR (log-transformed) is a prognostic factor in HCC patients (P < 0.0001)
+      but not in CLD patients (P = 0.200) (Supplementary Table 2).
+  comparison:
+    type: survival
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  notes: Univariable Cox analysis in HCC. No hazard ratio in the main text.
+  significance: significant
+  claim_id: PMC8405698.c04
+  context_id: hcc
+- backed_by:
+  - cos
+  subject:
+    kind: measured_outcome
+    label: log neutrophil-to-lymphocyte ratio
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Univariable Cox regressions have shown that NLR (log-transformed) is a prognostic factor in HCC patients (P < 0.0001)
+      but not in CLD patients (P = 0.200) (Supplementary Table 2).
+  comparison:
+    type: survival
+  reported_stats:
+    p_value: 0.2
+  notes: Univariable Cox analysis in chronic liver disease without HCC.
+  significance: not_significant
+  claim_id: PMC8405698.c05
+  context_id: cld
+- backed_by:
+  - hos
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: not_stated
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: In a Cox regression model, NLR remains one of the independent factors influencing overall survival along with age,
+      bilirubin, AFP, haemoglobin, WBC and BCLC stage (Supplementary Table 3).
+  comparison:
+    type: survival
+    adjusted_for:
+    - label: age
+    - label: bilirubin
+    - label: alpha-fetoprotein
+    - label: hemoglobin
+    - label: white blood cell count
+    - label: BCLC stage
+  notes: Independent prognostic association in the HCC cohort, also described as significant in Discussion. No adjusted coefficient
+    transcribed.
+  significance: significant
+  claim_id: PMC8405698.c06
+  context_id: hcc
+- backed_by:
+  - hos
+  subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: above-median baseline NLR
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Survival among those with levels below the median (n = 247) had an overall survival of 17.40 months (95% C.I. 14.44,
+      22.37) and those with NLR greater than the median (n = 246) survived 7.57 months (95% C.I. 6.18, 9.44) (P < 0.0001)
+      (Fig. 1).Fig.
+  comparison:
+    type: two_group
+    comparator:
+      label: at or below median NLR
+  reported_stats:
+    higher_group_n: 246
+    lower_group_n: 247
+    higher_median_months: 7.57
+    lower_median_months: 17.4
+    p_value:
+      value: 0.0001
+      relation: below
+  notes: Median survival in months with 95% intervals of 6.18–9.44 for high NLR and 14.44–22.37 for low NLR. Unadjusted Kaplan–Meier
+    comparison.
+  significance: significant
+  claim_id: PMC8405698.c07
+  context_id: hcc
