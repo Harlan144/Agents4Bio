@@ -1,0 +1,14 @@
+[Unit]
+Description=Apply Agents for Biology incremental data updates every 3 minutes
+# Single-owner contract: disable a4b-deploy.timer and a4b-local-build.timer before enabling this timer.
+Conflicts=a4b-deploy.timer a4b-local-build.timer
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+RandomizedDelaySec=15s
+Persistent=true
+Unit=a4b-incremental-update.service
+
+[Install]
+WantedBy=timers.target

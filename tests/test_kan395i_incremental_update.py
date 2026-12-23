@@ -1,0 +1,533 @@
+"""KAN-395I: tests for incremental local release orchestrator (`server/incremental_update.py`)."""
+
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+from typing import Any
+from unittest import mock
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "server"))
+
+import incremental_update as IU  # noqa: E402
+from a4b.claims_hash import claims_content_sha256  # noqa: E402
+from a4b.incremental_map_store import IncrementalMapStore  # noqa: E402
+from a4b.incremental_reviews_store import IncrementalReviewsStore  # noqa: E402
+from a4b.tiled_map_layout import TiledMapLayoutStore  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("no_network")
+
+
+def _git(repo: Path, *args: str) -> str:
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": os.environ.get("HOME", ""),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "GIT_AUTHOR_NAME": "Synth Tester",
+        "GIT_AUTHOR_EMAIL": "tester@example.invalid",
+        "GIT_COMMITTER_NAME": "Synth Tester",
+        "GIT_COMMITTER_EMAIL": "tester@example.invalid",
+    }
+    proc = subprocess.run(["git", "-C", str(repo), *args], env=env, capture_output=True, text=True, check=True)
+    return proc.stdout.strip()
+
+
+def _write_paper(
+    repo: Path,
+    paper_id: str,
+    year: int,
+    claims: list[dict[str, Any]],
+    *,
+    bucket: str = "PMC1000",
+    contexts: list[dict[str, Any]] | None = None,
+) -> Path:
+    pdir = repo / "papers" / bucket / paper_id
+    pdir.mkdir(parents=True, exist_ok=True)
+    paper_doc = {
+        "schema_version": "0.4",
+        "paper_id": paper_id,
+        "year": year,
+        "access_status": "open_access_reuse",
+    }
+    claims_doc = {
+        "schema_version": "0.4",
+        "paper_id": paper_id,
+        "claims": claims,
+    }
+    (pdir / "paper.yaml").write_text(yaml.safe_dump(paper_doc, sort_keys=False), encoding="utf-8")
+    (pdir / "claims.yaml").write_text(yaml.safe_dump(claims_doc, sort_keys=False), encoding="utf-8")
+    if contexts is not None:
+        exp_doc = {"schema_version": "0.4", "paper_id": paper_id, "contexts": contexts}
+        (pdir / "experiments.yaml").write_text(yaml.safe_dump(exp_doc, sort_keys=False), encoding="utf-8")
+    return pdir
+
+
+def _claim(
+    cid: str,
+    subj_id: str,
+    subj_label: str,
+    obj_id: str,
+    obj_label: str,
+    *,
+    subj_kind: str = "gene",
+    obj_kind: str = "disease",
+    predicate: str = "associated_with",
+    direction: str = "increase",
+    significance: str = "significant",
+    context_id: str | None = None,
+    quote: str = "Synthetic evidence text that must be stripped.",
+) -> dict[str, Any]:
+    doc: dict[str, Any] = {
+        "claim_id": cid,
+        "subject": {"kind": subj_kind, "id": subj_id, "label": subj_label},
+        "object": {"kind": obj_kind, "id": obj_id, "label": obj_label},
+        "predicate": predicate,
+        "direction": direction,
+        "significance": significance,
+        "claim_type": "finding",
+        "locator": {"section": "Results", "quote": quote},
+    }
+    if context_id is not None:
+        doc["context_id"] = context_id
+    return doc
+
+
+def _write_review(
+    repo: Path,
+    paper_id: str,
+    reviewer: str,
+    reviewer_id: int,
+    verdicts: list[dict[str, Any]],
+    *,
+    bucket: str = "PMC1000",
+) -> Path:
+    pdir = repo / "papers" / bucket / paper_id
+    claims_raw = (pdir / "claims.yaml").read_bytes()
+    rdir = pdir / "reviews"
+    rdir.mkdir(parents=True, exist_ok=True)
+    doc = {
+        "schema_version": "review-0.1",
+        "paper_id": paper_id,
+        "claims_sha256": hashlib.sha256(claims_raw).hexdigest(),
+        "claims_content_sha256": claims_content_sha256(claims_raw),
+        "provenance": {
+            "reviewer": reviewer,
+            "reviewer_id": reviewer_id,
+            "model": "test-model",
+            "reviewed_at": "2026-12-20",
+        },
+        "verdicts": verdicts,
+    }
+    rpath = rdir / f"{reviewer.lower()}.yaml"
+    rpath.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return rpath
+
+
+def _write_verif(
+    repo: Path,
+    paper_id: str,
+    statuses: dict[str, str],
+    *,
+    bucket: str = "PMC1000",
+) -> Path:
+    claims_raw = (repo / "papers" / bucket / paper_id / "claims.yaml").read_bytes()
+    vdir = repo / "trusted_verifications"
+    vdir.mkdir(parents=True, exist_ok=True)
+    doc = {
+        "schema_version": "claim-verification-0.1",
+        "paper_id": paper_id,
+        "claims_content_sha256": claims_content_sha256(claims_raw),
+        "claims": {cid: {"status": st, "grounded_quote": st == "machine_verified"} for cid, st in statuses.items()},
+    }
+    vpath = vdir / f"{paper_id}.claims.json"
+    vpath.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return vpath
+
+
+def _commit_all(repo: Path, msg: str) -> str:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", msg)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _init_corpus_repo(tmp_path: Path, name: str = "repo") -> tuple[Path, str]:
+    repo = tmp_path / name
+    repo.mkdir(parents=True, exist_ok=True)
+    _git(repo, "init", "--initial-branch=main")
+    genes = [
+        ("ENSG00000141510", "TP53"),
+        ("ENSG00000012048", "BRCA1"),
+        ("ENSG00000146648", "EGFR"),
+        ("ENSG00000136997", "MYC"),
+        ("ENSG00000171862", "PTEN"),
+        ("ENSG00000133703", "KRAS"),
+    ]
+    for i in range(1, 7):
+        pid = f"PMC100000{i}"
+        g1_id, g1_lbl = genes[(i - 1) % len(genes)]
+        g2_id, g2_lbl = genes[i % len(genes)]
+        _write_paper(
+            repo,
+            pid,
+            2020 + i,
+            [
+                _claim(f"{pid}.c01", g1_id, g1_lbl, "MONDO:0004975", "Alzheimer disease", context_id="ctx1"),
+                _claim(f"{pid}.c02", g1_id, g1_lbl, g2_id, g2_lbl, obj_kind="gene", predicate="effect_on"),
+            ],
+            contexts=[{"context_id": "ctx1", "taxon": "NCBITaxon:9606"}],
+        )
+    _write_review(
+        repo,
+        "PMC1000001",
+        "alice-rev",
+        101,
+        [{"claim_id": "PMC1000001.c01", "verdict": "agrees", "quote": "q", "where": "Results"}],
+    )
+    _write_verif(repo, "PMC1000001", {"PMC1000001.c01": "machine_verified", "PMC1000001.c02": "unverified"})
+    _write_verif(repo, "PMC1000002", {"PMC1000002.c01": "machine_verified"})
+    sha = _commit_all(repo, "initial synthetic corpus")
+    return repo, sha
+
+
+def _layout_logical_state(db_path: Path) -> tuple[dict[str, tuple[Any, ...]], dict[str, tuple[Any, ...]], int]:
+    conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        nodes = {
+            str(r[0]): (str(r[1]), r[2], r[3])
+            for r in conn.execute("SELECT node_id, kind, label, meta_json FROM nodes ORDER BY node_id").fetchall()
+        }
+        edges = {
+            str(r[0]): (str(r[1]), str(r[2]), str(r[3]), float(r[4]), r[5])
+            for r in conn.execute(
+                "SELECT edge_id, source_id, target_id, kind, weight, meta_json FROM edges ORDER BY edge_id"
+            ).fetchall()
+        }
+        pending = int(conn.execute("SELECT COUNT(*) FROM pending_tiles").fetchone()[0])
+        return nodes, edges, pending
+    finally:
+        conn.close()
+
+
+def _layout_coords(db_path: Path) -> dict[str, tuple[float, float]]:
+    conn = sqlite3.connect(f"{db_path.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        return {
+            str(r[0]): (float(r[1]), float(r[2]))
+            for r in conn.execute("SELECT node_id, x, y FROM nodes").fetchall()
+        }
+    finally:
+        conn.close()
+
+
+def test_bootstrap_delta_parity_and_timing(tmp_path: Path) -> None:
+    repo, base_sha = _init_corpus_repo(tmp_path)
+    deploy_inc = tmp_path / "deploy_inc"
+    deploy_fresh = tmp_path / "deploy_fresh"
+
+    t0 = time.perf_counter()
+    rc, res_boot = IU.run_incremental_update(repo, deploy_inc, bootstrap=True, no_restart=True)
+    boot_elapsed = time.perf_counter() - t0
+    assert rc == 0
+    assert res_boot["status"] == "deployed"
+    assert res_boot["mode"] == "bootstrap"
+    assert res_boot["generation"] == 1
+    assert res_boot["build_commit"] == base_sha
+    assert boot_elapsed < 5.0
+
+    rel1 = Path(res_boot["release_dir"])
+    assert (deploy_inc / "current").resolve() == rel1.resolve()
+    coords_before = _layout_coords(rel1 / IU.LAYOUT_DB_FILENAME)
+
+    # Apply 5-paper add/edit/delete delta + review add + verification add.
+    # 1. Add PMC1000007 (new node + shared gene)
+    _write_paper(
+        repo,
+        "PMC1000007",
+        2026,
+        [
+            _claim("PMC1000007.c01", "ENSG00000141510", "TP53", "MONDO:0004975", "Alzheimer disease"),
+            {
+                "claim_id": "PMC1000007.c02",
+                "subject": {"action": "knockout", "entity": {"kind": "gene", "id": "ENSG00000198712", "label": "MT-CO2"}},
+                "object": {"kind": "disease", "id": "MONDO:0005015", "label": "diabetes mellitus"},
+                "predicate": "increases",
+                "direction": "increase",
+                "significance": "significant",
+                "claim_type": "finding",
+                "locator": {"section": "Results", "quote": "Perturbation evidence text."},
+            },
+        ],
+    )
+    # 2. Add PMC1000008
+    _write_paper(
+        repo,
+        "PMC1000008",
+        2026,
+        [_claim("PMC1000008.c01", "ENSG00000171862", "PTEN", "MONDO:0004975", "Alzheimer disease", direction="decrease")],
+    )
+    # 3. Edit PMC1000002 (change direction and add claim)
+    _write_paper(
+        repo,
+        "PMC1000002",
+        2022,
+        [
+            _claim("PMC1000002.c01", "ENSG00000012048", "BRCA1", "MONDO:0004975", "Alzheimer disease", direction="decrease"),
+            _claim("PMC1000002.c02", "ENSG00000012048", "BRCA1", "ENSG00000141510", "TP53", obj_kind="gene", predicate="effect_on"),
+            _claim("PMC1000002.c03", "ENSG00000012048", "BRCA1", "MONDO:0005015", "diabetes mellitus"),
+        ],
+    )
+    # 4. Edit PMC1000001 (new claim -> makes alice-rev stale unless refreshed)
+    _write_paper(
+        repo,
+        "PMC1000001",
+        2021,
+        [
+            _claim("PMC1000001.c01", "ENSG00000141510", "TP53", "MONDO:0004975", "Alzheimer disease", context_id="ctx1"),
+            _claim("PMC1000001.c02", "ENSG00000141510", "TP53", "ENSG00000012048", "BRCA1", obj_kind="gene", predicate="effect_on"),
+            _claim("PMC1000001.c03", "ENSG00000141510", "TP53", "MONDO:0005015", "diabetes mellitus"),
+        ],
+        contexts=[{"context_id": "ctx1", "taxon": "NCBITaxon:9606"}],
+    )
+    # 5. Delete PMC1000006
+    shutil.rmtree(repo / "papers" / "PMC1000" / "PMC1000006")
+
+    # Add reviews & verifications
+    _write_review(
+        repo,
+        "PMC1000007",
+        "bob-rev",
+        102,
+        [
+            {"claim_id": "PMC1000007.c01", "verdict": "conflicts", "quote": "q", "where": "Results", "note": "differs"},
+            {"claim_id": "PMC1000007.c02", "verdict": "agrees", "quote": "q", "where": "Results"},
+        ],
+    )
+    _write_verif(repo, "PMC1000007", {"PMC1000007.c01": "machine_verified", "PMC1000007.c02": "unverified"})
+    head_sha = _commit_all(repo, "5-paper delta plus review and verification")
+
+    t1 = time.perf_counter()
+    rc, res_inc = IU.run_incremental_update(repo, deploy_inc, no_restart=True)
+    inc_elapsed = time.perf_counter() - t1
+    assert rc == 0
+    assert res_inc["status"] == "deployed"
+    assert res_inc["mode"] == "incremental"
+    assert res_inc["generation"] == 2
+    assert res_inc["build_commit"] == head_sha
+    assert inc_elapsed < 5.0
+
+    rel2 = Path(res_inc["release_dir"])
+    assert (deploy_inc / "current").resolve() == rel2.resolve()
+    assert rel2.name == f"{head_sha[:12]}-2"
+
+    # Zero drift for surviving layout nodes.
+    coords_after = _layout_coords(rel2 / IU.LAYOUT_DB_FILENAME)
+    for nid, xy in coords_before.items():
+        if nid in coords_after:
+            assert coords_after[nid] == xy, f"node {nid} drifted"
+
+    # Compare against fresh bootstrap on the exact same HEAD.
+    rc, res_fresh = IU.run_incremental_update(repo, deploy_fresh, bootstrap=True, no_restart=True)
+    assert rc == 0
+    rel_fresh = Path(res_fresh["release_dir"])
+
+    with IncrementalMapStore(rel2 / IU.MAP_DB_FILENAME) as m_inc, IncrementalMapStore(
+        rel_fresh / IU.MAP_DB_FILENAME
+    ) as m_fresh:
+        assert m_inc.snapshot() == m_fresh.snapshot()
+
+    with IncrementalReviewsStore(rel2 / IU.REVIEWS_DB_FILENAME) as r_inc, IncrementalReviewsStore(
+        rel_fresh / IU.REVIEWS_DB_FILENAME
+    ) as r_fresh:
+        assert r_inc.snapshot() == r_fresh.snapshot()
+
+    nodes_inc, edges_inc, pend_inc = _layout_logical_state(rel2 / IU.LAYOUT_DB_FILENAME)
+    nodes_fresh, edges_fresh, pend_fresh = _layout_logical_state(rel_fresh / IU.LAYOUT_DB_FILENAME)
+    assert pend_inc == 0 and pend_fresh == 0
+    assert nodes_inc == nodes_fresh
+    assert edges_inc == edges_fresh
+
+    # No forbidden quote columns in released map DB.
+    conn = sqlite3.connect(f"{(rel2 / IU.MAP_DB_FILENAME).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        cols = {str(r[1]).lower() for r in conn.execute("PRAGMA table_info(claims)").fetchall()}
+        assert "quote" not in cols
+        assert "evidence_summary" not in cols
+    finally:
+        conn.close()
+
+
+def test_noop_on_unchanged_commit(tmp_path: Path) -> None:
+    repo, sha = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    rc, res1 = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0 and res1["status"] == "deployed"
+    releases_before = sorted(p.name for p in (deploy_root / "releases").iterdir())
+
+    rc, res2 = IU.run_incremental_update(repo, deploy_root, no_restart=True)
+    assert rc == 0
+    assert res2["status"] == "noop"
+    assert res2["build_commit"] == sha
+    assert res2["generation"] == 1
+    assert sorted(p.name for p in (deploy_root / "releases").iterdir()) == releases_before
+
+
+def test_fail_closed_on_non_data_change_and_optional_fallback(tmp_path: Path) -> None:
+    repo, base_sha = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    rc, res1 = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    rel1 = Path(res1["release_dir"])
+
+    code_file = repo / "src" / "a4b" / "example.py"
+    code_file.parent.mkdir(parents=True, exist_ok=True)
+    code_file.write_text("VALUE = 1\n", encoding="utf-8")
+    _commit_all(repo, "touch code file")
+
+    rc, res2 = IU.run_incremental_update(repo, deploy_root, no_restart=True)
+    assert rc == 2
+    assert res2["status"] == "fallback_full_build_required"
+    assert "src/a4b/example.py" in res2["non_data_paths"]
+    assert (deploy_root / "current").resolve() == rel1.resolve()
+    status_doc = json.loads((deploy_root / "status.json").read_text(encoding="utf-8"))
+    assert status_doc["last_deploy_result"] == "fallback_full_build_required"
+    assert status_doc["build_commit"] == base_sha
+
+    with mock.patch("build_local_site._build_local_site_locked", return_value=(0, {"status": "deployed"})) as m_full:
+        rc, res3 = IU.run_incremental_update(repo, deploy_root, allow_full_fallback=True, no_restart=True)
+    assert rc == 0
+    assert res3["fallback"] == "full_build"
+    assert m_full.called
+    state_doc = json.loads((deploy_root / IU.DEFAULT_STATE_DIRNAME / IU.STATE_FILENAME).read_text(encoding="utf-8"))
+    assert state_doc["needs_bootstrap"] is True
+
+
+def test_crash_safety_and_rollback_keep_previous_current(tmp_path: Path) -> None:
+    repo, base_sha = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    rc, res1 = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    rel1 = Path(res1["release_dir"])
+
+    # 1. Corrupt claims.yaml fails loudly before flipping current or advancing state.
+    bad_claims = repo / "papers" / "PMC1000" / "PMC1000002" / "claims.yaml"
+    bad_claims.write_text("schema_version: '0.4'\npaper_id: PMC1000002\nclaims: not_a_list\n", encoding="utf-8")
+    _commit_all(repo, "corrupt claims.yaml")
+    with pytest.raises(IU.IncrementalUpdateError, match="claims list"):
+        IU.run_incremental_update(repo, deploy_root, no_restart=True)
+    assert (deploy_root / "current").resolve() == rel1.resolve()
+    state_doc = json.loads((deploy_root / IU.DEFAULT_STATE_DIRNAME / IU.STATE_FILENAME).read_text(encoding="utf-8"))
+    assert state_doc["last_applied_commit"] == base_sha
+
+    # 2. Repair paper, then make restart command fail -> symlink rolls back to rel1.
+    _write_paper(
+        repo,
+        "PMC1000002",
+        2022,
+        [_claim("PMC1000002.c01", "ENSG00000012048", "BRCA1", "MONDO:0004975", "Alzheimer disease", direction="decrease")],
+    )
+    _commit_all(repo, "fix claims.yaml")
+    with pytest.raises(IU.IncrementalUpdateError, match="activation failed"):
+        IU.run_incremental_update(
+            repo,
+            deploy_root,
+            no_restart=False,
+            restart_cmd=[sys.executable, "-c", "raise SystemExit(1)"],
+        )
+    assert (deploy_root / "current").resolve() == rel1.resolve()
+    status_doc = json.loads((deploy_root / "status.json").read_text(encoding="utf-8"))
+    assert status_doc["last_deploy_result"] == "failed"
+
+
+def test_smoke_validation_rejects_pending_dirty_tiles(tmp_path: Path) -> None:
+    repo, sha = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    rc, res1 = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    rel1 = Path(res1["release_dir"])
+
+    bad_stage = tmp_path / "bad_stage"
+    shutil.copytree(rel1, bad_stage)
+    lay_db = bad_stage / IU.LAYOUT_DB_FILENAME
+    conn = sqlite3.connect(str(lay_db))
+    conn.execute("INSERT INTO pending_tiles (z, tile_key, x, y) VALUES (0, 0, 0, 0)")
+    conn.commit()
+    conn.close()
+    digest = IU._sha256_file(lay_db)
+    (bad_stage / f"{IU.LAYOUT_DB_FILENAME}.sha256").write_text(f"{digest}  {IU.LAYOUT_DB_FILENAME}\n", encoding="utf-8")
+
+    with pytest.raises(IU.IncrementalUpdateError, match="pending dirty tiles"):
+        IU._validate_stage_release(sqlite3, bad_stage, sha, 2)
+
+
+def test_symlink_refusal_and_lock_contention(tmp_path: Path) -> None:
+    repo, _ = _init_corpus_repo(tmp_path)
+    target_dir = tmp_path / "real_target"
+    target_dir.mkdir()
+
+    # Symlinked state dir refused.
+    deploy_root = tmp_path / "deploy"
+    deploy_root.mkdir()
+    sym_state = tmp_path / "sym_state"
+    sym_state.symlink_to(target_dir)
+    with pytest.raises(IU.IncrementalUpdateError, match="symlinked state directory"):
+        IU.run_incremental_update(repo, deploy_root, state_dir=sym_state, bootstrap=True, no_restart=True)
+
+    # Symlinked lock file refused.
+    real_lock = tmp_path / "real.lock"
+    real_lock.write_text("", encoding="utf-8")
+    sym_lock = deploy_root / IU.LOCK_FILENAME
+    sym_lock.symlink_to(real_lock)
+    with pytest.raises(IU.IncrementalUpdateError, match="symlinked lock file"):
+        IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    sym_lock.unlink()
+
+    # Lock contention returns locked cleanly.
+    lock_path = deploy_root / IU.LOCK_FILENAME
+    with lock_path.open("w", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rc, res = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+        assert rc == 0
+        assert res["status"] == "locked"
+
+    # Non-symlink current path refused.
+    (deploy_root / "current").mkdir()
+    with pytest.raises(IU.IncrementalUpdateError, match="non-symlink"):
+        IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+
+
+def test_systemd_units_and_hygiene() -> None:
+    svc = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
+    tmr = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.timer").read_text(encoding="utf-8")
+
+    for directive in (
+        "Type=oneshot",
+        "UMask=0077",
+        "NoNewPrivileges=yes",
+        "PrivateTmp=yes",
+        "ProtectHome=read-only",
+        "MemoryMax=4G",
+        "TimeoutStartSec=300",
+        "Conflicts=a4b-deploy.service a4b-deploy.timer a4b-local-build.service a4b-local-build.timer",
+    ):
+        assert directive in svc, f"service missing {directive!r}"
+
+    for directive in (
+        "OnUnitActiveSec=3min",
+        "Persistent=true",
+        "Unit=a4b-incremental-update.service",
+        "Conflicts=a4b-deploy.timer a4b-local-build.timer",
+    ):
+        assert directive in tmr, f"timer missing {directive!r}"

@@ -94,6 +94,13 @@ from a4b.server.paper_api import (
     list_papers,
     validate_substring_query,
 )
+from a4b.server.tiles_api import (
+    TILES_DB_FILENAME,
+    TilesDatabaseNotFoundError,
+    TilesPolicyError,
+    get_tile,
+    get_tiles_meta,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -472,11 +479,58 @@ def _resolve_fts_db_path(
     return None, None
 
 
+def _resolve_tiles_db_path(
+    db_path: Path,
+    *,
+    tiles_db_path: str | Path | None = None,
+    enable_api: bool | None = None,
+) -> Path | None:
+    """Resolve optional `map_layout.sqlite` path without failing startup on missing/corrupt DB."""
+    if enable_api is False:
+        return None
+    if tiles_db_path is not None:
+        raw = str(tiles_db_path).strip()
+        return Path(raw) if raw else None
+    env_tiles = os.environ.get("A4B_TILES_DB")
+    if env_tiles is not None and env_tiles.strip():
+        return Path(env_tiles.strip())
+    sibling = db_path.parent / TILES_DB_FILENAME
+    if sibling.exists() or sibling.is_symlink():
+        return sibling
+    if db_path.parent.name == "map":
+        release_root_cand = db_path.parent.parent / TILES_DB_FILENAME
+        if release_root_cand.exists() or release_root_cand.is_symlink():
+            return release_root_cand
+    return None
+
+
+def _cached_tile_bytes_response(
+    request: Request,
+    *,
+    etag: str,
+    body: bytes | None,
+) -> Response:
+    cache_headers = {
+        "ETag": etag,
+        "Cache-Control": CACHE_CONTROL_PUBLIC,
+        "X-Content-Type-Options": "nosniff",
+    }
+    if body is None or etag_matches(request.headers.get("if-none-match"), etag):
+        return Response(content=b"", status_code=304, headers=cache_headers)
+    return Response(
+        content=b"" if request.method == "HEAD" else body,
+        status_code=200,
+        media_type="application/json",
+        headers={**cache_headers, "Content-Length": str(len(body))},
+    )
+
+
 def create_app(
     bundle_dir: str | Path,
     *,
     status_file: str | Path | None = None,
     fts_db: str | Path | None = None,
+    tiles_db_path: str | Path | None = None,
     enable_api: bool | None = None,
     enable_disease_api: bool | None = None,
     query_timeout_seconds: float = QUERY_TIMEOUT_SECONDS,
@@ -519,6 +573,11 @@ def create_app(
         fts_db=fts_db,
         enable_api=enable_api,
         expected_commit=build_commit,
+    )
+    resolved_tiles_db = _resolve_tiles_db_path(
+        db_path,
+        tiles_db_path=tiles_db_path,
+        enable_api=enable_api,
     )
 
     disease_api_active = (
@@ -1126,7 +1185,58 @@ def create_app(
                 )
             return _api_json(200, record)
 
-    if fts_path is not None or disease_service is not None or submit_service is not None:
+    if resolved_tiles_db is not None:
+        @fastapi_app.api_route("/api/v1/tiles/meta", methods=["GET", "HEAD"])
+        def api_v1_tiles_meta(request: Request) -> Response:
+            try:
+                etag, body = get_tiles_meta(
+                    resolved_tiles_db,
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except TilesDatabaseNotFoundError as exc:
+                return _api_json(404, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except DatabaseUnavailableError as exc:
+                return _api_json(503, {"error": str(exc)})
+            except TilesPolicyError:
+                return _api_json(500, {"error": "internal server error"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _cached_tile_bytes_response(request, etag=etag, body=body)
+
+        @fastapi_app.api_route("/api/v1/tiles/{z}/{x}/{y}", methods=["GET", "HEAD"])
+        def api_v1_tile(request: Request, z: str, x: str, y: str) -> Response:
+            try:
+                result = get_tile(
+                    resolved_tiles_db,
+                    z,
+                    x,
+                    y,
+                    if_none_match=request.headers.get("if-none-match"),
+                    etag_matcher=etag_matches,
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except TilesDatabaseNotFoundError as exc:
+                return _api_json(404, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except DatabaseUnavailableError as exc:
+                return _api_json(503, {"error": str(exc)})
+            except TilesPolicyError:
+                return _api_json(500, {"error": "internal server error"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            if result is None:
+                return _api_json(404, {"error": "tile not found"})
+            etag, body = result
+            return _cached_tile_bytes_response(request, etag=etag, body=body)
+
+    if fts_path is not None or disease_service is not None or submit_service is not None or resolved_tiles_db is not None:
         @fastapi_app.api_route("/api/{rest:path}", methods=["GET", "HEAD"])
         def api_not_found(rest: str) -> JSONResponse:
             return _api_json(404, {"error": "not found"})

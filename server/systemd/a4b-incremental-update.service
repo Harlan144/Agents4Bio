@@ -1,0 +1,29 @@
+[Unit]
+Description=Agents for Biology incremental local release update
+# Single-owner contract: disable a4b-deploy.timer and a4b-local-build.timer
+# before enabling a4b-incremental-update.timer so only one updater flips current.
+After=network.target
+Conflicts=a4b-deploy.service a4b-deploy.timer a4b-local-build.service a4b-local-build.timer
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ReadWritePaths=%h/a4b-site
+InaccessiblePaths=-%h/.config/a4b/submit-flush.env -%h/a4b-submit/repo -%h/.git-credentials -%h/.netrc -%h/.ssh
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+TimeoutStartSec=300
+TimeoutStopSec=60
+MemoryMax=4G
+TasksMax=128
+Environment=A4B_INCREMENTAL_SCRIPT=%h/a4b-server/server/incremental_update.py
+Environment=A4B_BUILD_REPO_ROOT=%h/a4b-repo
+Environment=A4B_DEPLOY_ROOT=%h/a4b-site
+Environment=A4B_STATE_DIR=%h/a4b-site/incremental_state
+Environment=A4B_BUILD_PYTHON=%h/a4b-build-venv/bin/python
+Environment=A4B_SITE_URL=https://agents4bio.com
+Environment=A4B_GITHUB_REPO=Harlan144/Agents4Bio
+EnvironmentFile=-%h/.config/a4b/incremental-update.env
+ExecStart="${A4B_BUILD_PYTHON}" -P "${A4B_INCREMENTAL_SCRIPT}" --repo-root "${A4B_BUILD_REPO_ROOT}" --deploy-root "${A4B_DEPLOY_ROOT}" --state-dir "${A4B_STATE_DIR}" --python "${A4B_BUILD_PYTHON}" --site-url "${A4B_SITE_URL}" --github-repo "${A4B_GITHUB_REPO}"

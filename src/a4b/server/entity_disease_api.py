@@ -18,7 +18,12 @@ from a4b.server.fts import (
     open_ro_immutable,
     run_with_progress_timeout,
 )
-from a4b.server.node_ids import has_unsafe_text_chars, is_full_node_id, is_valid_node_id
+from a4b.server.node_ids import (
+    has_unsafe_text_chars,
+    is_full_node_id,
+    is_paper_scoped_node_id,
+    is_valid_node_lookup_id,
+)
 from a4b.server.paper_api import (
     DEFAULT_LIMIT,
     _CLAIM_SELECT_COLS,
@@ -116,12 +121,12 @@ def validate_disease_curie(raw_id: str | None) -> str:
 
 
 def validate_node_id_param(raw_node: str | None) -> str:
-    """Strictly validate a node/concept route parameter without trimming."""
+    """Validate a node/concept route parameter (canonical ID/CURIE or paper-scoped free-text node ID) without trimming."""
     if not isinstance(raw_node, str) or not raw_node:
         raise InvalidQueryError("invalid node id")
     if raw_node != raw_node.strip():
         raise InvalidQueryError("invalid node id")
-    if not is_valid_node_id(raw_node):
+    if not is_valid_node_lookup_id(raw_node):
         raise InvalidQueryError("invalid node id")
     return raw_node
 
@@ -580,7 +585,7 @@ def get_node(
     clean_offset = validate_offset(offset)
 
     def _query(conn: sqlite3.Connection) -> dict[str, Any] | None:
-        if is_full_node_id(clean_node):
+        if is_full_node_id(clean_node) or is_paper_scoped_node_id(clean_node):
             matched_rows = conn.execute(
                 f"SELECT {_NODE_SELECT_COLS} FROM nodes WHERE node_id = ? ORDER BY node_id ASC",
                 (clean_node,),
