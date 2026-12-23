@@ -1,0 +1,865 @@
+schema_version: "0.4"
+paper_id: "PMC13889686"
+models:
+- model_id: m1
+  taxon: NCBITaxon:9685
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: DHX9
+    detail: lentiviral pLKO.1 shRNA knockdown of feline DHX9 in F81 cells (shDHX9-1, shDHX9-2)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:9685
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: DDX3
+    detail: lentiviral pLKO.1 shRNA knockdown of feline DDX3 in F81 cells (shDDX3-1, shDDX3-2)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m3
+  taxon: NCBITaxon:9685
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: DHX9
+    detail: pCMV-FLAG-DHX9 plasmid overexpression in F81 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m4
+  taxon: NCBITaxon:9685
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: DDX3
+    detail: pCMV-FLAG-DDX3 plasmid overexpression in F81 cells (human DDX3X ORF, 100% amino acid identity to feline ortholog)
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_f81
+  taxon: NCBITaxon:9685
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: F81
+    id: CVCL_9259
+  strain_or_population: "F81 feline kidney cell line; MEV/CPV/FPV infections, shRNA knockdowns and plasmid transfections"
+  disease_state: null
+- context_id: ctx_crfk
+  taxon: NCBITaxon:9685
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: CRFK
+    id: CVCL_2426
+  strain_or_population: "CRFK feline kidney cell line; carnivore parvovirus infections with DHX9/DDX3 knockdown or overexpression"
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  strain_or_population: "HEK293T cells; BioID2 screen, co-immunoprecipitation and interaction mapping"
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A,B
+  assay: OBI:0003097
+  design: non_randomised_intervention
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: optNS1-BioID2
+      detail: pLenti-optMEVNS1-BioID2-HA bait transfection with biotin (50 µM, 24 h)
+    delivery: {mode: in_culture}
+- experiment_id: e02
+  locator: Figure 1C
+  assay: OBI:0001700
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: FLAG-optMEVNS1
+      detail: pCMV-FLAG-optMEVNS1 transfection, anti-FLAG co-IP with Benzonase
+    delivery: {mode: in_culture}
+- experiment_id: e03
+  locator: Figure 1D,E
+  assay: OBI:0003857
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection MOI 0.1, 24 h
+    delivery: {mode: in_culture}
+- experiment_id: e04
+  locator: Figure 1F,G
+  assay: UNRESOLVED:proximity ligation assay
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection MOI 0.1, 24 h
+    delivery: {mode: in_culture}
+- experiment_id: e05
+  locator: Figure 2A-C
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1, 48 h
+    delivery: {mode: in_culture}
+- experiment_id: e06
+  locator: Figure 2D
+  assay: OBI:0000871
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1, TCID50 at 48 hpi
+    delivery: {mode: in_culture}
+- experiment_id: e07
+  locator: Figure 2E,F
+  assay: OBI:0000892
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1, Southern blot at 48 hpi
+    delivery: {mode: in_culture}
+- experiment_id: e08
+  locator: Figure 3A-D
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DHX9
+      detail: FLAG-DHX9 plasmid
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3
+      detail: FLAG-DDX3 plasmid
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection, 48 hpi
+    delivery: {mode: in_culture}
+- experiment_id: e09
+  locator: Figure 3E-L
+  assay: OBI:0000892
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DHX9
+      detail: FLAG-DHX9 plasmid
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3
+      detail: FLAG-DDX3 plasmid
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection, Southern blot and TCID50
+    delivery: {mode: in_culture}
+- experiment_id: e10
+  locator: Figure 4A-C
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: pMEVSD-1 infectious clone transfection, harvested 48 hpt
+    delivery: {mode: in_culture}
+- experiment_id: e11
+  locator: Figure 4D,E
+  assay: OBI:0000892
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: pMEVSD-1 infectious clone, DpnI-digested Hirt DNA Southern blot
+    delivery: {mode: in_culture}
+- experiment_id: e12
+  locator: Figure 5A-F
+  assay: OBI:0001700
+  design: non_randomised_intervention
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: HA-NS1 and FLAG-DHX9 truncations
+      detail: co-transfection of HA-NS1 with FLAG-tagged DHX9 truncation mutants, anti-HA co-IP
+    delivery: {mode: in_culture}
+- experiment_id: e13
+  locator: Figure 5G
+  assay: UNRESOLVED:in vitro GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: purified NS1 and DHX9DEAH
+      detail: bacterially expressed His-NS1 incubated with purified DHX9DEAH
+    delivery: {mode: in_culture}
+- experiment_id: e14
+  locator: Figure 5H,I
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: immobilized NS1 with DHX9DEAH analyte
+      detail: SPR with NS1 immobilized, serially diluted DHX9DEAH injected
+    delivery: {mode: in_culture}
+- experiment_id: e15
+  locator: Figure 6D-G
+  assay: OBI:0001700
+  design: non_randomised_intervention
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: HA-NS1 and FLAG-DDX3 truncations
+      detail: co-transfection of HA-NS1 with FLAG-tagged DDX3 truncation mutants, anti-HA co-IP
+    delivery: {mode: in_culture}
+- experiment_id: e16
+  locator: Figure 6H-K
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: immobilized NS1 with DDX3 analyte
+      detail: SPR with NS1 immobilized, GST-/His-DDX3 or GST-DDX3N-ter injected
+    delivery: {mode: in_culture}
+- experiment_id: e17
+  locator: Figure 7A-F
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DHX9DEAH
+      detail: FLAG-DHX9DEAH competition plasmid
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e18
+  locator: Figure 7G-L
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3N-ter
+      detail: FLAG-DDX3N-ter competition plasmid
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e19
+  locator: Figure 8A-F
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9-2 stable knockdown
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DHX9
+      detail: rescue with FLAG-DHX9 plasmid targeting non-coding region
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e20
+  locator: Figure 8G-L
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3-2 stable knockdown
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3
+      detail: rescue with FLAG-DDX3 plasmid targeting non-coding region
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e21
+  locator: Figure 9B-G
+  assay: UNRESOLVED:in vitro helicase assay on MEV dsDNA substrate
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: purified NS1 and DHX91-1149
+      detail: gel-based helicase assay with biotin-labeled MEV dsDNA substrate, NS1 and DHX91-1149 titrations
+    delivery: {mode: in_culture}
+- experiment_id: e22
+  locator: Figure 10A-D
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3
+      detail: DDX3 or DDX3K230A plasmid
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cycloheximide
+        id: CHEBI:27641
+      detail: 8 µM CHX chase, 0-10 h
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1
+    delivery: {mode: in_culture}
+- experiment_id: e23
+  locator: Figure 10E-H
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3 stable knockdown
+    - action: treatment
+      entity:
+        kind: chemical
+        label: RK-33
+      detail: 8 µM DDX3 ATPase/helicase inhibitor
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cycloheximide
+        id: CHEBI:27641
+      detail: 8 µM CHX chase
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e24
+  locator: Figure 10I-L
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3 or RK-33 pretreatment
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ammonium chloride
+        id: CHEBI:31206
+      detail: 8 mM lysosomal inhibitor
+    - action: treatment
+      entity:
+        kind: chemical
+        label: 3-methyladenine
+        id: CHEBI:38635
+      detail: 8 mM autophagy inhibitor
+    - action: treatment
+      entity:
+        kind: chemical
+        label: MG-132
+        id: CHEBI:75142
+      detail: 4 µM proteasome inhibitor
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Z-VAD-FMK
+        id: CHEBI:137045
+      detail: 20 µM caspase inhibitor
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cycloheximide
+        id: CHEBI:27641
+      detail: 8 µM CHX
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e25
+  locator: Figure 11A-F
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: DHX9K418R
+      detail: ATPase-deficient DHX9 K418R mutant
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DHX9
+      detail: wild-type FLAG-DHX9
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e26
+  locator: Figure 11G-L
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: DDX3K230A
+      detail: ATPase-deficient DDX3 K230A mutant
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DDX3
+      detail: wild-type FLAG-DDX3
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e27
+  locator: Figure 12A-F
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ATX968
+      detail: 8 µM DHX9 helicase inhibitor, 24 h pretreatment
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1
+    delivery: {mode: in_culture}
+- experiment_id: e28
+  locator: Figure 12G-L
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: RK-33
+      detail: 8 µM DDX3 inhibitor, 24 h pretreatment
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB MOI 0.1
+    delivery: {mode: in_culture}
+- experiment_id: e29
+  locator: Figure 13A-F
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DHX9
+      detail: shDHX9
+    - action: knockdown
+      entity:
+        kind: gene
+        label: DDX3
+      detail: shDDX3, single and combined double knockdown
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB infection
+    delivery: {mode: in_culture}
+- experiment_id: e30
+  locator: Figures S41B-I
+  assay: OBI:0003583
+  design: non_randomised_intervention
+  context_id: ctx_f81
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ATX968
+      detail: 8 µM DHX9 inhibitor, single and combined with RK-33
+    - action: treatment
+      entity:
+        kind: chemical
+        label: RK-33
+      detail: 8 µM DDX3 inhibitor
+    - action: treatment
+      entity:
+        kind: organism
+        label: Mink enteritis virus
+        id: NCBITaxon:10792
+      detail: MEVB, MEVSD-1, CPV BJ14-9 and FPV QD-8 infections
+    delivery: {mode: in_culture}
