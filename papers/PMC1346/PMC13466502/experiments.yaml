@@ -1,0 +1,396 @@
+schema_version: "0.4"
+paper_id: "PMC13466502"
+models:
+- model_id: m1
+  taxon: NCBITaxon:8932
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: IFN-υR1
+    detail: siRNA knockdown of rock pigeon IFN-υR1 in PEFs (50 nM, 48 h)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:8932
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: IL10RB
+    detail: siRNA knockdown of rock pigeon IL10RB in PEFs (50 nM, 48 h)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m3
+  taxon: NCBITaxon:8839
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: IFN-υR1
+    detail: rock pigeon IFN-υR1-Flag plasmid overexpression in DEFs
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_pef
+  taxon: NCBITaxon:8932
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: embryo (9-11 days)
+  strain_or_population: "rock pigeon embryonic fibroblasts from 9- to 11-day-old embryos; IFN-υ stimulation, siRNA knockdowns and tyrosine mutant analyses"
+  disease_state: null
+- context_id: ctx_def
+  taxon: NCBITaxon:8839
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: embryo (9-11 days)
+  strain_or_population: "duck embryonic fibroblasts from 9- to 11-day-old embryos; receptor reconstitution, DTMUV infection"
+  disease_state: null
+  model_id: m3
+- context_id: ctx_leukocyte
+  taxon: NCBITaxon:8932
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: leukocyte
+    id: CL:0000738
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: "liver leukocytes isolated from healthy adult rock pigeons; poly(I:C) stimulation and recombinant IFN-υ treatment"
+  disease_state: null
+- context_id: ctx_pigeon_tissues
+  taxon: NCBITaxon:8932
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: "11 organs/tissues from healthy untreated adult rock pigeons (n = 3)"
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  strain_or_population: "HEK293T cells; recombinant IFN-υ-Flag protein production and Co-IP"
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 3A-C
+  assay: OBI:0001170
+  design: cross_sectional
+  context_id: ctx_pigeon_tissues
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: organism
+        label: rock pigeon
+        id: NCBITaxon:8932
+      detail: untreated healthy adult rock pigeons, baseline expression survey
+    delivery: {mode: not_stated}
+- experiment_id: e02
+  locator: Figure 4A-C
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_leukocyte
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: poly(I:C)
+        id: CHEBI:84491
+      detail: 2 µg/mL, 0-24 h time course
+    delivery: {mode: in_culture}
+- experiment_id: e03
+  locator: Figure 5B
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: 100 ng/mL recombinant rock pigeon IFN-υ-Flag, 0-60 min
+    delivery: {mode: in_culture}
+- experiment_id: e04
+  locator: Figure 5C-E
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: 100 ng/mL, 0-24 h
+    delivery: {mode: in_culture}
+- experiment_id: e05
+  locator: Figure 6A-C
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_def
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: rock pigeon IFN-υR1-Flag, alone or with IL10RB-Flag
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: 24 h pretreatment
+    delivery: {mode: in_culture}
+- experiment_id: e06
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_def
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: IFN-υR1-Flag alone or co-expressed with IL10RB-Flag
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: stimulation
+    delivery: {mode: in_culture}
+- experiment_id: e07
+  locator: Figure 6E,F
+  assay: OBI:0001700
+  design: non_randomised_intervention
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: protein
+        label: IFN-υR1-Flag and HA-STAT1
+      detail: co-IP of rock pigeon IFN-υR1 with duck STAT1, exogenous and endogenous
+    delivery: {mode: in_culture}
+- experiment_id: e08
+  locator: Figure 6G,H
+  assay: UNRESOLVED:qRT-PCR of DTMUV-E and TCID50 titration
+  design: non_randomised_intervention
+  context_id: ctx_def
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: receptor reconstitution with IL10RB
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: 24 h pretreatment
+    - action: treatment
+      entity:
+        kind: organism
+        label: Duck Tembusu virus
+        id: NCBITaxon:1399582
+      detail: DTMUV CQW1 MOI 0.2, 40 h
+    delivery: {mode: in_culture}
+- experiment_id: e09
+  locator: Figure 6I-L
+  assay: UNRESOLVED:qRT-PCR of DTMUV-E and TCID50 titration
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: treatment alone or with IFN-υR1/IL10RB co-overexpression
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: receptor co-overexpression arm
+    - action: treatment
+      entity:
+        kind: organism
+        label: Duck Tembusu virus
+        id: NCBITaxon:1399582
+      detail: DTMUV MOI 0.2, 40 hpi
+    delivery: {mode: in_culture}
+- experiment_id: e10
+  locator: Figure 7A-C
+  assay: OBI:0001170
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: siRNA 50 nM
+    - action: knockdown
+      entity:
+        kind: gene
+        label: IL10RB
+      detail: siRNA 50 nM
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: stimulation after knockdown
+    delivery: {mode: in_culture}
+- experiment_id: e11
+  locator: Figure 7D-G
+  assay: OBI:0000913
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: IFN-υR1
+      detail: endogenous or overexpressed IFN-υR1 siRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: IL10RB
+      detail: endogenous or overexpressed IL10RB siRNA
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: overnight stimulation, RSAD2-promoter reporter
+    delivery: {mode: in_culture}
+- experiment_id: e12
+  locator: Figure 8C,D
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: IFN-υR1 tyrosine mutants
+      detail: Y334F, Y525F, YFFFF, FYFFF, FFYFF, FFFYF, FFFFY mutants
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant IFN-υ
+      detail: 1 h stimulation for p-STAT1, 24 h for ISG mRNA
+    delivery: {mode: in_culture}
+- experiment_id: e13
+  locator: Figure 8E-G
+  assay: OBI:0001700
+  design: non_randomised_intervention
+  context_id: ctx_pef
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: IFN-υR1 tyrosine mutants
+      detail: Y334F and Y525F mutants in co-IP with STAT1
+    delivery: {mode: in_culture}
