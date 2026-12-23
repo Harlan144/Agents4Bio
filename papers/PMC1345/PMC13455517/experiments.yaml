@@ -1,0 +1,175 @@
+schema_version: "0.4"
+paper_id: "PMC13455517"
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Nfatc1
+      id: ENSMUSG00000033016
+    detail: AAV-sh-NFATC1 enema
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Tardbp
+      id: ENSMUSG00000041459
+    detail: AAV-oe-TARDBP enema
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: colon
+      id: UBERON:0001155
+  models_disease: []
+contexts:
+- context_id: ctx_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (6-7 weeks)
+  strain_or_population: "C57BL/6J mice, 6 groups (n=8): control, DSS, AAV-NC, AAV-sh-NFATC1, AAV-oe-TARDBP, AAV-oe-NFATC1 + AAV-sh-TARDBP; 3% DSS in drinking water for 7 days"
+  model_id: m1
+- context_id: ctx_caco2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: Caco-2
+    id: CVCL_0025
+experiments:
+- experiment_id: e01
+  locator: Figure 1
+  assay: UNRESOLVED:DSS colitis model with DAI scoring, ELISA and qPCR
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dextran sulfate sodium
+      id: CHEBI:191875
+    detail: 3% in drinking water for 7 days
+    delivery: {mode: systemic}
+- experiment_id: e02
+  locator: Figure 2
+  assay: UNRESOLVED:AAV-sh-NFATC1 with histology, ELISA and qPCR
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dextran sulfate sodium
+        id: CHEBI:191875
+      detail: 3% for 7 days
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Nfatc1
+        id: ENSMUSG00000033016
+      detail: AAV-sh-NFATC1 enema 3 days before DSS
+    delivery: {mode: systemic}
+- experiment_id: e03
+  locator: Figure 3
+  assay: UNRESOLVED:actinomycin D chase with RIP and co-IP in Caco-2 cells
+  design: non_randomised_intervention
+  context_id: ctx_caco2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+    detail: siRNA in Caco-2 cells; actinomycin D 5 ug/mL time course 0-6 h
+    delivery: {mode: in_culture}
+- experiment_id: e04
+  locator: Figure 4
+  assay: UNRESOLVED:AAV-oe-TARDBP with histology, ELISA and qPCR in DSS colitis
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dextran sulfate sodium
+        id: CHEBI:191875
+      detail: 3% for 7 days
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Tardbp
+        id: ENSMUSG00000041459
+      detail: AAV-oe-TARDBP enema 3 days before DSS
+    delivery: {mode: systemic}
+- experiment_id: e05
+  locator: Figure 5
+  assay: UNRESOLVED:AAV-oe-TARDBP and AAV-oe-NFATC1 rescue in DSS colitis
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dextran sulfate sodium
+        id: CHEBI:191875
+      detail: 3% for 7 days
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Tardbp
+        id: ENSMUSG00000041459
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nfatc1
+        id: ENSMUSG00000033016
+      detail: AAV-oe-NFATC1 coadministration
+    delivery: {mode: systemic}

@@ -1,0 +1,283 @@
+schema_version: "0.4"
+paper_id: "PMC13336878"
+models:
+- model_id: m1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rnf115
+      id: ENSMUSG00000028098
+    detail: cardiomyocyte-specific knockout via alpha-MHC Cre cross with Rnf115 flox/flox
+  delivery:
+    mode: conditional
+    driver:
+      label: alpha-MHC Cre
+  models_disease: []
+contexts:
+- context_id: ctx_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cardiac ventricle
+    id: UBERON:0002082
+  cell_type:
+  - kind: cell_type
+    label: cardiac muscle cell
+    id: CL:0000746
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: "C57BL/6; Rnf115 flox/flox (RNF115cKO) and Rnf115 flox/flox littermate controls; TAC or sham surgery; DTD (S-hexyl N,N-diethyldithiocarbamate disulfide) 10/20/40 mg/kg/d intraperitoneal"
+  model_id: m1
+- context_id: ctx_nrcm
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiac muscle cell
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal (1-3 days)
+  strain_or_population: "neonatal rat cardiomyocytes (NRCMs) from Sprague-Dawley rats; siRNA knockdown or adenoviral overexpression; angiotensin II (Ang II) 100 nM stimulation"
+- context_id: ctx_hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: "HEK-293T cells; plasmid transfection of ubiquitin mutants and SPTBN1 constructs"
+- context_id: ctx_human
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: left ventricle
+    id: UBERON:0002084
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: "heart failure (dilated cardiomyopathy) patients undergoing heart transplantation and non-failing donor controls, Nanjing First Hospital"
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: UNRESOLVED:GEO transcriptomic dataset reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_human
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-1733
+  datasets:
+  - dataset_id: E-MTAB-1733
+    repository: ArrayExpress
+    use: deposited
+    described_as: Human RNF115 mRNA expression across organs
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1C-E
+  assay: UNRESOLVED:immunofluorescence, immunoblotting and qPCR of human heart samples
+  design: cross_sectional
+  context_id: ctx_human
+  reported_n: 3 to 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1F-J
+  assay: UNRESOLVED:immunoblotting and qPCR of TAC hearts
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 3 to 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2
+  assay: UNRESOLVED:echocardiography with histology (H&E, WGA, PSR) and qPCR
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-D
+  assay: UNRESOLVED:siRNA knockdown with alpha-actinin immunofluorescence and qPCR
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rnf115
+      id: ENSRNOG00000000098
+    detail: siRNA in NRCMs with Ang II stimulation
+    delivery: {mode: in_culture}
+- experiment_id: e06
+  locator: Figure 3
+  assay: UNRESOLVED:immunoprecipitation-mass spectrometry and co-immunoprecipitation
+  design: cross_sectional
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3F-I
+  assay: UNRESOLVED:ubiquitination assays with MG132
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    delivery: {mode: in_culture}
+- experiment_id: e08
+  locator: Figure 4
+  assay: UNRESOLVED:ubiquitination, CHX chase and site-mutant assays in HEK-293T and NRCMs
+  design: non_randomised_intervention
+  context_id: ctx_hek
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RNF115
+        id: ENSG00000265491
+      detail: Flag-RNF115 plasmid
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SPTBN1
+        id: ENSG00000115306
+      detail: HA-Ub K48/K63 mutants and SPTBN1 K593R mutant transfection
+    delivery: {mode: in_culture}
+- experiment_id: e09
+  locator: Figure 5
+  assay: UNRESOLVED:F-actin/G-actin fractionation, phalloidin staining and YAP immunoblotting
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Rnf115
+        id: ENSRNOG00000000098
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Sptbn1
+        id: ENSRNOG00000005434
+    - action: treatment
+      entity:
+        kind: chemical
+        label: latrunculin A
+        id: CHEBI:69136
+      detail: F-actin polymerization inhibitor
+    delivery: {mode: in_culture}
+- experiment_id: e10
+  locator: Figure 6
+  assay: UNRESOLVED:luciferase reporter assay
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSRNOG00000026293
+    detail: c-JUN siRNA in NRCMs and Flag-c-JUN overexpression in HEK-293T
+    delivery: {mode: in_culture}
+- experiment_id: e11
+  locator: Figure 7
+  assay: UNRESOLVED:DTD treatment with cardiomyocyte hypertrophy assays
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DTD
+    detail: dithiocarbamate disulfide derivative, RNF115 inhibitor, 10 µM
+    delivery: {mode: in_culture}
+- experiment_id: e12
+  locator: Figure 8
+  assay: UNRESOLVED:echocardiography and histology with DTD
+  design: non_randomised_intervention
+  context_id: ctx_mouse
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DTD
+    detail: 20 mg/kg/d intraperitoneal starting 1 week after TAC for 4 weeks
+    delivery: {mode: systemic}
+- experiment_id: e13
+  locator: Figure 1I-J
+  assay: UNRESOLVED:immunoblotting and qPCR of Ang II-stimulated NRCMs
+  design: non_randomised_intervention
+  context_id: ctx_nrcm
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: 100 nM for 48 h
+    delivery: {mode: in_culture}
