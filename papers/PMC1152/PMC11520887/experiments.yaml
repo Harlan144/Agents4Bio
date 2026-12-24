@@ -1,0 +1,683 @@
+schema_version: "0.4"
+paper_id: PMC11520887
+models:
+- model_id: m_e3_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: APOE
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: human APOE3 targeted replacement homozygote (TRPV1flox/flox; APOE3)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_htau_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: MAPT
+      id: ENSG00000186868
+      taxon: NCBITaxon:9606
+    detail: bilateral intrahippocampal CA3 injection of AAV-hTau encoding human full-length tau
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: CA3 field of hippocampus
+      id: UBERON:0003883
+  models_disease:
+  - disease:
+      kind: disease
+      label: tauopathy
+      id: MONDO:0005574
+    quote: Given that accumulation of phosphorylated tau in the dorsal hippocampal CA3 region induces spatial learning and memory impairment in mice [28, 29], we bilaterally injected AAV-GFP or AAV-hTau encoding human full-length tau into the hippocampal CA3 region in E3 or E4 mice.
+- model_id: m_e4_htau_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: APOE
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: human APOE4 targeted replacement homozygote (TRPV1flox/flox; APOE4)
+  - action: overexpression
+    entity:
+      kind: gene
+      label: MAPT
+      id: ENSG00000186868
+      taxon: NCBITaxon:9606
+    detail: bilateral intrahippocampal CA3 injection of AAV-hTau encoding human full-length tau
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: CA3 field of hippocampus
+      id: UBERON:0003883
+  models_disease:
+  - disease:
+      kind: disease
+      label: tauopathy
+      id: MONDO:0005574
+    quote: Both APOE4 microglia derived from induced pluripotent stem cells of AD patients and APOE4-related tauopathy mouse model showed significantly increased cholesterol biosynthesis and accumulation compared to their APOE3 counterparts.
+  - disease:
+      kind: disease
+      label: Alzheimer disease
+      id: MONDO:0004975
+    quote: To evaluate the impact of microglial TRPV1 channels on learning and memory in murine AD model, open field test, Y maze test, and Morris water maze (MWM) test were conducted after capsaicin treatment.
+contexts:
+- context_id: ctx_hipsc_ad_mg
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+- context_id: ctx_e3_hipp
+  taxon: NCBITaxon:10090
+  model_id: m_e3_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 2-3 months old at injection; assessed ~1 month later
+- context_id: ctx_e3_hipp_ctx_cells
+  taxon: NCBITaxon:10090
+  model_id: m_e3_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 2-3 months old at injection; assessed ~1 month later
+- context_id: ctx_htau_hipp
+  taxon: NCBITaxon:10090
+  model_id: m_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 2-3 months old at injection; assessed ~1 month later
+- context_id: ctx_htau_hipp_ctx_cells
+  taxon: NCBITaxon:10090
+  model_id: m_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 2-3 months old at injection; assessed ~1 month later
+- context_id: ctx_e4_htau_mg_seq
+  taxon: NCBITaxon:10090
+  model_id: m_e4_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 4 months old
+- context_id: ctx_e4_htau_brain
+  taxon: NCBITaxon:10090
+  model_id: m_e4_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-4 months old (after 30-day treatment)
+- context_id: ctx_e4_htau_hipp
+  taxon: NCBITaxon:10090
+  model_id: m_e4_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-4 months old (after 30-day treatment)
+- context_id: ctx_e4_htau_hipp_ctx_cells
+  taxon: NCBITaxon:10090
+  model_id: m_e4_htau_mouse
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-4 months old (after 30-day treatment)
+- context_id: ctx_bv2
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  cell_line:
+    kind: cell_line
+    label: BV-2
+    id: CVCL_0182
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a-e, Fig. 2a-c, Fig. 3a-b
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_hipsc_ad_mg
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE190187
+  datasets:
+  - dataset_id: GSE190187
+    repository: GEO
+    use: reused
+    described_as: RNA-seq data of population microglia derived from hiPSCs of AD patients with APOE3 vs APOE4 genotypes
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1g-m, Fig. 2d, 2h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_e3_hipp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MAPT
+      id: ENSG00000186868
+      taxon: NCBITaxon:9606
+    detail: bilateral intrahippocampal CA3 injection of AAV-hTau encoding human full-length tau
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA3 field of hippocampus
+        id: UBERON:0003883
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2f-g
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_e3_hipp_ctx_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MAPT
+      id: ENSG00000186868
+      taxon: NCBITaxon:9606
+    detail: bilateral intrahippocampal CA3 injection of AAV-hTau encoding human full-length tau
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA3 field of hippocampus
+        id: UBERON:0003883
+  reported_n: 3-4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1g-m, Fig. 2d-e, 2h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_htau_hipp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: human APOE4 targeted replacement homozygote (TRPV1flox/flox; APOE4)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 2f-g
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_htau_hipp_ctx_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: human APOE4 targeted replacement homozygote (TRPV1flox/flox; APOE4)
+    delivery:
+      mode: germline
+  reported_n: 3-4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 3c,e, Fig. 4a-d,g, Fig. 5e, Fig. 6a-d
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_mg_seq
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 30
+      unit: days
+    detail: daily intraperitoneal injection
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 3d, Fig. 4a-c,h, Fig. 5a-d, Fig. 7a-b
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_mg_seq
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trpv1
+      id: ENSMUSG00000005952
+    detail: tamoxifen-inducible Cx3cr1-Cre microglia-specific Trpv1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Cx3cr1-Cre (tamoxifen-induced)
+        cell_type:
+        - kind: cell_type
+          label: microglial cell
+          id: CL:0000129
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 3h, 3j
+  assay: UNRESOLVED:calcium fluorescence microplate assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3i, 3l
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3k, 3o, Fig. 4i
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3m,p-r, Fig. 4e-f, Fig. 5g-l
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 3s
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 5f
+  assay: UNRESOLVED:DCF and DHE fluorescence microplate assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bv2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 30
+      unit: minutes
+    detail: pretreatment before 24 h PHF exposure
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 6e-f
+  assay: UNRESOLVED:Y-maze and Morris water maze behavioral assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_brain
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 30
+      unit: days
+    detail: daily intraperitoneal injection
+    delivery:
+      mode: systemic
+  reported_n: 5-9 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 6g-m, 6p
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_hipp
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 30
+      unit: days
+    detail: daily intraperitoneal injection
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 6n-o
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_hipp_ctx_cells
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: capsaicin
+      id: CHEBI:3374
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 30
+      unit: days
+    detail: daily intraperitoneal injection
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 7c-d
+  assay: UNRESOLVED:Y-maze and Morris water maze behavioral assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trpv1
+      id: ENSMUSG00000005952
+    detail: tamoxifen-inducible Cx3cr1-Cre microglia-specific Trpv1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Cx3cr1-Cre (tamoxifen-induced)
+        cell_type:
+        - kind: cell_type
+          label: microglial cell
+          id: CL:0000129
+  reported_n: 4-9 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 7e-k, 7n
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_hipp
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trpv1
+      id: ENSMUSG00000005952
+    detail: tamoxifen-inducible Cx3cr1-Cre microglia-specific Trpv1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Cx3cr1-Cre (tamoxifen-induced)
+        cell_type:
+        - kind: cell_type
+          label: microglial cell
+          id: CL:0000129
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 7l-m
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_e4_htau_hipp_ctx_cells
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trpv1
+      id: ENSMUSG00000005952
+    detail: tamoxifen-inducible Cx3cr1-Cre microglia-specific Trpv1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Cx3cr1-Cre (tamoxifen-induced)
+        cell_type:
+        - kind: cell_type
+          label: microglial cell
+          id: CL:0000129
+  reported_n: 3-4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
