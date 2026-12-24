@@ -1,0 +1,306 @@
+schema_version: '0.4'
+paper_id: PMC10250319
+models:
+- model_id: m_fah_mut
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: G:C to A:T point mutation in the last nucleotide of exon 8 causing exon 8 skipping and loss of functional FAH
+      protein
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: tyrosinemia type I
+      id: MONDO:0010161
+    quote: Tyrosinemia I mice harbor a G•C to A•T point mutation in the last nucleotide of exon 8 in the Fah gene25, resulting
+      in exon 8 skipping and loss of functional FAH protein (Fig. 5a).
+- model_id: m_tlr_mcv1
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: TLR-MCV1 reporter
+      description: Disrupted GFP sequence with a 39-bp insertion and out-of-frame mCherry separated by T2A
+    detail: stably integrated traffic light reporter in HEK293T cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: ctx_hek293t_tlr
+  taxon: NCBITaxon:9606
+  model_id: m_tlr_mcv1
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_mouse_htv
+  taxon: NCBITaxon:10090
+  model_id: m_fah_mut
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6- to 8-week-old
+  strain_or_population: B6/Tyr-
+- context_id: ctx_mouse_aav
+  taxon: NCBITaxon:10090
+  model_id: m_fah_mut
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 4-week-old
+  strain_or_population: B6/Tyr-
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e02
+  locator: Fig. 1c
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e03
+  locator: Fig. 1d, 1e
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 12
+  reported_unit: event
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04
+  locator: Fig. 1f
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA973981
+  datasets:
+  - dataset_id: PRJNA973981
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Raw deep sequencing data for template-jumping prime editing experiments
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 2a, 2b
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Fig. 2c
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Supplementary Fig. 3a, 3b, 4b, 4c
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 3b
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_tlr
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e09
+  locator: Fig. 3d, 3e, 3f
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 4c
+  assay: UNRESOLVED:urea polyacrylamide gel electrophoresis
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 2
+  reported_unit: event
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 4d
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA973981
+  datasets:
+  - dataset_id: PRJNA973981
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Raw deep sequencing data for template-jumping prime editing experiments
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Fig. 5c
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_htv
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: hydrodynamic tail-vein delivery of TJ-PE plasmids rewriting Fah exon 8
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e13
+  locator: Supplementary Fig. 9a-c
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_htv
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: hydrodynamic tail-vein delivery of TJ-PE plasmids rewriting Fah exon 8
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14
+  locator: Supplementary Fig. 9d
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_htv
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: hydrodynamic tail-vein delivery of TJ-PE plasmids rewriting Fah exon 8
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA973981
+  datasets:
+  - dataset_id: PRJNA973981
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Raw deep sequencing data for template-jumping prime editing experiments
+    source_kind: repository
+    locatable: true
+- experiment_id: e15
+  locator: Fig. 5e, 5f
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aav
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: tail-vein delivery of dual-AAV8 split-intein TJ-PE rewriting Fah exon 8
+    dose:
+      value: 2000000000000
+      unit: vg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
