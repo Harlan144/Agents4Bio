@@ -1,0 +1,543 @@
+schema_version: '0.4'
+paper_id: PMC11306111
+models: []
+contexts:
+- context_id: ctx_mouse_liver_crc_met
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-16 weeks
+  disease_state:
+    kind: disease
+    label: metastatic colon cancer in the liver
+    id: MONDO:1060296
+- context_id: ctx_mouse_liver_pdac_met
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-16 weeks
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_mouse_liver_mel_met
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-16 weeks
+  disease_state:
+    kind: disease
+    label: melanoma
+    id: MONDO:0005105
+- context_id: ctx_mouse_liver_healthy
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-16 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_akps_org
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J (AKPS organoids)
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_human_crc_pdo
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_human_crc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+experiments:
+- experiment_id: e01_mosaic_crispra
+  locator: Fig. 1a-d, Extended Data Fig. 2
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: 997-sgRNA hepatocyte CRISPR-a library
+      description: Sleeping Beauty transposon library targeting 299 hepatocyte genes + 100 safe-targeting controls in Alb-cre;dCas9-SPH
+        mice
+    detail: hydrodynamic tail vein injection followed by intrasplenic AKPSsLP-mCherry organoids
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE267981
+  datasets:
+  - dataset_id: GSE267981
+    repository: GEO
+    use: deposited
+    described_as: Sequencing data generated in the mosaic liver CRISPR-a interaction screen and metastasis profiling study
+    source_kind: repository
+    locatable: true
+  - dataset_id: zenodo_7737590
+    repository: Zenodo
+    use: deposited
+    described_as: Processed data and analysis resources for the mosaic liver interaction screen
+    source_kind: repository
+    locatable: true
+- experiment_id: e02_coculture_srf_aml12
+  locator: Fig. 1g-i, Extended Data Fig. 3c-e
+  assay: UNRESOLVED:colony_forming_unit_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_akps_org
+  reported_n: 3
+  reported_unit: well
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Plxnb2
+        id: ENSMUSG00000036606
+      detail: CRISPR-a (n=3) or lentiviral pLVX-Plxnb2 (n=10) in AML12 hepatocytes
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gprc5b
+        id: ENSMUSG00000008734
+      detail: CRISPR-a in AML12dCas9-SPH
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Psen1
+        id: ENSMUSG00000019969
+      detail: CRISPR-a in AML12dCas9-SPH
+    - action: overexpression
+      entity:
+        kind: gene
+        label: App
+        id: ENSMUSG00000022892
+      detail: CRISPR-a in AML12dCas9-SPH
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Saa1
+        id: ENSMUSG00000074115
+      detail: CRISPR-a in AML12dCas9-SPH
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_akps_rmplxnb2_cfu
+  locator: Fig. 1j, Extended Data Fig. 3h, 7o, 8c
+  assay: UNRESOLVED:colony_forming_unit_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_akps_org
+  reported_n: 3
+  reported_unit: well
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant mouse plexin B2 ectodomain
+        id: ENSMUSG00000036606
+      detail: 1 or 2 ug/ml recombinant mouse plexin B2 ectodomain
+    - action: treatment
+      entity:
+        kind: chemical
+        label: WX2-43
+      detail: KLF4 inhibitor
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_pdo_rhplxnb2_cfu
+  locator: Fig. 1k, Fig. 4a, Extended Data Fig. 3i, 9a
+  assay: UNRESOLVED:colony_forming_unit_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_crc_pdo
+  reported_n: 5
+  reported_unit: well
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant human plexin B2
+        id: ENSG00000196576
+      detail: 1 or 2 ug/ml recombinant human plexin B2
+    - action: treatment
+      entity:
+        kind: other
+        label: anti-plexin B2 blocking antibody
+        description: antibody blocking the semaphorin-binding domain of plexin B2
+    - action: treatment
+      entity:
+        kind: chemical
+        label: NSC23766
+        id: CHEBI:144984
+      detail: RAC1 inhibitor
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_invivo_plxnb2_akps
+  locator: Fig. 2a-b, 2e, 2g-h, Extended Data Fig. 5b-f, 9b
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Plxnb2
+        id: ENSMUSG00000036606
+      detail: hepatocyte-specific AAV8-sgPlxnb2 CRISPR-a in Alb-cre;dCas9-SPH mice
+    - action: knockout
+      entity:
+        kind: gene
+        label: Plxnb2
+        id: ENSMUSG00000036606
+      detail: hepatocyte-specific AAV8-sgPlxnb2 in Alb-cre;Cas9 or AAV8-Alb-Cre in Plxnb2fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_invivo_plxnb2_kpc
+  locator: Fig. 2c
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_pdac_met
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Plxnb2
+      id: ENSMUSG00000036606
+    detail: hepatocyte-specific AAV8-sgPlxnb2 CRISPR-a in Alb-cre;dCas9-SPH mice
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_invivo_plxnb2_d4m3a
+  locator: Fig. 2d
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_mel_met
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Plxnb2
+      id: ENSMUSG00000036606
+    detail: hepatocyte-specific AAV8-sgPlxnb2 CRISPR-a in Alb-cre;dCas9-SPH mice
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_invivo_plxnb2_bli
+  locator: Fig. 2f, Extended Data Fig. 5l
+  assay: UNRESOLVED:in_vivo_bioluminescence_imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Plxnb2
+      id: ENSMUSG00000036606
+    detail: AAV8-Alb-Cre in Plxnb2fl/fl vs Plxnb2WT/WT mice (2 weeks before or 5 days after AKPS inoculation)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_liver_plxnb2_spatial_bulk
+  locator: Extended Data Fig. 5g-k, 6c-f
+  assay: OBI:0001686
+  design: cross_sectional
+  context_id: ctx_mouse_liver_healthy
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE267981
+  datasets:
+  - dataset_id: GSE267981
+    repository: GEO
+    use: deposited
+    described_as: Sequencing data generated in the mosaic liver CRISPR-a interaction screen and metastasis profiling study
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE267982
+    repository: GEO
+    use: deposited
+    described_as: Single-cell and spatial sequencing data for liver metastasis and hepatocyte-tumour interactions
+    source_kind: repository
+    locatable: true
+- experiment_id: e10_met_if_morph
+  locator: Fig. 2i-j, Fig. 3b, 3e, 3h-i, Extended Data Fig. 6a-b, 7c, 7i, 7k, 8d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Plxnb2
+        id: ENSMUSG00000036606
+    - action: knockout
+      entity:
+        kind: gene
+        label: Plxnb2
+        id: ENSMUSG00000036606
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_akps_rmplxnb2_scrna
+  locator: Fig. 3a, Extended Data Fig. 7j, 9i
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_akps_org
+  reported_n: not_reported
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: recombinant mouse plexin B2 ectodomain
+      id: ENSMUSG00000036606
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE267981
+  datasets:
+  - dataset_id: GSE267982
+    repository: GEO
+    use: deposited
+    described_as: Single-cell and spatial sequencing data for liver metastasis and hepatocyte-tumour interactions
+    source_kind: repository
+    locatable: true
+- experiment_id: e12_met_snmultiome
+  locator: Fig. 3c-d, 3f-g, Fig. 4e, Extended Data Fig. 7d-f, 7j
+  assay: EFO:0009809
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 2
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Plxnb2
+      id: ENSMUSG00000036606
+    detail: snRNA-seq and snATAC-seq of AKPS liver metastases in Plxnb2-OE vs sgNT control livers
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE267981
+  datasets:
+  - dataset_id: GSE267982
+    repository: GEO
+    use: deposited
+    described_as: Single-cell and spatial sequencing data for liver metastasis and hepatocyte-tumour interactions
+    source_kind: repository
+    locatable: true
+- experiment_id: e13_human_crc_scrna_reanalysis
+  locator: Fig. 1e-f, Fig. 4b-d, Extended Data Fig. 9f-j
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_human_crc
+  reported_n: 25
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Samsung (n=25) and KUL (n=5) human primary CRC scRNA-seq cohorts (Lee et al.)
+    source_kind: atlas
+    locatable: false
+  - use: reused
+    described_as: Matched primary CRC and liver metastasis scRNA-seq cohorts (Wang et al. n=521, Che et al. n=622)
+    source_kind: atlas
+    locatable: false
+- experiment_id: e14_human_crc_rfs
+  locator: Extended Data Fig. 9k
+  assay: OBI:0200194
+  design: in_silico_reanalysis
+  context_id: ctx_human_crc
+  reported_n: 1211
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Human CRC recurrence-free survival cohort (n=1,211 patients) via KMplot
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e15_sema4_kd_ko_invivo
+  locator: Fig. 4f-i, Extended Data Fig. 10d, 10g-h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crc_met
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Sema4a
+        id: ENSMUSG00000028064
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Sema4c
+        id: ENSMUSG00000026121
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Sema4d
+        id: ENSMUSG00000021451
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Sema4g
+        id: ENSMUSG00000025207
+    detail: quadruple Sema4a/c/d/g knockdown (AKPSSema4KD) or knockout (AKPSSema4KO) in AKPS organoids
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_sema4ko_edu_invitro
+  locator: Extended Data Fig. 10f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_akps_org
+  reported_n: 3
+  reported_unit: well
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sema4a
+        id: ENSMUSG00000028064
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sema4c
+        id: ENSMUSG00000026121
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sema4d
+        id: ENSMUSG00000021451
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sema4g
+        id: ENSMUSG00000025207
+    detail: quadruple Sema4a/c/d/g CRISPR knockout in AKPS organoids
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

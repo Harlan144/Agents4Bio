@@ -1,0 +1,733 @@
+schema_version: '0.4'
+paper_id: PMC11301420
+models:
+- model_id: m_ldlr_ko_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ldlr
+      id: ENSMUSG00000032193
+    detail: Ldlr-/- homozygous knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: hypercholesterolemia, non-human animal
+      id: MONDO:1014569
+    quote: To examine whether miR-181d-5p can regulate LDL-C in vivo by targeting pathways other than the PCSK9/LDLR pathway, we overexpressed miR-181d-5p in LDLR knockout (LDLR−/−) mice (Fig.
+- model_id: m_pcsk9_utr_mut_huh7
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: PCSK9
+      id: ENSG00000169174
+    detail: CRISPR/Cas9 deletion of miR-181d-5p binding site in PCSK9 3'-UTR
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_hamster_liver
+  taxon: NCBITaxon:10036
+  strain_or_population: Syrian golden hamster
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_hcd
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state:
+    kind: disease
+    label: hypercholesterolemia, non-human animal
+    id: MONDO:1014569
+- context_id: ctx_huh7_wt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_huh7_mt
+  taxon: NCBITaxon:9606
+  model_id: m_pcsk9_utr_mut_huh7
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_mouse_ldlr_ko
+  taxon: NCBITaxon:10090
+  model_id: m_ldlr_ko_mouse
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, B (mouse)
+  assay: OBI:0001926
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-cholesterol diet (1.25% cholesterol)
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1A, B (hamster)
+  assay: OBI:0001926
+  design: controlled_laboratory_experiment
+  context_id: ctx_hamster_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-cholesterol diet (0.5% cholesterol, 23% fat)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C (mouse)
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-cholesterol diet (1.25% cholesterol)
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1C (hamster)
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hamster_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-cholesterol diet (0.5% cholesterol, 23% fat)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1D (mouse)
+  assay: OBI:0000520
+  design: cross_sectional
+  context_id: ctx_mouse_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1E (hamster)
+  assay: OBI:0000520
+  design: cross_sectional
+  context_id: ctx_hamster_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2B, C
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2E
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Supplementary Fig. 2A, B
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (MIR181D)
+      id: ENSG00000207585
+    detail: transfection of pre-miR-181d-5p mimic
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3D, E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcd
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4A, B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4D, E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4F, G
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: gene
+        label: PCSK9
+        id: ENSG00000169174
+      detail: si-PCSK9 RNA interference
+    detail: co-transfection of miR-181d-5p mimic and si-PCSK9 in Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5A, B (MT Huh7)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_mt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in PCSK9 3'-UTR-mutant Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5C (MT Huh7)
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_mt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in PCSK9 3'-UTR-mutant Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 5D (WT Huh7)
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in WT Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5D (MT Huh7)
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_mt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of pre-miR-181d-5p mimic
+    - action: knockdown
+      entity:
+        kind: rna
+        label: miR-181d-5p (MIR181D)
+        id: ENSG00000207585
+      detail: transfection of anti-miR-181d-5p inhibitor
+    detail: miR-181d-5p mimic or anti-miR-181d-5p transfection in PCSK9 3'-UTR-mutant Huh7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6B-D
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_ko
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6E, I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_ko
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 6F-H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_ko
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6J, K
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_ko
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-181d-5p (Mir181d)
+      id: ENSMUSG00000076338
+    detail: tail-vein AAV-mediated liver-directed overexpression of miR-181d-5p
+    time:
+      value: 2
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
