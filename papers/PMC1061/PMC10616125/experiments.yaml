@@ -1,0 +1,979 @@
+schema_version: '0.4'
+paper_id: PMC10616125
+models:
+- model_id: m_eau
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: hIRBP651-670 + CFA + pertussis toxin immunization (EAU induction)
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: Vogt-Koyanagi-Harada disease
+      id: MONDO:0018092
+    quote: Experimental autoimmune uveitis (EAU) can mimic many features of VKH disease and has been extensively used to study the underlying mechanisms that may influence susceptibility to uveitis [14–17].
+- model_id: m_mpp2_n315_ki_eau
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+  - action: treatment
+    entity:
+      kind: exposure
+      label: hIRBP651-670 + CFA + pertussis toxin immunization (EAU induction)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Vogt-Koyanagi-Harada disease
+      id: MONDO:0018092
+    quote: Experimental autoimmune uveitis (EAU) can mimic many features of VKH disease and has been extensively used to study the underlying mechanisms that may influence susceptibility to uveitis [14–17].
+- model_id: m_arpe19_mpp2ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: CRISPR-Cas9 64 bp deletion in ARPE-19 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_vkh
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: 7-24 years (trios); adult/mixed (TRS cohort)
+  strain_or_population: Han Chinese
+  disease_state:
+    kind: disease
+    label: Vogt-Koyanagi-Harada disease
+    id: MONDO:0018092
+- context_id: ctx_human_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_ocular_cells
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: eye
+    id: UBERON:0000970
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_human_fetal_retina
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal pigment epithelial cell
+    id: CL:0002586
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: fetal
+  disease_state: healthy
+- context_id: ctx_mouse_eau_eye
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: eye
+    id: UBERON:0000970
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_eau
+  sex: female
+  age_or_stage: 6-8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_eau_retina
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_eau
+  sex: female
+  age_or_stage: 6-8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_ki_eau_eye
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: eye
+    id: UBERON:0000970
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mpp2_n315_ki_eau
+  sex: female
+  age_or_stage: 6-8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_ki_eau_retina
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mpp2_n315_ki_eau
+  sex: female
+  age_or_stage: 6-8 weeks old
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_arpe19_wt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal pigment epithelial cell
+    id: CL:0002586
+  cell_line:
+    kind: cell_line
+    label: ARPE-19
+    id: CVCL_0145
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_arpe19_ko
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal pigment epithelial cell
+    id: CL:0002586
+  cell_line:
+    kind: cell_line
+    label: ARPE-19
+    id: CVCL_0145
+  model_system: human_cell_line
+  model_id: m_arpe19_mpp2ko
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Table 1, Fig. 1A
+  assay: EFO:0005396
+  design: case_control
+  context_id: ctx_human_vkh
+  reported_n: 75
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Supplementary Fig. 1
+  assay: OBI:0000893
+  design: case_control
+  context_id: ctx_human_vkh
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Table 2, Fig. 1B, C
+  assay: UNRESOLVED:in silico variant deleteriousness and structure prediction
+  design: in_silico_reanalysis
+  context_id: ctx_human_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Table 3
+  assay: UNRESOLVED:target region sequencing
+  design: case_series
+  context_id: ctx_human_vkh
+  reported_n: 2081
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1D
+  assay: OBI:0001170
+  design: cross_sectional
+  context_id: ctx_human_ocular_cells
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 1E
+  assay: UNRESOLVED:Human Protein Atlas immune cell RNA expression query
+  design: in_silico_reanalysis
+  context_id: ctx_human_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Human Protein Atlas immune cell RNA expression data for MPP2
+    source_kind: atlas
+    locatable: false
+- experiment_id: e07
+  locator: Fig. 1F
+  assay: UNRESOLVED:single-cell RNA sequencing reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_fetal_retina
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 2A, B
+  assay: UNRESOLVED:slit-lamp clinical uveitis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_eye
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: subretinal AAV expressing MPP2 p.K315N (MPP2-N315) mutant
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 2C, D
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_eye
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: subretinal AAV expressing MPP2 p.K315N (MPP2-N315) mutant
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 6-12 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 2E, F
+  assay: UNRESOLVED:Evans blue dye extravasation and fluorescein fundus angiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: subretinal AAV expressing MPP2 p.K315N (MPP2-N315) mutant
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 2G, H
+  assay: UNRESOLVED:slit-lamp clinical uveitis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_eye
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 2I, J
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_eye
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: 5-6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 2K, L
+  assay: UNRESOLVED:Evans blue dye extravasation and fluorescein fundus angiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Supplementary Fig. 2O, P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 3A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: CRISPR-Cas9 64 bp deletion in ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 3C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: CRISPR-Cas9 64 bp deletion in ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 3D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 3G
+  assay: UNRESOLVED:transepithelial electrical resistance assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 3H
+  assay: UNRESOLVED:phenol red infiltration assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 3I
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 3J-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 4A, C
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 4B, D
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 4E, F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Fig. 4G, I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: subretinal AAV expressing MPP2 p.K315N (MPP2-N315) mutant
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Fig. 4H, J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Fig. 4K
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 4L
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: subretinal AAV expressing MPP2 p.K315N (MPP2-N315) mutant
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Fig. 4M
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 5A-C
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 5D, E
+  assay: UNRESOLVED:co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MPP2
+      id: ENSG00000108852
+    detail: lentiviral overexpression of MPP2 p.K315N (oeMPP2-N315) in MPP2 KO ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Fig. 5F, G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mpp2
+      id: ENSMUSG00000017314
+    detail: homozygous Mpp2 p.K315N (c.G873T) germline knock-in
+    delivery:
+      mode: germline
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Fig. 5H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_retina
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 5I, J
+  assay: UNRESOLVED:slit-lamp clinical uveitis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_eye
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 32
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. 5K, L
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_eye
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 6-7 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Fig. 5K, L
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_eye
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 6-7 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 5M
+  assay: UNRESOLVED:Evans blue dye extravasation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_retina
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Fig. 6A, C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ANXA2
+      id: ENSG00000182718
+    detail: lentiviral siANXA2 knockdown in ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Fig. 6B, D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_retina
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Fig. 6E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_arpe19_ko
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ANXA2
+      id: ENSG00000182718
+    detail: lentiviral siANXA2 knockdown in ARPE-19 cells
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Fig. 6F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ki_eau_retina
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Fig. 6F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eau_retina
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anxa2
+      id: ENSMUSG00000032231
+    detail: subretinal siANXA2-3 lentivirus
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

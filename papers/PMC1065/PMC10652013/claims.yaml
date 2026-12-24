@@ -1,0 +1,2220 @@
+schema_version: '0.4'
+paper_id: PMC10652013
+claims:
+- claim_id: PMC10652013.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human IFNα2
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: interferon-stimulated gene expression profile comparable to mouse IFNα5
+  direction: 'null'
+  context_id: ctx_wt_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse IFNα5 stimulation
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01_wt_pbmc_ifn_rnaseq
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 3b
+    quote: As expected, human IFNα2 failed to stimulate a gene expression profile comparable to mouse IFNα5 (Supplementary
+      Fig.
+- claim_id: PMC10652013.c02
+  subject:
+    kind: rna
+    label: huIFNAR2
+    id: ENSG00000159110
+    taxon: NCBITaxon:9606
+  predicate: differs_between
+  object:
+    kind: other
+    label: huIFNAR knock-in mice
+    description: Homozygous chimeric human IFNAR1/IFNAR2 knock-in C57BL/6J mice
+  direction: increase
+  context_id: ctx_huifnar_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: wildtype C57BL/6J mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02_huifnar_rtqpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c
+    quote: HuIFNAR mRNA expression was confirmed using reverse transcription PCR (Fig.
+- claim_id: PMC10652013.c03
+  subject:
+    kind: protein
+    label: huIFNAR2
+    id: ENSG00000159110
+    taxon: NCBITaxon:9606
+  predicate: expressed_in
+  object:
+    kind: cell_type
+    label: peripheral blood mononuclear cell
+    id: CL:2000001
+  direction: present
+  context_id: ctx_huifnar_blood
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03_huifnar_facs
+  reported_stats:
+    percent_positive: 96.9
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1d
+    quote: Normal expression of the huIFNAR2 protein on the cell surface was detected by flow cytometry (Fig.
+  notes: Flow cytometry detected 96.9% anti-huIFNAR2+ cells versus 1.00% unstained control and 2.63% isotype control.
+- claim_id: PMC10652013.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human IFNα2
+    dose:
+      value: 800
+      unit: ng/ml
+    time:
+      value: 5
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Mx1
+    id: ENSMUSG00000000386
+  direction: increase
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR PBMCs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04_pbmc_exvivo_ifna2_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1f
+    quote: Human IFNα2 treatment resulted in upregulated levels of mouse Mx1 (mMx1) and mouse Isg15 (mIsg15) mRNA (Fig.
+- claim_id: PMC10652013.c05
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human IFNα2
+    dose:
+      value: 800
+      unit: ng/ml
+    time:
+      value: 5
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Isg15
+    id: ENSMUSG00000035692
+  direction: increase
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR PBMCs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04_pbmc_exvivo_ifna2_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1f
+    quote: Human IFNα2 treatment resulted in upregulated levels of mouse Mx1 (mMx1) and mouse Isg15 (mIsg15) mRNA (Fig.
+- claim_id: PMC10652013.c06
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-human IFNAR1 and/or anti-human IFNAR2 blocking antibodies
+      description: Blocking antibodies against human IFNAR1 (anti-hR1) and/or IFNAR2 (anti-hR2)
+    dose:
+      value: 10
+      unit: ug/ml
+    time:
+      value: 5
+      unit: hours
+  predicate: decreases
+  object:
+    kind: rna
+    label: Mx1
+    id: ENSMUSG00000000386
+  direction: decrease
+  context_id: ctx_huifnar_pbmc_exvivo
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: human IFNα2
+      dose:
+        value: 800
+        unit: ng/ml
+      time:
+        value: 5
+        unit: hours
+  comparison:
+    type: two_group
+    comparator:
+      label: human IFNα2 without blocking antibodies
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04_pbmc_exvivo_ifna2_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1g
+    quote: Nevertheless, this activation effect was diminished when huIFNAR was blocked by anti-hR1 and/or anti-hR2 antibodies
+      (Fig.
+  notes: Anti-hR1 alone, anti-hR2 alone, and combined anti-hR1+anti-hR2 each yielded p < 0.0001 vs human IFNα2 alone.
+- claim_id: PMC10652013.c07
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-human IFNAR1 and/or anti-human IFNAR2 blocking antibodies
+      description: Blocking antibodies against human IFNAR1 (anti-hR1) and/or IFNAR2 (anti-hR2)
+    dose:
+      value: 10
+      unit: ug/ml
+    time:
+      value: 5
+      unit: hours
+  predicate: decreases
+  object:
+    kind: rna
+    label: Isg15
+    id: ENSMUSG00000035692
+  direction: decrease
+  context_id: ctx_huifnar_pbmc_exvivo
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: human IFNα2
+      dose:
+        value: 800
+        unit: ng/ml
+      time:
+        value: 5
+        unit: hours
+  comparison:
+    type: two_group
+    comparator:
+      label: human IFNα2 without blocking antibodies
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04_pbmc_exvivo_ifna2_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1g
+    quote: Nevertheless, this activation effect was diminished when huIFNAR was blocked by anti-hR1 and/or anti-hR2 antibodies
+      (Fig.
+  notes: Anti-hR1 alone, anti-hR2 alone, and combined anti-hR1+anti-hR2 each yielded p < 0.0001 vs human IFNα2 alone.
+- claim_id: PMC10652013.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Mx1
+    id: ENSMUSG00000000386
+  direction: increase
+  context_id: ctx_huifnar_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse blood PBMCs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05_invivo_blood_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Isg15
+    id: ENSMUSG00000035692
+  direction: increase
+  context_id: ctx_huifnar_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse blood PBMCs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05_invivo_blood_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0054
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c10
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Mx1
+    id: ENSMUSG00000000386
+  direction: increase
+  context_id: ctx_huifnar_spleen
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse spleen
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06_invivo_spleen_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c11
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Isg15
+    id: ENSMUSG00000035692
+  direction: increase
+  context_id: ctx_huifnar_spleen
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse spleen
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06_invivo_spleen_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0043
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c12
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Mx1
+    id: ENSMUSG00000000386
+  direction: increase
+  context_id: ctx_huifnar_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse liver
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07_invivo_liver_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0002
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 16
+      unit: hours
+  predicate: increases
+  object:
+    kind: rna
+    label: Isg15
+    id: ENSMUSG00000035692
+  direction: increase
+  context_id: ctx_huifnar_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR mouse liver
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07_invivo_liver_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0002
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j
+    quote: Considerably elevated mMx1 and mIsg15 mRNA levels were observed in PBMCs, the liver and the spleen in huIFNAR mice
+      (Fig.
+- claim_id: PMC10652013.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+  predicate: increases
+  object:
+    kind: protein
+    label: ISG15
+    id: ENSMUSG00000035692
+  direction: increase
+  context_id: ctx_huifnar_spleen
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse IFNα5 treatment
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08_spleen_wb_isg15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 5b
+    quote: Human PEG-IFNα2 elicited a marked increase of mISG15 in the protein level compared with the mouse IFNα5 (Supplementary
+      Fig.
+- claim_id: PMC10652013.c15
+  subject:
+    kind: measured_outcome
+    label: PEG-IFNα2-induced ISG expression log2 fold-change in huIFNAR mouse PBMCs
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: PEG-IFNα2-induced ISG expression log2 fold-change in human PBMCs
+  direction: increase
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: continuous
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09_pbmc_mouse_human_rnaseq_mouse
+  - e10_pbmc_mouse_human_rnaseq_human
+  reported_stats:
+    numerator: 199
+    denominator: 487
+    concordant_upregulated_percent: 78.0
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2b
+    quote: First, 199 of total 487 ISGs had significant changes after huIFNα treatment compared with the mock treatment. The
+      IFN-stimulated gene (ISG) expression profiles between humans and mice were found to be well matched (Fig.
+  notes: 199 of 487 ISGs changed significantly vs mock; 78% of plotted ISGs were upregulated in both human and huIFNAR mouse
+    PBMCs.
+- claim_id: PMC10652013.c16
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-responsive top 5000 DEGs in huIFNAR mouse PBMCs
+    defined_as: Top 5000 differentially expressed genes after 8 h PEG-IFNα2 (0.8 ug/ml) in huIFNAR mouse PBMCs
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: KEGG pathways enriched in PEG-IFNα2-stimulated human PBMCs
+    defined_as: Enriched KEGG pathways among top 5000 DEGs in human PBMCs after 8 h PEG-IFNα2 stimulation
+  direction: present
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: background KEGG pathway set
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09_pbmc_mouse_human_rnaseq_mouse
+  - e10_pbmc_mouse_human_rnaseq_human
+  reported_stats:
+    shared_pathways_text: 92
+    huifnar_pathways_text: 109
+    human_pathways_text: 146
+    shared_percent_text: 56.7
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2c
+    quote: PEG-IFNα stimulated changes in 109 enriched KEGG pathways in huIFNAR PBMCs and 146 in human PBMCs, among which
+      92 enriched KEGG pathways were shared (56.7% of the total changed pathways) (Fig.
+  notes: Main text reports 92 shared KEGG pathways (56.7%; 109 mouse, 146 human), whereas Fig. 2c Venn diagram prints 94 shared
+    (58.0%; 17 mouse-only, 51 human-only).
+- claim_id: PMC10652013.c17
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-stimulated DEGs in huIFNAR mouse PBMCs
+    defined_as: Differentially expressed genes in huIFNAR mouse PBMCs after 8 h PEG-IFNα2 (0.8 ug/ml)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune system process
+    id: GO:0002376
+  direction: present
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09_pbmc_mouse_human_rnaseq_mouse
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d-e
+    quote: Changes related to the immune system process (the top GO:0002376 in Supplementary Data 3) and metabolism (a nonimmune-related
+      GO:0008152 in Supplementary Data 3) further confirmed this similarity (Fig.
+- claim_id: PMC10652013.c18
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-stimulated DEGs in human PBMCs
+    defined_as: Differentially expressed genes in healthy human PBMCs after 8 h PEG-IFNα2 (0.8 ug/ml)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: immune system process
+    id: GO:0002376
+  direction: present
+  context_id: ctx_human_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10_pbmc_mouse_human_rnaseq_human
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d-e
+    quote: Changes related to the immune system process (the top GO:0002376 in Supplementary Data 3) and metabolism (a nonimmune-related
+      GO:0008152 in Supplementary Data 3) further confirmed this similarity (Fig.
+- claim_id: PMC10652013.c19
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-stimulated DEGs in huIFNAR mouse PBMCs
+    defined_as: Differentially expressed genes in huIFNAR mouse PBMCs after 8 h PEG-IFNα2 (0.8 ug/ml)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: metabolic process
+    id: GO:0008152
+  direction: present
+  context_id: ctx_huifnar_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09_pbmc_mouse_human_rnaseq_mouse
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2f
+    quote: Changes related to the immune system process (the top GO:0002376 in Supplementary Data 3) and metabolism (a nonimmune-related
+      GO:0008152 in Supplementary Data 3) further confirmed this similarity (Fig.
+- claim_id: PMC10652013.c20
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-stimulated DEGs in human PBMCs
+    defined_as: Differentially expressed genes in healthy human PBMCs after 8 h PEG-IFNα2 (0.8 ug/ml)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: metabolic process
+    id: GO:0008152
+  direction: present
+  context_id: ctx_human_pbmc_exvivo
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10_pbmc_mouse_human_rnaseq_human
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2f
+    quote: Changes related to the immune system process (the top GO:0002376 in Supplementary Data 3) and metabolism (a nonimmune-related
+      GO:0008152 in Supplementary Data 3) further confirmed this similarity (Fig.
+- claim_id: PMC10652013.c21
+  subject:
+    kind: rna
+    label: huIFNAR2
+    id: ENSG00000159110
+    taxon: NCBITaxon:9606
+  predicate: differs_between
+  object:
+    kind: other
+    label: blood, liver, and spleen tissues
+    description: Organs with highest huIFNAR2 mRNA expression among nine surveyed mouse tissues
+  direction: increase
+  context_id: ctx_huifnar_multi_organ
+  comparison:
+    type: two_group
+    comparator:
+      label: skeletal muscle, intestine, and brain tissues
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11_multi_organ_atlas_rnaseq
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3b
+    quote: The blood, liver and spleen expressed the highest levels of huIFNAR. In contrast, the muscle, intestine and brain
+      expressed the lowest levels.
+- claim_id: PMC10652013.c22
+  subject:
+    kind: measured_outcome
+    label: number of PEG-IFNα2-responsive differentially expressed genes
+  predicate: differs_between
+  object:
+    kind: other
+    label: blood, liver, and spleen tissues
+    description: Blood (5102 DEGs), liver (3805 DEGs), and spleen (3719 DEGs) at FDR < 0.05
+  direction: increase
+  context_id: ctx_huifnar_multi_organ
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: human PEG-IFNα2
+      dose:
+        value: 2
+        unit: ug/mouse
+      time:
+        value: 16
+        unit: hours
+  comparison:
+    type: two_group
+    comparator:
+      label: heart, brain, and intestine tissues
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11_multi_organ_atlas_rnaseq
+  reported_stats:
+    blood_degs: 5102
+    liver_degs: 3805
+    spleen_degs: 3719
+    heart_degs: 124
+    brain_degs: 168
+    intestine_degs: 413
+    shared_blood_liver_spleen_degs: 629
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3c-d
+    quote: The blood (5102 genes), liver (3805 genes) and spleen (3719 genes) exhibited the most obvious profile changes in
+      response to PEG-IFNα2 stimulation. Meanwhile, the heart (124 genes), brain (168 genes) and intestine (413 genes) showed
+      only a weak response.
+  notes: Only 629 DEGs were shared across blood, liver, and spleen (and 1352 between blood and liver); text states 3719 unique
+    to spleen whereas Fig. 3d Venn shows 1626 unique to spleen (3719 total).
+- claim_id: PMC10652013.c23
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-responsive DEGs across nine huIFNAR mouse tissues
+    defined_as: DEGs (FDR < 0.05) 16 h after 2 ug PEG-IFNα2 across brain, blood, lung, heart, liver, spleen, kidney, muscle,
+      and intestine
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: defense response to virus
+    id: GO:0051607
+  direction: present
+  context_id: ctx_huifnar_multi_organ
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11_multi_organ_atlas_rnaseq
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3f
+    quote: 3f), we found that GO terms, including response to interferon-gamma and interferon-beta, cellular response to interferon-beta,
+      defense response to virus, response to virus, symbiotic process, positive regulation of response to external stimulus,
+      positive regulation of cytokine production, regulation of response to biotic stimulus, and negative regulation of immune
+      system process, were all enriched in all the tissues.
+  notes: 'Also enriched in all nine tissues: response to interferon-gamma, response to interferon-beta, cellular response
+    to interferon-beta, response to virus, symbiotic process, positive regulation of response to external stimulus, positive
+    regulation of cytokine production, regulation of response to biotic stimulus, and negative regulation of immune system
+    process.'
+- claim_id: PMC10652013.c24
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-responsive DEGs in liver, spleen, and lung
+    defined_as: DEGs (FDR < 0.05) 16 h after 2 ug PEG-IFNα2 in huIFNAR mouse liver, spleen, and lung
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: carboxylic acid catabolic process
+    id: GO:0046395
+  direction: present
+  context_id: ctx_huifnar_multi_organ
+  comparison:
+    type: two_group
+    comparator:
+      label: background GO biological process genome set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11_multi_organ_atlas_rnaseq
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3f
+    quote: In the liver, spleen and lung, we observed GO terms related to metabolism (carboxylic acid, organic acid and small
+      molecule catabolic process).
+  notes: Organic acid catabolic process and small molecule catabolic process were also enriched in liver, spleen, and lung.
+- claim_id: PMC10652013.c25
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum HBsAg level
+    unit: IU/ml
+  direction: 'null'
+  context_id: ctx_wt_hbv_serum
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12_wt_hbv_serum_virology
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4b
+    quote: As expected, PEG-IFNα2 failed to suppress HBV in C57BL/6J mice (Fig.
+  notes: Wildtype C57BL/6J AAV-HBV mice showed no HBsAg suppression under human PEG-IFNα2 treatment.
+- claim_id: PMC10652013.c26
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum HBeAg level
+    unit: IU/ml
+  direction: 'null'
+  context_id: ctx_wt_hbv_serum
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12_wt_hbv_serum_virology
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4d
+    quote: As expected, PEG-IFNα2 failed to suppress HBV in C57BL/6J mice (Fig.
+  notes: Wildtype C57BL/6J AAV-HBV mice showed no HBeAg suppression under human PEG-IFNα2 treatment.
+- claim_id: PMC10652013.c27
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: serum HBsAg level
+    unit: IU/ml
+  direction: decrease
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13_huifnar_hbv_serum_clia
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: equal
+    fold_reduction: 8.04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4b-c
+    quote: The average serum HBsAg level in the PEG-IFNα2 was approximately 8.04-fold lower than that in the mock mice (p
+      = 0.0001) (Fig.
+  notes: Serum HBsAg started declining at week 7 (p = 0.0112) and was 8.04-fold lower than mock at week 15 (p = 0.0001 vs
+    mock; p = 0.0031 vs WT-IFNα2). One of 6 mice (#3, Fig. 4f) achieved HBsAg loss.
+- claim_id: PMC10652013.c28
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    detail: Twice-weekly dosing from week 10 to week 15 vs once-weekly dosing
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      min: 10
+      max: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: additional decline in serum HBsAg level
+    unit: IU/ml
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: time_course
+    time:
+      min: 10
+      max: 15
+      unit: weeks
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13_huifnar_hbv_serum_clia
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4b
+    quote: No further decline was observed when PEG-IFNα2 was applied twice per week from week 10 until termination (Fig.
+- claim_id: PMC10652013.c29
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: serum HBeAg level
+    unit: IU/ml
+  direction: decrease
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14_huifnar_hbv_serum_elisa
+  reported_stats:
+    p_value:
+      value: 0.0069
+      relation: equal
+    fold_reduction: 2.15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4d-e
+    quote: Similarly, the HBeAg decline started from week 9, but there was only a 2.15-fold reduction at termination (p =
+      0.0069) (Fig.
+  notes: 'Serum HBeAg decline started from week 9 and reached a 2.15-fold reduction at week 15 (p = 0.0069 vs mock; p = 0.0029
+    vs WT-IFNα2). Mouse #3 achieved complete HBeAg loss (Fig. 4f).'
+- claim_id: PMC10652013.c30
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: serum HBsAb seroconversion
+    unit: mIU/ml
+  direction: increase
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14_huifnar_hbv_serum_elisa
+  reported_stats:
+    numerator: 2
+    denominator: 6
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: Surprisingly, HBsAb was detected in two of six mice in the PEG-IFNα2 group (Fig.
+  notes: 'HBsAb was detected in 2 of 6 PEG-IFNα2-treated huIFNAR mice (including mouse #3) vs 0/5 mock and 0/6 WT mice.'
+- claim_id: PMC10652013.c31
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intrahepatic HBV pgRNA level
+    unit: log10 copies/ug
+  direction: decrease
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16_huifnar_hbv_liver_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0387
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4h
+    quote: 'The intrahepatic viral pgRNA and total mRNA were reduced by PEG-IFNα2 and were nearly completely inhibited in
+      the #3 mouse (Fig.'
+  notes: 'Also p = 0.0129 vs WT-IFNα2; nearly completely inhibited in mouse #3.'
+- claim_id: PMC10652013.c32
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intrahepatic total HBV mRNA level
+    unit: log10 copies/ug
+  direction: decrease
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16_huifnar_hbv_liver_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0051
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4i
+    quote: 'The intrahepatic viral pgRNA and total mRNA were reduced by PEG-IFNα2 and were nearly completely inhibited in
+      the #3 mouse (Fig.'
+  notes: Also p = 0.0010 vs WT-IFNα2.
+- claim_id: PMC10652013.c33
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum HBV DNA level
+    unit: copies/ml
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15_huifnar_hbv_serum_dna_pcr
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 12
+    quote: Unfortunately, no significant HBV DNA decrease was observed after IFNα treatment (Supplementary Fig.
+- claim_id: PMC10652013.c34
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: intrahepatic HBV rcDNA level
+    unit: log10 copies/ug
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+    time:
+      value: 15
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16_huifnar_hbv_liver_qpcr
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4j
+    quote: Unfortunately, no significant HBV DNA decrease was observed after IFNα treatment (Supplementary Fig.
+  notes: Fig. 4j shows identical intrahepatic HBV DNA (~3.0 log10 copies/ug) between mock and PEG-IFNα2 huIFNAR groups.
+- claim_id: PMC10652013.c35
+  subject:
+    kind: measured_outcome
+    label: intrahepatic HBV rcDNA level
+    unit: log10 copies/ug
+  predicate: differs_between
+  object:
+    kind: other
+    label: huIFNAR AAV-HBV mice
+    description: huIFNAR knock-in mice carrying AAV-1.3xHBV
+  direction: decrease
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: wildtype C57BL/6J AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e16_huifnar_hbv_liver_qpcr
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    log10_reduction: 0.5
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4j
+    quote: Intrahepatic viral rcDNA revealed that the HBV rcDNA level in the huIFNAR model was half a log10 (approximately
+      threefold) lower than that in the wildtype C57BL/6J AAV-HBV model (Fig.
+  notes: Both huIFNAR-Mock and huIFNAR-IFNα2 were ~0.5 log10 (~3-fold) lower than WT-IFNα2 (p < 0.0001 each).
+- claim_id: PMC10652013.c36
+  subject:
+    kind: measured_outcome
+    label: serum HBV DNA level
+    unit: copies/ml
+  predicate: differs_between
+  object:
+    kind: other
+    label: huIFNAR AAV-HBV mice
+    description: huIFNAR knock-in mice carrying AAV-1.3xHBV
+  direction: decrease
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: wildtype C57BL/6J AAV-HBV mice
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e15_huifnar_hbv_serum_dna_pcr
+  reported_stats:
+    approximate: true
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 12
+    quote: We noticed that the serum HBV-DNA level was approximately two log10 lower in the huIFNAR mouse than in the wildtype
+      mouse (Supplementary Fig.
+  notes: Serum HBV DNA was approximately two log10 lower in huIFNAR mice than in wildtype C57BL/6J mice.
+- claim_id: PMC10652013.c37
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: liver histopathology abnormality
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR and wildtype C57BL/6J mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17_huifnar_hbv_liver_histology
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 13
+    quote: The liver tissue was stained with hematoxylin and eosin. We could not find abnormality compared with the mock-treated
+      huIFNAR mice and wildtype C57BL/6J mice (Supplementary Fig.
+- claim_id: PMC10652013.c38
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum proinflammatory cytokine panel
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_serum
+  comparison:
+    type: multi_level
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18_huifnar_hbv_serum_cytokines
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 14
+    quote: Meanwhile, we further measured the kinetics of proinflammatory cytokines, consisting of mouse IL-23, IL-1α, IFN-γ,
+      TNF-α, CCL2 (MCP-1), IL-12p70, IL-1β, IL-10, IL-6, IL-27, IL-17A, IFN-β and GM-CSF. No significant difference between
+      these three groups (Supplementary Fig.
+  notes: Panel comprised mouse IL-23, IL-1alpha, IFN-gamma, TNF-alpha, CCL2 (MCP-1), IL-12p70, IL-1beta, IL-10, IL-6, IL-27,
+    IL-17A, IFN-beta, and GM-CSF; no significant difference across WT-IFNalpha2, huIFNAR-Mock, and huIFNAR-IFNalpha2 groups.
+- claim_id: PMC10652013.c39
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: proportion of MHC1-high, Trem1-high, and Mki67+ intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5a-b
+    quote: IFNα2 treatment showed a tendency to increase the numbers of MHC1-high monocytes, Trem1 high monocytes and MKi67+
+      monocytes but reduced the numbers of Utg1a-high monocytes, macrophages, DCs and pDCs (Fig.
+  notes: n = 2 pooled samples per group; PEG-IFNα2 tended to increase MHC1-high, Trem1-high, and Mki67+ monocytes while reducing
+    Utg1a-high monocytes, macrophages, DCs, and pDCs.
+- claim_id: PMC10652013.c40
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-regulated DEGs in intrahepatic monocytes
+    defined_as: 67 upregulated and 16 downregulated genes in intrahepatic monocytes of PEG-IFNα2 vs mock huIFNAR AAV-HBV mice
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: toll-like receptor signaling pathway
+    id: GO:0002224
+  direction: present
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: background monocyte transcriptome gene set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5c-d
+    quote: These differentially expressed genes were enriched in the NF-kappaB signaling pathway, Toll-like receptor signaling
+      pathway, apoptosis and IL-17 signaling pathways (KEGG) (Fig.
+  notes: Also enriched in NF-kappaB signaling, apoptosis, IL-17 signaling (KEGG), myeloid cell differentiation, regulation
+    of apoptotic signaling pathway, regulation of inflammatory response, and positive regulation of cytokine production (GO).
+- claim_id: PMC10652013.c41
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: antigen presentation gene signature score in intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    p_value:
+      value: 3.8e-19
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5f
+    quote: In contrast to mock treatment, IFNα2 sensitized the monocytes to be more responsive to IFN, enhanced antigen presentation,
+      elevated co-stimulation molecule expression, more attractive to immune cells, and proliferative activity (Fig.
+- claim_id: PMC10652013.c42
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: interferon response gene signature score in intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    p_value:
+      value: 2.69e-51
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5g
+    quote: In contrast to mock treatment, IFNα2 sensitized the monocytes to be more responsive to IFN, enhanced antigen presentation,
+      elevated co-stimulation molecule expression, more attractive to immune cells, and proliferative activity (Fig.
+- claim_id: PMC10652013.c43
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: chemokine gene signature score in intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    p_value:
+      value: 2.71e-05
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5h
+    quote: In contrast to mock treatment, IFNα2 sensitized the monocytes to be more responsive to IFN, enhanced antigen presentation,
+      elevated co-stimulation molecule expression, more attractive to immune cells, and proliferative activity (Fig.
+- claim_id: PMC10652013.c44
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: proinflammatory gene signature score in intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    p_value:
+      value: 2.63e-06
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5i
+    quote: In contrast to mock treatment, IFNα2 sensitized the monocytes to be more responsive to IFN, enhanced antigen presentation,
+      elevated co-stimulation molecule expression, more attractive to immune cells, and proliferative activity (Fig.
+- claim_id: PMC10652013.c45
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: proliferation gene signature score in intrahepatic monocytes
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19_liver_myeloid_scrnaseq
+  reported_stats:
+    p_value:
+      value: 4.68e-05
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5j
+    quote: In contrast to mock treatment, IFNα2 sensitized the monocytes to be more responsive to IFN, enhanced antigen presentation,
+      elevated co-stimulation molecule expression, more attractive to immune cells, and proliferative activity (Fig.
+- claim_id: PMC10652013.c46
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic MHCII+Ly6C+ monocyte frequency
+    unit: '% of CD45+ live cells'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20_liver_myeloid_facs
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6a-b
+    quote: 18) revealed substantially increased MHCII+Ly6C+ monocytes and proinflammatory macrophages in the liver after PEG-IFNα2
+      treatment (Fig.
+  notes: Also p < 0.0001 compared to WT-IFNα2.
+- claim_id: PMC10652013.c47
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic proinflammatory MHCII+Ly6Chigh macrophage frequency
+    unit: '% of macrophages'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_myeloid
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20_liver_myeloid_facs
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6c-d
+    quote: 18) revealed substantially increased MHCII+Ly6C+ monocytes and proinflammatory macrophages in the liver after PEG-IFNα2
+      treatment (Fig.
+  notes: Also p < 0.0001 compared to WT-IFNα2.
+- claim_id: PMC10652013.c48
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intrahepatic CD49a+CD56+ liver-resident NK cell abundance
+  direction: decrease
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23_liver_nk_cd4_scrnaseq
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 19
+    quote: Compared with the mock mice, we observed that NK (CD56+) and NKT (CD3+CD56+) cells showed a slight decrease in
+      numbers in the PEG-IFNα2-treated mice, but the number of liver resident NK cells (rNK cells, CD49a+CD56+) decreased
+      significantly in the liver (Supplementary Fig.
+- claim_id: PMC10652013.c49
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: intrahepatic CD4+ T cell abundance
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23_liver_nk_cd4_scrnaseq
+  rests_on: text
+  locator:
+    section: Results
+    quote: T cells were enriched in the liver, but CD4 levels were unaffected.
+- claim_id: PMC10652013.c50
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic effector CD8+ T cell (Teff) proportion
+    unit: '% of CD8+ T cells'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7a-b
+    quote: Specifically, we observed an obvious decrease in the Lef1+ CD8 T-cell population but a surge in the Teff CD8 T-cell
+      population (Fig.
+  notes: n = 2 pooled samples per group; Lef1+ CD8+ T cells concurrently decreased.
+- claim_id: PMC10652013.c51
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intrahepatic Lef1+ CD8+ T cell proportion
+    unit: '% of CD8+ T cells'
+  direction: decrease
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7a-b
+    quote: Specifically, we observed an obvious decrease in the Lef1+ CD8 T-cell population but a surge in the Teff CD8 T-cell
+      population (Fig.
+- claim_id: PMC10652013.c52
+  subject:
+    kind: gene_set
+    label: PEG-IFNα2-regulated DEGs in intrahepatic effector CD8+ T cells
+    defined_as: Differentially expressed genes in intrahepatic Teff CD8+ T cells of PEG-IFNα2 vs mock huIFNAR AAV-HBV mice
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: T cell receptor signaling pathway
+    id: GO:0050852
+  direction: present
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: background effector CD8+ T cell transcriptome gene set
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7c-d
+    quote: The markedly changed genes in Teff CD8 cells were mainly enriched in cell differentiation regulation, chemotaxis
+      and chemokine signaling, interleukin-12 production, T-cell receptor and Toll-like receptor signaling clusters (Fig.
+  notes: Also enriched in regulation of leukocyte differentiation, cell chemotaxis, interleukin-12 production (GO), chemokine
+    signaling pathway, Toll-like receptor signaling pathway, and cytokine-cytokine receptor interaction (KEGG).
+- claim_id: PMC10652013.c53
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: cytotoxic gene signature score in intrahepatic effector CD8+ T cells
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  reported_stats:
+    p_value:
+      value: 1.83e-09
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7e-h
+    quote: Hence, intrahepatic Teff CD8 T cells exhibited increased function of activation, cytotoxicity and chemotaxis (Fig.
+- claim_id: PMC10652013.c54
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: chemokine gene signature score in intrahepatic effector CD8+ T cells
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  reported_stats:
+    p_value:
+      value: 0.0252
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7e-h
+    quote: Hence, intrahepatic Teff CD8 T cells exhibited increased function of activation, cytotoxicity and chemotaxis (Fig.
+- claim_id: PMC10652013.c55
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: exhaustion gene signature score in intrahepatic effector CD8+ T cells
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21_liver_cd8_scrnaseq
+  reported_stats:
+    p_value:
+      value: 4.6e-09
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7e, g, h
+    quote: Unexpectedly, we observed that Teff CD8 T cells also dysregulated expression of exhaustion-specific genes (such
+      as Lag3, Havcr2, Pdcd1 and CTLA4) and exhibited exhausted gene expression profiles, indicating that the effector function
+      of these cell populations included the upregulation of exhaustion molecules.
+  notes: Exhaustion genes Lag3, Havcr2, Pdcd1, and Ctla4 were upregulated in PEG-IFNα2-treated Teff CD8+ T cells (Fig. 7e).
+- claim_id: PMC10652013.c56
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic effector memory CD8+ T cell (TEM) frequency
+    unit: '% of CD8+ T cells'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22_liver_cd8_facs
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8a-b
+    quote: Our flow cytometry analysis also revealed a significantly increased effector memory CD8+ T (TEM) cells (Fig.
+  notes: Also p < 0.0001 compared to WT-IFNα2.
+- claim_id: PMC10652013.c57
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic PD-1+ CD8+ T cell frequency
+    unit: '% of CD8+ T cells'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22_liver_cd8_facs
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8c-d
+    quote: 18) and both the CD8+ TEM and total CD8 T cells expressed elevated levels of PD-1 (Fig.
+  notes: Also p < 0.001 compared to WT-IFNα2.
+- claim_id: PMC10652013.c58
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intrahepatic PD-1+ effector memory CD8+ T cell (TEM) frequency
+    unit: '% of CD8+ TEM cells'
+  direction: increase
+  context_id: ctx_huifnar_hbv_liver_cd8
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22_liver_cd8_facs
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8e-f
+    quote: 18) and both the CD8+ TEM and total CD8 T cells expressed elevated levels of PD-1 (Fig.
+  notes: Also p < 0.001 compared to WT-IFNα2.
+- claim_id: PMC10652013.c59
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: human PEG-IFNα2
+    dose:
+      value: 2
+      unit: ug/mouse
+    time:
+      value: 15
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: HBV core and HBsAg peptide-stimulated intrahepatic IFN-γ ELISpot response
+  direction: 'null'
+  context_id: ctx_huifnar_hbv_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-treated huIFNAR AAV-HBV mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24_liver_elispot
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 21
+    quote: Unfortunately, HBV-specific T cells were not observed (Supplementary Fig.
+  notes: No HBV-specific IFN-γ-secreting T cells were detected by ELISpot upon stimulation with HBV core and HBsAg peptide
+    pools.
+discrepancies:
+- discrepancy_id: PMC10652013.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Fig. 2c
+    quote: PEG-IFNα stimulated changes in 109 enriched KEGG pathways in huIFNAR PBMCs and 146 in human PBMCs, among which
+      92 enriched KEGG pathways were shared (56.7% of the total changed pathways) (Fig.
+  - locator:
+      section: Results
+      figure_or_table: Fig. 2c
+    quote: Fig. 2c Venn diagram displays 17 (10.5%) huIFNAR Mouse-only, 94 (58.0%) shared, and 51 (31.5%) Human-only enriched
+      KEGG pathways (total 111 mouse and 145 human).
+    read_from_figure: true
+  claim_ids:
+  - PMC10652013.c16
+- discrepancy_id: PMC10652013.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Fig. 3d
+    quote: 3d), only 629 genes were shared, 2855 genes were unique to the blood, 1884 were unique to the liver, and 3719 were
+      unique to the spleen.
+  - locator:
+      section: Results
+      figure_or_table: Fig. 3d
+    quote: Fig. 3d Venn diagram displays 1626 genes unique to Spleen (with 895 shared with PBMC, 569 shared with Liver, and
+      629 shared across all three, summing to 3719 total spleen DEGs).
+    read_from_figure: true
+  claim_ids:
+  - PMC10652013.c22
