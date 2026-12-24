@@ -1,0 +1,792 @@
+schema_version: '0.4'
+paper_id: PMC13561900
+models: []
+contexts:
+- context_id: brain
+  taxon: NCBITaxon:9606
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+- context_id: sim
+  taxon: NCBITaxon:9606
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  anatomy: []
+  cell_type: []
+- context_id: cells
+  taxon: NCBITaxon:9606
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: brain microvascular endothelial cell
+    id: CL:2000044
+  strain_or_population: Commercial HBMECs from Pricella. No named immortalized line, primary status and passage
+    not confirmed.
+experiments:
+- experiment_id: de
+  context_id: brain
+  locator: Figure 3A,B,E
+  assay: UNRESOLVED:limma differential expression
+  design: in_silico_reanalysis
+  reported_n: Analytic n unclear. GEO lists 12 AD and 11 control donors with regional and technical repeats.
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE122063
+  datasets:
+  - dataset_id: GSE122063
+    repository: GEO
+    source_kind: repository
+    use: reused
+    described_as: Bulk brain. GEO specifies frontal and temporal cortex. Vascular dementia group not used in this
+      comparison.
+    locatable: true
+- experiment_id: ora
+  context_id: brain
+  locator: Figure 3C,D
+  assay: UNRESOLVED:GO and KEGG enrichment
+  design: in_silico_reanalysis
+  reported_n: Analytic n unclear. GEO lists 12 AD and 11 control donors with regional and technical repeats.
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE122063
+  datasets:
+  - dataset_id: GSE122063
+    repository: GEO
+    source_kind: repository
+    use: reused
+    described_as: Bulk brain. GEO specifies frontal and temporal cortex. Vascular dementia group not used in this
+      comparison.
+    locatable: true
+- experiment_id: dock
+  context_id: sim
+  locator: Figure 4
+  assay: UNRESOLVED:AutoDock Vina per Methods, XP label in panel E
+  design: simulation
+  reported_n: one reported modeled complex
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: repository
+    repository: AlphaFold Protein Structure Database
+    dataset_id: AF-P46531-F1
+    use: reused
+    locatable: true
+    described_as: Human NOTCH1. PDB 3L95 only a reference.
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: ChEMBL ligand. TCMSP, DrugBank, GeneCards and STRING selection. 157 shared candidates (2904 AD
+      only, 580 ligand only). STRING hubs include NOTCH1, CD86, EGFR, TGFB1, CCL2, TLR4, NFKBIA, ITGAM, CASP1 and
+      CSF1R.
+- experiment_id: md
+  context_id: sim
+  locator: Figure 5–6
+  assay: UNRESOLVED:Desmond molecular dynamics and MM-GBSA
+  design: simulation
+  reported_n: one reported modeled complex
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: repository
+    repository: AlphaFold Protein Structure Database
+    dataset_id: AF-P46531-F1
+    use: reused
+    locatable: true
+    described_as: Human NOTCH1. PDB 3L95 only a reference.
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: ChEMBL ligand. TCMSP, DrugBank, GeneCards and STRING selection. 157 shared candidates (2904 AD
+      only, 580 ligand only). STRING hubs include NOTCH1, CD86, EGFR, TGFB1, CCL2, TLR4, NFKBIA, ITGAM, CASP1 and
+      CSF1R.
+- experiment_id: read0
+  context_id: cells
+  locator: Figure 1A
+  assay: UNRESOLVED:CCK-8
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read1
+  context_id: cells
+  locator: Figure 1B
+  assay: UNRESOLVED:malondialdehyde assay
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read2
+  context_id: cells
+  locator: Figure 1B
+  assay: UNRESOLVED:DCFH-DA fluorescence
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read3
+  context_id: cells
+  locator: Figure 1C
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read4
+  context_id: cells
+  locator: Figure 2A
+  assay: UNRESOLVED:DCFH-DA fluorescence
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read5
+  context_id: cells
+  locator: Figure 2B
+  assay: UNRESOLVED:malondialdehyde assay
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read6
+  context_id: cells
+  locator: Figure 2C
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read7
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read8
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read9
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read10
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read11
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read12
+  context_id: cells
+  locator: Figure 1E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read13
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read14
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read15
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read16
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read17
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: read18
+  context_id: cells
+  locator: Figure 2E
+  assay: UNRESOLVED:RT-qPCR relative to HPRT1
+  design: controlled_laboratory_experiment
+  reported_n: 3 independent biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    - action: treatment
+      entity:
+        kind: chemical
+        label: N-acetyl-L-cysteine
+        id: CHEBI:28939
+      dose:
+        value: 100
+        unit: μM
+    delivery:
+      mode: in_culture
+- experiment_id: wb1
+  context_id: cells
+  locator: Figure 1D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: one run without biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia and reoxygenation
+      detail: 12 h hypoxia and 8 h reoxygenation, serum also changes
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    delivery:
+      mode: in_culture
+- experiment_id: wb2
+  context_id: cells
+  locator: Figure 2D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: one run without biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: recombinant NOTCH1 decoy receptor
+      dose:
+        value: 1
+        unit: μg/mL
+      detail: Methods specify pretreatment before HR. Figure 2 labels only decoy status and does not resolve background
+        HR across groups.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: astragaloside IV
+        id: CHEBI:65457
+    delivery:
+      mode: in_culture
