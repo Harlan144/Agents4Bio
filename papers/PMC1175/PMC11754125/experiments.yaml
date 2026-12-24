@@ -1,0 +1,505 @@
+schema_version: '0.4'
+paper_id: PMC11754125
+models:
+- model_id: m_hek_stoplight
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: Stoplight eGFP/mCherry reporter and SpCas9
+      description: HEK293T cells stably expressing SpCas9 and a constitutive mCherry followed by two out-of-frame eGFP open reading frames downstream of a CRISPR-targeted linker
+    detail: stable reporter and SpCas9 integration
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_dmd_delta52
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: DMD
+      id: ENSG00000198947
+    detail: exon 52 deletion (Δ52)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Duchenne muscular dystrophy
+      id: MONDO:0010679
+    quote: To this end, we used immortalized myoblast cells from DMD patients carrying a deletion in exon 52 (Δ52) which, by producing a premature stop codon in exon 53, results in loss of dystrophin expression (Fig.
+- model_id: m_mdx52
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: exon 52 deletion (mdx52)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Duchenne muscular dystrophy
+      id: MONDO:0010679
+    quote: Dmd exon 52-deficient muscular dystrophy mice (mdx52 mice) have been backcrossed to the C57BL/6J (WT) strain for more than eight generations.
+contexts:
+- context_id: ctx_hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  model_id: m_hek_stoplight
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_h_myoblast
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle tissue
+    id: UBERON:0001134
+  cell_type:
+  - kind: cell_type
+    label: myoblast
+    id: CL:0000056
+  model_system: human_cell_line
+  model_id: m_dmd_delta52
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_h_myotube
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle tissue
+    id: UBERON:0001134
+  cell_type:
+  - kind: cell_type
+    label: myotube
+    id: CL:0002372
+  model_system: human_cell_line
+  model_id: m_dmd_delta52
+  sex: not_reported
+  age_or_stage: 10-day differentiated
+  disease_state: null
+- context_id: ctx_mdx_diaphragm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: diaphragm
+    id: UBERON:0001103
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mdx52
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: P4 injection, assayed at 4 weeks post-injection
+  disease_state: null
+- context_id: ctx_mdx_heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mdx52
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: P4 injection, assayed at 4 weeks post-injection
+  disease_state: null
+- context_id: ctx_mdx_brain
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mdx52
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: P4 injection, assayed at 4 weeks post-injection
+  disease_state: null
+- context_id: ctx_mdx_ta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_mdx52
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: P4 injection, assayed at 4 weeks post-injection
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Supplementary Fig. S1A-C
+  assay: UNRESOLVED:dual-luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-luciferase miRNA sensor plasmid
+      description: Dual-luciferase reporter carrying a binding site for specific miRNAs downstream of firefly luciferase
+    delivery:
+      mode: in_culture
+- experiment_id: e02
+  locator: Figure 1D
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 5
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miR-17-5p-sensing sgRNA
+      description: miR-17-5p-sensing sgRNAs with 0 to 3 mismatches in the miRNA-binding site targeting the Stoplight linker
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Figure 1E
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 5
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miRNA-sensing sgRNA panel
+      description: miRNA-sensing sgRNAs responsive to miR-10a-5p, miR-16-5p, miR-17-5p, miR-21-5p, miR-122-5p, or miR-206-3p
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Figure 1F
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 4
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: miR-206-3p
+      id: ENSG00000207604
+    detail: exogenous miR-206-3p mimic cotransfection with miR-206-3p-sensing sgRNA
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 1G
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 4
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: miR-17-5p
+      id: ENSG00000284536
+    detail: miR-17-5p antagomiR cotransfection with miR-17-5p-sensing sgRNA
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Supplementary Fig. S3
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miR-17-5p-sensing sgRNA
+      description: Expression of miR-17-5p-sensing sgRNA in HEK293T Stoplight cells
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2B
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 5
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miR-17-5p-sensing sgRNA stability variants
+      description: miR-17-5p-sensing sgRNAs spanning trigger hairpin stabilities from -15 to -30 kcal/mol
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 2D
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 5
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miR-17-5p-sensing sgRNA seed blocker variants
+      description: miR-17-5p-sensing sgRNAs with 6, 8, or 10 bp continuous duplex blocking the guide seed
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 2F
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 5
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: seed-swapped miR-17-5p and miR-206-3p sgRNAs
+      description: miR-17-5p and miR-206-3p sgRNAs with reciprocal seed-region swaps
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 3A
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 4
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: seed-only miRNA-sensing sgRNAs
+      description: miRNA-sensing sgRNAs containing only the miRNA seed region
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 3B
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: 4
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: miR-17-5p seed-only single-mismatch sgRNAs
+      description: miR-17-5p seed-only sgRNAs with single mismatches across seed positions 2 to 8
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 3C
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: split AND-gated miRNA-sensing sgRNA
+      description: Two-part crRNA/tracrRNA guide responsive to both miR-16-5p and miR-17-5p
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 4B-C
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_myoblast
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 and DMD exon 53 sgRNA
+      description: Electroporated plasmid encoding SpCas9 and standard, myo-miR (miR-206-3p), or liver-miR (miR-122-5p) sgRNA targeting DMD exon 53
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 4D-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_myotube
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 and DMD exon 53 sgRNA
+      description: Electroporated plasmid encoding SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting DMD exon 53
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 4F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_myotube
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 and DMD exon 53 sgRNA
+      description: Electroporated plasmid encoding SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting DMD exon 53
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 4I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdx_diaphragm
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV9 SpCas9 and Dmd exon 53 sgRNA
+      description: Intraperitoneal dual-AAV9 delivery of SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting murine Dmd exon 53
+    dose:
+      value: 80000000000000
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e17
+  locator: Figure 4I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdx_heart
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV9 SpCas9 and Dmd exon 53 sgRNA
+      description: Intraperitoneal dual-AAV9 delivery of SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting murine Dmd exon 53
+    dose:
+      value: 80000000000000
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e18
+  locator: Figure 4I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdx_brain
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV9 SpCas9 and Dmd exon 53 sgRNA
+      description: Intraperitoneal dual-AAV9 delivery of SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting murine Dmd exon 53
+    dose:
+      value: 80000000000000
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e19
+  locator: Figure 4J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mdx_ta
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV9 SpCas9 and Dmd exon 53 sgRNA
+      description: Intraperitoneal dual-AAV9 delivery of SpCas9 and standard, myo-miR, or liver-miR sgRNA targeting murine Dmd exon 53
+    dose:
+      value: 80000000000000
+      unit: vg/kg
+    delivery:
+      mode: systemic

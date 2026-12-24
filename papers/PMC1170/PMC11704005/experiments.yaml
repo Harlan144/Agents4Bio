@@ -1,0 +1,623 @@
+schema_version: '0.4'
+paper_id: PMC11704005
+models:
+- model_id: m_xeno_mhcc97h
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: In the tail vein metastasis model, NPC1 depletion resulted in a significant reduction in lung tumor metastases, further supporting NPC1's critical role in tumor metastasis (Fig. 2f-i).
+- model_id: m_den_ccl4
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: N-nitrosodiethylamine
+      id: CHEBI:34873
+    dose:
+      value: 50
+      unit: mg/kg
+  - action: treatment
+    entity:
+      kind: chemical
+      label: tetrachloromethane
+      id: CHEBI:27385
+    dose:
+      value: 2.5
+      unit: mL/kg/week
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: This model is initiated by a single injection of the carcinogen diethylnitrosamine (DEN) followed by repeated administration of carbon tetrachloride (CCl4).
+- model_id: m_myc_hcc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Myc
+      id: ENSMUSG00000022346
+    detail: H11-CAG-LSL-Myc; Alb-Cre hepatocyte knock-in
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: We extended these observations to a MYC-driven HCC model by crossing CreAlbNpc1F/F mice with H11-CAG-LSL-Myc mice to generate homozygous Npc1 knockout mice (CreAlbNpc1F/FMyc) (Fig. 7j).
+contexts:
+- context_id: ctx_human_hcc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_plcp
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: PLC/PRF/5
+    id: CVCL_0485
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: cell line
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hep-G2
+    id: CVCL_0027
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: cell line
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_mhcc97h
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: MHCC97-H
+    id: CVCL_4972
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: cell line
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_xeno_mhcc97h
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_xeno_mhcc97h
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: MHCC97-H
+    id: CVCL_4972
+  model_system: animal_in_vivo
+  strain_or_population: NOD/SCID
+  sex: female
+  age_or_stage: 5 weeks at injection, 8 weeks post-injection
+- context_id: ctx_mouse_den_ccl4
+  taxon: NCBITaxon:10090
+  model_id: m_den_ccl4
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 24-28 weeks
+- context_id: ctx_mouse_myc
+  taxon: NCBITaxon:10090
+  model_id: m_myc_hcc
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 8 weeks
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a, d-e
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_hcc
+  reported_n: 375
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+  datasets:
+  - use: reused
+    described_as: TCGA-LIHC hepatocellular carcinoma RNA-seq and survival dataset (NT n=32, T n=375)
+    source_kind: consortium
+    locatable: false
+- experiment_id: e02
+  locator: Fig. 1b, f-g
+  assay: OBI:0003781
+  design: in_silico_reanalysis
+  context_id: ctx_human_hcc
+  reported_n: 101
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+  datasets:
+  - use: reused
+    described_as: Jiang et al. HCC proteomic cohort (NT n=98, S-I n=36, S-II n=32, S-III n=33)
+    source_kind: atlas
+    locatable: false
+- experiment_id: e03
+  locator: Fig. 1c, h-i
+  assay: OBI:0003781
+  design: in_silico_reanalysis
+  context_id: ctx_human_hcc
+  reported_n: 159
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+  datasets:
+  - use: reused
+    described_as: Gao et al. HCC proteomic cohort (NT n=159, S-Mb n=55, S-Me n=57, S-Pf n=47)
+    source_kind: atlas
+    locatable: false
+- experiment_id: e04
+  locator: Fig. 1j-m, Fig. 6a-c
+  assay: OBI:0001986
+  design: retrospective_cohort
+  context_id: ctx_human_hcc
+  reported_n: 295
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e05
+  locator: Fig. 2b, d
+  assay: UNRESOLVED:transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable NPC1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Fig. 2c, e, Fig. 3e, h
+  assay: UNRESOLVED:transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 2f-i
+  assay: UNRESOLVED:in vivo bioluminescence imaging and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_xeno_mhcc97h
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+      taxon: NCBITaxon:9606
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Supplementary Fig. 3a-b
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD046018
+  datasets:
+  - dataset_id: PXD046018
+    repository: ProteomeXchange
+    use: deposited
+    described_as: LC-MS/MS proteomics of HepG2 and PLC/PRF/5 cells with NPC1 knockdown
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 3a, Fig. 4c, f, Fig. 5h, Fig. 6g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable NPC1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 3b, f, Fig. 4d-e, g, Supplementary Fig. 4a-d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 3c, Fig. 4a
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable NPC1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Fig. 3d, Fig. 4b
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e13
+  locator: Fig. 3g
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14
+  locator: Fig. 5a-b, f-g, j
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable NPC1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15
+  locator: Fig. 5b, k
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 5c, Supplementary Fig. 6b-j
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable NPC1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e17
+  locator: Fig. 5i, Fig. 6h, Supplementary Fig. 8d-i
+  assay: UNRESOLVED:transwell migration assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plcp
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NPC1
+      id: ENSG00000141458
+    detail: stable shNPC1 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e18
+  locator: Fig. 6d-f
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_human_hcc
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e19
+  locator: Fig. 6i-l
+  assay: UNRESOLVED:in vivo bioluminescence imaging and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_xeno_mhcc97h
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TGFBR1
+      id: ENSG00000106799
+      taxon: NCBITaxon:9606
+    detail: stable TGFBR1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e20
+  locator: Fig. 7c-h
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_ccl4
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Npc1
+      id: ENSMUSG00000024413
+    detail: hepatocyte-specific Alb-Cre conditional Npc1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 21
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e21
+  locator: Fig. 7i
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_ccl4
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Npc1
+      id: ENSMUSG00000024413
+    detail: hepatocyte-specific Alb-Cre conditional Npc1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 58
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e22
+  locator: Fig. 7k-o
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_myc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Npc1
+      id: ENSMUSG00000024413
+    detail: hepatocyte-specific Alb-Cre conditional Npc1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e23
+  locator: Fig. 7q-u
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_ccl4
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Npc1
+      id: ENSMUSG00000024413
+    detail: hepatocyte-specific Alb-CreERT2 conditional Npc1 knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-CreERT2
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e24
+  locator: Supplementary Fig. 9t-y
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_myc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Npc1
+      id: ENSMUSG00000024413
+    detail: AAV8-shNPC1 hepatic knockdown (6e11 vg)
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
