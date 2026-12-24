@@ -1,0 +1,415 @@
+schema_version: '0.4'
+paper_id: PMC10658519
+models:
+- model_id: m_nsg_ovcar3
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: ovarian cancer
+      id: MONDO:0008170
+    quote: An ovarian cancer cell xenograft mouse model was established by subcutaneous (s.c.) injection of TAG‐72+ OVCAR‐3
+      cells, and the tumor‐bearing NOD scid gamma (NSG) mice were allowed to establish a tumor mass of approximately 100 mm3
+      prior to injection with T cells.
+- model_id: m_nsg_raji
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: Burkitt lymphoma
+      id: MONDO:0007243
+    quote: Next, NSG mice were s.c. inoculated with the Raji cell line, a CD19+ Burkitt lymphoma cell line, to evaluate the
+      anti‐tumor activity of CD19/CD3ε FP T cells and CD19 CAR‐T cells.
+contexts:
+- context_id: ctx_human_tcell
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult healthy donor PBMCs
+- context_id: ctx_ovcar3_coculture
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  cell_line:
+    kind: cell_line
+    label: OVCAR-3
+    id: CVCL_0465
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_mesov_coculture
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  cell_line:
+    kind: cell_line
+    label: MES-OV
+    id: CVCL_CZ92
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_hela_coculture
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_nsg_ovcar3
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: OVCAR-3
+    id: CVCL_0465
+  model_id: m_nsg_ovcar3
+  strain_or_population: NSG (NOD scid gamma)
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-12 weeks
+- context_id: ctx_nsg_raji
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Raji
+    id: CVCL_0511
+  model_id: m_nsg_raji
+  strain_or_population: NSG (NOD scid gamma)
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-12 weeks
+experiments:
+- experiment_id: e01
+  locator: Figure 1b-e
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcell
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CD3E
+      id: ENSG00000198851
+    detail: Nonviral CRISPR/Cas9 editing of CD3E locus with or without TAG-72 scFv donor dsDNA (2 or 4 uL at 1.55 ug/uL),
+      vs NT and lentiviral or nonviral CAR-T
+    delivery:
+      mode: in_culture
+- experiment_id: e02
+  locator: Figure 2a-c
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcell
+  reported_n: 3-5
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CD3E
+      id: ENSG00000198851
+    detail: Flow cytometry immunophenotyping of TAG-72/CD3e FP T cells vs lentiviral TAG-72 CAR-T cells and NT T cells (3-5
+      healthy donors)
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Figure 2d, e
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_ovcar3_coculture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TAG-72/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of TAG-72 scFv into the N-terminus of CD3E
+    detail: xCELLigence cytotoxicity assay against TAG-72hi OVCAR-3 cells at E:T 5:1 over 20 h (4 healthy donors)
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Figure 2d
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_mesov_coculture
+  reported_n: 2
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TAG-72/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of TAG-72 scFv into the N-terminus of CD3E
+    detail: xCELLigence cytotoxicity assay against TAG-72lo MES-OV cells at E:T 5:1 over 20 h (2 healthy donors)
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 2f
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_coculture
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of CD19 scFv into the N-terminus of CD3E
+    detail: xCELLigence cytotoxicity assay against CD19hi (CD19-expressing) or CD19lo HeLa cells at E:T 5:1 over 20 h
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 3a, b, d-h
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcell
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Alt-R HDR enhancer
+        description: Commercial small-molecule homology-directed repair enhancer (NHEJ inhibitor)
+      detail: Alt-R HDR enhancer (20 or 30 uM overnight)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Y-27632
+        id: CHEBI:75393
+      detail: ROCK inhibitor Y-27632 overnight
+    detail: Post-transfection KI efficiency and expansion of TAG-72/CD3e FP T cells with HDR enhancer and/or Y-27632 (n=3
+      donors in 3e; n=3 transfections in 3f-h)
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 3c
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_ovcar3_coculture
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Alt-R HDR enhancer
+      description: Commercial small-molecule homology-directed repair enhancer (NHEJ inhibitor)
+    detail: xCELLigence cytotoxicity of HDR enhancer-treated (20 or 30 uM) TAG-72/CD3e FP T cells against OVCAR-3 at E:T 1:1
+      over 20 h
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 4a, b
+  assay: UNRESOLVED:caliper tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_ovcar3
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TAG-72/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of TAG-72 scFv into the N-terminus of CD3E
+    detail: Adoptive i.v. transfer of TAG-72/CD3e FP, TAG-72 CAR-T, or NT T cells (5e6 day 0, 4e6 day 5) in OVCAR-3 xenograft
+      NSG mice (n=4/group)
+    delivery:
+      mode: systemic
+- experiment_id: e09
+  locator: Figure 4c, d
+  assay: UNRESOLVED:caliper tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_raji
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of CD19 scFv into the N-terminus of CD3E
+    detail: Adoptive i.v. transfer of 5e6 CD19/CD3e FP, CD19 CAR-T, or NT T cells day 3 post-inoculation in Raji xenograft
+      NSG mice (n=10/group, 2 experiments)
+    delivery:
+      mode: systemic
+- experiment_id: e10
+  locator: Figure 4e
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_raji
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of CD19 scFv into the N-terminus of CD3E
+    detail: Kaplan-Meier survival of Raji xenograft NSG mice after i.v. transfer of 5e6 CD19/CD3e FP, CD19 CAR-T, or NT T
+      cells (n=10/group)
+    delivery:
+      mode: systemic
+- experiment_id: e11
+  locator: Figure 5a, b
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcell
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CD3E
+      id: ENSG00000198851
+    detail: Flow cytometry of TAG-72 scFv MFI, R-CV dispersion, and TCR alpha/beta co-expression in TAG-72/CD3e, CD3d, and
+      CD3g FP T cells vs lentiviral TAG-72 CAR-T (3 donors)
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 5c
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_ovcar3_coculture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TAG-72/CD3e FP T cells
+      description: Human T cells with nonviral CRISPR/Cas9 knock-in of TAG-72 scFv into the N-terminus of CD3E
+    detail: xCELLigence cytotoxicity of TAG-72/CD3e (n=4 donors), TAG-72/CD3d (n=2), and TAG-72/CD3g (n=2) FP T cells vs TAG-72
+      CAR-T and NT against OVCAR-3 (E:T 5:1)
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 6a, c
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_coculture
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e + TAG-72/CD3d dual FP T cells
+      description: Dual antigen targeting human T cells with CD19 scFv knocked-in at CD3E and TAG-72 scFv at CD3D
+    detail: xCELLigence cytotoxicity of CD19/CD3e single vs CD19/CD3e + TAG-72/CD3d or CD3g dual FP T cells against CD19hi
+      TAG-72lo CD19-HeLa and CD19lo TAG-72lo HeLa (E:T 1:1)
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 6b
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_ovcar3_coculture
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e + TAG-72/CD3d dual FP T cells
+      description: Dual antigen targeting human T cells with CD19 scFv knocked-in at CD3E and TAG-72 scFv at CD3D
+    detail: xCELLigence cytotoxicity of CD19/CD3e single vs CD19/CD3e + TAG-72/CD3d or CD3g dual FP T cells (and TAG-72/CD28
+      single FP in Supp Fig S6) against TAG-72hi CD19lo OVCAR-3 (E:T 1:1)
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 6d-i
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_ovcar3_coculture
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CD19/CD3e + TAG-72/CD28 dual FP T cells
+      description: Dual antigen targeting human T cells with CD19 scFv knocked-in at CD3E and TAG-72 scFv at CD28
+    detail: xCELLigence 48 h cytotoxicity against CD19hi TAG-72hi CD19-OVCAR-3 with or without 7 days prior continuous antigen
+      exposure (CD19/CD3e + TAG-72/CD28 dual FP vs CD19/CD3e FP, CD19 CAR-T, and NT)
+    delivery:
+      mode: in_culture
