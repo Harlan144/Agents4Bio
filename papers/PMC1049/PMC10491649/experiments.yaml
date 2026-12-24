@@ -1,0 +1,323 @@
+schema_version: '0.4'
+paper_id: PMC10491649
+models:
+- model_id: m_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cacna2d1
+      id: ENSMUSG00000040118
+    detail: constitutive germline Cacna2d1 (alpha2delta-1) knockout
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cacna2d1
+      id: ENSMUSG00000040118
+    detail: adult ACC->DMS circuit-specific conditional knockout (Cacna2d1 f/f with DMS WGA-Dre and ACC rox-STOP-rox Cre)
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: anterior cingulate cortex
+      id: UBERON:0009835
+  models_disease: []
+contexts:
+- context_id: ctx_wt_behav
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: healthy
+- context_id: ctx_wt_cortex
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: healthy
+- context_id: ctx_wt_acc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: anterior cingulate cortex
+    id: UBERON:0009835
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: healthy
+- context_id: ctx_wt_dms
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dorsal striatum
+    id: UBERON:0005382
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: healthy
+- context_id: ctx_wt_acc_slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: anterior cingulate cortex
+    id: UBERON:0009835
+  cell_type:
+  - kind: cell_type
+    label: pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J; Rosa(STOP)loxP-tdTomato
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: healthy
+- context_id: ctx_ko_acc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: anterior cingulate cortex
+    id: UBERON:0009835
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_ko
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: null
+- context_id: ctx_cko_acc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: anterior cingulate cortex
+    id: UBERON:0009835
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_cko
+  strain_or_population: C57BL/6J; Rosa(STOP)loxP-tdTomato
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: null
+- context_id: ctx_cko_acc_slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: anterior cingulate cortex
+    id: UBERON:0009835
+  cell_type:
+  - kind: cell_type
+    label: pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  model_id: m_cko
+  strain_or_population: C57BL/6J; Rosa(STOP)loxP-tdTomato
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: null
+- context_id: ctx_cko_behav
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_cko
+  strain_or_population: C57BL/6J; Rosa(STOP)loxP-tdTomato
+  sex: mixed
+  age_or_stage: 3-5 months old (adult)
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1c-d, Supplementary Fig. 1a-g
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_behav
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e02
+  locator: Fig. 1e-f, Supplementary Fig. 1h-l
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_cortex
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e03
+  locator: Fig. 1g-i, Supplementary Fig. 1m-p
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE169392
+  datasets:
+  - dataset_id: GSE169392
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of microdissected anterior cingulate cortex from trained (n=6) and untrained (n=5) C57BL/6J
+      mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 2a-b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e05
+  locator: Fig. 2d-e, Supplementary Fig. 2b-f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Fig. 2e (DMS)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_dms
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 2h-j
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc_slice
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 3b-c, Fig. 3e-f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e09
+  locator: Fig. 3d, Fig. 3f (KO trained vs untrained)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_ko_acc
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 4b-j, Supplementary Fig. 4a-o
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_behav
+  reported_n: 47
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 5b-j, Supplementary Fig. 5a-m
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_behav
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Fig. 6b-d, Fig. 6g-i
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc_slice
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e13
+  locator: Fig. 6e-f, Supplementary Fig. 6a-d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_acc
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14
+  locator: Fig. 6j-l
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_acc_slice
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15
+  locator: Fig. 7c-e (WT +/+ ChR2)
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_behav
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 7c-e (cKO f/f ChR2)
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_cko_behav
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e17
+  locator: Fig. 8b-j, Supplementary Fig. 8a-h
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_behav
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
