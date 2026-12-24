@@ -1,0 +1,309 @@
+schema_version: '0.4'
+paper_id: PMC10611791
+models:
+- model_id: m_rag2_kiko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: RAG2-SCID (T-B- severe combined immunodeficiency)
+      id: MONDO:0017855
+    quote: We aimed to utilize the KI-KO strategy to engineer genotypes via multiplex HDR in HD-derived CD34+ HSPCs to simulate the therapeutic outcome of RAG2-SCID single-allelic correction following a gene-editing-based treatment.
+contexts:
+- context_id: ctx_cb_hspc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical cord blood
+    id: UBERON:0012168
+  cell_type:
+  - kind: cell_type
+    label: CD34+ hematopoietic stem and progenitor cell
+    id: CL:0000037
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: neonatal cord blood
+  disease_state: healthy
+- context_id: ctx_rag2_kiko_ivtd
+  taxon: NCBITaxon:9606
+  model_id: m_rag2_kiko
+  anatomy:
+  - kind: anatomy
+    label: umbilical cord blood
+    id: UBERON:0012168
+  cell_type:
+  - kind: cell_type
+    label: CD34+ hematopoietic stem and progenitor cell
+    id: CL:0000037
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: neonatal cord blood HSPCs differentiated in IVTD (days 0 to 28)
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B, D, E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9/rAAV6 RAG2 CDS replacement with 1,600 bp distal homology arm (CDSR_GFP-BGHpA_400x1600)
+    delivery:
+      mode: in_culture
+  reported_n: CSI_400x400 N=11, CDSR_400x400 N=10, CDSR_400x800 N=11, CDSR_400x1600 N=14 donors
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e02
+  locator: Fig. 1C
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9/rAAV6 RAG2 CDS replacement with 1,600 bp distal homology arm (CDSR_GFP-BGHpA_400x1600)
+    delivery:
+      mode: in_culture
+  reported_n: CSI_400x400 N=5, CDSR_400x400 N=6, CDSR_400x800 N=5, CDSR_400x1600 N=10 donors (CRISPR+AAV)
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e03
+  locator: Supplementary Fig. 3B-E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RAG1
+      id: ENSG00000166349
+    detail: CRISPR-Cas9/rAAV6 RAG1 complete CDS replacement (3,112 bp) with extended homology arms
+    delivery:
+      mode: in_culture
+  reported_n: not reported in main text
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 2B, D, E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9/rAAV6 RAG2 CDS replacement with synthetic WPRE-BGHpA 3' UTR (CDSR_GFP-WPRE-BGHpA_400x1600)
+    delivery:
+      mode: in_culture
+  reported_n: NoBGHpA N=9, BGHpA N=14, WPRE-BGHpA N=7 donors
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e05
+  locator: Fig. 2C
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9/rAAV6 RAG2 CDS replacement with synthetic WPRE-BGHpA 3' UTR (CDSR_GFP-WPRE-BGHpA_400x1600)
+    delivery:
+      mode: in_culture
+  reported_n: NoBGHpA N=6, BGHpA N=10, WPRE-BGHpA N=7 donors (CRISPR+AAV)
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Supplementary Table 4
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation via CDS replacement with endogenous 3' UTR (CDSR_Corr_Endo3'UTR) and second-allele disruption
+    delivery:
+      mode: in_culture
+  reported_n: not reported in main text
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA926613
+  datasets:
+  - dataset_id: PRJNA926613
+    repository: SRA
+    use: deposited
+    described_as: TRB and TRG TCR repertoire deep-sequencing data, ITR-seq, and ONT Cas9-targeted long-read sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Supplementary Fig. 6C-I; Supplementary Fig. 7
+  assay: OBI:0000626
+  design: controlled_laboratory_experiment
+  context_id: ctx_cb_hspc
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation via CDS replacement with endogenous 3' UTR (CDSR_Corr_Endo3'UTR) and second-allele disruption
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA926613
+  datasets:
+  - dataset_id: PRJNA926613
+    repository: SRA
+    use: deposited
+    described_as: TRB and TRG TCR repertoire deep-sequencing data, ITR-seq, and ONT Cas9-targeted long-read sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Fig. 3C
+  assay: UNRESOLVED:droplet digital PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: Endo3'UTR N=9, BGHpA N=5, WPRE-BGHpA N=10 donors
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e09
+  locator: Fig. 3B, D, E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: 'day 14: Endo3''UTR N=10, BGHpA N=6, WPRE-BGHpA N=11; day 28: Endo3''UTR N=6, BGHpA N=5, WPRE-BGHpA N=6 donors'
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 4A, B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 4C, D, E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: Mock N=6, CSI_Corr N=5, Endo3'UTR N=6, BGHpA N=5, WPRE-BGHpA N=6 donors
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Supplementary Fig. 10E
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: not reported in main text
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 5A, B, C; Supplementary Fig. 12
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag2_kiko_ivtd
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: biallelic KI-KO RAG2 correction simulation expressing dcoRAG2 cDNA across CSI and CDSR donors
+  reported_n: TRB N=3 per group; TRG Mock N=3, CSI_Corr N=3, Endo3'UTR N=4, BGHpA N=3, WPRE-BGHpA N=4 donors
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA926613
+  datasets:
+  - dataset_id: PRJNA926613
+    repository: SRA
+    use: deposited
+    described_as: TRB and TRG TCR repertoire deep-sequencing data, ITR-seq, and ONT Cas9-targeted long-read sequencing data
+    source_kind: repository
+    locatable: true
