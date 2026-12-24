@@ -1,5 +1,31 @@
 schema_version: "0.4"
 paper_id: "PMC13894467"
-models: []
-contexts: [{context_id: ctx1, taxon: "NCBITaxon:9606", anatomy: ["lung"], cell_type: [], model_system: human_in_vivo, sex: mixed, age_or_stage: adult}]
-experiments: [{experiment_id: e01, locator: "Figure 1", assay: "UNRESOLVED:Western blot", design: case_control, context_id: ctx1, reported_n: 40, reported_unit: patient, data_availability: {kind: not_deposited, accession_or_file: null}}]
+models:
+  - model_id: m1
+    taxon: "NCBITaxon:9606"
+    perturbations:
+      - action: knockdown
+        entity:
+          kind: gene
+          label: BHLHE40
+          id: ENSG00000134516
+    delivery:
+      mode: in_culture
+contexts:
+  - context_id: ctx1
+    taxon: "NCBITaxon:9606"
+    anatomy: ["lung"]
+    cell_type: ["fibroblast"]
+    model_system: human_primary_ex_vivo
+    sex: mixed
+    age_or_stage: adult
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1"
+    assay: "OBI:0000570"
+    design: controlled_laboratory_experiment
+    context_id: ctx1
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
