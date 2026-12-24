@@ -1,0 +1,700 @@
+schema_version: '0.4'
+paper_id: PMC11297012
+models:
+- model_id: m_mettl3_ko_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Vil-CreERT2
+      cell_type:
+      - kind: cell_type
+        label: intestinal epithelial cell
+        id: CL:0002563
+  models_disease: []
+- model_id: m_mettl3_ko_organoid
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: 4-OHT-induced Mettl3 knockout in Vil-CreERT2;Mettl3fl/fl intestinal organoids
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_jejunum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: jejunum
+    id: UBERON:0002115
+  - kind: anatomy
+    label: jejunal epithelium
+    id: UBERON:0000400
+  - kind: anatomy
+    label: crypt of Lieberkuhn
+    id: UBERON:0001983
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2-4 months
+  disease_state: healthy
+- context_id: ctx_mouse_isc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  - kind: anatomy
+    label: crypt of Lieberkuhn
+    id: UBERON:0001983
+  cell_type:
+  - kind: cell_type
+    label: intestinal crypt stem cell
+    id: CL:0002250
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2-4 months
+  disease_state: healthy
+- context_id: ctx_organoid_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  - kind: anatomy
+    label: crypt of Lieberkuhn
+    id: UBERON:0001983
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 2-4 months
+  disease_state: healthy
+- context_id: ctx_organoid_mettl3ko
+  taxon: NCBITaxon:10090
+  model_id: m_mettl3_ko_organoid
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  - kind: anatomy
+    label: crypt of Lieberkuhn
+    id: UBERON:0001983
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 2-4 months
+- context_id: ctx_mouse_jejunum_mettl3ko
+  taxon: NCBITaxon:10090
+  model_id: m_mettl3_ko_mouse
+  anatomy:
+  - kind: anatomy
+    label: jejunum
+    id: UBERON:0002115
+  - kind: anatomy
+    label: jejunal epithelium
+    id: UBERON:0000400
+  - kind: anatomy
+    label: crypt of Lieberkuhn
+    id: UBERON:0001983
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A, B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1C, D
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_isc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE186917
+  datasets:
+  - dataset_id: GSE186917
+    repository: GEO
+    use: reused
+    described_as: scRNA-seq, MeRIP-seq, ATAC-seq, and bulk RNA-seq of control and Mettl3-KO mouse intestinal epithelium (Liu et al. 2023)
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: 4-OHT-induced Mettl3 knockout in Vil-CreERT2;Mettl3fl/fl intestinal organoids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1G
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 1H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 2A, B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: necrostatin-1
+      dose:
+        value: 5
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: z-VAD-FMK
+        id: CHEBI:137045
+      dose:
+        value: 10
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: GSK'872
+      dose:
+        value: 10
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: disulfiram
+        id: CHEBI:4659
+      dose:
+        value: 5
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Ac-FLTD-CMK
+      dose:
+        value: 10
+        unit: uM
+    detail: Cell death inhibitor panel in 4-OHT-induced Mettl3-KO intestinal organoids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 2C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: necrostatin-1
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 2D
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: necrostatin-1
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262282
+  datasets:
+  - dataset_id: GSE262282
+    repository: GEO
+    use: deposited
+    described_as: CUT&Tag ChIP-seq of ATF3 and bulk RNA-seq of Nec-1-treated Mettl3-KO intestinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Fig. 3B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_isc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Lgr5-CreERT2;Mettl3fl/fl tamoxifen-induced ISC knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Lgr5-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal crypt stem cell
+          id: CL:0002250
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3C
+  assay: EFO:0008803
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_isc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mettl3
+      id: ENSMUSG00000022160
+    detail: Vil-CreERT2;Mettl3fl/fl tamoxifen-induced IEC-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: intestinal epithelial cell
+          id: CL:0002563
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE186917
+  datasets:
+  - dataset_id: GSE186917
+    repository: GEO
+    use: reused
+    described_as: scRNA-seq, MeRIP-seq, ATAC-seq, and bulk RNA-seq of control and Mettl3-KO mouse intestinal epithelium (Liu et al. 2023)
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Fig. 3D
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Atf3
+        id: ENSMUSG00000026628
+      detail: AAV-mediated CRISPR/Cas9 knockout of Atf3
+    - action: knockout
+      entity:
+        kind: gene
+        label: c-Jun (Jun)
+        id: ENSMUSG00000052684
+      detail: AAV-mediated CRISPR/Cas9 knockout of c-Jun
+    detail: AAV-mediated CRISPR knockout of Atf3 or c-Jun in irradiated Cas9-expressing intestinal organoids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 3E
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Atf3
+        id: ENSMUSG00000026628
+      detail: retroviral or lentiviral overexpression of mouse Atf3
+    - action: overexpression
+      entity:
+        kind: gene
+        label: c-Jun (Jun)
+        id: ENSMUSG00000052684
+      detail: retroviral overexpression of mouse c-Jun
+    detail: Retroviral overexpression of Atf3, c-Jun, or both in 4-OHT-induced Mettl3-KO organoids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: retroviral or lentiviral overexpression of mouse Atf3
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 4A, B
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: retroviral or lentiviral overexpression of mouse Atf3
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262282
+  datasets:
+  - dataset_id: GSE262282
+    repository: GEO
+    use: deposited
+    described_as: CUT&Tag ChIP-seq of ATF3 and bulk RNA-seq of Nec-1-treated Mettl3-KO intestinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE186917
+    repository: GEO
+    use: reused
+    described_as: scRNA-seq, MeRIP-seq, ATAC-seq, and bulk RNA-seq of control and Mettl3-KO mouse intestinal epithelium (Liu et al. 2023)
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Fig. 4C
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 4D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: retroviral or lentiviral overexpression of mouse Atf3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 4E
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cflar
+      id: ENSMUSG00000026031
+    detail: lentiviral CRISPR/Cas9 knockout of Cflar
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 4F
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cflar
+      id: ENSMUSG00000026031
+    detail: retroviral overexpression of mouse Cflar
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 4G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cflar
+      id: ENSMUSG00000026031
+    detail: retroviral overexpression of mouse Cflar
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. S5A
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid_mettl3ko
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Ripk1 knockdown in Mettl3-KO intestinal organoids
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 5A
+  assay: OBI:0200194
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum_mettl3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: K45A kinase-dead knockin mutation
+    delivery:
+      mode: germline
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 5B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum_mettl3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: K45A kinase-dead knockin mutation
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 5C, D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_jejunum_mettl3ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: K45A kinase-dead knockin mutation
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

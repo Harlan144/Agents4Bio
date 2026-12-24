@@ -1,0 +1,1337 @@
+schema_version: '0.4'
+paper_id: PMC11282193
+models:
+- model_id: mod_tg_mst1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Stk4 (Mst1)
+      id: ENSMUSG00000018209
+    detail: cardiac-specific Tg-Mst1
+  delivery:
+    mode: conditional
+    driver:
+      label: Myh6 (alpha-MHC)
+      cell_type:
+      - kind: cell_type
+        label: cardiomyocyte
+        id: CL:0000746
+  models_disease:
+  - disease:
+      kind: disease
+      label: dilated cardiomyopathy
+      id: MONDO:0005021
+    quote: Mst1 overexpression in the heart causes cardiac dysfunction and DCM in mice25.
+contexts:
+- context_id: ctx_nrcm
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Wistar (Crl:(WI)BR)
+  sex: not_reported
+  age_or_stage: 1-day-old neonate
+  disease_state: healthy
+- context_id: ctx_mouse_heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult (70-90 days)
+  disease_state: healthy
+- context_id: ctx_mouse_tg_mst1
+  taxon: NCBITaxon:10090
+  model_id: mod_tg_mst1
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult (70-90 days)
+  disease_state: null
+- context_id: ctx_cellfree_mouse
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_cellfree_human
+  taxon: NCBITaxon:9606
+  co_taxa:
+  - NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: treatment
+      entity:
+        kind: chemical
+        label: H2O2
+        id: CHEBI:16240
+      dose:
+        value: 10
+        unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e02
+  locator: Fig. 1b
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e03
+  locator: Fig. 1c
+  assay: UNRESOLVED:GST pull-down binding assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_mouse
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: Mst1
+      id: ENSMUSG00000018209
+    detail: recombinant active Mst1 kinase
+    delivery:
+      mode: not_stated
+- experiment_id: e04
+  locator: Fig. 1d
+  assay: UNRESOLVED:in vitro kinase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_mouse
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: Mst1
+      id: ENSMUSG00000018209
+    detail: recombinant active Mst1 kinase
+    delivery:
+      mode: not_stated
+- experiment_id: e05
+  locator: Fig. 1e
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: FoxO1 phospho-resistant mutant S209A/S215A/S218A/T228A/S232A/S243A (FoxO1-PR)
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Fig. 1f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: myocardial ischemia/reperfusion (I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: intramyocardial Ad-FoxO1-PR (S209A/S215A/S218A/T228A/S232A/S243A)
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart left ventricle
+        id: UBERON:0002084
+- experiment_id: e07
+  locator: Fig. 2a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: systemic Mst1-KO
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific dominant-negative Tg-DN-Mst1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    delivery:
+      mode: germline
+- experiment_id: e08
+  locator: Fig. 2b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: systemic Mst1-KO
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific dominant-negative Tg-DN-Mst1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    delivery:
+      mode: germline
+- experiment_id: e09
+  locator: Fig. 2c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: systemic Mst1-KO
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific dominant-negative Tg-DN-Mst1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    delivery:
+      mode: germline
+- experiment_id: e10
+  locator: Fig. 2d
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Fig. 2e
+  assay: UNRESOLVED:double-stranded DNA pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_mouse
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: Mst1
+        id: ENSMUSG00000018209
+      detail: recombinant active Mst1 kinase
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: recombinant FoxO1 phospho-resistant mutant S209A/S215A/S218A/T228A/S232A/S243A (FoxO1-PR)
+    delivery:
+      mode: not_stated
+- experiment_id: e12
+  locator: Fig. 2f
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_mouse
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: Mst1
+        id: ENSMUSG00000018209
+      detail: recombinant active Mst1 kinase
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: recombinant FoxO1 phospho-resistant mutant S209A/S215A/S218A/T228A/S232A/S243A (FoxO1-PR)
+    delivery:
+      mode: not_stated
+- experiment_id: e13
+  locator: Fig. 3a
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: treatment
+      entity:
+        kind: chemical
+        label: H2O2
+        id: CHEBI:16240
+      dose:
+        value: 10
+        unit: uM
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: Ad-FoxO1-WT
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: FoxO1 phospho-resistant mutant S209A/S215A/S218A/T228A/S232A/S243A (FoxO1-PR)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: Ad-shFoxO1
+    delivery:
+      mode: in_culture
+- experiment_id: e14a
+  locator: Fig. 3b-c
+  assay: UNRESOLVED:echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14b
+  locator: Fig. 3b-c
+  assay: UNRESOLVED:echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14c
+  locator: Fig. 3d
+  assay: UNRESOLVED:left ventricular hemodynamic catheterization
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14d
+  locator: Fig. 3d
+  assay: UNRESOLVED:left ventricular hemodynamic catheterization
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14e
+  locator: Fig. 3e
+  assay: UNRESOLVED:gravimetric lung weight to tibia length measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14f
+  locator: Fig. 3e
+  assay: UNRESOLVED:gravimetric lung weight to tibia length measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14g
+  locator: Fig. 3f
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14h
+  locator: Fig. 3f
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14i
+  locator: Fig. 3g
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14j
+  locator: Fig. 3g
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14k
+  locator: Fig. 3h
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e14l
+  locator: Fig. 3h
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Foxo1
+      id: ENSMUSG00000044167
+    detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh6 (alpha-MHC)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+- experiment_id: e15
+  locator: Fig. 4a
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213010
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: Ad-FoxO1-WT
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE213010
+    repository: GEO
+    use: deposited
+    described_as: GEO dataset deposited for microarray and ChIP-seq analyses
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE213011
+    repository: GEO
+    use: deposited
+    described_as: GEO dataset deposited for microarray and ChIP-seq analyses
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Fig. 4b
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Fig. 4c
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Stk4 (Mst1)
+      id: ENSRNOG00000013529
+    detail: Ad-Mst1 or pcDNA3.1-Mst1
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Fig. 5a
+  assay: UNRESOLVED:GST pull-down binding assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: 3xFlag-FoxO1-FL
+      id: ENSMUSG00000044167
+      taxon: NCBITaxon:10090
+    delivery:
+      mode: not_stated
+- experiment_id: e19
+  locator: Fig. 5b-c
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSRNOG00000078148
+      detail: C/EBP-β Thr299Glu phospho-mimetic mutant (C/EBP-β-PM)
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Fig. 5d-e
+  assay: UNRESOLVED:in vitro kinase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: recombinant active Mst1
+      id: ENSMUSG00000018209
+      taxon: NCBITaxon:10090
+    delivery:
+      mode: not_stated
+- experiment_id: e21
+  locator: Fig. 5f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Fig. 5g
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: dominant-negative Mst1 (DN-Mst1)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSRNOG00000078148
+      detail: C/EBP-β Thr299Glu phospho-mimetic mutant (C/EBP-β-PM)
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Fig. 5h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-Mst1 or pcDNA3.1-Mst1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: Ad-FoxO1-WT
+    - action: mutation
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: FoxO1 phospho-resistant mutant S209A/S215A/S218A/T228A/S232A/S243A (FoxO1-PR)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSRNOG00000013397
+      detail: Ad-shFoxO1
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Fig. 6a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypoxia
+    time:
+      value: 4
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Fig. 6b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia
+      time:
+        value: 4
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-shMst1
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Fig. 6c
+  assay: OBI:0003757
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: hypoxia
+      time:
+        value: 4
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSRNOG00000013529
+      detail: Ad-shMst1
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Fig. 6d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nrcm
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypoxia
+    time:
+      value: 4
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: e28a
+  locator: Fig. 6e
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: prolonged myocardial ischemia
+      time:
+        value: 4
+        unit: h
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific Tg-Mst1
+    - action: mutation
+      entity:
+        kind: gene
+        label: Stk4 (Mst1)
+        id: ENSMUSG00000018209
+      detail: cardiac-specific dominant-negative Tg-DN-Mst1
+    - action: knockout
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSMUSG00000056501
+      detail: heterozygous C/EBP-β+/-
+    - action: knockout
+      entity:
+        kind: gene
+        label: Foxo1
+        id: ENSMUSG00000044167
+      detail: cardiac-specific Myh6-Cre FoxO1-cKO
+    delivery:
+      mode: germline
+- experiment_id: e28b
+  locator: Fig. 6e
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tg_mst1
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: prolonged myocardial ischemia
+      time:
+        value: 4
+        unit: h
+    - action: knockout
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSMUSG00000056501
+      detail: heterozygous C/EBP-β+/-
+    delivery:
+      mode: germline
+- experiment_id: e29
+  locator: Fig. 7a
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: myocardial ischemia
+      time:
+        value: 3
+        unit: h
+    - action: mutation
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSMUSG00000056501
+      detail: heterozygous C/EBP-β T250E phospho-mimetic knock-in (C/EBP-β-KI)
+    delivery:
+      mode: germline
+- experiment_id: e30
+  locator: Fig. 7b
+  assay: UNRESOLVED:echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: myocardial ischemia/reperfusion (I/R)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSMUSG00000056501
+      detail: heterozygous C/EBP-β T250E phospho-mimetic knock-in (C/EBP-β-KI)
+    delivery:
+      mode: germline
+- experiment_id: e31
+  locator: Fig. 7c
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data file
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Cebpb
+      id: ENSMUSG00000056501
+    detail: heterozygous C/EBP-β T250E phospho-mimetic knock-in (C/EBP-β-KI)
+    delivery:
+      mode: germline
+- experiment_id: e32
+  locator: Fig. 7d-e
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213011
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: myocardial ischemia
+      time:
+        value: 3
+        unit: h
+    - action: mutation
+      entity:
+        kind: gene
+        label: Cebpb
+        id: ENSMUSG00000056501
+      detail: heterozygous C/EBP-β T250E phospho-mimetic knock-in (C/EBP-β-KI)
+    delivery:
+      mode: germline
+  datasets:
+  - dataset_id: GSE213010
+    repository: GEO
+    use: deposited
+    described_as: GEO dataset deposited for microarray and ChIP-seq analyses
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE213011
+    repository: GEO
+    use: deposited
+    described_as: GEO dataset deposited for microarray and ChIP-seq analyses
+    source_kind: repository
+    locatable: true
