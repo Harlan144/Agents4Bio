@@ -1,0 +1,907 @@
+schema_version: '0.4'
+paper_id: PMC13361696
+claims:
+- claim_id: PMC13361696.c01
+  subject:
+    kind: rna
+    label: EZH2
+    id: ENSG00000106462
+  predicate: differs_between
+  object:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: normal lung tissue
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A
+    quote: Analysis of EZH2 mRNA levels demonstrated significant upregulation in primary tumors (n = 515) compared with normal
+      lung tissue (n = 59), indicating overexpression of EZH2 in cancer cells.
+  backed_by:
+  - e01
+  notes: EZH2 mRNA was significantly higher in primary TCGA-LUAD tumors (n = 515) than normal lung tissue (n = 59).
+- claim_id: PMC13361696.c02
+  subject:
+    kind: rna
+    label: EZH2
+    id: ENSG00000106462
+  predicate: differs_between
+  object:
+    kind: cell_line
+    label: A549
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      kind: cell_line
+      label: human bronchial epithelial cells (HBEC)
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1B
+    quote: Additionally, we have performed qRT-PCR analysis demonstrating significantly elevated EZH2 mRNA expression in A549
+      cells compared to primary human bronchial epithelial cells (HBECs), further supporting EZH2 upregulation in the context
+      of lung malignancy.
+  backed_by:
+  - e02
+  notes: EZH2 mRNA was elevated in A549 cells relative to non-malignant HBEC reference (*** p < 0.001 in Figure 1B legend).
+- claim_id: PMC13361696.c03
+  subject:
+    kind: gene_set
+    label: EZH2-high LUAD differentially expressed genes
+    defined_as: genes coordinately upregulated in EZH2-high TCGA-LUAD tumors
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell cycle
+    id: GO:0007049
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: EZH2-low LUAD tumors
+  significance: significant
+  reported_stats:
+    p_adjust:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C,D
+    quote: Gene Set Enrichment Analysis (GSEA), encompassing Gene Ontology (biological processes) and KEGG pathways, demonstrated
+      that high EZH2 expression is associated with enrichment of pathways related to cell cycle progression, including DNA
+      replication, chromosome segregation, and RNA transport.
+  backed_by:
+  - e01
+  notes: GSEA (GO biological processes and KEGG) in EZH2-high LUAD showed enrichment of cell cycle progression, DNA replication,
+    chromosome segregation and RNA transport pathways (FDR < 0.05).
+- claim_id: PMC13361696.c04
+  subject:
+    kind: gene_set
+    label: EZH2-high LUAD differentially expressed genes
+    defined_as: genes coordinately upregulated in EZH2-high TCGA-LUAD tumors
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: xenobiotic metabolic process
+    id: GO:0006805
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: EZH2-low LUAD tumors
+  significance: significant
+  reported_stats:
+    p_adjust:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1D
+    quote: In contrast, EZH2 expression exhibited an inverse correlation with metabolic and microenvironmental processes (Figure
+      1).
+  backed_by:
+  - e01
+  notes: Negative NES pathways in Figure 1D include xenobiotic metabolism, cell adhesion molecules, complement and coagulation
+    cascades, and lysosome; EZH2 expression was inversely correlated with metabolic and microenvironmental processes.
+- claim_id: PMC13361696.c05
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cytotoxicity
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: not_reported
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A,B
+    quote: In parallel, LDH release remained minimal and comparable to control conditions (Figure 2B), indicating maintenance
+      of membrane integrity and absence of overt cytotoxicity.
+  backed_by:
+  - e03
+  notes: XTT metabolic activity was largely preserved across most concentrations with >30% decrease only in A549 at highest
+    doses; LDH release remained minimal and comparable to control.
+- claim_id: PMC13361696.c06
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 10
+      unit: day
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A,B
+    quote: Following 10 days of continuous treatment, colony formation assays demonstrated a marked reduction in both colony
+      size and density following treatment with MS1943 (Figure 3A,B,D).
+  backed_by:
+  - e04
+  notes: MS1943 reduced colony size and density in 10-day colony formation assays (*** p < 0.001).
+- claim_id: PMC13361696.c07
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: decreases
+  object:
+    kind: rna
+    label: MKI67
+    id: ENSG00000148773
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Consistently, analysis of MKI67 expression revealed significant downregulation at the mRNA level following EZH2
+      targeting (Figure 3C), further supporting reduced proliferative activity.
+  backed_by:
+  - e05
+  notes: MKI67 mRNA was significantly downregulated after EPZ6438 (** p < 0.01) and MS1943 (*** p < 0.001).
+- claim_id: PMC13361696.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EPZ6438
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 10
+      unit: day
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: colony formation
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A,B
+    quote: Although EPZ6438 significantly reduced MKI67 expression at the transcript level, this effect was not accompanied
+      by a statistically significant decrease in colony formation, suggesting that catalytic inhibition alone may be insufficient
+      to suppress clonogenic growth in A549 cells.
+  backed_by:
+  - e04
+  notes: EPZ6438 reduced MKI67 transcript but did not significantly decrease colony formation.
+- claim_id: PMC13361696.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cell migration
+    id: GO:0016477
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A,B
+    quote: Quantitative analysis confirmed a significant reduction in migration in both treatment groups compared with control,
+      with the strongest inhibitory effect observed following EZH2 degradation by MS1943 (Figure 4B).
+  backed_by:
+  - e06
+  notes: Wound healing closure was significantly delayed by both EPZ6438 (* p < 0.05) and MS1943 (*** p < 0.001), with strongest
+    inhibition after MS1943.
+- claim_id: PMC13361696.c10
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: decreases
+  object:
+    kind: protein
+    label: VIM
+    id: ENSG00000026025
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: Quantitative immunofluorescence analysis of vimentin revealed reduced expression following EZH2 targeting (Figure
+      4C), suggesting attenuation of a mesenchymal-like phenotype associated with reduced migratory plasticity.
+  backed_by:
+  - e07
+  notes: Vimentin immunofluorescence intensity was reduced after EPZ6438 (* p < 0.05) and MS1943 (** p < 0.01).
+- claim_id: PMC13361696.c11
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: sphere formation
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A,B
+    quote: Quantitative analysis confirmed a significant reduction in sphere-forming capacity in the MS1943-treated group
+      compared with control (Figure 5B), indicating impaired self-renewal potential.
+  backed_by:
+  - e08
+  notes: Sphere number per 5000 seeded cells was reduced by MS1943 (*** p < 0.001).
+- claim_id: PMC13361696.c12
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: decreases
+  object:
+    kind: rna
+    label: SOX2
+    id: ENSG00000181449
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: Consistently, expression analysis of SOX2, a key stemness marker, demonstrated significant downregulation following
+      EZH2 degradation (Figure 5C).
+  backed_by:
+  - e05
+  notes: SOX2 mRNA was significantly downregulated after EZH2 degradation by MS1943 (** p < 0.01).
+- claim_id: PMC13361696.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EPZ6438
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: sphere formation
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B,C
+    quote: In contrast, EPZ6438 treatment did not produce a statistically significant reduction in sphere-forming capacity
+      or SOX2 expression under the experimental conditions applied, suggesting that maintenance of stemness-associated transcriptional
+      programs may depend not only on canonical H3K27me3-mediated repression but also on non-canonical EZH2 functions that
+      are more effectively disrupted by targeted protein degradation.
+  backed_by:
+  - e08
+  notes: EPZ6438 did not produce a statistically significant reduction in sphere-forming capacity or SOX2 expression under
+    these conditions.
+- claim_id: PMC13361696.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: decreases
+  object:
+    kind: protein
+    label: EZH2
+    id: ENSG00000106462
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A,B
+    quote: Western blot analysis demonstrated reduced EZH2 protein levels following MS1943 treatment, as indicated by weaker
+      EZH2 bands compared with control and EPZ6438-treated cells.
+  backed_by:
+  - e09
+  notes: Western blot showed reduced EZH2 protein after MS1943 and densitometry confirmed a significant decrease (* p < 0.05).
+- claim_id: PMC13361696.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: increases
+  object:
+    kind: protein
+    label: CDKN2A
+    id: ENSG00000147889
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A,B
+    quote: This was accompanied by a marked increase in the intensity of p16 and p21 bands, consistent with acquisition of
+      features associated with a senescence-like cytostatic phenotype (Figure 6A,B).
+  backed_by:
+  - e09
+  notes: MS1943 increased p16 protein band intensity significantly (* p < 0.05); EPZ6438 did not.
+- claim_id: PMC13361696.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: protein
+    label: CDKN1A
+    id: ENSG00000124762
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A,B
+    quote: Densitometric analysis confirmed a significant decrease in EZH2 protein levels alongside upregulation of p16 and
+      p21 in the MS1943-treated group, whereas in EPZ6438-treated cells only p21 expression was significantly increased (Figure
+      6B).
+  backed_by:
+  - e09
+  notes: p21 protein was significantly increased by both compounds, with EPZ6438 and MS1943 reaching *** p < 0.001 in Figure
+    6B; only MS1943 increased p16.
+- claim_id: PMC13361696.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: p16 and p21 immunofluorescence-positive cells
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7A,B
+    quote: Both p16 and p21 displayed increased staining intensity and a higher proportion of positive cells following EZH2
+      targeting, most prominently in the MS1943-treated group (Figure 7A,B).
+  backed_by:
+  - e10
+  notes: Both p16 and p21 showed increased staining intensity and higher proportion of positive cells after EZH2 targeting,
+    most prominently with MS1943; Figure 7A,B mark significant increases.
+- claim_id: PMC13361696.c18
+  subject:
+    kind: protein
+    label: HMGB1
+    id: ENSG00000189403
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: extracellular space
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: Concurrently, HMGB1 demonstrated reduced intracellular localization accompanied by increased extracellular signal
+      (Figure 7C), consistent with acquisition of a senescence-associated chromatin remodeling phenotype.
+  backed_by:
+  - e10
+  notes: After EZH2 targeting, HMGB1 showed reduced intracellular localization and increased extracellular signal, consistent
+    with senescence-associated chromatin remodeling.
+- claim_id: PMC13361696.c19
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MS1943
+    dose:
+      value: 4
+      unit: uM
+    time:
+      value: 72
+      unit: h
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: G0/G1 cell cycle arrest
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8A,B
+    quote: Flow cytometric cell cycle analysis demonstrated that treatment of A549 cells with the EZH2 degrader MS1943 induced
+      pronounced accumulation of cells in the G0/G1 phase, accompanied by a reduction in S-phase and G2/M populations, consistent
+      with acquisition of a cytostatic G1-arrested phenotype commonly associated with senescence-like cellular remodeling
+      (Figure 8A,B) [45].
+  backed_by:
+  - e11
+  notes: MS1943 induced pronounced G0/G1 accumulation with reduced S and G2/M populations (* p < 0.05 in Figure 8B); EPZ6438
+    caused more modest changes.
+- claim_id: PMC13361696.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: beta-galactosidase-positive cells
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8C,D
+    quote: Β-galactosidase (β-Gal) staining demonstrated a significant increase in the proportion of β-Gal-positive cells
+      following EZH2 targeting, with the strongest effect observed in the MS1943-treated group (Figure 8C,D).
+  backed_by:
+  - e12
+  notes: The proportion of beta-galactosidase-positive cells increased significantly with strongest effect after MS1943 (***
+    p < 0.001 for both treatments in Figure 8C).
+- claim_id: PMC13361696.c21
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: rna
+    label: IL6
+    id: ENSG00000136244
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9A
+    quote: RT-qPCR analysis of A549 cells demonstrated significant upregulation of pro-inflammatory cytokines commonly associated
+      with the senescence-associated secretory phenotype-like response (Figure 9A).
+  backed_by:
+  - e05
+  notes: RT-qPCR showed significant upregulation of SASP-associated cytokines; Figure 9A marks IL6 *** p < 0.001 for both
+    EPZ6438 and MS1943.
+- claim_id: PMC13361696.c22
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: rna
+    label: CCL2
+    id: ENSG00000108691
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9A
+    quote: RT-qPCR analysis of A549 cells demonstrated significant upregulation of pro-inflammatory cytokines commonly associated
+      with the senescence-associated secretory phenotype-like response (Figure 9A).
+  backed_by:
+  - e05
+  notes: Figure 9A marks CCL2 *** p < 0.001 for EPZ6438 and * p < 0.05 for MS1943.
+- claim_id: PMC13361696.c23
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: rna
+    label: CXCL8
+    id: ENSG00000169429
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9A
+    quote: RT-qPCR analysis of A549 cells demonstrated significant upregulation of pro-inflammatory cytokines commonly associated
+      with the senescence-associated secretory phenotype-like response (Figure 9A).
+  backed_by:
+  - e05
+  notes: Figure 9A marks CXCL8 *** p < 0.001 for both EPZ6438 and MS1943.
+- claim_id: PMC13361696.c24
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned medium from MS1943-treated A549 cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: cancer-associated fibroblast activation markers alpha-SMA and COL1A1
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control primary murine lung fibroblasts
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9B,C
+    quote: Immunofluorescence analysis revealed increased αSMA and COL1A1 staining, with the most pronounced effects observed
+      in fibroblasts exposed to conditioned medium from MS1943-treated cells (Figure 9B,C).
+  backed_by:
+  - e13
+  notes: Conditioned medium from EZH2-targeted A549 cells increased alpha-SMA and COL1A1 staining in primary murine lung fibroblasts,
+    most pronounced for MS1943; Figure 9B,C mark significant increases for MS1943.
+- claim_id: PMC13361696.c25
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: BAX/BCL2 ratio
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 10A
+    quote: Analysis of apoptosis-related markers in A549 cells revealed decreased BAX expression and increased BCL2 levels
+      following EZH2 targeting, resulting in a reduced BAX/BCL2 ratio (Figure 10A).
+  backed_by:
+  - e05
+  notes: EZH2 targeting decreased BAX and increased BCL2 expression, reducing the BAX/BCL2 ratio (Figure 10A stars, * to ***).
+- claim_id: PMC13361696.c26
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: canonical apoptotic pathway activation
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: staurosporine positive control
+  significance: not_reported
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 10B
+    quote: Together, these results indicate that pharmacological targeting of EZH2 does not activate canonical apoptotic pathways
+      in A549 cells.
+  backed_by:
+  - e14
+  notes: Caspase-3 activity remained low after EPZ6438 or MS1943 whereas staurosporine strongly activated it; authors conclude
+    no canonical apoptotic pathway activation.
+- claim_id: PMC13361696.c27
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EZH2-targeting compounds EPZ6438 and MS1943
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: intracellular reactive oxygen species
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control A549 cells
+  significance: significant
+  reported_stats:
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 10C
+    quote: However, this effect was observed only at the highest concentrations of EPZ6438 and MS1943, suggesting induction
+      of a secondary cellular stress response rather than a primary mechanism underlying the observed phenotypic changes.
+  backed_by:
+  - e14
+  notes: DCFH-DA ROS increased significantly only at the highest concentrations (10 uM EPZ6438 * p < 0.05, 8 uM MS1943 ***
+    p < 0.001), suggesting secondary stress rather than primary mechanism.
