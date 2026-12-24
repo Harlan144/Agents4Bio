@@ -1,0 +1,1856 @@
+schema_version: '0.4'
+paper_id: PMC10806020
+models:
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db spontaneous leptin receptor mutation
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: NAFLD
+      id: MONDO:0013209
+    quote: Consistently, we also found the reduction of hepatic Zbtb18 expression in several NAFLD mice models, including db/db diabetic mice, ob/ob obese mice, and HFD-induced obese mice (Fig.
+- model_id: m_obob
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lep
+      id: ENSMUSG00000059201
+    detail: ob/ob spontaneous leptin mutation
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: NAFLD
+      id: MONDO:0013209
+    quote: Consistently, we also found the reduction of hepatic Zbtb18 expression in several NAFLD mice models, including db/db diabetic mice, ob/ob obese mice, and HFD-induced obese mice (Fig.
+- model_id: m_zbtb18_lko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+- model_id: m_fxr_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: FXR (Nr1h4) knockout
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_human_nafld_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: NAFLD
+    id: MONDO:0013209
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HepG2
+    id: CVCL_0027
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_miha
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: MIHA
+    id: CVCL_SA11
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mph
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  strain_or_population: C57BL/6J
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mph_fxrko
+  taxon: NCBITaxon:10090
+  model_id: m_fxr_ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  strain_or_population: C57BL/6J
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mph_zbtb18lko
+  taxon: NCBITaxon:10090
+  model_id: m_zbtb18_lko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  strain_or_population: C57BL/6J
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_bmdm
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  strain_or_population: C57BL/6J
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_c57_sd_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_c57_sd_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_c57_hfd_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: obesity
+    id: MONDO:0011122
+- context_id: ctx_c57_hfd_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: obesity
+    id: MONDO:0011122
+- context_id: ctx_c57_hfd_bat
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: obesity
+    id: MONDO:0011122
+- context_id: ctx_dbdb_liver
+  taxon: NCBITaxon:10090
+  model_id: m_dbdb
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_dbdb_whole
+  taxon: NCBITaxon:10090
+  model_id: m_dbdb
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_obob_liver
+  taxon: NCBITaxon:10090
+  model_id: m_obob
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_fxrko_hfd_liver
+  taxon: NCBITaxon:10090
+  model_id: m_fxr_ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_fxrko_hfd_whole
+  taxon: NCBITaxon:10090
+  model_id: m_fxr_ko
+  anatomy: []
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_zbtb18lko_hfd_liver
+  taxon: NCBITaxon:10090
+  model_id: m_zbtb18_lko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_zbtb18lko_hfd_whole
+  taxon: NCBITaxon:10090
+  model_id: m_zbtb18_lko
+  anatomy: []
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_c57_mcd_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: NASH
+    id: MONDO:0007027
+- context_id: ctx_c57_mcd_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  strain_or_population: C57BL/6J
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: NASH
+    id: MONDO:0007027
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a
+  assay: OBI:0001985
+  design: case_control
+  context_id: ctx_human_nafld_liver
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA994268
+  datasets:
+  - dataset_id: PRJNA994268
+    repository: SRA
+    use: deposited
+    described_as: Clinical NAFLD patients liver transcriptome
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE213621
+    repository: GEO
+    use: reused
+    described_as: Published NAFLD patient liver transcriptome
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE35961
+    repository: GEO
+    use: reused
+    described_as: Published mouse NAFLD model liver transcriptome
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1b
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_human_nafld_liver
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1b
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_nafld_liver
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1c
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_dbdb_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1d
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_obob_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 1e
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_c57_hfd_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 1f-g
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 660
+        unit: umol/L
+    - action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      dose:
+        value: 330
+        unit: umol/L
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 1h-i
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: n>=5 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 1j
+  assay: CHMO:0000322
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 1k-l
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Supplementary Fig. 2c-d
+  assay: UNRESOLVED:indirect calorimetry and body weight
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_sd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 2a-b
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 2c
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 2d
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_bat
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 2e
+  assay: UNRESOLVED:indirect calorimetry
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 2f-g
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 2h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 2i
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 2j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 3a-b
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 3c
+  assay: UNRESOLVED:indirect calorimetry
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 3d
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_bat
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 3e
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 3f-g
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Fig. 3h
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Fig. 3i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Fig. 3j
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 3k-l
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Fig. 3m-o
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 3p
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 4a-c
+  assay: CHMO:0001285
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Fig. 4d
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Fig. 4e-g
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 4h
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. 4i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Fig. 4j
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 4k-l
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Fig. 5a-e
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA994862
+  datasets:
+  - dataset_id: PRJNA994862
+    repository: SRA
+    use: deposited
+    described_as: RNA-seq of Ad-Zbtb18 vs Ad-Gfp MPHs
+    source_kind: repository
+    locatable: true
+- experiment_id: e39
+  locator: Fig. 5f-g
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: n>=5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Fig. 5h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Fig. 5i-j
+  assay: EFO:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA998803
+  datasets:
+  - dataset_id: PRJNA998803
+    repository: SRA
+    use: deposited
+    described_as: Zbtb18 ChIP-seq in mouse primary hepatocytes
+    source_kind: repository
+    locatable: true
+- experiment_id: e42
+  locator: Fig. 5k
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+      taxon: NCBITaxon:10090
+    detail: pcDNA3.1-Zbtb18 plasmid transfection
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: n>=5 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Fig. 5l
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_miha
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+      taxon: NCBITaxon:10090
+    detail: pcDNA3.1-Zbtb18 plasmid transfection
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: n>=5 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Fig. 5m
+  assay: EFO:0004176
+  design: case_control
+  context_id: ctx_dbdb_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e45
+  locator: Fig. 5m
+  assay: EFO:0004176
+  design: case_control
+  context_id: ctx_c57_hfd_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e46
+  locator: Fig. 5n-p
+  assay: CHMO:0000322
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph_fxrko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e47
+  locator: Fig. 5q
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph_zbtb18lko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: n>=4 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e48
+  locator: Fig. 6a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e49
+  locator: Fig. 6b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e50
+  locator: Fig. 6c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e51
+  locator: Supplementary Fig. 8a-c
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_mph
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: Ad-Zbtb18 adenovirus
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e52
+  locator: Fig. 6d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned medium from Ad-Zbtb18-infected MPHs
+    detail: hepatocyte conditioned medium
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e53
+  locator: Fig. 6e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_fxrko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e54
+  locator: Fig. 6f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_zbtb18lko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR tail vein injection
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e55
+  locator: Fig. 6g-h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned medium from Ad-Zbtb18-infected CLTC-knockout MPHs
+    detail: CLTC-deficient hepatocyte conditioned medium
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e56
+  locator: Fig. 7a-c, e, g-h, k-l
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_fxrko_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e57
+  locator: Fig. 7d, j
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_fxrko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e58
+  locator: Fig. 7f
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_fxrko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e59
+  locator: Fig. 7i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_fxrko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: AAV-Zbtb18 tail vein injection
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e60
+  locator: Fig. 8a, j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_zbtb18lko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR tail vein injection
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e61
+  locator: Fig. 8b-d, g-h, m
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_zbtb18lko_hfd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR tail vein injection
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e62
+  locator: Fig. 8e, k
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_zbtb18lko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR tail vein injection
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e63
+  locator: Fig. 8f, i, l
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_zbtb18lko_hfd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FXR (Nr1h4)
+      id: ENSMUSG00000047638
+    detail: Ad-FXR tail vein injection
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e64
+  locator: Fig. 9a-b, g
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e65
+  locator: Fig. 9c-d, h
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e66
+  locator: Fig. 9e
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e67
+  locator: Fig. 9f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knockout (Alb-Cre; Zbtb18fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e68
+  locator: Fig. 10a-b, f
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e69
+  locator: Fig. 10c-d, g
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e70
+  locator: Fig. 10e
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_mcd_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbtb18
+      id: ENSMUSG00000063659
+    detail: hepatocyte-specific Zbtb18 knock-in (Alb-Cre; Rosa26-LSL-Zbtb18)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

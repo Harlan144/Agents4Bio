@@ -1,0 +1,649 @@
+schema_version: '0.4'
+paper_id: PMC10764952
+models:
+- model_id: m_tmem63b_lacz
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: loxP-LacZ-3xSV40-polyA-loxP transcriptional stop insertion before Tmem63b exon 2 (Tmem63bLacZ/LacZ)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_tmem63b_cre_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_sfo_invivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subfornical organ
+    id: UBERON:0002219
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-12 weeks
+  strain_or_population: FVB/N or C57BL/6N
+  disease_state: healthy
+- context_id: ctx_sfo_lacz
+  taxon: NCBITaxon:10090
+  model_id: m_tmem63b_lacz
+  anatomy:
+  - kind: anatomy
+    label: subfornical organ
+    id: UBERON:0002219
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-12 weeks
+  disease_state: null
+- context_id: ctx_sfo_slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subfornical organ
+    id: UBERON:0002219
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks
+  strain_or_population: FVB/N
+  disease_state: healthy
+- context_id: ctx_sfo_slice_ko
+  taxon: NCBITaxon:10090
+  model_id: m_tmem63b_cre_ko
+  anatomy:
+  - kind: anatomy
+    label: subfornical organ
+    id: UBERON:0002219
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks
+  strain_or_population: FVB/N
+  disease_state: null
+experiments:
+- experiment_id: e01_scrna
+  locator: Supplementary Fig. S1
+  assay: OBI:0002631
+  design: in_silico_reanalysis
+  context_id: ctx_sfo_invivo
+  reported_n: 7950
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE154048
+  datasets:
+  - dataset_id: GSE154048
+    repository: GEO
+    use: reused
+    described_as: Public mouse subfornical organ scRNA-seq dataset reanalyzed for Tmem63b expression across SFO cell classes
+    source_kind: repository
+    locatable: true
+- experiment_id: e02_if_sfo
+  locator: Fig. 1a-c
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_sfo_invivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_lick_ko_wd
+  locator: Fig. 1e-f
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: germline Tmem63b-/- deletion
+    delivery:
+      mode: germline
+  reported_n: 11-14 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_lick_ko_mannitol
+  locator: Fig. 1g-h
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: germline Tmem63b-/- deletion
+    delivery:
+      mode: germline
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_lick_nestin_cko
+  locator: Supplementary Fig. S2b-e
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: nervous-system conditional knockout (Tmem63bHA-fl/HA-fl;Nestin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_lick_sfo_ko
+  locator: Fig. 2b-d
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: SFO-specific AAV-CamKII-Cre-mCherry deletion in Tmem63bHA-fl/HA-fl mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subfornical organ
+        id: UBERON:0002219
+  reported_n: 26
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_lick_sfo_rescue
+  locator: Fig. 2g-i
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_lacz
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: SFO-specific AAV-hSyn-EGFP-Cre excision of loxP-LacZ-stop cassette restoring endogenous Tmem63b expression in Tmem63bLacZ/LacZ mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subfornical organ
+        id: UBERON:0002219
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_opto_chemo_act
+  locator: Supplementary Fig. S6c-k
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: neuron
+      id: CL:0000540
+    detail: optogenetic or chemogenetic activation of SFO TMEM63B-expressing neurons
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subfornical organ
+        id: UBERON:0002219
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_chemo_sil
+  locator: Supplementary Fig. S6l-o
+  assay: UNRESOLVED:two-bottle lickometer behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: neuron
+      id: CL:0000540
+    detail: chemogenetic hM4Di silencing of SFO TMEM63B-expressing neurons
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subfornical organ
+        id: UBERON:0002219
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_fos_nacl
+  locator: Fig. 3b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_invivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_ca_hyp
+  locator: Supplementary Fig. S7a-f
+  assay: UNRESOLVED:slice calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_patch_hyp_ctrl
+  locator: Fig. 3c-e, Fig. 4a-d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypertonic ACSF stimulation (350 mOsm/L)
+    detail: 350 mOsm/L hyperosmotic ACSF adjusted with +50 mOsm/L mannitol
+    delivery:
+      mode: in_culture
+  reported_n: 37
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_patch_hyp_ko
+  locator: Fig. 3c-e, Fig. 4a-d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice_ko
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypertonic ACSF stimulation (350 mOsm/L)
+    detail: 350 mOsm/L hyperosmotic ACSF adjusted with +50 mOsm/L mannitol
+    delivery:
+      mode: in_culture
+  reported_n: 25
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14_patch_geno_base
+  locator: Fig. 3d-f, Fig. 4b-d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 62
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15_patch_excit
+  locator: Fig. 3g-h
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 19
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_patch_ttx_hyp
+  locator: Fig. 4e-f
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 27
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17_vc_hyp_ctrl
+  locator: Fig. 4g
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypertonic ACSF stimulation (350 mOsm/L)
+    detail: 350 mOsm/L hyperosmotic ACSF adjusted with +50 mOsm/L mannitol
+    delivery:
+      mode: in_culture
+  reported_n: 17
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18_vc_la3_ctrl
+  locator: Fig. 4g
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: lanthanum(3+)
+      id: CHEBI:49701
+    dose:
+      value: 0.1
+      unit: mM
+    detail: 0.1 mM LaCl3 non-selective cation channel blocker
+    delivery:
+      mode: in_culture
+  reported_n: 17
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19_vc_hyp_ko
+  locator: Fig. 4h
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice_ko
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypertonic ACSF stimulation (350 mOsm/L)
+    detail: 350 mOsm/L hyperosmotic ACSF adjusted with +50 mOsm/L mannitol
+    delivery:
+      mode: in_culture
+  reported_n: 16
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20_vc_inward_geno
+  locator: Fig. 4i
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 33
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21_input_r
+  locator: Fig. 4j-k
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 39
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22_ca_angii
+  locator: Supplementary Fig. S8a-f
+  assay: UNRESOLVED:slice calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23_patch_angii_ctrl
+  locator: Fig. 5a-b
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 14
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24_patch_angii_ko
+  locator: Fig. 5a-b
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25_patch_angii_geno
+  locator: Fig. 5c
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 29
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26_patch_hypo_ctrl
+  locator: Fig. 6a-b, d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypotonic ACSF stimulation (270 mOsm/L)
+    detail: 270 mOsm/L hypoosmotic ACSF
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27_patch_hypo_ko
+  locator: Fig. 6a-b, d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice_ko
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypotonic ACSF stimulation (270 mOsm/L)
+    detail: 270 mOsm/L hypoosmotic ACSF
+    delivery:
+      mode: in_culture
+  reported_n: 18
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28_patch_hypo_geno
+  locator: Fig. 6c-d
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 38
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29_patch_ttx_hypo
+  locator: Fig. 6e-f
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_sfo_slice
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tmem63b
+      id: ENSMUSG00000036026
+    detail: homozygous iCre-PolyA knock-in disrupting Tmem63b (Tmem63bCre/Cre)
+    delivery:
+      mode: germline
+  reported_n: 22
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
