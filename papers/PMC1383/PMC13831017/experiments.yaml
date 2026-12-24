@@ -1,0 +1,723 @@
+schema_version: '0.4'
+paper_id: PMC13831017
+models:
+- model_id: ki
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+  delivery:
+    mode: conditional
+    driver:
+      label: Cdkn1a promoter
+  models_disease: []
+- model_id: cioa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: knee joint
+      id: UBERON:0001485
+  models_disease:
+  - disease:
+      kind: disease
+      label: osteoarthritis
+      id: MONDO:0005178
+    quote: OA was induced in WT and p21+/Tert mice by two intra‐articular injections of collagenase VII (CiOA) into
+      the joint, promoting matrix remodeling and the release of degrading enzymes.
+contexts:
+- context_id: wt
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2 months at induction
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type: []
+  model_id: cioa
+  strain_or_population: C57BL/6 p21+/+
+- context_id: plus
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2 months at induction
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type: []
+  model_id: ki
+  strain_or_population: C57BL/6 p21+/Tert
+- context_id: art
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2 months at induction
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_id: ki
+  strain_or_population: C57BL/6 p21+/Tert
+- context_id: cell
+  taxon: NCBITaxon:9606
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: passages 4–8
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  cell_line:
+    kind: cell_line
+    label: C-28/I2
+    id: CVCL_0187
+- context_id: hac
+  taxon: NCBITaxon:9606
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: passage 0/1
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  disease_state:
+    kind: disease
+    label: osteoarthritis
+    id: MONDO:0005178
+  strain_or_population: Femoral condyle cartilage at total knee replacement
+- context_id: public
+  taxon: NCBITaxon:9606
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+  strain_or_population: Healthy and osteoarthritic cartilage
+experiments:
+- experiment_id: oawt
+  context_id: wt
+  locator: Figure S1B
+  assay: UNRESOLVED:Safranin-O and Fast Green histological grading
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: oaplus
+  context_id: plus
+  locator: Figure S1B
+  assay: UNRESOLVED:Safranin-O and Fast Green histological grading
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+- experiment_id: oarsi
+  context_id: plus
+  locator: Figure S1B
+  assay: UNRESOLVED:Safranin-O and Fast Green histological grading
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: clsm
+  context_id: plus
+  locator: Figure 1C
+  assay: CHMO:0000103
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: joint
+  context_id: plus
+  locator: Figure 1F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: bone
+  context_id: plus
+  locator: Figure S1D
+  assay: UNRESOLVED:micro-CT
+  design: controlled_laboratory_experiment
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: syn
+  context_id: plus
+  locator: Figure S1D
+  assay: UNRESOLVED:synovitis scoring
+  design: controlled_laboratory_experiment
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: up
+  context_id: wt
+  locator: Figure 2B
+  assay: UNRESOLVED:Reactome overrepresentation analysis
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-14217
+  datasets:
+  - repository: ArrayExpress
+    dataset_id: E-MTAB-14217
+    use: deposited
+    source_kind: repository
+    described_as: Bulk mouse whole joint RNA sequencing
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: seq
+  context_id: plus
+  locator: Figure 2C
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-14217
+  datasets:
+  - repository: ArrayExpress
+    dataset_id: E-MTAB-14217
+    use: deposited
+    source_kind: repository
+    described_as: Bulk mouse whole joint RNA sequencing
+    locatable: true
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: down
+  context_id: wt
+  locator: Figure 3B
+  assay: UNRESOLVED:Reactome overrepresentation analysis
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-14217
+  datasets:
+  - repository: ArrayExpress
+    dataset_id: E-MTAB-14217
+    use: deposited
+    source_kind: repository
+    described_as: Bulk mouse whole joint RNA sequencing
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: pcrwt
+  context_id: wt
+  locator: Figure 2D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 4 or 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: pcrki
+  context_id: plus
+  locator: Figure 2D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 4 or 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: damage
+  context_id: art
+  locator: Figure 2E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  reported_n: 4 or 5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: glyseq
+  context_id: wt
+  locator: Figure 3A
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-14217
+  datasets:
+  - repository: ArrayExpress
+    dataset_id: E-MTAB-14217
+    use: deposited
+    source_kind: repository
+    described_as: Bulk mouse whole joint RNA sequencing
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: glutwt
+  context_id: wt
+  locator: Figure 3D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: collagenase VII
+    detail: Left knee injection on days 0 and 2
+    dose:
+      value: 1
+      unit: IU
+- experiment_id: glypcr
+  context_id: plus
+  locator: Figure 3D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: glyih
+  context_id: art
+  locator: Figure 3E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  reported_n: 3 or 4 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tert
+      id: ENSMUSG00000021611
+    detail: p21+/Tert knock-in with one normal Cdkn1a allele and a p21 promoter-driven mCherry-2A-Tert allele
+- experiment_id: pan
+  context_id: hac
+  locator: Figure S2B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 4 donors in Results
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 40
+      unit: mM
+    time:
+      value: 72
+      unit: h
+    detail: Sodium L-lactate
+    delivery:
+      mode: in_culture
+- experiment_id: lacpcr
+  context_id: hac
+  locator: Figure S2C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 4 donors in Results, n=5 in legend
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 40
+      unit: mM
+    time:
+      value: 72
+      unit: h
+    detail: Sodium L-lactate
+    delivery:
+      mode: in_culture
+- experiment_id: media
+  context_id: hac
+  locator: Figure S2D
+  assay: UNRESOLVED:Lactate-Glo assay
+  design: controlled_laboratory_experiment
+  reported_n: 5 control, 5 TERT and 4 with inhibitor visible. No separate D n stated.
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: rna
+        label: TERT
+        id: ENSG00000164362
+      dose:
+        value: 0.75
+        unit: µg/mL
+      time:
+        value: 72
+        unit: h
+      detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    - action: treatment
+      entity:
+        kind: chemical
+        label: galloflavin
+      dose:
+        value: 5
+        unit: µM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: lacif
+  context_id: hac
+  locator: Figure S2E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: 3 as stated, many plotted points
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 40
+      unit: mM
+    time:
+      value: 72
+      unit: h
+    detail: Sodium L-lactate
+    delivery:
+      mode: in_culture
+- experiment_id: line
+  context_id: cell
+  locator: Figure 4B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 3 points per group
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
+- experiment_id: blot
+  context_id: cell
+  locator: Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 3 points per group
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
+- experiment_id: primary
+  context_id: hac
+  locator: Figure 4E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
+- experiment_id: stress
+  context_id: hac
+  locator: Figure 4G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
+- experiment_id: sasp
+  context_id: hac
+  locator: Figure 4H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
+- experiment_id: humanrna
+  context_id: public
+  locator: Figure S3
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  reported_n: 18 healthy and 20 OA
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE114007
+  datasets:
+  - dataset_id: GSE114007
+    repository: GEO
+    source_kind: repository
+    use: reused
+    described_as: Public human OA versus healthy cartilage expression data
+    locatable: true
+- experiment_id: p62
+  context_id: hac
+  locator: Figure S4
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: rna
+      label: TERT
+      id: ENSG00000164362
+    dose:
+      value: 0.75
+      unit: µg/mL
+    time:
+      value: 72
+      unit: h
+    detail: Human TERT mRNA in PEG-free lipid nanoparticles
+    delivery:
+      mode: in_culture
