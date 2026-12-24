@@ -1,0 +1,834 @@
+schema_version: '0.4'
+paper_id: PMC11527445
+models:
+- model_id: m_hela_g4c2_70
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: (GGGGCC)70 dual-luciferase RAN translation reporter
+      description: Doxycycline-inducible dual-luciferase cassette containing 70 GGGGCC repeats upstream of ATG-less NanoLuc in the poly-GP frame and canonical ATG-driven firefly luciferase stably integrated at the Flp-In locus
+    detail: stable Flp-In integration in HeLa cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hela_no_g4c2
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: No-G4C2-repeat dual-luciferase control reporter
+      description: Doxycycline-inducible dual-luciferase control cassette lacking GGGGCC repeats stably integrated at the Flp-In locus
+    detail: stable Flp-In integration in HeLa cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_c9_500_bac
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: C9orf72
+      id: ENSG00000147894
+      taxon: NCBITaxon:9606
+    detail: BAC transgene expressing human C9orf72 with approximately 500 GGGGCC hexanucleotide repeats (The Jackson Laboratory strain 029099)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: frontotemporal dementia and/or amyotrophic lateral sclerosis 1
+      id: MONDO:0007105
+    quote: Although this mouse model has exhibited no survival or motor deficits (42), the mice still express C9orf72 DPRs that can be used as a pathological marker for C9orf72-associated ALS/FTD (4, 42), allowing us to use it to test the efficiency of our CRISPR/Cas13d system in vivo.
+contexts:
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hela_g4c2_70
+  taxon: NCBITaxon:9606
+  model_id: m_hela_g4c2_70
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hela_no_g4c2
+  taxon: NCBITaxon:9606
+  model_id: m_hela_no_g4c2
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_c9_als_ipsc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: amyotrophic lateral sclerosis
+    id: MONDO:0004976
+- context_id: ctx_wt_ipsc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_c9_als_imn
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: amyotrophic lateral sclerosis
+    id: MONDO:0004976
+- context_id: ctx_wt_imn
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_c9_500_mouse
+  taxon: NCBITaxon:10090
+  model_id: m_c9_500_bac
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 13 months
+  disease_state: null
+- context_id: ctx_wt_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 13 months
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d targeting (GGGGCC)8-EGFP reporter
+      description: Lentiviral plasmid expressing Cas13d and crRNAs (NT20, S14, S20, S22, S24, S30, NT30) cotransfected with (GGGGCC)8-EGFP reporter
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e02
+  locator: Figure 1D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13b targeting (GGGGCC)8-EGFP reporter
+      description: Lentiviral plasmid expressing Cas13b and crRNAs (NT20, S20, S22, S24) cotransfected with (GGGGCC)8-EGFP reporter
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e03
+  locator: Supplemental Figure 1A-B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d or Cas13b targeting (GGGGCC)8-EGFP reporter
+      description: Cas13d or Cas13b constructs with repeat-targeting crRNAs cotransfected with (GGGGCC)8-EGFP reporter
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e04
+  locator: Figure 2B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_g4c2_70
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Lentivirus-transduced stable Cas13d with S24, S30, or NT30 crRNA in doxycycline-induced (GGGGCC)70 HeLa reporter cells
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e05
+  locator: Figure 2C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_no_g4c2
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Lentivirus-transduced stable Cas13d with S24, S30, or NT30 crRNA in doxycycline-induced No-G4C2-repeat control HeLa reporter cells
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e06
+  locator: Supplemental Figure 1C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_g4c2_70
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Stable Cas13d with S24, S30, or NT30 crRNA in (GGGGCC)70 HeLa reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e06b
+  locator: Supplemental Figure 1C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_no_g4c2
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Stable Cas13d with S24, S30, or NT30 crRNA in No-G4C2-repeat control HeLa reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e07
+  locator: Figure 2D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_g4c2_70
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Stable Cas13d with S24, S30, or NT30 crRNA in (GGGGCC)70 HeLa reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e07b
+  locator: Figure 2D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela_no_g4c2
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Stable Cas13d with S24, S30, or NT30 crRNA in No-G4C2-repeat control HeLa reporter cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e08
+  locator: Figure 2E
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Transient cotransfection of Cas13d (NT30, S24, S30) with GA-frame, GP-frame, GR-frame (GGGGCC)70 or No-G4C2-repeat dual-luciferase reporters
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e09
+  locator: Figure 2F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Transient cotransfection of Cas13d (NT30, S24, S30) with RAN translation reporters in HEK293 cells
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e09b
+  locator: Supplemental Figure 1F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Transient cotransfection of Cas13d (NT30, S24, S30) with RAN translation reporters in HEK293 cells
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e10
+  locator: Figure 3B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Lentiviral transduction of Cas13d with S24, S30, or NT30 crRNA followed by 7 days of puromycin selection in 4 C9-ALS patient iPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e11
+  locator: Figure 3C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR quantification of Cas13d mRNA across 4 C9-ALS patient iPSC lines transduced with NT30, S24, or S30
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e12
+  locator: Figure 3D-E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e13
+  locator: Figure 3G
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Lentiviral transduction of Cas13d with S24, S30, or NT30 crRNA in 5 C9-ALS patient iPSC-derived motor neuron lines, harvested 10 days post-transduction
+    time:
+      value: 10
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e14
+  locator: Figure 3H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR quantification of Cas13d mRNA across 5 C9-ALS patient iMN lines transduced with NT30, S24, or S30
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e15
+  locator: Figure 3I-J
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16_als_ipsc
+  locator: Supplemental Figure 2B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR of C9orf72 transcripts V1, V2, V3 in C9-ALS patient iPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16_als_imn
+  locator: Supplemental Figure 2C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR of C9orf72 transcripts V1, V2, V3 in C9-ALS patient iMN lines
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16_wt_ipsc
+  locator: Supplemental Figure 2B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR of WT C9orf72 transcripts in 4 healthy control iPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16_wt_imn
+  locator: Supplemental Figure 2C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR of WT C9orf72 transcripts in 4 healthy control iMN lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17_als_ipsc
+  locator: Supplemental Figure 2D-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Western blot of endogenous C9orf72 protein in C9-ALS patient iPSCs
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17_als_imn
+  locator: Supplemental Figure 2D-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Western blot of endogenous C9orf72 protein in C9-ALS patient iMNs
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17_wt_ipsc
+  locator: Supplemental Figure 2D-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Western blot of endogenous C9orf72 protein in 4 healthy control iPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17_wt_imn
+  locator: Supplemental Figure 2D-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Western blot of endogenous C9orf72 protein in 4 healthy control iMN lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e18
+  locator: Figure 4A-F
+  assay: UNRESOLVED:in vitro RNA cleavage denaturing PAGE assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Purified Cas13d ribonucleoprotein cleavage reaction
+      description: 0.6 uM purified Cas13d protein and 0.3 uM gRNA incubated with 40 ng/uL in vitro-transcribed target RNA at 37 C for 1 hour
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: not_stated
+  reported_n: 3
+  reported_unit: event
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e19_ipsc
+  locator: Supplemental Figure 3B-D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_ipsc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RNA FISH quantification of nuclear GGGGCC repeat RNA foci in C9-ALS patient iPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e19_imn
+  locator: Supplemental Figure 3B-D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_als_imn
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RNA FISH quantification of nuclear GGGGCC repeat RNA foci in C9-ALS patient iMN lines
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e20
+  locator: Figure 5B-C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_500_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Bilateral intracerebroventricular injection of 2 uL AAV9 (~1.5e10 vg/uL) expressing Cas13d with S24, S30, or NT30 crRNA at P0 in C9-500 BAC mice, assayed at 13 months
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e21
+  locator: Figure 5B-C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Bilateral intracerebroventricular injection of 2 uL AAV9 (~1.5e10 vg/uL) expressing Cas13d with S24, S30, or NT30 crRNA at P0 in WT mice, assayed at 13 months
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e22
+  locator: Supplemental Figure 4A
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_500_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Immunohistochemistry quantification of brain poly-GA inclusions in 13-month-old C9-500 BAC mice after P0 ICV AAV9-Cas13d delivery
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e23
+  locator: Supplemental Figure 4B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_500_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RT-qPCR of human C9orf72 transcripts (C9-V1, C9-V2, C9-V3) in 13-month-old C9-500 BAC mouse brain after P0 ICV AAV9-Cas13d delivery
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e24
+  locator: Supplemental Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_500_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: Western blot of C9orf72 protein in 13-month-old C9-500 BAC mouse brain after P0 ICV AAV9-Cas13d delivery
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e25
+  locator: Supplemental Figure 4D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_c9_500_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-CRISPR/Cas13d-S24 or Cas13d-S30
+      description: RNA FISH of GGGGCC repeat RNA foci in 13-month-old C9-500 BAC mouse brain after P0 ICV AAV9-Cas13d delivery
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral ventricle
+        id: UBERON:0002285
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
