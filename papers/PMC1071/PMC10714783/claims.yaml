@@ -1,0 +1,569 @@
+schema_version: '0.4'
+paper_id: PMC10714783
+claims:
+- claim_id: PMC10714783.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trimethoprim
+      id: CHEBI:45924
+    dose:
+      value: 50
+      unit: mg/L
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: decrease
+  context_id: ctx_ecoli_bl21
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pET24a-transformed E. coli BL21 DE3+ on KANA-only LB plate
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 1A-B
+    quote: '(A) Positive control: E. coli transformed with empty pET24a growing on a plate containing only KANA antibiotic.
+      (B) Negative control: empty E. coli BL21 DE3+ could not grow on the plate containing both KANA and TMP antibiotics.'
+  notes: Empty pET24a-transformed E. coli BL21 DE3+ grew densely on KANA-only plates (positive control, Fig 1A) but failed
+    to grow on plates supplemented with both KANA (50 mg/L) and TMP (50 mg/L) (negative control, Fig 1B).
+- claim_id: PMC10714783.c02
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: IPTG-induced dfrB10 expression from pET24a-dfrB10
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: increase
+  context_id: ctx_ecoli_bl21
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: trimethoprim
+        id: CHEBI:45924
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pET24a-transformed E. coli BL21 DE3+ on KANA+TMP plate
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 1B-C
+    quote: The transformed pET24a-dfrB10 plasmid conferred TMP resistance to E. coli strain BL21 DE3+ which was confirmed
+      after observing hundreds of colonies of E. coli growing on an LB plate containing both KANA and TMP antibiotics. The
+      expression of dfrB10 was induced by IPTG (isopropyl β-D-1-thiogalactopyranoside; Fig. 1).
+  notes: IPTG-induced expression of dfrB10 from pET24a-dfrB10 enabled E. coli BL21 DE3+ to form hundreds of colonies on LB
+    plates with kanamycin (50 mg/L) and trimethoprim (50 mg/L), comparable to the KANA-only positive control.
+- claim_id: PMC10714783.c03
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: dfrB10 expressed under AmpR promoter in pUC19(TmpR)
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: increase
+  context_id: ctx_ecoli_dh5a
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: trimethoprim
+        id: CHEBI:45924
+  comparison:
+    type: two_group
+    comparator:
+      label: untransformed E. coli DH5α on 50 mg/L TMP LB plate
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    quote: Transformation results confirmed that the resulting pUC19(TmpR) plasmid containing E. coli (DH5α) could grow on
+      an LB plate with TMP (50 mg/L) antibiotic.
+  notes: E. coli DH5α transformed with pUC19(TmpR) grew on LB agar plates containing 50 mg/L trimethoprim.
+- claim_id: PMC10714783.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trimethoprim
+      id: CHEBI:45924
+    dose:
+      min: 4
+      max: 1024
+      unit: mg/L
+    time:
+      value: 12
+      unit: h
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: bacterial culture optical density (OD600)
+  direction: decrease
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: dose_response
+    dose:
+      min: 2
+      max: 1024
+      unit: mg/L
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 3
+    quote: E. coli DH5α bearing pUC19(TmpR) plasmid could grow in the wells containing 8-128 mg/L TMP, and empty DH5α could
+      be inhibited starting from 4 mg/L.
+  notes: Growth (OD600 at 12 h) of plasmid-free E. coli DH5α was inhibited by trimethoprim starting at 4 mg/L through 1024
+    mg/L (n=6 wells per concentration).
+- claim_id: PMC10714783.c05
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: dfrB10 expressed from pUC19(TmpR) under the AmpR promoter
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: bacterial culture optical density (OD600)
+  direction: increase
+  context_id: ctx_ecoli_dh5a
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: trimethoprim
+        id: CHEBI:45924
+  comparison:
+    type: two_group
+    comparator:
+      label: plasmid-free E. coli DH5α under trimethoprim
+    time:
+      value: 12
+      unit: h
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 3
+    quote: After 12 hours of growth at 37°C, turbidity results showed that E. coli DH5α carrying pUC19(TmpR) plasmid could
+      grow in the wells containing antibiotic TMP ranging from 8 to 128 mg/L. In contrast, the empty E. coli DH5α could not
+      grow in the wells under the same drug concentration (Fig. 3).
+  notes: E. coli DH5α carrying pUC19(TmpR) grew robustly in 8-128 mg/L trimethoprim (OD600 ~0.50; n=6 wells per concentration),
+    whereas plasmid-free DH5α failed to grow.
+- claim_id: PMC10714783.c06
+  subject:
+    kind: measured_outcome
+    label: bacterial culture optical density (OD600)
+  predicate: differs_between
+  object:
+    kind: chemical
+    label: trimethoprim
+    id: CHEBI:45924
+  direction: decrease
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: two_group
+    comparator:
+      label: ampicillin (2-16 mg/L) in plasmid-free E. coli DH5α
+    time:
+      value: 12
+      unit: h
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Fig 3
+    quote: Our study found that TMP has a stronger antibacterial effect than AMP on non-resistant E. coli at low concentrations,
+      but at higher concentrations, the inhibitory effect on recombinant E. coli carrying resistant plasmids was weaker, resulting
+      in a high OD600 value.
+  notes: At low concentrations (2-16 mg/L), trimethoprim inhibited plasmid-free E. coli DH5α growth more strongly than ampicillin
+    (OD600 ~0.06 at 4-8 mg/L TMP vs ~0.29-0.36 at 4-8 mg/L AMP).
+- claim_id: PMC10714783.c07
+  subject:
+    kind: measured_outcome
+    label: bacterial culture optical density (OD600)
+  predicate: differs_between
+  object:
+    kind: other
+    label: pUC19(TmpR) E. coli DH5α under trimethoprim
+    description: E. coli DH5α carrying pUC19(TmpR) cultured under 8-512 mg/L trimethoprim
+  direction: increase
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: two_group
+    comparator:
+      label: pUC19(AmpR) E. coli DH5α under ampicillin (8-512 mg/L)
+    time:
+      value: 12
+      unit: h
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Fig 3
+    quote: Our study found that TMP has a stronger antibacterial effect than AMP on non-resistant E. coli at low concentrations,
+      but at higher concentrations, the inhibitory effect on recombinant E. coli carrying resistant plasmids was weaker, resulting
+      in a high OD600 value.
+  notes: Across 8-512 mg/L antibiotic concentrations, pUC19(TmpR)-bearing E. coli DH5α under TMP maintained higher OD600 (~0.39-0.51)
+    than pUC19(AmpR) under AMP (~0.33-0.48), before declining at 1024 mg/L TMP (OD600 ~0.27).
+- claim_id: PMC10714783.c08
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of AmpR with dfrB10 (TmpR) marker in pUC19
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: recombinant transformation colony density
+  direction: 'null'
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: two_group
+    comparator:
+      label: pUC19(AmpR) on ampicillin LB plate
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03a
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4A
+    quote: After ligation and transformation separately, recombinant colonies were grown on the LB plates containing TMP or
+      AMP, and the colony densities on the plates with the different drugs were found to be similar (Fig. 4A).
+  notes: Transformation of ligated Cox1 insert in pUC19(TmpR) on 64 mg/L TMP plates yielded similar colony density to pUC19(AmpR)
+    on 100 mg/L AMP plates.
+- claim_id: PMC10714783.c09
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of AmpR with dfrB10 (TmpR) marker in pUC19
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: recombinant cloning positive rate
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: two_group
+    comparator:
+      label: pUC19(AmpR) under ampicillin selection
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: above
+    numerator: 40
+    denominator: 40
+  magnitude: 100.0% (40/40) vs 97.5% (39/40)
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4B
+    quote: Forty colonies were picked from each AMP and TMP plate and their colony PCR results showed that 39 colonies were
+      positive for AMP group (97.5%, 39/40) and 40 colonies were positive for TMP group (100.0%, 40/40). Data were analyzed
+      using the paired samples t test, and there was no significant difference (P > 0.05) in the positive rates for cloning
+      gene by using plasmid pUC19(TmpR) or pUC19(AmpR) (Fig. 4B).
+  notes: Colony PCR of 40 colonies per group showed no statistically significant difference in Cox1 insert cloning positive
+    rate between pUC19(TmpR) (40/40, 100.0%) and pUC19(AmpR) (39/40, 97.5%; paired samples t-test, P > 0.05).
+- claim_id: PMC10714783.c10
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of KanaR with dfrB10 (TmpR) marker in pET28a-eGFP
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: bacterial eGFP fluorescence intensity
+  direction: 'null'
+  context_id: ctx_ecoli_bl21
+  comparison:
+    type: two_group
+    comparator:
+      label: pET28a-eGFP (KanaR) in E. coli BL21 DE3+
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 5A-B
+    quote: The bacterial cells were collected and observed under a fluorescence microscope, where the green fluorescence intensity
+      was found to be similar for bacteria from both sources (Fig. 5A). The intensity of fluorescence of serial-diluted bacteria
+      suspensions was closely related (Fig. 5B).
+  notes: IPTG-induced E. coli BL21 DE3+ carrying pET28a-eGFP(TmpR) showed similar green fluorescence microscopy and overlapping
+    serial-dilution fluorometry curves compared to pET28a-eGFP(KanaR).
+- claim_id: PMC10714783.c11
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of KanaR with dfrB10 (TmpR) marker in pET28a-eGFP
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: bacterial eGFP protein expression
+  direction: 'null'
+  context_id: ctx_ecoli_bl21
+  comparison:
+    type: two_group
+    comparator:
+      label: pET28a-eGFP (KanaR) in E. coli BL21 DE3+
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 5C
+    quote: The SDS-PAGE electrophoresis results also showed similar expression of eGFP protein in both sources of bacteria
+      (Fig. 5C).
+  notes: SDS-PAGE showed comparable eGFP protein band intensity in E. coli BL21 DE3+ transformed with pET28a-eGFP(TmpR) versus
+    pET28a-eGFP(KanaR).
+- claim_id: PMC10714783.c12
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of AmpR with dfrB10 (TmpR) marker in pcDNA3.1-eGFP
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: eukaryotic eGFP fluorescence intensity
+  direction: 'null'
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: pcDNA3.1-eGFP (AmpR) in HEK293 cells
+    time:
+      value: 24
+      unit: h
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6
+    quote: After 24 hours of culture, the green fluorescence intensity expressed by the transfected cells was observed under
+      a fluorescence microscope. Results showed that the intensity of green fluorescence in both types of transfected cells
+      was similar (Fig. 6).
+  notes: HEK293 cells transfected with pcDNA3.1-eGFP(TmpR) or pcDNA3.1-eGFP(AmpR) showed similar green fluorescence microscopy
+    and overlapping serial-dilution fluorescence intensity curves at 24 h.
+- claim_id: PMC10714783.c13
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: Substitution of AmpR with dfrB10 (TmpR) marker in pX330-sgRNA targeting AAVS1
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Cas9-mediated mutagenesis at the AAVS1 (PPP1R12C) locus
+    measures:
+      kind: gene
+      label: PPP1R12C
+      id: ENSG00000125503
+  direction: 'null'
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: pX330-sgRNA (AmpR) in HEK293 cells
+    time:
+      value: 72
+      unit: h
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7A-D
+    quote: PCR amplification with primer CEI-F/R followed by sequencing revealed that both plasmids induced similar mutations.
+      The PCR product was also digested with enzyme T7E1, and gel analysis showed that both plasmids generated similar hetero
+      fragments (Fig. 7).
+  notes: At 72 h post-transfection in HEK293 cells, pX330-sgRNA(TmpR) and pX330-sgRNA(AmpR) produced comparable overlapping
+    Sanger sequencing traces (vs unedited negative control in Fig 7A) and 299-bp T7E1 cleavage bands at AAVS1 (n=2 replicates
+    per group).
+- claim_id: PMC10714783.c14
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: dfrB10
+    detail: dfrB10 expressed under AmpR promoter in 988-bp minimized plasmid pTMi
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: increase
+  context_id: ctx_ecoli_dh5a
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: trimethoprim
+        id: CHEBI:45924
+  comparison:
+    type: two_group
+    comparator:
+      label: plasmid-free E. coli DH5α under trimethoprim
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    quote: This small plasmid can self-replicate in E. coli and has TMP resistance (Fig. 8).
+  notes: The 988-bp minimized plasmid pTMi (pUC origin, promoter-dfrB10, and 57-bp MCS; GenBank OR065072) self-replicated
+    in E. coli and conferred trimethoprim resistance.
+- claim_id: PMC10714783.c15
+  subject:
+    kind: measured_outcome
+    label: plasmid copy number per E. coli DH5α cell
+  predicate: differs_between
+  object:
+    kind: other
+    label: pTMi minimized plasmid
+    description: 988-bp minimized dfrB10-based plasmid pTMi (GenBank OR065072)
+  direction: increase
+  context_id: ctx_ecoli_dh5a
+  comparison:
+    type: two_group
+    comparator:
+      label: pUC19(TmpR) plasmid
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  magnitude: 620 vs 560 copies/cell
+  rests_on: text
+  locator:
+    section: Results
+    quote: The result showed that there were 620 copies of pTMi plasmids per DH5α cell. For pUC19(TmpR), there were 560 copies
+      per cell.
+  notes: qPCR quantification (in triplicate) showed 620 copies per DH5α cell for minimized plasmid pTMi versus 560 copies
+    per cell for pUC19(TmpR).
+- claim_id: PMC10714783.c16
+  subject:
+    kind: other
+    label: pUC19(TmpR) plasmid retention after 10-day antibiotic-free culture
+    description: Persistence of pUC19(TmpR) plasmid in E. coli DH5α after 10 days of culture without antibiotic selection
+  predicate: occurs_in
+  object:
+    kind: organism
+    label: Escherichia coli
+    id: NCBITaxon:562
+  direction: present
+  context_id: ctx_ecoli_dh5a
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  magnitude: 39.0% retention after 10 days
+  rests_on: text
+  locator:
+    section: Results
+    quote: pUC19(TmpR) containing E. coli DH5α were continuously cultured in antibiotic-free broth for 10 days. On the last
+      day, there were many clones growing on the TMP-LB plate, and the retention rate of the pUC19(TmpR) plasmid was 39.0%.
+  notes: After 10 days of continuous culture of E. coli DH5α in antibiotic-free LB broth, pUC19(TmpR) exhibited a 39.0% plasmid
+    retention rate.

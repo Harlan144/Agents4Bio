@@ -1,0 +1,777 @@
+schema_version: '0.4'
+paper_id: PMC10698635
+models:
+- model_id: m_trpa1_ai65f
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trpa1
+      id: ENSMUSG00000032769
+    detail: Heterozygous knock-in replacing endogenous Trpa1 exon 27 TAG stop codon with 2A-FlpO (TRPA1Flp/+), crossed to Flp-dependent R26ai65f/+ (ROSA26-CAG-FRT-STOP-FRT-tdTomato) reporter
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_trpa1_fltg
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trpa1
+      id: ENSMUSG00000032769
+    detail: Heterozygous TRPA1Flp/+ knock-in crossed to Flp-dependent R26FLTG/+ tdTomato reporter
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_r26ai65f_ctrl
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: R26ai65f/ai65f reporter allele
+      description: Homozygous ROSA26-CAG-FRT-STOP-FRT-tdTomato knock-in reporter without Flp driver
+    detail: Homozygous R26ai65f/ai65f negative control lacking TRPA1Flp
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_pirt_gcamp6s
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: GCaMP6s
+      description: Genetically encoded cytosolic Ca2+ indicator expressed from ROSA26-loxP-STOP-loxP-GCaMP6s (R26ai96/+)
+    detail: PirtCre/+R26ai96/+ expressing GCaMP6s in >95% of sensory neurons
+  delivery:
+    mode: conditional
+    driver:
+      label: Pirt-Cre
+      cell_type:
+      - kind: cell_type
+        label: sensory neuron
+        id: CL:0000101
+  models_disease: []
+- model_id: m_trpv1_hm3dq
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: hM3Dq
+      description: CNO-activated stimulatory Gq-coupled DREADD (CHRM3*)
+    detail: TRPV1Cre/+ crossed to CAG-loxP-STOP-loxP-Gq-DREADD (TRPV1-hM3Dq)
+  delivery:
+    mode: conditional
+    driver:
+      label: TRPV1-Cre
+      cell_type:
+      - kind: cell_type
+        label: nociceptor
+        id: CL:0000198
+  models_disease: []
+- model_id: m_trpa1_hm3dq
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trpa1
+      id: ENSMUSG00000032769
+    detail: Homozygous TRPA1Flp/Flp knock-in mouse
+  - action: other
+    entity:
+      kind: other
+      label: hM3Dq
+      description: Flp-dependent stimulatory Gq-coupled DREADD delivered by intraplantar rAAV2-hSyn-fDIO-hM3Dq
+    detail: Intraplantar injection of rAAV2-hSyn-fDIO-hM3Dq (10 uL, ~1e13 GC/mL) into right hindpaw 4 weeks prior
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: hindpaw
+      id: UBERON:0002387
+  models_disease: []
+- model_id: m_trpa1_mcherry
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trpa1
+      id: ENSMUSG00000032769
+    detail: Homozygous TRPA1Flp/Flp knock-in mouse
+  - action: other
+    entity:
+      kind: other
+      label: mCherry
+      description: Flp-dependent control fluorophore delivered by intraplantar rAAV2-Ef1a-fDIO-mCherry
+    detail: Intraplantar injection of control rAAV2-Ef1a-fDIO-mCherry (10 uL, ~1e13 GC/mL) into right hindpaw 4 weeks prior
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: hindpaw
+      id: UBERON:0002387
+  models_disease: []
+contexts:
+- context_id: ctx_vagal_fixed
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: vagal ganglion
+    id: UBERON:0005362
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_nodose_fixed
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: nodose ganglion
+    id: UBERON:0005363
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_jugular_fixed
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: jugular ganglion
+    id: UBERON:0005364
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_tdrg_fixed
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: thoracic dorsal root ganglion
+    id: UBERON:0002835
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_ldrg_fixed
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lumbar dorsal root ganglion
+    id: UBERON:0002836
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_tdrg_fltg
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_fltg
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: thoracic dorsal root ganglion
+    id: UBERON:0002835
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_vagal_dissoc
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: vagal ganglion
+    id: UBERON:0005362
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_vagal_intact
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: vagal ganglion
+    id: UBERON:0005362
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_tdrg_dissoc
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: thoracic dorsal root ganglion
+    id: UBERON:0002835
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_tdrg_pirt
+  taxon: NCBITaxon:10090
+  model_id: m_pirt_gcamp6s
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: thoracic dorsal root ganglion
+    id: UBERON:0002835
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_ldrg_pirt
+  taxon: NCBITaxon:10090
+  model_id: m_pirt_gcamp6s
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lumbar dorsal root ganglion
+    id: UBERON:0002836
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_cns
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: central nervous system
+    id: UBERON:0001017
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_ctrl_periph
+  taxon: NCBITaxon:10090
+  model_id: m_r26ai65f_ctrl
+  strain_or_population: C57BL/6J
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_periph_trpa1
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_ai65f
+  strain_or_population: C57BL/6J
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_behav_trpv1
+  taxon: NCBITaxon:10090
+  model_id: m_trpv1_hm3dq
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: hindpaw
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: peripheral sensory neuron
+    id: CL:3000004
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_behav_trpa1_hm3dq
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_hm3dq
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: hindpaw
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: peripheral sensory neuron
+    id: CL:3000004
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+- context_id: ctx_behav_trpa1_mcherry
+  taxon: NCBITaxon:10090
+  model_id: m_trpa1_mcherry
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: hindpaw
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: peripheral sensory neuron
+    id: CL:3000004
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 2A,C,E,F
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_vagal_fixed
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2B,D,E,G
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_tdrg_fixed
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: 'Results: tdTomato expression in sensory ganglia of TRPA1 reporter mice'
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: ctx_ldrg_fixed
+  reported_n: 4996
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3A-G (nodose)
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_nodose_fixed
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 3A-G (jugular)
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_jugular_fixed
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3A-G (t-DRG)
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_tdrg_fixed
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 4A-C
+  assay: OBI:0001361
+  design: cross_sectional
+  context_id: ctx_vagal_dissoc
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 5A-D
+  assay: UNRESOLVED:Fura-2 AM ratiometric calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_vagal_dissoc
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: allyl isothiocyanate
+        id: CHEBI:73224
+      dose:
+        value: 100
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: capsaicin
+        id: CHEBI:3374
+      dose:
+        value: 1
+        unit: uM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 5E-G
+  assay: UNRESOLVED:multiphoton GCaMP6s calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_vagal_intact
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: allyl isothiocyanate
+      id: CHEBI:73224
+    dose:
+      value: 100
+      unit: uM
+    time:
+      value: 300
+      unit: s
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 6A-C
+  assay: UNRESOLVED:Fura-2 AM ratiometric calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_tdrg_dissoc
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: allyl isothiocyanate
+        id: CHEBI:73224
+      dose:
+        value: 100
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: capsaicin
+        id: CHEBI:3374
+      dose:
+        value: 1
+        unit: uM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 6D,F
+  assay: UNRESOLVED:multiphoton GCaMP6s calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_tdrg_pirt
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: allyl isothiocyanate
+        id: CHEBI:73224
+      dose:
+        value: 100
+        unit: uM
+      time:
+        value: 300
+        unit: s
+    - action: treatment
+      entity:
+        kind: chemical
+        label: capsaicin
+        id: CHEBI:3374
+      dose:
+        value: 1
+        unit: uM
+      time:
+        value: 300
+        unit: s
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 6E,F
+  assay: UNRESOLVED:multiphoton GCaMP6s calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_ldrg_pirt
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: allyl isothiocyanate
+        id: CHEBI:73224
+      dose:
+        value: 100
+        unit: uM
+      time:
+        value: 300
+        unit: s
+    - action: treatment
+      entity:
+        kind: chemical
+        label: capsaicin
+        id: CHEBI:3374
+      dose:
+        value: 1
+        unit: uM
+      time:
+        value: 300
+        unit: s
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: 'Results: Correlation of TRPA1 expression and tdTomato expression in sensory ganglia of TRPA1 reporter mice'
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: ctx_tdrg_fltg
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 7A-E
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_cns
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 8A-B, Figure 9A-B
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_ctrl_periph
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 11C
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: ctx_ctrl_periph
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 8C
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 9C-K
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 10A
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 10B-D
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 11A-B
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 12A
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: ctx_periph_trpa1
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 12B
+  assay: UNRESOLVED:hindpaw flinching nocifensive behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_behav_trpv1
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clozapine-N-oxide
+    dose:
+      value: 1
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hindpaw
+        id: UBERON:0002387
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 12C (A1-hM3Dq)
+  assay: UNRESOLVED:hindpaw flinching nocifensive behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_behav_trpa1_hm3dq
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clozapine-N-oxide
+    dose:
+      min: 1
+      max: 10
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hindpaw
+        id: UBERON:0002387
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 12C (A1-mCherry)
+  assay: UNRESOLVED:hindpaw flinching nocifensive behavioral assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_behav_trpa1_mcherry
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clozapine-N-oxide
+    dose:
+      value: 1
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hindpaw
+        id: UBERON:0002387
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

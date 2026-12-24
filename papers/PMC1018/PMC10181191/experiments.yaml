@@ -1,0 +1,442 @@
+schema_version: '0.4'
+paper_id: PMC10181191
+models:
+- model_id: model_cas9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: CAG-SpCas9-P2A-EGFP transgene
+      description: constitutive Rosa26 knock-in SpCas9-P2A-EGFP cassette
+    detail: Gt(ROSA)26Sor^tm1.1(CAG-cas9*,-EGFP)Fezh on FVB/N background
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: model_wnt1_cas9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Wnt1
+      id: ENSMUSG00000022997
+    detail: MMTV-LTR-driven mammary-specific Wnt1 transgene on FVB/N background
+  - action: other
+    entity:
+      kind: other
+      label: CAG-SpCas9-P2A-EGFP transgene
+      description: constitutive Rosa26 knock-in SpCas9-P2A-EGFP cassette
+    detail: Gt(ROSA)26Sor^tm1.1(CAG-cas9*,-EGFP)Fezh on FVB/N background
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Kras or Hras is known to be spontaneously activated in precancerous mammary epithelial cells to instigate tumor formation in transgenic models of breast cancer, including in mice transgenic for Wnt1 under the control of mouse mammary tumor virus (MMTV) LTR (30, 31).
+- model_id: model_wnt1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Wnt1
+      id: ENSMUSG00000022997
+    detail: MMTV-LTR-driven mammary-specific Wnt1 transgene on FVB/N background
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Kras or Hras is known to be spontaneously activated in precancerous mammary epithelial cells to instigate tumor formation in transgenic models of breast cancer, including in mice transgenic for Wnt1 under the control of mouse mammary tumor virus (MMTV) LTR (30, 31).
+contexts:
+- context_id: ctx_fvb_mg
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: mammary gland
+    id: UBERON:0001911
+  cell_type:
+  - kind: cell_type
+    label: mammary gland epithelial cell
+    id: CL:0002327
+  model_system: animal_in_vivo
+  strain_or_population: FVB/N
+  sex: female
+  age_or_stage: adult
+- context_id: ctx_cas9_mg
+  taxon: NCBITaxon:10090
+  model_id: model_cas9
+  anatomy:
+  - kind: anatomy
+    label: mammary gland
+    id: UBERON:0001911
+  cell_type:
+  - kind: cell_type
+    label: mammary gland epithelial cell
+    id: CL:0002327
+  model_system: animal_in_vivo
+  strain_or_population: FVB/N
+  sex: female
+  age_or_stage: 6-14 weeks
+- context_id: ctx_wnt1_cas9_mg
+  taxon: NCBITaxon:10090
+  model_id: model_wnt1_cas9
+  anatomy:
+  - kind: anatomy
+    label: mammary gland
+    id: UBERON:0001911
+  cell_type:
+  - kind: cell_type
+    label: mammary gland epithelial cell
+    id: CL:0002327
+  model_system: animal_in_vivo
+  strain_or_population: FVB/N
+  sex: female
+  age_or_stage: 5-8 weeks
+- context_id: ctx_wnt1_mg
+  taxon: NCBITaxon:10090
+  model_id: model_wnt1
+  anatomy:
+  - kind: anatomy
+    label: mammary gland
+    id: UBERON:0001911
+  cell_type:
+  - kind: cell_type
+    label: mammary gland epithelial cell
+    id: CL:0002327
+  model_system: animal_in_vivo
+  strain_or_population: FVB/N
+  sex: female
+  age_or_stage: adult
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_fvb_mg
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV9-copGFP
+      description: recombinant AAV serotype 9 carrying copGFP reporter
+    detail: intraductal injection into mammary gland (~1 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 2B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D somatic HDR knock-in via intraductal AAV9 (AAV-K, 5.0 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2D-E
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D somatic HDR knock-in via intraductal AAV9 (AAV-K, 5.0 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 2C
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D somatic HDR knock-in via intraductal AAV9 (AAV-K, 5.0 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 3A-B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D somatic HDR knock-in via intraductal AAV9 (AAV-K, 5.0 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 3C-D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D somatic HDR knock-in via intraductal AAV9 (AAV-K, 5.0 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 4B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 4D-E, Fig. S1
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Table S1
+  assay: OBI:0002117
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1; Data files S1-S2
+- experiment_id: e10
+  locator: Fig. 4C
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3E-F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 3G-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pik3ca
+      id: ENSMUSG00000027665
+    detail: Pik3caH1047R somatic HDR knock-in via intraductal AAV9 (AAV-P, 5.3 x 10^11 gc per gland)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: mammary gland
+        id: UBERON:0001911
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 5A-B
+  assay: OBI:0002957
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_mg
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3
+- experiment_id: e14
+  locator: Fig. 5A-C
+  assay: OBI:0002957
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3
+- experiment_id: e15
+  locator: Fig. S2, Table S2
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2; Data file S4
+- experiment_id: e16
+  locator: Fig. 6A-C
+  assay: OBI:0002957
+  design: controlled_laboratory_experiment
+  context_id: ctx_wnt1_cas9_mg
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3
+- experiment_id: e17
+  locator: Discussion
+  assay: OBI:0000695
+  design: cross_sectional
+  context_id: ctx_wnt1_mg
+  reported_n: 56
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

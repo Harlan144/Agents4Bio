@@ -1,0 +1,1453 @@
+schema_version: '0.4'
+paper_id: PMC10024732
+models:
+- model_id: m_fah_cas9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fah
+      id: ENSMUSG00000030630
+    detail: Cas9LSL+/+Fah-/- homozygous Fah knockout bred with Cre-dependent Cas9 knockin
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_lipe_ako
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Lipe
+      id: ENSMUSG00000003123
+    detail: Adiponectin-Cre mediated adipose tissue-specific Lipe (HSL) knockout (Lipe-AKO)
+  delivery:
+    mode: conditional
+    driver:
+      label: Adiponectin-Cre in adipose tissue
+      cell_type: []
+  models_disease: []
+contexts:
+- context_id: ctx_fah_screen
+  taxon: NCBITaxon:10090
+  model_id: m_fah_cas9
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at lentivirus injection
+- context_id: ctx_mouse_liver_young
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J / Cas9LSL+/+
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-11 weeks old
+- context_id: ctx_mouse_adipose
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J / Lipe loxp/loxp
+  anatomy:
+  - kind: anatomy
+    label: adipose tissue
+    id: UBERON:0001013
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-11 weeks old
+- context_id: ctx_lipe_ako_liver
+  taxon: NCBITaxon:10090
+  model_id: m_lipe_ako
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-11 weeks old
+- context_id: ctx_mouse_hep_young
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8-10 weeks old
+- context_id: ctx_mouse_liver_crhfd
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J / Cas9LSL+/+ (8-week chronic HFD)
+  disease_state:
+    kind: disease
+    label: fatty liver disease
+    id: MONDO:0004790
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 14 weeks old (fed HFD from 6 weeks for 8 weeks)
+- context_id: ctx_mouse_hep_crhfd
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J (8-week chronic HFD)
+  disease_state:
+    kind: disease
+    label: fatty liver disease
+    id: MONDO:0004790
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 14 weeks old
+- context_id: ctx_mouse_liver_aging
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J / Cas9LSL+/+
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12 months old
+- context_id: ctx_mouse_hep_aging
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 12 months old
+- context_id: ctx_hlo
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: HUES9
+    id: CVCL_0057
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: day 24 human liver organoids
+- context_id: ctx_hpsc
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: HUES9
+    id: CVCL_0057
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: undifferentiated hPSCs and day 6 foregut cells
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b-c, Fig. S1c-d
+  assay: UNRESOLVED:in vivo pooled CRISPR knockout screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_fah_screen
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: lentiviral TBG-Cre-2a-Fah sgRNA library (9,094 sgRNAs targeting 1,514 genes)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG hepatocyte-specific promoter via tail vein lentivirus
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 2 independent screens
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: SRR16916496
+  datasets:
+  - dataset_id: SRR16916496
+    repository: SRA
+    use: deposited
+    described_as: In vivo CRISPR/Cas9 hepatocyte repopulation screening deep sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1d, Fig. S2b-e
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6-13 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e03
+  locator: Fig. 1e
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04
+  locator: Fig. 1f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e05
+  locator: Fig. 1g-h, Fig. S2g-i
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE188421
+  datasets:
+  - dataset_id: GSE188421
+    repository: GEO
+    use: deposited
+    described_as: Liver RNA-seq across partial hepatectomy time points in Control and Mier1 sgRNA mice
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE212628
+    repository: GEO
+    use: deposited
+    described_as: Additional liver regeneration RNA-seq dataset deposited by the study
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. S3a-g
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hlo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MIER1
+      id: ENSG00000198160
+    detail: lentiviral CRISPR-Cas9 MIER1 depletion initiated in HUES9 hPSCs
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. S3a-b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpsc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MIER1
+      id: ENSG00000198160
+    detail: lentiviral CRISPR-Cas9 MIER1 depletion initiated in HUES9 hPSCs
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 2a-d, Fig. S4c-e
+  assay: EFO:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-TBG-Mier1-3xFLAG overexpression (2e12 vg for 3 weeks)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG hepatocyte-specific promoter
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE188747
+  datasets:
+  - dataset_id: GSE188747
+    repository: GEO
+    use: deposited
+    described_as: Liver MIER1-FLAG ChIP-seq in adult male mice
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE188742
+    repository: GEO
+    use: deposited
+    described_as: Liver H3K27ac ChIP-seq in Control and Mier1 sgRNA mice
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSM2040959
+    repository: GEO
+    use: reused
+    described_as: Public hepatic H3K27ac ChIP-seq reference dataset
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 2d-f, Fig. S4a-b
+  assay: EFO:0007045
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE212626
+  datasets:
+  - dataset_id: GSE212626
+    repository: GEO
+    use: deposited
+    described_as: Liver ATAC-seq at 0 h and 24 h post-PHx in Control and Mier1 sgRNA mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Fig. S4d-e
+  assay: EFO:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE188742
+- experiment_id: e11
+  locator: Fig. S4f
+  assay: OBI:0001700
+  design: cross_sectional
+  context_id: ctx_mouse_liver_young
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Fig. S4g
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e13
+  locator: Fig. 3a, Fig. 4g, Fig. S5a, Fig. S7c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14
+  locator: Fig. 3c
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-TBG-Mier1-3xFLAG overexpression (2e12 vg for 3 weeks)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG hepatocyte-specific promoter
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8-13 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15
+  locator: Fig. 3d
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-TBG-Mier1-3xFLAG overexpression (2e12 vg for 3 weeks)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG hepatocyte-specific promoter
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 3e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-TBG-Mier1-3xFLAG overexpression (2e12 vg for 3 weeks)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG hepatocyte-specific promoter
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e17
+  locator: Fig. 3f
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-TBG-Mier1-3xFLAG overexpression (2e12 vg for 3 weeks)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG hepatocyte-specific promoter
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6-10 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e18
+  locator: Fig. S5c-e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: sham laparotomy surgery
+    detail: midline laparotomy without liver resection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e19
+  locator: Fig. S6a-b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cytokines/growth factors (IL-6, TNF-alpha, HGF, EGF) or glucose
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e20
+  locator: Fig. 4a-b, Fig. S6c-e
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: OEP003146
+  datasets:
+  - dataset_id: OEP003146
+    repository: NODE
+    use: deposited
+    described_as: Mouse liver lipidomic profiling at 0 h and 24 h post-PHx in NCD and crHFD animals
+    source_kind: repository
+    locatable: true
+- experiment_id: e21
+  locator: Fig. 4c, Fig. 4e-f, Fig. S6f, Fig. S7a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_young
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palmitic acid
+      id: CHEBI:15756
+    dose:
+      value: 0.5
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e22
+  locator: Fig. 4d
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_young
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palmitic acid
+      id: CHEBI:15756
+    dose:
+      value: 0.5
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e23
+  locator: Fig. S7b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ISRIB
+    dose:
+      value: 5
+      unit: mg/kg
+    detail: intraperitoneal injection 3 times per day after PHx
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e24
+  locator: Fig. 4h-k, Fig. S8a-d
+  assay: UNRESOLVED:polysome profiling with qRT-PCR and RNA-seq
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE188768
+  datasets:
+  - dataset_id: GSE188768
+    repository: GEO
+    use: deposited
+    described_as: Polysome and sub-polysome fraction RNA-seq of mouse livers at 0 h and 24 h post-PHx
+    source_kind: repository
+    locatable: true
+- experiment_id: e25
+  locator: Fig. S9a-d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_adipose
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e26
+  locator: Fig. 5a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_adipose
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lipe
+      id: ENSMUSG00000003123
+    detail: Adiponectin-Cre mediated adipose tissue-specific Lipe (HSL) knockout (Lipe-AKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Adiponectin-Cre in adipose tissue
+        cell_type: []
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e27
+  locator: Fig. 5b, Fig. 5f
+  assay: OBI:2100029
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lipe
+      id: ENSMUSG00000003123
+    detail: Adiponectin-Cre mediated adipose tissue-specific Lipe (HSL) knockout (Lipe-AKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Adiponectin-Cre in adipose tissue
+        cell_type: []
+  reported_n: 6-10 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e28
+  locator: Fig. 5c, Fig. 5g
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lipe
+      id: ENSMUSG00000003123
+    detail: Adiponectin-Cre mediated adipose tissue-specific Lipe (HSL) knockout (Lipe-AKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Adiponectin-Cre in adipose tissue
+        cell_type: []
+  reported_n: 7-10 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e29
+  locator: Fig. 5h
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lipe
+      id: ENSMUSG00000003123
+    detail: Adiponectin-Cre mediated adipose tissue-specific Lipe (HSL) knockout (Lipe-AKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Adiponectin-Cre in adipose tissue
+        cell_type: []
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e30
+  locator: Fig. 5d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e31
+  locator: Fig. 5e
+  assay: UNRESOLVED:polysome profiling with qRT-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e32
+  locator: Fig. 5f
+  assay: OBI:2100029
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e33
+  locator: Fig. 5g
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e34
+  locator: Fig. 5h
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e35
+  locator: Fig. 5i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_lipe_ako_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e36
+  locator: Fig. 6b
+  assay: OBI:2100029
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: acute high-fat diet (acHFD, 60% kcal fat)
+    time:
+      value: 2
+      unit: hours
+    detail: started 2 h prior to partial hepatectomy
+    delivery:
+      mode: systemic
+  reported_n: 7-9 per group per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e37
+  locator: Fig. 6c, Fig. 6f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: acute high-fat diet (acHFD, 60% kcal fat)
+    time:
+      value: 2
+      unit: hours
+    detail: started 2 h prior to partial hepatectomy
+    delivery:
+      mode: systemic
+  reported_n: 3-4 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e38
+  locator: Fig. 6d
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: acute high-fat diet (acHFD, 60% kcal fat)
+    time:
+      value: 2
+      unit: hours
+    detail: started 2 h prior to partial hepatectomy
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e39
+  locator: Fig. 6e
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: acute high-fat diet (acHFD, 60% kcal fat)
+    time:
+      value: 2
+      unit: hours
+    detail: started 2 h prior to partial hepatectomy
+    delivery:
+      mode: systemic
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e40
+  locator: Fig. 6d-e
+  assay: UNRESOLVED:liver-to-body weight ratio and Ki-67 IHC assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e41
+  locator: Fig. S10b-c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-sugar water (23.1 g/L fructose and 18.9 g/L D-glucose)
+    time:
+      value: 2
+      unit: hours
+    detail: started 2 h before partial hepatectomy
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e42
+  locator: Fig. 7a
+  assay: OBI:2100029
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: chronic high-fat diet (crHFD, 60% kcal fat)
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 40
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e43
+  locator: Fig. 7b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crhfd
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e44
+  locator: Fig. 7c, Fig. S11a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_crhfd
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palmitic acid
+      id: CHEBI:15756
+    dose:
+      value: 0.5
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e45
+  locator: Fig. 7d
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: chronic high-fat diet (crHFD, 60% kcal fat)
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e46
+  locator: Fig. 7e
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: chronic high-fat diet (crHFD, 60% kcal fat)
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e47
+  locator: Fig. 7d
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crhfd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e48
+  locator: Fig. 7e
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_crhfd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e49
+  locator: Fig. S11e-f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_young
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: chronic high-fat diet (crHFD, 60% kcal fat)
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e50
+  locator: Fig. 7f
+  assay: OBI:2100029
+  design: cross_sectional
+  context_id: ctx_mouse_liver_aging
+  reported_n: 31
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e51
+  locator: Fig. 7g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_aging
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: two-thirds partial hepatectomy (PHx)
+    detail: surgical resection of left lateral and median liver lobes
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e52
+  locator: Fig. 7h, Fig. S11g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_aging
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palmitic acid
+      id: CHEBI:15756
+    dose:
+      value: 0.5
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e53
+  locator: Fig. 7i
+  assay: UNRESOLVED:liver-to-body weight ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_aging
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e54
+  locator: Fig. 7j
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_aging
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mier1
+      id: ENSMUSG00000028522
+    detail: hepatocyte-specific AAV8-Cre-Mier1-sgRNA (2e11 vg) CRISPR knockout in Cas9LSL+/+ mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Cre activation of Cas9LSL in hepatocytes
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data

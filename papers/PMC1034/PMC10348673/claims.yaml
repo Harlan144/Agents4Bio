@@ -1,0 +1,2523 @@
+schema_version: '0.4'
+paper_id: PMC10348673
+claims:
+- claim_id: PMC10348673.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LY3009120
+      id: CHEBI:167662
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: ectopic WT or pathogenic RIT1 variants (Q79L, A57G, A77P, F82L, T83P, Y89H, M90I)
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1A
+    quote: Pharmacological RAF inhibition abolished MAPK activation induced by ectopic RIT1 expression, including RIT1Q79L
+      (a constitutively active mutant analogous to RASQ61L), and a panel of NS and cancer-associated variants with variable
+      levels of GTP-loading in cells (Fig. 1A) (13).
+- claim_id: PMC10348673.c02
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RAF1
+      id: ENSG00000132155
+    detail: pooled siRNA knockdown of ARAF, BRAF, and RAF1
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: nontargeting control siRNA
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1B
+    quote: Furthermore, knockdown of the three RAF paralogs (ARAF, BRAF, and RAF1) by RNA interference (RNAi) decreased mutant
+      RIT1-induced ERK phosphorylation, highlighting a dependence on RAF kinases (Fig. 1B).
+- claim_id: PMC10348673.c03
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RAF1 kinase activity (MEK1 Ser218/Ser222 phosphorylation)
+    measures:
+      kind: protein
+      label: p-MEK1
+      id: ENSG00000169032
+      form:
+        modifications:
+        - type: phosphorylation
+          residue: S
+          position: 218
+        - type: phosphorylation
+          residue: S
+          position: 222
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: min
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    stars: 2
+    threshold_p: 0.01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1C
+    quote: In contrast, RIT1A57G substantially enhanced RAF1 kinase activity, albeit to a lesser extent than KRASQ61L.
+- claim_id: PMC10348673.c04
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: BRAF kinase activity (MEK1 Ser218/Ser222 phosphorylation)
+    measures:
+      kind: protein
+      label: p-MEK1
+      id: ENSG00000169032
+      form:
+        modifications:
+        - type: phosphorylation
+          residue: S
+          position: 218
+        - type: phosphorylation
+          residue: S
+          position: 222
+  direction: 'null'
+  context_id: ctx_cellfree
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: min
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1C
+    quote: BRAF exhibited high basal activity in vitro as previously observed (19), potentially due to constitutive phosphorylation
+      of its activation loop (20), but was largely refractory to RIT1A57G, but not KRASQ61L, coexpression.
+- claim_id: PMC10348673.c05
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: KRAS Q61L constitutively active mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RAF1 kinase activity (MEK1 Ser218/Ser222 phosphorylation)
+    measures:
+      kind: protein
+      label: p-MEK1
+      id: ENSG00000169032
+      form:
+        modifications:
+        - type: phosphorylation
+          residue: S
+          position: 218
+        - type: phosphorylation
+          residue: S
+          position: 222
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: min
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1C
+    quote: BRAF exhibited high basal activity in vitro as previously observed (19), potentially due to constitutive phosphorylation
+      of its activation loop (20), but was largely refractory to RIT1A57G, but not KRASQ61L, coexpression. In contrast, RIT1A57G
+      substantially enhanced RAF1 kinase activity, albeit to a lesser extent than KRASQ61L.
+- claim_id: PMC10348673.c06
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: KRAS Q61L constitutively active mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: BRAF kinase activity (MEK1 Ser218/Ser222 phosphorylation)
+    measures:
+      kind: protein
+      label: p-MEK1
+      id: ENSG00000169032
+      form:
+        modifications:
+        - type: phosphorylation
+          residue: S
+          position: 218
+        - type: phosphorylation
+          residue: S
+          position: 222
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 15
+      unit: min
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1C
+    quote: BRAF exhibited high basal activity in vitro as previously observed (19), potentially due to constitutive phosphorylation
+      of its activation loop (20), but was largely refractory to RIT1A57G, but not KRASQ61L, coexpression. In contrast, RIT1A57G
+      substantially enhanced RAF1 kinase activity, albeit to a lesser extent than KRASQ61L.
+- claim_id: PMC10348673.c07
+  subject:
+    kind: protein
+    label: RIT1
+    id: ENSG00000143622
+  predicate: binds
+  object:
+    kind: other
+    label: neutral POPC liposomes
+    description: 100% 1-palmitoyl-2-oleoyl-glycero-3-phosphocholine neutral liposomes
+  direction: absent
+  context_id: ctx_cellfree
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2A, 2B
+    quote: Although RIT1 showed no binding to neutral liposomes, we observed an enhanced binding response as the negative
+      charge in the liposome was increased via the inclusion of 16:0 to 18:1 1-palmitoyl-2-oleoyl-sn-glycero-3-phospho-l-serine
+      (POPS) (Fig. 2B).
+- claim_id: PMC10348673.c08
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: POPS anionic phospholipid
+      description: 1-palmitoyl-2-oleoyl-sn-glycero-3-phospho-L-serine (10% to 30% in liposomes)
+    dose:
+      min: 10
+      max: 30
+      unit: '%'
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1 liposome binding partition coefficient
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: dose_response
+    dose:
+      min: 10
+      max: 30
+      unit: '%'
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    fold_change: 40
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2A, 2B
+    quote: Increasing the concentration of POPS in the liposomes from 10 to 30% increased the partition coefficient by 40-fold.
+- claim_id: PMC10348673.c09
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: HVR deletion
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1 binding to negatively charged POPS liposomes
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: decrease
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S2A
+    quote: We confirmed that this interaction was strictly mediated by the HVR because binding with negatively charged liposomes
+      was not observed after deletion of this domain (fig. S2A).
+- claim_id: PMC10348673.c10
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: charge neutralization (R/K->A) or charge reversal (R/K->E) of HVR PBR1, PBR2, or PBR3
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1 plasma membrane localization
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2D
+    quote: As expected, charge reversal and neutralization of PBR1, PBR3, and, to a lesser degree, PBR2 disrupted the typical
+      distribution of RIT1 at the cellular periphery, suggesting that all three PBRs are essential for membrane association
+      in cells.
+- claim_id: PMC10348673.c11
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: single basic residue neutralization (R206A or R212A) in PBR2/PBR3
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1 plasma membrane localization
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: 'null'
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S2C
+    quote: In addition, charge neutralization of a single basic residue within PBR2 or PBR3 (Arg206 and Arg212, respectively)
+      was insufficient to disrupt membrane association (fig. S2C).
+- claim_id: PMC10348673.c12
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: alanine substitution of large HVR hydrophobic residues (W204A, L207A, F211A)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1 plasma membrane localization
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S2C
+    quote: Of these, alanine substitution of the three largest side chains disrupted PM targeting (fig. S2C).
+- claim_id: PMC10348673.c13
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: common pathogenic RIT1 mutations
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1 plasma membrane localization
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: 'null'
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S2D
+    quote: Notably, common pathogenic RIT1 mutations did not affect PM association (fig. S2D).
+- claim_id: PMC10348673.c14
+  subject:
+    kind: protein
+    label: RIT1
+    id: ENSG00000143622
+  predicate: binds
+  object:
+    kind: protein
+    label: RAF1
+    id: ENSG00000132155
+  direction: present
+  context_id: ctx_hek293t
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3A, 3B
+    quote: WT RIT1 had higher maximal BRET value (BRETmax) and lower Acceptor:donor ratio at half maximal BRET value (BRET50)
+      values for RAF1 compared to BRAF and ARAF, indicating a preference for the RAF1 paralog in intact cells (Fig. 3B and
+      fig. S3C). On the basis of the calculated BRET50 values, RIT1 binds preferentially to RAF1 over BRAF and ARAF.
+  notes: RIT1 binds preferentially to RAF1 over BRAF and ARAF in intact cells by nanoBRET (higher BRETmax and lower BRET50).
+- claim_id: PMC10348673.c15
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding affinity (nanoBRET)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    fold_change: 10
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3B
+    quote: 'RIT1A57G bound to RAF1 around 10-fold tighter than WT RIT1 and showed the same binding preferences as the WT protein:
+      RAF1 > BRAF > ARAF.'
+  notes: RIT1 A57G bound RAF1 ~10-fold tighter than WT RIT1 by BRET50, retaining paralog preference RAF1 > BRAF > ARAF.
+- claim_id: PMC10348673.c16
+  subject:
+    kind: protein
+    label: RIT1
+    id: ENSG00000143622
+  predicate: binds
+  object:
+    kind: protein
+    label: RAF1
+    id: ENSG00000132155
+  direction: present
+  context_id: ctx_cellfree
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    kd_uM: 14.55
+    kd_sd_uM: 1.91
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3C
+    quote: In these experiments, RIT1A57G [dissociation constant (KD) = 2.96 μM] bound approximately five times more tightly
+      to RAF1-RBD compared with WT (KD = 14.55 μM).
+  notes: GMPPNP-bound WT RIT1 binds recombinant RAF1-RBD with KD = 14.55 +/- 1.91 uM by ITC (n = 3).
+- claim_id: PMC10348673.c17
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1:RAF1-RBD binding affinity (ITC)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    kd_uM: 2.96
+    kd_sd_uM: 0.51
+    wt_kd_uM: 14.55
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3C
+    quote: In these experiments, RIT1A57G [dissociation constant (KD) = 2.96 μM] bound approximately five times more tightly
+      to RAF1-RBD compared with WT (KD = 14.55 μM).
+  notes: RIT1 A57G (KD = 2.96 +/- 0.51 uM) binds RAF1-RBD ~5-fold tighter than WT RIT1 (KD = 14.55 +/- 1.91 uM).
+- claim_id: PMC10348673.c18
+  subject:
+    kind: protein
+    label: RIT1
+    id: ENSG00000143622
+  predicate: binds
+  object:
+    kind: protein
+    label: BRAF
+    id: ENSG00000157764
+  direction: absent
+  context_id: ctx_cellfree
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3C
+    quote: However, no measurable binding was observed between WT RIT1 and BRAF-RBD, presumably because the binding interaction
+      was below the detection limit for ITC.
+  notes: No measurable binding between GMPPNP-bound WT RIT1 and BRAF-RBD by ITC (below detection limit).
+- claim_id: PMC10348673.c19
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1:BRAF-RBD binding affinity (ITC)
+    measures:
+      kind: protein
+      label: BRAF
+      id: ENSG00000157764
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    kd_uM: 8.11
+    kd_sd_uM: 0.56
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3C
+    quote: Consistent with our BRET measurements, RIT1A57G interaction with BRAF-RBD was weaker than RAF1-RBD. However, no
+      measurable binding was observed between WT RIT1 and BRAF-RBD, presumably because the binding interaction was below the
+      detection limit for ITC.
+  notes: RIT1 A57G binds BRAF-RBD with KD = 8.11 +/- 0.56 uM (weaker than RAF1-RBD KD = 2.96 uM, stronger than undetectable
+    WT RIT1:BRAF-RBD).
+- claim_id: PMC10348673.c20
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RAF1-RBD NMR chemical shift perturbation
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4A, 4B
+    quote: An overlay of the RAF1-RBD chemical shift perturbation (CSP) histograms produced by binding to WT RIT1, RIT1A57G,
+      or KRAS revealed an overlapping set of perturbed residues with minor variations (Fig. 4A). Notably, differences in binding
+      affinities were evident by CSP analysis and were congruent with affinities measured in vitro and in cells (Fig. 3);
+      specifically, WT RIT1 induced the smallest perturbation of resonances, followed by RIT1A57G, and then KRAS, which induced
+      the largest perturbations.
+  notes: WT RIT1, RIT1 A57G, and KRAS perturb an overlapping interface on 15N-RAF1-RBD, with CSP magnitude KRAS > RIT1 A57G
+    > WT RIT1.
+- claim_id: PMC10348673.c21
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57G pathogenic mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1 switch I NMR chemical shift perturbation upon RAF1-RBD binding
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: increase
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4C, 4D
+    quote: CSP analysis of RIT1 revealed residues (Met37, Ser43, and His44) at the N-terminal end of the switch I flexible
+      loop, respectively, that were considerably perturbed in the A57G mutant but not in the WT form (Fig. 4, C and D; table
+      S1; and fig. S4, D to F).
+  notes: Perturbed switch I N-terminal residues include Met37, Ser43, and His44 in RIT1 A57G but not WT RIT1.
+- claim_id: PMC10348673.c22
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: switch I interface mutations E55G, D56A, or Y58C
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5B
+    quote: To assess whether the corresponding residues in RIT1 also form key contacts with the RAF1-RBD, we introduced analogous
+      mutations (E55G, D56A, and Y58C), all of which resulted in a complete or notable loss of binding between RIT1 and RAF1
+      (Fig. 5B).
+- claim_id: PMC10348673.c23
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RIT1 A57S mutation
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5B
+    quote: Unlike the KRAS Ser39 residue, the Ala57 or Gly57 (A57G) residues in RIT1 cannot form an H bond with Arg67 as they
+      lack a side-chain hydroxyl group (Fig. 5A); however, mutating Ala57 to serine was insufficient to promote tighter RAF1
+      binding (Fig. 5B), suggesting that the absence of the H bond with Arg67 alone does not explain the weaker affinity exhibited
+      by RIT1.
+- claim_id: PMC10348673.c24
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RAF1
+      id: ENSG00000132155
+    detail: RAF1 R89L RBD mutation
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RAF1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5C
+    quote: Similarly, RAF1R89L failed to bind WT RIT1 or RIT1A57G (Fig. 5C).
+  notes: RAF1 R89L failed to bind both WT RIT1 and RIT1 A57G.
+- claim_id: PMC10348673.c25
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: RAF-binding-deficient RIT1 mutants E55G, D56A, or Y58C
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5D
+    quote: Notably, RIT1 mutants unable to bind RAF1 failed to activate MAPK signaling (Fig. 5D).
+- claim_id: PMC10348673.c26
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: C-terminal HVR deletion (ΔC, aa 192-219) on RIT1 A57G
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: full-length RIT1 A57G
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6A
+    quote: As predicted, deletion of the RIT1 C terminus (192 to 219), but not its N terminus (1 to 18), disrupted membrane
+      association, RAF1 binding, and MAPK activation (Fig. 6A and fig. S5A).
+- claim_id: PMC10348673.c27
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: C-terminal HVR deletion (ΔC, aa 192-219) on RIT1 A57G
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: full-length RIT1 A57G
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6A
+    quote: As predicted, deletion of the RIT1 C terminus (192 to 219), but not its N terminus (1 to 18), disrupted membrane
+      association, RAF1 binding, and MAPK activation (Fig. 6A and fig. S5A).
+- claim_id: PMC10348673.c28
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: N-terminal deletion (ΔN, aa 1-18) on RIT1 A57G
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: full-length RIT1 A57G
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6A
+    quote: As predicted, deletion of the RIT1 C terminus (192 to 219), but not its N terminus (1 to 18), disrupted membrane
+      association, RAF1 binding, and MAPK activation (Fig. 6A and fig. S5A).
+- claim_id: PMC10348673.c29
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: C-terminal CAAX membrane-targeting motif fused to RIT1 A57G ΔC
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: RIT1 A57G ΔC without CAAX
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6A
+    quote: When membrane association of the C-terminal deletion mutant was rescued by introducing a CAAX box motif, RIT1:RAF1
+      binding and MAPK activation were restored, indicating that PM localization of RIT1 is required for productive interaction
+      with RAF1.
+- claim_id: PMC10348673.c30
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: C-terminal CAAX membrane-targeting motif fused to RIT1 A57G ΔC
+  predicate: increases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: RIT1 A57G ΔC without CAAX
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6A
+    quote: When membrane association of the C-terminal deletion mutant was rescued by introducing a CAAX box motif, RIT1:RAF1
+      binding and MAPK activation were restored, indicating that PM localization of RIT1 is required for productive interaction
+      with RAF1.
+- claim_id: PMC10348673.c31
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: C-terminal deletion (ΔC, aa 192-219)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1 GTP-dependent RAF1-RBD binding in vitro
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S5B
+    quote: Notably, when measuring relative RIT1 GTP loading in a RAF1-RBD pull-down assay, deletion of the RIT1 C terminus
+      had no effect on GTP-dependent RBD binding that was abrogated by a dominant negative S35N mutation (17, 31), equivalent
+      to S17N in RAS, which destabilizes nucleotide binding (fig. S5B) (32).
+- claim_id: PMC10348673.c32
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: HVR mutations preserving PM localization (V203A, R206A, R212A)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding affinity (nanoBRET)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6B, 6C
+    quote: Point mutations that had no impact on membrane localization (fig. S2C), such as V203A, R206A, and R212A, bound
+      RAF1 with a BRET50 comparable to WT RIT1 (Fig. 6, C and B).
+- claim_id: PMC10348673.c33
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: PM-disrupting HVR mutations (W204A, L207A, F211A, PBR1/PBR2/PBR3 R/K->A)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1-RAF1 binding affinity (nanoBRET)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6B, 6C
+    quote: However, mutations that substantially decreased membrane localization produced much larger BRET50 values, indicating
+      a weaker association with RAF1, and suppressed MAPK activation by RIT1A57G (Fig. 6D). Charge-neutralizing mutations
+      in PBR1 and PBR3 had the largest impact on RAF1 binding, consistent with their effect on RIT1 PM localization (Fig.
+      2D).
+- claim_id: PMC10348673.c34
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: PM-disrupting HVR mutations (W204A, L207A, F211A, PBR1/PBR2/PBR3 R/K->A) on RIT1 A57G
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: RIT1 A57G control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6D
+    quote: However, mutations that substantially decreased membrane localization produced much larger BRET50 values, indicating
+      a weaker association with RAF1, and suppressed MAPK activation by RIT1A57G (Fig. 6D).
+- claim_id: PMC10348673.c35
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: pathogenic RIT1 A57G, M90I, or Q79L
+  predicate: increases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: increase
+  context_id: ctx_hek293_ctrl
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7A
+    quote: Ectopic expression of two pathogenic RIT1 alleles (A57G and M90I) and RIT1Q79L activated MAPK signaling in control
+      cells but not in TKO cells (Fig. 7A).
+- claim_id: PMC10348673.c36
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: pathogenic RIT1 A57G, M90I, or Q79L
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: 'null'
+  context_id: ctx_hek293_tko
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7A
+    quote: Ectopic expression of two pathogenic RIT1 alleles (A57G and M90I) and RIT1Q79L activated MAPK signaling in control
+      cells but not in TKO cells (Fig. 7A).
+- claim_id: PMC10348673.c37
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: ectopic HA-tagged HRAS, NRAS, KRAS4A, KRAS4B (1:1:1:1) rescue in Rasless TKO cells
+  predicate: increases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: increase
+  context_id: ctx_hek293_tko
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G, M90I, or Q79L
+  comparison:
+    type: two_group
+    comparator:
+      label: Rasless TKO cells without RAS rescue
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7A
+    quote: Ectopic rescue of RAS expression in TKO cells reinstated RIT1-mediated MAPK signaling (Fig. 7A), suggesting that
+      in this cell system, RIT1 relies on RAS proteins to activate the MAPK pathway and can do so with any classical RAS protein
+      (fig.
+- claim_id: PMC10348673.c38
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SCH772984
+      id: CHEBI:167670
+    detail: pharmacological ERK inhibition
+  predicate: increases
+  object:
+    kind: protein
+    label: p-MEK1/2
+    id: FPLX:MEK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: increase
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: RIT1 A57G pathogenic mutant
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: fig. S7F
+    quote: To confirm that the absence of MAPK activation by mutant RIT1 in the absence of RAS was not due to the loss of
+      ERK-mediated feedback, ERK activity was pharmacologically inhibited in parental HEK293T cells but did not abate RIT1-mediated
+      MEK activation (fig. S7F). Rather, relief of negative feedback potentiated MEK activation downstream of mutant RIT1.
+- claim_id: PMC10348673.c39
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+      taxon: NCBITaxon:9606
+    detail: ectopic human RIT1 A57G mutant
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: MEF cell proliferation (day 5 cell count)
+    id: GO:0008283
+  direction: increase
+  context_id: ctx_mef_ctrl
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7B, 7C
+    quote: Moreover, mutant RIT1 expression enhanced the proliferation rate of control MEFs, consistent with RIT1-mediated
+      MAPK pathway activation observed here and in other cell models with endogenous Ras expression (6, 11, 13, 36).
+- claim_id: PMC10348673.c40
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+      taxon: NCBITaxon:9606
+    detail: ectopic human RIT1 A57G mutant
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: MEF cell proliferation (day 5 cell count)
+    id: GO:0008283
+  direction: 'null'
+  context_id: ctx_mef_rasless
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector Rasless MEFs (+4-OHT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7B, 7C
+    quote: Ectopic expression of mutant RIT1 failed to rescue Rasless cell growth; however, we note that a trend toward a
+      partial rescue, most noticeable with RIT1A57G, was observed (Fig. 7C).
+  notes: In Rasless (+4-OHT) MEFs, RIT1 A57G did not significantly rescue cell proliferation vs EV+4-OHT (ns, P > 0.05).
+- claim_id: PMC10348673.c41
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+      taxon: NCBITaxon:9606
+    detail: ectopic human RIT1 M90I mutant
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: MEF cell proliferation (day 5 cell count)
+    id: GO:0008283
+  direction: 'null'
+  context_id: ctx_mef_rasless
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector Rasless MEFs (+4-OHT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7B, 7C
+    quote: Ectopic expression of mutant RIT1 failed to rescue Rasless cell growth; however, we note that a trend toward a
+      partial rescue, most noticeable with RIT1A57G, was observed (Fig. 7C).
+  notes: In Rasless (+4-OHT) MEFs, RIT1 M90I did not significantly rescue cell proliferation vs EV+4-OHT (ns, P > 0.05).
+- claim_id: PMC10348673.c42
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+      taxon: NCBITaxon:9606
+    detail: ectopic human RIT1 Q79L mutant
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: MEF cell proliferation (day 5 cell count)
+    id: GO:0008283
+  direction: 'null'
+  context_id: ctx_mef_rasless
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector Rasless MEFs (+4-OHT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7B, 7C
+    quote: Ectopic expression of mutant RIT1 failed to rescue Rasless cell growth; however, we note that a trend toward a
+      partial rescue, most noticeable with RIT1A57G, was observed (Fig. 7C).
+  notes: In Rasless (+4-OHT) MEFs, RIT1 Q79L did not significantly rescue cell proliferation vs EV+4-OHT (ns, P > 0.05).
+- claim_id: PMC10348673.c43
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: WT HA-KRAS4B rescue in HEK293 TKO
+  predicate: increases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: increase
+  context_id: ctx_hek293_tko
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7D
+    quote: To further interrogate the role of RAS in the activation of MAPK signaling by RIT1, we rescued RAS expression in
+      HEK293 TKO cells with WT KRAS4B, nucleotide binding-deficient KRAS4BS17N, or two RAF binding-deficient mutants (E37G
+      and Y40C) (37, 38), which, unlike WT KRAS4B, failed to promote RIT1-mediated MAPK activation (Fig. 7D).
+- claim_id: PMC10348673.c44
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: HA-KRAS4B S17N (nucleotide-binding deficient)
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: 'null'
+  context_id: ctx_hek293_tko
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7D
+    quote: To further interrogate the role of RAS in the activation of MAPK signaling by RIT1, we rescued RAS expression in
+      HEK293 TKO cells with WT KRAS4B, nucleotide binding-deficient KRAS4BS17N, or two RAF binding-deficient mutants (E37G
+      and Y40C) (37, 38), which, unlike WT KRAS4B, failed to promote RIT1-mediated MAPK activation (Fig. 7D).
+- claim_id: PMC10348673.c45
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: HA-KRAS4B E37G (RAF-binding deficient)
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: 'null'
+  context_id: ctx_hek293_tko
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7D
+    quote: To further interrogate the role of RAS in the activation of MAPK signaling by RIT1, we rescued RAS expression in
+      HEK293 TKO cells with WT KRAS4B, nucleotide binding-deficient KRAS4BS17N, or two RAF binding-deficient mutants (E37G
+      and Y40C) (37, 38), which, unlike WT KRAS4B, failed to promote RIT1-mediated MAPK activation (Fig. 7D).
+- claim_id: PMC10348673.c46
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: HA-KRAS4B Y40C (RAF-binding deficient)
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: 'null'
+  context_id: ctx_hek293_tko
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 A57G or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7D
+    quote: To further interrogate the role of RAS in the activation of MAPK signaling by RIT1, we rescued RAS expression in
+      HEK293 TKO cells with WT KRAS4B, nucleotide binding-deficient KRAS4BS17N, or two RAF binding-deficient mutants (E37G
+      and Y40C) (37, 38), which, unlike WT KRAS4B, failed to promote RIT1-mediated MAPK activation (Fig. 7D).
+- claim_id: PMC10348673.c47
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: RMC-4550
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 Q79L, A57G, or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7E
+    quote: Furthermore, pharmacological inhibition of upstream RAS regulators SH2 containing protein tyrosine phosphatase-2
+      (SHP2) and SOS1, attenuated RIT1-mediated MAPK activation, despite having no effect on RIT1-GTP levels (Fig. 7E).
+- claim_id: PMC10348673.c48
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: RMC-4550
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GTP-bound RIT1 level
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: 'null'
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 Q79L, A57G, or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7E
+    quote: Furthermore, pharmacological inhibition of upstream RAS regulators SH2 containing protein tyrosine phosphatase-2
+      (SHP2) and SOS1, attenuated RIT1-mediated MAPK activation, despite having no effect on RIT1-GTP levels (Fig. 7E).
+- claim_id: PMC10348673.c49
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: BI-3406
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: decreases
+  object:
+    kind: protein
+    label: p-ERK1/2
+    id: FPLX:ERK
+    form:
+      modifications:
+      - type: phosphorylation
+  direction: decrease
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 Q79L, A57G, or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7E
+    quote: Furthermore, pharmacological inhibition of upstream RAS regulators SH2 containing protein tyrosine phosphatase-2
+      (SHP2) and SOS1, attenuated RIT1-mediated MAPK activation, despite having no effect on RIT1-GTP levels (Fig. 7E).
+- claim_id: PMC10348673.c50
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: BI-3406
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GTP-bound RIT1 level
+    measures:
+      kind: protein
+      label: RIT1
+      id: ENSG00000143622
+  direction: 'null'
+  context_id: ctx_hek293t
+  conditions:
+  - role: under
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: RIT1
+        id: ENSG00000143622
+      detail: pathogenic RIT1 Q79L, A57G, or M90I
+  comparison:
+    type: two_group
+    comparator:
+      label: DMSO vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7E
+    quote: Furthermore, pharmacological inhibition of upstream RAS regulators SH2 containing protein tyrosine phosphatase-2
+      (SHP2) and SOS1, attenuated RIT1-mediated MAPK activation, despite having no effect on RIT1-GTP levels (Fig. 7E).
+- claim_id: PMC10348673.c51
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: pathogenic RIT1 A57G or M90I
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GTP-bound classical RAS level
+    measures:
+      kind: protein
+      label: RAS
+      id: FPLX:RAS
+  direction: 'null'
+  context_id: ctx_hek293_ctrl
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 7F
+    quote: To rule out indirect pathway activation upstream of RAS (e.g., through the regulation of positive RAS regulators,
+      such as SHP2 or SOS1/SOS2), we measured RAS-GTP levels from cells expressing pathogenic RIT1 and observed no increase
+      in GTP-loaded RAS that correlated with MAPK pathway activation (Fig. 7F).
+- claim_id: PMC10348673.c52
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: HVR deletion (cytoplasmic RIT1 aa 17-197)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: RIT1-KRAS4B plasma membrane proximity (nanoBRET)
+    measures:
+      kind: protein
+      label: KRAS
+      id: ENSG00000133703
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: WT RIT1
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8A
+    quote: The binding curves produced by KRAS:RIT1 and KRAS:KRAS proximity exhibited similar BRETmax and BRET50 values (Fig.
+      8A). In contrast, the proximity of KRAS with a cytoplasmic localized G domain of RIT1 (17 to 197) produced a drastically
+      weaker binding response. These data suggest that RIT1 resides in close proximity to KRAS at the PM and is mediated by
+      the RIT1 HVR.
+- claim_id: PMC10348673.c53
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: titrated WT RIT1 expression
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: KRAS4B:RAF1 binding affinity (nanoBRET)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: basal without RIT1 cotransfection
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8B
+    quote: Increasing levels of RIT1, but not RIT1E55G (a RAF-binding deficient mutant), enhanced the apparent KRAS:RAF1 binding
+      affinity in a BRET assay (Fig. 8B), indicating that RIT1 promotes RAS:RAF interaction in a manner dependent on RIT1:RAF1
+      binding.
+- claim_id: PMC10348673.c54
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: RIT1
+      id: ENSG00000143622
+    detail: titrated RAF-binding-deficient RIT1 E55G mutant
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: KRAS4B:RAF1 binding affinity (nanoBRET)
+    measures:
+      kind: protein
+      label: RAF1
+      id: ENSG00000132155
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: basal without RIT1 cotransfection
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 8B
+    quote: Increasing levels of RIT1, but not RIT1E55G (a RAF-binding deficient mutant), enhanced the apparent KRAS:RAF1 binding
+      affinity in a BRET assay (Fig. 8B), indicating that RIT1 promotes RAS:RAF interaction in a manner dependent on RIT1:RAF1
+      binding.
+- claim_id: PMC10348673.c55
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Ccnd1
+    id: ENSMUSG00000070348
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: These changes included the up-regulation of several well-established MAPK target genes (Ccnd1, Etv4, Egr2, Dusp2,
+      and Ereg), confirming that pathogenic RIT1 regulates MAPK signaling in this cell type (fig. S8A) (39).
+- claim_id: PMC10348673.c56
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Etv4
+    id: ENSMUSG00000017724
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: These changes included the up-regulation of several well-established MAPK target genes (Ccnd1, Etv4, Egr2, Dusp2,
+      and Ereg), confirming that pathogenic RIT1 regulates MAPK signaling in this cell type (fig. S8A) (39).
+- claim_id: PMC10348673.c57
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Egr2
+    id: ENSMUSG00000037868
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: These changes included the up-regulation of several well-established MAPK target genes (Ccnd1, Etv4, Egr2, Dusp2,
+      and Ereg), confirming that pathogenic RIT1 regulates MAPK signaling in this cell type (fig. S8A) (39).
+- claim_id: PMC10348673.c58
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Dusp2
+    id: ENSMUSG00000027368
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: These changes included the up-regulation of several well-established MAPK target genes (Ccnd1, Etv4, Egr2, Dusp2,
+      and Ereg), confirming that pathogenic RIT1 regulates MAPK signaling in this cell type (fig. S8A) (39).
+- claim_id: PMC10348673.c59
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Ereg
+    id: ENSMUSG00000029377
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: These changes included the up-regulation of several well-established MAPK target genes (Ccnd1, Etv4, Egr2, Dusp2,
+      and Ereg), confirming that pathogenic RIT1 regulates MAPK signaling in this cell type (fig. S8A) (39).
+- claim_id: PMC10348673.c60
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Ace
+    id: ENSMUSG00000020681
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: Further analysis of our differential gene expression datasets identified two genes, Ace (angiotensin-converting
+      enzyme 1) and Errfi1 (ERBB receptor feedback inhibitor 1), which were transcriptionally up-regulated upon RIT1M90I expression
+      in primary cardiomyocytes (see Fig. 6A), and down-regulated in Rit1M90I/+ hearts following MEKi treatment (Fig.
+  notes: Results text contains a typographical cross-reference '(see Fig. 6A)' referring to the primary cardiomyocyte RNA-seq
+    heatmap in Fig. 9A where Ace and Errfi1 are highlighted.
+- claim_id: PMC10348673.c61
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rit1
+      id: ENSMUSG00000028057
+    detail: AdCre-induced pathogenic Rit1 M90I expression in neonatal Rit1LoxP-M90I cardiomyocytes
+  predicate: increases
+  object:
+    kind: rna
+    label: Errfi1
+    id: ENSMUSG00000028967
+  direction: increase
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9A
+    quote: Further analysis of our differential gene expression datasets identified two genes, Ace (angiotensin-converting
+      enzyme 1) and Errfi1 (ERBB receptor feedback inhibitor 1), which were transcriptionally up-regulated upon RIT1M90I expression
+      in primary cardiomyocytes (see Fig. 6A), and down-regulated in Rit1M90I/+ hearts following MEKi treatment (Fig.
+  notes: Results text contains a typographical cross-reference '(see Fig. 6A)' referring to the primary cardiomyocyte RNA-seq
+    heatmap in Fig. 9A where Ace and Errfi1 are highlighted.
+- claim_id: PMC10348673.c62
+  subject:
+    kind: gene_set
+    label: Rit1M90I differentially expressed cardiomyocyte genes
+    defined_as: Differentially expressed genes in neonatal Rit1LoxP-M90I cardiomyocytes treated with AdCre vs AdGFP
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: heart contraction
+    id: GO:0060047
+  direction: present
+  context_id: ctx_mouse_cm
+  comparison:
+    type: two_group
+    comparator:
+      label: AdGFP control neonatal cardiomyocytes
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9B, 9C
+    quote: In addition, Gene Ontology (GO) and Kyoto Encyclopedia of Genes and Genomes (KEGG) analyses revealed an enrichment
+      of genes critical for proper cardiac function (Fig. 9, B and C) and whose dysregulation may contribute to the cardiomyopathy-like
+      phenotype exhibited by RIT1 NS murine models (13, 14).
+- claim_id: PMC10348673.c63
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: normalized heart weight (HW/BW)
+    id: MP:0002834
+    unit: mg/g
+  direction: decrease
+  context_id: ctx_mouse_heart
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9E
+    quote: After 20 weeks of daily treatment, we observed a substantial decrease in heart weight of MEKi-treated mice (Fig.
+      9E) but no difference in spleen weight (Fig.
+- claim_id: PMC10348673.c64
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: normalized spleen weight (SW/BW)
+    id: MP:0004951
+    unit: mg/g
+  direction: 'null'
+  context_id: ctx_mouse_spleen
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value: 0.4592
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9F
+    quote: After 20 weeks of daily treatment, we observed a substantial decrease in heart weight of MEKi-treated mice (Fig.
+      9E) but no difference in spleen weight (Fig. 9F), suggesting that MEK inhibition may reduce aberrant cardiac tissue
+      growth associated with mutant RIT1 expression.
+- claim_id: PMC10348673.c65
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cross-sectional cardiomyocyte area
+    id: MP:0015064
+    unit: um^2
+  direction: decrease
+  context_id: ctx_mouse_heart
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9G
+    quote: When the size (cross-sectional area) and proliferative state (Ki67 staining) of myocytes from MEKi and control
+      hearts were compared, MEKi-treated hearts exhibited a marked reduction in both parameters, indicating reduced cell growth
+      (Fig. 9, G and H).
+- claim_id: PMC10348673.c66
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cardiac Ki67+ cell density
+    measures:
+      kind: protein
+      label: Ki67
+      id: ENSMUSG00000031004
+    unit: cells/500 um^2
+  direction: decrease
+  context_id: ctx_mouse_heart
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    p_value: 2.2e-08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9H
+    quote: When the size (cross-sectional area) and proliferative state (Ki67 staining) of myocytes from MEKi and control
+      hearts were compared, MEKi-treated hearts exhibited a marked reduction in both parameters, indicating reduced cell growth
+      (Fig. 9, G and H).
+- claim_id: PMC10348673.c67
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: rna
+    label: Ace
+    id: ENSMUSG00000020681
+  direction: decrease
+  context_id: ctx_mouse_heart
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9I
+    quote: Further analysis of our differential gene expression datasets identified two genes, Ace (angiotensin-converting
+      enzyme 1) and Errfi1 (ERBB receptor feedback inhibitor 1), which were transcriptionally up-regulated upon RIT1M90I expression
+      in primary cardiomyocytes (see Fig. 6A), and down-regulated in Rit1M90I/+ hearts following MEKi treatment (Fig. 9I).
+- claim_id: PMC10348673.c68
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trametinib
+      id: CHEBI:75998
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 20
+      unit: weeks
+  predicate: decreases
+  object:
+    kind: rna
+    label: Errfi1
+    id: ENSMUSG00000028967
+  direction: decrease
+  context_id: ctx_mouse_heart
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 9I
+    quote: Further analysis of our differential gene expression datasets identified two genes, Ace (angiotensin-converting
+      enzyme 1) and Errfi1 (ERBB receptor feedback inhibitor 1), which were transcriptionally up-regulated upon RIT1M90I expression
+      in primary cardiomyocytes (see Fig. 6A), and down-regulated in Rit1M90I/+ hearts following MEKi treatment (Fig. 9I).
