@@ -1,0 +1,635 @@
+schema_version: '0.4'
+paper_id: PMC11115361
+models:
+- model_id: m_hbv_hdv_wt
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: AAV-HBV/HDV co-infection
+    detail: Intravenous AAV-HBV and AAV-HDV replication-competent genomes
+    dose:
+      value: 50000000000.0
+      unit: vg/mouse
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatitis D virus infection
+      id: MONDO:0005789
+    quote: We recently developed an HDV mouse model by injecting adeno-associated viral vectors (AAV) containing replication-competent HBV and HDV genomes.
+- model_id: m_rag1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rag1
+      id: ENSMUSG00000061311
+    detail: Germline Rag1 knockout lacking B, T, and NKT cells
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_tnf_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Tnf
+      id: ENSMUSG00000024401
+    detail: Germline Tnf knockout (TNF-alpha KO)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_ifnar1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ifnar1
+      id: ENSMUSG00000022967
+    detail: Germline Ifnar1 knockout (IFN-alpha/beta receptor KO)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_hbv_hdv_wt
+  taxon: NCBITaxon:10090
+  model_id: m_hbv_hdv_wt
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks (assessed 21 dpi)
+  disease_state: null
+- context_id: ctx_wt
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  disease_state: healthy
+- context_id: ctx_rag1_ko
+  taxon: NCBITaxon:10090
+  model_id: m_rag1_ko
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  disease_state: null
+- context_id: ctx_tnf_ko
+  taxon: NCBITaxon:10090
+  model_id: m_tnf_ko
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  disease_state: null
+- context_id: ctx_ifnar1_ko
+  taxon: NCBITaxon:10090
+  model_id: m_ifnar1_ko
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6-8 weeks
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig 1A-D, S1 Fig, S2 Fig
+  assay: EFO:0010965
+  design: cross_sectional
+  context_id: ctx_hbv_hdv_wt
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S1-S4 Table
+- experiment_id: e02
+  locator: S3B Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: S3C-D Fig
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1090862
+  datasets:
+  - dataset_id: PRJNA1090862
+    repository: BioProject
+    use: deposited
+    described_as: Targeted amplicon NGS data quantifying Ripk1 editing efficiency and indel distribution in mouse livers after RIPK1edit treatment
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: S3F-H Fig
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig 2B
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e06
+  locator: Fig 2C, Fig 2E-F, S4A Fig
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e07
+  locator: Fig 2D, Fig 2G
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e08
+  locator: S4B-D Fig
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_rag1_ko
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig 2H-I, S4E Fig
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: necrostatin-1
+    detail: Daily intraperitoneal Necrostatin-1
+    dose:
+      value: 2.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e10
+  locator: Fig 2I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: necrostatin-1
+    detail: Daily intraperitoneal Necrostatin-1
+    dose:
+      value: 2.5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e11
+  locator: Fig 3A-B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e12
+  locator: Fig 3D, S5C-D Fig
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clodronate-loaded liposomes
+      id: CHEBI:110423
+    detail: Intravenous clodronate-loaded liposomes (100 uL) every 4 days for macrophage depletion
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e13
+  locator: Fig 3E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clodronate-loaded liposomes
+      id: CHEBI:110423
+    detail: Intravenous clodronate-loaded liposomes (100 uL) every 4 days for macrophage depletion
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e14
+  locator: Fig 3F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: clodronate-loaded liposomes
+      id: CHEBI:110423
+    detail: Intravenous clodronate-loaded liposomes (100 uL) every 4 days for macrophage depletion
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15_wt
+  locator: Fig 3G-H
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e15_tnf
+  locator: Fig 3G-H, S5E Fig
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_tnf_ko
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e16
+  locator: Fig 4A
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV-S-HDAg expression
+    detail: Intravenous AAV expressing HDV small antigen (S-HDAg)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e17
+  locator: Fig 4B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV-S-HDAg expression
+    detail: Intravenous AAV expressing HDV small antigen (S-HDAg)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e18
+  locator: Fig 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV-S-HDAg expression
+    detail: Intravenous AAV expressing HDV small antigen (S-HDAg)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19_wt
+  locator: Fig 5A-E
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e19_ifn_alt
+  locator: Fig 5A
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_ifnar1_ko
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e19_ifn_ihc
+  locator: Fig 5B-D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ifnar1_ko
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table
+- experiment_id: e19_ifn_pcr
+  locator: Fig 5E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ifnar1_ko
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ripk1
+      id: ENSMUSG00000021408
+    detail: Hepatocyte-specific AAV8-TBG-SaCas9-RIPK1g2 (RIPK1edit)
+    dose:
+      value: 100000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S5 Table

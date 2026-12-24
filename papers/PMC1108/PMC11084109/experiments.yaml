@@ -1,0 +1,484 @@
+schema_version: '0.4'
+paper_id: PMC11084109
+models:
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: homozygous db/db leptin receptor deficiency
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: Therefore, db/db mice were used as a diabetes model to assess the effects of MAP4K4 on endothelial dysfunction in vivo.
+- model_id: m_hc_c505a
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: DNM1L
+      id: ENSG00000087470
+    detail: Drp1 C505A knock-in mutation via CRISPR-Cas9
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hc_c644a
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: DNM1L
+      id: ENSG00000087470
+    detail: Drp1 C644A knock-in mutation via CRISPR-Cas9
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_heart_db
+  taxon: NCBITaxon:10090
+  model_id: m_dbdb
+  anatomy:
+  - kind: anatomy
+    label: heart left ventricle
+    id: UBERON:0002084
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: cardiac muscle cell
+    id: CL:0000746
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 28 weeks (4-28 weeks time course)
+  disease_state: null
+- context_id: ctx_mouse_cme_db
+  taxon: NCBITaxon:10090
+  model_id: m_dbdb
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: microvascular endothelial cell
+    id: CL:2000008
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 28 weeks (4-28 weeks time course)
+  disease_state: null
+- context_id: ctx_mouse_heart_dbm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart left ventricle
+    id: UBERON:0002084
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: cardiac muscle cell
+    id: CL:0000746
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 28 weeks
+  disease_state: healthy
+- context_id: ctx_hcme_wt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: microvascular endothelial cell
+    id: CL:2000008
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_hcme_c505a
+  taxon: NCBITaxon:9606
+  model_id: m_hc_c505a
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: microvascular endothelial cell
+    id: CL:2000008
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hcme_c644a
+  taxon: NCBITaxon:9606
+  model_id: m_hc_c644a
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiac endothelial cell
+    id: CL:0010008
+  - kind: cell_type
+    label: microvascular endothelial cell
+    id: CL:2000008
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A, 1F, 1G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_db
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Map4k4
+      id: ENSMUSG00000026074
+    detail: Tie2-AAV9-shMAP4K4 tail vein injection
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1B, 1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cme_db
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Map4k4
+      id: ENSMUSG00000026074
+    detail: Tie2-AAV9-shMAP4K4 tail vein injection
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1D, 1E, 1H, 1I-L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_db
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Map4k4
+      id: ENSMUSG00000026074
+    detail: Tie2-AAV9-shMAP4K4 tail vein injection
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1D-L (db/m control)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_dbm
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Map4k4
+      id: ENSMUSG00000026074
+    detail: Tie2-AAV9-shMAP4K4 tail vein injection
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 2A-F, 2J, 2L, 2O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-shMAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 2G-I, 2K, 2M-N
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-shMAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 3A-F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-shMAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 4A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-shMAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 4B-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-shMAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 5A-H, Fig. S2
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. S2F (Co-IP)
+  assay: OBI:0001700
+  design: cross_sectional
+  context_id: ctx_hcme_wt
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 6A (Drp1-C505A)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_c505a
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 6A-K (Drp1-C644A)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_c644a
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 6B-K (Drp1-WT + MAP4K4 OE)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcme_wt
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MAP4K4
+      id: ENSG00000071054
+    detail: LV-MAP4K4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 7A-H (db/db)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_db
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnm1l
+      id: ENSMUSG00000022789
+    detail: Tie2-AAV9-Drp1-WT or Drp1-C650A
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 7A-H (db/m)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_dbm
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnm1l
+      id: ENSMUSG00000022789
+    detail: Tie2-AAV9-Drp1-WT or Drp1-C650A
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 8A-H (db/db + DMX-5804)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_db
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMX-5804
+    dose:
+      value: 3
+      unit: mg/kg
+    time:
+      value: 24
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 8D, G, H (db/m + DMX-5804)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_dbm
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMX-5804
+    dose:
+      value: 3
+      unit: mg/kg
+    time:
+      value: 24
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
