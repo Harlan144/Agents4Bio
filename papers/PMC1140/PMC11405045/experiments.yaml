@@ -1,0 +1,533 @@
+schema_version: '0.4'
+paper_id: PMC11405045
+models:
+- model_id: m_293t_ace2
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ACE2
+      id: ENSG00000130234
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hace2_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ACE2
+      id: ENSG00000130234
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_293t_ace2
+  taxon: NCBITaxon:9606
+  model_id: m_293t_ace2
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: fetal
+  disease_state: null
+- context_id: ctx_vero_e6
+  taxon: NCBITaxon:60711
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Vero E6
+    id: CVCL_0574
+  model_system: animal_cell_line
+  sex: female
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_calu3
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Calu-3
+    id: CVCL_0609
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_hace2_resp
+  taxon: NCBITaxon:10090
+  model_id: m_hace2_mouse
+  strain_or_population: hACE2-KI/NIFDC on C57BL/6J background
+  anatomy:
+  - kind: anatomy
+    label: trachea
+    id: UBERON:0003126
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  disease_state:
+    kind: disease
+    label: COVID-19
+    id: MONDO:0100096
+- context_id: ctx_mouse_c57_resp
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: respiratory tract
+    id: UBERON:0000065
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  disease_state: healthy
+- context_id: ctx_nhp_resp
+  taxon: NCBITaxon:9443
+  anatomy:
+  - kind: anatomy
+    label: trachea
+    id: UBERON:0003126
+  - kind: anatomy
+    label: bronchus
+    id: UBERON:0002185
+  cell_type:
+  - kind: cell_type
+    label: airway epithelial cell
+    id: CL:0002368
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: COVID-19
+    id: MONDO:0100096
+- context_id: ctx_human_sputum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: sputum
+    id: UBERON:0007311
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: COVID-19
+    id: MONDO:0100096
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_in_silico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-C
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: concentrated human nasal wash from healthy volunteers
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e02
+  locator: Figure 1D
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: recombinant respiratory tract proteases and antimicrobial proteins
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e03
+  locator: Figure 1E
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: human nasal wash from young healthy volunteers
+    - action: treatment
+      entity:
+        kind: chemical
+        label: aprotinin or soybean trypsin inhibitor
+        id: CHEBI:76940
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 10
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e04
+  locator: Supplemental Figure 2
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_c57_resp
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tmprss11d
+      id: ENSMUSG00000061259
+    detail: intranasal AAV5-Tmprss11d-shRNA (1e11 vg per mouse)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: respiratory tract
+        id: UBERON:0000065
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e05
+  locator: Figure 1F
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: HAT (TMPRSS11D)
+        id: ENSG00000153802
+      dose:
+        value: 2
+        unit: ug/mL
+    - action: treatment
+      entity:
+        kind: protein
+        label: recombinant SARS-CoV-2 spike protein
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e06
+  locator: Figure 1G-J, Figure 2L-O
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_vero_e6
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: recombinant human HAT (TMPRSS11D)
+    dose:
+      min: 0.5
+      max: 5
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e07
+  locator: Figure 1K
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hace2_resp
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ancestral SARS-CoV-2 intranasal infection
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: respiratory tract
+        id: UBERON:0000065
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e08
+  locator: Figure 1L
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_mouse_hace2_resp
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 1M
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_nhp_resp
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 1N
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_human_sputum
+  reported_n: 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2A
+  assay: OBI:0000911
+  design: retrospective_cohort
+  context_id: ctx_nhp_resp
+  reported_n: 26
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e12
+  locator: Figure 2B-J, Figure 5L-M
+  assay: UNRESOLVED:SARS-CoV-2 pseudovirus luciferase infectivity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    dose:
+      min: 0.5
+      max: 5
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e13
+  locator: Figure 2K, 2P
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_calu3
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    dose:
+      min: 0.5
+      max: 5
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e14
+  locator: Figure 3A-E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    dose:
+      value: 0.5
+      unit: ug/mL
+    time:
+      value: 1
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e15
+  locator: Figure 3F-I
+  assay: UNRESOLVED:cell-cell syncytium formation fluorescence microscopy assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t_ace2
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e16
+  locator: Figure 4A-D
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hace2_resp
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: recombinant human HAT (TMPRSS11D)
+    dose:
+      value: 80
+      unit: ng
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: respiratory tract
+        id: UBERON:0000065
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e17
+  locator: Figure 5A-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    dose:
+      min: 0.5
+      max: 5
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting data values
+- experiment_id: e18
+  locator: Figure 5I-K
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: HAT (TMPRSS11D)
+      id: ENSG00000153802
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 2
+- experiment_id: e19
+  locator: Figure 5F-H, 5N-O
+  assay: UNRESOLVED:all-atom molecular dynamics simulation
+  design: simulation
+  context_id: ctx_in_silico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Tables 1 and 3

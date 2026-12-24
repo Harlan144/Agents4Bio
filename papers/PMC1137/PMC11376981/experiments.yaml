@@ -1,0 +1,408 @@
+schema_version: '0.4'
+paper_id: PMC11376981
+models:
+- model_id: m_stard5ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_stam
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    detail: 200 ug subcutaneous STZ at postnatal day 2 followed by high-fat diet (HFD32) from 4 wk of age
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease
+      id: MONDO:0013209
+    quote: Streptozotocin-induced fibrosis (STAM) is an increasingly studied MASLD mouse model (23).
+- model_id: m_mash_diet
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: fructose-palmitate-cholesterol MASH diet
+    detail: fructose-palmitate diet (Teklad TD.160785) containing 1.25% cholesterol with sugar drinking water for 16 weeks
+    time:
+      value: 16
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: fibrotic liver disease
+      id: MONDO:0100430
+    quote: C57BL/6J mice fed with a fructose-palmitate diet containing 1.25% cholesterol for 16 wk were previously demonstrated to display significant hepatic fibrosis with elevated TAZ.
+contexts:
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_blood
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_stam
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_stam
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 12-20 weeks
+  disease_state: null
+- context_id: ctx_mouse_mash_diet
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_mash_diet
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_stard5ko_hep
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  strain_or_population: C57BL/6
+  model_id: m_stard5ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_stard5ko_liver
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  strain_or_population: C57BL/6
+  model_id: m_stard5ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1A, Figure 2A
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1B, Figure 2B, Table 2
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1C
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1D, 1F, 1G, Figure 2C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1E
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1G, Figure 2F
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 12
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_stam
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_stam
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mash_diet
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3D
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4A-B
+  assay: UNRESOLVED:NanoString nCounter mRNA expression profiling
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Stard5
+      id: ENSMUSG00000046027
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 5A-B
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_stard5ko_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STARD5
+      id: ENSG00000172345
+      taxon: NCBITaxon:9606
+    detail: Ad-CMV-hStarD5.MycDDK (MOI 500 and 2500, 24 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 6A-B
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_stard5ko_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STARD5
+      id: ENSG00000172345
+      taxon: NCBITaxon:9606
+    detail: AAV9-TBG-hStarD5.MycDDK (1e11 genome copies/mouse retro-orbital injection, 3 wk)
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 6C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_stard5ko_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STARD5
+      id: ENSG00000172345
+      taxon: NCBITaxon:9606
+    detail: AAV9-TBG-hStarD5.MycDDK (1e11 genome copies/mouse retro-orbital injection, 3 wk)
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
