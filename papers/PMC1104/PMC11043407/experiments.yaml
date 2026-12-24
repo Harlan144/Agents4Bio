@@ -1,0 +1,350 @@
+schema_version: '0.4'
+paper_id: PMC11043407
+models:
+- model_id: m_u2os_egfp
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: EGFP
+    detail: single integrated EGFP reporter gene in U2OS cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hek293_rho
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: RHO
+      id: ENSG00000163914
+    detail: stably integrated human RHO-EGFP minigene in HEK293 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_mouse_hrho_p23h
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: hRHO
+      id: ENSG00000163914
+      taxon: NCBITaxon:9606
+    detail: heterozygous knock-in of full-length human RHO carrying the P23H mutation fused to RFP
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_microbiome_insilico
+  taxon: NCBITaxon:2
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_collinsella_cell_free
+  taxon: NCBITaxon:102106
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_u2os_egfp
+  taxon: NCBITaxon:9606
+  model_id: m_u2os_egfp
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+- context_id: ctx_human_genome_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hspc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem/progenitor cells
+    id: CL:0000037
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_hbe
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bronchus
+    id: UBERON:0002185
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cells
+    id: CL:0002328
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hsf
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skin
+    id: UBERON:0002097
+  cell_type:
+  - kind: cell_type
+    label: skin fibroblasts
+    id: CL:0002620
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hek293_rho
+  taxon: NCBITaxon:9606
+  model_id: m_hek293_rho
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+- context_id: ctx_mouse_retina
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hrho_p23h
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 5 weeks old at injection, 9 weeks old at harvest
+experiments:
+- experiment_id: e01
+  locator: Fig. 1, Fig. 2a-c
+  assay: UNRESOLVED:metagenomic CRISPR-Cas9 phylogenetic analysis
+  design: comparative_phylogenetic
+  context_id: ctx_microbiome_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e02
+  locator: Fig. 2d-e, Supplementary Fig. 3
+  assay: OBI:0000626
+  design: controlled_laboratory_experiment
+  context_id: ctx_collinsella_cell_free
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1088104
+  datasets:
+  - dataset_id: PRJNA1088104
+    repository: SRA
+    use: deposited
+    described_as: Illumina MiSeq sequencing data for in vitro CoCas9 PAM determination assay
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Supplementary Fig. 2b
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_egfp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04
+  locator: Fig. 3a, Supplementary Fig. 5
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e05
+  locator: Fig. 3b, Supplementary Fig. 7
+  assay: EFO:0008760
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1088104
+  datasets:
+  - dataset_id: PRJNA1088104
+    repository: SRA
+    use: deposited
+    described_as: GUIDE-seq genome-wide off-target sequencing data comparing CoCas9 and SpCas9
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. 3c, Supplementary Fig. 8
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 4a, Fig. 4c, Supplementary Fig. 10
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 4b, Supplementary Fig. 9
+  assay: EFO:0008760
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1088104
+  datasets:
+  - dataset_id: PRJNA1088104
+    repository: SRA
+    use: deposited
+    described_as: GUIDE-seq genome-wide off-target sequencing data comparing CoCas9 and SaCas9
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 4d, Fig. 4f
+  assay: UNRESOLVED:in silico PAM and ClinVar targetability analysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_genome_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 4e, Supplementary Figs. 11-12
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 5a
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hspc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Fig. 5b
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbe
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e13
+  locator: Fig. 5c
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hsf
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14
+  locator: Fig. 5d
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15
+  locator: Fig. 5e
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_rho
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 5f-g
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_retina
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV8-CoCas9-sgRHO
+      description: all-in-one AAV8 vector encoding CoCas9 and hRHO-targeting sgRNA (AAV-v3)
+    dose:
+      value: 2000000000
+      unit: genome copies/eye
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1088104
+  datasets:
+  - dataset_id: PRJNA1088104
+    repository: SRA
+    use: deposited
+    described_as: Deep sequencing data of mouse retinas following subretinal AAV8-CoCas9 delivery
+    source_kind: repository
+    locatable: true

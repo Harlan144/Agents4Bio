@@ -1,0 +1,1906 @@
+schema_version: '0.4'
+paper_id: PMC10945342
+models:
+- model_id: m_oir
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: oxygen-induced retinopathy (OIR) hyperoxia/normoxia exposure
+    detail: 75% O2 from P7 to P12 followed by room air until P17
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: oxygen-induced retinopathy
+    quote: For the establishment of oxygen-induced retinopathy (OIR) mouse model, a previously-described method was utilized 13.
+- model_id: m_stz_dr
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: i.p. STZ for 5 consecutive days to induce diabetic retinopathy
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic retinopathy
+      id: MONDO:0005266
+    quote: For the establishment of diabetic retinopathy (DR) animal model, C57B/6J mice, aged 4-5 weeks, underwent an overnight fasting period with unrestricted access to water.
+contexts:
+- context_id: ctx_mouse_ret_ec
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal blood vessel endothelial cell
+    id: CL:0002585
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: P17
+  disease_state: null
+- context_id: ctx_mouse_ret_oir
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  model_id: m_oir
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: postnatal
+  disease_state: null
+- context_id: ctx_huvec
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell of umbilical vein
+    id: CL:0002618
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_hrmec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal blood vessel endothelial cell
+    id: CL:0002585
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_hcmec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebral blood vessel
+    id: UBERON:0016565
+  cell_type:
+  - kind: cell_type
+    label: brain microvascular endothelial cell
+    id: CL:2000044
+  cell_line:
+    kind: cell_line
+    label: hCMEC/D3
+    id: CVCL_U985
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_ret_wt
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (~31-32 days old)
+  disease_state: healthy
+- context_id: ctx_mouse_ret_dr
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_stz_dr
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-C
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_ret_ec
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE150703
+  datasets:
+  - dataset_id: GSE150703
+    repository: GEO
+    use: reused
+    described_as: Publicly available scRNA-seq data of mouse retinas in oxygen-induced retinopathy (OIR) and normoxic mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1D, 1E
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_ret_oir
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE200195
+  datasets:
+  - dataset_id: GSE200195
+    repository: GEO
+    use: reused
+    described_as: Publicly available transcriptome sequencing data of retinal tissues from OIR model mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_ec
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: oxygen-induced retinopathy (OIR) hyperoxia/normoxia exposure
+    detail: 75% O2 from P7 to P12 followed by room air until P17
+    delivery:
+      mode: systemic
+- experiment_id: e04
+  locator: Figure 1G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_ec
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: oxygen-induced retinopathy (OIR) hyperoxia/normoxia exposure
+    detail: 75% O2 from P7 to P12 followed by room air until P17
+    delivery:
+      mode: systemic
+- experiment_id: e05
+  locator: Figure 2A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 2D
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 2E
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 2F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 2G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 2H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 2I
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 2F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 2G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 2H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 2I
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 3A, 3B
+  assay: OBI:0003758
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 3C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Figure 3D
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 3E
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Figure 3F
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Figure 3G
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 3F
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure 3G
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2-Sq1 knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure 4A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e28
+  locator: Figure 4C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 4D, 4E
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 4F
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 4G
+  assay: UNRESOLVED:JC-1 mitochondrial membrane potential assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e32
+  locator: Figure 4H
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e33
+  locator: Figure 4I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e34
+  locator: Figure 4J
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e35
+  locator: Figure 4K
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: Figure 4L
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e37
+  locator: Figure 4I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e38
+  locator: Figure 4J
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e39
+  locator: Figure 4K
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e40
+  locator: Figure 4L
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e41
+  locator: Figure 5A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e42
+  locator: Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e43
+  locator: Figure 5C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e44
+  locator: Figure 5D
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e45
+  locator: Figure 5E
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e46
+  locator: Figure 5F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e47
+  locator: Figure 5G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e48
+  locator: Figure 5H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e49
+  locator: Figure 5I
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hrmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e50
+  locator: Figure 5F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e51
+  locator: Figure 5G
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e52
+  locator: Figure 5H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e53
+  locator: Figure 5I
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcmec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e54
+  locator: Figure 6A
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e55
+  locator: Figure 6B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral shGαi2 (Sq1/Sq2/Sq3) knockdown
+    delivery:
+      mode: in_culture
+- experiment_id: e56
+  locator: Figure 6C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ionomycin
+      id: CHEBI:63954
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e57
+  locator: Figure 6D
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ionomycin
+      id: CHEBI:63954
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e58
+  locator: Figure 6E
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ionomycin
+      id: CHEBI:63954
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e59
+  locator: Figure 6F
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ionomycin
+      id: CHEBI:63954
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e60
+  locator: Figure 6G
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e61
+  locator: Figure 6H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: CRISPR/Cas9 Gαi2 knockout (koGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e62
+  locator: Figure 6I
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e63
+  locator: Figure 6J
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: lentiviral Gαi2 overexpression (oeGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e64
+  locator: Figure 6K
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclosporin A
+      id: CHEBI:4031
+    dose:
+      value: 2.5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e65
+  locator: Figure 6L
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclosporin A
+      id: CHEBI:4031
+    dose:
+      value: 2.5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e66
+  locator: Figure 6M
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclosporin A
+      id: CHEBI:4031
+    dose:
+      value: 2.5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e67
+  locator: Figure 6N
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclosporin A
+      id: CHEBI:4031
+    dose:
+      value: 2.5
+      unit: uM
+    delivery:
+      mode: in_culture
+- experiment_id: e68
+  locator: Figure 7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e69
+  locator: Figure 7B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e70
+  locator: Figure 7C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e71
+  locator: Figure 7D
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e72
+  locator: Figure 7E, 7F
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e73
+  locator: Figure 7G
+  assay: UNRESOLVED:capillary tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: GNAI2
+      id: ENSG00000114353
+    detail: dominant negative S48C mutation (dnGαi2)
+    delivery:
+      mode: in_culture
+- experiment_id: e74
+  locator: Figure 8A, 8C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e75
+  locator: Figure 8B, 8E, 8G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e76
+  locator: Figure 8D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e77
+  locator: Figure 8F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e78
+  locator: Figure 9A, 9C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 overexpression (Gαi2-eOE)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e79
+  locator: Figure 9B, 9E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 overexpression (Gαi2-eOE)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e80
+  locator: Figure 9D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 overexpression (Gαi2-eOE)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e81
+  locator: Figure 10A-C
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_ret_dr
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE209872
+  datasets:
+  - dataset_id: GSE209872
+    repository: GEO
+    use: reused
+    described_as: Publicly available scRNA-seq data of retinal cells from STZ-induced diabetic mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e82
+  locator: Figure 10D, 10G, 10K-M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: i.p. STZ for 5 consecutive days to induce diabetic retinopathy
+    delivery:
+      mode: systemic
+- experiment_id: e83
+  locator: Figure 10E, 10F, 10H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: i.p. STZ for 5 consecutive days to induce diabetic retinopathy
+    delivery:
+      mode: systemic
+- experiment_id: e84
+  locator: Figure 10G, 10K-M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_dr
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e85
+  locator: Figure 10H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_dr
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e86
+  locator: Figure 10I
+  assay: UNRESOLVED:Evans blue retinal vascular leakage assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: i.p. STZ for 5 consecutive days to induce diabetic retinopathy
+    delivery:
+      mode: systemic
+- experiment_id: e87
+  locator: Figure 10I
+  assay: UNRESOLVED:Evans blue retinal vascular leakage assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_dr
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799
+- experiment_id: e88
+  locator: Figure 10J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_wt
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+    detail: i.p. STZ for 5 consecutive days to induce diabetic retinopathy
+    delivery:
+      mode: systemic
+- experiment_id: e89
+  locator: Figure 10J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ret_dr
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Gnai2
+      id: ENSMUSG00000032562
+    detail: intravitreal endothelial-specific AAV5-TIE1-Gαi2 shRNA (Gαi2-eKD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous chamber of eyeball
+        id: UBERON:0001799

@@ -1,0 +1,299 @@
+schema_version: '0.4'
+paper_id: PMC11050354
+models:
+- model_id: m_cia_dba1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: other
+      label: bovine type II collagen with Freund's adjuvant
+      description: Primary immunization with bovine type II collagen emulsified in CFA followed by day-21 booster with collagen in IFA to induce collagen-induced arthritis
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: arthritis
+      id: MONDO:0005578
+    quote: To assess the anti-arthritogenic potential of AMM/I in vivo, we used a collagen-induced arthritis (CIA) mouse model by inducing arthritis in mouse paws.
+contexts:
+- context_id: ctx_amm_human
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: amnion
+    id: UBERON:0000305
+  cell_type:
+  - kind: cell_type
+    label: mesenchymal stem cell
+    id: CL:0000134
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_coculture
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: synovial membrane
+    id: UBERON:0002018
+  cell_type:
+  - kind: cell_type
+    label: fibroblast-like synoviocyte
+    id: CL:0002301
+  - kind: cell_type
+    label: mesenchymal stem cell
+    id: CL:0000134
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: DBA/1
+- context_id: ctx_cia_joint
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal joint
+    id: UBERON:0000982
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks at induction
+  strain_or_population: DBA/1
+  model_id: m_cia_dba1
+- context_id: ctx_cia_cartilage
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks at induction
+  strain_or_population: DBA/1
+  model_id: m_cia_dba1
+- context_id: ctx_cia_blood
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  - kind: cell_type
+    label: T-helper 17 cell
+    id: CL:0000899
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks at induction
+  strain_or_population: DBA/1
+  model_id: m_cia_dba1
+- context_id: ctx_cia_serum
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks at induction
+  strain_or_population: DBA/1
+  model_id: m_cia_dba1
+experiments:
+- experiment_id: e01
+  locator: Figure 1D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_amm_human
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: IGF1
+      id: ENSG00000017427
+    detail: TALEN-mediated targeted knock-in of PGK-IGF-1 donor cassette into AAVS1 locus in human amniotic MSCs (AMM/I)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Supplemental Figure S1B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_amm_human
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: IGF1
+      id: ENSG00000017427
+    detail: TALEN-mediated targeted knock-in of PGK-IGF-1 donor cassette into AAVS1 locus in human amniotic MSCs (AMM/I)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_coculture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: IGF1
+      id: ENSG00000017427
+      taxon: NCBITaxon:9606
+    detail: Co-culture with IGF-1 knock-in human amniotic MSCs (AMM/I) compared with unmodified AMM
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3B-C
+  assay: UNRESOLVED:arthritis clinical scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_joint
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 4A-B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_blood
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 4C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_serum
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 5A-B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_cartilage
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 5C-D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_joint
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 6
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_cia_joint
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AMM/I (IGF-1-overexpressing human amniotic MSCs)
+      description: Human amniotic mesenchymal stem cells with TALEN-mediated IGF-1 knock-in at AAVS1, transplanted intraperitoneally twice weekly
+    dose:
+      value: 1000000
+      unit: cells
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
