@@ -1,0 +1,963 @@
+schema_version: '0.4'
+paper_id: PMC10345229
+models:
+- model_id: m_atf6_hep
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Atf6fl/fl (loxP flanking exons 8-9) crossed with Alb-cre for liver-specific Atf6 deletion (Atf6Δhep)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+- model_id: m_atf6_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Conventional Atf6 knockout (Atf6KO) generated from Atf6fl/fl crossed with Cmv-cre
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_hep3b_xeno
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: not_stated
+  models_disease: []
+- model_id: m_den_ccl4
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: diethylnitrosamine
+      id: CHEBI:34873
+    dose:
+      value: 25
+      unit: mg/kg
+    detail: intraperitoneal injection 2 weeks after birth
+  - action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride
+      id: CHEBI:27385
+    dose:
+      value: 5
+      unit: mL/kg
+    detail: intraperitoneal injection twice weekly for 24 weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: A diethylnitrosamine (DEN)/CCl4-induced HCC mouse model was constructed to further investigate the influence of PPM1H on HCC tumorigenesis.
+contexts:
+- context_id: ctx_mouse_atf6hep
+  taxon: NCBITaxon:10090
+  model_id: m_atf6_hep
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_mouse_atf6ko
+  taxon: NCBITaxon:10090
+  model_id: m_atf6_ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hep-G2
+    id: CVCL_0027
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_huh7
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hep3b_xeno
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_hep3b_xeno
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hep 3B2.1-7
+    id: CVCL_0326
+  model_system: animal_in_vivo
+  strain_or_population: BALB/c nude
+  sex: male
+  age_or_stage: 4-8 weeks
+- context_id: ctx_mouse_wt_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 8-10 weeks
+- context_id: ctx_mouse_den_ccl4
+  taxon: NCBITaxon:10090
+  model_id: m_den_ccl4
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 2-28 weeks
+- context_id: ctx_human_hcc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_tcga_lihc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_tcga_brca
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: breast cancer
+    id: MONDO:0007254
+- context_id: ctx_tcga_chol
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: cholangiocarcinoma
+    id: MONDO:0019087
+- context_id: ctx_tcga_luad
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+experiments:
+- experiment_id: e01
+  locator: Figure 1B
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_atf6hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Atf6fl/fl (loxP flanking exons 8-9) crossed with Alb-cre for liver-specific Atf6 deletion (Atf6Δhep)
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA752835
+  datasets:
+  - dataset_id: PRJNA752835
+    repository: NCBI BioProject
+    use: deposited
+    described_as: RNA-seq of liver tissues from Atf6fl/fl and Atf6Δhep C57BL/6 mice (6 transcriptome datasets)
+    source_kind: repository
+    locatable: true
+  - dataset_id: SAMN11835389
+    repository: NCBI BioSample
+    use: reused
+    described_as: Previously published RNA-seq of ATF6-overexpressing Hep-G2 cells used for cross-over screening
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1A, 4F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_atf6hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Atf6fl/fl (loxP flanking exons 8-9) crossed with Alb-cre for liver-specific Atf6 deletion (Atf6Δhep)
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_atf6hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Atf6fl/fl (loxP flanking exons 8-9) crossed with Alb-cre for liver-specific Atf6 deletion (Atf6Δhep)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_atf6hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Atf6fl/fl (loxP flanking exons 8-9) crossed with Alb-cre for liver-specific Atf6 deletion (Atf6Δhep)
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure S1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_atf6ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Atf6
+      id: ENSMUSG00000026663
+    detail: Conventional Atf6 knockout (Atf6KO) generated from Atf6fl/fl crossed with Cmv-cre
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 overexpression or sh-ATF6 knockdown plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1F, 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 overexpression or sh-ATF6 knockdown plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 1F, S6E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 overexpression or sh-ATF6 knockdown plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure S1D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure S1G, S1H, S1I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: PTD-ATF6
+      id: ENSG00000118217
+    dose:
+      value: 30
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure S2B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 overexpression plasmid with PPM1H promoter pGL3 luciferase reporters
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure S2C, S2D, S2E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 or ATF6(1-7) mutant overexpression; actinomycin D mRNA stability and MG132 protein stability assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure S2C, S2D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF6
+      id: ENSG00000118217
+    detail: ATF6 overexpression with actinomycin D mRNA stability and MG132 protein stability assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure S3A, S3B, S3C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or knockdown in MTT proliferation and soft agar colony formation assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure S3A, S3B, S3C
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or knockdown in MTT proliferation and soft agar colony formation assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 2A, 2B, 2C, 2D
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or sh-PPM1H knockdown with or without ATF6 overexpression or sh-ATF6 in Transwell migration and Matrigel invasion assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure S4A, S4B, S4C, S4D
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or sh-PPM1H knockdown with or without ATF6 overexpression or sh-ATF6 in Transwell migration and Matrigel invasion assays
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure S5A, S5B, S5C, S5D, S5E, S6C, S6D, S6I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or knockdown in Hep-G2 cells; RT-qPCR (GRP78/CHOP) and Western blot (EMT markers, p-SMAD1, p-RPS6KB1, Rab5a, Rab7a)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure S5A, S5B, S5C, S5D, S6C, S6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression or knockdown in Huh-7 cells; RT-qPCR (GRP78/CHOP) and Western blot (EMT markers, p-RPS6KB1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure S5F
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression under 0.5 uM LDN193189 BMP receptor inhibition
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure S5F
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression under 0.5 uM LDN193189 BMP receptor inhibition
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 3A, 3B, 3C, 3D, 3E
+  assay: UNRESOLVED:molecular docking and homology modeling
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: 105
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2, Table S3
+- experiment_id: e23
+  locator: Figure 4A, 4B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: insulin
+      id: CHEBI:145810
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure S6A, S6B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: insulin
+      id: CHEBI:145810
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 2
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression with or without 10 ug/mL insulin stimulation
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 4D
+  assay: UNRESOLVED:in vitro phosphatase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: His-PPM1H
+      id: ENSG00000111110
+    dose:
+      min: 0
+      max: 20
+      unit: ug
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 4G, 4H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression vs vector under 10 uM PF-4708671 RPS6KB1 inhibitor
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 4G, 4H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+    detail: PPM1H overexpression vs vector under 10 uM PF-4708671 RPS6KB1 inhibitor
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure S6F, S6G, S6H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPS6KB1
+      id: ENSG00000108443
+    detail: RPS6KB1-T389/412D constitutively active mutant vs RPS6KB1-T389/412A inactivated mutant co-transfected with PPM1H
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 5A, S7A
+  assay: UNRESOLVED:subcutaneous xenograft tumorigenicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hep3b_xeno
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+      taxon: NCBITaxon:9606
+    detail: Stable lentiviral PPM1H overexpression, ATF6 overexpression, or sh-PPM1H knockdown in Hep 3B2.1-7 cells injected subcutaneously into male BALB/c nude mice
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure S7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hep3b_xeno
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPM1H
+      id: ENSG00000111110
+      taxon: NCBITaxon:9606
+    detail: Stable lentiviral PPM1H overexpression or sh-PPM1H knockdown in Hep 3B2.1-7 xenograft tumor tissues
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 5C, S7C, S7D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ppm1h
+      id: ENSMUSG00000034613
+    detail: Tail-vein injection of AAV8-PPM1H (1e12 vg/animal) vs AAV8-control in WT C57BL/6 mice; livers harvested 2 weeks later
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 5D, 5E
+  assay: UNRESOLVED:DEN/CCl4-induced hepatocellular carcinoma tumorigenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_ccl4
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ppm1h
+      id: ENSMUSG00000034613
+    detail: Tail-vein injection of AAV8-PPM1H (1e12 vg/animal) vs AAV8-control at 8 weeks in DEN/CCl4-treated WT C57BL/6 mice
+    delivery:
+      mode: systemic
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 5F, 5G
+  assay: UNRESOLVED:DEN/CCl4-induced hepatocellular carcinoma tumorigenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_ccl4
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ppm1h
+      id: ENSMUSG00000034613
+    detail: Tail-vein injection of AAV8-PPM1H or AAV8-NC in DEN/CCl4-treated Atf6fl/fl and Atf6Δhep C57BL/6 mice (n = 8 per group)
+    delivery:
+      mode: systemic
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 6A, 6B, S8B, Table S4
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_hcc
+  reported_n: 134
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S4
+- experiment_id: e36
+  locator: Figure 6C
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_human_hcc
+  reported_n: 134
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Results (TCGA/GEPIA LIHC)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_lihc
+  reported_n: 369
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-LIHC
+    use: reused
+    described_as: TCGA liver hepatocellular carcinoma RNA-seq cohort analyzed via GEPIA (n = 369 tumor samples)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e38
+  locator: Results (TCGA/GEPIA BRCA)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_brca
+  reported_n: 1085
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-BRCA
+    use: reused
+    described_as: TCGA breast invasive carcinoma RNA-seq cohort analyzed via GEPIA (n = 1,085 tumor samples)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e39
+  locator: Results (TCGA/GEPIA CHOL)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_chol
+  reported_n: 36
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-CHOL
+    use: reused
+    described_as: TCGA cholangiocarcinoma RNA-seq cohort analyzed via GEPIA (n = 36 tumor samples)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e40
+  locator: Results (TCGA/GEPIA LUAD)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_luad
+  reported_n: 483
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA lung adenocarcinoma RNA-seq cohort analyzed via GEPIA (n = 483 tumor samples)
+    source_kind: consortium
+    locatable: true
