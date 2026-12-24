@@ -1,0 +1,818 @@
+schema_version: '0.4'
+paper_id: PMC10966292
+models:
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db spontaneous homozygous loss-of-function mutation
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: obesity
+      id: MONDO:0011122
+    quote: We expressed these hepatocyte-specific constructs in obese, diabetic (db/db) mice and performed genetic complementation analyses in hepatocyte-specific Arg2-deficent (Arg2LKO) mice.
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: We expressed these hepatocyte-specific constructs in obese, diabetic (db/db) mice and performed genetic complementation analyses in hepatocyte-specific Arg2-deficent (Arg2LKO) mice.
+- model_id: m_arg2_lko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: Cre-loxP deletion of Arg2 exon 2 (Arg2fl/fl Alb-Cre)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_wt_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J mito::mKate2
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_wt_prim_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 8-12 weeks
+  disease_state: healthy
+- context_id: ctx_dbdb_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_dbdb
+  strain_or_population: db/db
+  sex: male
+  age_or_stage: 5-10 weeks
+- context_id: ctx_dbdb_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_dbdb
+  strain_or_population: db/db
+  sex: male
+  age_or_stage: 5-10 weeks
+- context_id: ctx_dbdb_skm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_dbdb
+  strain_or_population: db/db
+  sex: male
+  age_or_stage: 5-10 weeks
+- context_id: ctx_dbdb_prim_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  model_id: m_dbdb
+  strain_or_population: db/db
+  sex: male
+  age_or_stage: 8-12 weeks
+- context_id: ctx_lko_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_arg2_lko
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_lko_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_arg2_lko
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_lko_wd
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_arg2_lko
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1C,I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1D,J
+  assay: OBI:0003422
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1E
+  assay: OBI:0003422
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: siRNA or ASO
+    delivery:
+      mode: in_culture
+  reported_n: 5-6 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1H
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: enzymatically inactive H160F point mutant (Arg2H160F)
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2C-J
+  assay: CHMO:0000682
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A,E
+  assay: OBI:0003422
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3B-D,F
+  assay: OBI:0003422
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3G-H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3I-J
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: enzymatically inactive H160F point mutant (Arg2H160F)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3K
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4A-B
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4C-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4G
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5A-B
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: mitochondrial targeting sequence deletion mutant lacking residues 1-22 (Arg2delta1-22)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5C-H
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: mitochondrial targeting sequence deletion mutant lacking residues 1-22 (Arg2delta1-22)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5I-K
+  assay: OBI:0003422
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: mitochondrial targeting sequence deletion mutant lacking residues 1-22 (Arg2delta1-22)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 5L
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: mitochondrial targeting sequence deletion mutant lacking residues 1-22 (Arg2delta1-22)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_skm
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 6C
+  assay: UNRESOLVED:hyperinsulinemic-euglycemic clamp
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8-9 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 7C
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_prim_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    detail: mitochondrial targeting sequence deletion mutant lacking residues 1-22 (Arg2delta1-22)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 7E-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dbdb_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 7G-H
+  assay: UNRESOLVED:Seahorse extracellular flux respirometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 8B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_lko_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 8C-F
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_lko_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 8H-I
+  assay: CHMO:0000682
+  design: controlled_laboratory_experiment
+  context_id: ctx_lko_wd
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4-5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 8J-K
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_prim_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Arg2
+      id: ENSMUSG00000021125
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
