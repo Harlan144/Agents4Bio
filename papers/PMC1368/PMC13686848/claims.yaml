@@ -1,0 +1,641 @@
+schema_version: '0.4'
+paper_id: PMC13686848
+claims:
+- claim_id: PMC13686848.c01
+  subject:
+    kind: gene_set
+    label: PCa tumor-vs-normal DEGs
+    defined_as: 603 DEGs at |logFC| >= 0.58 and FDR < 0.05
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  reported_stats:
+    count: 603
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A-B
+    quote: A comparison between tumor and normal tissue profiles revealed 603 robust DEGs meeting our statistical significance
+      criterion.
+  backed_by:
+  - e01
+  notes: 603 DEGs distinguished tumor from normal tissue; heatmap displayed 55 upregulated and 55 downregulated genes.
+- claim_id: PMC13686848.c02
+  subject:
+    kind: gene_set
+    label: PCa tumor-vs-normal DEGs
+    defined_as: 603 DEGs used for GSEA
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: focal adhesion
+    id: GO:0005925
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: gene set enrichment background
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C-D
+    quote: GSEA identified the top five significantly enriched pathways, including Focal adhesion (Figure 1C) and one of them
+      was enriched in associated with PCa (p<0.001; Figure 1D).
+  backed_by:
+  - e01
+  notes: GSEA identified top five enriched pathways including focal adhesion and PCa-associated enrichment (p < 0.001).
+- claim_id: PMC13686848.c03
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: aging-associated PCa hub genes
+    defined_as: 26 overlapping genes between 603 PCa DEGs and Aging Atlas aging-related genes
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1E
+    quote: To further identify the hub DEGs distinguishing the PCa group from the control group, we employed a Venn diagram
+      to intersect the full list of 603 DEGs with aging-related genomic datasets from the Aging Atlas database.
+  backed_by:
+  - e01
+  notes: Intersection of 603 DEGs with Aging Atlas yielded 26 overlapping hub genes.
+- claim_id: PMC13686848.c04
+  subject:
+    kind: gene_set
+    label: aging-associated PCa hub genes
+    defined_as: 26 overlapping DEGs and aging-related genes
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: epithelial cell proliferation
+    id: GO:0050673
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: gene set enrichment background
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A-D
+    quote: 'GO annotation demonstrated significant enrichment across three functional domains: biological processes showed
+      predominant involvement in epithelial cell proliferation regulation, apoptotic signaling modulation, osteoblast and
+      lymphocyte differentiation, and neuron apoptosis; cellular component analysis highlighted localization to platelet alpha
+      granules, secretory granule lumens, and cytoplasmic vesicle compartments; molecular function assessment identified key
+      roles in kinase regulatory activity, insulin/cytokine receptor binding, and integrin-mediated cell adhesion (Figures
+      2A, B).'
+  backed_by:
+  - e01
+  notes: GO and KEGG enrichment of hub DEGs included epithelial cell proliferation regulation, apoptosis, kinase activity,
+    PCa pathway hsa05215 and 10 cancer-related networks.
+- claim_id: PMC13686848.c05
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: differs_between
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: healthy control prostate tissue
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Pathview visualization demonstrated systemic activation of this pathway, characterized by significant downregulation
+      of tumor suppressor genes GSTP1 (impaired carcinogens) and p21 (disrupted cell cycle progression) (Figure 2E).
+  backed_by:
+  - e01
+  notes: Pathview showed significant downregulation of GSTP1 and p21 in the PCa pathway.
+- claim_id: PMC13686848.c07
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: negatively_associated_with
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: continuous
+  significance: significant
+  reported_stats:
+    odds_ratio: 0.901
+    ci:
+      low: 0.818
+      high: 0.992
+      level: 95
+    p_value:
+      value: 0.05
+      relation: below
+    p_egger_intercept: 0.988
+    p_mr_presso: 0.358
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-F
+    quote: 'Using IVW analysis as the primary method, we identified GSTP1 as a statistically significant protective factor
+      (OR = 0.901, 95% CI: 0.818-0.992, p < 0.05) (Figure 4F).'
+  backed_by:
+  - e02
+  notes: IVW MR identified GSTP1 as a protective factor (OR=0.901, 95% CI 0.818-0.992, p<0.05); no pleiotropy (Egger p=0.988)
+    or outliers (MR-PRESSO p=0.358).
+- claim_id: PMC13686848.c08
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: component_of
+  object:
+    kind: gene_set
+    label: core predictive PCa biomarkers
+    defined_as: genes intersecting MR, RF, SVM-RFE and LASSO
+  direction: present
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3F, 4E
+    quote: Venn diagram intersection analysis (Figure 4E) revealed GSTP1 as the sole gene consistently identified across all
+      computational approaches (MR, RF, SVM-RFE, LASSO; Supplementary Table S3).
+  backed_by:
+  - e02
+  notes: GSTP1 was the sole gene consistently identified across MR, RF, SVM-RFE and LASSO.
+- claim_id: PMC13686848.c09
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: differs_between
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: healthy control prostate tissue
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: 'To validate reproducibility, cross-platform analysis of GEO datasets confirmed the dysregulated expression signature:
+      GSTP1 was significantly downregulated (p < 0.001), consistent with our primary findings (Figure 5A).'
+  backed_by:
+  - e03
+  notes: Cross-platform GEO validation confirmed GSTP1 was significantly downregulated in PCa (p<0.001).
+- claim_id: PMC13686848.c10
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: predicts
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: healthy controls
+  significance: significant
+  reported_stats:
+    auc: 0.779
+    ci:
+      low: 0.734
+      high: 0.822
+      level: 95
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B-E
+    quote: ROC analysis of individual biomarkers revealed strong classification potential, with AUC values of 0.779 for GSTP1
+      (Figure 5B).
+  backed_by:
+  - e03
+  notes: ROC analysis for GSTP1 gave AUC 0.779 (95% CI 0.734-0.822); composite model, calibration, DCA and nomogram were also
+    presented.
+- claim_id: PMC13686848.c11
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: tumor immune infiltration pattern
+  direction: not_stated
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: continuous
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A-B
+    quote: This systematic profiling revealed significant variations in immune infiltration patterns associated with GSTP1
+      expression levels.
+  backed_by:
+  - e04
+  notes: CIBERSORT profiling of 22 immune cell types showed significant variations in immune infiltration patterns associated
+    with GSTP1 expression; immune cell populations were interconnected in Figure 6B.
+- claim_id: PMC13686848.c12
+  subject:
+    kind: measured_outcome
+    label: naive B cells, plasma cells and CD8 T cells
+  predicate: differs_between
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: healthy control prostate tissue
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7A
+    quote: Tumor samples displayed a marked depletion of B cells naive, plasma cells and T cells CD8 compared to controls.
+  backed_by:
+  - e04
+  notes: Tumor samples showed marked depletion of naive B cells, plasma cells and CD8 T cells versus controls (p<0.05).
+- claim_id: PMC13686848.c13
+  subject:
+    kind: measured_outcome
+    label: memory B, Treg, gamma delta T and M2 macrophage infiltration
+  predicate: differs_between
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: healthy control prostate tissue
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7A
+    quote: Conversely, B cell memory, T cell regulatory, T cells gamma delta, and macrophages M2 were conversely enriched
+      (p < 0.05; Figure 7A).
+  backed_by:
+  - e04
+  notes: Memory B cells, Tregs, gamma delta T cells and M2 macrophages were enriched in tumors versus controls (p<0.05).
+- claim_id: PMC13686848.c14
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: anti-tumor immune cell infiltration
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: continuous
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7B-C
+    quote: 'It is worth noting that GSTP1 has a significant correlation with tumor immunity: it correlated positively with
+      anti-tumor immune components (e.g., B cells naïve, Plasma cells, T cells CD8, NK cells resting and monocytes) and negatively
+      with multiple pro-tumorigenic populations (e.g., B cell memory, T cells CD4 memory activated, T cells regulatory, T
+      cell gamma delta, macrophages M2, Dendritic cells activated and eosinophils Figures 7B, C; Supplementary Figure S2).'
+  backed_by:
+  - e04
+  notes: GSTP1 correlated positively with naive B cells, plasma cells, CD8 T cells, resting NK cells and monocytes.
+- claim_id: PMC13686848.c15
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: pro-tumorigenic immune cell infiltration
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: continuous
+  significance: significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7B-C
+    quote: 'It is worth noting that GSTP1 has a significant correlation with tumor immunity: it correlated positively with
+      anti-tumor immune components (e.g., B cells naïve, Plasma cells, T cells CD8, NK cells resting and monocytes) and negatively
+      with multiple pro-tumorigenic populations (e.g., B cell memory, T cells CD4 memory activated, T cells regulatory, T
+      cell gamma delta, macrophages M2, Dendritic cells activated and eosinophils Figures 7B, C; Supplementary Figure S2).'
+  backed_by:
+  - e04
+  notes: GSTP1 correlated negatively with memory B cells, activated CD4 memory T cells, Tregs, gamma delta T cells, M2 macrophages,
+    activated dendritic cells and eosinophils.
+- claim_id: PMC13686848.c16
+  subject:
+    kind: rna
+    label: GSTP1
+    id: ENSG00000084207
+  predicate: differs_between
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      kind: cell_line
+      label: RWPE1 normal prostate epithelial cells
+      id: CVCL_3791
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8A
+    quote: WB analysis and qRT-PCR consistently demonstrated significantly downregulated GSTP1 expression in the two PCa cell
+      lines when benchmarked against the normal prostate epithelial controls (RWPE-1 cells; Figure 8A).
+  backed_by:
+  - e05
+  notes: Western blot and qRT-PCR showed significantly lower GSTP1 in PC3 and DU145 cells than normal RWPE1 cells (p<0.05).
+- claim_id: PMC13686848.c17
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GSTP1
+      id: ENSG00000084207
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: cell proliferation and colony formation
+    id: GO:0008283
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting shRNA control PC3 or DU145 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8B-C
+    quote: This loss of GSTP1 drove a pro-tumorigenic phenotype, significantly boosting both cell proliferation and colony
+      formation capacity compared to the non-targeting shNC (Figures 8B, C).
+  backed_by:
+  - e06
+  notes: GSTP1 shRNA knockdown significantly enhanced CCK-8 proliferation and colony formation versus non-targeting shNC (p<0.05).
+- claim_id: PMC13686848.c18
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GSTP1
+      id: ENSG00000084207
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: cell migration and invasion
+    id: GO:0016477
+  direction: increase
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting shRNA control PC3 or DU145 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8D-E
+    quote: Transwell assays further revealed concurrent enhancement of both migration and invasion, with sh-GSTP1-1 and sh-GSTP1-2
+      groups showing more migrated or invaded cells compared to controls (Figure 8E).
+  backed_by:
+  - e06
+  notes: Wound healing and transwell assays showed enhanced migration and invasion after GSTP1 knockdown versus controls (p<0.05).
+- claim_id: PMC13686848.c19
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GSTP1
+      id: ENSG00000084207
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cellular senescence
+    id: GO:0090398
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting shRNA control PC3 or DU145 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9A
+    quote: Compared to the normal control group, the β-galactosidase-positive was significantly lower in the GSTP1 knockdown
+      (Figure 9A).
+  backed_by:
+  - e07
+  notes: SA-beta-gal-positive cells were significantly lower in GSTP1-knockdown PC3 and DU145 cells than sh-NC after doxorubicin
+    SIPS.
+- claim_id: PMC13686848.c20
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GSTP1
+      id: ENSG00000084207
+  predicate: decreases
+  object:
+    kind: protein
+    label: CDKN2A
+    id: ENSG00000147889
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting shRNA control PC3 or DU145 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9B
+    quote: WB analysis showed reduced expression of cell cycle inhibitors (p16, p21) in shGSTP1 cells compared to sh-NC.
+  backed_by:
+  - e07
+  notes: Western blot showed reduced p16 and p21 protein expression in shGSTP1 cells versus sh-NC.
+- claim_id: PMC13686848.c21
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: GSTP1
+      id: ENSG00000084207
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: gamma-H2AX nuclear foci
+  direction: decrease
+  context_id: ctx2
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting shRNA control PC3 or DU145 cells
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 9C
+    quote: In contrast, sh-GSTP1-1 and sh-GSTP1-2 transfected cells displayed a marked reduction in both the number and intensity
+      of γH2AX foci.
+  backed_by:
+  - e07
+  notes: GSTP1-knockdown cells showed markedly reduced gamma-H2AX foci number and intensity after doxorubicin treatment (**
+    p<0.01 in Figure 9C).
