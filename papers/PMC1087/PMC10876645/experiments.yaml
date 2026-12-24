@@ -1,0 +1,507 @@
+schema_version: '0.4'
+paper_id: PMC10876645
+models:
+- model_id: m_rnls8
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: doxycycline-regulatable neuronal cytoplasmic human TDP-43-deltaNLS (tetO-hTDP-43-deltaNLS x NEFH-tTA, rNLS8)
+  delivery:
+    mode: conditional
+    driver:
+      label: NEFH-tTA (Tet-Off, induced by doxycycline withdrawal)
+      cell_type:
+      - kind: cell_type
+        label: neuron
+        id: CL:0000540
+  models_disease:
+  - disease:
+      kind: disease
+      label: amyotrophic lateral sclerosis
+      id: MONDO:0004976
+    quote: Here we generated a longitudinal quantitative proteomic map of the cortex from the cytoplasmic TDP-43 rNLS8 mouse model of ALS and FTLD, and developed a complementary open-access webtool, TDP-map (https://shiny.rcc.uq.edu.au/TDP-map/).
+  - disease:
+      kind: disease
+      label: frontotemporal dementia
+      id: MONDO:0017276
+    quote: Here we generated a longitudinal quantitative proteomic map of the cortex from the cytoplasmic TDP-43 rNLS8 mouse model of ALS and FTLD, and developed a complementary open-access webtool, TDP-map (https://shiny.rcc.uq.edu.au/TDP-map/).
+- model_id: m_tdp43_q331k
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: transgenic human TDP-43 Q331K (JAX:017933)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: amyotrophic lateral sclerosis
+      id: MONDO:0004976
+    quote: To determine whether HSP90AB1, DNAJB5, and CDC37 protein levels were increased in other cell and animal models of ALS, we analyzed HEK293 cells expressing cytoplasmic TDP-43 variants and the cortex and spinal cord of TDP-43Q331K mice.
+- model_id: m_dnajb5_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Dnajb5
+      id: ENSMUSG00000036052
+    detail: CRISPR/Cas9 germline Dnajb5 knockout (C57BL/6NJ-Dnajb5em1(IMPC)J/Mmjax)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_rnls8_cortex
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_rnls8
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: B6/C3H F1 (proteomics/immunoblot) and C57BL/6JAusb (qPCR)
+  sex: not_reported
+  age_or_stage: adult (doxycycline removed at 10 weeks)
+  disease_state: null
+- context_id: ctx_rnls8_m1
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_rnls8
+  anatomy:
+  - kind: anatomy
+    label: primary motor cortex
+    id: UBERON:0001384
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  strain_or_population: B6/C3H F1
+  sex: not_reported
+  age_or_stage: adult (2 weeks off doxycycline)
+  disease_state: null
+- context_id: ctx_q331k_cns
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_tdp43_q331k
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6NJ
+  sex: not_reported
+  age_or_stage: 3 and 16 months
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+- context_id: ctx_mouse_neurons
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: E15 embryonic (DIV 7-14)
+  disease_state: healthy
+- context_id: ctx_dnajb5_ko_cortex
+  taxon: NCBITaxon:10090
+  model_id: m_dnajb5_ko
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6NJ x C57BL/6JAusB
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_dnajb5_aav_mouse
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_dnajb5_ko
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6NJ x C57BL/6JAusB (Dnajb5 WT/WT, KO/WT, KO/KO)
+  sex: not_reported
+  age_or_stage: P0 injection, assessed to 12 weeks
+  disease_state: null
+- context_id: ctx_human_m1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: primary motor cortex
+    id: UBERON:0001384
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (51-67 years, post-mortem)
+  disease_state:
+    kind: disease
+    label: amyotrophic lateral sclerosis
+    id: MONDO:0004976
+- context_id: ctx_human_ftld_meta
+  taxon: NCBITaxon:9606
+  co_taxa:
+  - NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: frontal cortex
+    id: UBERON:0001870
+  cell_type: []
+  model_system: in_silico
+  sex: mixed
+  age_or_stage: adult (post-mortem)
+  disease_state:
+    kind: disease
+    label: frontotemporal dementia
+    id: MONDO:0017276
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b-f, Fig. 2a-h, Fig. 3a-j, Table 1, Fig. 4a-d
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_rnls8_cortex
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD042382
+  datasets:
+  - dataset_id: PXD042382
+    repository: PRIDE
+    use: deposited
+    described_as: Longitudinal TMT10plex quantitative cortex proteomics of rNLS8 mice and Dnajb5KO/KO mouse cortex
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 4e-f, Supplementary Figs. 7, 9, 13
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_rnls8_cortex
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e03
+  locator: Fig. 4g, Supplementary Fig. 10
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_rnls8_cortex
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04
+  locator: Fig. 4h, Fig. 5a
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_rnls8_m1
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Supplementary Fig. 12
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_q331k_cns
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 5b-d, Supplementary Figs. 14, 16-18
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB5
+        id: ENSG00000137094
+      detail: DNAJB5-FLAG vs CTRL-FLAG (EGFP-Y66L-FLAG)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TARDBP
+        id: ENSG00000120948
+      detail: TDP-43-deltaNLS/2KQ-mGFP (and deltaNLS, deltaNLS/4FL, WT)
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 5e-h, Supplementary Fig. 15
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB5
+        id: ENSG00000137094
+      detail: DNAJB5-FLAG vs CTRL-FLAG
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TARDBP
+        id: ENSG00000120948
+      detail: TDP-43-deltaNLS/2KQ-mGFP
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Supplementary Fig. 19
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB5
+        id: ENSG00000137094
+      detail: DNAJB5-FLAG
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TARDBP
+        id: ENSG00000120948
+      detail: TDP-43-deltaNLS/2KQ-mGFP
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 5i-k
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neurons
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DNAJB5
+        id: ENSG00000137094
+        taxon: NCBITaxon:9606
+      detail: pLenti-hSyn1-DNAJB5-FLAG vs pLenti-hSyn1-EGFPi-FLAG
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TARDBP
+        id: ENSG00000120948
+        taxon: NCBITaxon:9606
+      detail: pLenti-TDP-43-deltaNLS/2KQ-mGFP
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 5l-m
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_dnajb5_ko_cortex
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD042382
+  datasets:
+  - dataset_id: PXD042382
+    repository: PRIDE
+    use: deposited
+    described_as: Longitudinal TMT10plex quantitative cortex proteomics of rNLS8 mice and Dnajb5KO/KO mouse cortex
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Fig. 5n, Supplementary Figs. 20-22
+  assay: UNRESOLVED:hindlimb_reflex_neuro_scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_dnajb5_aav_mouse
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: bilateral ICV AAV9-hSyn1-TDP-43-deltaNLS-myc vs AAV9-hSyn1-EGFP-myc (2e10 vg at P0)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 9-21 per group
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Supplementary Fig. 21
+  assay: OBI:0003711
+  design: controlled_laboratory_experiment
+  context_id: ctx_dnajb5_aav_mouse
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: bilateral ICV AAV9-hSyn1-TDP-43-deltaNLS-myc vs AAV9-hSyn1-EGFP-myc at P0
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 9-21 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Supplementary Fig. 20
+  assay: UNRESOLVED:open_field_activity_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_dnajb5_aav_mouse
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TARDBP
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: bilateral ICV AAV9-hSyn1-TDP-43-deltaNLS-myc vs AAV9-hSyn1-EGFP-myc at P0
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 9-21 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 6a-c
+  assay: EFO:0022989
+  design: case_control
+  context_id: ctx_human_m1
+  reported_n: 6
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 7a-f
+  assay: OBI:0000615
+  design: in_silico_reanalysis
+  context_id: ctx_human_ftld_meta
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+  datasets:
+  - dataset_id: PXD042382
+    repository: PRIDE
+    use: deposited
+    described_as: rNLS8 mouse cortex longitudinal TMT proteomics
+    source_kind: repository
+    locatable: true
+  - use: reused
+    described_as: Umoh et al. (2018) human post-mortem ALS, FTLD, and ALS/FTLD frontal cortex proteomics
+    source_kind: repository
+    locatable: false
+  - use: reused
+    described_as: Hasan et al. (2022) human post-mortem FTLD-TDP frontal cortex, temporal cortex, and cerebellum transcriptomics
+    source_kind: repository
+    locatable: false

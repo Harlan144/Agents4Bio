@@ -1,0 +1,841 @@
+schema_version: "0.4"
+paper_id: PMC10897310
+models:
+- model_id: m_march2_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_hl1_pgam5_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_heart
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_human_icm
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: ischemic cardiomyopathy
+    id: MONDO:0024644
+- context_id: ctx_mouse_heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 7-8 weeks
+- context_id: ctx_mouse_march2_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_march2_ko
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 7-8 weeks
+- context_id: ctx_mouse_adult_cm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: 7-8 weeks
+- context_id: ctx_nmcm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 1 day old
+- context_id: ctx_hl1
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: HL-1
+    id: CVCL_0303
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hl1_pgam5_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  model_id: m_hl1_pgam5_ko
+  cell_line:
+    kind: cell_line
+    label: HL-1
+    id: CVCL_0303
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1a,b, Figure 3a-c
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: OEP004577
+  datasets:
+  - dataset_id: OEP004577
+    repository: NODE
+    use: deposited
+    described_as: Single-cell RNA-seq data of WT and MARCH2 KO mouse hearts with sham or myocardial I/R injury
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1c
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: myocardial ischemia-reperfusion (LAD ligation 45 min)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1d,e,h
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_heart
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1f,g,i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: myocardial ischemia-reperfusion (LAD ligation 45 min)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1j,k
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nmcm
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hypoxia-reoxygenation (H/R)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1m,n
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1o-q
+  assay: UNRESOLVED:Evans blue/TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2a-f, Supplementary Fig. S2b,c
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2g-l
+  assay: UNRESOLVED:cardiomyocyte edge-detection contractility assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_adult_cm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 60
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2m,n
+  assay: UNRESOLVED:propidium iodide staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3d,e
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3f, Figure 5d-g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3g
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: CRISPR/Cas9 19-bp deletion in exon 2 of Marchf2
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3i,j,l
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_nmcm
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3k, Figure 4i
+  assay: UNRESOLVED:GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4a-h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: MARCH2 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4j-l
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1_pgam5_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: PGAM5 K88R/K141R double ubiquitination-site mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Supplementary Fig. S8a,b,d, Figure 5b,c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_nmcm
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: MARCH2 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5a
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_human_icm
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5h-j
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: MARCH2 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5k,l, Figure 6l,m
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: macrophage-conditioned medium with hypoxia-reoxygenation (MCM + H/R)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 6a-h
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: PGAM5 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 6i,j
+  assay: UNRESOLVED:in vitro phase separation droplet assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: PGAM5
+      id: ENSMUSG00000029500
+    dose:
+      value: 30
+      unit: µmol/L
+    detail: purified recombinant PGAM5-mCherry protein in cell-free droplet assay
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6k
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: siRNA targeting Pgam5
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6n-p,r-t
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: PGAM5 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 6q,u
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hl1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: PGAM5 overexpression in cultured cardiomyocytes
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 7a-c
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 7d-f
+  assay: UNRESOLVED:Evans blue/TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 7g,h,n
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 7i-m
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: March2 (Marchf2)
+      id: ENSMUSG00000079557
+    detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Supplementary Fig. S19a-k
+  assay: UNRESOLVED:Evans blue/TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_march2_ko
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pgam5
+      id: ENSMUSG00000029500
+    detail: AAV9-cTnT-shPGAM5 (3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 8a-c
+  assay: UNRESOLVED:Evans blue/TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: March2 (Marchf2)
+        id: ENSMUSG00000079557
+      detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pgam5
+        id: ENSMUSG00000029500
+      detail: AAV9-cTnT-PGAM5 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mavs
+        id: ENSMUSG00000037523
+      detail: AAV9-cTnT-MAVS (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 8d,e
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: March2 (Marchf2)
+        id: ENSMUSG00000079557
+      detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pgam5
+        id: ENSMUSG00000029500
+      detail: AAV9-cTnT-PGAM5 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mavs
+        id: ENSMUSG00000037523
+      detail: AAV9-cTnT-MAVS (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 8f,g,i
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: March2 (Marchf2)
+        id: ENSMUSG00000079557
+      detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pgam5
+        id: ENSMUSG00000029500
+      detail: AAV9-cTnT-PGAM5 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mavs
+        id: ENSMUSG00000037523
+      detail: AAV9-cTnT-MAVS (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 8h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: March2 (Marchf2)
+        id: ENSMUSG00000079557
+      detail: AAV9-cTnT-MARCH2 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pgam5
+        id: ENSMUSG00000029500
+      detail: AAV9-cTnT-PGAM5 (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mavs
+        id: ENSMUSG00000037523
+      detail: AAV9-cTnT-MAVS (2.0 x 10^11 vg/mouse, 3 weeks prior to I/R)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
