@@ -1,0 +1,562 @@
+schema_version: '0.4'
+paper_id: PMC5602619
+claims:
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: The median OS in patients with an NLR of <3.83 was 13.2 months, while that in patients with an NLR of ≥3.83 was
+      5.8 months. The Kaplan-Meier curves showed that a higher NLR was significantly correlated with the risk of mortality
+      (p = 0.015; Figure 1).
+  comparison:
+    type: survival
+    comparator:
+      label: NLR <3.83
+  reported_stats:
+    high_months: 5.8
+    low_months: 13.2
+    p_value: 0.015
+  significance: significant
+  notes: 20 with NLR ≥3.83 vs 27 low by text. Plot prints >. Abstract P=.018. Retrospective with missing values and short
+    follow-up.
+  claim_id: PMC5602619.c01
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: risk factor count
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'Kaplan-Meier curves showed that the survival of the high-risk group after the induction of CBZ was significantly
+      poorer than that of the low-risk group (median OS: 14.2 months versus 6.3 months; p < 0.001) (Figure 2).'
+  comparison:
+    type: survival
+    comparator:
+      label: 0–1 risk factors
+  reported_stats:
+    high_months: 6.3
+    low_months: 14.2
+    p_value:
+      value: 0.001
+      relation: below
+  significance: significant
+  notes: 2–3 vs 0–1 factors among NLR, age and nodal status. Medians ordered per legend.
+  claim_id: PMC5602619.c02
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: cancer death
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: prostate cancer
+    id: MONDO:0008315
+  direction: present
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Cancer death occurred in 27 (57.4%) patients.
+  reported_stats:
+    count: 27
+    percent: 57.4
+    total: 47
+  significance: not_tested
+  notes: During follow-up.
+  claim_id: PMC5602619.c03
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: visceral metastasis
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: Visceral metastasis 0.52 0.16 1.61 0.260
+  comparison:
+    type: survival
+    comparator:
+      label: absent
+    adjusted_for:
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 0.52
+    ci:
+      low: 0.16
+      high: 1.61
+      level: 95
+    p_value: 0.26
+  significance: not_significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c04
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: protein
+    label: KLK3
+    id: ENSG00000142515
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: PSA ≥ 150.3 or <150.3 1.45 0.49 4.20 0.497
+  comparison:
+    type: survival
+    comparator:
+      label: PSA <150.3
+    adjusted_for:
+    - label: visceral metastasis
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 1.45
+    ci:
+      low: 0.49
+      high: 4.2
+      level: 95
+    p_value: 0.497
+  significance: not_significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c05
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: neutrophil-to-lymphocyte ratio
+    id: EFO:0008447
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: NLR ≥ 3.83 or <3.83 3.01 1.06 8.49 0.030
+  comparison:
+    type: survival
+    comparator:
+      label: NLR <3.83
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 3.01
+    ci:
+      low: 1.06
+      high: 8.49
+      level: 95
+    p_value: 0.03
+  significance: significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c06
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: protein
+    label: ALB
+    id: ENSG00000163631
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: Alb < 3.7 or ≥3.7 2.45 0.81 7.34 0.108
+  comparison:
+    type: survival
+    comparator:
+      label: albumin ≥3.7
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 2.45
+    ci:
+      low: 0.81
+      high: 7.34
+      level: 95
+    p_value: 0.108
+  significance: not_significant
+  notes: Multivariable Cox. Low albumin compared with high.
+  claim_id: PMC5602619.c07
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: phenotype
+    label: age
+    id: EFO:0000246
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: Age ≥ 71.4 or <71.4 3.10 1.11 8.63 0.029
+  comparison:
+    type: survival
+    comparator:
+      label: age <71.4
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 3.1
+    ci:
+      low: 1.11
+      high: 8.63
+      level: 95
+    p_value: 0.029
+  significance: significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c08
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: docetaxel courses
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: DOC course ≥ 9 or <9 2.12 0.71 6.33 0.177
+  comparison:
+    type: survival
+    comparator:
+      label: <9 courses
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: lymph node metastasis
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 2.12
+    ci:
+      low: 0.71
+      high: 6.33
+      level: 95
+    p_value: 0.177
+  significance: not_significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c09
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: lymph node metastasis
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: Lymph node metastasis 12.38 2.62 58.35 0.001
+  comparison:
+    type: survival
+    comparator:
+      label: absent
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: LDH activity
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 12.38
+    ci:
+      low: 2.62
+      high: 58.35
+      level: 95
+    p_value: 0.001
+  significance: significant
+  notes: Multivariable Cox. Nodal disease size definition may miss burden.
+  claim_id: PMC5602619.c10
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: LDH activity
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: LDH ≥ 269 or <269 2.85 1.03 9.31 0.052
+  comparison:
+    type: survival
+    comparator:
+      label: LDH <269
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: ALP activity
+  reported_stats:
+    hazard_ratio: 2.85
+    ci:
+      low: 1.03
+      high: 9.31
+      level: 95
+    p_value: 0.052
+  significance: not_significant
+  notes: Multivariable Cox. P=.052 despite CI excluding one, use reported P.
+  claim_id: PMC5602619.c11
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: ALP activity
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 2
+    figure_or_table: Table 2
+    quote: ALP ≥ 429 or <429 0.80 0.26 2.36 0.108
+  comparison:
+    type: survival
+    comparator:
+      label: ALP <429
+    adjusted_for:
+    - label: visceral metastasis
+    - label: KLK3
+    - label: neutrophil-to-lymphocyte ratio
+    - label: ALB
+    - label: age
+    - label: docetaxel courses
+    - label: lymph node metastasis
+    - label: LDH activity
+  reported_stats:
+    hazard_ratio: 0.8
+    ci:
+      low: 0.26
+      high: 2.36
+      level: 95
+    p_value: 0.108
+  significance: not_significant
+  notes: Multivariable Cox. Small sample.
+  claim_id: PMC5602619.c12
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: LDH activity
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: NLR ≥3.83
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 1
+    figure_or_table: Table 1
+    quote: LDH (IU/L) 269 (398.7 ± 496.7) 231 (399.7 ± 641.1) 362 (397.3 ± 186.5) 0.026
+  comparison:
+    type: two_group
+    comparator:
+      label: NLR <3.83
+  reported_stats:
+    high_median: 362
+    low_median: 231
+    p_value: 0.026
+  significance: significant
+  notes: Baseline LDH in IU/L.
+  claim_id: PMC5602619.c13
+  context_id: clinical
+- backed_by:
+  - blood
+  subject:
+    kind: measured_outcome
+    label: NLR ≥3.83 prevalence
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: 2–3 risk factors
+  direction: increase
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Table 3
+    figure_or_table: Table 3
+    quote: Patients, n (%) 20 (42.5%) 27 (57.5%) NLR ≥ 3.83, n (%) 2 (10.0%) 18 (66.7%)
+  comparison:
+    type: two_group
+    comparator:
+      label: 0–1 risk factors
+  reported_stats:
+    high_percent: 66.7
+    low_percent: 10
+  significance: not_tested
+  notes: NLR is part of the risk definition.
+  claim_id: PMC5602619.c14
+  context_id: clinical
+discrepancies:
+- discrepancy_id: logrank
+  kind: within_paper
+  claim_ids:
+  - PMC5602619.c01
+  statements:
+  - locator:
+      section: Abstract
+    quote: The median OS was shorter in patients with a high NLR (≥3.83) than in those with a low NLR (<3.83) (5.8 versus
+      13.2 months, p = 0.018).
+  - locator:
+      section: Results
+    quote: The Kaplan-Meier curves showed that a higher NLR was significantly correlated with the risk of mortality (p = 0.015;
+      Figure 1).

@@ -1,0 +1,1245 @@
+schema_version: '0.4'
+paper_id: PMC10423543
+claims:
+- claim_id: PMC10423543.c01
+  subject:
+    kind: protein
+    label: DHBcAg (DHBV core protein)
+  predicate: localizes_to
+  object:
+    kind: other
+    label: HepG2 culture supernatant
+    description: Extracellular cell culture supernatant of transfected HepG2 cells
+  direction: present
+  context_id: ctx_hepg2
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: pAAV-DC (DHBV core ORF)
+        description: CMV-driven plasmid expressing duck hepatitis B virus core protein DHBcAg
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  notes: DHBcAg accumulated in culture supernatant at amounts comparable to glycosylated and non-glycosylated DHBeAg on days
+    3-5 post-transfection.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C
+    quote: The DPC vectors produced a double band at about 27 and 30 kDa, as expected for non-glycosylated (non-gl, black
+      stars) and glycosylated (gl, red stars) DHBeAg from DHBV16; clearly, however, also the DC vectors generated a specific
+      band at about 30 kDa, as expected for DHBV core protein. Hence as reported for HBV,19 also the core protein from DHBV
+      can be released from cells, likely as non-enveloped capsids.
+- claim_id: PMC10423543.c02
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: pCD16_env- DpCHA1/DpCHA2
+      description: Envelope-deficient DHBV genome carrying an HA tag in the precore region upstream of the core ORF
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: DHBV rcDNA and dsL DNA replication and glycosylated HA-DHBeAg secretion
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: untransfected naive HepG2 cells
+    time:
+      value: 5
+      unit: days
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A-B
+    quote: Two constructs with a HA tag inserted shortly upstream of the core open reading frame (DpCHA1, DpCHA2) met these
+      criteria, as shown by the secretion of glycosylated, anti-HA detectable proteins of the expected size (figure 2A). An
+      important concern was the overlap on the pgRNA level of the preC coding region with the Dε RNA stem-loop that acts as
+      encapsidation signal and replication origin for first-strand DNA synthesis; however, both constructs supported formation
+      of wild-type like rc- and double-strand linear DNA (figure 2B) when part of the full DHBV genome in expression vector
+      pCD16_env-.
+- claim_id: PMC10423543.c03
+  subject:
+    action: other
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    detail: doxycycline withdrawal
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: nuclear DHBV cccDNA and secreted HA-DHBeAg ELISA signal
+  direction: increase
+  context_id: ctx_ha23
+  comparison:
+    type: time_course
+    comparator:
+      label: doxycycline-maintained HA2/3 cells
+    time:
+      min: 5
+      max: 14
+      unit: days
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  notes: Accumulation of nuclear cccDNA around day 10 post-Dox withdrawal was mirrored by a steep increase in secreted HA-DHBeAg
+    with minimal intracellular HA retention (Fig. 2D).
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2C-D
+    quote: As shown in figure 2C, the accumulation of nuclear cccDNA around day 10 postinduction by Dox withdrawal was clearly
+      reflected by a steep increase in HA signal intensity in the culture supernatant (monitored by a sandwich ELISA using
+      a chromogenic substrate), attesting to secretion of HA-tagged DHBeAg as a valid surrogate marker for cccDNA formation.
+      Furthermore, the very weak intracellular HA-staining suggests that the tagged DHBeAg is efficiently secreted (figure
+      2D).
+- claim_id: PMC10423543.c04
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: POLK
+      id: ENSG00000122008
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 cells
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl scrambled shRNA
+    time:
+      value: 21
+      unit: days
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: 40%-60% reduction in HA-DHBeAg (with ~80% reduction in POLK mRNA at day 3)
+  reported_stats:
+    reduction_percent_min: 40
+    reduction_percent_max: 60
+    polk_mrna_reduction_percent: 80
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: All three shRNAs achieved an approximately 80% reduction in POLK expression after 3 days (figure 2E), and this
+      correlated with 40%-60% lower signals in the HA ELISA than in the shCtrl sample (figure 2E) 21 days after Dox withdrawal.
+- claim_id: PMC10423543.c05
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 25.2% +/- 20.1% relative to pLKO (cell viability 106.36% +/- 9.0%)
+  reported_stats:
+    p_value: 2.6e-17
+    mean_percent: 25.2
+    sd_percent: 20.1
+    viability_percent: 106.36
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Among the top-scoring candidates was YBX1, encoding the Y box binding protein 1 (formerly YB-1), also known as
+      nuclease-sensitive element-binding or Y-box transcription factor.
+- claim_id: PMC10423543.c06
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DUT
+      id: ENSG00000128951
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 26.1% +/- 8.4% relative to pLKO (cell viability 77.98% +/- 20.0%)
+  reported_stats:
+    p_value: 4.1e-23
+    mean_percent: 26.1
+    sd_percent: 8.4
+    viability_percent: 77.98
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: YBX1 is a DNA/RNA binding protein involved in several cellular processes, including DNA repair, regulation of transcription
+      and translation, pre-mRNA splicing and mRNA packaging, that is, formation of mRNA nucleoprotein complexes.19 Another
+      top candidate was the DUT encoding deoxyuridine triphosphatase, a key enzyme of nucleotide metabolism which hydrolyzes
+      dUTP to dUMP and pyrophosphate.
+- claim_id: PMC10423543.c07
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: POLK
+      id: ENSG00000122008
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 40.5% +/- 24.0% relative to pLKO (cell viability 97.33% +/- 4.9%)
+  reported_stats:
+    p_value: 2.2e-22
+    mean_percent: 40.5
+    sd_percent: 24.0
+    viability_percent: 97.33
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Importantly, they included POLK, TDP2 and FEN1, previously described as cccDNA-related HBV host factors, supporting
+      the validity of our approach to uncover cccDNA host-dependency factors (figure 3C).
+- claim_id: PMC10423543.c08
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DDX11
+      id: ENSG00000013573
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 47.3% +/- 12.0% relative to pLKO (cell viability 95.05% +/- 6.0%)
+  reported_stats:
+    p_value: 2.4e-08
+    mean_percent: 47.3
+    sd_percent: 12.0
+    viability_percent: 95.05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Yet another top-scorer was DDX11 which encodes a DEAD box DNA helicase (DDX11) involved in DNA replication recovery
+      from DNA damage.21 An early step in cccDNA conversion from rcDNA is the removal of protein P and the RNA oligomer from
+      the 5' ends of the two DNA strands.
+- claim_id: PMC10423543.c09
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TDP2
+      id: ENSG00000111802
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 49.7% +/- 27.1% relative to pLKO (cell viability 81.20% +/- 28.6%)
+  reported_stats:
+    p_value: 3.5e-06
+    mean_percent: 49.7
+    sd_percent: 27.1
+    viability_percent: 81.2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Importantly, they included POLK, TDP2 and FEN1, previously described as cccDNA-related HBV host factors, supporting
+      the validity of our approach to uncover cccDNA host-dependency factors (figure 3C).
+- claim_id: PMC10423543.c10
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FEN1
+      id: ENSG00000168496
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HA-DHBeAg level in HA2/3 screen
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ha23
+  comparison:
+    type: two_group
+    comparator:
+      label: empty pLKO vector control
+    time:
+      value: 21
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  magnitude: 60.0% +/- 23.9% relative to pLKO (cell viability 94.19% +/- 7.5%)
+  reported_stats:
+    p_value: 1.5e-18
+    mean_percent: 60.0
+    sd_percent: 23.9
+    viability_percent: 94.19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: Importantly, they included POLK, TDP2 and FEN1, previously described as cccDNA-related HBV host factors, supporting
+      the validity of our approach to uncover cccDNA host-dependency factors (figure 3C).
+- claim_id: PMC10423543.c11
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: HBV pg-preC RNA, secreted HBeAg, and intracellular HBsAg
+    unit: '%'
+  direction: decrease
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl HepG2-NTCP cells
+    time:
+      value: 10
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+  notes: Consistent across three independent YBX1-targeting shRNAs (shYBX1 1, 2, 3); TDP2 shRNA control also significantly
+    reduced pg-preC RNA and secreted HBeAg (**p < 0.01).
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B-D
+    quote: Knockdown of both TDP2 and YBX1 resulted in a marked reduction of secreted HBeAg, intracellular HBV RNA (both pgRNA
+      and PreC RNA (see online supplemental table S3) and intracellular HBsAg levels (figure 4B-D), revealing a significant
+      decrease in HBV infection in YBX1-silenced HepG2-NTCP cells.
+- claim_id: PMC10423543.c12
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: HepG2-NTCP cell viability
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl HepG2-NTCP cells
+    time:
+      value: 10
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: (C) Cell viability was assed 10 days postinfection (DPI).
+- claim_id: PMC10423543.c13
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: HepG2-NTCP cell viability
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HepG2-NTCP cells
+    time:
+      value: 10
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: Functional analyses on infection with HBV showed a marked decrease in the levels of HBV markers in YBX1-KO HepG2-NTCP
+      cells compared with HepG2-NTCP not related to cell viability (Figure 4G,H).
+- claim_id: PMC10423543.c14
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HBeAg, HBV pg-preC RNA, and intracellular HBsAg
+    unit: '%'
+  direction: decrease
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HepG2-NTCP cells
+    time:
+      value: 10
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4H
+    quote: Functional analyses on infection with HBV showed a marked decrease in the levels of HBV markers in YBX1-KO HepG2-NTCP
+      cells compared with HepG2-NTCP not related to cell viability (Figure 4G,H).
+- claim_id: PMC10423543.c15
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: HBV cccDNA level by Southern blot
+    unit: '%'
+  direction: decrease
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl HBV-infected HepG2-NTCP cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-J
+    quote: As shown in figure 4I and figure 4J, shRNA-induced silencing of YBX1 resulted in a marked decrease in cccDNA levels
+      relative to non-silenced HBV-infected cells.
+- claim_id: PMC10423543.c16
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: HBV cccDNA level by Southern blot
+    unit: '%'
+  direction: decrease
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HBV-infected HepG2-NTCP cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-J
+    quote: Similar results were observed in HBV-infected YBX1-KO HepG2-NTCP cells (Figure 4I,J).
+- claim_id: PMC10423543.c17
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+    detail: post-infection silencing after initial cccDNA pool establishment
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: established HBV infection
+  direction: 'null'
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl post-infection HepG2-NTCP cells
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  notes: Comparable lack of effect upon post-establishment YBX1 silencing was also observed in HA2/3 cells.
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: online supplemental figure S4
+    quote: Interestingly, no decrease in HBV infection was observed when YBX1 knockdown in HBV-infected HepG2-NTCP cells was
+      achieved after virus infection when the initial cccDNA pool is already established (online supplemental figure S4).
+- claim_id: PMC10423543.c18
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: POLK
+    id: ENSG00000122008
+  direction: 'null'
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl HepG2-NTCP cells
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  notes: YBX1 knockdown also did not significantly modulate TDP2 or PCNA expression.
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: online supplemental figure S5A
+    quote: First, loss-of-function studies did not reveal a significant modulation of key cccDNA host factor expression on
+      YBX1 knockdown, including POLK, TDP2 and PCNA (online supplemental figure S5A).
+- claim_id: PMC10423543.c19
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: hepatitis D virus (HDV) infection via NTCP entry
+  direction: 'null'
+  context_id: ctx_huh7_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: parental Huh7-NTCP cells
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: online supplemental figure S5B-D
+    quote: Next, we functionally excluded a major role of YBX1 on viral cell entry, as no effect on infection of YBX1-KO Huh7-NTCP
+      cells by hepatitis D virus was observed (online supplemental figure S5B-D) which, like HBV, uses NTCP as entry receptor.
+- claim_id: PMC10423543.c20
+  subject:
+    kind: protein
+    label: YBX1
+    id: ENSG00000065978
+  predicate: binds
+  object:
+    kind: other
+    label: HBV nuclear DNA
+    description: Nuclear hepatitis B virus DNA detected by ChIP-qPCR
+  direction: present
+  context_id: ctx_hepg2_ntcp
+  comparison:
+    type: two_group
+    comparator:
+      label: IgG isotype control ChIP
+    time:
+      value: 2
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+    stars: 1
+  notes: Positive control anti-HBc ChIP enriched HBV DNA (**p < 0.01) while No Ab control was non-significant vs IgG.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B-C
+    quote: Importantly, ChIP-qPCR analysis revealed specific recruitment of YBX1 to HBV DNA in the nucleus of infected HepG2-NTCP
+      cells (figure 5C).
+- claim_id: PMC10423543.c21
+  subject:
+    kind: protein
+    label: YBX1
+    id: ENSG00000065978
+    taxon: NCBITaxon:9606
+  predicate: binds
+  object:
+    kind: other
+    label: HBV nuclear DNA
+    description: Nuclear hepatitis B virus DNA detected by ChIP-qPCR
+  direction: present
+  context_id: ctx_frg_nod_hbv
+  comparison:
+    type: two_group
+    comparator:
+      label: IgG isotype control ChIP
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  notes: Confirmed in liver nuclear extracts from three chronically HBV-infected human-liver chimeric FRG-NOD mice.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B, 5D
+    quote: Notably, we confirmed this result using nuclear extracts from three HBV-infected chimeric FRG-NOD mice (online
+      supplemental table S4) suggesting that this interaction is present during HBV infection in vivo, although the kinetics
+      of this interaction in the context of cccDNA steady-state levels still remains to be determined, since the ChIP assays
+      was performed at a single time point both in cell culture models and in chronically infected human chimeric mice (figure
+      5C,D).
+- claim_id: PMC10423543.c22
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+    detail: sgRNA-resistant YBX1-WT rescue in YBX1-KO cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: HBV cccDNA level at 2 dpi and secreted HBeAg at 10 dpi
+    unit: '%'
+  direction: increase
+  context_id: ctx_hepg2_ntcp
+  conditions:
+  - role: only_in
+    entity:
+      action: knockout
+      entity:
+        kind: gene
+        label: YBX1
+        id: ENSG00000065978
+  comparison:
+    type: two_group
+    comparator:
+      label: YBX1-KO control and empty vector HepG2-NTCP cells
+    time:
+      min: 2
+      max: 10
+      unit: days
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  notes: YBX1-KO Ctrl and Ctrl vector significantly reduced cccDNA and HBeAg (**p < 0.01 vs parental HepG2-NTCP), whereas
+    YBX1-WT restored both cccDNA (2 dpi) and HBeAg (10 dpi) to levels not significantly different (ns) from parental HepG2-NTCP.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6B-C
+    quote: As shown in figure 6C, ectopic restoration of YBX1-WT was associated with a rescue of HBV infection phenotype,
+      as measured by HBeAg secretion at day 10 postinfection. Importantly, YBX1-WT expression restored cccDNA levels at day
+      2 postinfection as shown by qPCR, confirming the importance of YBX1 in the early steps of the HBV life cycle and cccDNA
+      formation or regulation (figure 6C).
+- claim_id: PMC10423543.c23
+  subject:
+    kind: protein
+    label: YBX1
+    id: ENSG00000065978
+  predicate: binds
+  object:
+    kind: other
+    label: HBV nuclear DNA
+    description: Nuclear hepatitis B virus DNA detected by ChIP-qPCR
+  direction: present
+  context_id: ctx_hepg2_ntcp
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: YBX1
+        id: ENSG00000065978
+      detail: ectopic YBX1-WT in YBX1-KO cells
+  comparison:
+    type: two_group
+    comparator:
+      label: IgG isotype control ChIP
+    time:
+      value: 2
+      unit: days
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D-E
+    quote: Finally, we performed ChIP-qPCR assays on nuclear extracts from HBV infected YBX1-KO cells expressing either YBX1-WT
+      and confirmed the ability of the ectopic version of YBX1 to bind HBV DNA (figure 6E).
+- claim_id: PMC10423543.c24
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: secreted HBeAg level in HBV-infected primary human hepatocytes
+    unit: '%'
+  direction: decrease
+  context_id: ctx_phh_hbv
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl primary human hepatocytes
+    time:
+      value: 10
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7B-C
+    quote: Silencing of YBX1 expression in PHH prior to HBV resulted in a marked decrease in HBeAg secretion and cccDNA levels
+      (figure 7B-E).
+- claim_id: PMC10423543.c25
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: YBX1
+      id: ENSG00000065978
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: HBV cccDNA level in primary human hepatocytes by Southern blot
+    unit: '%'
+  direction: decrease
+  context_id: ctx_phh_hbv
+  comparison:
+    type: two_group
+    comparator:
+      label: shCtrl primary human hepatocytes
+    time:
+      value: 2
+      unit: days
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7D-E
+    quote: Silencing of YBX1 expression in PHH prior to HBV resulted in a marked decrease in HBeAg secretion and cccDNA levels
+      (figure 7B-E).
+- claim_id: PMC10423543.c26
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: hepatitis B virus (HBV)
+      description: Infectious human hepatitis B virus inoculum
+  predicate: increases
+  object:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  direction: increase
+  context_id: ctx_phh
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-infected primary human hepatocytes
+    time:
+      value: 10
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 3
+  notes: Figure 7F displays three stars (legend prints ★★★ p<0.01).
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7F
+    quote: Of note, YBX1 expression was upregulated in HBV-infected PHH compared with non-infected cells (figure 7F).
+- claim_id: PMC10423543.c27
+  subject:
+    kind: measured_outcome
+    label: HBV viral load
+    id: EFO:0010125
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  direction: increase
+  context_id: ctx_pat_hbv_taiwan
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  magnitude: Spearman r = 0.85
+  reported_stats:
+    spearman_r: 0.85
+    p_value: 0.006
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8A
+    quote: A significant positive correlation (Spearman's r=0.85, p=0.006) was observed between HBV viral load and YBX1 expression
+      in liver tissues from nine HBV-infected patients (GSE14322) (figure 8A),25 suggesting that YBX1 may be a clinically
+      relevant factor for HBV infection.30 Indeed, higher expression of YBX1 in the livers from patients with surgically resected
+      HBV-related HCC was associated with significantly higher probability of tumour recurrence after the resection (figure
+      8B) and eventually lower long-term overall survival rate (figure 8C).
+- claim_id: PMC10423543.c28
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: HCC tumor recurrence after surgical resection
+    id: EFO:0004952
+  direction: increase
+  context_id: ctx_pat_hbv_hcc
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    p_value: 0.049
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8B
+    quote: A significant positive correlation (Spearman's r=0.85, p=0.006) was observed between HBV viral load and YBX1 expression
+      in liver tissues from nine HBV-infected patients (GSE14322) (figure 8A),25 suggesting that YBX1 may be a clinically
+      relevant factor for HBV infection.30 Indeed, higher expression of YBX1 in the livers from patients with surgically resected
+      HBV-related HCC was associated with significantly higher probability of tumour recurrence after the resection (figure
+      8B) and eventually lower long-term overall survival rate (figure 8C).
+- claim_id: PMC10423543.c29
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival after surgical resection of HBV-related HCC
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx_pat_hbv_hcc
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    p_value: 0.025
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8C
+    quote: A significant positive correlation (Spearman's r=0.85, p=0.006) was observed between HBV viral load and YBX1 expression
+      in liver tissues from nine HBV-infected patients (GSE14322) (figure 8A),25 suggesting that YBX1 may be a clinically
+      relevant factor for HBV infection.30 Indeed, higher expression of YBX1 in the livers from patients with surgically resected
+      HBV-related HCC was associated with significantly higher probability of tumour recurrence after the resection (figure
+      8B) and eventually lower long-term overall survival rate (figure 8C).
+- claim_id: PMC10423543.c30
+  subject:
+    kind: rna
+    label: VIM
+    id: ENSG00000026025
+  predicate: positively_associated_with
+  object:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  direction: increase
+  context_id: ctx_pat_hbv_fib
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  magnitude: Spearman r = 0.60
+  reported_stats:
+    spearman_r: 0.6
+    p_value: 8.332e-05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8D
+    quote: Furthermore, we observed a marked and significant correlation between YBX1 expression and the expression of fibrosis-associated
+      genes, including VIM, encoding the vimentin in HBV-infected patients (GSE121248) (Spearman's r=0.60/ p = 8.332e-05)
+      (figure 8D).
+- claim_id: PMC10423543.c31
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: HCV viral load status (Active vs SVR)
+    id: EFO:0010125
+  direction: 'null'
+  context_id: ctx_pat_hcv_cirr
+  comparison:
+    type: two_group
+    comparator:
+      label: sustained virologic response (SVR) HCV patients
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value: 0.93
+  notes: Shown in Figure 8E image (GSE15654), whereas the Figure 8 legend swaps panel letters E-H; recorded in discrepancies.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8E
+    quote: In contrast, there were no significant associations with fibrosis progression in a cohort of NASH patients (GSE49541)
+      or HCV load, although a non-significant positive tendency was observed between YBX1 expression and disease progression
+      and survival in patients with HCV-related cirrhosis (GSE15654) (figure 8E-H).
+- claim_id: PMC10423543.c32
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: not_associated_with
+  object:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+  direction: 'null'
+  context_id: ctx_pat_hcv_cirr
+  comparison:
+    type: survival
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value: 0.057
+  notes: Non-significant tendency toward higher HCC development after diagnosis of early-stage HCV cirrhosis (shown in Figure
+    8F image, GSE15654).
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8F
+    quote: In contrast, there were no significant associations with fibrosis progression in a cohort of NASH patients (GSE49541)
+      or HCV load, although a non-significant positive tendency was observed between YBX1 expression and disease progression
+      and survival in patients with HCV-related cirrhosis (GSE15654) (figure 8E-H).
+- claim_id: PMC10423543.c33
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival after diagnosis of early-stage HCV cirrhosis
+    id: EFO:0000638
+  direction: 'null'
+  context_id: ctx_pat_hcv_cirr
+  comparison:
+    type: survival
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value: 0.28
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8G
+    quote: In contrast, there were no significant associations with fibrosis progression in a cohort of NASH patients (GSE49541)
+      or HCV load, although a non-significant positive tendency was observed between YBX1 expression and disease progression
+      and survival in patients with HCV-related cirrhosis (GSE15654) (figure 8E-H).
+- claim_id: PMC10423543.c34
+  subject:
+    kind: rna
+    label: YBX1
+    id: ENSG00000065978
+  predicate: not_associated_with
+  object:
+    kind: disease
+    label: liver fibrosis
+    id: MONDO:0100430
+  direction: 'null'
+  context_id: ctx_pat_nash
+  comparison:
+    type: two_group
+    comparator:
+      label: mild NASH fibrosis (F0, 1)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value: 0.178
+  notes: Shown in Figure 8H image (GSE49541, Mild F0-1 vs Advanced F3-4), whereas the Figure 8 legend describes NASH fibrosis
+    as panel E; recorded in discrepancies.
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8H
+    quote: In contrast, there were no significant associations with fibrosis progression in a cohort of NASH patients (GSE49541)
+      or HCV load, although a non-significant positive tendency was observed between YBX1 expression and disease progression
+      and survival in patients with HCV-related cirrhosis (GSE15654) (figure 8E-H).
+- claim_id: PMC10423543.c35
+  subject:
+    kind: protein
+    label: YBX1
+    id: ENSG00000065978
+  predicate: binds
+  object:
+    kind: protein
+    label: PCNA
+    id: ENSG00000132646
+  direction: not_stated
+  context_id: ctx_hepg2_ntcp
+  claim_type: open_question
+  asserted_strength: causal
+  author_certainty: speculated
+  backed_by:
+  - e06
+  notes: Authors note that a detailed understanding of the functional role of YBX1-PCNA interaction in HBV cccDNA formation
+    requires additional studies.
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Moreover, a previous study reported a direct interaction between YBX1 and PCNA,34 one of the crucial factors required
+      for in vitro cccDNA formation.12 Although we do not observe a modulation of PCNA expression on YBX1 silencing (online
+      supplemental figure S5), a detailed understanding of the functional role of YBX1-PCNA interaction in cccDNA formation
+      would require additional studies.
+discrepancies:
+- discrepancy_id: PMC10423543.d01
+  kind: within_paper
+  statements:
+  - quote: (E) Correlation between YBX1 expression and the NASH fibrosis stage (GSE49541).
+    locator:
+      section: Results
+      figure_or_table: Figure 8E
+  - quote: In the Figure 8 image, panel E plots HCV viral load (GSE15654, Active vs SVR, P = 0.930), panel F plots HCV HCC
+      development (GSE15654, P = 0.057), panel G plots HCV overall survival (GSE15654, P = 0.28), and panel H plots NASH fibrosis
+      (GSE49541, Mild F0-1 vs Advanced F3-4, P = 0.178).
+    locator:
+      section: Results
+      figure_or_table: Figure 8E-H
+    read_from_figure: true
+  claim_ids:
+  - PMC10423543.c31
+  - PMC10423543.c32
+  - PMC10423543.c34

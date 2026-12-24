@@ -1,0 +1,652 @@
+schema_version: '0.4'
+paper_id: PMC10462713
+models:
+- model_id: m_terc_het
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Terc
+      id: ENSMUSG00000118406
+    detail: heterozygous Terc+/- premature aging mouse
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_circrreb1_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: tamoxifen-inducible chondrocyte-specific CircRreb1fl/fl; ACAN-CreERT2 conditional knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: ACAN-CreERT2 (tamoxifen 100 mg/kg x 5)
+      cell_type:
+      - kind: cell_type
+        label: chondrocyte
+        id: CL:0000138
+  models_disease: []
+contexts:
+- context_id: ctx_hc_primary
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult (50-85 years)
+  disease_state:
+    kind: disease
+    label: osteoarthritis
+    id: MONDO:0005178
+- context_id: ctx_human_cartilage
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (50-85 years)
+  disease_state:
+    kind: disease
+    label: osteoarthritis
+    id: MONDO:0005178
+- context_id: ctx_mc_primary
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 5 days old
+  disease_state: null
+- context_id: ctx_mm_aging
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 3-month and 18-month (8-week for FISH validation)
+  disease_state: null
+- context_id: ctx_mm_terc
+  taxon: NCBITaxon:10090
+  model_id: m_terc_het
+  anatomy:
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  cell_type:
+  - kind: cell_type
+    label: chondrocyte
+    id: CL:0000138
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mm_dmm_aging
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  - kind: anatomy
+    label: layer of synovial tissue
+    id: UBERON:0007616
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 3-month and 18-month
+  disease_state:
+    kind: disease
+    label: osteoarthritis
+    id: MONDO:0005178
+- context_id: ctx_mm_cko
+  taxon: NCBITaxon:10090
+  model_id: m_circrreb1_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: articular cartilage of joint
+    id: UBERON:0010996
+  - kind: anatomy
+    label: layer of synovial tissue
+    id: UBERON:0007616
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old (evaluated at day 74)
+  disease_state: null
+experiments:
+- experiment_id: e01_p2_sabgal
+  locator: Fig. 1a-b
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e02_circ_rnaseq
+  locator: Fig. 1c-d
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236856
+  datasets:
+  - dataset_id: GSE236856
+    repository: GEO
+    use: deposited
+    described_as: Ribosomal RNA-depleted total RNA circular RNA deep sequencing of P0 vs P2 human chondrocytes (n=3)
+    source_kind: repository
+    locatable: true
+- experiment_id: e03_circ_char_qpcr
+  locator: Fig. 1f-g, 1i-k
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04_circ_fish_hc
+  locator: Fig. 1h; Supplementary Fig. 1j-k
+  assay: OBI:0003605
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_circ_fish_human
+  locator: Results (Supplementary Fig. 1c, 1h-i)
+  assay: OBI:0003605
+  design: cross_sectional
+  context_id: ctx_human_cartilage
+  reported_n: 24
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_circ_fish_mm_age
+  locator: Fig. 1e
+  assay: OBI:0003605
+  design: cross_sectional
+  context_id: ctx_mm_aging
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_circ_fish_terc
+  locator: Fig. 1e
+  assay: OBI:0003605
+  design: cross_sectional
+  context_id: ctx_mm_terc
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_dhx9_kd
+  locator: Results (Supplementary Fig. 2c-e)
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DHX9
+      id: ENSG00000135829
+    detail: siRNA knockdown of DHX9 in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_hc_circ_kd
+  locator: Fig. 2a-f; Fig. 4f; Fig. 5h-i
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: CircRREB1
+    detail: siRNA knockdown of CircRREB1 in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10_hc_circ_kd_wb
+  locator: Fig. 2a; Fig. 5h; Supplementary Fig. 3c-g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: CircRREB1
+    detail: siRNA knockdown of CircRREB1 in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11_hc_circ_oe
+  locator: Fig. 2g-h; Fig. 4g; Fig. 5h-i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: CircRREB1
+    detail: adenoviral Ad-CircRREB1 overexpression (400 MOI) in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12_mc_circ_kd
+  locator: Results (Supplementary Fig. 4d-i)
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: siRNA knockdown of CircRreb1 in primary mouse chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_gko_fish
+  locator: Fig. 2i-k
+  assay: OBI:0003605
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_aging
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: germline global knockout of CircRreb1 (Mmu_circ_0000454)
+    delivery:
+      mode: germline
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e14_gko_aged_oa
+  locator: Fig. 2l-p; Fig. 4i-l
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_aging
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: germline global knockout of CircRreb1 (Mmu_circ_0000454)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15_gko_mc_wb
+  locator: Fig. 4h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mc_primary
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: germline global knockout of CircRreb1 (Mmu_circ_0000454)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16_dmm_aging_hist
+  locator: Fig. 3a-e, 3h
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_dmm_aging
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: intra-articular AAV-CircRreb1 injection (1e12 vg/mL, 10 uL) 2 weeks post-DMM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e17_dmm_aging_ct
+  locator: Fig. 3f-g
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_dmm_aging
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: intra-articular AAV-CircRreb1 injection (1e12 vg/mL, 10 uL) 2 weeks post-DMM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e18_metabolomics
+  locator: Fig. 4a-b, 4d
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e19_human_lipid_ihc
+  locator: Fig. 4e
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_cartilage
+  reported_n: 24
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20_pulldown_rip_emsa
+  locator: Fig. 5a-g; Fig. 6f; Supplementary Fig. 8a
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e21_fasn_stability
+  locator: Fig. 5j-r
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cycloheximide
+      id: CHEBI:27641
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e22_fasn_kd_hc
+  locator: Results (Supplementary Fig. 9a-k, 11a-m, 12b,d)
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FASN
+      id: ENSG00000169710
+    detail: shRNA/siRNA knockdown of FASN in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE237011
+  datasets:
+  - dataset_id: GSE237011
+    repository: GEO
+    use: deposited
+    described_as: mRNA sequencing of human chondrocytes with or without FASN knockdown
+    source_kind: repository
+    locatable: true
+- experiment_id: e23_fasn_oe_hc
+  locator: Results (Supplementary Fig. 9l-p, 12a,c)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FASN
+      id: ENSG00000169710
+    detail: CRISPR/Cas9 SAM-mediated FASN overexpression in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24_fasn_aav_dmm
+  locator: Results (Supplementary Fig. 10a-j)
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_dmm_aging
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fasn
+      id: ENSMUSG00000025153
+    detail: intra-articular Fasn AAV injection (1e12 vg/mL, 10 uL) 2 weeks post-DMM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25_fasn_ptm_coip
+  locator: Fig. 6a-e, 6g-p
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trichostatin A
+      id: CHEBI:46024
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e26_ranbp2_sumo
+  locator: Fig. 6q-v; Supplementary Fig. 13c-e
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RANBP2
+      id: ENSG00000153201
+    detail: siRNA knockdown of RANBP2 in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e27_circ_kd_rnaseq_pi3k
+  locator: Results (Supplementary Fig. 14a-j, 15a-e)
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc_primary
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: CircRREB1
+    detail: siRNA knockdown of CircRREB1 in human chondrocytes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE237298
+  datasets:
+  - dataset_id: GSE237298
+    repository: GEO
+    use: deposited
+    described_as: mRNA sequencing of human chondrocytes with or without CircRREB1 knockdown
+    source_kind: repository
+    locatable: true
+- experiment_id: e28_cko_rescue
+  locator: Fig. 7a-j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: intra-articular AAV-CircRreb1 injection (1e12 vg/mL, 10 uL) 2 weeks post-DMM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e29_cko_vs_ctrl_sham
+  locator: Fig. 7b-j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_dmm_aging
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: CircRreb1
+    detail: tamoxifen-inducible chondrocyte-specific CircRreb1 conditional knockout (ACAN-CreERT2)
+    delivery:
+      mode: conditional
+      driver:
+        label: ACAN-CreERT2 (tamoxifen 100 mg/kg x 5)
+        cell_type:
+        - kind: cell_type
+          label: chondrocyte
+          id: CL:0000138
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data

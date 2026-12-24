@@ -1,0 +1,548 @@
+schema_version: '0.4'
+paper_id: PMC10115777
+models:
+- model_id: m_ipsc_corrected
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+    detail: TAID-SpCas9-NG base-editing repair of F9 c.947T>C (p.Ile316Thr) back to wild-type
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hek293_r338l_i316t
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+    detail: stably integrated human F9 cDNA carrying R338L Padua and patient I316T (c.947T>C) mutations
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: hemophilia B
+      id: MONDO:0010604
+    quote: To confirm the restoration of FIX production by the SpCas9-NG-mediated base editing, we established the HEK293 cells stably expressing human F9 cDNA and the patient’s F9 cDNA (I316T mutation).
+- model_id: m_ki_hF9_r338l_i316t
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+      taxon: NCBITaxon:9606
+    detail: knock-in human F9 minigene carrying R338L Padua and patient I316T (c.947T>C) mutations
+  - action: knockout
+    entity:
+      kind: gene
+      label: F9
+      id: ENSMUSG00000031138
+    detail: endogenous mouse F9 disrupted by knock-in targeting vector
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: hemophilia B
+      id: MONDO:0010604
+    quote: We created knock-in (KI) mice that expressed human F9 cDNA without or with the hemophilia B mutation (I316T) (Fig. 5a).
+contexts:
+- context_id: ctx_ipsc_patient
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hemophilia B
+    id: MONDO:0010604
+- context_id: ctx_ipsc_corrected
+  taxon: NCBITaxon:9606
+  model_id: m_ipsc_corrected
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_ipsc_teratoma
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_ipsc_corrected
+  strain_or_population: NOG (NOD.Cg-Prkdcscid Il2rgtm1Sug/Jic)
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks at injection, harvested 12-17 weeks post-injection
+- context_id: ctx_ipsc_hep_vitro
+  taxon: NCBITaxon:9606
+  model_id: m_ipsc_corrected
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: day 0 to day 25 hepatic lineage differentiation
+- context_id: ctx_ipsc_hep_vivo
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_ipsc_corrected
+  strain_or_population: TK-NOG
+  anatomy:
+  - kind: anatomy
+    label: kidney capsule
+    id: UBERON:0002015
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks at transplant, harvested 12 weeks post-transplant
+- context_id: ctx_hek293_wt
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hek293_i316t
+  taxon: NCBITaxon:9606
+  model_id: m_hek293_r338l_i316t
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_ki_mice_baseline
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6 weeks
+- context_id: ctx_ki_i316t_plasma
+  taxon: NCBITaxon:10090
+  model_id: m_ki_hF9_r338l_i316t
+  strain_or_population: C57BL/6-F9tm1.2(hF9_R338L_I316T)
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: newborn (P0) injection, assayed at 6 weeks
+- context_id: ctx_ki_i316t_liver
+  taxon: NCBITaxon:10090
+  model_id: m_ki_hF9_r338l_i316t
+  strain_or_population: C57BL/6-F9tm1.2(hF9_R338L_I316T)
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: newborn (P0) injection, assayed at 6 weeks
+experiments:
+- experiment_id: e01
+  locator: Figure 1a
+  assay: OBI:0000695
+  design: case_control
+  context_id: ctx_ipsc_patient
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1d
+  assay: UNRESOLVED:Surveyor endonuclease cleavage assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_patient
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 or SpCas9-NG nuclease with gRNA1-3
+      description: plasmid-delivered SpCas9 or SpCas9-NG targeting F9 exon 8 near c.947T>C
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1e
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_patient
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 or SpCas9-NG nuclease with gRNA1-3
+      description: plasmid-delivered SpCas9 or SpCas9-NG targeting F9 exon 8 near c.947T>C
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e04
+  locator: Supplementary Figure 2a-b
+  assay: EFO:0008760
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_wt
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: SpCas9 or SpCas9-NG with gRNA3
+      description: plasmid-delivered SpCas9 or SpCas9-NG with gRNA3 and dsODN for genome-wide off-target profiling
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e05
+  locator: Figure 2b
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_patient
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: cytidine base editor (BE4 or TAID) with SpCas9 or SpCas9-NG and gRNA2/3
+      description: plasmid-delivered cytidine base editor targeting F9 c.947T>C
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e06
+  locator: Figure 2c
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_corrected
+  reported_n: 84
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2d (IHC)
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_ipsc_corrected
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2d (flow cytometry)
+  assay: OBI:0000916
+  design: cross_sectional
+  context_id: ctx_ipsc_corrected
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2e
+  assay: OBI:0600020
+  design: case_series
+  context_id: ctx_ipsc_teratoma
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_hep_vitro
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: pathway_or_process
+      label: hepatocyte differentiation
+      id: GO:0070365
+    detail: 25-day in vitro hepatic lineage differentiation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e11
+  locator: Figure 3c-d
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_ipsc_hep_vivo
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: subrenal capsule transplantation
+      description: transplantation of in vitro hepatic-differentiated iPSCs under renal capsule of ganciclovir-treated TK-NOG mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: kidney capsule
+        id: UBERON:0002015
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e12
+  locator: Figure 3e
+  assay: OBI:0001986
+  design: case_series
+  context_id: ctx_ipsc_hep_vivo
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Results (TK-NOG plasma FIX:Ag)
+  assay: OBI:0000661
+  design: case_series
+  context_id: ctx_ipsc_hep_vivo
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4a
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+    detail: c.947T>C (p.Ile316Thr) in stably expressed human F9-R338L cDNA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e15
+  locator: Figure 4b
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+    detail: c.947T>C (p.Ile316Thr) in stably expressed human F9-R338L cDNA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e16
+  locator: Figure 4c
+  assay: UNRESOLVED:one-stage clotting-time FIX activity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+    detail: c.947T>C (p.Ile316Thr) in stably expressed human F9-R338L cDNA
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e17
+  locator: Figure 4d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_i316t
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4f
+  assay: UNRESOLVED:one-stage clotting-time FIX activity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_i316t
+  reported_n: 137
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: TAID-SpCas9-NG or TAID-SpCas9 with gRNA3
+      description: plasmid-delivered cytidine base editor targeting F9 c.947T>C in HEK293 clones
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e19
+  locator: Figure 4g
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_i316t
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5c-d (baseline KI mice)
+  assay: UNRESOLVED:one-stage clotting-time FIX activity and ELISA assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_ki_mice_baseline
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: F9
+      id: ENSG00000101981
+      taxon: NCBITaxon:9606
+    detail: knock-in human F9-R338L minigene carrying patient I316T (c.947T>C) mutation
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e21
+  locator: Figure 5c
+  assay: UNRESOLVED:one-stage clotting-time FIX activity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_ki_i316t_plasma
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV8 TAID-SpCas9-NG or TAID-SpCas9 with gRNA3
+      description: intraperitoneal neonatal injection of intein-split AAV8 cytidine base editor targeting F9 c.947T>C
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e22
+  locator: Figure 5d
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_ki_i316t_plasma
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV8 TAID-SpCas9-NG or TAID-SpCas9 with gRNA3
+      description: intraperitoneal neonatal injection of intein-split AAV8 cytidine base editor targeting F9 c.947T>C
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2
+- experiment_id: e23
+  locator: Figure 5e
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_ki_i316t_liver
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: dual-AAV8 TAID-SpCas9-NG or TAID-SpCas9 with gRNA3
+      description: intraperitoneal neonatal injection of intein-split AAV8 cytidine base editor targeting F9 c.947T>C
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Data 2

@@ -1,0 +1,951 @@
+schema_version: '0.4'
+paper_id: PMC10523839
+models:
+- model_id: m_pirt_gcamp3
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: GCaMP3
+    detail: GCaMP3 calcium sensor expressed under Pirt promoter
+  delivery:
+    mode: conditional
+    driver:
+      label: Pirt promoter
+      cell_type:
+      - kind: cell_type
+        label: sensory neuron of dorsal root ganglion
+        id: CL:1001451
+  models_disease: []
+- model_id: m_aav9_psam4
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: GCaMP3
+    detail: GCaMP3 calcium sensor expressed under Pirt promoter
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSAM4-GlyR
+    detail: AAV9-CMV-PSAM4-GlyR-IRES-mCherry injected intraplantarly at P4-P5 (5 uL per hind paw, 1e13 gc/mL)
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: pes
+      id: UBERON:0002387
+  models_disease: []
+- model_id: m_nav18_psam4
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSAM4-GlyR
+    detail: Rosa26-FLEx-PSAM4-GlyR-IRES-tdTomato activated by NaV1.8-Cre
+  delivery:
+    mode: conditional
+    driver:
+      label: NaV1.8-Cre (Scn10a-Cre)
+      cell_type:
+      - kind: cell_type
+        label: pain receptor cell
+        id: CL:0000198
+  models_disease: []
+- model_id: m_cibp
+  taxon: NCBITaxon:10090
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: femur
+      id: UBERON:0000981
+  models_disease:
+  - disease:
+      kind: disease
+      label: bone cancer
+      id: MONDO:0002129
+    quote: Mice that express PSAM4-GlyR channels in the NaV1.8 expressing neurons were subjected to CIBP surgery.
+- model_id: m_nav18_psam4_cibp
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSAM4-GlyR
+    detail: Rosa26-FLEx-PSAM4-GlyR-IRES-tdTomato activated by NaV1.8-Cre with intrafemoral LL/2 carcinoma inoculation
+  delivery:
+    mode: conditional
+    driver:
+      label: NaV1.8-Cre (Scn10a-Cre)
+      cell_type:
+      - kind: cell_type
+        label: pain receptor cell
+        id: CL:0000198
+  models_disease:
+  - disease:
+      kind: disease
+      label: bone cancer
+      id: MONDO:0002129
+    quote: The systemic injection of varenicline in mice expressing PSAM4-GlyR in NaV1.8-positive neurons partially reversed weight-bearing deficits caused by CIBP.
+- model_id: m_nav18_psam4_cci
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSAM4-GlyR
+    detail: Rosa26-FLEx-PSAM4-GlyR-IRES-tdTomato activated by NaV1.8-Cre with right sciatic nerve chronic constriction injury
+  delivery:
+    mode: conditional
+    driver:
+      label: NaV1.8-Cre (Scn10a-Cre)
+      cell_type:
+      - kind: cell_type
+        label: pain receptor cell
+        id: CL:0000198
+  models_disease:
+  - disease:
+      kind: disease
+      label: peripheral neuropathy
+      id: MONDO:0005244
+    quote: Mice that express the PSAM4-GlyR channels in the NaV1.8-expressing neurons were subjected to chronic constriction injury surgery of the sciatic nerve.
+contexts:
+- context_id: ctx_drg_in_vitro
+  taxon: NCBITaxon:10090
+  model_id: m_pirt_gcamp3
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_aav9_l4_drg_in_vivo
+  taxon: NCBITaxon:10090
+  model_id: m_aav9_psam4
+  anatomy:
+  - kind: anatomy
+    label: fourth lumbar dorsal root ganglion
+    id: UBERON:0003943
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 10-12 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_aav9_behavior
+  taxon: NCBITaxon:10090
+  model_id: m_aav9_psam4
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  - kind: anatomy
+    label: pes
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 7-16 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_pirt_gcamp3_behavior
+  taxon: NCBITaxon:10090
+  model_id: m_pirt_gcamp3
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  - kind: anatomy
+    label: pes
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_aav9_lumbar_drg_ex_vivo
+  taxon: NCBITaxon:10090
+  model_id: m_aav9_psam4
+  anatomy:
+  - kind: anatomy
+    label: lumbar dorsal root ganglion
+    id: UBERON:0002836
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 10 weeks post-injection
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_nav18_psam4_acute
+  taxon: NCBITaxon:10090
+  model_id: m_nav18_psam4
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: pain receptor cell
+    id: CL:0000198
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (>6 weeks)
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_nav18_psam4_drg_ex_vivo
+  taxon: NCBITaxon:10090
+  model_id: m_nav18_psam4
+  anatomy:
+  - kind: anatomy
+    label: lumbar dorsal root ganglion
+    id: UBERON:0002836
+  cell_type:
+  - kind: cell_type
+    label: pain receptor cell
+    id: CL:0000198
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult (>6 weeks)
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_nav18_psam4_cibp
+  taxon: NCBITaxon:10090
+  model_id: m_nav18_psam4_cibp
+  anatomy:
+  - kind: anatomy
+    label: femur
+    id: UBERON:0000981
+  - kind: anatomy
+    label: hindlimb
+    id: UBERON:0002103
+  cell_type:
+  - kind: cell_type
+    label: pain receptor cell
+    id: CL:0000198
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (>6 weeks)
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_cibp_mouse
+  taxon: NCBITaxon:10090
+  model_id: m_cibp
+  anatomy:
+  - kind: anatomy
+    label: femur
+    id: UBERON:0000981
+  - kind: anatomy
+    label: hindlimb
+    id: UBERON:0002103
+  cell_type:
+  - kind: cell_type
+    label: pain receptor cell
+    id: CL:0000198
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (>6 weeks)
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_nav18_psam4_cci
+  taxon: NCBITaxon:10090
+  model_id: m_nav18_psam4_cci
+  anatomy:
+  - kind: anatomy
+    label: sciatic nerve
+    id: UBERON:0001322
+  - kind: anatomy
+    label: pes
+    id: UBERON:0002387
+  cell_type:
+  - kind: cell_type
+    label: pain receptor cell
+    id: CL:0000198
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (>6 weeks)
+  strain_or_population: C57BL/6
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 3
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_in_vitro
+  reported_n: 225
+  reported_unit: cell
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PSAM4-GlyR
+      detail: plasmid electroporation of CMV-PSAM4-GlyR-IRES-mCherry
+    - action: treatment
+      entity:
+        kind: chemical
+        label: varenicline
+        id: CHEBI:84500
+      dose:
+        value: 20
+        unit: nM
+      time:
+        value: 5
+        unit: min
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 4
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_in_vitro
+  reported_n: 65
+  reported_unit: cell
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PSAM4-GlyR
+      detail: AAV9-CMV-PSAM4-GlyR-IRES-mCherry transduction
+    - action: treatment
+      entity:
+        kind: chemical
+        label: varenicline
+        id: CHEBI:84500
+      dose:
+        value: 20
+        unit: nM
+      time:
+        value: 5
+        unit: min
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 5A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_l4_drg_in_vivo
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 5B-F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_l4_drg_in_vivo
+  reported_n: 147
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 6A
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 6B
+  assay: UNRESOLVED:dry ice cold withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 6C
+  assay: UNRESOLVED:up-down von Frey mechanical test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 6D
+  assay: UNRESOLVED:rotarod motor coordination test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 6E
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: prostaglandin E2
+        id: CHEBI:15551
+      dose:
+        value: 3.52
+        unit: ug
+      detail: intraplantar injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: varenicline
+        id: CHEBI:84500
+      dose:
+        value: 0.3
+        unit: mg/kg
+      detail: intraperitoneal injection 10 min after PGE2
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 6F
+  assay: UNRESOLVED:dry ice cold withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: oxaliplatin
+        id: CHEBI:31941
+      dose:
+        value: 80
+        unit: ug
+      detail: intraplantar injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: varenicline
+        id: CHEBI:84500
+      dose:
+        value: 0.3
+        unit: mg/kg
+      detail: intraperitoneal injection ~4 h after oxaliplatin
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 6G-I
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_lumbar_drg_ex_vivo
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Extended Data Figure 6-1A
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Extended Data Figure 6-1B
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_pirt_gcamp3_behavior
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PSAM4-GlyR
+    detail: AAV9-CMV-PSAM4-GlyR-IRES-mCherry intraplantar viral injection at P4-P5
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pes
+        id: UBERON:0002387
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Extended Data Figure 6-1B
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_aav9_behavior
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 180
+      unit: ng
+    detail: intrathecal injection in 6 uL PBS
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dorsal root ganglion
+        id: UBERON:0000044
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 7A
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 7B
+  assay: UNRESOLVED:Randall-Selitto mechanical pressure test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 7C
+  assay: UNRESOLVED:up-down von Frey mechanical test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 7D-F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_drg_ex_vivo
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 8A
+  assay: UNRESOLVED:incapacitance weight-bearing test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cibp
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 8A
+  assay: UNRESOLVED:incapacitance weight-bearing test
+  design: controlled_laboratory_experiment
+  context_id: ctx_cibp_mouse
+  reported_n: 22
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: pain receptor cell
+      id: CL:0000198
+    detail: Diphtheria toxin subunit A (DTA)-mediated congenital ablation of NaV1.8+ (Scn10a-Cre) sensory neurons
+    delivery:
+      mode: conditional
+      driver:
+        label: NaV1.8-Cre (Scn10a-Cre)
+        cell_type:
+        - kind: cell_type
+          label: pain receptor cell
+          id: CL:0000198
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 8B
+  assay: UNRESOLVED:incapacitance weight-bearing test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cibp
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: PBS
+      description: phosphate-buffered saline vehicle
+    detail: intraperitoneal PBS vehicle injection on day 13 post-surgery
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 9A
+  assay: UNRESOLVED:up-down von Frey mechanical test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cci
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 9A
+  assay: UNRESOLVED:up-down von Frey mechanical test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: sciatic nerve
+      id: UBERON:0001322
+    detail: chronic constriction injury (three loose 5-0 silk ligatures around right sciatic nerve)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 9B
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cci
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 9B
+  assay: UNRESOLVED:Hargreaves thermal withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: sciatic nerve
+      id: UBERON:0001322
+    detail: chronic constriction injury (three loose 5-0 silk ligatures around right sciatic nerve)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 9C
+  assay: UNRESOLVED:dry ice cold withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cci
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 9C
+  assay: UNRESOLVED:dry ice cold withdrawal test
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: sciatic nerve
+      id: UBERON:0001322
+    detail: chronic constriction injury (three loose 5-0 silk ligatures around right sciatic nerve)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 9D
+  assay: UNRESOLVED:acetone evaporative cooling assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_cci
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: varenicline
+      id: CHEBI:84500
+    dose:
+      value: 0.3
+      unit: mg/kg
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 9D
+  assay: UNRESOLVED:acetone evaporative cooling assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nav18_psam4_acute
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: sciatic nerve
+      id: UBERON:0001322
+    detail: chronic constriction injury (three loose 5-0 silk ligatures around right sciatic nerve)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

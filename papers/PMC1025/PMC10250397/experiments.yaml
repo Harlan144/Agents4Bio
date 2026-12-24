@@ -1,0 +1,784 @@
+schema_version: '0.4'
+paper_id: PMC10250397
+models:
+- model_id: m_hek_s663a
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+    detail: CRISPR/Cas9 phosphoresistant S663A knock-in mutation
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_mef_serca2_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Atp2a2
+      id: ENSMUSG00000029467
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_mouse_serca2_kd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Atp2a2
+      id: ENSMUSG00000029467
+  delivery:
+    mode: conditional
+    driver:
+      label: αMHC-MerCreMer
+      cell_type:
+      - kind: cell_type
+        label: cardiomyocyte
+        id: CL:0000746
+  models_disease: []
+contexts:
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: ctx_hek293t_s663a
+  taxon: NCBITaxon:9606
+  model_id: m_hek_s663a
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: ctx_hipsc_cm
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_human_heart
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: heart left ventricle
+    id: UBERON:0002084
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+- context_id: ctx_mouse_lv_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart left ventricle
+    id: UBERON:0002084
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6
+- context_id: ctx_mouse_cm_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6
+- context_id: ctx_mef_skois
+  taxon: NCBITaxon:10090
+  model_id: m_mef_serca2_ko
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: embryonic (E11.5-E13.5)
+- context_id: ctx_mouse_cm_kd
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_serca2_kd
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 8-12 weeks
+- context_id: ctx_mouse_heart_kd
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_serca2_kd
+  anatomy:
+  - kind: anatomy
+    label: heart left ventricle
+    id: UBERON:0002084
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8-12 weeks
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A, 1B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 663
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1E
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lv_wt
+  reported_n: 20
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: myocardial ischemia-reperfusion
+    detail: 60 min regional cardiac ischemia followed by 30 min reoxygenation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart left ventricle
+        id: UBERON:0002084
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1F
+  assay: OBI:0000470
+  design: case_control
+  context_id: ctx_human_heart
+  reported_n: 10
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 1H
+  assay: UNRESOLVED:co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 1I
+  assay: CHMO:0000062
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 39
+  reported_unit: cell
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: hypoxia-reoxygenation
+    detail: 60 min hypoxia followed by 30 min reoxygenation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. 1J
+  assay: UNRESOLVED:proximity ligation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_wt
+  reported_n: 48
+  reported_unit: cell
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: hypoxia-reoxygenation
+    detail: 45 min hypoxia (1% O2) followed by 120 min reoxygenation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Fig. 2A, 2B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 216
+  reported_unit: cell
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+    detail: CRISPR/Cas9 phosphoresistant S663A knock-in mutation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Fig. 2A, 2B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_s663a
+  reported_n: 208
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TDZD-8
+      id: CHEBI:147411
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 2C-E, Supplementary Fig. 2
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 225
+  reported_unit: cell
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+    detail: CRISPR/Cas9 phosphoresistant S663A knock-in mutation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Fig. 2F-H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_cm
+  reported_n: 140
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Fig. 3A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 34
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Fig. 3B-D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 193
+  reported_unit: cell
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+    detail: CRISPR/Cas9 phosphoresistant S663A knock-in mutation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e13
+  locator: Fig. 3E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mef_skois
+  reported_n: 9
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: stable human SERCA2A (rWT, rS663A, or rS663E) rescue in Serca2-null MEF-T cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Fig. 3F, 3G
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mef_skois
+  reported_n: 63
+  reported_unit: cell
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: stable human SERCA2A (rWT, rS663A, or rS663E) rescue in Serca2-null MEF-T cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e15
+  locator: Fig. 3H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_cm
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Fig. 4A-E, Supplementary Fig. 3F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: 697
+  reported_unit: cell
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e17
+  locator: Fig. 4F-K
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: 98
+  reported_unit: cell
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e18
+  locator: Supplementary Fig. 3E, 3G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e19
+  locator: Supplementary Fig. 3H, 3I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e20
+  locator: Supplementary Fig. 3J
+  assay: UNRESOLVED:high-resolution respirometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e21
+  locator: Fig. 5B-E
+  assay: UNRESOLVED:TTC and Evans Blue infarct staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_kd
+  reported_n: 38
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e22
+  locator: Fig. 5F-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_kd
+  reported_n: 33
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e23
+  locator: Fig. 5I
+  assay: UNRESOLVED:co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_heart_kd
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e24
+  locator: Fig. 5J, 5K
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e25
+  locator: Fig. 5L
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: 14
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
+- experiment_id: e26
+  locator: Fig. 5M-P
+  assay: UNRESOLVED:IonOptix sarcomere shortening assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cm_kd
+  reported_n: 380
+  reported_unit: cell
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATP2A2
+      id: ENSG00000174437
+      taxon: NCBITaxon:9606
+    detail: AAV9-mediated human SERCA2A (rWT, rS663A, or rS663E) rescue
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_23100851
+  datasets:
+  - dataset_id: figshare_23100851
+    repository: figshare
+    use: deposited
+    described_as: Source data for all figures deposited on figshare (10.6084/m9.figshare.23100851)
+    source_kind: repository
+    locatable: true
