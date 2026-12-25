@@ -1,0 +1,797 @@
+schema_version: '0.4'
+paper_id: PMC12745340
+models:
+- model_id: m_ia_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: intracranial aneurysm surgical and elastase induction
+    detail: left common carotid and renal artery ligation, intracranial elastase (35 mU), and hypertension-inducing diet for 3 weeks
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: circle of Willis
+      id: UBERON:0003709
+  models_disease:
+  - disease:
+      kind: disease
+      label: intracranial aneurysm
+      id: MONDO:0005291
+    quote: Twelve‐week‐old male control and Piezo1ΔEC mice were subjected to IA modeling and categorized as the control and Piezo1ΔEC groups, respectively.
+- model_id: m_piezo1_ec_ko_ia_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+  - action: other
+    entity:
+      kind: exposure
+      label: intracranial aneurysm surgical and elastase induction
+    detail: left common carotid and renal artery ligation, intracranial elastase (35 mU), and hypertension-inducing diet for 3 weeks
+  delivery:
+    mode: conditional
+    driver:
+      label: Tie2 (AAV2-BR1-Tie2-Cre)
+      cell_type:
+      - kind: cell_type
+        label: endothelial cell
+        id: CL:0000115
+  models_disease:
+  - disease:
+      kind: disease
+      label: intracranial aneurysm
+      id: MONDO:0005291
+    quote: Eight‐week‐old male mice were used to generate conditional EC Piezo1 knock‐out mice (Piezo1ΔEC) by injecting of AAV2‐BR1‐Tie2‐Cre (1.308 × 1012v.g.) in
+      200 μL PBS via the tail vein (n = 24).
+contexts:
+- context_id: ctx_human_ia
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebral artery
+    id: UBERON:0004449
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: intracranial aneurysm
+    id: MONDO:0005291
+- context_id: ctx_mouse_ec_primary
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6
+  sex: not_reported
+  age_or_stage: passage 5-8
+  disease_state: healthy
+- context_id: ctx_mouse_ec_vsmc_coculture
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6
+  sex: not_reported
+  age_or_stage: passage 5-8
+  disease_state: healthy
+- context_id: ctx_mouse_vsmc_primary
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6
+  sex: not_reported
+  age_or_stage: passage 5-8
+  disease_state: healthy
+- context_id: ctx_mouse_ia_willis
+  model_id: m_ia_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: circle of Willis
+    id: UBERON:0003709
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 12-15 weeks
+- context_id: ctx_mouse_wt_willis
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: circle of Willis
+    id: UBERON:0003709
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 12-15 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_piezo1_ko_ia_willis
+  model_id: m_piezo1_ec_ko_ia_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: circle of Willis
+    id: UBERON:0003709
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 12-15 weeks
+experiments:
+- experiment_id: e01
+  locator: Figure 1B
+  assay: EFO:0008896
+  design: cross_sectional
+  context_id: ctx_human_ia
+  reported_n: 13
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_primary
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: fluid shear stress
+    dose:
+      min: 0
+      max: 75
+      unit: dyn/cm2
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: exposure
+        label: physiological fluid shear stress
+      dose:
+        value: 30
+        unit: dyn/cm2
+      time:
+        value: 1
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Yoda1
+        id: CHEBI:194079
+      dose:
+        value: 0.2
+        unit: uM
+      time:
+        value: 30
+        unit: min
+    - action: treatment
+      entity:
+        kind: chemical
+        label: GsMTx4
+      dose:
+        value: 2.5
+        unit: uM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: GsMTx4
+      dose:
+        value: 2.5
+        unit: uM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: exposure
+        label: physiological fluid shear stress
+      dose:
+        value: 30
+        unit: dyn/cm2
+      time:
+        value: 24
+        unit: h
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure S2A-C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: exposure
+        label: physiological fluid shear stress
+      dose:
+        value: 30
+        unit: dyn/cm2
+      time:
+        value: 24
+        unit: h
+    - action: other
+      entity:
+        kind: exposure
+        label: high fluid shear stress
+      time:
+        value: 12
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Yoda1
+        id: CHEBI:194079
+      dose:
+        value: 0.2
+        unit: uM
+      time:
+        value: 1
+        unit: h
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: exposure
+        label: high fluid shear stress
+      time:
+        value: 12
+        unit: h
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Yoda1
+        id: CHEBI:194079
+      dose:
+        value: 0.2
+        unit: uM
+      time:
+        value: 1
+        unit: h
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ia_willis
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2 (AAV2-BR1-Tie2-Cre)
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3B-C
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ia_willis
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2 (AAV2-BR1-Tie2-Cre)
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+  reported_n: 42
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ia_willis
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2 (AAV2-BR1-Tie2-Cre)
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ia_willis
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2 (AAV2-BR1-Tie2-Cre)
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_willis
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: intracranial aneurysm surgical and elastase induction
+    detail: left common carotid and renal artery ligation, intracranial elastase (35 mU), and hypertension-inducing diet for 3 weeks
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: circle of Willis
+        id: UBERON:0003709
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ia_willis
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: endothelial conditional knockout via AAV2-BR1-Tie2-Cre in Piezo1flox/flox mice (Piezo1ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2 (AAV2-BR1-Tie2-Cre)
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_willis
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: intracranial aneurysm surgical and elastase induction
+    detail: left common carotid and renal artery ligation, intracranial elastase (35 mU), and hypertension-inducing diet for 3 weeks
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: circle of Willis
+        id: UBERON:0003709
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4A-H
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5A-B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_vsmc_coculture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 5C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc_primary
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: ECsiPiezo1 conditioned medium
+      detail: concentrated ECsiPiezo1 medium after 12 h HSS co-culture
+    - action: treatment
+      entity:
+        kind: chemical
+        label: imatinib mesylate
+        id: CHEBI:31690
+      dose:
+        value: 5
+        unit: uM
+      time:
+        value: 2
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc_primary
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ECsiPiezo1 conditioned medium
+    detail: concentrated ECsiPiezo1 medium after 12 h HSS co-culture
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_piezo1_ko_ia_willis
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: imatinib
+      id: CHEBI:45783
+    dose:
+      value: 50
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: weeks
+    detail: intraperitoneal injection in 0.5% DMSO
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5G
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_piezo1_ko_ia_willis
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: imatinib
+      id: CHEBI:45783
+    dose:
+      value: 50
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: weeks
+    detail: intraperitoneal injection in 0.5% DMSO
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_primary
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: verteporfin
+        id: CHEBI:32293
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_primary
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_primary
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Piezo1
+      id: ENSMUSG00000014444
+    detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ec_primary
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Piezo1
+        id: ENSMUSG00000014444
+      detail: CRISPR/Cas9 polyclonal deletion in primary endothelial cells (ECsiPiezo1)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: verteporfin
+        id: CHEBI:32293
+      time:
+        value: 24
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LF-3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

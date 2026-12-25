@@ -1,0 +1,628 @@
+schema_version: '0.4'
+paper_id: PMC12680535
+models:
+- model_id: m_panc1_nsun2_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: NSUN2
+      id: ENSG00000037474
+    detail: CRISPR/Cas9 NSUN2-KO
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_panc1_sciatic_graft
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: sciatic nerve
+      id: UBERON:0001322
+  models_disease: []
+- model_id: m_kpc_pdac
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: LSL-Kras G12D/+
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+    detail: LSL-Trp53 R172H/+
+  delivery:
+    mode: conditional
+    driver:
+      label: Pdx1-Cre
+      cell_type: []
+  models_disease:
+  - disease:
+      kind: disease
+      label: pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    quote: To better mimic endogenous tumor-nerve interactions, we further utilized KPC mice (LSL-KRAS^G12D/+, LSL-TP53^R172H/+,
+      PDX1-Cre^+/+) that spontaneously develop pancreatic cancer.
+contexts:
+- context_id: ctx_pdac_cohort
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: surgical resection PDAC cohort (n=142)
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_panc1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_panc1_drg
+  taxon: NCBITaxon:9606
+  co_taxa:
+  - NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_panc1_nsun2_ko
+  taxon: NCBITaxon:9606
+  model_id: m_panc1_nsun2_ko
+  co_taxa:
+  - NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: fetal
+  disease_state: null
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_sciatic_xeno
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_panc1_sciatic_graft
+  anatomy:
+  - kind: anatomy
+    label: sciatic nerve
+    id: UBERON:0001322
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+  model_system: animal_in_vivo
+  strain_or_population: BALB/c nude mice inoculated with PANC-1 in sciatic nerve
+  sex: not_reported
+  age_or_stage: 4 weeks old
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_kpc
+  taxon: NCBITaxon:10090
+  model_id: m_kpc_pdac
+  anatomy:
+  - kind: anatomy
+    label: pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: KPC mice
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-D
+  assay: EFO:0022944
+  design: retrospective_cohort
+  context_id: ctx_pdac_cohort
+  reported_n: 142
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1E-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1I; Figure S2G-H
+  assay: UNRESOLVED:Transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1K, M
+  assay: UNRESOLVED:DRG co-culture and neurite outgrowth assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1_drg
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2B
+  assay: UNRESOLVED:qRT-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2D-G
+  assay: EFO:0022944
+  design: retrospective_cohort
+  context_id: ctx_pdac_cohort
+  reported_n: 142
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2H, K
+  assay: UNRESOLVED:Transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2I-J, L-M
+  assay: UNRESOLVED:DRG co-culture and neurite outgrowth assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1_drg
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2K-M
+  assay: UNRESOLVED:Transwell and DRG co-culture assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1_nsun2_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3A-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3E-F, H-M
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3N; Figure 4H
+  assay: UNRESOLVED:GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3O-Q
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4A-B, D
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4C, E-G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4J
+  assay: UNRESOLVED:Transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 4K-L
+  assay: UNRESOLVED:DRG co-culture and neurite outgrowth assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1_drg
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5A-B
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE299600
+  datasets:
+  - dataset_id: GSE299600
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of PANC-1 cells treated with L-lactate vs control
+    source_kind: repository
+    locatable: true
+- experiment_id: e22
+  locator: Figure 5C-F, O
+  assay: EFO:0005310
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE299599
+  datasets:
+  - dataset_id: GSE299599
+    repository: GEO
+    use: deposited
+    described_as: NSUN2 RIP-seq in PANC-1 cells with or without L-lactate treatment
+    source_kind: repository
+    locatable: true
+- experiment_id: e23
+  locator: Figure 5G, Q-R; Figure S6A-B
+  assay: EFO:0008803
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 5H-I, S-T
+  assay: UNRESOLVED:actinomycin D mRNA stability qRT-PCR assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 5J-K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 5L-M
+  assay: UNRESOLVED:Transwell migration and invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 5N
+  assay: EFO:0003143
+  design: controlled_laboratory_experiment
+  context_id: ctx_panc1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: L-lactate
+      id: CHEBI:16651
+    dose:
+      value: 30
+      unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6B-D
+  assay: UNRESOLVED:sciatic nerve function and hindpaw toe-spread assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sciatic_xeno
+  reported_n: 25
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6E-H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 90
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 7A-D, F-I
+  assay: OBI:0001986
+  design: retrospective_cohort
+  context_id: ctx_pdac_cohort
+  reported_n: 142
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 7E
+  assay: OBI:0001700
+  design: case_control
+  context_id: ctx_pdac_cohort
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
