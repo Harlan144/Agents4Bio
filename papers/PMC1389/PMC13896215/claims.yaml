@@ -192,7 +192,7 @@ claims:
     label: A549 proliferation
   direction: increase
   context_id: ctx1
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -230,7 +230,7 @@ claims:
   comparison:
     type: two_group
     comparator:
-      label: IL6 alone
+      label: IL-6 plus vehicle
   significance: significant
   reported_stats:
     p_value:
@@ -244,8 +244,16 @@ claims:
       plus tocilizumab treated cell content was not significantly different from baseline levels of growth in the control
       cells.
   backed_by:
-  - e03
+  - e10
   notes: IL-6 significantly enhanced 153LD1MY growth; tocilizumab significantly reduced IL-6-mediated growth to baseline.
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: protein
+        label: IL6
+        id: ENSG00000136244
 - claim_id: PMC13896215.c08
   subject:
     action: treatment
@@ -280,16 +288,16 @@ claims:
   notes: Conditioned medium from TIS or RIS HPF-a enhanced A549 growth compared with control CM (** p<0.01).
 - claim_id: PMC13896215.c09
   subject:
-    kind: rna
+    kind: protein
     label: EGF
     id: ENSG00000138798
   predicate: differs_between
   object:
     kind: measured_outcome
-    label: senescent HPF-a conditioned medium
+    label: TIS HPF-a conditioned medium
   direction: increase
-  context_id: ctx1
-  claim_type: quantitative_result
+  context_id: ctx3
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   comparison:
@@ -298,9 +306,8 @@ claims:
       label: conditioned medium from control HPF-a
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.05
-      relation: below
+    stars: 2
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
@@ -308,9 +315,8 @@ claims:
     quote: Remarkably, we found that EGF was significantly overexpressed in the senescent media from both TIS and RIS cultures
       compared to control CM (Fig.3b-d).
   backed_by:
-  - e05
-  notes: Cytokine array and ELISA showed EGF significantly overexpressed in TIS and RIS CM versus control CM (* p<0.05, **
-    p<0.01).
+  - e11
+  notes: EGF protein was elevated in medium from TIS pulmonary fibroblasts relative to control fibroblasts.
 - claim_id: PMC13896215.c10
   subject:
     action: treatment
@@ -321,31 +327,39 @@ claims:
   predicate: decreases
   object:
     kind: measured_outcome
-    label: senescent CM-enhanced A549 growth and colony formation
+    label: A549 growth rate
   direction: decrease
   context_id: ctx1
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
     type: two_group
     comparator:
-      label: senescent CM without gefitinib
+      label: TIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 52
+      unit: hour
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.0001
-      relation: below
+    stars: 4
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 3E-H
+    figure_or_table: Figure 3E
     quote: Addition of gefitinib to the CM significantly impaired the growth of A549 cells treated with TIS or RIS CM, but
       not the control medium (Fig.3e) over a 4-day assay.
   backed_by:
-  - e05
-  notes: Gefitinib significantly impaired A549 growth in TIS/RIS CM (**** p<0.0001) and reduced colony formation in longer-term
-    assays.
+  - e12
+  notes: In TIS HPF-a conditioned medium, gefitinib reduced A549 growth rate.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: TIS HPF-a conditioned medium
 - claim_id: PMC13896215.c11
   subject:
     action: treatment
@@ -382,27 +396,26 @@ claims:
     control CM (* p<0.05).
 - claim_id: PMC13896215.c12
   subject:
-    kind: rna
+    kind: protein
     label: TGFB1
     id: ENSG00000105329
   predicate: differs_between
   object:
     kind: measured_outcome
-    label: senescent HMEC conditioned medium
+    label: cisplatin-treated HMEC conditioned medium
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   comparison:
     type: two_group
     comparator:
-      label: control HMEC medium
+      label: PBS-treated HMEC conditioned medium
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.05
-      relation: below
+    stars: 1
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
@@ -411,7 +424,7 @@ claims:
       cells relative to control CM, but not in the paclitaxel-treated CM (Fig.
   backed_by:
   - e06
-  notes: ELISA showed TGF-beta1 elevated in cisplatin and doxorubicin CM but not paclitaxel CM relative to control.
+  notes: TGF-beta1 protein in medium from cisplatin-treated HMECs was higher than in the PBS control.
 - claim_id: PMC13896215.c13
   subject:
     action: treatment
@@ -632,3 +645,352 @@ claims:
   - e09
   notes: Gefitinib showed a trend toward inhibiting growth of tumors with senescent fibroblasts that did not reach significance
     (p=0.0744); tumors with normal fibroblasts showed no inhibition.
+- claim_id: PMC13896215.c20
+  subject:
+    kind: protein
+    label: EGF
+    id: ENSG00000138798
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: RIS HPF-a conditioned medium
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: conditioned medium from control HPF-a
+  significance: significant
+  reported_stats:
+    stars: 1
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B-D
+    quote: Remarkably, we found that EGF was significantly overexpressed in the senescent media from both TIS and RIS cultures
+      compared to control CM (Fig.3b-d).
+  backed_by:
+  - e11
+  notes: EGF protein was elevated in medium from RIS pulmonary fibroblasts relative to control fibroblasts.
+- claim_id: PMC13896215.c21
+  subject:
+    kind: protein
+    label: TGFB1
+    id: ENSG00000105329
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: doxorubicin-treated HMEC conditioned medium
+  direction: increase
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated HMEC conditioned medium
+  significance: significant
+  reported_stats:
+    stars: 1
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: We also tested the CM for TGF-β1 by ELISA and found that it was elevated in the CM from cisplatin- and doxorubicin-treated
+      cells relative to control CM, but not in the paclitaxel-treated CM (Fig.
+  backed_by:
+  - e06
+  notes: TGF-beta1 protein in medium from doxorubicin-treated HMECs was higher than in the PBS control.
+- claim_id: PMC13896215.c22
+  subject:
+    kind: protein
+    label: TGFB1
+    id: ENSG00000105329
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: paclitaxel-treated HMEC conditioned medium
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated HMEC conditioned medium
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: We also tested the CM for TGF-β1 by ELISA and found that it was elevated in the CM from cisplatin- and doxorubicin-treated
+      cells relative to control CM, but not in the paclitaxel-treated CM (Fig.
+  backed_by:
+  - e06
+  notes: TGF-beta1 protein in medium from paclitaxel-treated HMECs did not differ significantly from the PBS control.
+- claim_id: PMC13896215.c23
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: A549 growth rate
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: RIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 52
+      unit: hour
+  significance: significant
+  reported_stats:
+    stars: 4
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: Addition of gefitinib to the CM significantly impaired the growth of A549 cells treated with TIS or RIS CM, but
+      not the control medium (Fig.3e) over a 4-day assay.
+  backed_by:
+  - e12
+  notes: In RIS HPF-a conditioned medium, gefitinib reduced A549 growth rate.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: RIS HPF-a conditioned medium
+- claim_id: PMC13896215.c24
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: A549 growth rate
+  direction: 'null'
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: control HPF-a conditioned medium without gefitinib
+    time:
+      value: 52
+      unit: hour
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: Addition of gefitinib to the CM significantly impaired the growth of A549 cells treated with TIS or RIS CM, but
+      not the control medium (Fig.3e) over a 4-day assay.
+  backed_by:
+  - e12
+  notes: In control HPF-a conditioned medium, gefitinib did not significantly change the growth rate.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: control HPF-a conditioned medium
+- claim_id: PMC13896215.c25
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: A549 colony count
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: TIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 15
+      unit: day
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G
+    quote: In longer term colony formation assays, we observed that gefitinib inhibited the growth of both the control and
+      TIS/RIS CM treated cultures as measured by both the number of colonies formed and crystal violet staining and spectrophotometer
+      measurements of optical density (Fig. 3f-h and Supplemental Fig.
+  backed_by:
+  - e13
+  notes: In TIS HPF-a conditioned medium, gefitinib reduced A549 colony count.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: TIS HPF-a conditioned medium
+- claim_id: PMC13896215.c26
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: A549 colony count
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: RIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 15
+      unit: day
+  significance: significant
+  reported_stats:
+    stars: 3
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G
+    quote: In longer term colony formation assays, we observed that gefitinib inhibited the growth of both the control and
+      TIS/RIS CM treated cultures as measured by both the number of colonies formed and crystal violet staining and spectrophotometer
+      measurements of optical density (Fig. 3f-h and Supplemental Fig.
+  backed_by:
+  - e13
+  notes: In RIS HPF-a conditioned medium, gefitinib reduced A549 colony count.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: RIS HPF-a conditioned medium
+- claim_id: PMC13896215.c27
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: crystal violet absorbance at 595 nm
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: TIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 15
+      unit: day
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3H
+    quote: In longer term colony formation assays, we observed that gefitinib inhibited the growth of both the control and
+      TIS/RIS CM treated cultures as measured by both the number of colonies formed and crystal violet staining and spectrophotometer
+      measurements of optical density (Fig. 3f-h and Supplemental Fig.
+  backed_by:
+  - e13
+  notes: In TIS HPF-a conditioned medium, gefitinib reduced crystal violet absorbance at 595 nm.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: TIS HPF-a conditioned medium
+- claim_id: PMC13896215.c28
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: gefitinib
+      id: CHEBI:49668
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: crystal violet absorbance at 595 nm
+  direction: decrease
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: RIS HPF-a conditioned medium without gefitinib
+    time:
+      value: 15
+      unit: day
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3H
+    quote: In longer term colony formation assays, we observed that gefitinib inhibited the growth of both the control and
+      TIS/RIS CM treated cultures as measured by both the number of colonies formed and crystal violet staining and spectrophotometer
+      measurements of optical density (Fig. 3f-h and Supplemental Fig.
+  backed_by:
+  - e13
+  notes: In RIS HPF-a conditioned medium, gefitinib reduced crystal violet absorbance at 595 nm.
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: RIS HPF-a conditioned medium

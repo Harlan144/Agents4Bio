@@ -37,8 +37,8 @@ claims:
     action: treatment
     entity:
       kind: other
-      label: TMZ plus ABT@Gal-PDA
-      description: temozolomide plus galactose-modified polydopamine nanoparticles
+      label: ABT@Gal-PDA nanoparticles
+      description: galactose-modified polydopamine nanoparticles loaded with ABT-263
   predicate: increases
   object:
     kind: measured_outcome
@@ -51,11 +51,12 @@ claims:
   comparison:
     type: two_group
     comparator:
-      label: untreated or vehicle control group
+      label: ABT@PDA without galactose modification
   significance: significant
   reported_stats:
+    percent: 79
     stars: 2
-    percent: 82
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
@@ -64,8 +65,16 @@ claims:
       TMZ alone, yielding a total apoptosis rate of 82%, with a predominance of early apoptotic events (79%) (Figure 1F).
   backed_by:
   - e01
-  notes: TMZ plus ABT@Gal-PDA yielded total apoptosis rate 82% with 79% early apoptotic events, superior to vehicle and TMZ
-    alone (Figure 1G ** p<0.01).
+  notes: The authors report 79% early apoptosis for TMZ plus ABT@Gal-PDA. The rightmost bracket in 1G compares this formulation
+    with TMZ plus ABT@PDA. The representative gate in 1F is not the group summary.
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: temozolomide
+        id: CHEBI:72564
 - claim_id: PMC13781633.c03
   subject:
     action: treatment
@@ -172,13 +181,13 @@ claims:
     id: EFO:0000638
   direction: increase
   context_id: ctx3
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
-    type: two_group
+    type: survival
     comparator:
-      label: untreated or vehicle control group
+      label: control group
   significance: significant
   rests_on: both
   locator:
@@ -189,6 +198,9 @@ claims:
   - e03
   notes: TMZ plus ABT@Gal-gel implantation yielded the longest overall survival among all groups in the postoperative GBM
     recurrence model (n=6).
+  reported_stats:
+    p_value: 0.0001
+    read_from_figure: true
 - claim_id: PMC13781633.c07
   subject:
     action: treatment
@@ -199,33 +211,34 @@ claims:
   predicate: decreases
   object:
     kind: measured_outcome
-    label: postoperative GBM tumor recurrence and volume
+    label: postoperative tumor burden by imaging
   direction: decrease
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
     type: two_group
     comparator:
       label: untreated or vehicle control group
+    time:
+      value: 29
+      unit: day
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.05
-      relation: below
+    stars: 2
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 3D
+    figure_or_table: Figure 3D, Figure S9B
     quote: In comparison with the control group, the TMZ plus ABT@Gal‐gel treatment group exhibited a clear trend of tumor
       volume reduction on day 22 (n = 6), and this difference further became significant on day 29 (n = 3, 3, 6 for control,
       TMZ + ABT‐263 and TMZ + ABT@Gal‐gel treatment groups), supporting that the ABT@Gal‐gel treatment was effective in suppressing
       postoperative GBM recurrence (Figure S9B).
   backed_by:
-  - e03
-  notes: TMZ plus ABT@Gal-gel reduced postoperative recurrence signal and tumor volume on day 29 (n=3,3,6; p<0.05) compared
-    with control; imaging on days 8-29 shown in Figure 3D.
+  - e06
+  notes: Imaging signal used to assess postoperative tumor burden. The difference versus control was significant at day 29.
 - claim_id: PMC13781633.c08
   subject:
     action: treatment
@@ -301,7 +314,7 @@ claims:
     label: CD206-positive M2 macrophages in GBM tumors
   direction: decrease
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -310,17 +323,17 @@ claims:
       label: untreated or vehicle control group
   significance: significant
   reported_stats:
-    stars: 2
+    stars: 3
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 4F,I
+    figure_or_table: Figure 4I
     quote: Concurrently, the percentage of CD206+ macrophages decreased by more than 50% relative to the control group (Figure
       4I).
   backed_by:
-  - e03
-  notes: Flow cytometry showed CD206+ macrophages decreased >50% versus control (*** p<0.001 in Figure 4I); CD206 immunofluorescence
-    was lowest in combination group (** p<0.01).
+  - e08
+  notes: Flow cytometry showed a reduction of more than half in the CD206-positive macrophage fraction versus controls.
 - claim_id: PMC13781633.c11
   subject:
     action: treatment
@@ -331,10 +344,10 @@ claims:
   predicate: increases
   object:
     kind: measured_outcome
-    label: MHC-II and CD86 M1 macrophage markers in GBM tumors
+    label: MHC-II-positive tumor macrophage fraction
   direction: increase
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -344,17 +357,17 @@ claims:
   significance: significant
   reported_stats:
     stars: 3
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 4E-H
+    figure_or_table: Figure 4H
     quote: The Major histocompatibility complex class II (MHC‐II) expression, a hallmark of M1‐like macrophages [37], was
       most greatly elevated in tumors isolated from the TMZ plus ABT@Gal‐gel group compared with other treatment groups, indicating
       that the adaptive immune response was activated by ABT@Gal‐gel (Figure 4H).
   backed_by:
-  - e03
-  notes: MHC-II+ macrophages were highest in TMZ plus ABT@Gal-gel tumors (*** p<0.001) and CD86 immunofluorescence increased
-    with higher M1/M2 ratio (*** p<0.001).
+  - e08
+  notes: The MHC-II-positive fraction was higher than in controls by flow cytometry.
 - claim_id: PMC13781633.c12
   subject:
     action: treatment
@@ -368,7 +381,7 @@ claims:
     label: CD8-positive cytotoxic T cell infiltration
   direction: increase
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -385,7 +398,7 @@ claims:
     quote: As shown in Figure 5B, TMZ plus ABT@Gal‐gel treatment significantly increased the numbers and percentage of CD8+
       cytotoxic T lymphocytes, suggesting that the cytotoxic T‐cell infiltration within the tumor microenvironment was enhanced.
   backed_by:
-  - e03
+  - e10
   notes: Immunostaining showed significantly increased number and percentage of CD8+ cytotoxic T lymphocytes in TMZ plus ABT@Gal-gel
     tumors (**** p<0.0001).
 - claim_id: PMC13781633.c13
@@ -398,7 +411,7 @@ claims:
   predicate: increases
   object:
     kind: measured_outcome
-    label: GzmB, IFN-gamma and TNF-alpha positive CD8 T cells
+    label: GzmB-positive CD8 T cell fraction
   direction: increase
   context_id: ctx3
   claim_type: quantitative_result
@@ -410,19 +423,19 @@ claims:
       label: untreated or vehicle control group
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.05
-      relation: below
+    representative_percent: 39
+    stars: 2
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 5C-H
+    figure_or_table: Figure 5C,F
     quote: The largest proportion of GzmB+ T cells (39%) and IFN‐γ+ T cells (52%) was observed in the TMZ plus ABT@Gal‐gel
       treated group (Figure 5C,D,F,G).
   backed_by:
-  - e03
-  notes: Largest proportions of GzmB+ (39%) and IFN-gamma+ (52%) T cells and increased TNF-alpha+ cells (27%) were in the
-    combination group versus controls (n=4).
+  - e09
+  notes: The authors report 39% for the combination. The bracket compares the combination with control, and the representative
+    percentage is not a group mean.
 - claim_id: PMC13781633.c14
   subject:
     action: treatment
@@ -486,3 +499,212 @@ claims:
   - e05
   notes: Key blood parameters remained within normal ranges and H&E of heart, liver, spleen, lung and kidney at day 21 showed
     no discernible pathological changes across treatment groups.
+- claim_id: PMC13781633.c16
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-PDA
+      description: temozolomide plus galactose-modified polydopamine nanoparticles
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: total apoptosis of GBM cells
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+  significance: not_reported
+  reported_stats:
+    percent: 82
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1F
+    quote: TMZ plus ABT@Gal‐PDA treatment triggered a superior apoptotic response compared with both the vehicle control and
+      TMZ alone, yielding a total apoptosis rate of 82%, with a predominance of early apoptotic events (79%) (Figure 1F).
+  backed_by:
+  - e01
+  notes: The authors report 82% total apoptosis. The significance annotation in panel G applies only to early apoptosis.
+- claim_id: PMC13781633.c17
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-gel
+      description: oral temozolomide plus intraoperative ABT@Gal-gel
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: postoperative tumor burden by imaging
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+    time:
+      value: 22
+      unit: day
+  significance: not_significant
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D, Figure S9B
+    quote: In comparison with the control group, the TMZ plus ABT@Gal‐gel treatment group exhibited a clear trend of tumor
+      volume reduction on day 22 (n = 6), and this difference further became significant on day 29 (n = 3, 3, 6 for control,
+      TMZ + ABT‐263 and TMZ + ABT@Gal‐gel treatment groups), supporting that the ABT@Gal‐gel treatment was effective in suppressing
+      postoperative GBM recurrence (Figure S9B).
+  backed_by:
+  - e07
+  notes: Imaging signal used to assess postoperative tumor burden. The authors report a downward trend at day 22. The corresponding
+    comparison in S9B is nonsignificant.
+- claim_id: PMC13781633.c18
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-gel
+      description: oral temozolomide plus intraoperative ABT@Gal-gel
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: relative CD206-positive cell ratio by immunofluorescence
+  direction: decrease
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E-F
+    quote: Immunofluorescence staining of tumor tissues revealed marked decreases in CD206 (M2 marker) and an increase in
+      CD86+ (M1 marker) fluorescence intensity in mice that received combination therapy with TMZ plus ABT@Gal‐gel compared
+      with controls and other treatments (TMZ plus ABT263, ABT@PDA, ABT@Gal‐PDA), resulting in a significantly increased M1/M2
+      ratio (Figure 4E-G).
+  backed_by:
+  - e10
+  notes: Tumor immunofluorescence showed a lower relative CD206-positive cell ratio than in controls.
+- claim_id: PMC13781633.c19
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-gel
+      description: oral temozolomide plus intraoperative ABT@Gal-gel
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: relative CD86-positive cell ratio by immunofluorescence
+  direction: increase
+  context_id: ctx3
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+  significance: significant
+  reported_stats:
+    stars: 3
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E,G
+    quote: Immunofluorescence staining of tumor tissues revealed marked decreases in CD206 (M2 marker) and an increase in
+      CD86+ (M1 marker) fluorescence intensity in mice that received combination therapy with TMZ plus ABT@Gal‐gel compared
+      with controls and other treatments (TMZ plus ABT263, ABT@PDA, ABT@Gal‐PDA), resulting in a significantly increased M1/M2
+      ratio (Figure 4E-G).
+  backed_by:
+  - e10
+  notes: The relative CD86-positive cell ratio was higher than in controls by immunofluorescence.
+- claim_id: PMC13781633.c20
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-gel
+      description: oral temozolomide plus intraoperative ABT@Gal-gel
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: IFN-gamma-positive CD8 T cell fraction
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+  significance: significant
+  reported_stats:
+    representative_percent: 52
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5D,G
+    quote: The largest proportion of GzmB+ T cells (39%) and IFN‐γ+ T cells (52%) was observed in the TMZ plus ABT@Gal‐gel
+      treated group (Figure 5C,D,F,G).
+  backed_by:
+  - e09
+  notes: The authors report 52% for the combination. The bracket compares the combination with control, and the representative
+    percentage is not a group mean. The mean in panel G is higher in the ABT@PDA arm, so no ranking across treatments is inferred.
+- claim_id: PMC13781633.c21
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TMZ plus ABT@Gal-gel
+      description: oral temozolomide plus intraoperative ABT@Gal-gel
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: TNF-alpha-positive CD8 T cell fraction
+  direction: increase
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated or vehicle control group
+  significance: significant
+  reported_stats:
+    representative_percent: 27
+    stars: 1
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E,H
+    quote: Consistent with this effector phenotype, the proportion of TNF‐α-producing cells also increased substantially (to
+      27%) in the TMZ plus ABT@Gal‐gel treatment group compared with controls (Figure 5E,H), aligning with the elevated M1‐like
+      macrophage signature observed previously.
+  backed_by:
+  - e09
+  notes: The authors report 27% for the combination. The bracket compares the combination with control, and the representative
+    percentage is not a group mean.

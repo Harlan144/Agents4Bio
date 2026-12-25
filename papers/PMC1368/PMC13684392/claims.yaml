@@ -142,7 +142,7 @@ claims:
     id: ENSG00000175203
   direction: increase
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -183,7 +183,7 @@ claims:
     label: DCTN2 promoter transcriptional activity
   direction: increase
   context_id: ctx3
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -222,7 +222,7 @@ claims:
     id: GO:0008283
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -256,7 +256,7 @@ claims:
     id: GO:0008283
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -290,7 +290,7 @@ claims:
     label: xenograft tumor growth
   direction: decrease
   context_id: ctx6
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -323,7 +323,7 @@ claims:
     label: cell migration and invasion
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -355,7 +355,7 @@ claims:
     label: cell migration and invasion
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -390,7 +390,7 @@ claims:
     id: GO:0001525
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -457,7 +457,7 @@ claims:
     id: GO:0090398
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -490,7 +490,7 @@ claims:
     id: GO:0090398
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -553,7 +553,7 @@ claims:
     label: SASP cytokine mRNA expression IL6, IL1A and TNF
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -587,7 +587,7 @@ claims:
     label: p16, p21 and gamma-H2AX-positive cells in xenograft
   direction: increase
   context_id: ctx6
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -620,7 +620,7 @@ claims:
     label: MST1/2, LATS1/2 and YAP/TAZ phosphorylation
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -654,7 +654,7 @@ claims:
     label: nuclear YAP localization
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -689,7 +689,7 @@ claims:
     id: ENSG00000118523
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -945,28 +945,27 @@ claims:
   comparison:
     type: survival
     comparator:
-      label: low DCTN2 expression HCC patients
+      label: low DCTN2 expression in TCGA-LIHC
   significance: significant
   reported_stats:
     hazard_ratio: 2.85
-    p_value:
-      value: 0.001
-      relation: below
     ci:
       low: 2.0
       high: 4.08
       level: 95
+    p_value:
+      value: 0.001
+      relation: below
     read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 7E,G,J
+    figure_or_table: Figure 7E
     quote: Furthermore, analysis of TCGA and KM plotter datasets 38 revealed that patients with higher DCTN2 expression had
       worse overall survival (OS).
   backed_by:
-  - e19
-  notes: High DCTN2 expression predicted worse overall survival (TCGA HR = 2.85, 95% CI 2.00-4.08, P < 0.001; KM plotter HR
-    = 1.79; TMA HR = 2.13) and poor DSS/PFI/PFS.
+  - e25
+  notes: Higher DCTN2 expression was associated with shorter overall survival in the TCGA-LIHC analysis.
 - claim_id: PMC13684392.c30
   subject:
     kind: rna
@@ -1041,7 +1040,7 @@ claims:
     label: HCC cell proliferation and migration
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -1075,29 +1074,35 @@ claims:
     label: SA-beta-galactosidase-positive senescent HCC cells
   direction: increase
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
     type: two_group
     comparator:
+      label: sorafenib alone
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8J-K
+    quote: Consistently, SA-β-Gal staining confirmed that vilazodone enhanced sorafenib-induced senescence in HCC cells, and
+      this effect was further corroborated by immunoblotting assay (Figure 8I-K&S7I-K).
+  backed_by:
+  - e28
+  notes: Adding vilazodone to sorafenib increased the fraction of senescence-associated beta-galactosidase-positive cells
+    relative to sorafenib alone.
+  conditions:
+  - role: with
+    entity:
       action: treatment
       entity:
         kind: chemical
         label: sorafenib
         id: CHEBI:50924
-  significance: significant
-  reported_stats:
-    stars: 3
-  rests_on: both
-  locator:
-    section: Results
-    figure_or_table: Figure 8I-K
-    quote: Consistently, SA-β-Gal staining confirmed that vilazodone enhanced sorafenib-induced senescence in HCC cells, and
-      this effect was further corroborated by immunoblotting assay (Figure 8I-K&S7I-K).
-  backed_by:
-  - e20
-  notes: SA-beta-gal staining and immunoblotting confirmed vilazodone enhanced sorafenib-induced senescence in HCC cells.
 - claim_id: PMC13684392.c34
   subject:
     action: treatment
@@ -1111,7 +1116,7 @@ claims:
     label: xenograft tumor growth
   direction: decrease
   context_id: ctx6
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -1147,7 +1152,7 @@ claims:
     label: TRIM21, p16, p21, gamma-H2AX and p-MST2 positive cells in xenograft
   direction: increase
   context_id: ctx6
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -1168,3 +1173,110 @@ claims:
   - e21
   notes: IHC showed vilazodone increased TRIM21, p16, p21, gamma-H2AX and p-MST2 positive cells, alone or with sorafenib;
     Ki67-positive cells decreased.
+- claim_id: PMC13684392.c36
+  subject:
+    kind: rna
+    label: DCTN2
+    id: ENSG00000175203
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+    comparator:
+      label: low DCTN2 expression in KM Plotter
+  significance: significant
+  reported_stats:
+    hazard_ratio: 1.79
+    ci:
+      low: 1.22
+      high: 2.61
+      level: 95
+    p_value: 0.0023
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7G
+    quote: Furthermore, analysis of TCGA and KM plotter datasets 38 revealed that patients with higher DCTN2 expression had
+      worse overall survival (OS).
+  backed_by:
+  - e26
+  notes: Higher DCTN2 expression was associated with shorter overall survival in the KM Plotter analysis.
+- claim_id: PMC13684392.c37
+  subject:
+    kind: protein
+    label: DCTN2
+    id: ENSG00000175203
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+    comparator:
+      label: low DCTN2 expression in tissue microarray
+  significance: significant
+  reported_stats:
+    hazard_ratio: 2.13
+    ci:
+      low: 1.21
+      high: 3.76
+      level: 95
+    p_value: 0.009
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7J
+    quote: More importantly, patients with lower DCTN2 expression had prolonged overall survival, better progression free
+      survival (PFS) and lower recurrence rate compared to those with elevated DCTN2 expression in TMA dataset (Figure 7J).
+  backed_by:
+  - e27
+  notes: Higher DCTN2 expression was associated with shorter overall survival in the tissue microarray analysis.
+- claim_id: PMC13684392.c38
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vilazodone
+      id: CHEBI:70707
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: SA-beta-galactosidase-positive senescent HCC cells
+  direction: 'null'
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sorafenib
+        id: CHEBI:50924
+  significance: not_significant
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 8K
+    quote: (J-K) The combination of vilazodone and sorafenib additively induced MHCC97H cells senescence.
+  backed_by:
+  - e28
+  notes: The two single-agent arms did not differ significantly in the fraction of SA-beta-gal-positive cells.

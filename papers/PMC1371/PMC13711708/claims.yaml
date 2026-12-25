@@ -36,7 +36,7 @@ claims:
     figure_or_table: Figure 1C, Table 2
     quote: LRP 215/79 2.496 (1.597-3.899) < 0.001 2.070 (1.203-3.561) 0.009
   backed_by:
-  - e01
+  - e05
   notes: Thick trabecular/insular and solid sheet patterns were grouped as HRP; HRP tumors had significantly shorter overall
     survival than LRP (log-rank p<0.001; univariable HR 2.496, 95% CI 1.597-3.899).
 - claim_id: PMC13711708.c02
@@ -94,7 +94,7 @@ claims:
     quote: Tumor cell p16 expression was infrequent, with only 60 of 347 tumors (17.3%) showing focal clusters of p16-positive
       tumor cells.
   backed_by:
-  - e02
+  - e08
   notes: Only 60/347 tumors (17.3%) showed focal p16-positive tumor cell clusters; tumor cell p16 was not associated with
     clinicopathological parameters.
 - claim_id: PMC13711708.c04
@@ -136,7 +136,7 @@ claims:
     id: MONDO:0005005
   direction: increase
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   comparison:
@@ -171,7 +171,7 @@ claims:
     id: MONDO:0005005
   direction: increase
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   comparison:
@@ -195,12 +195,12 @@ claims:
   subject:
     kind: measured_outcome
     label: high endothelial p16 expression >=35% positive vessels
-  predicate: negatively_associated_with
+  predicate: positively_associated_with
   object:
     kind: measured_outcome
     label: overall survival
     id: EFO:0000638
-  direction: decrease
+  direction: increase
   context_id: ctx1
   claim_type: quantitative_result
   asserted_strength: associational
@@ -234,12 +234,12 @@ claims:
   subject:
     kind: measured_outcome
     label: high endothelial p16 staining intensity
-  predicate: negatively_associated_with
+  predicate: positively_associated_with
   object:
     kind: measured_outcome
     label: overall survival
     id: EFO:0000638
-  direction: decrease
+  direction: increase
   context_id: ctx1
   claim_type: quantitative_result
   asserted_strength: associational
@@ -259,13 +259,13 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 2B, Table 2
+    figure_or_table: Table 2
     quote: 'High endothelial p16 staining intensity was also associated with a reduced hazard of death compared with absent
       staining (HR: 0.415, 95% CI: 0.211-0.815, p = 0.011).'
   backed_by:
   - e03
-  notes: High p16 staining intensity was associated with reduced hazard of death versus absent staining (HR 0.415, 95% CI
-    0.211-0.815, p=0.011); low intensity survival comparable to p16-negative.
+  notes: Strong versus absent endothelial staining was associated with longer overall survival in the univariable Cox analysis.
+    Figure 2B pools the negative and low groups and uses a different reference.
 - claim_id: PMC13711708.c09
   subject:
     kind: protein
@@ -273,9 +273,8 @@ claims:
     id: ENSG00000147889
   predicate: differs_between
   object:
-    kind: disease
-    label: low-grade clear cell renal cell carcinoma
-    id: MONDO:0005005
+    kind: measured_outcome
+    label: small nest architecture
   direction: increase
   context_id: ctx1
   claim_type: qualitative_result
@@ -284,9 +283,7 @@ claims:
   comparison:
     type: two_group
     comparator:
-      kind: disease
-      label: high-grade clear cell renal cell carcinoma
-      id: MONDO:0005005
+      label: solid sheet or thick trabecular/insular architecture
   significance: significant
   rests_on: both
   locator:
@@ -294,7 +291,7 @@ claims:
     figure_or_table: Figure 2C-D
     quote: Tumors with small nest architecture showed high endothelial p16 expression, both in staining intensity and in the
       proportion of positive vessels, whereas solid sheet and thick trabecular/insular growth patterns exhibited lower endothelial
-      p16 positivity (Fig.
+      p16 positivity (Fig. 2c).
   backed_by:
   - e02
   notes: Small nest architecture showed high endothelial p16, whereas solid sheet and thick trabecular/insular patterns had
@@ -321,6 +318,12 @@ claims:
   significance: significant
   reported_stats:
     p_value: 0.002
+    hazard_ratio: 2.45
+    ci:
+      low: 1.35
+      high: 4.46
+      level: 95
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
@@ -328,9 +331,13 @@ claims:
     quote: In tumors with low endothelial p16 positivity, low-risk growth patterns showed significantly better overall survival
       than high-risk growth patterns (log-rank test, p = 0.002).
   backed_by:
-  - e03
-  notes: Among tumors with low endothelial p16 positivity (<35% p16-positive vessels), HRP showed significantly worse overall
-    survival than LRP (log-rank p=0.002); similar for low/negative intensity p=0.009.
+  - e06
+  notes: Below 35% p16-positive vessels, the high-risk group had shorter overall survival.
+  conditions:
+  - role: only_in
+    entity:
+      kind: measured_outcome
+      label: low endothelial p16 expression <35% positive vessels
 - claim_id: PMC13711708.c11
   subject:
     kind: measured_outcome
@@ -353,6 +360,12 @@ claims:
   significance: not_significant
   reported_stats:
     p_value: 0.194
+    hazard_ratio: 1.76
+    ci:
+      low: 0.74
+      high: 4.17
+      level: 95
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
@@ -360,9 +373,13 @@ claims:
     quote: However, in tumors with ≥ 35% p16-positive endothelial cells, survival differences between high-risk and low-risk
       growth patterns were no longer significant (log-rank test, p = 0.194).
   backed_by:
-  - e03
-  notes: In tumors with >=35% p16-positive endothelial cells, survival differences between HRP and LRP were not significant
-    (log-rank p=0.194).
+  - e07
+  notes: At or above 35% p16-positive vessels, survival did not differ significantly by growth pattern.
+  conditions:
+  - role: only_in
+    entity:
+      kind: measured_outcome
+      label: high endothelial p16 expression >=35% positive vessels
 - claim_id: PMC13711708.c12
   subject:
     kind: measured_outcome
@@ -405,7 +422,7 @@ claims:
       1.425-3.835, p < 0.001), distant metastases (HR: 2.919, 95% CI: 1.517-5.616, p = 0.001), and high-risk architectural
       growth pattern (HR: 2.070, 95% CI: 1.203-3.561, p = 0.009) remained independently associated with shorter overall survival.'
   backed_by:
-  - e03
+  - e04
   notes: In multivariable Cox model (n=199, 76 events), HRP remained independently associated with shorter overall survival
     (HR 2.070, 95% CI 1.203-3.561, p=0.009).
 - claim_id: PMC13711708.c13
@@ -448,6 +465,6 @@ claims:
     figure_or_table: Table 2
     quote: < 35% 222/84 0.462 (0.296-0.722) < 0.001 0.687 (0.404-1.169) 0.167
   backed_by:
-  - e03
+  - e04
   notes: In the multivariable model, proportion of p16-positive vessels did not provide independent prognostic information
     (HR 0.687, 95% CI 0.404-1.169, p=0.167).
