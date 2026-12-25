@@ -1,0 +1,434 @@
+schema_version: '0.4'
+paper_id: PMC12585909
+models:
+- model_id: m_pig_cln3_hom
+  taxon: NCBITaxon:9823
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: CLN3
+      id: ENSSSCG00000036603
+    detail: homozygous 952 bp deletion encompassing exons 7 and 8 (CLN3delta78) with 122 bp PGK-NeoR insertion in intron 8
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: neuronal ceroid lipofuscinosis 3
+      id: MONDO:0008767
+    quote: These results indicate that the CLN3∆78 minipig model accurately recapitulates the most common disease-causing variant in humans with CLN3 disease.
+- model_id: m_pig_cln3_het
+  taxon: NCBITaxon:9823
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: CLN3
+      id: ENSSSCG00000036603
+    detail: heterozygous deletion of exons 7 and 8 (CLN3+/delta78)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_pig_fib_hom
+  taxon: NCBITaxon:9823
+  model_id: m_pig_cln3_hom
+  anatomy:
+  - kind: anatomy
+    label: zone of skin
+    id: UBERON:0000014
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_pig_retina_het
+  taxon: NCBITaxon:9823
+  model_id: m_pig_cln3_het
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 11-154 days at injection; 3-12 months post-IVI
+  disease_state: healthy
+- context_id: ctx_pig_optic_het
+  taxon: NCBITaxon:9823
+  model_id: m_pig_cln3_het
+  anatomy:
+  - kind: anatomy
+    label: cranial nerve II
+    id: UBERON:0000941
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-12 months post-IVI
+  disease_state: healthy
+- context_id: ctx_pig_retina_hom
+  taxon: NCBITaxon:9823
+  model_id: m_pig_cln3_hom
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3.4-5.9 months at injection; up to 12 months post-IVI
+- context_id: ctx_human_fib_cln3
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: neuronal ceroid lipofuscinosis 3
+    id: MONDO:0008767
+- context_id: ctx_rat_retina
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Supplementary Figure S1
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_fib_hom
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      value: 100
+      unit: nM
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Figure 1D, 1E
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_fib_hom
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Figure 2A, 2B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_het
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      min: 80
+      max: 300
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e05
+  locator: Supplementary Figure S3C
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_optic_het
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e06
+  locator: Figure 2C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_het
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      value: 80
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e07
+  locator: Supplementary Table S1 (heterozygous ERG tolerability)
+  assay: UNRESOLVED:electroretinography
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_het
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      min: 80
+      max: 300
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e08
+  locator: Figure 3B-L, Figure 4A-G, Supplementary Figures S5-S9
+  assay: UNRESOLVED:electroretinography
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      value: 80
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e09
+  locator: Supplementary Figure S9H, S9I
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-16
+    dose:
+      value: 80
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e10
+  locator: Figure 5B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_fib_cln3
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a-d
+    dose:
+      value: 100
+      unit: nM
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 5D, 5E
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_fib_cln3
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Supplementary Figure S10
+  assay: UNRESOLVED:electroretinography
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_retina
+  reported_n: 4-8
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a
+    dose:
+      value: 5
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e13
+  locator: Figure 6A, 6B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a
+    dose:
+      min: 80
+      max: 160
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e14
+  locator: Figure 6C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a
+    dose:
+      min: 80
+      max: 160
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+- experiment_id: e15
+  locator: Supplementary Figure S11, Supplementary Table S1
+  assay: UNRESOLVED:electroretinography
+  design: controlled_laboratory_experiment
+  context_id: ctx_pig_retina_hom
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1-S8
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ASO-29a
+    dose:
+      min: 80
+      max: 160
+      unit: ug
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798

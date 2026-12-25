@@ -1,0 +1,585 @@
+schema_version: '0.4'
+paper_id: PMC12589118
+models:
+- model_id: m_znf729_fh
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: ZNF729
+      id: ENSG00000196350
+    detail: homozygous endogenous C-terminal FKBP12(F36V)-2xHA degron knock-in at ZNF729 in PB004 hnPSCs
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_dltr5hs_znf729
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: LTR5Hs ZNF729 enhancer
+      description: human-specific HERVK LTR5Hs insertion ~2.5 kb upstream of ZNF729
+    detail: homozygous CRISPR-Cas9 deletion of human-specific LTR5Hs upstream of ZNF729 (ΔLTR5Hs ZNF729-/-)
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hnpsc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: naive pluripotent stem cells (PB004)
+- context_id: ctx_blastoid
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blastocyst
+    id: UBERON:0000358
+  cell_type: []
+  model_system: human_organoid_or_stem
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: 96 h human blastoid (pre-implantation blastocyst model)
+- context_id: ctx_blastoid_epi
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: epiblast
+    id: UBERON:0002532
+  cell_type:
+  - kind: cell_type
+    label: epiblast cell
+    id: CL:0000352
+  model_system: human_organoid_or_stem
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: 96 h human blastoid epiblast
+- context_id: ctx_blastoid_hypo
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: hypoblast
+    id: UBERON:0000089
+  cell_type: []
+  model_system: human_organoid_or_stem
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: 96 h human blastoid hypoblast
+- context_id: ctx_blastoid_te
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: trophectoderm
+    id: UBERON:0004345
+  - kind: anatomy
+    label: polar trophectoderm
+    id: UBERON:0006280
+  cell_type:
+  - kind: cell_type
+    label: trophectodermal cell
+    id: CL:1000274
+  model_system: human_organoid_or_stem
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: 96 h human blastoid trophectoderm
+- context_id: ctx_znf729_fh
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  model_id: m_znf729_fh
+  sex: not_reported
+  age_or_stage: naive pluripotent stem cells (PB004)
+- context_id: ctx_dltr5hs_znf729
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blastocyst
+    id: UBERON:0000358
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  model_id: m_dltr5hs_znf729
+  sex: not_reported
+  age_or_stage: 96 h human blastoid assay
+- context_id: ctx_macaque_npsc
+  taxon: NCBITaxon:9544
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: animal_cell_line
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: naive pluripotent stem cells
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a-b; Extended Data Fig. 1f, i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Extended Data Fig. 1
+  datasets:
+  - dataset_id: GSE177689
+    repository: GEO
+    use: reused
+    described_as: Published human blastoid Smart-seq2 scRNA-seq dataset (Kagawa et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Extended Data Fig. 2a-c
+  assay: OBI:0003033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnpsc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: high cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262191
+  datasets:
+  - dataset_id: GSE262191
+    repository: GEO
+    use: deposited
+    described_as: H3K9me3 CUT&RUN in nontarg-CARGO and LTR5Hs-CARGO hnPSCs
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1d-e
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: high cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 47
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+- experiment_id: e04
+  locator: Extended Data Fig. 2d-e
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: orthogonal LTR5Hs-Ortho-CARGO KRAB-dCas9 CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Extended Data Fig. 2
+- experiment_id: e05
+  locator: Extended Data Fig. 2f
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK gag-pro-pol viral proteins
+      description: constitutive transgene encoding HERVK retroviral proteins gag, pro, and pol
+    detail: constitutive piggyBac transgene expressing HERVK gag, pro, and pol proteins
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Extended Data Fig. 2
+- experiment_id: e06
+  locator: Fig. 1f; Extended Data Fig. 2g-k
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: high cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE296554
+  datasets:
+  - dataset_id: GSE296554
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of LTR5Hs-CARGO hnPSCs, blastoids/dark spheres, and dTAGv-1 treated ZNF729-FH hnPSCs
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Fig. 1g-h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: high cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+- experiment_id: e08
+  locator: Fig. 2a-b; Extended Data Fig. 3a-c
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: medium cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 119
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 2
+- experiment_id: e09
+  locator: Fig. 2c-f; Extended Data Fig. 3d-h, 4, 5e-g
+  assay: OBI:0002631
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid_epi
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: medium cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 31028
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262329
+  datasets:
+  - dataset_id: GSE262329
+    repository: GEO
+    use: deposited
+    described_as: PIP-seq single-cell RNA-seq of nontarg-CARGO and LTR5Hs-CARGO human blastoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e09b
+  locator: Fig. 2c-d; Extended Data Fig. 4d
+  assay: OBI:0002631
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid_te
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: medium cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 31028
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262329
+  datasets:
+  - dataset_id: GSE262329
+    repository: GEO
+    use: deposited
+    described_as: PIP-seq single-cell RNA-seq of nontarg-CARGO and LTR5Hs-CARGO human blastoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e09c
+  locator: Fig. 2c-e; Extended Data Fig. 3g-h
+  assay: OBI:0002631
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid_hypo
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: medium cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 31028
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE262329
+  datasets:
+  - dataset_id: GSE262329
+    repository: GEO
+    use: deposited
+    described_as: PIP-seq single-cell RNA-seq of nontarg-CARGO and LTR5Hs-CARGO human blastoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Extended Data Fig. 5a-d
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnpsc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: high cumate-inducible KRAB-dCas9 CARGO-CRISPRi repression of HERVK LTR5Hs
+    delivery:
+      mode: in_culture
+  reported_n: 22
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Extended Data Fig. 5
+- experiment_id: e11
+  locator: Fig. 3b; Extended Data Fig. 6b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnpsc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: HERVK LTR5Hs
+      description: hominoid-specific endogenous retrovirus HERVK (HML-2) LTR5Hs cis-regulatory elements
+    detail: CRISPR-Cas9 genetic deletion of individual cis-LTR5Hs elements in clonal hnPSC lines
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e12
+  locator: Fig. 3c; Extended Data Fig. 7a
+  assay: OBI:0001271
+  design: comparative_phylogenetic
+  context_id: ctx_blastoid_epi
+  reported_n: 144
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 5
+- experiment_id: e13
+  locator: Fig. 3d
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hnpsc
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: LTR5Hs ZNF729 enhancer
+      description: human-specific HERVK LTR5Hs insertion ~2.5 kb upstream of ZNF729
+    detail: homozygous CRISPR-Cas9 deletion of human-specific LTR5Hs upstream of ZNF729 (ΔLTR5Hs ZNF729-/-)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e14
+  locator: Fig. 3f
+  assay: OBI:0001271
+  design: comparative_phylogenetic
+  context_id: ctx_hnpsc
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e14b
+  locator: Fig. 3f
+  assay: OBI:0001271
+  design: comparative_phylogenetic
+  context_id: ctx_macaque_npsc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e15
+  locator: Fig. 3g-h
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_blastoid
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: LTR5Hs ZNF729 enhancer
+      description: human-specific HERVK LTR5Hs insertion ~2.5 kb upstream of ZNF729
+    detail: homozygous CRISPR-Cas9 deletion of human-specific LTR5Hs upstream of ZNF729 (ΔLTR5Hs ZNF729-/-)
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e15b
+  locator: Fig. 3g-h
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_dltr5hs_znf729
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ZNF729
+      id: ENSG00000196350
+    detail: cumate-inducible piggyBac ZNF729-HA cDNA transgene
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e16
+  locator: Fig. 4b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_znf729_fh
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ZNF729
+      id: ENSG00000196350
+    dose:
+      value: 500
+      unit: nM
+    time:
+      value: 24
+      unit: hours
+    detail: acute dTAGv-1-induced degradation of endogenously tagged ZNF729-FKBP12(F36V)-HA
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 4c-i; Extended Data Fig. 8b-c
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: ctx_znf729_fh
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ZNF729
+      id: ENSG00000196350
+    dose:
+      value: 500
+      unit: nM
+    time:
+      value: 24
+      unit: hours
+    detail: acute dTAGv-1-induced degradation of endogenously tagged ZNF729-FKBP12(F36V)-HA
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE296555
+  datasets:
+  - dataset_id: GSE296555
+    repository: GEO
+    use: deposited
+    described_as: HA (ZNF729-FH) and TRIM28 ChIP-seq in DMSO and dTAGv-1 treated ZNF729-FH hnPSCs
+    source_kind: repository
+    locatable: true
+- experiment_id: e18
+  locator: Fig. 5a-c; Extended Data Fig. 9a-c
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_znf729_fh
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ZNF729
+      id: ENSG00000196350
+    dose:
+      value: 500
+      unit: nM
+    time:
+      value: 24
+      unit: hours
+    detail: acute dTAGv-1-induced degradation of endogenously tagged ZNF729-FKBP12(F36V)-HA
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE296554
+  datasets:
+  - dataset_id: GSE296554
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of LTR5Hs-CARGO hnPSCs, blastoids/dark spheres, and dTAGv-1 treated ZNF729-FH hnPSCs
+    source_kind: repository
+    locatable: true

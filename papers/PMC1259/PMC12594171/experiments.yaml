@@ -1,0 +1,976 @@
+schema_version: '0.4'
+paper_id: PMC12594171
+models:
+- model_id: m_5xfad
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: APP
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: 5xFAD human APP transgene carrying Swedish, Florida, and London mutations
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSEN1
+      id: ENSG00000080815
+      taxon: NCBITaxon:9606
+    detail: 5xFAD human PSEN1 transgene carrying M146L and L286V mutations
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Alzheimer disease
+      id: MONDO:0004975
+    quote: Analyses of cells derived from a patient with AD, postmortem tissue, and 5×FAD mice reveal that DKK1 and DKK3 are elevated in AD and reduce Aβ uptake and degradation in neurons and astrocytes.
+- model_id: m_hek293_dkk4
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: DKK4
+      id: ENSG00000104371
+    detail: stable Flag-tagged DKK4 expression in HEK293 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_shsy5y_mlrp4
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: LRP1
+      id: ENSG00000123384
+    detail: stable expression of LRP1 ligand-binding repeat IV minireceptor (mLRPIV-HA)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hek293_app_ps1
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: APP
+      id: ENSG00000142192
+    detail: stable human APP carrying 5xFAD familial mutations
+  - action: overexpression
+    entity:
+      kind: gene
+      label: PSEN1
+      id: ENSG00000080815
+    detail: stable human PSEN1 carrying 5xFAD familial mutations
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hek293_dkk4
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_id: m_hek293_dkk4
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_human_ad_brain
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: human_in_vivo
+  disease_state:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  sex: not_reported
+  age_or_stage: adult postmortem (Braak stage VI)
+- context_id: ctx_5xfad_hipp_age
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 2-12 months
+- context_id: ctx_cell_free_human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_shsy5y
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: SH-SY5Y
+    id: CVCL_0019
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_shsy5y_mlrp4
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: SH-SY5Y
+    id: CVCL_0019
+  model_id: m_shsy5y_mlrp4
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_c8d1a
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: C8-D1A
+    id: CVCL_6379
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_sima9
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: SIM-A9
+    id: CVCL_5I31
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_ad_nsc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: human_organoid_or_stem
+  disease_state:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  sex: not_reported
+  age_or_stage: day 14 differentiated iPSC-derived NSCs
+- context_id: ctx_5xfad_vivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 6 months
+- context_id: ctx_5xfad_hipp_6m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 6 months
+- context_id: ctx_5xfad_plasma
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 6 months
+- context_id: ctx_5xfad_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 6 months
+- context_id: ctx_wt_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  disease_state: healthy
+  sex: mixed
+  age_or_stage: adult (4-6 months)
+- context_id: ctx_wt_mouse_pk
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  disease_state: healthy
+  strain_or_population: C57
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_hek293_app_ps1
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_id: m_hek293_app_ps1
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_5xfad_microglia
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  model_system: animal_in_vivo
+  model_id: m_5xfad
+  sex: mixed
+  age_or_stage: 6 months
+experiments:
+- experiment_id: e01
+  locator: fig. S1B-F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_dkk4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1B
+  assay: OBI:0001700
+  design: case_control
+  context_id: ctx_human_ad_brain
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1C-D
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_ad_brain
+  reported_n: 15
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1E-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_hipp_age
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1I-L
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_ad_brain
+  reported_n: 20+ slices per group
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 2C-G
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 3A, E-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_shsy5y
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+    detail: DKK1 or DKK3 conditioned medium (2 h pretreatment + 24 h Aβ42 uptake or 8 h clearance)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 3B, E-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_c8d1a
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: DKK1 or DKK3 conditioned medium or 50 nM recombinant DKK1/DKK3 protein
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3E-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_sima9
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: DKK1 or DKK3 conditioned medium
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3D-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_ad_nsc
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+    detail: DKK1 or DKK3 conditioned medium in differentiated AD-NSCs
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 4A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_ad_nsc
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+    detail: purified DKK1-Flag or DKK3-Flag (5, 20, 50 nM) with 1 uM Aβ42 for 30 min
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 4B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_shsy5y_mlrp4
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+    detail: DKK1 or DKK3 (1-200 nM) with 1 uM Aβ42
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 4C
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: amyloid-beta polypeptide 42
+      id: CHEBI:64647
+    detail: 0-500 nM monomeric Aβ42 competing with 35.5 nM DKK3 on immobilized mLRPIV
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 4D-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_shsy5y_mlrp4
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: DKK3
+      id: ENSG00000050165
+    detail: 50 nM recombinant DKK1 or DKK3 for 0-60 min without Aβ
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 5A-D
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk3
+      id: ENSMUSG00000030772
+    detail: germline Dkk3-/- crossed onto 5xFAD background
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 5E-F
+  assay: OBI:0003938
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk3
+      id: ENSMUSG00000030772
+    detail: germline Dkk3-/- crossed onto 5xFAD background
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 5G-L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_hipp_6m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk3
+      id: ENSMUSG00000030772
+    detail: germline Dkk3-/- crossed onto 5xFAD background
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 5M-R
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk3
+      id: ENSMUSG00000030772
+    detail: germline Dkk3-/- crossed onto 5xFAD background
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: fig. S7
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_mouse
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk3
+      id: ENSMUSG00000030772
+    detail: germline Dkk3-/- in WT mice without 5xFAD transgene
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19b
+  locator: fig. S7
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_mouse
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: bilateral hippocampal CA1 AAV-CAG-EGFP-T2A-hDKK3 injection in WT mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA1 field of hippocampus
+        id: UBERON:0003881
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 6A-D
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: bilateral hippocampal CA1 AAV-CAG-EGFP-T2A-hDKK3 injection (8 weeks)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA1 field of hippocampus
+        id: UBERON:0003881
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 6E-F
+  assay: OBI:0003938
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: bilateral hippocampal CA1 AAV-CAG-EGFP-T2A-hDKK3 injection (8 weeks)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA1 field of hippocampus
+        id: UBERON:0003881
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 6G-L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_hipp_6m
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DKK3
+      id: ENSG00000050165
+      taxon: NCBITaxon:9606
+    detail: bilateral hippocampal CA1 AAV-CAG-EGFP-T2A-hDKK3 injection (8 weeks)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: CA1 field of hippocampus
+        id: UBERON:0003881
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 7A-D
+  assay: UNRESOLVED:alkaline phosphatase cell surface-binding assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_shsy5y_mlrp4
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 2 uM library screen (300 compounds) and 0.1-5.0 uM dose response for SJ-300 and SJ-288
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 7E-G
+  assay: OBI:0000923
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 1.625-50 uM SJ-300 direct binding and 0-50 uM competition against 35.5 nM DKK3 or 1 uM Aβ42 on immobilized mLRPIV
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: fig. S9A-C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_ad_nsc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 1 uM SJ-300 or SJ-288 added to DKK1 CM or DKK3 CM in differentiated AD-NSCs
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: fig. S9D-E
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_shsy5y
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: up to 10 uM SJ-300 or SJ-288 with or without DKK1/DKK3 CM and Wnt3a
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: fig. S10E-H
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_mouse_pk
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 2 mg/kg intravenous or 10 mg/kg intragastric SJ-300 in male C57 mice
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 8B-E
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 for 8 weeks (16 to 24 weeks of age)
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Fig. 8F-G
+  assay: OBI:0003938
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 for 8 weeks
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 8H-K
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 for 8 weeks
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 8L-Q
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 for 8 weeks
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: fig. S11
+  assay: OBI:0003939
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_mouse
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 in WT mice
+    dose:
+      value: 5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: fig. S12A-C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_app_ps1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: SJ-300 treatment in stable HEK293-hAPP/hPS1 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 9A-C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_vivo
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. 9D-E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_plasma
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 or germline Dkk3-/- in 6-month-old 5xFAD mice
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Fig. 9F-G
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SJ-300
+    detail: 5 mg/kg/day intragastric SJ-300 or germline Dkk3-/- in 6-month-old 5xFAD mice
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 5H, K; Fig. 8H, K
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_5xfad_microglia
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
