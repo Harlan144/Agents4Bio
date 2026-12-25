@@ -1,0 +1,665 @@
+schema_version: '0.4'
+paper_id: PMC12561209
+models:
+- model_id: m_huh7_ash2l_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: CRISPR-Cas9 knockout of endogenous ASH2L in Huh-7 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_huh7_ash2l_wt
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: CRISPR-Cas9 knockout of endogenous ASH2L in Huh-7 cells
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+      taxon: NCBITaxon:9606
+    detail: FLAG-tagged wild-type ASH2L reconstitution plasmid
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_mouse_hcc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ash2l
+      id: ENSMUSG00000031575
+    detail: Liver-specific Ash2l deletion (Ash2l^flox/flox; Alb-Cre)
+  - action: treatment
+    entity:
+      kind: chemical
+      label: N-nitrosodiethylamine
+      id: CHEBI:34873
+    dose:
+      value: 25
+      unit: mg/kg
+  - action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride
+      id: CHEBI:27385
+    dose:
+      value: 0.5
+      unit: mL/kg
+    time:
+      value: 20
+      unit: weeks
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: We also established a mouse model with chemically induced HCC following the injection of N‐nitrosodiethylamine (DEN) and carbon tetrachloride (CCl4) (Figure 2A).
+- model_id: m_huh7_xenograft
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: To further investigate the role of ASH2L‐K312‐lac in the clinical management of HCC, we performed preliminary investigations using nude mouse subcutaneous tumor models in conjunction with bevacizumab (15 mg kg−1) pretreatment as the corresponding therapeutic regimen (Figure 6C).
+contexts:
+- context_id: ctx_human_hcc_met
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_huh7
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_huh7_ash2l_ko
+  taxon: NCBITaxon:9606
+  model_id: m_huh7_ash2l_ko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_huh7_ash2l_wt
+  taxon: NCBITaxon:9606
+  model_id: m_huh7_ash2l_wt
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_mouse_hcc
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hcc
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: juvenile to adult (2 to 22 weeks old)
+  disease_state: null
+- context_id: ctx_huvec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical vein
+    id: UBERON:0002066
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_mouse_matrigel
+  taxon: NCBITaxon:10090
+  strain_or_population: BALB/c athymic nude
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4-6 weeks old
+  disease_state: healthy
+- context_id: ctx_mouse_xenograft
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_huh7_xenograft
+  strain_or_population: BALB/c athymic nude
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4-6 weeks old
+  disease_state: null
+- context_id: ctx_human_tma
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0000615
+  design: in_silico_reanalysis
+  context_id: ctx_human_hcc_met
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Previously published lactylome proteomics dataset of paired primary HCC, adjacent nontumorous liver, and lung metastatic tumor tissues (ref. 22)
+    source_kind: repository
+    locatable: false
+- experiment_id: e02
+  locator: Figure 1E; Figure S1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: lactic acid
+      id: CHEBI:28358
+    dose:
+      value: 100
+      unit: mM
+    time:
+      value: 12
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1G-H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_wt
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: AARS1
+      id: ENSG00000090861
+      taxon: NCBITaxon:9606
+    detail: Myc-tagged AARS1 overexpression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1J-K
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HDAC1
+      id: ENSG00000116478
+      taxon: NCBITaxon:9606
+    detail: Myc-tagged HDAC1 overexpression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2A-B
+  assay: UNRESOLVED:macroscopic liver tumor burden assessment
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcc
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ash2l
+      id: ENSMUSG00000031575
+    detail: K307R lactylation-deficient mutation (homologous to human K312R) delivered via hepatotropic viral vector in liver-specific Ash2l-knockout mice
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2C-D, 2F-G; Figure S3D-E
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcc
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ash2l
+      id: ENSMUSG00000031575
+    detail: K307R lactylation-deficient mutation (homologous to human K312R) delivered via hepatotropic viral vector in liver-specific Ash2l-knockout mice
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hcc
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ash2l
+      id: ENSMUSG00000031575
+    detail: K307R lactylation-deficient mutation (homologous to human K312R) delivered via hepatotropic viral vector in liver-specific Ash2l-knockout mice
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3A-B
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3C
+  assay: UNRESOLVED:human angiogenesis antibody array
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3D
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3D
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3E
+  assay: UNRESOLVED:endothelial tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned medium from Huh-7 ASH2L-K312R cells
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3F-G
+  assay: UNRESOLVED:Matrigel plug angiogenesis assay with immunohistochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_matrigel
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned supernatant from Huh-7 ASH2L-K312R cells in Matrigel
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure S3H-K
+  assay: UNRESOLVED:cellular functional assays and VEGFA expression analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4A-B, 4G-H
+  assay: EFO:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4C-H
+  assay: EFO:0007045
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5B-D, 5G
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5E-G
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_ash2l_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ASH2L
+      id: ENSG00000129691
+    detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 6A
+  assay: OBI:0001986
+  design: retrospective_cohort
+  context_id: ctx_human_tma
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 6B
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_tma
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 6C-D
+  assay: UNRESOLVED:subcutaneous xenograft tumor weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_xenograft
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: ASH2L
+        id: ENSG00000129691
+        taxon: NCBITaxon:9606
+      detail: K312R lactylation-deficient mutation reconstituted in ASH2L-knockout Huh-7 xenograft cells
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bevacizumab
+      dose:
+        value: 15
+        unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
