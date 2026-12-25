@@ -1,0 +1,632 @@
+schema_version: '0.4'
+paper_id: PMC12744860
+models:
+- model_id: m_msvus
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: inherited retinal dystrophy
+      id: MONDO:0019118
+    quote: Here, we use human induced pluripotent stem cell (iPSC)-derived retinal organoids to model RPGRIP1-associated IRD, detecting biomarkers of disease including CC interactome dysfunction, stress response, and proteostasis abnormalities.
+- model_id: m_frameshift
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: compound heterozygous frameshift variants c.[2110dup];[2108_2114delTACACCA] (p.His704Profs*7;p.Ile703Argfs*21) via CRISPR-Cas9
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: inherited retinal dystrophy
+      id: MONDO:0019118
+    quote: Here, we use human induced pluripotent stem cell (iPSC)-derived retinal organoids to model RPGRIP1-associated IRD, detecting biomarkers of disease including CC interactome dysfunction, stress response, and proteostasis abnormalities.
+contexts:
+- context_id: ctx_patients
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: human_in_vivo
+  sex: female
+  age_or_stage: adult (27-29 years at last review, onset <3 months)
+  disease_state:
+    kind: disease
+    label: Leber congenital amaurosis
+    id: MONDO:0018998
+- context_id: ctx_ctrl_cells
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: differentiated retinal organoid and control somatic tissues
+  disease_state: healthy
+- context_id: ctx_lca2_d170
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: day 170 retinal organoid
+  disease_state:
+    kind: disease
+    label: Leber congenital amaurosis
+    id: MONDO:0018998
+- context_id: ctx_ro_patient_vs_ctrl
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: mixed
+  age_or_stage: day 210 retinal organoid
+  disease_state: null
+- context_id: ctx_ro_ctrl1_isogenic
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: day 210 retinal organoid
+  cell_line:
+    kind: cell_line
+    label: HPSI0314i-hoik_1
+    id: CVCL_AE82
+  disease_state: healthy
+- context_id: ctx_ro_lca1_aav
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: day 210 retinal organoid
+  disease_state:
+    kind: disease
+    label: Leber congenital amaurosis
+    id: MONDO:0018998
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: EFO:0005396
+  design: case_series
+  context_id: ctx_patients
+  reported_n: 2
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2A
+  assay: OBI:0001170
+  design: cross_sectional
+  context_id: ctx_ctrl_cells
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2B
+  assay: UNRESOLVED:Oxford Nanopore long-read cDNA amplicon sequencing
+  design: case_series
+  context_id: ctx_lca2_d170
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2E
+  assay: CHMO:0000104
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: '>=3 differentiations'
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2E
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: '>=3 differentiations'
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2E
+  assay: CHMO:0000104
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: compound heterozygous frameshift variants c.[2110dup];[2108_2114delTACACCA] (p.His704Profs*7;p.Ile703Argfs*21) via CRISPR-Cas9
+    delivery:
+      mode: in_culture
+  reported_n: '>=3 differentiations'
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A-C, 3G-I, 3L
+  assay: OBI:0003857
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 4-9 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3A, 3D, 3G, 3J, 3L
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 4-9 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3A, 3E, 3G, 3K, 3L
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: compound heterozygous frameshift variants c.[2110dup];[2108_2114delTACACCA] (p.His704Profs*7;p.Ile703Argfs*21) via CRISPR-Cas9
+    delivery:
+      mode: in_culture
+  reported_n: 4-9 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3F
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4A-I
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 3-6 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4A-I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 3-6 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4A-I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: compound heterozygous frameshift variants c.[2110dup];[2108_2114delTACACCA] (p.His704Profs*7;p.Ile703Argfs*21) via CRISPR-Cas9
+    delivery:
+      mode: in_culture
+  reported_n: 3-6 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5A-C
+  assay: EFO:0008896
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE293982
+  datasets:
+  - dataset_id: GSE293982
+    repository: GEO
+    use: deposited
+    described_as: Bulk and single-cell RNA-seq of human iPSC-derived RPGRIP1 variant and control retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE201356
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE293984
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived RPGRIP1 retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Figure 5A-C
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE293982
+  datasets:
+  - dataset_id: GSE293982
+    repository: GEO
+    use: deposited
+    described_as: Bulk and single-cell RNA-seq of human iPSC-derived RPGRIP1 variant and control retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE201356
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE293984
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived RPGRIP1 retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e17
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 5-11 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 5-11 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: compound heterozygous frameshift variants c.[2110dup];[2108_2114delTACACCA] (p.His704Profs*7;p.Ile703Argfs*21) via CRISPR-Cas9
+    delivery:
+      mode: in_culture
+  reported_n: 5-11 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5E
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 7-10 per line
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 7-10 per line
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 5F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 6-10 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5F
+  assay: OBI:0003855
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 6-10 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6A-G
+  assay: EFO:0008913
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE293982
+  datasets:
+  - dataset_id: GSE293982
+    repository: GEO
+    use: deposited
+    described_as: Bulk and single-cell RNA-seq of human iPSC-derived RPGRIP1 variant and control retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE201356
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE293984
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived RPGRIP1 retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e25
+  locator: Figure 6A-G
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_ctrl1_isogenic
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+    detail: homozygous c.2108T>C p.(Ile703Thr) missense VUS introduced by CRISPR-Cas9 HDR
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE293982
+  datasets:
+  - dataset_id: GSE293982
+    repository: GEO
+    use: deposited
+    described_as: Bulk and single-cell RNA-seq of human iPSC-derived RPGRIP1 variant and control retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE201356
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE293984
+    repository: GEO
+    use: deposited
+    described_as: Transcriptomic dataset of human iPSC-derived RPGRIP1 retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e26
+  locator: Figure 7A-O
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_lca1_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+      taxon: NCBITaxon:9606
+    detail: AAV2-GRK1-RPGRIP1 gene augmentation
+    time:
+      value: 63
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: 6-11 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 7E, 7H, 7K, 7O
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_ro_patient_vs_ctrl
+  reported_n: 6-11 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure S7E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ro_lca1_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RPGRIP1
+      id: ENSG00000092200
+      taxon: NCBITaxon:9606
+    detail: AAV2-GRK1-RPGRIP1 gene augmentation
+    time:
+      value: 63
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
