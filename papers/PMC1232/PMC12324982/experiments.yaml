@@ -1,0 +1,242 @@
+schema_version: '0.4'
+paper_id: PMC12324982
+models:
+- model_id: m_cas9_hep
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SpCas9
+    detail: Rosa26-LSL-Cas9-EGFP conditional knockin activated in adult hepatocytes via AAV8-TBG-Cre
+  delivery:
+    mode: conditional
+    driver:
+      label: AAV8-TBG-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_wt_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_cas9_hep
+  taxon: NCBITaxon:10090
+  model_id: m_cas9_hep
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (>P40, 10 days post-AAV8-TBG-Cre)
+  strain_or_population: B6;129-Gt(ROSA)26Sortm1(CAG-cas9*,-EGFP)Fezh/J (C57BL/6J background)
+  disease_state: healthy
+- context_id: ctx_k562
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: K562
+    id: CVCL_0004
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1H-1J, S1L-S1N
+  assay: EFO:0008992
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_liver
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: deposited
+    described_as: Single-cell multiplexed RCA-MERFISH and immunofluorescence images hosted on Hugging Face
+    source_kind: repository
+    locatable: false
+- experiment_id: e02
+  locator: Figure 2B-2S
+  assay: EFO:0008992
+  design: cross_sectional
+  context_id: ctx_wt_liver
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE275483
+  datasets:
+  - dataset_id: GSE275483
+    repository: GEO
+    use: deposited
+    described_as: Fixed-cell scRNA-seq and Perturb-seq data of mouse liver under diet perturbations and pooled in vivo CRISPR perturbations
+    source_kind: repository
+    locatable: true
+  - use: deposited
+    described_as: Single-cell multiplexed RCA-MERFISH and immunofluorescence images hosted on Hugging Face
+    source_kind: repository
+    locatable: false
+- experiment_id: e03
+  locator: Figure 2T-2Y, S6
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_liver
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: overnight fasting (16 h)
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet (60% kcal fat, 1 month)
+      time:
+        value: 1
+        unit: months
+    detail: overnight fasting (n=2) or 1-month 60% kcal high-fat diet (n=2) vs ad libitum chow (n=2)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE275483
+  datasets:
+  - dataset_id: GSE275483
+    repository: GEO
+    use: deposited
+    described_as: Fixed-cell scRNA-seq and Perturb-seq data of mouse liver under diet perturbations and pooled in vivo CRISPR perturbations
+    source_kind: repository
+    locatable: true
+  - use: deposited
+    described_as: Single-cell multiplexed RCA-MERFISH and immunofluorescence images hosted on Hugging Face
+    source_kind: repository
+    locatable: false
+- experiment_id: e04
+  locator: Figure 3G-3N, 3R, 4B-4E, 5A-5B, 6A-6D, 7D-7F, 7I
+  assay: EFO:0008860
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_hep
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: pooled 202-gene hepatocyte CRISPR sgRNA library
+      description: 406 targeting sgRNAs (202 genes) and 50 non-targeting control sgRNAs
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE275483
+  datasets:
+  - dataset_id: GSE275483
+    repository: GEO
+    use: deposited
+    described_as: Fixed-cell scRNA-seq and Perturb-seq data of mouse liver under diet perturbations and pooled in vivo CRISPR perturbations
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 3C-3F, 3O-3R, 4A, 4C-4D, 4F, 5C-5I, 6E-6G, 7A-7C, 7G-7H, S7F-S7I
+  assay: EFO:0008992
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_hep
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: pooled 202-gene hepatocyte CRISPR sgRNA library
+      description: 406 targeting sgRNAs (202 genes) and 50 non-targeting control sgRNAs
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: deposited
+    described_as: Single-cell multiplexed RCA-MERFISH and immunofluorescence images hosted on Hugging Face
+    source_kind: repository
+    locatable: false
+- experiment_id: e06
+  locator: Figure S7A-S7E
+  assay: EFO:0008860
+  design: controlled_laboratory_experiment
+  context_id: ctx_k562
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: CRISPRi sgRNA pool
+      description: fixed-cell Perturb-seq CRISPRi validation library in K562 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE275483
+  datasets:
+  - dataset_id: GSE275483
+    repository: GEO
+    use: deposited
+    described_as: Fixed-cell scRNA-seq and Perturb-seq data of mouse liver under diet perturbations and pooled in vivo CRISPR perturbations
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 5J-5M
+  assay: EFO:0008860
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_hep
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: other
+        label: pooled 202-gene hepatocyte CRISPR sgRNA library
+        description: 406 targeting sgRNAs (202 genes) and 50 non-targeting control sgRNAs
+    - action: treatment
+      entity:
+        kind: exposure
+        label: overnight fasting (16 h)
+    detail: pooled in vivo CRISPR screen in 16-h fasted (n=1) vs ad libitum (n=3) Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE275483
+  datasets:
+  - dataset_id: GSE275483
+    repository: GEO
+    use: deposited
+    described_as: Fixed-cell scRNA-seq and Perturb-seq data of mouse liver under diet perturbations and pooled in vivo CRISPR perturbations
+    source_kind: repository
+    locatable: true
