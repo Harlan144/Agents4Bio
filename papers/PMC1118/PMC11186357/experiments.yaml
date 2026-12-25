@@ -1,0 +1,602 @@
+schema_version: '0.4'
+paper_id: PMC11186357
+models:
+- model_id: m_apoe_ko_as
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: Apoe-/- atherosclerosis model with partial carotid ligation and 8 weeks HFD
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: EC-specific DKK1-knockout (DKK1ECKO) mice were crossed with APOE-/- mice to generate DKK1ECKO/APOE-/- mice to elucidate the role of endothelial DKK1 in SMC-derived foam cell formation and AS development (Figure 4A; Figure S5A).
+- model_id: m_pcsk9_as
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: AAV8-PCSK9DY gain-of-function mutant with partial carotid ligation and 8 weeks HFD
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: AS was induced in mice via tail vein injection of AAV8 encoding the Asp374-to-Tyr mutant version of PCSK9 (PCSK9DY), followed by feeding HFD diet for 8 weeks 29-31.
+contexts:
+- context_id: ctx_mouse_aorta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: arch of aorta
+    id: UBERON:0001508
+  - kind: anatomy
+    label: descending thoracic aorta
+    id: UBERON:0002345
+  - kind: anatomy
+    label: left common carotid artery plus branches
+    id: UBERON:0001536
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_mouse_vsmc_mo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_haec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_hasmc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: fetal
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  disease_state: null
+- context_id: ctx_mouse_apoe_as
+  taxon: NCBITaxon:10090
+  model_id: m_apoe_ko_as
+  anatomy:
+  - kind: anatomy
+    label: arch of aorta
+    id: UBERON:0001508
+  - kind: anatomy
+    label: left common carotid artery plus branches
+    id: UBERON:0001536
+  cell_type:
+  - kind: cell_type
+    label: smooth muscle cell derived foam cell
+    id: CL:0000892
+  - kind: cell_type
+    label: macrophage derived foam cell
+    id: CL:0000517
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_pcsk9_as
+  taxon: NCBITaxon:10090
+  model_id: m_pcsk9_as
+  anatomy:
+  - kind: anatomy
+    label: arch of aorta
+    id: UBERON:0001508
+  - kind: anatomy
+    label: left common carotid artery plus branches
+    id: UBERON:0001536
+  cell_type:
+  - kind: cell_type
+    label: smooth muscle cell derived foam cell
+    id: CL:0000892
+  - kind: cell_type
+    label: macrophage derived foam cell
+    id: CL:0000517
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_mouse_aorta
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: partial left carotid artery ligation
+      description: Surgical partial ligation of mouse left common carotid artery to induce disturbed flow
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: left common carotid artery plus branches
+        id: UBERON:0001536
+- experiment_id: e03
+  locator: Figure 1D
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_mouse_vsmc_mo
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F,G,J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: low shear stress (4 dyne/cm2)
+      description: Pathological low shear stress applied in parallel-plate EC/SMC co-culture flow system
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 1H,I,L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: low shear stress (4 dyne/cm2)
+      description: Pathological low shear stress applied in parallel-plate EC/SMC co-culture flow system
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2B-D,G-J
+  assay: UNRESOLVED:Oil Red O, BODIPY493/503, and DIL-oxLDL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: low shear stress (4 dyne/cm2)
+      description: Pathological low shear stress applied in parallel-plate EC/SMC co-culture flow system
+    detail: LowSS vs NSS in EC/SMC co-culture +/- EC siDKK1 or DKK1-neutralizing antibody
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2E,F,K-N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: low shear stress (4 dyne/cm2)
+      description: Pathological low shear stress applied in parallel-plate EC/SMC co-culture flow system
+    detail: CD36, LOX-1, and SR-A protein in co-cultured SMCs under LowSS +/- EC siDKK1 or anti-DKK1
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 3A-C,E,F,I
+  assay: UNRESOLVED:Oil Red O, BODIPY493/503, and DIL-oxLDL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: recombinant DKK1 protein (rDKK1)
+      description: Exogenous recombinant human Dickkopf-1 protein
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 3D,H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: recombinant DKK1 protein (rDKK1)
+      description: Exogenous recombinant human Dickkopf-1 protein
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 4C-F,H-K
+  assay: UNRESOLVED:Oil Red O, H&E, Masson trichrome, IHC, and BODIPY/CD45 IF histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_as
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk1
+      id: ENSMUSG00000024868
+    detail: DKK1ECKO/APOE-/- endothelial-specific knockout via TEK-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: TEK-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+- experiment_id: e11
+  locator: Figure 4G
+  assay: UNRESOLVED:serum biochemical lipid assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_as
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dkk1
+      id: ENSMUSG00000024868
+    detail: DKK1ECKO/APOE-/- endothelial-specific knockout via TEK-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: TEK-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+- experiment_id: e12
+  locator: Figure 5C-F,H-K
+  assay: UNRESOLVED:Oil Red O, H&E, Masson trichrome, IHC, and BODIPY/CD45 IF histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_pcsk9_as
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dkk1
+      id: ENSMUSG00000024868
+    detail: DKK1ECTg endothelial-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TEK-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+- experiment_id: e13
+  locator: Figure 5G
+  assay: UNRESOLVED:serum biochemical lipid assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_pcsk9_as
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dkk1
+      id: ENSMUSG00000024868
+    detail: DKK1ECTg endothelial-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TEK-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: endothelial cell
+          id: CL:0000115
+- experiment_id: e14
+  locator: Figure 6B-E,I,J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DKK1
+      id: ENSG00000107984
+    detail: ECsiDKK1 in LowSS co-culture +/- CHX, 3-MA, CQ, or MG132; or HASMC rDKK1 +/- siUSP53
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 6F-H
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA851945
+  datasets:
+  - dataset_id: PRJNA851945
+    repository: NCBI BioProject
+    use: deposited
+    described_as: RNA-seq of human aortic smooth muscle cells treated with rDKK1 or DKK1 siRNA
+    source_kind: repository
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: recombinant DKK1 protein (rDKK1)
+      description: Exogenous recombinant human Dickkopf-1 protein
+    dose:
+      value: 100
+      unit: ng/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 6K-N
+  assay: UNRESOLVED:Oil Red O and DIL-oxLDL staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP53
+      id: ENSG00000145390
+    detail: siUSP53 +/- rDKK1 or Ad-USP53 +/- siSR-A in HASMCs
+    delivery:
+      mode: in_culture
+- experiment_id: e17
+  locator: Figure 7A,B
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP53
+      id: ENSG00000145390
+    detail: siUSP53 or Ad-USP53 in HASMCs
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 7C,D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP53
+      id: ENSG00000145390
+    detail: siUSP53 in HASMCs +/- CHX or MG132
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 7E,G-I,L,M
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hasmc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: USP53
+      id: ENSG00000145390
+    detail: Endogenous Co-IP and ubiquitination assays of USP53 and SR-A in HASMCs +/- rDKK1 or EC-DKK1
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Figure 7F,J,K,N,O
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: USP53
+      id: ENSG00000145390
+    detail: Flag-USP53 WT or C41S mutant co-transfected with Myc-SR-A and HA-Ub / Ub-K48 / Ub-K63 in HEK293T
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 8B-E
+  assay: UNRESOLVED:Oil Red O, H&E, Masson trichrome, IHC, and BODIPY/CD45 IF histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_as
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Usp53
+      id: ENSMUSG00000039701
+    detail: AAV2-SM22α-USP53 SMC-specific overexpression in DKK1ECKO/APOE-/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV2-SM22a
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359

@@ -1,0 +1,605 @@
+schema_version: '0.4'
+paper_id: PMC11142732
+models:
+- model_id: m_nr2e3_null_org
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: enhanced S-cone syndrome
+      id: MONDO:0100288
+    quote: To determine how and when NR2E3 acts in human retinal development, we used a previously described iPSC line (20) derived from an ESCS patient with a homozygous c.119-2A>C mutation in NR2E3.
+- model_id: m_escs_pt2_org
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: compound heterozygous c.219G>C (p.Arg73Ser)/c.932G>A (p.Arg311Gln) variants
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: enhanced S-cone syndrome
+      id: MONDO:0100288
+    quote: To further confirm that divergent rod formation following NR2E3 loss of function was a generalized phenomenon and not genotype or patient specific, we differentiated an additional round of retinal organoids from an unrelated ESCS patient with a compound heterozygous genotype (c.219G>C [p.Arg73Ser]/c.932G>A [p.Arg311Gln]).
+contexts:
+- context_id: ctx_retinal_org
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: mixed
+  age_or_stage: differentiation days 40-260
+- context_id: ctx_retinal_org_rod
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal rod cell
+    id: CL:0000604
+  model_system: human_organoid_or_stem
+  sex: mixed
+  age_or_stage: differentiation days 40-260
+- context_id: ctx_nr2e3_null_org
+  taxon: NCBITaxon:9606
+  model_id: m_nr2e3_null_org
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: differentiation days 40-260
+- context_id: ctx_nr2e3_null_rod
+  taxon: NCBITaxon:9606
+  model_id: m_nr2e3_null_org
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: retinal rod cell
+    id: CL:0000604
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: differentiation days 120-260
+- context_id: ctx_escs_pt2_org
+  taxon: NCBITaxon:9606
+  model_id: m_escs_pt2_org
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: differentiation days 80-160
+- context_id: ctx_human_gfs_retina
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_in_vivo
+  disease_state:
+    kind: disease
+    label: Goldmann-Favre syndrome
+    id: MONDO:0100289
+  sex: not_reported
+  age_or_stage: adult (ninth decade of life)
+- context_id: ctx_human_ctrl_retina
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  model_system: human_in_vivo
+  disease_state: healthy
+  sex: not_reported
+  age_or_stage: adult
+experiments:
+- experiment_id: e01
+  locator: Figure 1B-E
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e02_ctrl
+  locator: Figure 1F, I
+  assay: OBI:0002174
+  design: cross_sectional
+  context_id: ctx_retinal_org
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_null
+  locator: Figure 1G, H, J, K
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_nr2e3_null_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: CRISPR-mediated monoallelic homology-dependent repair of c.119-2A>C
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A-M
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 2N-P
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 3B-D
+  assay: UNRESOLVED:single_nucleus_multiome_RNA_ATAC_seq
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Figure 3E
+  assay: OBI:0002762
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 3F-H
+  assay: OBI:0002762
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 4A-F
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Figure 5A
+  assay: EFO:0008913
+  design: cross_sectional
+  context_id: ctx_nr2e3_null_rod
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Figure 5B-D
+  assay: OBI:0002762
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE137311
+    repository: GEO
+    use: reused
+    described_as: Human adult donor neural retina NRL and CRX ChIP-Seq
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Figure 5E-J
+  assay: OBI:0002174
+  design: cross_sectional
+  context_id: ctx_nr2e3_null_org
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 6A-C
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e13
+  locator: Figure 6D-F
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 6G-H
+  assay: EFO:0008913
+  design: cross_sectional
+  context_id: ctx_escs_pt2_org
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e15
+  locator: Figure 6I-L
+  assay: OBI:0002762
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org_rod
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e17
+  locator: Supplemental Figure 6
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_nr2e3_null_rod
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: AAV-mediated wild-type NR2E3-T2A-GFP supplementation at D130
+    time:
+      value: 30
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: 934
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e18
+  locator: Figure 7A-D
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_retinal_org_rod
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE143669
+    repository: GEO
+    use: reused
+    described_as: scRNA-Seq of NRL-null and control human retinal organoids (Kallman et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e19
+  locator: Figure 7E-G, Supplemental Figure 8E-I
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 7H-I
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_retinal_org
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NR2E3
+      id: ENSG00000278570
+    detail: homozygous c.119-2A>C splice-site loss-of-function mutation (NR2E3-null)
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE236197
+  datasets:
+  - dataset_id: GSE236197
+    repository: GEO
+    use: deposited
+    described_as: scRNA-Seq and single-nucleus multiome (RNA+ATAC) of NR2E3-null, isogenic control, and ND control human retinal organoids
+    source_kind: repository
+    locatable: true
+- experiment_id: e22_pat
+  locator: Figure 7O-S
+  assay: OBI:0001986
+  design: case_series
+  context_id: ctx_human_gfs_retina
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22_ctrl
+  locator: Figure 7J-N
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_ctrl_retina
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
