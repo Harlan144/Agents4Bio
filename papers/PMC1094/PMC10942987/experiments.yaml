@@ -1,0 +1,671 @@
+schema_version: '0.4'
+paper_id: PMC10942987
+models:
+- model_id: m_mcao
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: middle cerebral artery
+      id: UBERON:0001627
+  models_disease:
+  - disease:
+      kind: disease
+      label: ischemic stroke
+      id: MONDO:1060198
+    quote: To determine whether there is any pathological change of arteriolar myogenic spontaneous vasomotion along with ischemic stroke, we implemented a transient (2 h) monofilament-mediated middle cerebral artery occlusion (MCAO) and a subsequent 22 h reperfusion to mimic ischemic injury, and performed in vivo imaging of the identical middle cerebral artery (MCA) in before and post-ischemia conditions under 2PLSM (Fig.
+- model_id: m_sma_melinker
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+  delivery:
+    mode: conditional
+    driver:
+      label: SMACreER (Acta2-CreERT2)
+      cell_type:
+      - kind: cell_type
+        label: vascular associated smooth muscle cell
+        id: CL:0000359
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_vasc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: middle cerebral artery
+    id: UBERON:0001627
+  - kind: anatomy
+    label: arteriole
+    id: UBERON:0001980
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-6 months old adult
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_mouse_mcao
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: middle cerebral artery
+    id: UBERON:0001627
+  - kind: anatomy
+    label: capillary
+    id: UBERON:0001982
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-6 months old adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_primary_smc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain pia mater
+    id: UBERON:0003549
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P0-P2 neonate
+  strain_or_population: SMACreER:Ai14
+  disease_state: healthy
+- context_id: ctx_melinker_base
+  taxon: NCBITaxon:10090
+  model_id: m_sma_melinker
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: middle cerebral artery
+    id: UBERON:0001627
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3-6 months old adult
+  strain_or_population: SMACreER:RCL-ME-Linker
+  disease_state: healthy
+- context_id: ctx_brain_slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 3-6 months old adult
+  strain_or_population: SMACreER:RCL-ME-Linker vs control littermates
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Supplementary Figures 1-2
+  assay: CHMO:0002519
+  design: cross_sectional
+  context_id: ctx_mouse_vasc
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e02
+  locator: Figure 1b-j
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e03
+  locator: Figure 1l-m
+  assay: UNRESOLVED:laser speckle contrast imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e04
+  locator: Figure 1n
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e05
+  locator: Figure 1o-q
+  assay: UNRESOLVED:TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e06
+  locator: Figure 2b-k
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e07
+  locator: Figure 3b-i
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e08
+  locator: Figure 3j-l
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: potassium chloride
+      id: CHEBI:32588
+    dose:
+      value: 300
+      unit: mM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e09
+  locator: Figure 4a-c
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transient middle cerebral artery occlusion (2 h MCAO)
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: middle cerebral artery
+        id: UBERON:0001627
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e10
+  locator: Figure 4d-h
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_smc
+  reported_n: 29
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CCCP
+      id: CHEBI:3259
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 10
+      unit: minutes
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e11
+  locator: Figure 4k-o
+  assay: UNRESOLVED:widefield fluorescence live cell calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_smc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e12
+  locator: Supplementary Figure 8
+  assay: UNRESOLVED:widefield fluorescence live cell calcium imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_smc
+  reported_n: not_reported
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-APB
+      id: CHEBI:131184
+    dose:
+      value: 10
+      unit: uM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e13
+  locator: Supplementary Figures 10-11
+  assay: UNRESOLVED:echocardiography and physiological monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vasc
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e14
+  locator: Figure 5b-d
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e15
+  locator: Figure 5f-j
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e16
+  locator: Figure 6b-k
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e17
+  locator: Figure 6l-p
+  assay: CHMO:0002519
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e18
+  locator: Supplementary Figure 13
+  assay: UNRESOLVED:laser speckle contrast imaging and hematology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-Ly6G neutrophil-depleting antibody
+      description: Rat anti-mouse Ly6G monoclonal antibody administered at 4 mg/kg i.p.
+    dose:
+      value: 4
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e19
+  locator: Supplementary Figure 12
+  assay: UNRESOLVED:oxygen glucose deprivation acute brain slice viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_brain_slice
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e20
+  locator: Figure 7b
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e21
+  locator: Figure 7c-e
+  assay: UNRESOLVED:TTC staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e22
+  locator: Figure 7g-h
+  assay: UNRESOLVED:laser speckle contrast imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e23
+  locator: Figure 7i-l
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+- experiment_id: e24
+  locator: Figure 7m-n
+  assay: UNRESOLVED:longitudinal body weight and survival monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mcao
+  reported_n: 39
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ME-Linker synthetic mitochondria-ER tether
+    delivery:
+      mode: conditional
+      driver:
+        label: SMACreER (Acta2-CreERT2)
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1

@@ -1,0 +1,1059 @@
+schema_version: '0.4'
+paper_id: PMC11024104
+claims:
+- claim_id: PMC11024104.c01
+  subject:
+    kind: other
+    label: Coherent Feed-Forward Loop type 4 (CFFL-4) topology
+    description: Simulated inducible gene circuit topology with species Y inhibiting reporter Z
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: basal reporter leakiness
+  direction: decrease
+  context_id: ctx_in_silico
+  comparison:
+    type: two_group
+    comparator:
+      label: naive transcription factor configuration (NC)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1c-e
+    quote: In the CFFL-4, the leakiness is smaller than the one of the NC thanks to the inhibitory action of Y over Z, in
+      the absence of the inducer molecule (Fig. 1c); however, as X does not fully repress Y upon inducer molecule treatment,
+      the maximal expression of Z is also smaller (Fig. 1d), thus leading to only a modest increase in Fold Induction (Fig.
+      1e).
+  notes: ODE simulation showed CFFL-4 reduced leakiness compared to NC but also lowered maximal expression of Z, yielding
+    only a modest increase in fold induction.
+- claim_id: PMC11024104.c02
+  subject:
+    kind: other
+    label: Mutual Inhibition (MI) topology
+    description: Simulated inducible gene circuit topology with mutual repression between Y and Z
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: maximal reporter expression
+  direction: increase
+  context_id: ctx_in_silico
+  comparison:
+    type: two_group
+    comparator:
+      label: CFFL-4 topology
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1d
+    quote: The MI improves on the CFFL-4 in terms of maximum expression (Fig. 1d), as Y is now repressed also by Z in addition
+      to X.
+  notes: ODE simulation showed MI achieved higher maximal expression than CFFL-4 while lowering leakiness relative to NC.
+- claim_id: PMC11024104.c03
+  subject:
+    kind: other
+    label: Coherent Inhibitory Loop (CIL) topology
+    description: Simulated inducible gene circuit topology combining CFFL-4 and mutual inhibition
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: reporter fold induction
+  direction: increase
+  context_id: ctx_in_silico
+  comparison:
+    type: multi_level
+    comparator:
+      label: NC, CFFL-4, and MI topologies
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1c-f
+    quote: The CIL combines the advantages of both circuits, and it exhibits the best performance as compared to the NC configuration
+      in terms of all the three features, as shown in Fig. 1c-e. To further explore the robustness of these findings, we conducted
+      additional numerical simulations by varying the model's parameters, whose results are shown in Fig. 1f and Supplementary
+      Note 1. For all the parameter values tested, the CIL circuit exhibited the best performance whereas the CFFL-4 was the
+      worst.
+  notes: Across all tested repression parameter values (Kzy) and inducer concentrations, CIL exhibited the lowest leakiness,
+    retained high maximal expression matching NC, and achieved the highest fold induction.
+- claim_id: PMC11024104.c04
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: 3'UTR CasRx direct repeat motif
+      description: Single or quadruple (4xDR) CasRx direct repeat sequence placed in the 3'UTR of Gaussia luciferase mRNA
+    detail: insertion of 1 or 4 CasRx direct repeat motifs in the 3'UTR of gLuc mRNA in the absence of CasRx
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Gaussia luciferase expression
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: multi_level
+    comparator:
+      label: gLuc mRNA with no 3'UTR direct repeat
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2b
+    quote: 'Results are shown in Fig. 2b: in the absence of CasRx, all the three gLuc transcripts yield the same luciferase
+      expression level, independently of the number of DRs in their 3''UTR, thus excluding perturbations of mRNA stability
+      caused by the DR itself.'
+  notes: In the absence of CasRx (0 molar ratio), gLuc transcripts with 0, 1, or 4 DR motifs in the 3'UTR yielded equivalent
+    luciferase expression, ruling out intrinsic DR-induced mRNA instability.
+- claim_id: PMC11024104.c05
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CasRx (Rfx-Cas13d)
+      description: CRISPR-Cas13d endoribonuclease CasRx
+    detail: co-transfection at CasRx:gLuc molar ratios from 0 to 10 with gLuc-1xDR
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Gaussia luciferase expression
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 10
+      unit: molar ratio
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  magnitude: up to 100-fold reduction in luminescence
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2b
+    quote: In the case of the gLuc-DR transcript (with one DR), the relative increase in the amount of co-transfected CasRx
+      resulted in an exponential decrease in luciferase expression, with up to 100-fold reduction in luminescence.
+  notes: For gLuc carrying a single 3'UTR DR motif, increasing co-transfected CasRx caused an exponential decrease in luciferase
+    luminescence up to 100-fold at 5:1 and 10:1 molar ratios.
+- claim_id: PMC11024104.c06
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: 3'UTR CasRx direct repeat motif
+      description: Single or quadruple (4xDR) CasRx direct repeat sequence placed in the 3'UTR of Gaussia luciferase mRNA
+    detail: 4xDR tandem direct repeat motifs in 3'UTR of gLuc mRNA compared to 1xDR under CasRx co-transfection
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Gaussia luciferase expression
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: gLuc-1xDR with CasRx
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: CasRx (Rfx-Cas13d)
+        description: CRISPR-Cas13d endoribonuclease CasRx
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2b
+    quote: On the contrary, for the gLuc-4xDR, the CasRx repression efficiency was strongly reduced, thus supporting the hypothesis
+      of a DR-mediated "sponging" of CasRx, although we cannot exclude alternative mechanisms.
+  notes: With 4xDR motifs in the 3'UTR, CasRx repression efficiency was strongly attenuated relative to 1xDR (preserving higher
+    relative luciferase expression across 0.1-10 molar ratios), consistent with DR-mediated CasRx sponging.
+- claim_id: PMC11024104.c07
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.1
+      description: Mutual-inhibition inducible expression circuit combining constitutive pCMV-CasRx and pCMV-rtTA3G with pTRE3G
+        target bearing a 3'UTR direct repeat
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: basal reporter leakiness
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G without doxycycline
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  magnitude: '>1-log reduction in uninduced basal expression'
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2d
+    quote: Results are reported in Fig. 2d-e and demonstrate that the CASwitch v.1, in the absence of doxycycline, strongly
+      reduces leaky gene expression by >1-log when compared to the Tet-On3G system (Fig. 2d); at the same time, the maximal
+      expression upon doxycycline treatment was only slightly reduced (Fig. 2d).
+  notes: At 0 ng/mL doxycycline (1:5:1 rtTA3G:pTRE3G:CasRx molar ratio), CASwitch v.1 reduced leaky gLuc expression by >1
+    log compared to Tet-On3G (co-transfected with CasRx as burden control), while slightly reducing maximal expression at
+    1000 ng/mL doxycycline.
+- claim_id: PMC11024104.c08
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.1
+      description: Mutual-inhibition inducible expression circuit combining constitutive pCMV-CasRx and pCMV-rtTA3G with pTRE3G
+        target bearing a 3'UTR direct repeat
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: reporter fold induction
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: doxycycline
+        id: CHEBI:50845
+      dose:
+        value: 1000
+        unit: ng/mL
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  magnitude: '>1-log gain in fold induction'
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2e
+    quote: Notably, the reduced leakiness and the retention of high maximal expression resulted in a very significant gain
+      in terms of fold-induction by more than 1-log (Fig. 2e).
+  notes: Reduced leakiness with largely retained maximal expression yielded >1-log higher fold induction (~1800-fold vs <100-fold
+    in Figure 2e) for CASwitch v.1 vs Tet-On3G.
+- claim_id: PMC11024104.c09
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CasRx (Rfx-Cas13d)
+      description: CRISPR-Cas13d endoribonuclease CasRx
+    detail: higher relative CasRx molar ratio (1:5:5 vs 1:5:1) in CASwitch v.1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: maximal reporter expression
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: CASwitch v.1 at 1:5:1 molar ratio
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure 1
+    quote: To further evaluate the robustness of the CASwitch v.1 system, we repeated the same experiments at higher relative
+      concentrations of CasRx, as reported in Supplementary Fig. 1. This resulted in a further suppression of leakiness, but
+      also in a reduction of the maximal achievable expression, suggesting that controlling CasRx expression is an important
+      design parameter to achieve the desired inducible system properties.
+  notes: Increasing CasRx plasmid ratio in CASwitch v.1 further suppressed uninduced leakiness but also decreased maximal
+    induced expression.
+- claim_id: PMC11024104.c10
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2
+      description: Coherent inhibitory loop inducible expression circuit combining doxycycline-repressible pCMV/TO-CasRx,
+        rtTA3G, and pTRE3G target bearing a 3'UTR direct repeat
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: basal reporter leakiness
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G without doxycycline
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: '>1-log reduction in uninduced basal expression'
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2g
+    quote: The CASwitch v.2 exhibited more than 1-log reduction in leakiness compared to the art Tet-On3G system, yielding
+      results similar to those obtained with the CASwitch v.1 (Fig. 2g); this time, however, in agreement with the in silico
+      analysis, it was able to fully recover the maximal achievable expression to the level of the original Tet-On3G (Fig.
+  notes: CASwitch v.2 (with doxycycline-repressible pCMV/TO-CasRx) reduced basal leakiness by >1 log relative to Tet-On3G.
+- claim_id: PMC11024104.c11
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2
+      description: Coherent inhibitory loop inducible expression circuit combining doxycycline-repressible pCMV/TO-CasRx,
+        rtTA3G, and pTRE3G target bearing a 3'UTR direct repeat
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: maximal reporter expression
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G at 1000 ng/mL doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: doxycycline
+        id: CHEBI:50845
+      dose:
+        value: 1000
+        unit: ng/mL
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2g
+    quote: The CASwitch v.2 exhibited more than 1-log reduction in leakiness compared to the art Tet-On3G system, yielding
+      results similar to those obtained with the CASwitch v.1 (Fig. 2g); this time, however, in agreement with the in silico
+      analysis, it was able to fully recover the maximal achievable expression to the level of the original Tet-On3G (Fig.
+  notes: Unlike CASwitch v.1, CASwitch v.2 fully recovered maximal induced expression at 1000 ng/mL doxycycline to match the
+    level of Tet-On3G (~100% relative luciferase A.U.).
+- claim_id: PMC11024104.c12
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2
+      description: Coherent inhibitory loop inducible expression circuit combining doxycycline-repressible pCMV/TO-CasRx,
+        rtTA3G, and pTRE3G target bearing a 3'UTR direct repeat
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: reporter fold induction
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: doxycycline
+        id: CHEBI:50845
+      dose:
+        value: 1000
+        unit: ng/mL
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: up to 3000-fold induction
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2h
+    quote: The CASwitch v.2 exhibited more than 1-log reduction in leakiness compared to the art Tet-On3G system, yielding
+      results similar to those obtained with the CASwitch v.1 (Fig. 2g); this time, however, in agreement with the in silico
+      analysis, it was able to fully recover the maximal achievable expression to the level of the original Tet-On3G (Fig.
+      2g), thus leading to a very large amplification of fold induction levels of up to 3000-fold (Fig. 2h).
+  notes: CASwitch v.2 amplified fold induction up to 3000-fold compared to Tet-On3G; this advantage was maintained across
+    tested plasmid molar ratios (Supplementary Fig. 5) and rtTA3G promoters pEF1a and pPGK (Supplementary Fig. 7).
+- claim_id: PMC11024104.c13
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: pCMV/TO promoter driving CasRx
+      description: Modified CMV promoter containing two tetracycline operator sequences downstream of the TATA box
+    detail: replacing pCMV with pCMV/TO in the absence of doxycycline
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: target mRNA repression
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: pCMV promoter driving CasRx
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure 3
+    quote: Subsequently, we verified that switching the pCMV promoter with the pCMV/TO promoter did not affect CasRx expression
+      and its effect on its downstream target (Supplementary Fig. 3).
+  notes: Control verifying that substituting pCMV with pCMV/TO did not alter uninduced CasRx expression or its basal repression
+    of target mRNA; doxycycline administration subsequently repressed pCMV/TO-driven CasRx and relieved target mRNA degradation
+    (Supplementary Figs. 2 and 4).
+- claim_id: PMC11024104.c14
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2
+      description: Coherent inhibitory loop inducible expression circuit combining doxycycline-repressible pCMV/TO-CasRx,
+        rtTA3G, and pTRE3G target bearing a 3'UTR direct repeat
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: reporter fold induction
+  direction: increase
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G in HeLa cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure 6a-b
+    quote: Results on the performance of the CASwitch v.2 in HeLa cells are shown in Supplementary Fig. 6a-b, where it is
+      evident that it retains its improved performance over the Tet-On3G system, consistently with the results observed in
+      HEK293T cells.
+  notes: In HeLa cells, CASwitch v.2 retained improved inducible performance over Tet-On3G consistent with HEK293T results.
+- claim_id: PMC11024104.c15
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: Tet-On3G copper biosensor
+      description: pMRE-rtTA3G / pTRE3G-fLuc transcriptional amplification copper biosensor
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: copper biosensor fold induction
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: standard pMRE copper biosensor
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: copper(II) chloride
+        id: CHEBI:49553
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b-c
+    quote: The second configuration with the rtTA3G resulted in a significant increase in luciferase expression levels at
+      all copper concentrations, however, as expected, it did not lead to dynamic range amplification, as it also increased
+      the leaky reporter expression in the absence of copper.
+  notes: Although the Tet-On3G biosensor increased absolute fLuc luminescence across all CuCl2 concentrations (0-100 uM),
+    it also elevated uninduced leakiness and therefore failed to expand dynamic range beyond the ~10-fold maximum induction
+    of the standard pMRE biosensor.
+- claim_id: PMC11024104.c16
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2 copper biosensor
+      description: pMRE-rtTA3G / pCMV/TO-CasRx / pTRE3G-fLuc-DR copper biosensor
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: basal reporter leakiness
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: multi_level
+    comparator:
+      label: standard pMRE and Tet-On3G copper biosensors without copper
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: Conversely, the CASwitch v.2 configuration effectively reduced leakiness in the absence of copper, while achieving
+      higher luciferase expression than that of the standard copper biosensor (Fig. 3b).
+  notes: At 0 uM CuCl2 (with fixed doxycycline), CASwitch v.2 reduced basal fLuc expression below both Tet-On3G and standard
+    pMRE copper biosensors while achieving higher maximal induced fLuc luminescence than standard pMRE.
+- claim_id: PMC11024104.c17
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2 copper biosensor
+      description: pMRE-rtTA3G / pCMV/TO-CasRx / pTRE3G-fLuc-DR copper biosensor
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: copper biosensor fold induction
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: multi_level
+    comparator:
+      label: standard pMRE and Tet-On3G copper biosensors
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: copper(II) chloride
+        id: CHEBI:49553
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  magnitude: up to 100-fold induction (1-log higher than ~10-fold for pMRE and Tet-On3G) and higher fold induction at 4-fold
+    lower copper concentration
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3c
+    quote: This resulted in a large increase in the biosensor's signal-to-noise ratio with a maximum induction of up to 100-fold,
+      hence 1-log more than the other two configurations (Fig. 3c). Of note, the CASwitch v.2 yielded higher fold-induction
+      levels at four times lower copper concentration, thus also enhancing its sensitivity.
+  notes: In HEK293T cells (n = 4, except n = 3 at 25 uM CuCl2), CASwitch v.2 amplified copper biosensor dynamic range ~10-fold
+    over both standard pMRE and Tet-On3G configurations.
+- claim_id: PMC11024104.c18
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2 HSV-TK
+      description: Doxycycline-inducible CASwitch v.2 circuit expressing HSV-TK with 3'UTR direct repeat and pCMV/TO-CasRx
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cell viability
+    unit: percent
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-transfected HEK293T cells without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ganciclovir
+        id: CHEBI:465284
+      dose:
+        value: 100
+        unit: ug/mL
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b-c
+    quote: Results are reported in Fig. 4b, c and show no cytotoxic effects for the CASwitch v.2 system in the absence of
+      doxycycline.
+  notes: In the absence of doxycycline (with 100 ug/mL ganciclovir, n = 9 across 2 independent experiments), CASwitch v.2
+    controlling HSV-TK caused no significant cytotoxicity compared to mock-transfected cells (ns by one-tailed ANOVA in Figure
+    4b; confirmed by crystal violet staining in Figure 4c).
+- claim_id: PMC11024104.c19
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: Tet-On3G HSV-TK
+      description: Doxycycline-inducible Tet-On3G construct expressing HSV-TK with 3'UTR direct repeat without CasRx
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-transfected HEK293T cells without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ganciclovir
+        id: CHEBI:465284
+      dose:
+        value: 100
+        unit: ug/mL
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  magnitude: approximately 50% cell death in absence of doxycycline
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b-c
+    quote: In contrast, the Tet-On3G system exhibited high cell toxicity, resulting in ~50% cell death in the absence of doxycycline.
+  notes: Due to leaky basal HSV-TK expression in the absence of doxycycline (with 100 ug/mL ganciclovir), Tet-On3G significantly
+    reduced HEK293T viability by ~50% vs mock (****p < 0.0001, one-tailed ANOVA, n = 9).
+- claim_id: PMC11024104.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 1000
+      unit: ng/mL
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: CASwitch v.2 HSV-TK without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: CASwitch v.2 HSV-TK
+        description: Doxycycline-inducible CASwitch v.2 circuit expressing HSV-TK with 3'UTR direct repeat and pCMV/TO-CasRx
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ganciclovir
+        id: CHEBI:465284
+      dose:
+        value: 100
+        unit: ug/mL
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4b-c
+  notes: Adding 1000 ng/mL doxycycline to CASwitch v.2 HSV-TK cells with ganciclovir significantly reduced viability from
+    ~95% to ~10% (****p < 0.0001, one-tailed ANOVA, n = 9); similarly, +Dox reduced Tet-On3G HSV-TK viability from ~47% to
+    ~7% (****p < 0.0001).
+- claim_id: PMC11024104.c21
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: pCMV-HSV-TK
+      description: Constitutive Herpes Simplex Virus Thymidine Kinase-1 expression construct
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: mock-transfected HEK293T cells without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ganciclovir
+        id: CHEBI:465284
+      dose:
+        value: 100
+        unit: ug/mL
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+  notes: Constitutive pCMV-HSV-TK positive control significantly reduced cell viability to ~10% vs mock (****p < 0.0001, n
+    = 9), with no significant difference between -Dox and +Dox (ns); mock -Dox vs +Dox was also ns.
+- claim_id: PMC11024104.c22
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 1000
+      unit: ng/mL
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cell viability
+    unit: percent
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: same plasmid condition without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ganciclovir
+        id: CHEBI:465284
+      dose:
+        value: 100
+        unit: ug/mL
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+  notes: 'Grouped control null from Figure 4b: 1000 ng/mL doxycycline had no significant effect (ns, one-tailed ANOVA, n =
+    9) on cell viability in Mock-transfected cells or in constitutive pCMV-HSV-TK-transfected cells.'
+- claim_id: PMC11024104.c23
+  subject:
+    action: treatment
+    entity:
+      kind: rna
+      label: HAdV-5 VA RNA-I
+    detail: co-transfection with bicistronic E2A(DBP)-IRES-E4(Orf6) plasmid pAuH-3
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AAV vector genome yield
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: pAuH-3 without VA RNA-I
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure 9
+    quote: Indeed, co-transfection of VaRNA-I along with puH-3 restored production efficacy (Supplementary Fig. 9).
+  notes: Co-transfection of HAdV-5 VA RNA-I ncRNA with bicistronic pAuH-3 (pCMV-E2A[DBP]-IRES-E4[Orf6]) restored AAV vector
+    genome production efficacy to full-length helper levels as measured by qPCR.
+- claim_id: PMC11024104.c24
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2 AAV helper circuit
+      description: CASwitch v.2 circuit controlling inducible expression of HAdV-5 E2A(DBP)-IRES-E4(Orf6) helper cassette
+        for AAV2-EGFP production
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV2-EGFP transduction efficiency
+    unit: percent
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G AAV helper circuit without doxycycline
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4f-g
+    quote: Conversely, when controlling Helper genes with the CASwitch v.2 system, there was a significative reduction in
+      AAV production in the absence of doxycycline, as measured by the percentage of infected cell, while maintaining high
+      production yields in its presence.
+  notes: In the absence of doxycycline, controlling HAdV-5 helper genes with CASwitch v.2 significantly reduced leaky AAV2-EGFP
+    transduction (~39% GFP+ cells) compared to Tet-On3G (~72% GFP+ cells; ****p < 0.0001, one-tailed ANOVA, n = 6 across 2
+    independent experiments).
+- claim_id: PMC11024104.c25
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: CASwitch v.2 AAV helper circuit
+      description: CASwitch v.2 circuit controlling inducible expression of HAdV-5 E2A(DBP)-IRES-E4(Orf6) helper cassette
+        for AAV2-EGFP production
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: AAV2-EGFP transduction efficiency
+    unit: percent
+  direction: 'null'
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Tet-On3G AAV helper circuit with 1000 ng/mL doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: doxycycline
+        id: CHEBI:50845
+      dose:
+        value: 1000
+        unit: ng/mL
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4f-g
+    quote: Conversely, when controlling Helper genes with the CASwitch v.2 system, there was a significative reduction in
+      AAV production in the absence of doxycycline, as measured by the percentage of infected cell, while maintaining high
+      production yields in its presence.
+  notes: In the presence of 1000 ng/mL doxycycline, CASwitch v.2 maintained equivalently high AAV2-EGFP transduction yields
+    (~86% GFP+ cells) with no significant difference from Tet-On3G +Dox (ns by one-tailed ANOVA in Figure 4g, n = 6).
+- claim_id: PMC11024104.c26
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 1000
+      unit: ng/mL
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AAV2-EGFP transduction efficiency
+    unit: percent
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: CASwitch v.2 AAV helper circuit without doxycycline
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: CASwitch v.2 AAV helper circuit
+        description: CASwitch v.2 circuit controlling inducible expression of HAdV-5 E2A(DBP)-IRES-E4(Orf6) helper cassette
+          for AAV2-EGFP production
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4f-g
+  notes: Doxycycline (1000 ng/mL) significantly increased AAV2-EGFP transduction yield in CASwitch v.2 (from ~39% to ~86%
+    GFP+ cells, ****p < 0.0001) and in Tet-On3G (from ~72% to ~86% GFP+ cells, ****p < 0.0001; n = 6).
+- claim_id: PMC11024104.c27
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: HAdV-5 pHelper plasmid
+      description: Human Adenovirus 5 helper plasmid carrying E2A, E4, and VA RNA-I
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AAV2-EGFP transduction efficiency
+    unit: percent
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: triple transfection without pHelper
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4g
+  notes: 'Positive vs negative triple-transfection control: +pHelper significantly increased AAV2-EGFP transduction (~99%
+    GFP+ cells) compared to -pHelper (~3% GFP+ cells; ****p < 0.0001, one-tailed ANOVA, n = 6).'
