@@ -1,0 +1,905 @@
+schema_version: '0.4'
+paper_id: PMC12199395
+models:
+- model_id: m_aom_dss
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: azoxymethane
+    dose:
+      value: 12
+      unit: mg/kg
+  - action: treatment
+    entity:
+      kind: chemical
+      label: dextran sulfate sodium
+      id: CHEBI:191875
+    detail: 2% DSS in drinking water for three 1-week cycles
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+    quote: To investigate the role of CRABP2 in CRC progression, we next generated a conditional knockout mouse model specifically targeting CRABP2 in colonocytes (Crabp2 ΔIEC; Figure S1C-G, Supporting Information) and subsequently established an azoxymethane and dextran sodium sulfate (AOM‐DSS)-induced[ 6 ] model of CRC in these animals (Figure 1A).
+- model_id: m_subq_xeno
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+    quote: We then established stable CRABP2 overexpression and short‐hairpin (sh)RNA‐mediated CRABP2‐knockdown cell lines (Figure S1H,I, Supporting Information) and used these cells to establish subcutaneous tumors in BALB/c nude mice.[ 14 ] Results show that CRABP2 overexpression enhanced tumor growth relative to control cells, leading to increased levels of Ki‐67 staining and decreased levels of TUNEL staining (Figure 1H), with CRABP2 knockdown having the opposite effect (Figure 1I).
+- model_id: m_crlm_xeno
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: spleen
+      id: UBERON:0002106
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal liver metastasis
+      id: MONDO:1060296
+    quote: Based on the above findings, we next established a CRLM mouse model[ 14 ] to investigate the role of CRABP2 in CRC metastasis to the liver.
+contexts:
+- context_id: ctx_tcga_coad
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colon adenocarcinoma
+    id: MONDO:0002271
+- context_id: ctx_geo_crc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_tcga_coadread_nonmet
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (non-metastatic)
+  disease_state:
+    kind: disease
+    label: colorectal adenocarcinoma
+    id: MONDO:0005008
+- context_id: ctx_tcga_coadread_all
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (all stages)
+  disease_state:
+    kind: disease
+    label: colorectal adenocarcinoma
+    id: MONDO:0005008
+- context_id: ctx_crc_patients
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_mouse_aom
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: colonocyte
+    id: CL:0019036
+  model_system: animal_in_vivo
+  model_id: m_aom_dss
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 8-24 weeks
+- context_id: ctx_dld1
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: DLD-1
+    id: CVCL_0248
+  sex: male
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal adenocarcinoma
+    id: MONDO:0005008
+- context_id: ctx_subq
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_subq_xeno
+  cell_line:
+    kind: cell_line
+    label: DLD-1
+    id: CVCL_0248
+  strain_or_population: BALB/c nude
+  sex: male
+  age_or_stage: 6 weeks
+- context_id: ctx_crlm
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_crlm_xeno
+  cell_line:
+    kind: cell_line
+    label: DLD-1
+    id: CVCL_0248
+  strain_or_population: BALB/c nude
+  sex: male
+  age_or_stage: 6 weeks
+experiments:
+- experiment_id: e01
+  locator: Results (TCGA-COAD differential expression)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_coad
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-COAD
+  datasets:
+  - dataset_id: TCGA-COAD
+    use: reused
+    described_as: TCGA Colon Adenocarcinoma normal vs tumor RNA-seq dataset
+    source_kind: consortium
+    locatable: true
+- experiment_id: e02
+  locator: Results (GEO CRC cohorts)
+  assay: OBI:0001985
+  design: in_silico_reanalysis
+  context_id: ctx_geo_crc
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE87211, GSE20842, GSE41258
+  datasets:
+  - dataset_id: GSE87211
+    repository: GEO
+    use: reused
+    described_as: GEO CRC tumor vs normal expression dataset GSE87211
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE20842
+    repository: GEO
+    use: reused
+    described_as: GEO CRC tumor vs normal expression dataset GSE20842
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE41258
+    repository: GEO
+    use: reused
+    described_as: GEO CRC tumor vs normal expression dataset GSE41258
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1A-E
+  assay: UNRESOLVED:gross tumor and morphometric measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Crabp2
+      id: ENSMUSG00000004885
+    detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil1-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F-G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Crabp2
+      id: ENSMUSG00000004885
+    detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil1-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1F-G
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Crabp2
+      id: ENSMUSG00000004885
+    detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil1-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1H
+  assay: UNRESOLVED:subcutaneous xenograft tumorigenesis and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_subq
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+      taxon: NCBITaxon:9606
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1I
+  assay: UNRESOLVED:subcutaneous xenograft tumorigenesis and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_subq
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+      taxon: NCBITaxon:9606
+    detail: lentiviral sh-CRABP2
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2A-C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2E-H
+  assay: UNRESOLVED:AOM-DSS tumorigenesis and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Crabp2
+        id: ENSMUSG00000004885
+      detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Rb1
+        id: ENSMUSG00000022105
+      detail: tail-vein AAV9-sh-rb1 knockdown
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2I-J
+  assay: UNRESOLVED:subcutaneous xenograft tumorigenesis and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_subq
+  reported_n: 24
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+        taxon: NCBITaxon:9606
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RB1
+        id: ENSG00000139687
+        taxon: NCBITaxon:9606
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3A-B
+  assay: UNRESOLVED:CRLM metastasis count and IVIS bioluminescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_crlm
+  reported_n: 24
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+      taxon: NCBITaxon:9606
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+    detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3E
+  assay: UNRESOLVED:CRLM metastasis count and IVIS bioluminescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_crlm
+  reported_n: 24
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+      taxon: NCBITaxon:9606
+    detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3F-I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3J
+  assay: UNRESOLVED:CRLM metastasis count and IVIS bioluminescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_crlm
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+        taxon: NCBITaxon:9606
+      detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+        taxon: NCBITaxon:9606
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4A
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Crabp2
+      id: ENSMUSG00000004885
+    detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil1-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4A
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CRABP2
+      id: ENSG00000143320
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aom
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Crabp2
+      id: ENSMUSG00000004885
+    detail: Vil1-Cre colonocyte-specific conditional knockout (Crabp2 deltaIEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Vil1-Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+    - action: treatment
+      entity:
+        kind: chemical
+        label: CCCP
+        id: CHEBI:3259
+      dose:
+        value: 10
+        unit: uM
+      time:
+        value: 2
+        unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 4C-D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+      detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 4E-F
+  assay: UNRESOLVED:CRLM metastasis count and IVIS bioluminescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_crlm
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+        taxon: NCBITaxon:9606
+      detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: liensinine
+      detail: mitophagy inhibitor liensinine feeding
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 5C-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 5F-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+      detail: m-AAA domain deletion mutant AFG3L2(delta-m-AAA)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 5H-I
+  assay: UNRESOLVED:CRLM metastasis count and H&E histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_crlm
+  reported_n: 54
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+        taxon: NCBITaxon:9606
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+        taxon: NCBITaxon:9606
+      detail: m-AAA domain deletion mutant AFG3L2(delta-m-AAA)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6A-F, Figure 6J-K
+  assay: UNRESOLVED:subcutaneous xenograft tumorigenesis and histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_subq
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+        taxon: NCBITaxon:9606
+      detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+        taxon: NCBITaxon:9606
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SLC25A39
+        id: ENSG00000013306
+        taxon: NCBITaxon:9606
+      detail: lentiviral sh-SLC25A39
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SLC25A39
+        id: ENSG00000013306
+      detail: functional domain deletion mutant SLC25A39(delta42-106)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6I
+  assay: UNRESOLVED:intracellular glutathione colorimetric assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_dld1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CRABP2
+        id: ENSG00000143320
+      detail: NLS-mutant CRABP2 (K21A/R30A/K31A, cytoplasmic-restricted CRABP2-Mut-NLS+)
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AFG3L2
+        id: ENSG00000141385
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SLC25A39
+        id: ENSG00000013306
+      detail: lentiviral sh-SLC25A39
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 7A
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_crc_patients
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 7B, Figure 7J
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_crc_patients
+  reported_n: 12
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7C-I
+  assay: OBI:0001986
+  design: retrospective_cohort
+  context_id: ctx_crc_patients
+  reported_n: 128
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Results (TCGA-COADREAD non-metastatic survival)
+  assay: OBI:0200194
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_coadread_nonmet
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-COADREAD
+  datasets:
+  - dataset_id: TCGA-COADREAD
+    use: reused
+    described_as: TCGA Colon and Rectal Adenocarcinoma survival dataset (non-metastatic subset)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e34
+  locator: Results (TCGA-COADREAD overall survival)
+  assay: OBI:0200194
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_coadread_all
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-COADREAD
+  datasets:
+  - dataset_id: TCGA-COADREAD
+    use: reused
+    described_as: TCGA Colon and Rectal Adenocarcinoma survival dataset (overall cohort)
+    source_kind: consortium
+    locatable: true
