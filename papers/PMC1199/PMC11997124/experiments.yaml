@@ -1,0 +1,359 @@
+schema_version: '0.4'
+paper_id: PMC11997124
+models:
+- model_id: m_agl_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Agl
+      id: ENSMUSG00000033400
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: glycogen storage disease III
+      id: MONDO:0009291
+    quote: 'Data generated from the bulk RNA sequencing of hiPSC-derived skMt were then crossed with publicly available bulk RNA sequencing data comparing triceps biopsies from Agl+/+ and Agl−/− mouse model (GEO: GSE232166) [27].'
+contexts:
+- context_id: ctx_human_skmt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type:
+  - kind: cell_type
+    label: myotube
+    id: CL:0002372
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: hiPSC-derived skeletal myotubes
+  disease_state: null
+- context_id: ctx_mouse_triceps
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: triceps brachii
+    id: UBERON:0001509
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mouse_triceps_agl_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: triceps brachii
+    id: UBERON:0001509
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_agl_ko
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mouse_quadriceps
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: quadriceps femoris
+    id: UBERON:0001377
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mouse_quadriceps_agl_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: quadriceps femoris
+    id: UBERON:0001377
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_agl_ko
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_muscle_biopsy
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1C
+  assay: OBI:0003829
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 21
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1D
+  assay: OBI:0003103
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 2A-D, Fig. 3A-B, Fig. 4A
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 21
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE272786
+  datasets:
+  - dataset_id: GSE272786
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of 3 healthy control and 4 GSDIII patient hiPSC-derived skeletal myotubes after 2.5 days of glucose starvation
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 4A, Supplementary Fig. S4
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_triceps
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agl
+      id: ENSMUSG00000033400
+    delivery:
+      mode: germline
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE232166
+  datasets:
+  - dataset_id: GSE232166
+    repository: GEO
+    use: reused
+    described_as: Publicly available bulk RNA-seq of triceps biopsies from Agl+/+, Agl-/-, and dual AAV-hGDE plus rapamycin-treated Agl-/- mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. 4A, Supplementary Fig. S4
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_triceps_agl_ko
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AGL
+        id: ENSG00000162688
+        taxon: NCBITaxon:9606
+      detail: dual AAV expressing human GDE
+    - action: treatment
+      entity:
+        kind: chemical
+        label: rapamycin
+        id: CHEBI:9168
+    delivery:
+      mode: not_stated
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE232166
+  datasets:
+  - dataset_id: GSE232166
+    repository: GEO
+    use: reused
+    described_as: Publicly available bulk RNA-seq of triceps biopsies from Agl+/+, Agl-/-, and dual AAV-hGDE plus rapamycin-treated Agl-/- mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Fig. 4B
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 4C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_triceps
+  reported_n: 3 or 4 per condition
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agl
+      id: ENSMUSG00000033400
+    delivery:
+      mode: germline
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 4C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_triceps_agl_ko
+  reported_n: 3 or 4 per condition
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AGL
+        id: ENSG00000162688
+        taxon: NCBITaxon:9606
+      detail: dual AAV expressing human GDE
+    - action: treatment
+      entity:
+        kind: chemical
+        label: rapamycin
+        id: CHEBI:9168
+    delivery:
+      mode: not_stated
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 5A
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_skmt
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 1A
+- experiment_id: e11
+  locator: Fig. 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_triceps
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agl
+      id: ENSMUSG00000033400
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 1B
+- experiment_id: e12
+  locator: Fig. 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_triceps_agl_ko
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AGL
+        id: ENSG00000162688
+        taxon: NCBITaxon:9606
+      detail: dual AAV expressing human GDE
+    - action: treatment
+      entity:
+        kind: chemical
+        label: rapamycin
+        id: CHEBI:9168
+    delivery:
+      mode: not_stated
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 1B
+- experiment_id: e13
+  locator: Supplementary Fig. S5
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_quadriceps
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agl
+      id: ENSMUSG00000033400
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 2
+- experiment_id: e14
+  locator: Supplementary Fig. S5
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_quadriceps_agl_ko
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AGL
+        id: ENSG00000162688
+        taxon: NCBITaxon:9606
+      detail: dual AAV expressing human GDE
+    - action: treatment
+      entity:
+        kind: chemical
+        label: rapamycin
+        id: CHEBI:9168
+    delivery:
+      mode: not_stated
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 2
+- experiment_id: e15
+  locator: Fig. 5C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_muscle_biopsy
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Original Data 1C
