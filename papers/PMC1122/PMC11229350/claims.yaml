@@ -1,0 +1,2728 @@
+schema_version: '0.4'
+paper_id: PMC11229350
+claims:
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: TaqTth-hpRNA
+      description: chimeric TaqTth nuclease with 15-25 nt guide hpRNA
+    detail: in vitro incubation with purified TaqTth and targeting hpRNA
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intact 5'FAM-ssRNA substrate
+  direction: decrease
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: no hpRNA or 10-nt guide hpRNA control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1D
+    quote: Indeed, both the hp-st1 and hp-st2 guided the purified TaqTth to successfully catalyze the cleavage of the ssRNA
+      target (Fig. 1D).
+  notes: Both hp-st1 and hp-st2 stem-loops with 15-, 20-, or 25-nt guide sequences catalyzed cleavage of 5'FAM-ssRNA, whereas
+    the 10-nt guide did not.
+  claim_id: PMC11229350.c01
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: dTaqTth-hpRNA
+      description: catalytically dead TaqTth (D144A/K418A/Q507A) with targeting hpRNA
+    detail: in vitro incubation with catalytically mutated dTaqTth
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: intact 5'FAM-ssRNA substrate
+  direction: 'null'
+  context_id: ctx_cellfree
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated ssRNA substrate control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1E
+    quote: The dTaqTth was incapable of cleavage against RNA substrates (Fig.
+  notes: Triple alanine mutation (D144A, K418A, Q507A) abolished ssRNA cleavage activity across 1-10 pmol protein.
+  claim_id: PMC11229350.c02
+- subject:
+    kind: other
+    label: NES-TaqTth
+    description: HA-tagged chimeric TaqTth protein fused to a nuclear export sequence
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: present
+  context_id: ctx_hek293t
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2A
+    quote: A Engineering of the TaqTth with NES enables its expression in the HEK293T cell cytoplasm.
+  claim_id: PMC11229350.c03
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: TaqTth-hpRNA targeting EGFP
+      description: NES-TaqTth with EGFP-targeting hpRNA (loci T1, T2, T4, T5)
+    detail: co-transfection of NES-TaqTth and pU6-hp-EGFP
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: EGFP fluorescence intensity
+  direction: decrease
+  context_id: ctx_hek293t_egfp
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  magnitude: -29.5%
+  reported_stats:
+    stars: 4
+    p_value:
+      value: 0.0001
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2B
+    quote: 'As shown in Fig. 2B and Additional file 1: Fig. S6, the knockdown efficiencies of EGFP expression levels in the
+      groups with hp-EGFP were ~ 29.5% at the best level.'
+  notes: Significant reduction at loci T1 (****), T2 (***), T4 (*), and T5 (****, ~29.5% best knockdown); T3 showed no reduction.
+  claim_id: PMC11229350.c04
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: dTaqTth-hpRNA targeting EGFP
+      description: catalytically dead dTaqTth with EGFP-targeting hpRNA (loci T1-T5)
+    detail: co-transfection of dTaqTth and pU6-hp-EGFP
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: EGFP fluorescence intensity
+  direction: 'null'
+  context_id: ctx_hek293t_egfp
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 2B
+    quote: B The relative fluorescence and the distribution of EGFP-positive/negative cells in groups treated by TaqTth, dTaqTth,
+      and Cas13a on different loci.
+  notes: Relative EGFP fluorescence remained ~1.0 across all five EGFP target loci (T1-T5) with catalytically inactive dTaqTth.
+  claim_id: PMC11229350.c05
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: LwCas13a
+  task:
+    label: EGFP mRNA knockdown in HEK293T-EGFP cells
+    assay_ref: OBI:0000916
+  comparison_outcome: equivalent
+  metrics:
+  - name: maximum EGFP knockdown efficiency (%)
+    higher_is_better: true
+    method_value: 29.5
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293t_egfp
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2B
+    quote: S6, the knockdown efficiencies of EGFP expression levels in the groups with hp-EGFP were ~ 29.5% at the best level.
+      The comparison with Cas13a demonstrated their similar efficiency.
+  claim_id: PMC11229350.c06
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+    detail: NES-TaqTth with KRAS-targeting hpRNA (loci T2-T6)
+  predicate: decreases
+  object:
+    kind: rna
+    label: KRAS
+    id: ENSG00000133703
+  direction: decrease
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: -68.7%
+  reported_stats:
+    stars: 2
+    p_value:
+      value: 0.01
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2C
+    quote: The qPCR data showed that significant down-regulation of KRAS mRNA level (~ 68.7% at the best level, Fig.
+  notes: Significant knockdown at T2 (*p<0.05, 41%), T3 (**p<0.01, 47%), T4 (**p<0.01, 69% / ~68.7%), T5 (**p<0.01, 59%),
+    and T6 (**p<0.01, 56%); T1 (42%) and pooled hpRNAs (65%) were not marked statistically significant.
+  claim_id: PMC11229350.c07
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PPIB
+      id: ENSG00000166794
+    detail: NES-TaqTth with PPIB-targeting hpRNA (locus T5)
+  predicate: decreases
+  object:
+    kind: rna
+    label: PPIB
+    id: ENSG00000166794
+  direction: decrease
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: -61.3%
+  reported_stats:
+    stars: 1
+    p_value:
+      value: 0.05
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2C
+    quote: In addition, the experiments of repression of PPIB mRNA, another endogenous target, were also conducted and a similar
+      knockdown efficacy was achieved (~ 61.3% at best level, Fig.
+  notes: Significant knockdown at T5 (*p<0.05, ~61.3% / 62% shown in figure); loci T1-T4, T6, and pool were not marked statistically
+    significant.
+  claim_id: PMC11229350.c08
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: TaqTth-hpRNA targeting bla
+      description: TaqTth with hpRNA targeting ampicillin resistance gene bla
+    detail: co-transformation with randomized flanking bla plasmid library
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: ampicillin-resistant E. coli survival clones
+  direction: decrease
+  context_id: ctx_ecoli
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2D
+    quote: The TaqTth-hpRNA successfully broke the target and made parts of clones unable to surviving on ampicillin plates
+      (Fig.
+  claim_id: PMC11229350.c09
+- subject:
+    kind: other
+    label: 5' and 3' flanking nucleotide sequence
+    description: two 5' and four 3' randomized nucleotides flanking the bla target site
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: TaqTth-hpRNA cleavage depletion
+  direction: 'null'
+  context_id: ctx_ecoli
+  comparison:
+    type: multi_level
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2D
+    quote: No sequence preference was found in these six loci by sequencing analysis (Fig.
+  notes: WebLogo analysis of depleted clones showed no flanking sequence preference (PFS-like motif) across all six randomized
+    positions.
+  claim_id: PMC11229350.c10
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: siRNA
+  task:
+    label: endogenous PPIB mRNA knockdown and cell survival in HepG2 cells
+    assay_ref: OBI:0003583
+    target_entity:
+      kind: gene
+      label: PPIB
+      id: ENSG00000166794
+  comparison_outcome: outperforms
+  metrics:
+  - name: PPIB knockdown efficiency and cell survival (locus-1)
+    higher_is_better: true
+    method_value: 0.65
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hepg2
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3A
+    quote: Data showed that the knockdown efficacy of endogenous PPIB mRNA and survival rates of cells treated by the TaqTth-hpRNA
+      is better than that of siRNA (Fig.
+  notes: 'Read from Fig. 3A scatter plot: at locus-1 TaqTth achieved higher PPIB knockdown (~0.65 vs ~0.28) and higher relative
+    cell survival (~0.77 vs ~0.65) than siRNA.'
+  claim_id: PMC11229350.c11
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: siRNA
+  task:
+    label: endogenous KRAS mRNA knockdown at 48 h
+    target_entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+  comparison_outcome: outperforms
+  metrics:
+  - name: KRAS mRNA knockdown efficiency (%)
+    higher_is_better: true
+    method_value: 68.8
+    comparator_value: 33.2
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_human_cells
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3B
+    quote: The parallel KRAS knockdown efficiency at 48 h after being treated by TaqTth and Cas13a was observed, which was
+      better than that of siRNA (68.8%, 66.2%, and 33.2% relative to each control, respectively, Fig.
+  notes: Fig. 3B left panel shows p < 0.001 (aaa) for TaqTth vs siRNA on relative KRAS mRNA level at 2 DPI.
+  claim_id: PMC11229350.c12
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: LwCas13a
+  task:
+    label: endogenous KRAS mRNA knockdown at 48 h
+    target_entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+  comparison_outcome: equivalent
+  metrics:
+  - name: KRAS mRNA knockdown efficiency (%)
+    higher_is_better: true
+    method_value: 68.8
+    comparator_value: 66.2
+  significance: not_significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_human_cells
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3B
+    quote: The parallel KRAS knockdown efficiency at 48 h after being treated by TaqTth and Cas13a was observed, which was
+      better than that of siRNA (68.8%, 66.2%, and 33.2% relative to each control, respectively, Fig.
+  notes: Fig. 3B left panel marks TaqTth vs Cas13a KRAS knockdown as ns (no significant difference).
+  claim_id: PMC11229350.c13
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: LwCas13a
+  task:
+    label: cell viability and proliferation during KRAS targeting (2 DPI)
+    assay_ref: OBI:0003583
+    target_entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+  comparison_outcome: outperforms
+  metrics:
+  - name: CCK-8 absorbance at 450 nm (2 DPI)
+    higher_is_better: true
+    method_value: 0.68
+    comparator_value: 0.59
+  - name: cell count at 2 DPI (x10^3 cells)
+    higher_is_better: true
+    method_value: 3.0
+    comparator_value: 2.4
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_human_cells
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3B-C
+    quote: We also looked into the cell survival and found that TaqTth-hpRNA and siRNA treatment had lower cell toxicity and
+      a better cell state (Fig.
+  notes: 'Values read from Fig. 3B middle and right panels: TaqTth had significantly higher CCK-8 OD (bbb p < 0.001) and 2
+    DPI cell count (b p < 0.05) than Cas13a; CCK-8 OD did not differ significantly between TaqTth and siRNA (ns).'
+  claim_id: PMC11229350.c14
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: TaqTth-hpRNA
+  comparator:
+    kind: method
+    label: siRNA
+  task:
+    label: transcriptome-wide off-target specificity during KRAS knockdown in HEK293T cells
+    assay_ref: EFO:0008896
+    target_entity:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+  comparison_outcome: outperforms
+  metrics:
+  - name: significantly up-regulated off-target genes
+    higher_is_better: false
+    method_value: 396
+    comparator_value: 1474
+  - name: significantly down-regulated off-target genes
+    higher_is_better: false
+    method_value: 891
+    comparator_value: 6649
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293t
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3D, F
+    quote: Data showed that ~ 1474 and 6649 genes were significantly up-regulated and down-regulated in the siRNA group compared
+      with the NT control (Fig. 3D). Unlike siRNA treatment, the Cas13a and TaqTth-hpRNA sharply reduced the number of off-target
+      genes when targeting KRAS (Fig.
+  notes: 'DEG counts read from Fig. 3D (siRNA: 1474 up, 6649 down) and Fig. 3F (TaqTth: 396 up, 891 down); Fig. 3E showed
+    525 up and 511 down for Cas13a.'
+  claim_id: PMC11229350.c15
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: double-mismatched EGFP hpRNAs (m2-m22)
+      description: hpRNAs carrying dinucleotide mismatches relative to EGFP mRNA
+    detail: co-transfection with NES-TaqTth in EGFP-stable HEK293T cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: EGFP mRNA knockdown efficiency
+  direction: decrease
+  context_id: ctx_hek293t_egfp
+  comparison:
+    type: two_group
+    comparator:
+      label: perfect-match Hp-EGFP-pm
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    stars: 4
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3G
+    quote: Compared with the group of Hp-EGFP-pm (perfect matching to the targeted EGFP mRNA), the groups of mismatched Hp-EGFPs
+      (Hp-EGFP-m2 to Hp-EGFP-m22) showed a much lower level of EGFP down-regulation (Fig.
+  claim_id: PMC11229350.c16
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 14-, 16-, 18-, or 20-nt APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: APPswe:egfp reporter fluorescence
+  direction: decrease
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    stars: 4
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4B
+    quote: However, the other hpRNAs with 14-, 16-, 18-, and 20-bp length of guide sequence specifically knocked down the
+      APPswe, but not APPwt mRNA.
+  notes: 14-nt (***p<0.001) and 16-, 18-, and 20-nt (****p<0.0001) guides significantly reduced APPswe:egfp fluorescence;
+    12-nt guide was not significant.
+  claim_id: PMC11229350.c17
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 14-, 16-, 18-, or 20-nt APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: APPwt:mcherry reporter fluorescence
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4C
+    quote: However, the other hpRNAs with 14-, 16-, 18-, and 20-bp length of guide sequence specifically knocked down the
+      APPswe, but not APPwt mRNA.
+  claim_id: PMC11229350.c18
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 20-nt APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: rna
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appswe
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  magnitude: -40.1%
+  reported_stats:
+    stars: 1
+    p_value:
+      value: 0.05
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4D
+    quote: For APPswe knockdown in the HEK293T-APPswe cells, in contrast to the NT control groups, remarkable down-regulation
+      of APPswe mRNA (~ 40.1% in TaqTth-hpRNA groups and ~ 50.3% in siRNA groups, respectively, Fig.
+  claim_id: PMC11229350.c19
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: siRNA with identical 20-nt sequence targeting APPswe
+  predicate: decreases
+  object:
+    kind: rna
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appswe
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  magnitude: -50.3%
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4D
+    quote: For APPswe knockdown in the HEK293T-APPswe cells, in contrast to the NT control groups, remarkable down-regulation
+      of APPswe mRNA (~ 40.1% in TaqTth-hpRNA groups and ~ 50.3% in siRNA groups, respectively, Fig.
+  claim_id: PMC11229350.c20
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 20-nt APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: 'null'
+  context_id: ctx_hek293t_appwt
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4D
+    quote: In HEK293T-APPwt cells, ~ 42.5% down-regulation of APPwt mRNA was also noted by the treatment of the same siRNA,
+      while the TaqTth-hpRNA treatment showed no detectable change on APPwt mRNA (Fig.
+  claim_id: PMC11229350.c21
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: siRNA with identical 20-nt sequence targeting APPswe
+  predicate: decreases
+  object:
+    kind: rna
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appwt
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA control (NT)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  magnitude: -42.5%
+  reported_stats:
+    stars: 1
+    p_value:
+      value: 0.05
+      relation: below
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4D
+    quote: In HEK293T-APPwt cells, ~ 42.5% down-regulation of APPwt mRNA was also noted by the treatment of the same siRNA,
+      while the TaqTth-hpRNA treatment showed no detectable change on APPwt mRNA (Fig.
+  claim_id: PMC11229350.c22
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 20-nt APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appswe
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  magnitude: -64.8%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4E
+    quote: Consistently, immunoblotting showed that TaqTth-hpRNA decreased the levels of APPswe protein (~ 64.8%), but not
+      APPwt protein, indicating that TaqTth-hpRNA specifically targeted the APPswe mRNA (Fig.
+  claim_id: PMC11229350.c23
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with 20-nt APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: 'null'
+  context_id: ctx_hek293t_appwt
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4E
+    quote: Consistently, immunoblotting showed that TaqTth-hpRNA decreased the levels of APPswe protein (~ 64.8%), but not
+      APPwt protein, indicating that TaqTth-hpRNA specifically targeted the APPswe mRNA (Fig.
+  claim_id: PMC11229350.c24
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: siRNA targeting APPswe sequence
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appswe
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  magnitude: -28.2%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4E
+    quote: Again, the siRNA showed lower knockdown efficiency on APPswe (~ 28.2%), and like the mRNA levels, the protein levels
+      of APPwt were also down-regulated (~ 25.3%, Fig.
+  claim_id: PMC11229350.c25
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: siRNA targeting APPswe sequence
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hek293t_appwt
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting siRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  magnitude: -25.3%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4E
+    quote: Again, the siRNA showed lower knockdown efficiency on APPswe (~ 28.2%), and like the mRNA levels, the protein levels
+      of APPwt were also down-regulated (~ 25.3%, Fig.
+  claim_id: PMC11229350.c26
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  magnitude: -35.2%
+  reported_stats:
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c27
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: 'null'
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c28
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+  direction: decrease
+  context_id: ctx_shsy5y
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  magnitude: -43.9%
+  reported_stats:
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c29
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+  direction: 'null'
+  context_id: ctx_shsy5y
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c30
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: decrease
+  context_id: ctx_3t3
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  magnitude: -48.5%
+  reported_stats:
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c31
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: 'null'
+  context_id: ctx_3t3
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c32
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: decrease
+  context_id: ctx_bv2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  magnitude: -53.2%
+  reported_stats:
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c33
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: 'null'
+  context_id: ctx_bv2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c34
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP (APPswe)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: decrease
+  context_id: ctx_aml12
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  magnitude: -41.7%
+  reported_stats:
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c35
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: NES-TaqTth with APPswe-targeting hpRNA
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: APP (APPwt)
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: 'null'
+  context_id: ctx_aml12
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting hpRNA control (NT)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4F
+    quote: In addition, we conducted replication experiments in various cell lines, including human cervical cancer HeLa cells,
+      human SH-SY5Y neuroblastoma cells, mouse 3T3 fibroblast cells, mouse BV2 microglia cells, and mouse AML12 hepatocytes.
+      We found that TaqTth-hpRNA effectively reduced the levels of APPswe protein without affecting the APPwt protein levels
+      (Fig.
+  claim_id: PMC11229350.c36
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: protein
+    label: APP
+    id: ENSG00000142192
+    taxon: NCBITaxon:9606
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-NT control
+    time:
+      value: 1
+      unit: month
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  magnitude: -68.4%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4I
+    quote: One month later, hippocampal tissues were collected and immunoblotting showed that the protein levels of APP were
+      reduced (~ 68.4%) by AAV-TaqTth-T compared to AAV-TaqTth-NT (Fig.
+  claim_id: PMC11229350.c37
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: 'null'
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: multi_level
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S11'
+    quote: 'After injection of viral particles, the body and brain weight of mice was measured weekly, and no obvious change
+      was found among the AAV-TaqTth-T-injected, AAV-TaqTth-NT-injected, and uninjected mice (Additional file 1: Fig.'
+  claim_id: PMC11229350.c38
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: brain weight
+  direction: 'null'
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: multi_level
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S11'
+    quote: 'After injection of viral particles, the body and brain weight of mice was measured weekly, and no obvious change
+      was found among the AAV-TaqTth-T-injected, AAV-TaqTth-NT-injected, and uninjected mice (Additional file 1: Fig.'
+  claim_id: PMC11229350.c39
+- subject:
+    kind: measured_outcome
+    label: Morris water maze escape latency
+    unit: s
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: increase
+  context_id: ctx_mouse_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type C57BL/6 mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5B
+    quote: As expected, in contrast to the WT, the AAV-TaqTth-NT-injected and uninjected 5 × FAD spent a longer time to find
+      the hidden platform in the escape latency during 5 days of acquisition trials and the average number of platform crossing
+      and time spent in the target quadrant were both reduced in probe trials (Fig.
+  notes: Uninjected 5xFAD mice had significantly longer escape latency than WT on days 2 (p<0.05), 3 (p<0.01), 4 (p<0.001),
+    and 5 (p<0.001).
+  claim_id: PMC11229350.c40
+- subject:
+    kind: measured_outcome
+    label: Morris water maze time in target quadrant
+    unit: s
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: decrease
+  context_id: ctx_mouse_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type C57BL/6 mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5D
+    quote: As expected, in contrast to the WT, the AAV-TaqTth-NT-injected and uninjected 5 × FAD spent a longer time to find
+      the hidden platform in the escape latency during 5 days of acquisition trials and the average number of platform crossing
+      and time spent in the target quadrant were both reduced in probe trials (Fig.
+  claim_id: PMC11229350.c41
+- subject:
+    kind: measured_outcome
+    label: Morris water maze platform crossings
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: decrease
+  context_id: ctx_mouse_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type C57BL/6 mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5E
+    quote: As expected, in contrast to the WT, the AAV-TaqTth-NT-injected and uninjected 5 × FAD spent a longer time to find
+      the hidden platform in the escape latency during 5 days of acquisition trials and the average number of platform crossing
+      and time spent in the target quadrant were both reduced in probe trials (Fig.
+  claim_id: PMC11229350.c42
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Morris water maze escape latency
+    unit: s
+  direction: decrease
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5B
+    quote: It is important to note that the 5 × FAD injected by AAV-TaqTth-T exhibited less time in the escape latency on
+      the fourth and fifth day of acquisition trials compared to the AAV-TaqTth-NT-injected and uninjected mice (Fig.
+  notes: Significant on acquisition days 4 and 5 (c p<0.05 vs uninjected 5xFAD; d p<0.05 vs AAV-TaqTth-NT).
+  claim_id: PMC11229350.c43
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Morris water maze time in target quadrant
+    unit: s
+  direction: increase
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    stars: 2
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5D
+    quote: It is important to note that the 5 × FAD injected by AAV-TaqTth-T exhibited less time in the escape latency on
+      the fourth and fifth day of acquisition trials compared to the AAV-TaqTth-NT-injected and uninjected mice (Fig. 5B),
+      as well as increased number of platform crossing (Fig. 5C and E) and time spent in the target quadrant in probe trials
+      (Fig.
+  claim_id: PMC11229350.c44
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Morris water maze platform crossings
+  direction: increase
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5C, E
+    quote: It is important to note that the 5 × FAD injected by AAV-TaqTth-T exhibited less time in the escape latency on
+      the fourth and fifth day of acquisition trials compared to the AAV-TaqTth-NT-injected and uninjected mice (Fig. 5B),
+      as well as increased number of platform crossing (Fig.
+  claim_id: PMC11229350.c45
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: AAV-TaqTth-NT
+      description: AAV9-Syn-TaqTth vector carrying non-targeting hpRNA
+    detail: intrahippocampal CA1 injection of non-targeting control AAV-TaqTth-NT
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Morris water maze probe performance
+  direction: 'null'
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 5D-E
+    quote: As expected, in contrast to the WT, the AAV-TaqTth-NT-injected and uninjected 5 × FAD spent a longer time to find
+      the hidden platform in the escape latency during 5 days of acquisition trials and the average number of platform crossing
+      and time spent in the target quadrant were both reduced in probe trials (Fig.
+  notes: Non-targeting AAV-TaqTth-NT control showed no significant difference (ns) from uninjected 5xFAD mice in target quadrant
+    time or platform crossings.
+  claim_id: PMC11229350.c46
+- subject:
+    kind: measured_outcome
+    label: novel object recognition discrimination index
+  predicate: differs_between
+  object:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+  direction: decrease
+  context_id: ctx_mouse_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type C57BL/6 mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5G
+    quote: In the NOR tests, the WT spent more time on exploring a novel object than a previously recognized object, but the
+      uninjected 5 × FAD spent nearly same time on exploring both objects (Fig.
+  claim_id: PMC11229350.c47
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: AAV-TaqTth-NT
+      description: AAV9-Syn-TaqTth vector carrying non-targeting hpRNA
+    detail: intrahippocampal CA1 injection of non-targeting control AAV-TaqTth-NT
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: novel object recognition discrimination index
+  direction: 'null'
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5G
+    quote: Like the behavioral performance in MWM, the AAV-TaqTth-NT injection did not modify the behavioral performance of
+      5 × FAD mice in the NOR test.
+  claim_id: PMC11229350.c48
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: novel object recognition discrimination index
+  direction: increase
+  context_id: ctx_5xfad_whole
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 12
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    stars: 2
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5G
+    quote: In contrast, the AAV-TaqTth-T injection largely improved the cognitive function in identifying novel objects (Fig.
+  claim_id: PMC11229350.c49
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta protein level
+    id: EFO:0005194
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e25
+  magnitude: -49.7%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5H
+    quote: Immunoblotting also indicated that the Aβ levels were decreased in the hippocampi (~ 52.7% compared to the uninjected
+      mice, ~ 49.7% compared to the AAV-TaqTth-NT-injected mice) (Fig.
+  notes: Reduced by ~49.7% compared to AAV-TaqTth-NT and ~52.7% compared to uninjected 5xFAD mice.
+  claim_id: PMC11229350.c50
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: increases
+  object:
+    kind: protein
+    label: PSD-95 (Dlg4)
+    id: ENSMUSG00000020886
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e25
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5H
+    quote: Immunoblotting showed that AAV-TaqTth-T injection, instead of AAV-TaqTth-NT injection, strongly augmented the levels
+      of PSD-95 in the hippocampi, while mildly increased the expression of synaptophysin (Fig.
+  claim_id: PMC11229350.c51
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: increases
+  object:
+    kind: protein
+    label: synaptophysin (Syp)
+    id: ENSMUSG00000031144
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e25
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5H
+    quote: Immunoblotting showed that AAV-TaqTth-T injection, instead of AAV-TaqTth-NT injection, strongly augmented the levels
+      of PSD-95 in the hippocampi, while mildly increased the expression of synaptophysin (Fig.
+  claim_id: PMC11229350.c52
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta plaque density (<20 um, 20-40 um, and >40 um)
+    id: EFO:0008351
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5J-K
+    quote: 'We further analyzed the Aβ plaques with each different size (diameter: < 20 μm, 20-40 μm and > 40 μm) and found
+      that the numbers of plaques with these three types of sizes were all considerably lowered in the hippocampi of the 5
+      × FAD mice injected with AAV-TaqTth-T (Fig.'
+  notes: 'Significantly lowered across all three plaque diameter bins: <20 um (*** vs NT and uninjected), 20-40 um (*** vs
+    NT and uninjected), >40 um (*** vs NT, **p<0.01 vs uninjected).'
+  claim_id: PMC11229350.c53
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: AAV-TaqTth-NT
+      description: AAV9-Syn-TaqTth vector carrying non-targeting hpRNA
+    detail: intrahippocampal CA1 injection of non-targeting control AAV-TaqTth-NT
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta plaque density (<20 um, 20-40 um, and >40 um)
+    id: EFO:0008351
+  direction: 'null'
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 5K
+    quote: Quantification of Aβ plaques number with different sizes (diameter < 20 μm, 20-40 μm and > 40 μm) per mm2 (K).
+  claim_id: PMC11229350.c54
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: microgliosis
+    id: MP:0008918
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5L-M
+    quote: To evaluate the effect of AAV-TaqTth-T on gliosis, we examined the levels of microgliosis and astrogliosis, and
+      immunohistochemical (IHC) analysis showed that the number of Iba1-positive (Iba1+, microglial marker) clusters in all
+      sizes were reduced in AAV-TaqTth-T-injected 5 × FAD mice (Fig.
+  notes: Iba1+ microglial clusters per mm2 significantly reduced across <20 um, 20-40 um, and >40 um size classes (***p<0.001
+    vs both NT and uninjected).
+  claim_id: PMC11229350.c55
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: AAV-TaqTth-NT
+      description: AAV9-Syn-TaqTth vector carrying non-targeting hpRNA
+    detail: intrahippocampal CA1 injection of non-targeting control AAV-TaqTth-NT
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: microgliosis
+    id: MP:0008918
+  direction: 'null'
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 5M
+    quote: Quantification of the average number per mm2 with indicated sizes (diameter < 20 μm, 20-40 μm, and > 40 μm) of
+      Iba1-positive microglial clusters (M).
+  claim_id: PMC11229350.c56
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T intrahippocampal CA1 injection
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: astrogliosis
+    id: MP:0003354
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-TaqTth-NT-injected and uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5N-O
+    quote: Like microgliosis, AAV-TaqTth-T injection also significantly decreased the number of GFAP-positive (GFAP+, astrocyte
+      marker) clusters in all sizes (Fig.
+  notes: GFAP+ astrocytic clusters per mm2 significantly reduced for <20 um (*p<0.05), 20-40 um (*p<0.05), and >40 um (***p<0.001)
+    vs both NT and uninjected.
+  claim_id: PMC11229350.c57
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: AAV-TaqTth-NT
+      description: AAV9-Syn-TaqTth vector carrying non-targeting hpRNA
+    detail: intrahippocampal CA1 injection of non-targeting control AAV-TaqTth-NT
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: astrogliosis
+    id: MP:0003354
+  direction: 'null'
+  context_id: ctx_5xfad_hipp
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected 5xFAD mice
+    time:
+      value: 13
+      unit: week
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 5O
+    quote: Quantification of the average number per mm2 with indicated sizes (diameter < 20 μm, 20-40 μm, and > 40 μm) of
+      GFAP-positive astrocytic clusters (O).
+  claim_id: PMC11229350.c58
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: increases
+  object:
+    kind: protein
+    label: APOE (APOE2)
+    id: ENSG00000130203
+    taxon: NCBITaxon:9606
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6C
+    quote: As was expected, immunoblotting showed an elevated expression of APOE2 in the hippocampi injected with AAV-TaqTth-T-APOE2
+      (Fig.
+  claim_id: PMC11229350.c59
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta protein level
+    id: EFO:0005194
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  magnitude: -53.4%
+  reported_stats:
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6C
+    quote: In contrast to AAV-TaqTth-T, AAV-TaqTth-T-APOE2 further reduced the levels of Aβ by ~ 53.4% (Fig.
+  claim_id: PMC11229350.c60
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: increases
+  object:
+    kind: protein
+    label: PSD-95 (Dlg4)
+    id: ENSMUSG00000020886
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6C
+    quote: In addition, the protein levels of PSD-95 and synaptophysin were also further increased by AAV-TaqTth-T-APOE2 compared
+      to AAV-TaqTth-T itself (Fig.
+  claim_id: PMC11229350.c61
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: increases
+  object:
+    kind: protein
+    label: synaptophysin (Syp)
+    id: ENSMUSG00000031144
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6C
+    quote: In addition, the protein levels of PSD-95 and synaptophysin were also further increased by AAV-TaqTth-T-APOE2 compared
+      to AAV-TaqTth-T itself (Fig.
+  claim_id: PMC11229350.c62
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta plaque density (<20 um and 20-40 um)
+    id: EFO:0008351
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6D-E
+    quote: Strikingly, the Aβ plaques with all different sizes were almost completely eliminated by AAV-TaqTth-T-APOE2 injection
+      (Fig.
+  claim_id: PMC11229350.c63
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta plaque density (>40 um)
+    id: EFO:0008351
+  direction: 'null'
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 6E
+    quote: (D) Quantification of Aβ plaques number with different sizes (E) (diameter < 20 μm, 20-40 μm and > 40 μm) per mm2.
+  notes: Plaque counts >40 um were near zero in both AAV-TaqTth-T and AAV-TaqTth-T-APOE2 hemispheres and marked ns in Fig.
+    6E.
+  claim_id: PMC11229350.c64
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Iba1+ microglial cell density
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6F-G
+    quote: In line with these data, the gliosis was also largely cleared by AAV-TaqTth-T-APOE2 injection as evidenced by a
+      further decrease in the number of Iba1+ (Fig.
+  claim_id: PMC11229350.c65
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Iba1+ microglial area percentage
+    unit: '%'
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6F, H
+    quote: In line with these data, the gliosis was also largely cleared by AAV-TaqTth-T-APOE2 injection as evidenced by a
+      further decrease in the number of Iba1+ (Fig. 6F, G) and GFAP+ cells (Fig. 6I, J), as well as the area of the Iba1+
+      (Fig.
+  claim_id: PMC11229350.c66
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: GFAP+ astrocyte cell density
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    stars: 2
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6I-J
+    quote: In line with these data, the gliosis was also largely cleared by AAV-TaqTth-T-APOE2 injection as evidenced by a
+      further decrease in the number of Iba1+ (Fig. 6F, G) and GFAP+ cells (Fig.
+  claim_id: PMC11229350.c67
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: APOE (APOE2)
+      id: ENSG00000130203
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 human APOE2 overexpression
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: GFAP+ astrocyte area percentage
+    unit: '%'
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: APP (APPswe)
+        id: ENSG00000142192
+        taxon: NCBITaxon:9606
+      detail: AAV9-Syn-TaqTth-T APPswe knockdown
+  comparison:
+    type: two_group
+    comparator:
+      label: contralateral AAV-TaqTth-T alone
+    time:
+      value: 3
+      unit: month
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    stars: 3
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6I, K
+    quote: In line with these data, the gliosis was also largely cleared by AAV-TaqTth-T-APOE2 injection as evidenced by a
+      further decrease in the number of Iba1+ (Fig. 6F, G) and GFAP+ cells (Fig. 6I, J), as well as the area of the Iba1+
+      (Fig. 6F and H) and GFAP+ cells (Fig.
+  claim_id: PMC11229350.c68
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 APPswe knockdown
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hippocampal amyloid-beta levels and plaque load
+    id: EFO:0008351
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: APOE (APOE2)
+        id: ENSG00000130203
+        taxon: NCBITaxon:9606
+      detail: AAV9-mediated human APOE2 overexpression
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-APOE2 alone
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S12A-C'
+    quote: 'It was found that in age-matched 5 × FAD mice, AAV-TaqTth-T-APOE2 exhibited significantly enhanced inhibitory
+      effects compared to AAV-APOE2, including reductions in Aβ levels (Additional file 1: Fig.'
+  claim_id: PMC11229350.c69
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 APPswe knockdown
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: microgliosis
+    id: MP:0008918
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: APOE (APOE2)
+        id: ENSG00000130203
+        taxon: NCBITaxon:9606
+      detail: AAV9-mediated human APOE2 overexpression
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-APOE2 alone
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S12D-F'
+    quote: 'It was found that in age-matched 5 × FAD mice, AAV-TaqTth-T-APOE2 exhibited significantly enhanced inhibitory
+      effects compared to AAV-APOE2, including reductions in Aβ levels (Additional file 1: Fig. S12C) and plaque loads (Additional
+      file 1: Fig. S12A, B), as well as the number of Iba1+ (Additional file 1: Fig.'
+  claim_id: PMC11229350.c70
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 APPswe knockdown
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: astrogliosis
+    id: MP:0003354
+  direction: decrease
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: APOE (APOE2)
+        id: ENSG00000130203
+        taxon: NCBITaxon:9606
+      detail: AAV9-mediated human APOE2 overexpression
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-APOE2 alone
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S12G-I'
+    quote: 'It was found that in age-matched 5 × FAD mice, AAV-TaqTth-T-APOE2 exhibited significantly enhanced inhibitory
+      effects compared to AAV-APOE2, including reductions in Aβ levels (Additional file 1: Fig. S12C) and plaque loads (Additional
+      file 1: Fig. S12A, B), as well as the number of Iba1+ (Additional file 1: Fig. S12D, E) and GFAP+ (Additional file 1:
+      Fig.'
+  claim_id: PMC11229350.c71
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 APPswe knockdown
+  predicate: increases
+  object:
+    kind: protein
+    label: PSD-95 (Dlg4)
+    id: ENSMUSG00000020886
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: APOE (APOE2)
+        id: ENSG00000130203
+        taxon: NCBITaxon:9606
+      detail: AAV9-mediated human APOE2 overexpression
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-APOE2 alone
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S12C'
+    quote: 'Correspondingly, the protein levels of PSD-95 and synaptophysin were remarkably higher in the AAV-TaqTth-T-APOE2
+      group than in the AAV-APOE2 group (Additional file 1: Fig.'
+  claim_id: PMC11229350.c72
+- subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: APP (APPswe)
+      id: ENSG00000142192
+      taxon: NCBITaxon:9606
+    detail: AAV9-Syn-TaqTth-T-APOE2 APPswe knockdown
+  predicate: increases
+  object:
+    kind: protein
+    label: synaptophysin (Syp)
+    id: ENSMUSG00000031144
+  direction: increase
+  context_id: ctx_5xfad_hipp
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: APOE (APOE2)
+        id: ENSG00000130203
+        taxon: NCBITaxon:9606
+      detail: AAV9-mediated human APOE2 overexpression
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-APOE2 alone
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: 'Additional file 1: Fig. S12C'
+    quote: 'Correspondingly, the protein levels of PSD-95 and synaptophysin were remarkably higher in the AAV-TaqTth-T-APOE2
+      group than in the AAV-APOE2 group (Additional file 1: Fig.'
+  claim_id: PMC11229350.c73
