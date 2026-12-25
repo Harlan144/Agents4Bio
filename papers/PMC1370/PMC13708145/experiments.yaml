@@ -1,0 +1,147 @@
+schema_version: '0.4'
+paper_id: PMC13708145
+models: []
+contexts:
+- context_id: ngs
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  sex: mixed
+  age_or_stage: adult
+  model_system: human_primary_ex_vivo
+  strain_or_population: Debrecen IDH-wildtype GBM, five short and eight long survivors plus four histologically
+    negative lower-grade glioma margins
+- context_id: val
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  sex: mixed
+  age_or_stage: adult
+  model_system: human_primary_ex_vivo
+  strain_or_population: Debrecen IDH-wildtype GBM, 20 per survival group, with 20 non-neoplastic lower-grade glioma
+    margins for tissue comparisons
+- context_id: clinical
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  disease_state:
+    kind: disease
+    label: glioblastoma
+    id: MONDO:0018177
+  sex: mixed
+  age_or_stage: adult
+  model_system: human_in_vivo
+  strain_or_population: Debrecen validation GBM cohort, survival split at 17 months
+- context_id: net
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  disease_state:
+    kind: disease
+    label: glioblastoma
+    id: MONDO:0018177
+  sex: not_reported
+  age_or_stage: adult
+  model_system: in_silico
+  strain_or_population: Target and interaction networks for differential miRNAs
+- context_id: tcga
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  disease_state:
+    kind: disease
+    label: glioblastoma
+    id: MONDO:0018177
+  sex: not_reported
+  age_or_stage: not reported
+  model_system: in_silico
+  strain_or_population: TCGA-GBM, survival split at 17 months
+experiments:
+- experiment_id: seq
+  context_id: ngs
+  locator: Figure 1, Figure 2
+  assay: OBI:0001271
+  reported_n: 17
+  reported_unit: patient
+  design: case_control
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE335138
+  datasets:
+  - dataset_id: GSE335138
+    repository: GEO
+    use: deposited
+    described_as: miRNA sequencing
+    source_kind: repository
+    locatable: true
+- experiment_id: net
+  context_id: net
+  locator: Figure 3, Figure 4
+  assay: UNRESOLVED:miRNet and NetworkAnalyst GO enrichment
+  reported_n: not reported
+  reported_unit: not_reported
+  design: in_silico_reanalysis
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - use: reused
+    described_as: miRNet using miRTargetLink
+    source_kind: web_tool
+    locatable: false
+- experiment_id: clinical
+  context_id: clinical
+  locator: Table 1, Figure 5
+  assay: UNRESOLVED:Kaplan-Meier and clinical comparison
+  reported_n: 40
+  reported_unit: patient
+  design: retrospective_cohort
+  data_availability:
+    kind: not_deposited
+- experiment_id: pcr
+  context_id: val
+  locator: Figure 6, Figure 7a, Figure 8, Table 2
+  assay: OBI:0000893
+  reported_n: 60
+  reported_unit: patient
+  design: case_control
+  data_availability:
+    kind: not_deposited
+- experiment_id: km
+  context_id: clinical
+  locator: Figure 7b
+  assay: UNRESOLVED:miRNA-stratified Kaplan-Meier log-rank
+  reported_n: 40
+  reported_unit: patient
+  design: retrospective_cohort
+  data_availability:
+    kind: not_deposited
+- experiment_id: ind
+  context_id: tcga
+  locator: Discussion
+  assay: UNRESOLVED:TCGA miRNA expression comparison
+  reported_n: not reported
+  reported_unit: patient
+  design: in_silico_reanalysis
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: TCGA-GBM
+    use: reused
+    described_as: TCGA-GBM
+    source_kind: consortium
+    locatable: true
