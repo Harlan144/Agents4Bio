@@ -1,0 +1,1159 @@
+schema_version: '0.4'
+paper_id: PMC13748624
+claims:
+- claim_id: PMC13748624.c01
+  subject:
+    kind: other
+    label: Spatial Perturb-Seq single-guide sources and projected receiver cell identities
+    description: Single-guide perturbation sources and projected broad receiver identities (astrocyte, endothelial, microglia,
+      oligodendrocyte, OPC, perivascular)
+  predicate: occurs_in
+  object:
+    kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  direction: present
+  context_id: ctx_sps
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A-B
+    quote: Spatial Perturb-Seq guide calls and receiver identities are spatially structured.
+  notes: Across 3 Stereo-seq chips spanning 4 mice (229,775 cells; 3,669 single-guide and 1,086 excluded multiple-guide cells),
+    guide calls and projected broad receiver identities occupied spatially structured tissue domains.
+- claim_id: PMC13748624.c02
+  subject:
+    kind: gene_set
+    label: nonguide genes
+    defined_as: nonguide genes analyzed across the 3 Spatial Perturb-Seq chips using chips as replicates
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: chip-level spatial differential expression criteria
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: multi_level
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: As an internal check, nonguide genes were analyzed across the 3 spatial chips using chips, rather than cells, as
+      replicates; none passed the stated criteria.
+  notes: 'Internal chip-level negative control check: no nonguide genes passed the stated criteria when chips rather than
+    cells were treated as replicates.'
+- claim_id: PMC13748624.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Clu no-immediate-early-gene direct-response program (4-mouse training-only holdout)
+  task:
+    label: cross-mouse transfer classification of Clu-perturbed vs matched guide-undetected hippocampal cells
+    target_entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC_fold1
+    higher_is_better: true
+    method_value: 0.531
+  - name: AUC_fold2
+    higher_is_better: true
+    method_value: 0.359
+  significance: not_tested
+  evaluation_split: cross_validation
+  split_notes: 4-mouse training folds with frozen training-PCA query matching; 3 of 5 folds lacked 3 eligible mSafe training
+    mice
+  is_authors_own_method: true
+  context_id: ctx_scps
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: Primary Clu no-immediate-early-gene areas under the receiver operating characteristic curve (AUCs) were 0.531 and
+      0.359; 3 folds lacked 3 eligible mSafe training mice.
+  notes: Training-only mouse holdouts yielded AUCs of 0.531 and 0.359 in the 2 estimable folds and failed to establish stable
+    program transfer.
+- claim_id: PMC13748624.c04
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: unadjusted Clu no-immediate-early-gene receiver program near-far contrast
+    unit: robust SD
+  direction: increase
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: source-count matched pseudo-source configurations (400-800 um far window vs <=100 um near window)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e03
+  reported_stats:
+    p_adjust: 0.00425
+  magnitude: 0.092 robust SD
+  rests_on: text
+  locator:
+    section: Results
+    quote: Under this source-count control, the no-immediate-early-gene Clu program was positive in all 3 chips. Its mean
+      reference-adjusted near-far effect was 0.092 robust SDs, about one-tenth of the receiver-score dispersion and not a
+      9.2% expression change. The historical cross-chip normal-score approximation gave a Benjamini-Hochberg (BH)-adjusted
+      reference value of 0.00425 across 10 evaluable programs; the approximation does not provide calibrated false-discovery-rate
+      control for these source placements.
+  notes: Exploratory unadjusted screen across 3 chips (4 mice) using source-count-only pseudo-sources; authors emphasize the
+    historical cross-chip normal-score BH value (0.00425 across 10 programs) is not calibrated FDR control.
+- claim_id: PMC13748624.c05
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GAM-adjusted Clu receiver program near-far contrast
+    unit: robust SD
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference in chip 1 (C02943C3, mouse 1)
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.78
+  magnitude: 0.0078 robust SD
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D-E; Table 2
+    quote: Under this joint control, all-receiver excesses were 0.0078, −0.0024, and 0.0011 in the 3 chips, with conditional
+      Monte Carlo reference fractions Pref=0.78, 0.91, and 0.99, respectively (Fig.
+  notes: 'Chip 1 (C02943C3, mouse 1, 29 Clu sources): all-receiver excess 0.0078 with conditional Monte Carlo reference fraction
+    Pref = 0.78; not exceptional under strict joint control.'
+- claim_id: PMC13748624.c06
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GAM-adjusted Clu receiver program near-far contrast
+    unit: robust SD
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference in chip 2 (B03018A2, pooled mice 2 and 3)
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.91
+  magnitude: -0.0024 robust SD
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D-E; Table 2
+    quote: Under this joint control, all-receiver excesses were 0.0078, −0.0024, and 0.0011 in the 3 chips, with conditional
+      Monte Carlo reference fractions Pref=0.78, 0.91, and 0.99, respectively (Fig.
+  notes: 'Chip 2 (B03018A2, pooled mice 2 and 3, 419 Clu sources): all-receiver excess -0.0024 with conditional Monte Carlo
+    reference fraction Pref = 0.91; not exceptional under strict joint control.'
+- claim_id: PMC13748624.c07
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GAM-adjusted Clu receiver program near-far contrast
+    unit: robust SD
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference in chip 3 (A03599E2, mouse 4)
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.99
+  magnitude: 0.0011 robust SD
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D-E; Table 2
+    quote: Under this joint control, all-receiver excesses were 0.0078, −0.0024, and 0.0011 in the 3 chips, with conditional
+      Monte Carlo reference fractions Pref=0.78, 0.91, and 0.99, respectively (Fig.
+  notes: 'Chip 3 (A03599E2, mouse 4, 60 Clu sources): all-receiver excess 0.0011 with conditional Monte Carlo reference fraction
+    Pref = 0.99; not exceptional under strict joint control.'
+- claim_id: PMC13748624.c08
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cell-identity-stratified GAM-adjusted Clu receiver program near-far contrast
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference across 6 broad receiver identities
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: text
+  locator:
+    section: Results
+    quote: No identity had a BH-adjusted reference value below 0.05; this descriptive adjustment does not establish false-discovery-rate
+      control.
+  notes: None of the 6 broad receiver identities (astrocyte, endothelial, microglia, oligodendrocyte, OPC, perivascular) had
+    a BH-adjusted reference value below 0.05 in any chip.
+- claim_id: PMC13748624.c09
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: directional amplitude of GAM-adjusted Clu receiver program
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: 1-sided clustered-source reference across 3 Stereo-seq chips
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.13
+      relation: above
+  rests_on: text
+  locator:
+    section: Results
+    quote: Directional amplitudes were also compatible with their 1-sided clustered-source reference (0.93, 0.13, and 0.70;
+      SM5), and quarter-peak radius estimates varied from 200 to 400 μm without a common preferred axis.
+  notes: Directional amplitudes were compatible with the 1-sided clustered-source reference across the 3 chips (Pref = 0.93,
+    0.13, and 0.70), with quarter-peak radius estimates 200 to 400 um and no common preferred axis.
+- claim_id: PMC13748624.c10
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Clu
+      id: ENSMUSG00000022037
+    detail: single-guide CRISPR perturbation targeting Clu
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: GAM-adjusted Clu receiver program contrast in non-overlapping receivers
+  direction: 'null'
+  context_id: ctx_sps
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference excluding receivers within 100 um of other detected guides
+    adjusted_for:
+    - label: receiver identity
+    - label: library size
+    - label: 2D spatial smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.05
+  rests_on: text
+  locator:
+    section: Results
+    quote: As a receiver-selection sensitivity, we excluded receivers within 100 μm of another detected single-guide or multiple-guide
+      cell, retaining the original GAM and reference bank. The 3 reference fractions became 0.35, 0.05, and 0.54; the pooled
+      middle chip lies at the nominal reference boundary in this restricted population. An mSafe-position comparison gave
+      frozen-GAM fractions 0.39, 0.67, and 0.07.
+  notes: Excluding receivers within 100 um of other detected single- or multiple-guide cells gave Pref = 0.35, 0.05, and 0.54
+    across the 3 chips (mSafe-position comparison gave frozen-GAM Pref = 0.39, 0.67, and 0.07), showing sensitivity to placement
+    and eligibility without establishing a Clu-specific effect.
+- claim_id: PMC13748624.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SPF GAM background adjustment with cluster-size source placement
+  task:
+    label: spatial perturbation field calibration and known-effect detection across synthetic scenarios
+  comparison_outcome: standalone
+  metrics:
+  - name: baseline_zero_effect_rejection_rate
+    higher_is_better: false
+    method_value: 0.01
+  - name: unit_effect_detection_rate
+    higher_is_better: true
+    method_value: 0.74
+  - name: disconnected_tissue_zero_effect_rejection_rate
+    higher_is_better: false
+    method_value: 0.1
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  split_notes: '100 repeated datasets per scenario, 199 reference configurations; 95% Wilson CIs: baseline zero-effect 0.18%-5.45%,
+    unit effect 64.6%-81.6%, disconnected tissue 5.5%-17.4%'
+  is_authors_own_method: true
+  context_id: ctx_sim
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Under the baseline zero-effect setting, cluster-size placement with GAM rejected 1/100 datasets (95% Wilson interval
+      0.18% to 5.45%); at unit effect it detected 74/100 (64.6% to 81.6%). Disconnected tissue gave 10/100 zero-effect rejections
+      (5.5% to 17.4%).
+  notes: Across 168 zero-effect scenario/background/reference combinations, 24 Wilson lower limits exceeded 5% (including
+    deliberately mismatched procedures); redrawing the configuration bank under a design-matched source law gave 1 to 7/100
+    zero-effect rejections across 6 settings.
+- claim_id: PMC13748624.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SPF refitted GAM spatial background adjustment
+  task:
+    label: recovery of injected source-aligned exponential field on B03018A2 Clu coordinates
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: preinjection fixed GAM spatial background
+  metrics:
+  - name: retained_contrast_gain_150um_percent
+    higher_is_better: true
+    method_value: 73.7
+  - name: retained_contrast_gain_600um_percent
+    higher_is_better: true
+    method_value: 63.3
+  - name: adjusted_effect_150um
+    higher_is_better: true
+    method_value: 0.469
+    comparator_value: 0.608
+  significance: significant
+  evaluation_split: synthetic_or_simulation
+  split_notes: Deterministic unit-height exponential field injected onto real B03018A2 Clu coordinates and sampled receivers;
+    both fixed and refitted gave Pref = 0.005 (uninjected Pref = 0.775)
+  is_authors_own_method: true
+  context_id: ctx_sps
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: Adding a unit-height response with a 150-μm exponential decay scale produced source-reference-adjusted effects
+      of 0.608 with the preinjection background fixed and 0.469 after refitting background, both Pref=0.005. Refitting retained
+      73.7% of the observed near-far contrast gain before source-reference subtraction at this decay scale and 63.3% at 600
+      μm, demonstrating that adjustment can absorb a genuine source-aligned response.
+  notes: Refitting the spatial GAM absorbed part of a genuine source-aligned response, retaining 73.7% of contrast gain at
+    150 um and 63.3% at 600 um.
+- claim_id: PMC13748624.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SPF GAM/cluster test on observed labels with missed-source direct autonomous expression
+  task:
+    label: zero-extrinsic-field false-positive control under 3.82% receiver contamination (mean guide sensitivity 0.5025)
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: SPF GAM/cluster test without direct autonomous expression (or oracle receivers)
+  metrics:
+  - name: zero_field_rejection_rate
+    higher_is_better: false
+    method_value: 0.33
+    comparator_value: 0.03
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  split_notes: 4-gene negative-binomial count-level simulation across 100 datasets per condition
+  is_authors_own_method: true
+  context_id: ctx_sim
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: At mean guide sensitivity 0.5025, mean receiver contamination was 3.82%. With no extrinsic field, GAM/cluster testing
+      rejected 33/100 observed-label datasets when hidden sources retained a direct expression effect, versus 3/100 after
+      removing that effect; oracle receivers also gave 3/100.
+  notes: With 3.82% receiver contamination by undetected true sources retaining direct autonomous expression changes, zero-field
+    rejections rose to 33/100 versus 3/100 without direct autonomous effects or with oracle receivers.
+- claim_id: PMC13748624.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Squidpy neighborhood enrichment
+    version: 1.6.5
+  task:
+    label: categorical neighborhood adjacency testing around clustered Clu sources on chip B03018A2
+  comparison_outcome: standalone
+  metrics:
+  - name: B03018A2_high_score_receiver_z
+    higher_is_better: false
+    method_value: 4.87
+  - name: B03018A2_low_score_receiver_z
+    higher_is_better: false
+    method_value: -5.81
+  - name: B03018A2_source_source_adjacency_z
+    higher_is_better: false
+    method_value: 26.35
+  significance: not_tested
+  evaluation_split: authors_own_data
+  split_notes: Complete exported B03018A2 chip (419 Clu sources, 119,664 guide-undetected receivers, 6-NN graph, 499 label
+    permutations); strict continuous SPF gave Pref = 0.91
+  is_authors_own_method: false
+  context_id: ctx_sps
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: Results
+    quote: The high-score receiver class, defined by the overall receiver median, was enriched next to Clu sources (native
+      count 1,576; z = 4.87), whereas the low-score class was depleted (1,247; z = −5.81); source-source adjacency was also
+      enriched (130 directed incidences; z = 26.35). The strict continuous-score diagnostic in this chip gave Pref=0.91.
+  notes: Native Squidpy categorical adjacency under random labels gave z = 4.87 for high-score receivers next to Clu sources
+    (count 1,576), z = -5.81 for low-score receivers (1,247), and z = 26.35 for source-source adjacency (130), whereas strict
+    continuous-score SPF gave Pref = 0.91.
+- claim_id: PMC13748624.c15
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Squidpy neighborhood enrichment
+    version: 1.6.5
+  task:
+    label: zero-extrinsic-field categorical adjacency exceedance rate under clustered sources
+  comparison_outcome: standalone
+  metrics:
+  - name: generated_zero_field_exceedance_rate
+    higher_is_better: false
+    method_value: 0.87
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  split_notes: 600 generated cases under ideal guide detection using fixed 2-sided Gaussian z-score rule
+  is_authors_own_method: false
+  context_id: ctx_sim
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    quote: Under its fixed 2-sided Gaussian z-score rule, ideal guide detection produced 87/100 zero-extrinsic-field exceedances,
+      all negative adjacency depletion.
+  notes: Source clustering violates Squidpy's random-label categorical adjacency null, producing 87/100 zero-extrinsic-field
+    exceedances (all negative adjacency depletion) under ideal guide detection.
+- claim_id: PMC13748624.c16
+  subject:
+    kind: measured_outcome
+    label: nearest-source distance from Tgfbr2-null lung tumor lesions
+    unit: um
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: receiver stromal gene-set score
+    unit: robust score units
+  direction: decrease
+  context_id: ctx_pmap
+  comparison:
+    type: multi_level
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  magnitude: 2.10 robust score units
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-D
+    quote: The mean profile around the 4 focal annotations was 2.10 robust score units at 0 to 100 μm, then declined across
+      the successive 100-200, 200-400, and 400-800-μm intervals to 1.18, 0.50 and 0.11, respectively; beyond 800 μm, it was
+      −0.13.
+  notes: 'Mean observed 9-gene stromal profile (Ctgf absent) around the 4 Tgfbr2-null annotations declined across distance
+    bins: 2.10 (0-100 um), 1.18 (100-200 um), 0.50 (200-400 um), 0.11 (400-800 um), and -0.13 (>800 um).'
+- claim_id: PMC13748624.c17
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: receiver stromal near-far contrast (0-200 um vs 400-800 um)
+    unit: robust score units
+  direction: increase
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: within-section KP control lesions in mouse 4 (sections KP-1 and KP-2)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  magnitude: 0.9707 robust score units
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E; Table 2
+    quote: The stromal contrasts were 0.9707 in mouse 4 and 1.6820 in mouse 7; their equal-animal mean was 1.3263 robust score
+      units (Fig.
+  notes: Within-animal mutant-minus-KP near-far stromal contrast in mouse 4 (averaging sections KP-1 and KP-2, 2 focal mutant
+    annotations whose cross-sectional clone independence is unverified) was 0.9707 robust score units.
+- claim_id: PMC13748624.c18
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: receiver stromal near-far contrast (0-200 um vs 400-800 um)
+    unit: robust score units
+  direction: increase
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: within-section KP control lesions in mouse 7 (section KP-4)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  magnitude: 1.6820 robust score units
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E; Table 2
+    quote: The stromal contrasts were 0.9707 in mouse 4 and 1.6820 in mouse 7; their equal-animal mean was 1.3263 robust score
+      units (Fig.
+  notes: Within-animal mutant-minus-KP near-far stromal contrast in mouse 7 (section KP-4, 2 mutant and 4 KP annotations)
+    was 1.6820 robust score units.
+- claim_id: PMC13748624.c19
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: animal-population-level receiver stromal near-far contrast
+    unit: robust score units
+  direction: 'null'
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: KP control lesions under whole-animal sign-flip reference (n=2 animals)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 0.5
+    numerator: 2
+    denominator: 4
+  magnitude: 1.3263 robust score units
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E; Table 2
+    quote: The observed stromal mean and its complete sign reversal have equal absolute magnitude, yielding a 2-sided reference
+      fraction of 2/4=0.50.
+  notes: Although the equal-animal mean stromal contrast was +1.3263 across 2 mice, the 2-sided whole-animal sign-flip reference
+    fraction is 2/4 = 0.50 (4 configurations total), and only 1/14 annotations had a location/composition-matched rigid placement,
+    preventing animal-population confirmation.
+- claim_id: PMC13748624.c20
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: receiver T-cell near-far score contrast
+    measures:
+      kind: cell_type
+      label: T cell
+      id: CL:0000084
+    unit: robust score units
+  direction: 'null'
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: KP control lesions across 2 mice
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  magnitude: -0.1477 robust score units
+  rests_on: text
+  locator:
+    section: Results
+    quote: Corresponding T-cell contrasts were −0.0635 and −0.2319, with mean −0.1477. These 2 observed animals show concordant
+      directions but do not establish a population effect or relative T-cell exclusion.
+  notes: Corresponding T-cell near-far contrasts were -0.0635 (mouse 4) and -0.2319 (mouse 7), equal-animal mean -0.1477;
+    concordant in 2 animals but does not establish population-level relative T-cell exclusion.
+- claim_id: PMC13748624.c21
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: decreases
+  object:
+    kind: rna
+    label: Serpine1
+    id: ENSMUSG00000037411
+  direction: decrease
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: within-section KP control lesions in mouse 7 (receiver near-far contrast)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: Removing each of the 9 measured stromal genes in turn retained positive contrasts in both animals (equal-animal
+      means 1.1775 to 1.5830). Removing all 5 matrix genes left a 4-gene primary score with mean 0.4726; a separately defined
+      5-gene nonmatrix target score also remained positive. Individual Serpine1 and Spp1 contrasts reversed in mouse 7, so
+      aggregate stability does not imply that every gene agrees.
+  notes: While leave-one-gene-out stromal scores stayed positive in both animals (means 1.1775 to 1.5830; 4-gene non-matrix
+    mean 0.4726), the individual Serpine1 near-far contrast reversed direction in mouse 7.
+- claim_id: PMC13748624.c22
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: decreases
+  object:
+    kind: rna
+    label: Spp1
+    id: ENSMUSG00000029304
+  direction: decrease
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: within-section KP control lesions in mouse 7 (receiver near-far contrast)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: Individual Serpine1 and Spp1 contrasts reversed in mouse 7, so aggregate stability does not imply that every gene
+      agrees.
+  notes: Individual Spp1 near-far contrast reversed direction in mouse 7 despite positive aggregate stromal scores.
+- claim_id: PMC13748624.c23
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: decreases
+  object:
+    kind: rna
+    label: Tgfbr2
+    id: ENSMUSG00000032440
+  direction: decrease
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: KP control tumor lesions (source spot expression)
+    adjusted_for:
+    - label: tissue section
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  magnitude: -0.226 OLS coefficient
+  rests_on: text
+  locator:
+    section: Results
+    quote: Section-adjusted ordinary-least-squares fits described lower source Tgfbr2 expression (coefficient −0.226) and
+      higher source TGF-β ligand score (0.531) in mutant annotations.
+  notes: Descriptive section-adjusted OLS fit across 14 annotations nested in 2 animals; no inferential significance claimed.
+- claim_id: PMC13748624.c24
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: Tgfbr2-null genetically labeled lung tumor lesion
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: source TGF-beta ligand gene-set score
+  direction: increase
+  context_id: ctx_pmap
+  comparison:
+    type: two_group
+    comparator:
+      label: KP control tumor lesions
+    adjusted_for:
+    - label: tissue section
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  magnitude: 0.531 OLS coefficient
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: Section-adjusted ordinary-least-squares fits described lower source Tgfbr2 expression (coefficient −0.226) and
+      higher source TGF-β ligand score (0.531) in mutant annotations.
+  notes: Descriptive section-adjusted OLS fit across 4 Tgfbr2-null and 10 KP annotations nested in 2 animals; no inferential
+    significance claimed.
+- claim_id: PMC13748624.c25
+  subject:
+    kind: measured_outcome
+    label: receiver TGF-beta target near-far score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: source TGF-beta ligand gene-set score
+  direction: increase
+  context_id: ctx_pmap
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: tissue section
+    - label: receiver receptor score
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  magnitude: 2.93 OLS coefficient
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B-C
+    quote: The total target coefficient was 1.677, the source-ligand-to-target coefficient was 2.93, and the fitted product
+      of the genotype-to-ligand coefficient (0.531) and that coefficient was 1.556. The matrix product was 2.675, exceeding
+      the total coefficient (Fig.
+  notes: 'Descriptive section-adjusted OLS summary across 14 lesion annotations in 2 animals: total target coefficient 1.677,
+    source-ligand-to-target 2.93, fitted soluble-ligand product 1.556, matrix product 2.675 (exceeding total); authors emphasize
+    these descriptive fits do not identify causal mediation.'
+- claim_id: PMC13748624.c26
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: ATG4A
+      id: ENSG00000101844
+    detail: guide-positive ATG4A capture spots
+  predicate: no_effect_on
+  object:
+    kind: pathway_or_process
+    label: transforming growth factor beta receptor signaling pathway
+    id: GO:0007179
+  direction: 'null'
+  context_id: ctx_pdbit_atg4a
+  comparison:
+    type: two_group
+    comparator:
+      label: cluster-size matched pseudo-source reference in held-out section Bru.LC.8 (block 33-1)
+    adjusted_for:
+    - label: 2D spatial smooth
+    - label: library-size proxy smooth
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.994
+    numerator: 498
+    denominator: 501
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In Perturb-DBiT, a program selected in Bru.LC.6 was frozen before the Bru.LC.8 ATG4A receiver test; the receiver
+      contrast was not exceptional under its source reference (Pref=0.994).
+  notes: 'TGF-beta Hallmark program selected in Bru.LC.6 and frozen for held-out Bru.LC.8 ATG4A receiver test (same block
+    33-1): Pref = 0.994 (498/501 in version-frozen MSigDB 2026.1.Hs audit).'
+- claim_id: PMC13748624.c27
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tgfbr2
+      id: ENSMUSG00000032440
+    detail: guide-positive Tgfbr2 capture spots in liver
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Tgfbr2 target gene-set receiver score
+  direction: 'null'
+  context_id: ctx_pdbit_tgfbr2
+  comparison:
+    type: two_group
+    comparator:
+      label: conditional cluster-size pseudo-source reference in 2 liver sections (block MSTGN3R)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.381
+      relation: above
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The fixed Tgfbr2 program had only 15 and 12 source spots in 2 liver sections from the same published block MSTGN3R;
+      their separate conditional source-placement fractions were Pref=0.381 and 0.614.
+  notes: Fixed 11-gene Tgfbr2 target program evaluated in 2 liver sections (15 and 12 source spots, shared block MSTGN3R)
+    gave separate conditional source-placement fractions Pref = 0.381 and 0.614; not exceptional under reference.
+- claim_id: PMC13748624.c28
+  subject:
+    kind: exposure
+    label: composition-defined myocardial infarction injury core proximity
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: myocardial infarction injury receiver program fields
+  direction: 'null'
+  context_id: ctx_mi
+  comparison:
+    type: two_group
+    comparator:
+      label: patient-level control vs injury comparison (20 patients, 27 sections)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.215
+      relation: above
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: With the myocardial score denominator set to whole-transcriptome counts, the 4 patient-label values ranged from
+      0.215 to 0.588. Patient- or section-level comparisons did not establish a conserved persistent field; different wounds
+      at different times do not identify propagation speed.
+  notes: With whole-transcriptome library denominators, the 4 patient-label exact test p-values ranged from 0.215 to 0.588;
+    no conserved persistent field established.
+- claim_id: PMC13748624.c29
+  subject:
+    kind: exposure
+    label: high-inflammation skin wound proxy core proximity
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: conserved persistent spatial receiver field across wound healing time points
+  direction: 'null'
+  context_id: ctx_skin
+  comparison:
+    type: multi_level
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Patient- or section-level comparisons did not establish a conserved persistent field; different wounds at different
+      times do not identify propagation speed.
+  notes: Cross-sectional section-level exact tests across 5 expression-valid sections (unwounded, day 12, day 21, day 28)
+    were all nonsignificant.
+- claim_id: PMC13748624.c30
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Combined direct + SPF receiver-slope ridge logistic regression (HCC internal LOPO)
+  task:
+    label: prediction of major pathological response to neoadjuvant immunotherapy in paired HCC cohort (LOPO)
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: Direct-features-only ridge logistic regression (HCC internal LOPO)
+  metrics:
+  - name: LOPO_AUC
+    higher_is_better: true
+    method_value: 0.7667
+    comparator_value: 0.9667
+  - name: LOPO_Brier_score
+    higher_is_better: false
+    method_value: 0.2062
+    comparator_value: 0.0664
+  - name: SPF_only_LOPO_AUC
+    higher_is_better: true
+    method_value: 0.0
+  - name: SPF_only_LOPO_Brier_score
+    higher_is_better: false
+    method_value: 0.3652
+  significance: not_tested
+  evaluation_split: cross_validation
+  split_notes: Nested leave-one-patient-out across 11 paired HCC patients (including 1 liver-to-lymph-node sample pair)
+  is_authors_own_method: true
+  context_id: ctx_hcc_paired
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In 11 paired patients, including 1 liver-to-lymph-node sample pair, nested leave-one-patient-out (LOPO) SPF-only
+      AUC was 0.000 with Brier score 0.3652; adding receiver features to direct features worsened internal Brier score from
+      0.0664 to 0.2062 (AUC 0.9667 to 0.7667).
+  notes: Adding SPF receiver-slope features to direct features worsened internal LOPO AUC (0.9667 to 0.7667) and Brier score
+    (0.0664 to 0.2062); SPF-only LOPO AUC was 0.000 (Brier 0.3652).
+- claim_id: PMC13748624.c31
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Combined direct + SPF receiver-slope ridge logistic regression (HCC leave-pair-out)
+  task:
+    label: within-fit pairwise ranking of HCC immunotherapy responders vs nonresponders
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: Direct-features-only ridge logistic regression (HCC leave-pair-out)
+  metrics:
+  - name: leave_pair_out_AUC_11pt
+    higher_is_better: true
+    method_value: 0.867
+    comparator_value: 0.967
+  - name: SPF_only_leave_pair_out_AUC_11pt
+    higher_is_better: true
+    method_value: 0.6
+    comparator_value: 0.967
+  significance: not_tested
+  evaluation_split: cross_validation
+  split_notes: Same-model nested leave-pair-out withholding 1 responder and 1 nonresponder together (30 pairs across 11 patients);
+    restricting to 10 liver-only patients gave SPF 0.625, combined 0.875, direct-only 0.958
+  is_authors_own_method: true
+  context_id: ctx_hcc_paired
+  backed_by:
+  - e12
+  rests_on: text
+  locator:
+    section: Results
+    quote: A same-model nested leave-pair-out sensitivity, withholding 1 responder and 1 nonresponder together, gave SPF AUC
+      0.600 and combined AUC 0.867, below direct-only 0.967.
+  notes: Under nested leave-pair-out sensitivity, both SPF-only (0.600) and combined (0.867) remained below direct-only (0.967).
+- claim_id: PMC13748624.c32
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SPF-only and combined direct + SPF ridge logistic regression (locked external HCC)
+  task:
+    label: locked external prediction of major/complete pathological response after cabozantinib/nivolumab in HCC resections
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: Direct-features-only ridge logistic regression (locked external HCC)
+  metrics:
+  - name: external_SPF_only_AUC
+    higher_is_better: true
+    method_value: 0.6667
+    comparator_value: 0.8333
+  - name: external_combined_AUC
+    higher_is_better: true
+    method_value: 0.5833
+    comparator_value: 0.8333
+  significance: not_tested
+  evaluation_split: held_out_external
+  split_notes: 7 locked external HCC resection specimens (GSE238264; 4 responders, 3 nonresponders)
+  is_authors_own_method: true
+  context_id: ctx_hcc_ext
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In 7 locked external resections [40], SPF-only and combined-model AUCs were 0.6667 and 0.5833, versus 0.8333 for
+      direct features.
+  notes: Both SPF-only (AUC 0.6667) and combined (AUC 0.5833) underperformed direct-only (AUC 0.8333) in locked external validation.
+- claim_id: PMC13748624.c33
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SPF-only ridge logistic regression (locked external HCC calibration and common-denominator sensitivity)
+  task:
+    label: locked external probability calibration and common-library-denominator sensitivity in HCC resections
+  comparison_outcome: underperforms
+  comparator:
+    kind: method
+    label: Training-prevalence baseline (Brier 0.2586)
+  metrics:
+  - name: external_SPF_Brier_score
+    higher_is_better: false
+    method_value: 0.2647
+    comparator_value: 0.2586
+  - name: external_common_denom_SPF_Brier_score
+    higher_is_better: false
+    method_value: 0.2611
+    comparator_value: 0.2586
+  - name: external_common_denom_SPF_AUC
+    higher_is_better: true
+    method_value: 0.75
+  - name: external_common_denom_combined_AUC
+    higher_is_better: true
+    method_value: 0.583
+  significance: not_tested
+  evaluation_split: held_out_external
+  split_notes: 7 locked external HCC resection specimens harmonized to 35 shared program genes and 17,779-gene common library
+    denominator
+  is_authors_own_method: true
+  context_id: ctx_hcc_ext
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    quote: Primary external AUCs were unchanged; SPF Brier error was 0.2647, slightly worse than the training-prevalence baseline
+      of 0.2586 despite outperforming the direct model's probability error. A fixed 17,779-gene common-library-denominator
+      sensitivity gave an external SPF AUC of 0.750, but its Brier score (0.2611) still exceeded that baseline; combined AUC
+      remained 0.583.
+  notes: External SPF Brier score (0.2647, and 0.2611 under 17,779-gene common denominator) remained worse than the training-prevalence
+    baseline (0.2586), and combined AUC remained 0.583.
