@@ -1,5 +1,631 @@
 schema_version: "0.4"
 paper_id: "PMC13759317"
-models: []
-contexts: [{context_id: ctx1, taxon: "NCBITaxon:9606", anatomy: [], cell_type: [], model_system: human_in_vivo, sex: mixed, age_or_stage: adult}]
-experiments: [{experiment_id: e01, locator: "Figure 1A", assay: "UNRESOLVED:RT-qPCR", design: case_control, context_id: ctx1, reported_n: 40, reported_unit: patient, data_availability: {kind: not_deposited, accession_or_file: null}}]
+models:
+- model_id: m1
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: RBP-MCP fusions
+    detail: MCP-fused RBP library tethering screen, 730 RBPs
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m2
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: RBM15
+      id: ENSG00000162775
+    detail: RBM15 overexpression in HEK293T cells
+  - action: knockdown
+    entity:
+      kind: gene
+      label: RBM15
+      id: ENSG00000162775
+    detail: siRBM15 knockdown
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  strain_or_population: "HeLa cells, RBP tethering screens"
+  disease_state:
+    kind: disease
+    label: cervical cancer
+    id: MONDO:0004779
+  model_id: m1
+- context_id: ctx_n2a_mouse
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: N2A
+  strain_or_population: "N2A mouse neuroblastoma cells, mouse Rbm15 OE and knockdown"
+  disease_state: null
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  strain_or_population: "HEK293T cells, secondary screens and endogenous circRNA studies"
+  disease_state: null
+  model_id: m2
+experiments:
+- experiment_id: e01
+  locator: Figure 1b-d
+  assay: UNRESOLVED:luciferase assay and qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: YTHDF2
+        id: ENSG00000198911
+      detail: YTHDF2-MCP tethering
+    delivery: {mode: in_culture}
+- experiment_id: e02
+  locator: Figure 1e
+  assay: UNRESOLVED:luciferase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: zinc-finger transcription factors
+      detail: 8 zinc-finger-containing transcription factors tethered as negative controls
+    delivery: {mode: in_culture}
+- experiment_id: e03
+  locator: Figure 1f
+  assay: UNRESOLVED:arrayed luciferase assay screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBP-MCP fusions
+      detail: 730 RBPs (846 isoforms) tethered via MCP
+- experiment_id: e04
+  locator: Figure 1g-i
+  assay: UNRESOLVED:luciferase assay and qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBP-MCP fusions
+      detail: top candidates in secondary screen
+    delivery: {mode: in_culture}
+- experiment_id: e05
+  locator: Extended Data Figure 1o-q
+  assay: UNRESOLVED:exo-circFirefly luciferase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CNOT7
+        id: ENSG00000087053
+      detail: CNOT7 and DCP1A tethering on in vitro-synthesized circRNA
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DCP1A
+        id: ENSG00000100591
+      detail: DCP1A tethering
+    delivery: {mode: in_culture}
+- experiment_id: e06
+  locator: Figure 2a-d
+  assay: UNRESOLVED:luciferase assay and qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LARP4B
+        id: ENSG00000237275
+      detail: LARP4B tethering on exo-circFirefly
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ANXA2
+        id: ENSG00000182718
+      detail: ANXA2 isoform tethering
+    delivery: {mode: in_culture}
+- experiment_id: e07
+  locator: Figure 2e-g
+  assay: UNRESOLVED:luciferase assay with PV and CrPV IRES
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LARP4B
+        id: ENSG00000237275
+      detail: LARP4B tethering across IRES elements
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ANXA2
+        id: ENSG00000182718
+      detail: ANXA2 tethering
+    delivery: {mode: in_culture}
+- experiment_id: e08
+  locator: Figure 3a,b
+  assay: UNRESOLVED:exo-circFirefly luciferase screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBP-MCP fusions
+      detail: 50 cytoplasmic RBPs screened
+    delivery: {mode: in_culture}
+- experiment_id: e09
+  locator: Figure 3c,d
+  assay: UNRESOLVED:luciferase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NUFIP2
+        id: ENSG00000157765
+      detail: candidate RBP tethering in HepG2 and U2OS
+    delivery: {mode: in_culture}
+- experiment_id: e10
+  locator: Figure 3e
+  assay: UNRESOLVED:co-immunoprecipitation western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LARP4B
+        id: ENSG00000237275
+      detail: V5 pulldown of LARP4B
+    delivery: {mode: in_culture}
+- experiment_id: e11
+  locator: Figure 3f,g
+  assay: UNRESOLVED:eCLIP and RIP-circRNA sequencing
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: LARP4B
+        id: ENSG00000237275
+      detail: endogenous LARP4B eCLIP target profiling
+    delivery: {mode: in_culture}
+- experiment_id: e12
+  locator: Figure 3h,i
+  assay: UNRESOLVED:luciferase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: rna
+        label: 50U and 49A circRNA reporters
+      detail: poly(A)/poly(U) sequences replace MS2 hairpins
+    delivery: {mode: in_culture}
+- experiment_id: e13
+  locator: Figure 4a
+  assay: UNRESOLVED:circRNA sequencing after RBP perturbation
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: OE of 13 RBPs
+    - action: knockdown
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: siRNA knockdown of 13 RBPs
+- experiment_id: e14
+  locator: Figure 4b,c
+  assay: UNRESOLVED:luciferase assay and fractionation qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15-MCP tethering
+- experiment_id: e15
+  locator: Figure 4d-f
+  assay: UNRESOLVED:qPCR and fractionation qPCR
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15 OE
+    - action: knockdown
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: siRBM15
+- experiment_id: e16
+  locator: Figure 4h,i
+  assay: UNRESOLVED:luciferase assay and qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15 truncations
+      detail: ΔRRM1, Δall RRM, ΔSPOC, RRM2/3, disordered, SPOC constructs
+    delivery: {mode: in_culture}
+- experiment_id: e17
+  locator: Figure 5a,b
+  assay: UNRESOLVED:RIP-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15 RIP-qPCR enrichment profiling
+- experiment_id: e18
+  locator: Figure 5d,e
+  assay: UNRESOLVED:minigene qPCR
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: rna
+        label: circYTHDF3 minigene
+      detail: RBM15 binding site deletions Δ12, Δ34, Δ1234
+    delivery: {mode: in_culture}
+- experiment_id: e19
+  locator: Figure 5f,g
+  assay: UNRESOLVED:qPCR with dCasRx blocking
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: dCasRx
+      detail: dCasRx tethered to RBM15 binding sites
+    delivery: {mode: in_culture}
+- experiment_id: e20
+  locator: Figure 5h,i
+  assay: UNRESOLVED:qPCR with ASO blocking
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: steric-blocking ASOs
+      detail: antisense oligonucleotides targeting RBM15 binding sites
+    delivery: {mode: in_culture}
+- experiment_id: e21
+  locator: Figure 5j
+  assay: UNRESOLVED:affinity pulldown mass spectrometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15 AP-MS interactome
+- experiment_id: e22
+  locator: Figure 5k,l
+  assay: UNRESOLVED:qPCR after SRSF1 depletion
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000161547
+      detail: ASO gapmers targeting SRSF1
+    delivery: {mode: in_culture}
+- experiment_id: e23
+  locator: Figure 6a-c
+  assay: UNRESOLVED:AP-MS and co-IP
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15-V5 pulldown
+- experiment_id: e24
+  locator: Figure 6d,e
+  assay: UNRESOLVED:immunofluorescence
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 10
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15 OE
+- experiment_id: e25
+  locator: Figure 6f,g
+  assay: UNRESOLVED:fractionation qPCR rescue assay
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBM15
+        id: ENSG00000162775
+      detail: RBM15 OE
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IGF2BP1
+        id: ENSG00000159217
+      detail: IGF2BP1 rescue at 1:9 ratio
+    delivery: {mode: in_culture}
+- experiment_id: e26
+  locator: Figure 7d,e
+  assay: UNRESOLVED:qPCR in N2A mouse cells
+  design: non_randomised_intervention
+  context_id: ctx_n2a_mouse
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rbm15
+        id: ENSMUSG00000030256
+      detail: mouse RBM15 OE
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Rbm15
+        id: ENSMUSG00000030256
+      detail: mouse Rbm15 knockdown
+    delivery: {mode: in_culture}
+- experiment_id: e27
+  locator: Figure 7f-h
+  assay: UNRESOLVED:fly circRNA sequencing
+  design: non_randomised_intervention
+  context_id: ctx_hek293
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: nito
+      detail: Drosophila nito RNAi
+    - action: overexpression
+      entity:
+        kind: gene
+        label: nito
+      detail: nito GOF
+    delivery: {mode: in_culture}

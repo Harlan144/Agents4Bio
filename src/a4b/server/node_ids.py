@@ -50,6 +50,11 @@ _PERTURB_NODE_ID_RE = re.compile(
     rf"(?:knockout|knockdown|overexpression|mutation|treatment|other) ({_PARTICIPANT_KINDS}):(.+)$"
 )
 _GENE_SET_INNER_RE = re.compile(r"^[A-Za-z0-9_.-]{1,32}:[A-Za-z0-9_.-]{1,80}$")
+_PAPER_SCOPED_NODE_ID_RE = re.compile(
+    rf"^(?:PMC[0-9A-Z_]+|PMID[0-9]+|DOI_[A-Za-z0-9_]+):"
+    rf"(?:({_PARTICIPANT_KINDS}):(.+)|"
+    rf"perturbation:(?:knockout|knockdown|overexpression|mutation|treatment|other) ({_PARTICIPANT_KINDS}):(.+))$"
+)
 
 
 def has_unsafe_text_chars(val: str) -> bool:
@@ -126,3 +131,25 @@ def is_valid_node_id(raw_node: str | None) -> bool:
     ):
         return True
     return False
+
+
+def is_paper_scoped_node_id(raw_node: str | None) -> bool:
+    """Return True if `raw_node` is a paper-scoped node ID with a safe non-empty trimmed suffix."""
+    if raw_node is None or not isinstance(raw_node, str):
+        return False
+    if not raw_node or len(raw_node) > 256 or raw_node != raw_node.strip() or has_unsafe_text_chars(raw_node):
+        return False
+    if ".." in raw_node or "/" in raw_node or "\\" in raw_node:
+        return False
+    match = _PAPER_SCOPED_NODE_ID_RE.fullmatch(raw_node)
+    if match is None:
+        return False
+    suffix = match.group(2) if match.group(2) is not None else match.group(4)
+    return bool(suffix) and suffix == suffix.strip()
+
+
+def is_valid_node_lookup_id(raw_node: str | None) -> bool:
+    """Return True if `raw_node` is a trimmed canonical node/registry ID or paper-scoped free-text node ID."""
+    if raw_node is None or not isinstance(raw_node, str) or raw_node != raw_node.strip():
+        return False
+    return is_valid_node_id(raw_node) or is_paper_scoped_node_id(raw_node)
