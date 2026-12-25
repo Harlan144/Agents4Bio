@@ -1,0 +1,634 @@
+schema_version: '0.4'
+paper_id: PMC13262130
+models: []
+contexts:
+- context_id: ctx_human_ndd
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: neurodevelopmental disorder
+    id: MONDO:0700092
+- context_id: ctx_mouse_germline
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: embryonic to postnatal
+  disease_state: healthy
+- context_id: ctx_mouse_cortex_l5_pv
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: cortical layer V/VI
+    id: UBERON:8440002
+  cell_type:
+  - kind: cell_type
+    label: parvalbumin-expressing GABAergic interneuron
+    id: CL:0011005
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal
+  disease_state: healthy
+- context_id: ctx_mouse_hipp_aav
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_mixed
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal weeks 4 to 8
+  disease_state: healthy
+- context_id: ctx_mouse_dg
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal
+  disease_state: healthy
+- context_id: ctx_mouse_male_behav
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_brain_pv
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: hippocampus
+    id: UBERON:0001954
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  - kind: anatomy
+    label: motor cortex
+    id: UBERON:0001384
+  cell_type:
+  - kind: cell_type
+    label: parvalbumin-expressing GABAergic interneuron
+    id: CL:0011005
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: postnatal
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Table 1
+  assay: UNRESOLVED:variant pathogenicity annotation
+  design: in_silico_reanalysis
+  context_id: ctx_human_ndd
+  reported_n: 18
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 2A-B
+  assay: UNRESOLVED:protein structural molecular modeling
+  design: simulation
+  context_id: ctx_human_ndd
+  reported_n: 17
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: 6GME
+    repository: PDB
+    use: reused
+    described_as: crystal structure of human SUPT6H SH2 domain (residues 1338-1519)
+    source_kind: repository
+    locatable: true
+  - dataset_id: 7OOP
+    repository: PDB
+    use: reused
+    described_as: cryo-EM structure of human RNA polymerase II transcription-coupled DNA repair complex containing SPT6 (residues 284-1287)
+    source_kind: repository
+    locatable: true
+  - dataset_id: Q7KZ85
+    repository: AlphaFold Protein Structure Database
+    use: reused
+    described_as: AlphaFold predicted full-length human SUPT6H 3D structure
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Results (Generation of a knockout mouse model for Supt6)
+  assay: UNRESOLVED:genotyping of progeny
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_germline
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: germline heterozygous deletion of Supt6 exons 3-7 via whole-body Cre deleter
+    delivery:
+      mode: germline
+  reported_n: '>40'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 3B
+  assay: EFO:0010965
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cortex_l5_pv
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 3C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cortex_l5_pv
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Supplementary Fig. 2
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hipp_aav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: hippocampal AAV5-hSyn-Cre-GFP-mediated conditional deletion of Supt6 exons 3-7 in Supt6fl/fl mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: hippocampus
+        id: UBERON:0001954
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 4A-C
+  assay: UNRESOLVED:limb-clasping and gait analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 4D
+  assay: UNRESOLVED:Racine scale behavioral seizure scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 4D
+  assay: UNRESOLVED:Racine scale behavioral seizure scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 4E-F
+  assay: UNRESOLVED:Timm staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dg
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 4G
+  assay: OBI:0200194
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 13
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 4G
+  assay: OBI:0200194
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 46
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 4H-I
+  assay: UNRESOLVED:brain weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mixed
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 5A
+  assay: UNRESOLVED:open field test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 5B
+  assay: UNRESOLVED:tail suspension test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 5C
+  assay: UNRESOLVED:forced swim test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 5D
+  assay: UNRESOLVED:sucrose splash test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 5E
+  assay: UNRESOLVED:novelty-suppressed feeding test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 5F
+  assay: UNRESOLVED:nest-building test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 5G
+  assay: UNRESOLVED:sucrose preference test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_male_behav
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 12-15 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 6A-B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_pv
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: heterozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (heterozygous Supt6 cKOPV)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 6A-B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_pv
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Supt6
+      id: ENSMUSG00000002052
+    detail: homozygous conditional deletion of Supt6 exons 3-7 in PV-expressing GABAergic interneurons (homozygous Supt6 cKOPV; ~50% Supt6 reduction)
+    delivery:
+      mode: conditional
+      driver:
+        label: Pvalb-Cre
+        cell_type:
+        - kind: cell_type
+          label: parvalbumin-expressing GABAergic interneuron
+          id: CL:0011005
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

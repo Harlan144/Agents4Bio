@@ -1,0 +1,493 @@
+schema_version: '0.4'
+paper_id: PMC13307568
+models:
+- model_id: m_mouse_pcsk9_hfd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: rAAV8-mediated hepatic Pcsk9 overexpression combined with high-cholesterol diet in EC-RiboTag mice
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To study the effects of endothelial cell activation and inflammation on the expression of endothelial smORFs in vivo, endothelial cell-specific (EC)-RiboTag mice were made hypercholesterolaemic using a combination of the recombinant adeno-associated virus (rAAV)-mediated hepatic overexpression of proprotein convertase subtilisin/kexin type 9 and a high-cholesterol diet.
+- model_id: m_mouse_apoe_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: germline Apoe knockout mice fed a high-fat diet
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: The expression of miP-PSTPIP2 was also increased in ligated carotid arteries from ApoE−/− mice fed a high-fat diet, a second model of hypercholesterolaemia and disturbed flow-induced endothelial cell activation (Figure 5H).
+contexts:
+- context_id: ctx_mouse_ec_homeo
+  taxon: NCBITaxon:10090
+  strain_or_population: EC-RiboTag (Cdh5-CreERT2 x Rpl22HA/HA, C57BL/6J background)
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  - kind: anatomy
+    label: aortic arch
+    id: UBERON:0001508
+  - kind: anatomy
+    label: thoracic aorta
+    id: UBERON:0001515
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8-9 weeks at tamoxifen induction; harvested 10 days after last injection
+  disease_state: healthy
+- context_id: ctx_mouse_carotid_pcsk9
+  model_id: m_mouse_pcsk9_hfd
+  taxon: NCBITaxon:10090
+  strain_or_population: EC-RiboTag (Cdh5-CreERT2 x Rpl22HA/HA, C57BL/6J background)
+  anatomy:
+  - kind: anatomy
+    label: carotid artery endothelium
+    id: UBERON:0019189
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult; 7 days post partial carotid artery ligation
+  disease_state: null
+- context_id: ctx_mouse_carotid_apoe
+  model_id: m_mouse_apoe_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: carotid artery endothelium
+    id: UBERON:0019189
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks; 2 days post partial carotid artery ligation
+  disease_state: null
+- context_id: ctx_huvec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical vein endothelium
+    id: UBERON:0007777
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: newborn (primary HUVEC, passage <= 4)
+  disease_state: healthy
+- context_id: ctx_human_serum_tash
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hypertrophic obstructive cardiomyopathy
+    id: MONDO:0005045
+- context_id: ctx_human_carotid_plaque
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery endothelium
+    id: UBERON:0019189
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_human_in_silico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_eahy926
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  cell_line:
+    kind: cell_line
+    label: EA.hy926
+    id: CVCL_3901
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 2A
+  assay: OBI:0001271
+  design: cross_sectional
+  context_id: ctx_mouse_ec_homeo
+  reported_n: 5-6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE195453
+  datasets:
+  - dataset_id: GSE195453
+    repository: GEO
+    use: deposited
+    described_as: Total RNA-seq and RiboTag RNA-seq of murine and human endothelial cells under homeostatic and inflammatory conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2B-E
+  assay: OBI:0003781
+  design: cross_sectional
+  context_id: ctx_mouse_ec_homeo
+  reported_n: 5-6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD032109
+  datasets:
+  - dataset_id: PXD032109
+    repository: ProteomeXchange
+    use: deposited
+    described_as: Murine endothelial cell microproteome from lung, heart, aortic arch, and thoracic aorta of EC-RiboTag mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 3A-D
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid_pcsk9
+  reported_n: 5
+  reported_unit: population
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: partial left carotid artery ligation
+    detail: partial ligation of the left carotid artery to induce disturbed flow and endothelial activation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: carotid artery
+        id: UBERON:0005396
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE195453
+  datasets:
+  - dataset_id: GSE195453
+    repository: GEO
+    use: deposited
+    described_as: Total RNA-seq and RiboTag RNA-seq of murine and human endothelial cells under homeostatic and inflammatory conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 3D-F
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid_pcsk9
+  reported_n: 5
+  reported_unit: population
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: partial left carotid artery ligation
+    detail: partial ligation of the left carotid artery to induce disturbed flow and endothelial activation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: carotid artery
+        id: UBERON:0005396
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD031363
+  datasets:
+  - dataset_id: PXD031363
+    repository: ProteomeXchange
+    use: deposited
+    described_as: Murine endothelial cell microproteome from ligated LCA vs non-ligated RCA of EC-RiboTag mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 4A-C
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSG00000125538
+    detail: interleukin-1beta stimulation of primary human umbilical vein endothelial cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE195453
+  datasets:
+  - dataset_id: GSE195453
+    repository: GEO
+    use: deposited
+    described_as: Total RNA-seq and RiboTag RNA-seq of murine and human endothelial cells under homeostatic and inflammatory conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Figure 4E-G
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSG00000125538
+    detail: interleukin-1beta stimulation of primary human umbilical vein endothelial cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD031328
+  datasets:
+  - dataset_id: PXD031328
+    repository: ProteomeXchange
+    use: deposited
+    described_as: Human endothelial cell intracellular microproteome under homeostasis and IL-1beta stimulation
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD032004
+    repository: ProteomeXchange
+    use: deposited
+    described_as: Released extracellular human endothelial cell microproteins in conditioned media
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 4D
+  assay: OBI:0003781
+  design: non_randomised_intervention
+  context_id: ctx_human_serum_tash
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: transcoronary ablation of septal hypertrophy (TASH)
+    detail: catheter interventional septal myocardial ablation in patients with hypertrophic obstructive cardiomyopathy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD032005
+  datasets:
+  - dataset_id: PXD032005
+    repository: ProteomeXchange
+    use: deposited
+    described_as: Human serum microproteome before and 4 hours after TASH in hypertrophic obstructive cardiomyopathy patients
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 4H-I
+  assay: UNRESOLVED:NetMHCpan 4.1 HLA class I binding prediction
+  design: in_silico_reanalysis
+  context_id: ctx_human_in_silico
+  reported_n: 2179
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S13
+- experiment_id: e09
+  locator: Figure 4J-L
+  assay: UNRESOLVED:cross-species amino acid homology and co-regulation analysis
+  design: comparative_phylogenetic
+  context_id: ctx_human_in_silico
+  reported_n: 2179
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S14
+- experiment_id: e10
+  locator: Figure 5B, 5D, 5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 4-5
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PSTPIP2
+      id: ENSG00000152229
+    detail: siRNA targeting PSTPIP2 transcript (48 h)
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5C, 5E, 5G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_huvec
+  reported_n: 4-5
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-1β
+      id: ENSG00000125538
+    detail: interleukin-1beta stimulation of primary human umbilical vein endothelial cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 5H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid_apoe
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: partial left carotid artery ligation
+    detail: partial ligation of the left carotid artery to induce disturbed flow and endothelial activation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: carotid artery
+        id: UBERON:0005396
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5I
+  assay: EFO:0022944
+  design: case_series
+  context_id: ctx_human_carotid_plaque
+  reported_n: 11
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 6B-E
+  assay: OBI:0003659
+  design: controlled_laboratory_experiment
+  context_id: ctx_eahy926
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: endothelial smORF and overlapping parent gene CRISPR library
+      defined_as: 5818 gRNAs targeting 2793 smORFs, 6681 gRNAs targeting 2107 overlapping genes, and 94 intergenic controls
+    detail: pooled lentiviral CRISPR/Cas9 knockout screen over 10 cell doublings (~14 days)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S16
+- experiment_id: e15
+  locator: Figure 6H-I
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_eahy926
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: uORF-RIPK2
+    detail: CRISPR/Cas9 knockout targeting uORF-RIPK2 versus RIPK2 canonical CDS
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 6J-M
+  assay: OBI:0003759
+  design: controlled_laboratory_experiment
+  context_id: ctx_eahy926
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: validated candidate smORFs vs parent CDSs
+      defined_as: uORF-BRD3OS/BRD3OS, uORF-TSHZ1/TSHZ1, intORF-ARHGAP44/ARHGAP44, uoORF-ENST00000848558/chr4:113981296
+    detail: individual lentiviral CRISPR/Cas9 knockout assayed by propidium iodide staining (11 days post-transduction, 5 days PI)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
