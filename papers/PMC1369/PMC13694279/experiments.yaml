@@ -1,0 +1,845 @@
+schema_version: '0.4'
+paper_id: PMC13694279
+models:
+- model_id: m_vgll4_oe
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  delivery:
+    mode: conditional
+    driver:
+      label: LAP-tTA
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated fatty liver disease
+      id: MONDO:0013209
+    quote: Hepatocyte-specific overexpression of Vgll4 induces hepatic steatosis, insulin resistance, and inflammation, whereas
+      its knockout protects mice from HFD-induced metabolic dysfunction.
+- model_id: m_vgll4_hko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  delivery:
+    mode: conditional
+    driver:
+      label: Mx1-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_human_gse
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated fatty liver disease
+    id: MONDO:0013209
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated fatty liver disease
+    id: MONDO:0013209
+- context_id: ctx_mouse_oe
+  taxon: NCBITaxon:10090
+  model_id: m_vgll4_oe
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_oe_hep
+  taxon: NCBITaxon:10090
+  model_id: m_vgll4_oe
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_hko
+  taxon: NCBITaxon:10090
+  model_id: m_vgll4_hko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_l02
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: L-02
+    id: CVCL_6926
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+- context_id: ctx_aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure EV1A
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_gse
+  reported_n: 216
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE135251
+  datasets:
+  - dataset_id: GSE135251
+    repository: GEO
+    use: reused
+    described_as: RNA-seq transcriptomic profiling of 216 human liver biopsies across the MAFLD/MASH spectrum
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure EV1B,C; Figure EV2Q,R; Figure 6S
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 12
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e03
+  locator: Figure EV1D
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e04
+  locator: Figure EV1E,F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+    time:
+      value: 16
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e05
+  locator: Figure 1A-H; Appendix Figure S1C,D
+  assay: UNRESOLVED:physiological and serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 16
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e06
+  locator: Figure 1I; Figure 2G; Appendix Figure S2A-C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e07
+  locator: Figure 1J; Figure 2H; Figure 5B; Appendix Figure S1E
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e08
+  locator: Figure 1K,L; Figure 2C-F; Figure EV4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e09
+  locator: Figure 1M; Figure 4F; Figure 5A
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe_hep
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: CRA032116
+  datasets:
+  - dataset_id: CRA032116
+    repository: GSA
+    use: deposited
+    described_as: RNA-seq of primary hepatocytes from LAP-tTA; TetO-Vgll4 and TetO-Vgll4 control mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Figure 2A,B
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e11
+  locator: Appendix Figure S3B-F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+    detail: adenovirus-mediated (ADV-Vgll4)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e12
+  locator: Figure 3B-H; Appendix Figure S4B,C
+  assay: UNRESOLVED:physiological and serum biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  reported_n: 14
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e13
+  locator: Figure 3I,S
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e14
+  locator: Figure 3J,K,O-R
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e15
+  locator: Figure 3L; Figure EV3C; Appendix Figure S4D
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e16
+  locator: Figure 3M,N
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e17
+  locator: Appendix Figure S5B-F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+    detail: AAV2/8-TBG-Cre-mediated hepatocyte deletion
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e18
+  locator: Appendix Figure S6A-I
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: VGLL4
+      id: ENSG00000144560
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e19
+  locator: Appendix Figure S6A-I
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: VGLL4
+      id: ENSG00000144560
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e20
+  locator: Figure 4A,B; Figure EV2A,D,E
+  assay: UNRESOLVED:RT-qPCR and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TEAD1-4
+    detail: shTEADs targeting TEAD1-4
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e21
+  locator: Figure 4D,E
+  assay: UNRESOLVED:RT-qPCR and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: VGLL4
+      id: ENSG00000144560
+    detail: TDU domain deletion (VGLL4-DeltaTDU)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e22
+  locator: Figure EV2I,J
+  assay: UNRESOLVED:RT-qPCR and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CEBPA
+      id: ENSG00000245848
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e23
+  locator: Figure 4G,I,J,L; Figure EV2H,K,L; Figure EV4E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e24
+  locator: Figure 4K; Figure EV5A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e25
+  locator: Figure EV2M-P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e26
+  locator: Figure EV2O,P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e27
+  locator: Figure 5C,I,J,O; Figure EV3I,J
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e28
+  locator: Figure 5D,E
+  assay: UNRESOLVED:RT-qPCR and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PDK4
+      id: ENSG00000004799
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e29
+  locator: Figure 5F,G; Figure EV3D
+  assay: UNRESOLVED:RT-qPCR and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PDK4
+      id: ENSG00000004799
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e30
+  locator: Figure 5H; Figure EV4F
+  assay: EFO:0002692
+  design: in_silico_reanalysis
+  context_id: ctx_aml12
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSM3019324
+  datasets:
+  - dataset_id: GSM3019324
+    repository: GEO
+    use: reused
+    described_as: Public TEAD4 ChIP-seq track showing binding at the Pdk4 promoter
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSM4066438
+    repository: GEO
+    use: reused
+    described_as: Public CEBPA ChIP-seq track showing binding at the Pdk4 promoter
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSM1331248
+    repository: GEO
+    use: reused
+    described_as: Public YAP ChIP-seq track showing binding at the Pdk4 promoter
+    source_kind: repository
+    locatable: true
+- experiment_id: e31
+  locator: Figure 5L-N; Figure EV3E-G; Figure EV4I,J
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e32
+  locator: Figure EV3H
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Vgll4
+      id: ENSMUSG00000030315
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: CRA042790
+  datasets:
+  - dataset_id: CRA042790
+    repository: GSA
+    use: deposited
+    described_as: TEAD4 CUT&Tag profiling in wild-type and Vgll4-knockdown AML12 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e33
+  locator: Figure EV4B-D,G,H
+  assay: UNRESOLVED:RT-qPCR, Western blot, and lipid staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YAP1
+      id: ENSG00000137693
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e34
+  locator: Figure 6B-I
+  assay: UNRESOLVED:physiological, histological, and biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pdk4
+      id: ENSMUSG00000019577
+    detail: AAV2/8-shPdk4
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e35
+  locator: Figure 6J-L,O-R
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pdk4
+      id: ENSMUSG00000019577
+    detail: AAV2/8-shPdk4
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e36
+  locator: Figure 6M,N
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pdk4
+      id: ENSMUSG00000019577
+    detail: AAV2/8-shPdk4
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e37
+  locator: Figure EV5C-J
+  assay: UNRESOLVED:physiological, histological, and biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Super-TDU
+      description: peptide mimicking VGLL4 tandem Tondu domains that disrupts VGLL4-TEAD4 interaction
+    detail: adenovirus-delivered Super-TDU (ADV-Super-TDU)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e38
+  locator: Figure EV5K,L
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Super-TDU
+      description: peptide mimicking VGLL4 tandem Tondu domains that disrupts VGLL4-TEAD4 interaction
+    detail: adenovirus-delivered Super-TDU (ADV-Super-TDU)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e39
+  locator: Figure 7B-J
+  assay: UNRESOLVED:physiological, histological, and biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Super-TDU
+      description: peptide mimicking VGLL4 tandem Tondu domains that disrupts VGLL4-TEAD4 interaction
+    detail: adenovirus-delivered Super-TDU (ADV-Super-TDU)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
+- experiment_id: e40
+  locator: Figure 7K; Figure EV5M
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Super-TDU
+      description: peptide mimicking VGLL4 tandem Tondu domains that disrupts VGLL4-TEAD4 interaction
+    detail: adenovirus-delivered Super-TDU (ADV-Super-TDU)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44319-026-00934-x
