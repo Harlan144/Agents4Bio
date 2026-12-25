@@ -1,0 +1,1341 @@
+schema_version: '0.4'
+paper_id: PMC12846014
+claims:
+- claim_id: PMC12846014.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: tRACE-CAR CRISPR-Cas9 RNP + AAV6 TRAC knock-in
+  task:
+    label: Site-specific TRAC TCR knockout and CAR-reporter integration in primary human T cells
+  comparison_outcome: standalone
+  metrics:
+  - name: TCR_knockout_efficiency_percent
+    higher_is_better: true
+    method_value: 90.0
+  - name: CAR_positive_TCR_negative_percent
+    higher_is_better: true
+    method_value: 75.0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_human_tcells
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C, 1D, 1E, 1H, 1I
+    quote: Overall, comparable results were obtained when switching either the CAR or reporter gene, achieving >90% efficiency
+      in knocking out TCR and rendering 70-80% CAR+TCR- cells (Figure 1C-D, H).
+  notes: Achieved >90% TCR knockout and 70-81% CAR+TCR- cells across CD19CAR and HER2CAR with GFP, AkaLuc, or NIS reporters;
+    confirmed by TRAC junction PCR.
+- claim_id: PMC12846014.c02
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-reporter T cell
+      id: CL:0000084
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: target tumor cell lysis
+    unit: '%'
+  direction: increase
+  context_id: ctx_nalm6_coculture
+  comparison:
+    type: dose_response
+    comparator:
+      label: naive T cells
+    dose:
+      min: 0.5
+      max: 2.0
+      unit: E:T ratio
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1F, 1G
+    quote: Cytotoxicity assays of CD19-positive leukemia (Figure 1F-G) or HER-positive ovarian cancer cells (Figure 1J-K)
+      expressing Firefly luciferase showed that T cells engineered with either CAR construct performed well in vitro, effectively
+      killing cancer cells regardless of the reporter gene co-expressed.
+  notes: CD19CAR-GFP, CD19CAR-AkaLuc, and CD19CAR-NIS T cells all lysed NALM6-Fluc leukemia cells across 0.5:1 to 2:1 E:T
+    ratios (p < 0.0001 at 2:1 E:T vs naive T cells and TRAC RNP).
+- claim_id: PMC12846014.c03
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-reporter T cell
+      id: CL:0000084
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: target tumor cell lysis
+    unit: '%'
+  direction: increase
+  context_id: ctx_skov3_coculture
+  comparison:
+    type: dose_response
+    comparator:
+      label: naive T cells
+    dose:
+      min: 1.0
+      max: 4.0
+      unit: E:T ratio
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1J, 1K
+    quote: Cytotoxicity assays of CD19-positive leukemia (Figure 1F-G) or HER-positive ovarian cancer cells (Figure 1J-K)
+      expressing Firefly luciferase showed that T cells engineered with either CAR construct performed well in vitro, effectively
+      killing cancer cells regardless of the reporter gene co-expressed.
+  notes: HER2CAR-GFP, HER2CAR-AkaLuc, and HER2CAR-NIS T cells all lysed SKOV3-dT-Fluc ovarian cancer cells across 1:1 to 4:1
+    E:T ratios (p < 0.0001 at 4:1 E:T vs naive T cells and TRAC RNP).
+- claim_id: PMC12846014.c04
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-NIS T cell
+      id: CL:0000084
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: 18F-TFB radiotracer uptake
+  direction: increase
+  context_id: ctx_human_tcells
+  comparison:
+    type: two_group
+    comparator:
+      label: naive T cells
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  magnitude: 4.89-fold
+  reported_stats:
+    fold_change: 4.89
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2
+    quote: As expected, the number of CAR-AkaLuc T cells correlated with the BLI signal and uptake of the NIS-targeted radiotracer
+      18F-tetrafluoroborate (18F-TFB) 52 was 4.89-fold higher in TRAC-edited CD19CAR-NIS T cells compared to naïve T cells
+      (Figure S2).
+- claim_id: PMC12846014.c05
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ex vivo IL-2 T cell expansion (days 3 to 18)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: CD4+ T cell proportion
+    unit: '%'
+  direction: decrease
+  context_id: ctx_human_tcells
+  comparison:
+    type: time_course
+    comparator:
+      label: Day 3 post-nucleofection
+    time:
+      min: 3
+      max: 18
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B, 2C
+    quote: Across all conditions, a consistently higher proportion of HER2CAR⁺ CD8⁺ T cells relative to CD4⁺ T cells was observed,
+      regardless of PBMC engineering status (Figure 2B-D).
+  notes: CD4+ T cell percentage decreased from Day 3 to Day 18 across naive, RNP, HER2CAR-AkaLuc, HER2CAR-GFP, and HER2CAR-NIS
+    conditions.
+- claim_id: PMC12846014.c06
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ex vivo IL-2 T cell expansion (days 3 to 18)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CD8+ T cell proportion
+    unit: '%'
+  direction: increase
+  context_id: ctx_human_tcells
+  comparison:
+    type: time_course
+    comparator:
+      label: Day 3 post-nucleofection
+    time:
+      min: 3
+      max: 18
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B, 2D
+    quote: Across all conditions, a consistently higher proportion of HER2CAR⁺ CD8⁺ T cells relative to CD4⁺ T cells was observed,
+      regardless of PBMC engineering status (Figure 2B-D).
+  notes: CD8+ T cell percentage increased over ex vivo IL-2 expansion across naive, RNP, and HER2CAR reporter groups.
+- claim_id: PMC12846014.c07
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ex vivo IL-2 T cell expansion (days 3 to 18)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CD8+ CCR7-CD45RA+ TEMRA cell proportion
+    unit: '%'
+  direction: increase
+  context_id: ctx_human_tcells
+  comparison:
+    type: time_course
+    comparator:
+      label: Day 3 post-nucleofection
+    time:
+      min: 3
+      max: 18
+      unit: days
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E, 2F
+    quote: Phenotypic analysis revealed a decrease in PD-1 expression and an increase in CCR7⁻CD45RA⁺ cells, primarily within
+      the CD8⁺ subset, indicative of terminally differentiated memory T cells (Figure 2E-G).
+- claim_id: PMC12846014.c08
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ex vivo IL-2 T cell expansion (days 3 to 18)
+  predicate: decreases
+  object:
+    kind: protein
+    label: PD-1 (PDCD1)
+    id: ENSG00000188389
+  direction: decrease
+  context_id: ctx_human_tcells
+  comparison:
+    type: time_course
+    comparator:
+      label: Day 3 post-nucleofection
+    time:
+      min: 3
+      max: 18
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: Phenotypic analysis revealed a decrease in PD-1 expression and an increase in CCR7⁻CD45RA⁺ cells, primarily within
+      the CD8⁺ subset, indicative of terminally differentiated memory T cells (Figure 2E-G).
+- claim_id: PMC12846014.c09
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: CRISPR-Cas9 RNP TRAC knockout with AAV6 CAR-reporter knock-in
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: CD56+ NK cell proportion
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_human_tcells
+  comparison:
+    type: multi_level
+    time:
+      value: 18
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2H, 2I
+    quote: At day 18 post-nucleofection, a relatively low percentage (<25%) of CD56⁺ NK cells (CD3⁻CD4⁻CD8⁻) persisted, of
+      which less than 5% were CAR-positive (Figure 2H-I). Overall, the immune composition remained relatively unchanged across
+      all conditions, suggesting that co-expression of CAR and the different reporter genes did not overly alter the immune
+      composition of the final CAR-T cell therapy product.
+  notes: At day 18, <25% CD56+ NK cells persisted across groups (<5% CAR+); HER2CAR-GFP had lower CD56+ percentage than naive/RNP/AkaLuc/NIS
+    (p < 0.05), while overall immune composition was largely unchanged across reporter groups.
+- claim_id: PMC12846014.c10
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-GFP T cell
+      id: CL:0000084
+    dose:
+      value: 3000000
+      unit: cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: decrease
+  context_id: ctx_nalm6_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: naive T cells
+    time:
+      value: 6
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S3B, S3C
+    quote: Compared to naïve T cell treatment, CD19CAR-GFP infusion significantly reduced tumor BLI by day 6 and improved
+      survival (Figure S3B-D).
+- claim_id: PMC12846014.c11
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-AkaLuc T cell
+      id: CL:0000084
+    dose:
+      value: 10000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CAR-T AkaLuc bioluminescence radiance
+  direction: increase
+  context_id: ctx_nalm6_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: naive T cells
+    time:
+      min: 3
+      max: 10
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B, 3C
+    quote: AkaLuc CAR-T signal, which was mainly localized to the thoracic region and sparsely in the abdomen (Figure 3B),
+      decreased 3.8-fold from Day 3 to Day 10 but remained stable thereafter (Figure 3C).
+  notes: 'AkaLuc signal localized primarily to thorax and sparsely to abdomen; whole-body signal decreased 3.8-fold from Day
+    3 to Day 10 (p = 0.0005) and remained stable thereafter (Days 18, 24, 32 vs Day 3: p = 0.0029, 0.0029, 0.0012).'
+- claim_id: PMC12846014.c12
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-AkaLuc T cell
+      id: CL:0000084
+    dose:
+      value: 10000000
+      unit: cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: decrease
+  context_id: ctx_nalm6_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: naive T cells
+    time:
+      min: 12
+      max: 25
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.0002
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D, 3E
+    quote: Notably, Antares cancer cell signal (Figure 3D) was reduced from Days 12 to 25 post-treatment in the CAR-T group
+      compared to naïve T cell and untreated control mice, which resulted in significantly extended survival (Figure 3E-F).
+  notes: NALM6-Antares tumor BLI reduced vs naive T cells on Day 12 (p = 0.0057), Day 19 (p = 0.0002), and Day 25 (p = 0.0017).
+- claim_id: PMC12846014.c13
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-AkaLuc T cell
+      id: CL:0000084
+    dose:
+      value: 10000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: 'null'
+  context_id: ctx_nalm6_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: naive T cells
+    time:
+      value: 33
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: Notably, Antares cancer cell signal (Figure 3D) was reduced from Days 12 to 25 post-treatment in the CAR-T group
+      compared to naïve T cell and untreated control mice, which resulted in significantly extended survival (Figure 3E-F).
+  notes: Tumor Antares BLI difference between CD19CAR-AkaLuc and naive T cells was not significant at Day 33.
+- claim_id: PMC12846014.c14
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-AkaLuc T cell
+      id: CL:0000084
+    dose:
+      value: 10000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  context_id: ctx_nalm6_nsg
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.0035
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3F
+    quote: Notably, Antares cancer cell signal (Figure 3D) was reduced from Days 12 to 25 post-treatment in the CAR-T group
+      compared to naïve T cell and untreated control mice, which resulted in significantly extended survival (Figure 3E-F).
+  notes: Log-rank p = 0.0035 vs naive T cells and p = 0.0035 vs untreated controls (n=5 per group).
+- claim_id: PMC12846014.c15
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CAR-T AkaLuc bioluminescence radiance
+  direction: increase
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: Day 1 post-infusion baseline
+    time:
+      min: 1
+      max: 28
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value:
+      value: 0.0143
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B, 4C
+    quote: By Day 14, HER2CAR-T cells localized to SC tumors, and expanded over time with a significant increase in AkaLuc
+      CAR-T signal detected in the lungs (Figure 4C).
+  notes: Thoracic/lung AkaLuc signal significantly increased vs Day 1 at Day 14 (p = 0.0339), Day 21 (p = 0.0143), and Day
+    28 (p = 0.0424; Day 35 p = 0.0647 ns); tumor ROI signal increased at Day 28 (p = 0.0241).
+- claim_id: PMC12846014.c16
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: tumor volume
+    id: EFO:0004134
+  direction: 'null'
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: naive T cells
+    time:
+      min: 0
+      max: 44
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: Near endpoint, mice receiving CAR-T cells showed a trend towards lower tumor volume compared to the naïve T cell
+      group, without changes in body weight between treatment groups (Figure 4D-E).
+  notes: Two-way ANOVA showed no statistically significant difference in subcutaneous SKOV3-ip1 tumor volume despite a trend
+    toward lower volume near endpoint.
+- claim_id: PMC12846014.c17
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: 'null'
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: naive T cells
+    time:
+      min: 0
+      max: 44
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: Near endpoint, mice receiving CAR-T cells showed a trend towards lower tumor volume compared to the naïve T cell
+      group, without changes in body weight between treatment groups (Figure 4D-E).
+- claim_id: PMC12846014.c18
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value:
+      value: 0.044
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: Based on tumor volume and other humane endpoints (e.g., tumor ulceration) set in our experimental protocol, HER2CAR-T
+      cell treatment significantly improved mouse survival compared to naïve T cells (Figure 4F).
+  notes: Log-rank test comparing HER2CAR-AkaLuc (n=6) vs naive T cells (n=4).
+- claim_id: PMC12846014.c19
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: pulmonary histological remodeling
+  direction: increase
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: naive T cells
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: Histological comparison of lung tissues at endpoint revealed that, in contrast to naïve T cell-treated mice, HER2CAR-AkaLuc
+      treatment induced extensive lung remodeling, including alveolar narrowing, septal thickening, and perivascular inflammation
+      (Figure 4G).
+  notes: Endpoint H&E lung histology showed alveolar narrowing, septal thickening, and perivascular inflammation.
+- claim_id: PMC12846014.c20
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intravenous infusions
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: thoracic 18F-TFB PET contrast-to-noise ratio
+  direction: 'null'
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: multi_level
+    time:
+      min: 17
+      max: 28
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5B, 5C
+    quote: Quantitative analysis revealed lung-to-muscle contrast-to-noise ratio (CNR) PET values exceeding 5, the Rose criterion
+      for detectability 56, for most PERT-treated mice on Days 17 and 28, and for IV-treated mice on day 17, but not Day 28
+      (Figure 5C).
+  notes: Overall two-way ANOVA across saline, IV, and PERT groups was not statistically significant (ns), although most PERT
+    mice (D17, D28) and IV mice (D17) exceeded the Rose detectability criterion (CNR > 5).
+- claim_id: PMC12846014.c21
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three peritumoral injections
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: tumor 18F-TFB PET contrast-to-noise ratio
+  direction: increase
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: IV HER2CAR-NIS T cells
+    time:
+      min: 17
+      max: 28
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.0006
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5D
+    quote: In contrast, PERT-treated mice exhibited significantly higher CNR values compared to the IV-treated group at both
+      Days 17 and 28.
+  notes: PERT-treated mice had higher tumor-to-muscle CNR than IV-treated mice at both Day 17 (p = 0.0006) and Day 28 (p =
+    0.0006).
+- claim_id: PMC12846014.c22
+  subject:
+    kind: protein
+    label: CD3+ T cells
+    id: ENSG00000198851
+    taxon: NCBITaxon:9606
+  predicate: occurs_in
+  object:
+    kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  direction: present
+  context_id: ctx_skov3_sc_nsg
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: cell_type
+        label: TRAC-edited HER2CAR-NIS T cell
+        id: CL:0000084
+      detail: three peritumoral injections
+      dose:
+        value: 5000000
+        unit: cells
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E
+    quote: Immunofluorescence staining of lung sections from IV- and PERT-treated mice that exhibited high pulmonary PET signal
+      confirmed the presence of human CD3⁺ T cells at endpoint, supporting the imaging findings (Figures 5E and Figure S4D,
+      lungs panel).
+  notes: Human CD3+ T cells were detected by immunofluorescence in lung sections of both IV- and PERT-treated mice (absent
+    in saline controls), and at the tumor periphery in PERT-treated mice (absent in IV and saline tumors).
+- claim_id: PMC12846014.c23
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intravenous infusions
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: decrease
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: saline control
+    time:
+      min: 14
+      max: 22
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.0027
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: By day 28, IV-treated mice exhibited signs of morbidity, including significant weight loss (Figure 5F), labored
+      breathing, lack of responsiveness, dehydration, and a low body score.
+  notes: IV HER2CAR-NIS reduced percent body weight vs saline at Day 14 (p = 0.0347) and Day 22 (p = 0.0027), accompanied
+    by systemic morbidity.
+- claim_id: PMC12846014.c24
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three peritumoral injections
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: 'null'
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: saline control
+    time:
+      min: 0
+      max: 29
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: While tumor BLI signal did not differ significantly between groups (Figure 5G), 2 out of 5 PERT-treated mice demonstrated
+      a reduction in tumor burden via BLI (Figure S4E-F), which was associated with significantly improved survival compared
+      to saline-treated control mice (Figure 5H).
+  notes: Text states tumor BLI did not differ significantly between groups (2/5 PERT mice showed tumor reduction); Fig. 5G
+    prints p = 0.0488 at Day 29 (see discrepancy d01).
+- claim_id: PMC12846014.c25
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three peritumoral injections
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  context_id: ctx_skov3_sc_nsg
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.02
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5H
+    quote: While tumor BLI signal did not differ significantly between groups (Figure 5G), 2 out of 5 PERT-treated mice demonstrated
+      a reduction in tumor burden via BLI (Figure S4E-F), which was associated with significantly improved survival compared
+      to saline-treated control mice (Figure 5H).
+  notes: Log-rank test p = 0.02 for PERT HER2CAR-NIS vs saline/IV controls.
+- claim_id: PMC12846014.c26
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: thoracic 18F-TFB PET contrast-to-noise ratio
+  direction: 'null'
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: IP HER2CAR-GFP T cells
+    time:
+      min: 17
+      max: 28
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6D
+    quote: However, thoracic CNR values, relative to muscle, were approximately 1.5-fold higher in HER2CAR-NIS mice compared
+      to the HER2CAR-GFP group on Day 28 and 4/10 mice had a CNR of 10 or above (Figure 6D).
+  notes: Mann-Whitney test showed no statistically significant group difference (ns), though Day 28 mean thoracic CNR was
+    ~1.5-fold higher in HER2CAR-NIS and 4/10 mice had CNR >= 10.
+- claim_id: PMC12846014.c27
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: abdominal 18F-TFB PET contrast-to-noise ratio
+  direction: 'null'
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: two_group
+    comparator:
+      label: IP HER2CAR-GFP T cells
+    time:
+      min: 17
+      max: 28
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6E
+    quote: Some HER2CAR-NIS-treated mice also exhibited focal hot spots of elevated PET signal within the abdomen (Figure
+      6C), as reflected by increased CNR values on Day 28 (Figure 6E).
+  notes: Mann-Whitney test showed no statistically significant group difference (ns) despite focal abdominal PET hot spots
+    in individual HER2CAR-NIS mice on Day 28.
+- claim_id: PMC12846014.c28
+  subject:
+    kind: protein
+    label: CD3+ T cells
+    id: ENSG00000198851
+    taxon: NCBITaxon:9606
+  predicate: occurs_in
+  object:
+    kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  direction: present
+  context_id: ctx_skov3_ip_nsg
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: cell_type
+        label: TRAC-edited HER2CAR-NIS T cell
+        id: CL:0000084
+      detail: three intraperitoneal injections (15e6 total)
+      dose:
+        value: 5000000
+        unit: cells
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A, 6C
+    quote: Importantly, immunostaining confirmed CD3⁺ T cells in the lungs of both treated cohorts and in the pericardial
+      tissue of HER2CAR-NIS mice, supporting that the elevated PET signal observed in the HER2CAR-NIS group is attributable
+      to NIS-dependent [¹⁸F]-TFB uptake (Figure 6C).
+  notes: Human CD3+ T cells were confirmed in lungs of both IP HER2CAR-GFP and HER2CAR-NIS cohorts, pericardium of HER2CAR-NIS
+    mice, and dTomato+ intraperitoneal tumors.
+- claim_id: PMC12846014.c29
+  subject:
+    kind: protein
+    label: CD3+ T cells
+    id: ENSG00000198851
+    taxon: NCBITaxon:9606
+  predicate: occurs_in
+  object:
+    kind: anatomy
+    label: pericardium
+    id: UBERON:0002407
+  direction: present
+  context_id: ctx_skov3_ip_nsg
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: cell_type
+        label: TRAC-edited HER2CAR-NIS T cell
+        id: CL:0000084
+      detail: three intraperitoneal injections (15e6 total)
+      dose:
+        value: 5000000
+        unit: cells
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Importantly, immunostaining confirmed CD3⁺ T cells in the lungs of both treated cohorts and in the pericardial
+      tissue of HER2CAR-NIS mice, supporting that the elevated PET signal observed in the HER2CAR-NIS group is attributable
+      to NIS-dependent [¹⁸F]-TFB uptake (Figure 6C).
+- claim_id: PMC12846014.c30
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: decrease
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: saline control
+    time:
+      min: 22
+      max: 29
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    stars: 3
+    p_at_most: 0.001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6F
+    quote: Both HER2CAR-GFP and HER2CAR-NIS groups demonstrated significantly reduced tumor burden compared to saline-treated
+      controls, with no significant differences in treatment efficacy and similar body weight change between GFP- or NIS-expressing
+      cohorts (Figure 6F-G).
+- claim_id: PMC12846014.c31
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-GFP T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: decrease
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: saline control
+    time:
+      min: 22
+      max: 29
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    stars: 3
+    p_at_most: 0.001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6F
+    quote: Both HER2CAR-GFP and HER2CAR-NIS groups demonstrated significantly reduced tumor burden compared to saline-treated
+      controls, with no significant differences in treatment efficacy and similar body weight change between GFP- or NIS-expressing
+      cohorts (Figure 6F-G).
+- claim_id: PMC12846014.c32
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: tumor bioluminescence radiance
+  direction: 'null'
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: time_course
+    comparator:
+      label: IP HER2CAR-GFP T cells
+    time:
+      min: 0
+      max: 36
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6F
+    quote: Both HER2CAR-GFP and HER2CAR-NIS groups demonstrated significantly reduced tumor burden compared to saline-treated
+      controls, with no significant differences in treatment efficacy and similar body weight change between GFP- or NIS-expressing
+      cohorts (Figure 6F-G).
+  notes: No significant difference in antitumor efficacy between IP HER2CAR-NIS and IP HER2CAR-GFP cohorts.
+- claim_id: PMC12846014.c33
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: 'null'
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: multi_level
+    time:
+      min: 0
+      max: 36
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6G
+    quote: Both HER2CAR-GFP and HER2CAR-NIS groups demonstrated significantly reduced tumor burden compared to saline-treated
+      controls, with no significant differences in treatment efficacy and similar body weight change between GFP- or NIS-expressing
+      cohorts (Figure 6F-G).
+  notes: No significant difference in percent body weight change across saline, IP HER2CAR-GFP, and IP HER2CAR-NIS cohorts.
+- claim_id: PMC12846014.c34
+  subject:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: increase
+  context_id: ctx_skov3_ip_nsg
+  comparison:
+    type: survival
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_value:
+      value: 0.0004
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6H
+    quote: HER2CAR-GFP mice were euthanized after the final PET timepoint for tissue analysis, whereas HER2CAR-NIS-treated
+      mice were monitored for long-term outcomes and exhibited significantly prolonged survival relative to the saline group
+      (Figure 5H).
+  notes: Log-rank p = 0.0004 comparing IP HER2CAR-NIS (n=9) vs saline (n=7); text cites '(Figure 5H)' in error where Figure
+    6H shows this curve.
+discrepancies:
+- discrepancy_id: PMC12846014.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 5G
+    quote: While tumor BLI signal did not differ significantly between groups (Figure 5G), 2 out of 5 PERT-treated mice demonstrated
+      a reduction in tumor burden via BLI (Figure S4E-F), which was associated with significantly improved survival compared
+      to saline-treated control mice (Figure 5H).
+  - locator:
+      section: Results
+      figure_or_table: Figure 5G
+    read_from_figure: true
+    quote: Figure 5G prints a p-value of 0.0488 above the Day 29 tumor radiance time point, whereas the Results sentence states
+      that tumor BLI signal did not differ significantly between groups.
+  claim_ids:
+  - PMC12846014.c24

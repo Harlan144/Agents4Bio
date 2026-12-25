@@ -1,0 +1,1771 @@
+schema_version: '0.4'
+paper_id: PMC12752610
+models:
+- model_id: m_mouse_mi
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: permanent LAD coronary artery ligation
+      description: surgical permanent ligation of left anterior descending coronary artery
+    detail: MI surgery
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: heart
+      id: UBERON:0000948
+  models_disease:
+  - disease:
+      kind: disease
+      label: myocardial infarction
+      id: MONDO:0005068
+    quote: Following MI surgery, the recovery of cardiac performance was worse in FMO2△EC mice than in FMO2fl/fl mice, as evidenced by the reduced ejection fraction (EF) and fractional shortening (FS) evaluated at 28 days post‐MI (Figure 1M,N, Figure S3C, Table S3, Supporting Information).
+- model_id: m_mouse_hli
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: femoral and saphenous artery ligation
+      description: surgical hindlimb ischemia via ligation and excision of femoral-saphenous artery
+    detail: HLI surgery
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: hindlimb
+      id: UBERON:0002103
+  models_disease:
+  - disease:
+      kind: disease
+      label: peripheral arterial disease
+      id: MONDO:0005386
+    quote: Consistent with these findings, FMO2△EC mice in the HLI model exhibited sparser perfusion recovery (Figure 1R,S, Table S4, Supporting Information) and reduced CD31+ vessel density in the ischemic area below ligation (Figure 1T,U), accompanied by diminished pericyte coverage, suppressed proliferation, and decreased α‐SMA+ vessel density (Figure S3M-S, Supporting Information), further confirming the angiogenesis defect caused by FMO2 deficiency.
+- model_id: m_mouse_mi_fmo2ecko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+  - action: other
+    entity:
+      kind: other
+      label: permanent LAD coronary artery ligation
+      description: surgical permanent ligation of left anterior descending coronary artery
+    detail: MI surgery
+  delivery:
+    mode: conditional
+    driver:
+      label: Tie2-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: myocardial infarction
+      id: MONDO:0005068
+    quote: Following MI surgery, the recovery of cardiac performance was worse in FMO2△EC mice than in FMO2fl/fl mice, as evidenced by the reduced ejection fraction (EF) and fractional shortening (FS) evaluated at 28 days post‐MI (Figure 1M,N, Figure S3C, Table S3, Supporting Information).
+- model_id: m_mouse_hli_fmo2ecko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+  - action: other
+    entity:
+      kind: other
+      label: femoral and saphenous artery ligation
+      description: surgical hindlimb ischemia via ligation and excision of femoral-saphenous artery
+    detail: HLI surgery
+  delivery:
+    mode: conditional
+    driver:
+      label: Tie2-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: peripheral arterial disease
+      id: MONDO:0005386
+    quote: Consistent with these findings, FMO2△EC mice in the HLI model exhibited sparser perfusion recovery (Figure 1R,S, Table S4, Supporting Information) and reduced CD31+ vessel density in the ischemic area below ligation (Figure 1T,U), accompanied by diminished pericyte coverage, suppressed proliferation, and decreased α‐SMA+ vessel density (Figure S3M-S, Supporting Information), further confirming the angiogenesis defect caused by FMO2 deficiency.
+- model_id: m_mouse_fmo2ecko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+  delivery:
+    mode: conditional
+    driver:
+      label: Tie2-Cre
+  models_disease: []
+- model_id: m_mouse_ec_shfmo2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_mouse_ec_lvfmo2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_m_heart_mi
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_mi
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_heart_ec_mi
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_mi
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_heart_mi_ecko
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_mi_fmo2ecko
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_heart_ec_mi_ecko
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_mi_fmo2ecko
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_gast_healthy
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_m_gast_hli
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hli
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_gast_hli_ecko
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hli_fmo2ecko
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_hind_hli
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hli
+  anatomy:
+  - kind: anatomy
+    label: hindlimb
+    id: UBERON:0002103
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_hind_hli_ecko
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_hli_fmo2ecko
+  anatomy:
+  - kind: anatomy
+    label: hindlimb
+    id: UBERON:0002103
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_retina_p6
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P5-P6 neonatal
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_m_retina_p6_ecko
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_fmo2ecko
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P5-P6 neonatal
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_aorta_exvivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_ec_culture
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_ec_shfmo2
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_ec_shfmo2
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_m_ec_lvfmo2
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_ec_lvfmo2
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_h_athero_ec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood vessel
+    id: UBERON:0001981
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_h_pad_muscle
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_h_huvec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical vein
+    id: UBERON:0002066
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal
+- context_id: ctx_h_pad_serum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_h_stemi_serum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_h_mr_mi
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-D, Figure S1C
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1E-F
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_m_gast_hli
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1G-H
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_m_gast_healthy
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1I-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1K-L
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_m_retina_p6
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1M-N
+  assay: UNRESOLVED:echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1O-Q, Figure S3D-E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 1R-S
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_hind_hli
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 1T-U
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 1V-W
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_retina_p6
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2A-B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: intramyocardial LV-FMO2 injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2C-D (Fmo2fl/fl)
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_hind_hli
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intramuscular injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 13
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 2C-D (Fmo2ΔEC)
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_hind_hli_ecko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intramuscular injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 2E-F (Fmo2fl/fl)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intramuscular injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 2E-F (Fmo2ΔEC)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli_ecko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intramuscular injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 2H-I (Fmo2fl/fl)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_retina_p6
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intraperitoneal injection in pups
+    delivery:
+      mode: systemic
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 2H-I (Fmo2ΔEC)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_retina_p6_ecko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-promoter AAV-FMO2 intraperitoneal injection in pups
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 2J-K
+  assay: UNRESOLVED:aortic ring sprouting assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_aorta_exvivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 2L-O
+  assay: UNRESOLVED:endothelial spheroid sprouting assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 2L-M, P-Q
+  assay: UNRESOLVED:endothelial spheroid sprouting assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 3A-E
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_retina_p6
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: global Fmo2-/- knockout
+    delivery:
+      mode: germline
+  reported_n: 34
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 3F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 3H-I, Figure S7
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 3J-K, Figure S7
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 3L-M
+  assay: UNRESOLVED:endothelial spheroid sprouting assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_shfmo2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DAPT
+      id: CHEBI:86193
+    dose:
+      value: 50
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 3N-P
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_retina_p6_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DAPT
+      id: CHEBI:86193
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 3Q-R
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DAPT
+      id: CHEBI:86193
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 3S-T
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DAPT
+      id: CHEBI:86193
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 4A-B
+  assay: UNRESOLVED:endothelial tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 4A-B, 4F
+  assay: UNRESOLVED:endothelial tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: enzymatically inactive FMO2 lacking FAD and NADP+ binding domains (LV-mut-FMO2)
+    delivery:
+      mode: in_culture
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 4C, 4F
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 4C, 4E
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 4D
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: Tie2-Cre endothelial-specific Fmo2 knockout (FMO2ΔEC)
+    delivery:
+      mode: conditional
+      driver:
+        label: Tie2-Cre
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 4G-H
+  assay: UNRESOLVED:endothelial tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 4I-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_shfmo2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 4K-L, Figure S8L
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 4L
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 4M
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-FMO2 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 4N
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fmo2
+      id: ENSMUSG00000040170
+    detail: LV-shFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 4O-Q
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_lvfmo2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 5-fluoromethylornithine
+      id: CHEBI:195324
+    dose:
+      value: 0.5
+      unit: mM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 4S
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_lvfmo2
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 4T-V (fl-OAT)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_lvfmo2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Oat
+      id: ENSMUSG00000030934
+    detail: full-length OAT (LV-fl-OAT)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Figure 4T-V (mut-OAT)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_lvfmo2
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Oat
+      id: ENSMUSG00000030934
+    detail: C93/C150/C394 cysteine-mutated OAT (LV-mut-OAT)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Figure 5A-B (Fmo2fl/fl)
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_hind_hli
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramuscular injection post-HLI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e45
+  locator: Figure 5A-B (Fmo2ΔEC)
+  assay: CHMO:0002043
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_hind_hli_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramuscular injection post-HLI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e46
+  locator: Figure 5C-D (Fmo2fl/fl)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramuscular injection post-HLI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e47
+  locator: Figure 5C-D (Fmo2ΔEC)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramuscular injection post-HLI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e48
+  locator: Figure 5E-F
+  assay: UNRESOLVED:echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramyocardial injection post-MI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e49
+  locator: Figure 5G-H (Fmo2ΔEC)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramyocardial injection post-MI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e50
+  locator: Figure 5G-H (Fmo2fl/fl)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramyocardial injection post-MI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e51
+  locator: Figure 5I-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_gast_hli_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramuscular injection post-HLI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: gastrocnemius
+        id: UBERON:0001388
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e52
+  locator: Figure 5K-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_ec_mi_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramyocardial injection post-MI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e53
+  locator: Figure S9E-N
+  assay: UNRESOLVED:clinical biochemistry liver and kidney panel
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_heart_mi_ecko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mg/kg
+    detail: intramyocardial injection post-MI
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: heart
+        id: UBERON:0000948
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e54
+  locator: Figure 6A-C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_shfmo2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e55
+  locator: Figure 6D
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e56
+  locator: Figure 6E
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: si-ATF3 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e57
+  locator: Figure 6F
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: LV-ATF3 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e58
+  locator: Figure 6G-H, K-N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: si-ATF3 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e59
+  locator: Figure 6I-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: LV-ATF3 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e60
+  locator: Figure 6O-P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_m_ec_lvfmo2
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Atf3
+      id: ENSMUSG00000026628
+    detail: si-ATF3 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e61
+  locator: Figure 7A
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_h_athero_ec
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e62
+  locator: Figure 7B-C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_h_pad_muscle
+  reported_n: 4
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e63
+  locator: Figure 7D
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_h_pad_muscle
+  reported_n: 4
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e64
+  locator: Figure 7E-J (full-length)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_huvec
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FMO2
+      id: ENSG00000094963
+    detail: Ad-hFMO2 full-length overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e65
+  locator: Figure 7E-J (truncated)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_huvec
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: FMO2
+      id: ENSG00000094963
+    detail: Ad-hFMO2 truncated isoform (64-aa C-terminal deletion)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e66
+  locator: Figure S11A-E
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_huvec
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: FMO2
+      id: ENSG00000094963
+    detail: enzymatically inactive Ad-mut-hFMO2 lacking FAD and NADP+ binding domains
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e67
+  locator: Figure 7K-O
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_huvec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FMO2
+      id: ENSG00000094963
+    detail: Ad-sh-hFMO2 knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e68
+  locator: Figure 7P-S
+  assay: UNRESOLVED:endothelial tube formation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_h_huvec
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: N-acetylornithine
+      id: CHEBI:16543
+    dose:
+      value: 1
+      unit: mM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e69
+  locator: Figure 7T
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_h_pad_serum
+  reported_n: 18
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e70
+  locator: Figure 7U
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_h_stemi_serum
+  reported_n: 75
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e71
+  locator: Figure 7V
+  assay: UNRESOLVED:two-sample Mendelian randomization
+  design: mendelian_randomisation
+  context_id: ctx_h_mr_mi
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

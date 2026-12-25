@@ -1,0 +1,486 @@
+schema_version: '0.4'
+paper_id: PMC12846014
+models:
+- model_id: m_nalm6_iv
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: B-cell acute lymphoblastic leukemia
+      id: MONDO:0004947
+    quote: To ensure our engineered tRACE-CAR T cells were functional in vivo, our first study included mice with Firefly luciferase (Fluc)-expressing NALM6 as a systemic disease model that were treated intravenously (IV) with 3x106 CD19CAR-GFP T cells (Figure S3A).
+- model_id: m_skov3_sc
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: ovarian cancer
+      id: MONDO:0008170
+    quote: We then evaluated tracking of AkaLuc-expressing HER2CAR-T cells in mice bearing HER2-positive ovarian SKOV3-ip1 subcutaneous (SC) xenografts (Figure 4A).
+- model_id: m_skov3_ip
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: peritoneal cavity
+      id: UBERON:0001179
+  models_disease:
+  - disease:
+      kind: disease
+      label: ovarian cancer
+      id: MONDO:0008170
+    quote: To better mimic the clinical context, we next assessed reporter imaging in an experimental IP metastasis model of ovarian cancer.
+contexts:
+- context_id: ctx_human_tcells
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_nalm6_coculture
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: NALM-6
+    id: CVCL_0092
+  disease_state:
+    kind: disease
+    label: B-cell acute lymphoblastic leukemia
+    id: MONDO:0004947
+- context_id: ctx_skov3_coculture
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: SKOV3.ip1
+    id: CVCL_0C84
+  disease_state:
+    kind: disease
+    label: ovarian cancer
+    id: MONDO:0008170
+- context_id: ctx_nalm6_nsg
+  model_id: m_nalm6_iv
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  strain_or_population: NSG
+  cell_line:
+    kind: cell_line
+    label: NALM-6
+    id: CVCL_0092
+- context_id: ctx_skov3_sc_nsg
+  model_id: m_skov3_sc
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 8-13 weeks
+  strain_or_population: NSG
+  cell_line:
+    kind: cell_line
+    label: SKOV3.ip1
+    id: CVCL_0C84
+- context_id: ctx_skov3_ip_nsg
+  model_id: m_skov3_ip
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: peritoneal cavity
+    id: UBERON:0001179
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 8-13 weeks
+  strain_or_population: NSG
+  cell_line:
+    kind: cell_line
+    label: SKOV3.ip1
+    id: CVCL_0C84
+experiments:
+- experiment_id: e01
+  locator: Figure 1C, 1D, 1E, 1H, 1I, Figure S1B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcells
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: CRISPR-Cas9 RNP TRAC knockout with AAV6 CAR-reporter knock-in
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1F, 1G
+  assay: UNRESOLVED:bioluminescence cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_nalm6_coculture
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-reporter T cell
+      id: CL:0000084
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1J, 1K
+  assay: UNRESOLVED:bioluminescence cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_coculture
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-reporter T cell
+      id: CL:0000084
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure S2
+  assay: UNRESOLVED:in vitro 18F-TFB radiotracer uptake assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcells
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: CRISPR-Cas9 RNP TRAC knockout with AAV6 CAR-reporter knock-in
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2B, 2C, 2D, 2E, 2F, 2G, 2H, 2I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_tcells
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: ex vivo IL-2 T cell expansion (days 3 to 18)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3B, 3C, 3D, 3E, 3F
+  assay: UNRESOLVED:dual bioluminescence imaging and survival
+  design: controlled_laboratory_experiment
+  context_id: ctx_nalm6_nsg
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-AkaLuc T cell
+      id: CL:0000084
+    dose:
+      value: 10000000
+      unit: cells
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure S3B, S3C, S3D
+  assay: UNRESOLVED:bioluminescence imaging and survival
+  design: controlled_laboratory_experiment
+  context_id: ctx_nalm6_nsg
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited CD19CAR-GFP T cell
+      id: CL:0000084
+    dose:
+      value: 3000000
+      unit: cells
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 4B, 4C, 4D, 4E, 4F
+  assay: UNRESOLVED:bioluminescence imaging caliper and survival
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_sc_nsg
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_sc_nsg
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    detail: single intravenous infusion
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 5B, 5C, 5D, 5F, 5G, 5H
+  assay: OBI:0002987
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_sc_nsg
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intravenous infusions
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5B, 5C, 5D, 5F, 5G, 5H
+  assay: OBI:0002987
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_sc_nsg
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three peritumoral injections
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 5E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_sc_nsg
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three peritumoral injections
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 6A
+  assay: UNRESOLVED:dual bioluminescence imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_ip_nsg
+  reported_n: 2
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-AkaLuc T cell
+      id: CL:0000084
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: peritoneal cavity
+        id: UBERON:0001179
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 6C, 6D, 6E, 6F, 6G, 6H
+  assay: OBI:0002987
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_ip_nsg
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: peritoneal cavity
+        id: UBERON:0001179
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 6C, 6D, 6E, 6F, 6G
+  assay: OBI:0002987
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_ip_nsg
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-GFP T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: peritoneal cavity
+        id: UBERON:0001179
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 6C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_skov3_ip_nsg
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: cell_type
+      label: TRAC-edited HER2CAR-NIS T cell
+      id: CL:0000084
+    detail: three intraperitoneal injections (15e6 total)
+    dose:
+      value: 5000000
+      unit: cells
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: peritoneal cavity
+        id: UBERON:0001179
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
