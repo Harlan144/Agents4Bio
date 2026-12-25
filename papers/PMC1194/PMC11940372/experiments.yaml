@@ -1,0 +1,356 @@
+schema_version: '0.4'
+paper_id: PMC11940372
+models:
+- model_id: m_patient_mt
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: MAPT
+      id: ENSG00000186868
+    detail: c.2013T>G (rs63750756, p.N279K)
+  - action: other
+    entity:
+      kind: other
+      label: doxycycline-inducible MitoTimer and M2rtTA transgenes at AAVS1
+      description: CRISPR/Cas9-integrated TRE-mCMV-MitoTimer biosensor and M2rtTA reverse transactivator transgenes at the AAVS1 safe-harbor locus
+    detail: CRISPR/Cas9 knock-in into AAVS1 locus of patient iPSC line PD57-7 (ICGi052-B)
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: frontotemporal dementia with parkinsonism-17
+    quote: In this work, we have created a cellular model to study mitochondrial biogenesis in frontotemporal dementia with parkinsonism-17 based on iPSC-derived neuronal cells.
+  - disease:
+      kind: disease
+      label: tauopathy
+      id: MONDO:0005574
+    quote: In this study, for the first time, iPSCs carrying the p.N279K genetic variant of the MAPT gene were utilised to create a test model for studying mitochondrial biogenesis alterations caused by tauopathy.
+- model_id: m_control_mt
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: doxycycline-inducible MitoTimer and M2rtTA transgenes at AAVS1
+      description: CRISPR/Cas9-integrated TRE-mCMV-MitoTimer biosensor and M2rtTA reverse transactivator transgenes at the AAVS1 safe-harbor locus
+    detail: CRISPR/Cas9 knock-in into AAVS1 locus of healthy donor iPSC line K7-4Lf (ICGi022-A)
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_parental_patient_da
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: midbrain
+    id: UBERON:0001891
+  cell_type:
+  - kind: cell_type
+    label: midbrain dopaminergic neuron
+    id: CL:2000097
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: days 55-60 of neuronal differentiation
+  disease_state:
+    kind: disease
+    label: frontotemporal dementia with parkinsonism-17
+- context_id: ctx_parental_control_da
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: midbrain
+    id: UBERON:0001891
+  cell_type:
+  - kind: cell_type
+    label: midbrain dopaminergic neuron
+    id: CL:2000097
+  cell_line:
+    kind: cell_line
+    label: K7-4Lf (ICGi022-A)
+    id: CVCL_ZE02
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: days 55-60 of neuronal differentiation
+  disease_state: healthy
+- context_id: ctx_patient_mt_ipsc
+  model_id: m_patient_mt
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: undifferentiated iPSC
+  disease_state: null
+- context_id: ctx_control_mt_ipsc
+  model_id: m_control_mt
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: undifferentiated iPSC
+  disease_state: healthy
+- context_id: ctx_patient_mt_eb
+  model_id: m_patient_mt
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: spontaneously differentiated embryoid bodies (17-24 days)
+  disease_state: null
+- context_id: ctx_control_mt_eb
+  model_id: m_control_mt
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: spontaneously differentiated embryoid bodies (17-24 days)
+  disease_state: healthy
+- context_id: ctx_patient_mt_da
+  model_id: m_patient_mt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: midbrain
+    id: UBERON:0001891
+  cell_type:
+  - kind: cell_type
+    label: midbrain dopaminergic neuron
+    id: CL:2000097
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: days 60-75 of neuronal differentiation
+  disease_state: null
+- context_id: ctx_control_mt_da
+  model_id: m_control_mt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: midbrain
+    id: UBERON:0001891
+  cell_type:
+  - kind: cell_type
+    label: midbrain dopaminergic neuron
+    id: CL:2000097
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: days 60-75 of neuronal differentiation
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1B
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_parental_patient_da
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_parental_control_da
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3F, Table 2
+  assay: UNRESOLVED:G-banded metaphase karyotyping
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_ipsc
+  reported_n: 56-62 metaphases per clone across 2 clones
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3F, Table 2
+  assay: UNRESOLVED:G-banded metaphase karyotyping
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_ipsc
+  reported_n: 50-55 metaphases per clone across 2 clones
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 3B
+  assay: OBI:0003425
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3B
+  assay: OBI:0003425
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_ipsc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_eb
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_eb
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_da
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_da
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure S2
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_da
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 2
+      unit: ug/mL
+    time:
+      value: 23
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5A, 5B, 5C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_patient_mt_da
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: antioxidant-depleted culture medium
+    detail: cultivation for 48 h in antioxidant-depleted neuronal medium lacking B-27 and ascorbic acid
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5A, 5B, 5C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_control_mt_da
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: antioxidant-depleted culture medium
+    detail: cultivation for 48 h in antioxidant-depleted neuronal medium lacking B-27 and ascorbic acid
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
