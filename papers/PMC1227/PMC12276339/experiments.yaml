@@ -1,0 +1,648 @@
+schema_version: '0.4'
+paper_id: PMC12276339
+models:
+- model_id: m_hek_grnko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: GRN
+      id: ENSG00000030582
+    detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: frontotemporal dementia
+      id: MONDO:0017276
+    quote: Based on these data, we concluded that GRN KO HEK-293 cells model aspects of autophagy-lysosomal dysfunction observed
+      in patients with FTD-GRN and progranulin-insufficient experimental models.
+- model_id: m_mouse_grnko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Grn
+      id: ENSMUSG00000034708
+    detail: 'homozygous Grn-/- knockout on congenic C57BL/6J background (JAX #036771)'
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: neuronal ceroid lipofuscinosis
+      id: MONDO:0016295
+    quote: Similarly, Grn–/– mice accumulate elevated levels of autofluorescent lipofuscin31,32 and immunolabeling for SCMAS
+      (subunit C of mitochondrial ATP synthase)33a marker of storage material in NCL34–36.
+contexts:
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK-293
+    id: CVCL_0045
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hek293_grnko
+  taxon: NCBITaxon:9606
+  model_id: m_hek_grnko
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK-293
+    id: CVCL_0045
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mouse_wt_thal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: ventral posteromedial nucleus of thalamus
+    id: UBERON:0002945
+  - kind: anatomy
+    label: ventral posterolateral nucleus
+    id: UBERON:0002942
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6 months
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_grnko_thal
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_grnko
+  anatomy:
+  - kind: anatomy
+    label: ventral posteromedial nucleus of thalamus
+    id: UBERON:0002945
+  - kind: anatomy
+    label: ventral posterolateral nucleus
+    id: UBERON:0002942
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-7 months
+  strain_or_population: C57BL/6J
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1a,b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GRN
+      id: ENSG00000030582
+    detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1c,d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: treatment
+      entity:
+        kind: chemical
+        label: chloroquine
+        id: CHEBI:3638
+      dose:
+        value: 50
+        unit: uM
+      time:
+        value: 1
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1e-g
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: treatment
+      entity:
+        kind: chemical
+        label: chloroquine
+        id: CHEBI:3638
+      dose:
+        value: 50
+        unit: uM
+      time:
+        value: 3
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1e-g
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_grnko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: chloroquine
+      id: CHEBI:3638
+    dose:
+      value: 50
+      unit: uM
+    time:
+      value: 3
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure S1
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: GRN
+      id: ENSG00000030582
+    detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1h,i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: overexpression
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CAG-human GRN-HA plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1h,i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_grnko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: GRN
+      id: ENSG00000030582
+    detail: CAG-human GRN-HA plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 1j,k
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: overexpression
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CAG-human GRN-HA plasmid transfection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: chloroquine
+        id: CHEBI:3638
+      dose:
+        value: 50
+        unit: uM
+      time:
+        value: 1
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 7-9
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2a,b
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: other
+      entity:
+        kind: exposure
+        label: nutrient starvation in EBSS
+      time:
+        value: 1
+        unit: h
+      detail: 1 h incubation in Earle's Balanced Salt Solution
+    delivery:
+      mode: in_culture
+  reported_n: 9-11
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2a,b
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_grnko
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: nutrient starvation in EBSS
+    time:
+      value: 1
+      unit: h
+    detail: 1 h incubation in Earle's Balanced Salt Solution
+    delivery:
+      mode: in_culture
+  reported_n: 9-11
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2c
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TFEB
+        id: ENSG00000112561
+      detail: pEGFP-N1-TFEB (TFEB-GFP) plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 9-10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2c
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293_grnko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TFEB
+      id: ENSG00000112561
+    detail: pEGFP-N1-TFEB (TFEB-GFP) plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 9-10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 2d,e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: GRN
+        id: ENSG00000030582
+      detail: CRISPR-Cas9 deletion of entire GRN coding sequence
+    - action: overexpression
+      entity:
+        kind: gene
+        label: TFEB
+        id: ENSG00000112561
+      detail: pEGFP-N1-TFEB (TFEB-GFP) plasmid transfection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: chloroquine
+        id: CHEBI:3638
+      dose:
+        value: 50
+        unit: uM
+      time:
+        value: 1
+        unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 10-12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3b-d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 6-7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3e-h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 6-7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4a-d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 10-15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4e-h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 10-15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4i
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 6-10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4j,l
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 13-27
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 4k,l
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tfeb
+      id: ENSMUSG00000023990
+    detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: 13-27
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure S6
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_grnko_thal
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Tfeb
+        id: ENSMUSG00000023990
+      detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-HA-codon-optimized mouse Tfeb (1 uL of 5e11 vg/mL per hemisphere)
+    - action: other
+      entity:
+        kind: exposure
+        label: AAV2-CAG-GFP thalamic injection
+      detail: bilateral VPM/VPL thalamic injection of AAV2-CAG-GFP control vector (1 uL of 5e11 vg/mL per hemisphere)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ventral posteromedial nucleus of thalamus
+        id: UBERON:0002945
+      - kind: anatomy
+        label: ventral posterolateral nucleus
+        id: UBERON:0002942
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
