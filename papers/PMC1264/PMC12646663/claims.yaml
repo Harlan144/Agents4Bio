@@ -1,0 +1,2865 @@
+schema_version: '0.4'
+paper_id: PMC12646663
+claims:
+- claim_id: PMC12646663.c01
+  subject:
+    kind: gene_set
+    label: genes annotated to ob/ob and db/db shared differentially accessible peaks
+    defined_as: 4,809 genes mapped to 8,163 shared DAPs (|log2FC| > 0.5, FDR < 0.05) in ob/ob and db/db mouse islets
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: calcium ion transport
+    id: GO:0006816
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: genome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A, 1B
+    quote: Gene Ontology (GO) analysis showed enrichment in pathways essential for β cell function, including insulin secretion,
+      glucose homeostasis, and calcium ion regulation (Figure 1B).
+  notes: Shared DAP-annotated genes in ob/ob and db/db islets were enriched for calcium ion transport, hormone/insulin secretion,
+    and regulation of secretion.
+- claim_id: PMC12646663.c02
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: siRNA or shRNA knockdown of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+    percent_reduction: 46.1
+  magnitude: 46.1% reduction in GSIS
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1E
+    quote: Among these, BAF60a knockdown led to a 46.1% reduction in GSIS, and further experiments with independent siRNAs
+      confirmed a strong correlation between BAF60a gene expression and GSIS capacity (r = 0.9691; P < 0.0001) (Figure 1F
+      and Supplemental Figure 1, E and F), indicating a potential dose-dependent role of BAF60a in supporting β cell function.
+  notes: In the 13-gene chromatin remodeler siRNA screen in Min6 cells, BAF60a (Smarcd1) knockdown caused the largest reduction
+    in GSIS (46.1%; also significant for Brd8, Hdac1, Actb, Mta2, Mbd2, Chd3, Dmap1, Ruvbl2).
+- claim_id: PMC12646663.c03
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Kat5
+      id: ENSMUSG00000024926
+    detail: siRNA knockdown in Min6 screen (also Smarca5, Epc2, Smarca4)
+  predicate: no_effect_on
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: 'null'
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA Min6 cells
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: above
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 1E
+    quote: Knockdown of several factors, including BAF60a, Brd8, Hdac1, Dmap1, and others, led to a statistically significant
+      reduction in glucose-stimulated insulin secretion (GSIS) (P < 0.05) (Figure 1E, Supplemental Figure 1, C and D, and
+      Supplemental Table 1).
+  notes: 'Grouped null from Figure 1E siRNA screen: knockdown of Kat5, Smarca5, Epc2, or Smarca4 did not significantly alter
+    GSIS (gray open points below the P = 0.05 threshold).'
+- claim_id: PMC12646663.c04
+  subject:
+    kind: rna
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  predicate: positively_associated_with
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_min6
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    pearson_r: 0.9691
+    p_value:
+      value: 0.0001
+      relation: below
+  magnitude: r = 0.9691
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1F
+    quote: Among these, BAF60a knockdown led to a 46.1% reduction in GSIS, and further experiments with independent siRNAs
+      confirmed a strong correlation between BAF60a gene expression and GSIS capacity (r = 0.9691; P < 0.0001) (Figure 1F
+      and Supplemental Figure 1, E and F), indicating a potential dose-dependent role of BAF60a in supporting β cell function.
+  notes: Across independent BAF60a siRNAs in Min6 cells, relative BAF60a mRNA expression strongly and linearly correlated
+    with relative GSIS capacity.
+- claim_id: PMC12646663.c05
+  subject:
+    kind: gene_set
+    label: genes annotated to less-accessible BAF60a-binding peaks in db/db islets
+    defined_as: 575 BAF60a-bound loci with decreased chromatin accessibility in db/db islets (|log2FC| > 0.5, FDR < 0.05)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: insulin secretion
+    id: GO:0030073
+  direction: increase
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: genome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1G, 1H
+    quote: In contrast, those with reduced accessibility were associated with insulin secretion, glucose sensing, and membrane
+      excitability (Figure 1H).
+  notes: BAF60a-bound peaks with reduced accessibility in db/db islets were enriched for insulin secretion, response to glucose,
+    and action potential; peaks with increased accessibility (996 loci) were enriched for oxidative stress and unfolded protein
+    response.
+- claim_id: PMC12646663.c06
+  subject:
+    kind: rna
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  predicate: differs_between
+  object:
+    kind: disease
+    label: obesity
+    id: MONDO:0011122
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: chow-fed control mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value: 0.002
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1I
+    quote: Consistent with these chromatin changes, BAF60a mRNA was significantly reduced in islets from high-fat diet-fed
+      (HFD-fed), ob/ob, and db/db mice, along with decreased expression of β cell identity and function genes such as Slc2a2
+      and Pdx1 (Figure 1, I-K).
+  notes: Smarcd1 (BAF60a) mRNA was significantly reduced in islets from HFD-fed mice (P = 0.002; Slc2a2 P = 0.012, Pdx1 P
+    = 0.023).
+- claim_id: PMC12646663.c07
+  subject:
+    kind: rna
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  predicate: differs_between
+  object:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: littermate control mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value_ob_ob: 0.003
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1I
+    quote: Consistent with these chromatin changes, BAF60a mRNA was significantly reduced in islets from high-fat diet-fed
+      (HFD-fed), ob/ob, and db/db mice, along with decreased expression of β cell identity and function genes such as Slc2a2
+      and Pdx1 (Figure 1, I-K).
+  notes: Smarcd1 (BAF60a) mRNA was significantly reduced in ob/ob (P = 0.003) and db/db (P < 0.001) diabetic mouse islets
+    alongside Slc2a2 and Pdx1.
+- claim_id: PMC12646663.c08
+  subject:
+    kind: protein
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  predicate: differs_between
+  object:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: control mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  - e06
+  reported_stats:
+    p_value_wb_hfd: 0.0034
+    p_value_wb_obob: 0.0036
+    p_value_wb_dbdb: 0.008
+    p_value: 0.0138
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1J-1M
+    quote: Western blotting and immunofluorescence confirmed a marked reduction of BAF60a protein in islets from diabetic
+      mice (Figure 1, J-M), obese/diabetic monkeys (Figure 1, N and O), and patients with T2D (Figure 1, P and Q, and Supplemental
+      Figure 1G).
+  notes: BAF60a protein was significantly decreased in HFD (WB P = 0.0034), ob/ob (WB P = 0.0036), and db/db (WB P = 0.0080;
+    IF per mouse P = 0.0138, per islet P < 0.001) mouse islets.
+- claim_id: PMC12646663.c09
+  subject:
+    kind: protein
+    label: BAF60a (SMARCD1)
+    id: ENSMMUG00000006531
+  predicate: differs_between
+  object:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+  direction: decrease
+  context_id: ctx_monkey_pancreas
+  comparison:
+    type: two_group
+    comparator:
+      label: normal rhesus monkey pancreatic islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1N, 1O
+    quote: Western blotting and immunofluorescence confirmed a marked reduction of BAF60a protein in islets from diabetic
+      mice (Figure 1, J-M), obese/diabetic monkeys (Figure 1, N and O), and patients with T2D (Figure 1, P and Q, and Supplemental
+      Figure 1G).
+  notes: BAF60a protein in pancreatic beta cells was markedly reduced in both obese (P < 0.001) and diabetic (P < 0.001) female
+    rhesus monkeys compared with normal monkeys (n = 3/group).
+- claim_id: PMC12646663.c10
+  subject:
+    kind: protein
+    label: BAF60a (SMARCD1)
+    id: ENSG00000066117
+  predicate: differs_between
+  object:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+  direction: decrease
+  context_id: ctx_human_pancreas
+  comparison:
+    type: two_group
+    comparator:
+      label: non-diabetic control human pancreatic islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1P, 1Q
+    quote: Western blotting and immunofluorescence confirmed a marked reduction of BAF60a protein in islets from diabetic
+      mice (Figure 1, J-M), obese/diabetic monkeys (Figure 1, N and O), and patients with T2D (Figure 1, P and Q, and Supplemental
+      Figure 1G).
+  notes: BAF60a protein expression in pancreatic islets was significantly lower in patients with T2D than in non-diabetic
+    controls (n = 21/group, P < 0.001).
+- claim_id: PMC12646663.c11
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  direction: increase
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control mice on chow diet
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: Intriguingly, BaβKO mice fed a chow diet had elevated fasting glucose levels and impaired glucose tolerance and
+      in vivo GSIS (Figure 2, E-G), whereas insulin sensitivity remained unchanged (Figure 2H).
+  notes: Chow-fed adult BaβKO mice exhibited significantly elevated short-fast blood glucose levels (P < 0.001).
+- claim_id: PMC12646663.c12
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: glucose tolerance
+    id: EFO:0004307
+  direction: decrease
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control mice on chow diet
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2F
+    quote: Intriguingly, BaβKO mice fed a chow diet had elevated fasting glucose levels and impaired glucose tolerance and
+      in vivo GSIS (Figure 2, E-G), whereas insulin sensitivity remained unchanged (Figure 2H).
+  notes: Chow-fed BaβKO mice showed impaired oral glucose tolerance (OGTT AUC P < 0.001; 30 min and 60 min P < 0.001); glucose
+    intolerance worsened under HFD (Supplemental Figure 2D).
+- claim_id: PMC12646663.c13
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  direction: decrease
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control mice on chow diet
+    time:
+      value: 20
+      unit: min
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: Intriguingly, BaβKO mice fed a chow diet had elevated fasting glucose levels and impaired glucose tolerance and
+      in vivo GSIS (Figure 2, E-G), whereas insulin sensitivity remained unchanged (Figure 2H).
+  notes: In vivo glucose-stimulated plasma insulin at 20 min was significantly reduced in BaβKO mice compared with flox/flox
+    controls (P < 0.001).
+- claim_id: PMC12646663.c14
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: insulin sensitivity
+    id: EFO:0004471
+  direction: 'null'
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2H
+    quote: Intriguingly, BaβKO mice fed a chow diet had elevated fasting glucose levels and impaired glucose tolerance and
+      in vivo GSIS (Figure 2, E-G), whereas insulin sensitivity remained unchanged (Figure 2H).
+  notes: Insulin tolerance test (ITT) showed unchanged insulin sensitivity in BaβKO mice under both chow diet (Figure 2H)
+    and HFD (Supplemental Figure 2D).
+- claim_id: PMC12646663.c15
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: pancreatic islet size
+  direction: 'null'
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Figure 2B, 2C
+    quote: Pancreatic histology and islet size were unaffected (Supplemental Figure 2B), and electron microscopy showed a
+      minor reduction in the immature/total insulin granule ratio without altering overall granule number (Supplemental Figure
+      2C).
+  notes: Pancreatic histology, islet size, and total insulin granule number were unaffected in BaβKO mice.
+- claim_id: PMC12646663.c16
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2I
+    quote: Dynamic perifusion studies revealed that BaβKO islets had markedly reduced first- and second-phase insulin secretion
+      under both chow and HFD conditions (Figure 2I and Supplemental Figure 2E).
+  notes: Ex vivo perifusion showed markedly reduced first-phase (P < 0.001) and second-phase (P < 0.001) insulin secretion
+    in BaβKO islets under both chow and HFD.
+- claim_id: PMC12646663.c17
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: calcium ion import
+    id: GO:0070509
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2J
+    quote: Correspondingly, glucose-stimulated calcium influx was substantially reduced (Figure 2J).
+  notes: Glucose-stimulated (16.8 mM) intracellular Ca2+ influx was substantially reduced in BaβKO islets (P < 0.001).
+- claim_id: PMC12646663.c18
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR-Cas9 knockout of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  magnitude: 1.5- to 4.1-fold reduction in GSIS
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2K, 2L
+    quote: Both models showed impaired GSIS (1.5- to 4.1-fold reduction; P < 0.001) and diminished calcium influx (Figure
+      2, K and L), consistent with in vivo findings.
+  notes: Both shRNA knockdown (Figure 2K) and CRISPR-Cas9 KO (Figure 2L) of BAF60a in Min6 cells caused 1.5- to 4.1-fold reduction
+    in GSIS at 16.8 mM glucose (P < 0.001).
+- claim_id: PMC12646663.c19
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR-Cas9 knockout of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: calcium ion import
+    id: GO:0070509
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2K, 2L
+    quote: Both models showed impaired GSIS (1.5- to 4.1-fold reduction; P < 0.001) and diminished calcium influx (Figure
+      2, K and L), consistent with in vivo findings.
+  notes: Both shRNA knockdown (Figure 2K) and CRISPR-Cas9 KO (Figure 2L) of BAF60a significantly diminished glucose-stimulated
+    Ca2+ influx in Min6 cells (P < 0.001).
+- claim_id: PMC12646663.c20
+  subject:
+    kind: gene_set
+    label: BaβKO islet differentially expressed genes
+    defined_as: 2,299 DEGs (|log2FC| > 0.5, FDR < 0.05) in BaβKO vs flox/flox mouse islets by bulk RNA-Seq
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: calcium ion homeostasis
+    id: GO:0055074
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: genome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A, 3B
+    quote: GO enrichment analysis showed dysregulation of pathways essential for β cell function, including insulin secretion,
+      calcium transport, glucose homeostasis, and ER stress.
+  notes: Bulk RNA-Seq DEGs in BaβKO islets were enriched in calcium ion homeostasis, calcium ion transport, regulated exocytosis,
+    and response to ER stress; downregulated genes included Slc2a2, Gipr, Ucn3, Ins1, Cpe, Scg2, Chga, Chgb while Aldh1a3
+    was upregulated.
+- claim_id: PMC12646663.c21
+  subject:
+    kind: gene_set
+    label: BaβKO beta-cell cluster DEGs
+    defined_as: differentially expressed genes in pancreatic beta-cell cluster from scRNA-Seq of BaβKO vs flox/flox islets
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: insulin secretion
+    id: GO:0030073
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: genome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: GO analysis of differentially expressed genes within β cell clusters confirmed the downregulation of insulin secretion-related
+      genes in BaβKO β cells (Figure 3C).
+  notes: scRNA-Seq GO analysis confirmed enrichment of insulin secretion and glucose metabolic process among DEGs in BaβKO
+    beta cells.
+- claim_id: PMC12646663.c22
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR-Cas9 knockout of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: chemical
+    label: D-glucose 6-phosphate
+    id: CHEBI:14314
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_value: 0.006
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: Using uniformly labeled [U-13C] glucose tracing in BaKO Min6 cells, we observed reduced enrichment of mass units
+      plus 6 (M+6) isotopologues for G6P/F6P and citrate, M+5 for α-ketoglutarate, and M+3 for fumarate, malate, and lactate,
+      indicating impaired glycolytic and TCA cycle activity (Figure 3, D-F).
+  notes: '[U-13C] glucose tracing showed reduced M+6 isotopologue enrichment of G6P/F6P (P = 0.006) in BAF60a-KO Min6 cells.'
+- claim_id: PMC12646663.c23
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR-Cas9 knockout of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: chemical
+    label: citrate
+    id: CHEBI:133748
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E, 3F
+    quote: Using uniformly labeled [U-13C] glucose tracing in BaKO Min6 cells, we observed reduced enrichment of mass units
+      plus 6 (M+6) isotopologues for G6P/F6P and citrate, M+5 for α-ketoglutarate, and M+3 for fumarate, malate, and lactate,
+      indicating impaired glycolytic and TCA cycle activity (Figure 3, D-F).
+  notes: '[U-13C] glucose tracing showed reduced M+6 citrate (P <= 0.001) and citrate MPE (P < 0.001) as well as reduced M+5
+    alpha-ketoglutarate (P = 0.017; MPE P < 0.001), M+3 fumarate (P = 0.021; MPE P < 0.001), M+3 malate (P < 0.001), and M+3
+    lactate (P = 0.004; MPE P = 0.003) in BAF60a-KO Min6 cells.'
+- claim_id: PMC12646663.c24
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR-Cas9 knockout of BAF60a (Smarcd1) in Min6 cells
+  predicate: decreases
+  object:
+    kind: chemical
+    label: ATP
+    id: CHEBI:15422
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G
+    quote: Consistently, ATP levels were markedly decreased under both basal (2.8 mM) and stimulatory (16.8 mM) glucose conditions
+      (Figure 3G).
+  notes: Intracellular ATP content was markedly decreased in BAF60a-KO Min6 cells under both 2.8 mM (P < 0.001) and 16.8 mM
+    glucose (P < 0.001).
+- claim_id: PMC12646663.c25
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  direction: decrease
+  context_id: ctx_dbdb_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP infused BKS-db/db mice
+    time:
+      min: 2
+      max: 5
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value_wk2: 0.014
+    p_value_wk3: 0.024
+    p_value: 0.014
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B, 4C
+    quote: Mice receiving AAV-CAG-BAF60a exhibited attenuated hyperglycemia progression (Figure 4C) and had improved glucose
+      tolerance and in vivo GSIS (Figure 4, D and E).
+  notes: Pancreatic ductal AAV-CAG-BAF60a infusion increased islet BAF60a mRNA (P < 0.001) and attenuated random hyperglycemia
+    progression in BKS-db/db mice (weeks 2-5, P = 0.014-0.024).
+- claim_id: PMC12646663.c26
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: glucose tolerance
+    id: EFO:0004307
+  direction: increase
+  context_id: ctx_dbdb_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP infused BKS-db/db mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value: 0.001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: Mice receiving AAV-CAG-BAF60a exhibited attenuated hyperglycemia progression (Figure 4C) and had improved glucose
+      tolerance and in vivo GSIS (Figure 4, D and E).
+  notes: AAV-CAG-BAF60a improved intraperitoneal glucose tolerance (ipGTT AUC P = 0.001) in BKS-db/db mice.
+- claim_id: PMC12646663.c27
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  direction: increase
+  context_id: ctx_dbdb_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP infused BKS-db/db mice
+    time:
+      value: 15
+      unit: min
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value_0min:
+      value: 0.001
+      relation: below
+    p_value: 0.004
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: Mice receiving AAV-CAG-BAF60a exhibited attenuated hyperglycemia progression (Figure 4C) and had improved glucose
+      tolerance and in vivo GSIS (Figure 4, D and E).
+  notes: AAV-CAG-BAF60a increased in vivo plasma insulin at 0 min (P < 0.001) and 15 min (P = 0.004) in BKS-db/db mice.
+- claim_id: PMC12646663.c28
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: insulin sensitivity
+    id: EFO:0004471
+  direction: increase
+  context_id: ctx_dbdb_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP infused BKS-db/db mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value: 0.007
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: Interestingly, insulin sensitivity was also improved (Figure 4F), likely due to broader transgene expression from
+      the CAG promoter (Supplemental Figure 4, C-E).
+  notes: AAV-CAG-BAF60a improved insulin sensitivity (ITT AUC P = 0.007) in BKS-db/db mice, likely due to extra-beta-cell
+    CAG expression.
+- claim_id: PMC12646663.c29
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of beta-cell-specific AAV-RIP-BAF60a
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: insulin sensitivity
+    id: EFO:0004471
+  direction: 'null'
+  context_id: ctx_dbdb_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-RIP-GFP infused BKS-db/db mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Figure 5C, 5D
+    quote: In this model, glucose homeostasis and GSIS were improved (Supplemental Figure 5, B and E), while body weight and
+      insulin sensitivity remained unaffected (Supplemental Figure 5, C and D), suggesting systemic metabolic effects seen
+      with CAG-driven BAF60a may involve extra-β cell tissues (Supplemental Figure 4F and Supplemental Figure 5A).
+  notes: Beta-cell-restricted AAV-RIP-BAF60a improved glucose homeostasis and GSIS without affecting body weight or insulin
+    sensitivity.
+- claim_id: PMC12646663.c30
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    fold_change_phase1: 5.2
+    fold_change_phase2: 2.6
+  magnitude: ~5.2-fold phase I and ~2.6-fold phase II insulin secretion increase
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: Perifusion assays confirmed that BAF60a overexpression, via either CAG or RIP constructs, enhanced first- and second-phase
+      insulin secretion (~5.2-fold and ~2.6-fold; P < 0.001) (Figure 4G and Supplemental Figure 5E).
+  notes: AAV-mediated BAF60a overexpression (CAG or RIP) enhanced both phase I (~5.2-fold, P < 0.001) and phase II (~2.6-fold,
+    P < 0.001) insulin secretion in diabetic db/db islets.
+- claim_id: PMC12646663.c31
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: calcium ion import
+    id: GO:0070509
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4H
+    quote: Islets from treated mice also had elevated glucose-stimulated Ca²+ influx (Figure 4H).
+  notes: Islets from AAV-BAF60a-treated BKS-db/db mice exhibited significantly elevated glucose-stimulated Ca2+ influx (P
+    < 0.001).
+- claim_id: PMC12646663.c32
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: rna
+    label: Gipr
+    id: ENSMUSG00000030406
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.043
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-4K
+    quote: Transcriptomic profiling revealed upregulation of β cell identity and function genes (e.g., Slc2a2, Ucn3, Nkx6.1,
+      Gipr, Pcsk1, G6pc2) (Figure 4, I and J), with GO enrichment highlighting enhanced pathways in insulin secretion, calcium
+      signaling, and glucose sensing, and repression of inflammatory and adhesion-related programs (Figure 4K).
+  notes: AAV-BAF60a upregulated Gipr mRNA (P = 0.043) in BKS-db/db islets alongside enriched insulin secretion and glucose
+    sensing pathways.
+- claim_id: PMC12646663.c33
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: rna
+    label: Pcsk1
+    id: ENSMUSG00000021587
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.006
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-4K
+    quote: Transcriptomic profiling revealed upregulation of β cell identity and function genes (e.g., Slc2a2, Ucn3, Nkx6.1,
+      Gipr, Pcsk1, G6pc2) (Figure 4, I and J), with GO enrichment highlighting enhanced pathways in insulin secretion, calcium
+      signaling, and glucose sensing, and repression of inflammatory and adhesion-related programs (Figure 4K).
+  notes: AAV-BAF60a upregulated Pcsk1 mRNA (P = 0.006) in BKS-db/db islets alongside enriched insulin secretion and glucose
+    sensing pathways.
+- claim_id: PMC12646663.c34
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: rna
+    label: G6pc2
+    id: ENSMUSG00000005232
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.018
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-4K
+    quote: Transcriptomic profiling revealed upregulation of β cell identity and function genes (e.g., Slc2a2, Ucn3, Nkx6.1,
+      Gipr, Pcsk1, G6pc2) (Figure 4, I and J), with GO enrichment highlighting enhanced pathways in insulin secretion, calcium
+      signaling, and glucose sensing, and repression of inflammatory and adhesion-related programs (Figure 4K).
+  notes: AAV-BAF60a upregulated G6pc2 mRNA (P = 0.018) in BKS-db/db islets alongside enriched insulin secretion and glucose
+    sensing pathways.
+- claim_id: PMC12646663.c35
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: rna
+    label: Ins1
+    id: ENSMUSG00000035804
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-4K
+    quote: Transcriptomic profiling revealed upregulation of β cell identity and function genes (e.g., Slc2a2, Ucn3, Nkx6.1,
+      Gipr, Pcsk1, G6pc2) (Figure 4, I and J), with GO enrichment highlighting enhanced pathways in insulin secretion, calcium
+      signaling, and glucose sensing, and repression of inflammatory and adhesion-related programs (Figure 4K).
+  notes: AAV-BAF60a upregulated Ins1 mRNA (P = 0.01) in BKS-db/db islets alongside enriched insulin secretion and glucose
+    sensing pathways.
+- claim_id: PMC12646663.c36
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: pancreatic ductal infusion of AAV-CAG-BAF60a
+  predicate: increases
+  object:
+    kind: rna
+    label: Nkx6.1 (Nkx6-1)
+    id: ENSMUSG00000035187
+  direction: increase
+  context_id: ctx_dbdb_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP BKS-db/db islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.004
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I-4K
+    quote: Transcriptomic profiling revealed upregulation of β cell identity and function genes (e.g., Slc2a2, Ucn3, Nkx6.1,
+      Gipr, Pcsk1, G6pc2) (Figure 4, I and J), with GO enrichment highlighting enhanced pathways in insulin secretion, calcium
+      signaling, and glucose sensing, and repression of inflammatory and adhesion-related programs (Figure 4K).
+  notes: AAV-BAF60a upregulated Nkx6.1 mRNA (P = 0.004) in BKS-db/db islets alongside enriched insulin secretion and glucose
+    sensing pathways.
+- claim_id: PMC12646663.c37
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: ex vivo AAV-BAF60a transduction of isolated mouse islets
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP transduced C57BL/6J mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    fold_change_phase1: 1.92
+    fold_change_phase2: 2.5
+  magnitude: ~1.92-fold phase I (P < 0.001) and ~2.50-fold phase II (P < 0.0001) increase
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4M, 4N
+    quote: Moreover, BAF60a overexpression increased phase I and II insulin secretion (~1.92-fold and ~2.50-fold; P < 0.001
+      and P < 0.0001, respectively) compared with AAV-GFP treated islets (Figure 4N).
+  notes: Ex vivo AAV-BAF60a transduction of C57BL/6J islets cultured for 5 days increased both phase I (~1.92-fold, P < 0.001)
+    and phase II (~2.50-fold, P < 0.0001) GSIS.
+- claim_id: PMC12646663.c38
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: ex vivo AAV-BAF60a transduction of isolated mouse islets
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  direction: decrease
+  context_id: ctx_stz_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: STZ-diabetic mice transplanted with AAV-GFP islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  reported_stats:
+    p_value: 0.003
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4O, 4P
+    quote: Mice receiving AAV-BAF60a islets had improved fasting glucose levels, enhanced glucose tolerance, and restored
+      in vivo GSIS compared with controls (Figure 4, P-R), demonstrating the potential utility of BAF60a gene therapy in islet
+      replacement strategies.
+  notes: Transplanting AAV-BAF60a-transduced islets into STZ-induced diabetic mice significantly lowered fasting blood glucose
+    (P = 0.003).
+- claim_id: PMC12646663.c39
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: ex vivo AAV-BAF60a transduction of isolated mouse islets
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: glucose tolerance
+    id: EFO:0004307
+  direction: increase
+  context_id: ctx_stz_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: STZ-diabetic mice transplanted with AAV-GFP islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4Q
+    quote: Mice receiving AAV-BAF60a islets had improved fasting glucose levels, enhanced glucose tolerance, and restored
+      in vivo GSIS compared with controls (Figure 4, P-R), demonstrating the potential utility of BAF60a gene therapy in islet
+      replacement strategies.
+  notes: STZ-induced diabetic mice receiving AAV-BAF60a islets had significantly enhanced OGTT glucose tolerance (AUC P <
+    0.001).
+- claim_id: PMC12646663.c40
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: ex vivo AAV-BAF60a transduction of isolated mouse islets
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  direction: increase
+  context_id: ctx_stz_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: STZ-diabetic mice transplanted with AAV-GFP islets
+    time:
+      value: 15
+      unit: min
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  reported_stats:
+    p_value: 0.028
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4R
+    quote: Mice receiving AAV-BAF60a islets had improved fasting glucose levels, enhanced glucose tolerance, and restored
+      in vivo GSIS compared with controls (Figure 4, P-R), demonstrating the potential utility of BAF60a gene therapy in islet
+      replacement strategies.
+  notes: STZ-induced diabetic mice receiving AAV-BAF60a islets had increased 15-min in vivo glucose-stimulated plasma insulin
+    (P = 0.028).
+- claim_id: PMC12646663.c41
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: chromatin accessibility
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    less_accessible_peaks: 6401
+    more_accessible_peaks: 11468
+    fdr_threshold: 0.05
+  magnitude: 6,401 less-accessible peaks (LAPs) enriched for BAF60a binding, distal enhancers, and promoters
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A-5C
+    quote: Among the 85,691 accessible chromatin regions identified, 6,401 had reduced accessibility, termed less-accessible
+      peaks (LAPs), and 11,468 had increased accessibility (more-accessible peaks [MAPs]) (Figure 5B).
+  notes: ATAC-Seq revealed broad TSS accessibility loss and 6,401 LAPs (enriched for BAF60a binding, enhancers, and promoters)
+    in BaβKO islets; the 11,468 MAPs lacked BAF60a binding enrichment.
+- claim_id: PMC12646663.c42
+  subject:
+    kind: gene_set
+    label: genes annotated to BaβKO less-accessible peaks (LAPs)
+    defined_as: genes linked to 6,401 LAPs (|log2FC| > 0.5, FDR < 0.05) in BaβKO mouse islets
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: insulin secretion
+    id: GO:0030073
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: genome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5D, 5G
+    quote: GO analysis of LAP-associated genes revealed enrichment in processes essential for β cell function, including insulin
+      secretion, calcium ion homeostasis, and regulation of membrane potential (Figure 5D), aligning with the GSIS impairment
+      observed in BaβKO islets (Figure 2, I and J).
+  notes: BaβKO LAP-associated genes (and BAF60a-binding LAP genes) were enriched in regulation of insulin secretion, calcium
+    ion homeostasis, and response to glucose.
+- claim_id: PMC12646663.c43
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: chromatin accessibility at Nkx6.1 binding sites
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    nkx61_chip_fold_enrichment_in_laps: 3.451
+    p_value:
+      value: 1.0e-100
+      relation: below
+  magnitude: Nkx6.1 ChIP-seq enriched 3.45-fold in LAPs (P = 10^-2673); ATAC-seq and Nkx6.1 footprint reduced
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E, 5F, 5H, 5I
+    quote: Consistent with these findings, ATAC-Seq signal intensity at Nkx6.1 binding sites was markedly reduced in BaβKO
+      islets (Figure 5I), and transcription factor footprinting showed decreased accessibility near Nkx6.1 motifs (Figure
+      5I).
+  notes: BaβKO LAPs were strongly enriched for Nkx6.1, Isl1 (5.24-fold), and Foxa2 (2.03-fold) binding; ATAC-Seq signal and
+    TF footprinting at Nkx6.1 sites (including Slc2a2, Cpe, Scg2, Chga, Chgb) were markedly reduced.
+- claim_id: PMC12646663.c44
+  subject:
+    kind: protein
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  predicate: binds
+  object:
+    kind: protein
+    label: Nkx6.1 (Nkx6-1)
+    id: ENSMUSG00000035187
+  direction: present
+  context_id: ctx_min6
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5J-5L
+    quote: Co-IP and glutathione S-transferase (GST) pull-down assays confirmed that BAF60a interacts with Nkx6.1, likely
+      through its 1-167 and 167-344 domains (Figure 5, K and L).
+  notes: BioID-MS, Flag Co-IP, and GST pull-down confirmed direct physical interaction between BAF60a (N-terminal 1-167 and
+    central 167-375/344 regions) and Nkx6.1 in Min6 cells.
+- claim_id: PMC12646663.c45
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nkx6.1 (Nkx6-1)
+      id: ENSMUSG00000035187
+    detail: CRISPR-Cas9 knockout of Nkx6.1 in Min6 cells
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Figure 6C
+    quote: Consistent with the central role of Nkx6.1 in β cell physiology (29), CRISPR-mediated depletion of Nkx6.1 led to
+      impaired GSIS in Min6 cells (Supplemental Figure 6C).
+  notes: CRISPR-mediated Nkx6.1 depletion impaired GSIS and substantially reduced BAF60a chromatin occupancy by CUT&Tag (Supplemental
+    Figure 6D).
+- claim_id: PMC12646663.c46
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palmitic acid
+      id: CHEBI:15756
+    dose:
+      value: 0.5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: rna
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Min6 cells
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value: 0.001
+    percent_reduction: 39.3
+  magnitude: 39.3% reduction in BAF60a expression
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Figure 6F, 6G
+    quote: We found that palmitate acid (PA), but not oleate acid, reduced BAF60a gene expression by 39.3% (P = 0.001), and
+      this effect was amplified with TNF-α cotreatment (Supplemental Figure 6, F and G).
+  notes: Palmitic acid (PA) reduced BAF60a mRNA by 39.3% (P = 0.001) in Min6 cells, amplified by TNF-alpha cotreatment.
+- claim_id: PMC12646663.c47
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oleic acid
+      id: CHEBI:16196
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: BAF60a (Smarcd1)
+    id: ENSMUSG00000023018
+  direction: 'null'
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Min6 cells
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Figure 6F
+    quote: We found that palmitate acid (PA), but not oleate acid, reduced BAF60a gene expression by 39.3% (P = 0.001), and
+      this effect was amplified with TNF-α cotreatment (Supplemental Figure 6, F and G).
+  notes: Unlike palmitic acid, oleic acid did not reduce BAF60a expression in Min6 cells.
+- claim_id: PMC12646663.c48
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: palmitic acid plus TNF-alpha
+    detail: palmitate acid (0.5 mM) plus TNF-alpha (50 ng/mL) cotreatment
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: BAF60a-Nkx6.1 physical interaction
+  direction: decrease
+  context_id: ctx_min6
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated Min6 cells
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  - e21
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5M
+    quote: This PA plus TNF-α combination, which mimics lipotoxic inflammation, also impaired BAF60a-Nkx6.1 interaction (Figure
+      5M and Supplemental Figure 6H).
+  notes: Palmitic acid (0.5 mM) plus TNF-alpha (50 ng/mL) impaired BAF60a-Nkx6.1 interaction in BioID streptavidin pull-down.
+- claim_id: PMC12646663.c49
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: BAF60a overexpression in Min6 cells
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: insulin secretion involved in cellular response to glucose stimulus
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_min6
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: palmitic acid plus TNF-alpha
+      detail: palmitate acid (0.5 mM) plus TNF-alpha (50 ng/mL) cotreatment
+  - role: abolished_by
+    entity:
+      action: knockout
+      entity:
+        kind: gene
+        label: Nkx6.1 (Nkx6-1)
+        id: ENSMUSG00000035187
+      detail: CRISPR-Cas9 knockout of Nkx6.1 in Min6 cells
+  comparison:
+    type: two_group
+    comparator:
+      label: control Min6 cells treated with PA + TNF-alpha
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5N
+    quote: BAF60a overexpression rescued GSIS under PA plus TNF-α conditions, but this rescue was abolished by Nkx6.1 KO (Figure
+      5N).
+  notes: BAF60a overexpression rescued 16.8 mM GSIS under PA + TNF-alpha stress (P < 0.001), and this rescue was completely
+    abolished by Nkx6.1 KO (P < 0.001).
+- claim_id: PMC12646663.c50
+  subject:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  predicate: differs_between
+  object:
+    kind: variant
+    label: SMARCD1 p.V278M (c.832G>A, rs200921207)
+  direction: decrease
+  context_id: ctx_human_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT noncarriers
+    time:
+      value: 30
+      unit: min
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value: 0.009
+    p_value_120min: 0.046
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: Compared with noncarriers, BAF60aV278M carriers had significantly lower serum insulin levels at 30 minutes and
+      120 minutes after a oral glucose tolerance test (OGTT), as well as a reduced insulin AUC (Figure 6, D and E), despite
+      comparable plasma glucose levels (Supplemental Table 3).
+  notes: In an East Asian community cohort (n = 13,903; 61 heterozygous BAF60aV278M carriers), carriers had lower OGTT serum
+    insulin at 30 min (P = 0.009) and 120 min (P = 0.046) by Mann-Whitney test.
+- claim_id: PMC12646663.c51
+  subject:
+    kind: measured_outcome
+    label: OGTT serum insulin AUC
+    id: OBA:VT0001560
+  predicate: differs_between
+  object:
+    kind: variant
+    label: SMARCD1 p.V278M (c.832G>A, rs200921207)
+  direction: decrease
+  context_id: ctx_human_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT noncarriers
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value: 0.007
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: Compared with noncarriers, BAF60aV278M carriers had significantly lower serum insulin levels at 30 minutes and
+      120 minutes after a oral glucose tolerance test (OGTT), as well as a reduced insulin AUC (Figure 6, D and E), despite
+      comparable plasma glucose levels (Supplemental Table 3).
+  notes: Heterozygous BAF60aV278M carriers (n = 58) had significantly lower OGTT serum insulin AUC than noncarriers (n = 13,766;
+    P = 0.007).
+- claim_id: PMC12646663.c52
+  subject:
+    kind: measured_outcome
+    label: insulin secretion index delta30
+  predicate: differs_between
+  object:
+    kind: variant
+    label: SMARCD1 p.V278M (c.832G>A, rs200921207)
+  direction: decrease
+  context_id: ctx_human_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT noncarriers
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    p_value: 0.016
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6F
+    quote: The insulin secretion index (δ30) was also significantly lower in mutation carriers (P < 0.05) (Figure 6F).
+  notes: Insulin secretion index delta30 (log10 delta30) was significantly lower in BAF60aV278M carriers (n = 54) vs noncarriers
+    (n = 13,376; P = 0.016).
+- claim_id: PMC12646663.c53
+  subject:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  predicate: not_associated_with
+  object:
+    kind: variant
+    label: SMARCD1 p.V278M (c.832G>A, rs200921207)
+  direction: 'null'
+  context_id: ctx_human_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT noncarriers
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplemental Table 3
+    quote: Compared with noncarriers, BAF60aV278M carriers had significantly lower serum insulin levels at 30 minutes and
+      120 minutes after a oral glucose tolerance test (OGTT), as well as a reduced insulin AUC (Figure 6, D and E), despite
+      comparable plasma glucose levels (Supplemental Table 3).
+  notes: Plasma glucose levels during OGTT were comparable between BAF60aV278M carriers and noncarriers.
+- claim_id: PMC12646663.c54
+  subject:
+    kind: variant
+    label: SMARCD1 p.V278M (c.832G>A, rs200921207)
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  direction: decrease
+  context_id: ctx_human_cohort
+  comparison:
+    type: continuous
+    time:
+      value: 30
+      unit: min
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  reported_stats:
+    beta: -0.1
+    ci:
+      low: -0.17
+      high: -0.02
+      level: 95
+    p_value: 0.012
+  magnitude: beta = -0.10 (95% CI -0.17 to -0.02)
+  rests_on: text
+  locator:
+    section: Results
+    quote: Linear regression analysis further confirmed the BAF60aV278M variant was significantly associated with lower 30-minute
+      serum insulin levels after OGTT (β = -0.10 [95% CI -0.17 to -0.02]; P = 0.012) and with reduced insulin AUC (β = -0.09
+      [95% CI -0.15 to -0.02]; P = 0.010).
+  notes: Linear regression confirmed BAF60aV278M was significantly associated with lower 30-min OGTT serum insulin (P = 0.012)
+    and lower insulin AUC (beta = -0.09, 95% CI -0.15 to -0.02, P = 0.010).
+- claim_id: PMC12646663.c55
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: blood insulin amount
+    id: OBA:VT0001560
+  direction: decrease
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT mice on chow diet
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    p_value: 0.005
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7B
+    quote: Under chow diet feeding, mutant mice had reduced fasting insulin levels and impaired glucose tolerance (Figure
+      7, B and C).
+  notes: Under chow diet, BAF60aV278M knock-in mice had significantly reduced fasting plasma insulin (P = 0.005).
+- claim_id: PMC12646663.c56
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: glucose tolerance
+    id: EFO:0004307
+  direction: decrease
+  context_id: ctx_mouse_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: BAF60aWT mice on chow diet
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: Under chow diet feeding, mutant mice had reduced fasting insulin levels and impaired glucose tolerance (Figure
+      7, B and C).
+  notes: Under chow diet, BAF60aV278M knock-in mice showed impaired ipGTT glucose tolerance (AUC P < 0.001).
+- claim_id: PMC12646663.c57
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: chow-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7D, 7E
+    quote: Perifusion of isolated islets revealed blunted GSIS (Figure 7D), accompanied by reduced glucose-stimulated Ca2+
+      influx (Figure 7E).
+  notes: Chow-fed BAF60aV278M islets displayed blunted phase I and phase II insulin secretion (P < 0.001) and reduced glucose-stimulated
+    Ca2+ influx (P < 0.001).
+- claim_id: PMC12646663.c58
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  direction: increase
+  context_id: ctx_mouse_in_vivo
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    fold_change: 1.4
+  magnitude: ~1.4-fold higher overnight fasting blood glucose
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7F
+    quote: Under HFD, BAF60aV278M mice exhibited approximately a 1.4-fold higher fasting glucose level and pronounced defects
+      in glucose tolerance and insulin secretion compared with WT controls (Figure 7, F-I), whereas insulin sensitivity remained
+      comparable (Figure 7H).
+  notes: Under HFD, BAF60aV278M mice had ~1.4-fold higher overnight fasting blood glucose (P < 0.001), impaired ipGTT (AUC
+    P = 0.018, Figure 7G), and lower 15-min in vivo GSIS (P = 0.039, Figure 7I).
+- claim_id: PMC12646663.c59
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: insulin sensitivity
+    id: EFO:0004471
+  direction: 'null'
+  context_id: ctx_mouse_in_vivo
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT mice
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e23
+  reported_stats:
+    p_value: 0.078
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7H
+    quote: Under HFD, BAF60aV278M mice exhibited approximately a 1.4-fold higher fasting glucose level and pronounced defects
+      in glucose tolerance and insulin secretion compared with WT controls (Figure 7, F-I), whereas insulin sensitivity remained
+      comparable (Figure 7H).
+  notes: Under HFD, insulin sensitivity (ipITT AUC P = 0.078) remained comparable between BAF60aV278M and WT mice.
+- claim_id: PMC12646663.c60
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    percent_reduction_phase1: 59.3
+    percent_reduction_phase2: 58.2
+  magnitude: ~59.3% phase I and ~58.2% phase II reduction
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7J, 7K
+    quote: Perifusion analysis showed reduced phase I (~59.3%; P < 0.001) and phase II (~58.2%; P < 0.001) insulin release
+      (Figure 7J) with diminished Ca2+ response (Figure 7K).
+  notes: HFD-fed BAF60aV278M islets had markedly reduced phase I (~59.3%, P < 0.001) and phase II (~58.2%, P < 0.001) insulin
+    secretion and diminished Ca2+ influx (P < 0.001).
+- claim_id: PMC12646663.c61
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: rna
+    label: Slc2a2
+    id: ENSMUSG00000027690
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value: 0.005
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7L
+    quote: Consistently, transcriptome analysis revealed reduced expression of BAF60a- and Nkx6.1-regulated genes important
+      for β cell function (Figure 7L).
+  notes: HFD-fed BAF60aV278M islets had reduced Slc2a2 mRNA expression (P = 0.005).
+- claim_id: PMC12646663.c62
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: rna
+    label: Gck
+    id: ENSMUSG00000041798
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value: 0.005
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7L
+    quote: Consistently, transcriptome analysis revealed reduced expression of BAF60a- and Nkx6.1-regulated genes important
+      for β cell function (Figure 7L).
+  notes: HFD-fed BAF60aV278M islets had reduced Gck mRNA expression (P = 0.005).
+- claim_id: PMC12646663.c63
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: rna
+    label: Eno3
+    id: ENSMUSG00000060600
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value: 0.03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7L
+    quote: Consistently, transcriptome analysis revealed reduced expression of BAF60a- and Nkx6.1-regulated genes important
+      for β cell function (Figure 7L).
+  notes: HFD-fed BAF60aV278M islets had reduced Eno3 mRNA expression (P = 0.03).
+- claim_id: PMC12646663.c64
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: rna
+    label: Abcc8
+    id: ENSMUSG00000040136
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value: 0.03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7L
+    quote: Consistently, transcriptome analysis revealed reduced expression of BAF60a- and Nkx6.1-regulated genes important
+      for β cell function (Figure 7L).
+  notes: HFD-fed BAF60aV278M islets had reduced Abcc8 mRNA expression (P = 0.03).
+- claim_id: PMC12646663.c65
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: CRISPR/Cas9 germline knock-in p.V278M mutation in Smarcd1
+  predicate: decreases
+  object:
+    kind: rna
+    label: Syt7
+    id: ENSMUSG00000024743
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  comparison:
+    type: two_group
+    comparator:
+      label: HFD-fed BAF60aWT islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e24
+  reported_stats:
+    p_value: 0.04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7L
+    quote: Consistently, transcriptome analysis revealed reduced expression of BAF60a- and Nkx6.1-regulated genes important
+      for β cell function (Figure 7L).
+  notes: HFD-fed BAF60aV278M islets had reduced Syt7 mRNA expression (P = 0.04).
+- claim_id: PMC12646663.c66
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (SMARCD1)
+      id: ENSG00000066117
+    detail: p.V278M (c.832G>A) expressed via AAV-BAF60aV278M in primary human islets
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: BAF60a-Nkx6.1 physical interaction
+  direction: decrease
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: Flag-hBAF60aWT
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e25
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7M
+    quote: Co-IP in HEK-293T cells expressing Flag-BAF60a variants and GST-Nkx6.1 showed that BAF60aV278M abolished interaction
+      with Nkx6.1 (Figure 7M).
+  notes: Flag Co-IP in HEK-293T cells showed that BAF60aV278M abolished physical interaction with GST-Nkx6.1.
+- claim_id: PMC12646663.c67
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: AAV-BAF60aV278M transduction of donor mouse islets
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: blood glucose amount
+    id: OBA:VT0000188
+    unit: mg/dL
+  direction: increase
+  context_id: ctx_stz_in_vivo
+  comparison:
+    type: two_group
+    comparator:
+      label: STZ-diabetic mice transplanted with AAV-BAF60aWT islets
+    time:
+      value: 3.5
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e26
+  reported_stats:
+    p_value: 0.01
+    p_value_wt_vs_gfp:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7N, 7O
+    quote: In islet transplantation experiments, BAF60aWT-treated mouse islets improved glycemic control in STZ-induced diabetic
+      mice, but this benefit was lost in BAF60aV278M-expressing islets (Figure 7, N and O).
+  notes: Whereas AAV-BAF60aWT islets lowered refeeding blood glucose in STZ-diabetic mice vs AAV-GFP (P < 0.001), this glycemic
+    benefit was lost in AAV-BAF60aV278M islets (P = 0.010 vs WT).
+- claim_id: PMC12646663.c68
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: BAF60a (SMARCD1)
+      id: ENSG00000066117
+    detail: ex vivo AAV-BAF60aWT transduction of primary human islets
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_human_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-GFP transduced primary human islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7P
+    quote: 'A similar trend was observed in human islets: while BAF60aWT boosted insulin secretion, co-expression of BAF60aV278M
+      suppressed phase I and II GSIS by 29.4% and 42.8%, respectively, compared with BAF60aWT-treated islets (P < 0.001) (Figure
+      7P).'
+  notes: AAV-BAF60aWT significantly increased both phase I and phase II GSIS in primary human islets compared with AAV-GFP
+    (P < 0.001).
+- claim_id: PMC12646663.c69
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: BAF60a (SMARCD1)
+      id: ENSG00000066117
+    detail: p.V278M (c.832G>A) expressed via AAV-BAF60aV278M in primary human islets
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_human_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV-BAF60aWT transduced primary human islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e27
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    percent_reduction_phase1: 29.4
+    percent_reduction_phase2: 42.8
+  magnitude: 29.4% phase I and 42.8% phase II reduction vs AAV-BAF60aWT
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7P
+    quote: 'A similar trend was observed in human islets: while BAF60aWT boosted insulin secretion, co-expression of BAF60aV278M
+      suppressed phase I and II GSIS by 29.4% and 42.8%, respectively, compared with BAF60aWT-treated islets (P < 0.001) (Figure
+      7P).'
+  notes: AAV-BAF60aV278M suppressed phase I (-29.4%, P < 0.001) and phase II (-42.8%, P < 0.001) GSIS in primary human islets
+    compared with AAV-BAF60aWT.
+- claim_id: PMC12646663.c70
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: rna
+    label: Glp1r
+    id: ENSMUSG00000024027
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8B, 8C
+    quote: qPCR confirmed reduced Glp1r and Gipr transcription levels in islets from BaβKO mice (Figure 8C) and in primary
+      mouse and human islets transfected with BAF60a-targeting siRNAs (Figure 8, D-F).
+  notes: BaβKO mouse islets showed reduced chromatin accessibility at Glp1r enhancers/promoters and significantly decreased
+    Glp1r mRNA (P < 0.001).
+- claim_id: PMC12646663.c71
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: beta-cell-specific tamoxifen-inducible Smarcd1 knockout (Smarcd1 flox/flox; MIP-CreERT)
+  predicate: decreases
+  object:
+    kind: rna
+    label: Gipr
+    id: ENSMUSG00000030406
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: Smarcd1 flox/flox control islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e28
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8A, 8C
+    quote: qPCR confirmed reduced Glp1r and Gipr transcription levels in islets from BaβKO mice (Figure 8C) and in primary
+      mouse and human islets transfected with BAF60a-targeting siRNAs (Figure 8, D-F).
+  notes: BaβKO mouse islets showed reduced chromatin accessibility at Gipr enhancers/promoters and significantly decreased
+    Gipr mRNA (P < 0.001).
+- claim_id: PMC12646663.c72
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BAF60a (SMARCD1)
+      id: ENSG00000066117
+    detail: siRNA knockdown of BAF60a (SMARCD1) in primary human islets
+  predicate: decreases
+  object:
+    kind: rna
+    label: GLP1R
+    id: ENSG00000112164
+  direction: decrease
+  context_id: ctx_human_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA primary human islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8D
+    quote: qPCR confirmed reduced Glp1r and Gipr transcription levels in islets from BaβKO mice (Figure 8C) and in primary
+      mouse and human islets transfected with BAF60a-targeting siRNAs (Figure 8, D-F).
+  notes: BAF60a siRNA knockdown in primary human islets significantly decreased GLP1R mRNA (P < 0.001).
+- claim_id: PMC12646663.c73
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BAF60a (SMARCD1)
+      id: ENSG00000066117
+    detail: siRNA knockdown of BAF60a (SMARCD1) in primary human islets
+  predicate: decreases
+  object:
+    kind: rna
+    label: GIPR
+    id: ENSG00000010310
+  direction: decrease
+  context_id: ctx_human_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA primary human islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e29
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8D
+    quote: qPCR confirmed reduced Glp1r and Gipr transcription levels in islets from BaβKO mice (Figure 8C) and in primary
+      mouse and human islets transfected with BAF60a-targeting siRNAs (Figure 8, D-F).
+  notes: BAF60a siRNA knockdown in primary human islets significantly decreased GIPR mRNA (P < 0.001).
+- claim_id: PMC12646663.c74
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: siRNA knockdown of BAF60a (Smarcd1) in primary mouse islets
+  predicate: decreases
+  object:
+    kind: rna
+    label: Glp1r
+    id: ENSMUSG00000024027
+  direction: decrease
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA primary mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8E, 8F
+    quote: qPCR confirmed reduced Glp1r and Gipr transcription levels in islets from BaβKO mice (Figure 8C) and in primary
+      mouse and human islets transfected with BAF60a-targeting siRNAs (Figure 8, D-F).
+  notes: BAF60a siRNA knockdown in primary mouse islets reduced GSIS (P < 0.001) and reduced Glp1r (P < 0.001) and Gipr (P
+    < 0.001) mRNA.
+- claim_id: PMC12646663.c75
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: semaglutide
+      id: CHEBI:167574
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: increase
+  context_id: ctx_mouse_islet
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated control mouse islets
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    fold_change_phase1: 2.6
+    fold_change_phase2: 3.1
+  magnitude: ~2.6-fold phase I and ~3.1-fold phase II insulin secretion increase
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8G
+    quote: While semaglutide increased phase I and II insulin secretion by approximately 2.6-fold and approximately 3.1-fold
+      in control islets, BAF60a knockdown markedly blunted this response by approximately 35% in both phases (Figure 8G).
+  notes: Semaglutide increased phase I (~2.6-fold, P < 0.001) and phase II (~3.1-fold, P < 0.001) insulin secretion in control
+    primary mouse islets.
+- claim_id: PMC12646663.c76
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BAF60a (Smarcd1)
+      id: ENSMUSG00000023018
+    detail: siRNA knockdown of BAF60a (Smarcd1) in primary mouse islets
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: first-phase glucose-stimulated insulin secretion
+    id: GO:0035773
+  direction: decrease
+  context_id: ctx_mouse_islet
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: semaglutide
+        id: CHEBI:167574
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA mouse islets treated with semaglutide
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e30
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    interaction_p_phase2: 0.0016
+    percent_blunting: 35.0
+  magnitude: ~35% blunting of semaglutide-stimulated phase I and II GSIS; interaction P < 0.0001 (phase I), P = 0.0016 (phase
+    II)
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8G
+    quote: 'Two-way ANOVA revealed significant interaction effects between BAF60a knockdown and semaglutide treatment (phase
+      I: P < 0.0001; phase II: P = 0.0016), indicating a specific defect in GLP-1/GIP responsiveness beyond baseline β cell
+      dysfunction.'
+  notes: BAF60a knockdown significantly blunted semaglutide-induced phase I and II insulin secretion by ~35% with significant
+    2-way ANOVA interaction (phase I P < 0.0001, phase II P = 0.0016).
+- claim_id: PMC12646663.c77
+  subject:
+    kind: gene
+    label: BAF60a (SMARCD1)
+    id: ENSG00000066117
+  predicate: moderates
+  object:
+    kind: chemical
+    label: tirzepatide
+    id: CHEBI:194186
+  direction: not_stated
+  context_id: ctx_human_islet
+  claim_type: open_question
+  asserted_strength: causal
+  author_certainty: speculated
+  backed_by:
+  - e29
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: However, whether a GLP-1R/GIPR dual agonist such as tirzepatide was also affected by BAF60a loss of function remains
+      elusive.
+  notes: Authors ask whether the efficacy of a GLP-1R/GIPR dual agonist such as tirzepatide is also impaired by BAF60a loss
+    of function.
+discrepancies:
+- discrepancy_id: PMC12646663.d01
+  kind: within_paper
+  statements:
+  - quote: A total of 2,299 genes were differentially expressed (|log2FC| > 0.5; FDR < 0.05), including 1,392 upregulated
+      and 907 downregulated genes (Figure 3A).
+    locator:
+      section: Results
+      figure_or_table: Figure 3A
+  - quote: Figure 3A left volcano plot labels the blue negative log2 fold-change side (downregulated in BaβKO) as '1392 Genes'
+      and the red positive log2 fold-change side (upregulated in BaβKO) as '907 Genes', inverting the upregulated and downregulated
+      counts reported in the text.
+    locator:
+      section: Results
+      figure_or_table: Figure 3A
+    read_from_figure: true
+  claim_ids:
+  - PMC12646663.c20
+- discrepancy_id: PMC12646663.d02
+  kind: within_paper
+  statements:
+  - quote: Co-IP and glutathione S-transferase (GST) pull-down assays confirmed that BAF60a interacts with Nkx6.1, likely
+      through its 1-167 and 167-344 domains (Figure 5, K and L).
+    locator:
+      section: Results
+      figure_or_table: Figure 5L
+  - quote: Figure 5L domain schematic and GST pull-down lane labels specify the central interacting BAF60a truncation construct
+      as amino acids 167-375 (alongside 1-515, 1-344, 1-167, and 345-515) rather than 167-344.
+    locator:
+      section: Results
+      figure_or_table: Figure 5L
+    read_from_figure: true
+  claim_ids:
+  - PMC12646663.c44
