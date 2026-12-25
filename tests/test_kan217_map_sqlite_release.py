@@ -838,8 +838,8 @@ def test_pages_workflow_publish_map_release_security_invariants() -> None:
         "pack-site-bundle",
         "publish-site-bundle",
     }
-    assert jobs["build"]["timeout-minutes"] == 90
-    assert jobs["pack-site-bundle"]["timeout-minutes"] == 20
+    assert jobs["build"]["timeout-minutes"] == 240
+    assert jobs["pack-site-bundle"]["timeout-minutes"] == 45
     assert jobs["publish-map-release"]["timeout-minutes"] == 15
     assert jobs["publish-site-bundle"]["timeout-minutes"] == 15
     assert jobs["build"]["permissions"] == {"contents": "read", "pages": "read"}
