@@ -1,0 +1,464 @@
+schema_version: '0.4'
+paper_id: PMC13658791
+models:
+- model_id: m_nsg_il15_pbmc
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: systemic
+  models_disease: []
+- model_id: m_nsg_il15_hsc
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: systemic
+  models_disease: []
+contexts:
+- context_id: ctx_pbmc_engtreg
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: peripheral blood mononuclear cell
+    id: CL:2000001
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult healthy donors
+- context_id: ctx_nk_engtreg
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: natural killer cell
+    id: CL:0000623
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult healthy donors
+- context_id: ctx_nsg_pbmc
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: peripheral blood mononuclear cell
+    id: CL:2000001
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  model_system: animal_in_vivo
+  model_id: m_nsg_il15_pbmc
+  strain_or_population: NSG-IL15 (NOD.Cg-Prkdcscid Il2rgtm1Wjl Tg(IL15)1Sz/SzJ)
+  sex: male
+  age_or_stage: 7 weeks old at co-infusion
+- context_id: ctx_nsg_hsc_blood
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  - kind: cell_type
+    label: natural killer cell
+    id: CL:0000623
+  model_system: animal_in_vivo
+  model_id: m_nsg_il15_hsc
+  strain_or_population: CD34+ HSC-humanized NSG-IL15
+  sex: female
+  age_or_stage: humanized at 4 weeks, infused 12 weeks post-HSC humanization
+- context_id: ctx_nsg_hsc_tissue
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: spleen
+    id: UBERON:0002106
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  model_system: animal_in_vivo
+  model_id: m_nsg_il15_hsc
+  strain_or_population: CD34+ HSC-humanized NSG-IL15
+  sex: female
+  age_or_stage: day 84 post-EngTreg infusion (12 weeks)
+- context_id: ctx_gnti148_suppression
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: regulatory T cell
+    id: CL:0000815
+  - kind: cell_type
+    label: effector T cell
+    id: CL:0000911
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult healthy donors
+experiments:
+- experiment_id: e01_reg
+  locator: Figure 1B-C, Figure EV1F
+  assay: OBI:0000903
+  design: cross_sectional
+  context_id: ctx_pbmc_engtreg
+  reported_n: 12
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e02_hlae_1d
+  locator: Figure 1E-F
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 4
+  reported_unit: well
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HLA-E
+      id: ENSG00000204592
+    detail: lentiviral single-chain HLA-E expression on B2M KO EngTregs
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e03_screen_1d
+  locator: Figure 2B-C
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 10
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL synthetic NKG2A engager
+      description: membrane-anchored monalizumab-derived scFv (VH-VL) targeting human NKG2A
+    detail: lentiviral expression of synthetic NKG2A engagers on B2M KO EngTregs
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e04_3way_nk
+  locator: Figure 2D
+  assay: OBI:0000903
+  design: controlled_laboratory_experiment
+  context_id: ctx_nk_engtreg
+  reported_n: 6
+  reported_unit: well
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL synthetic NKG2A engager
+      description: membrane-anchored monalizumab-derived scFv (VH-VL) targeting human NKG2A
+    detail: 3-way co-culture of Mona-HL+ CFSE+ targets, untransduced CTV+ bystander B2M KO EngTregs, and purified NK cells
+      (4 donors, 18 h)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e05_7d_auto_allo
+  locator: Figure 3B-C, 3E-F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 21
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e06_7d_e56a
+  locator: Figure 3C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 12
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL-E56A synthetic NKG2A engager
+      description: affinity-attenuated (E56A) membrane-anchored monalizumab-derived scFv targeting human NKG2A
+    detail: 7-day PBMC co-culture (40:1) comparing HLA KO EngTregs expressing Mona-HL-E56A vs HLA KO only
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e06_7d_comp
+  locator: Figure 3C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 12
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e07_bind_ev3c
+  locator: Figure EV3C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 2-3 technical replicates
+  reported_unit: well
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL-E56A synthetic NKG2A engager
+      description: affinity-attenuated (E56A) membrane-anchored monalizumab-derived scFv targeting human NKG2A
+    detail: titrated recombinant human NKG2A/CD94 cell-based binding assay comparing Mona-HL-E56A vs parental Mona-HL
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e08_nsg_pbmc
+  locator: Figure 4A-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_pbmc
+  reported_n: 20
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL-E56A synthetic NKG2A engager
+      description: affinity-attenuated (E56A) membrane-anchored monalizumab-derived scFv targeting human NKG2A
+    detail: co-infusion of allogeneic PBMCs (2e7) with HLA KO EngTregs (2e6) +/- Mona-HL-E56A in male NSG-IL15 mice (n=4 no
+      EngTreg, n=8/group EngTreg)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e09_nsg_hsc_blood
+  locator: Figure 5A-B, 5E, Figure EV4A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_hsc_blood
+  reported_n: 17
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL-E56A synthetic NKG2A engager
+      description: affinity-attenuated (E56A) membrane-anchored monalizumab-derived scFv targeting human NKG2A
+    detail: infusion of allogeneic HLA KO + Mona-HL-E56A EngTregs vs HLA+ or HLA KO only in CD34+ HSC-humanized female NSG-IL15
+      mice (n=2 untreated, n=5/group)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e10_nsg_hsc_tissue
+  locator: Figure 5C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_nsg_hsc_tissue
+  reported_n: 14
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Mona-HL-E56A synthetic NKG2A engager
+      description: affinity-attenuated (E56A) membrane-anchored monalizumab-derived scFv targeting human NKG2A
+    detail: day 84 spleen and bone marrow persistence in CD34+ HSC-humanized NSG-IL15 mice (n=2 untreated, n=5 HLA+, n=4 HLA
+      KO, n=3 HLA KO+Mona-HL-E56A)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e11_gnti148_pheno
+  locator: Figure 6B-C, Figure EV5A-B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: GNTI-148 allogeneic EngTreg
+      description: dual-AAV FOXP3/TRAC knock-in IGRP305-TCR+ B2M/CIITA KO EngTreg expressing Mona-HL-E56A
+    detail: dual-AAV FOXP3/TRAC knock-in of Mona-HL-E56A and IGRP305-TCR in B2M/CIITA KO CD4+ T cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e12_gnti148_7d
+  locator: Figure 6D-E, Figure EV5C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pbmc_engtreg
+  reported_n: 12
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: GNTI-148 allogeneic EngTreg
+      description: dual-AAV FOXP3/TRAC knock-in IGRP305-TCR+ B2M/CIITA KO EngTreg expressing Mona-HL-E56A
+    detail: 7-day allogeneic PBMC co-culture (6 PBMC responders x 2 EngTreg donors)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true
+- experiment_id: e13_gnti148_supp
+  locator: Figure 6F, Figure EV5D
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_gnti148_suppression
+  reported_n: 4
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: GNTI-148 allogeneic EngTreg
+      description: dual-AAV FOXP3/TRAC knock-in IGRP305-TCR+ B2M/CIITA KO EngTreg expressing Mona-HL-E56A
+    detail: 4-day antigen-specific bystander suppression assay against PPI76-90 Teff with autologous DRB1*04:01+ APCs and
+      cognate IGRP305-324 peptide
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S-SCDT-10_1038-S44321-026-00507-4
+  datasets:
+  - dataset_id: S-SCDT-10_1038-S44321-026-00507-4
+    repository: BioStudies
+    use: deposited
+    described_as: Source data underlying Figures 1 to 6 of PMC13658791
+    source_kind: repository
+    locatable: true

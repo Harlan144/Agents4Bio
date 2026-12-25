@@ -1,0 +1,567 @@
+schema_version: '0.4'
+paper_id: PMC13574149
+models:
+- model_id: m_hek293t_csa_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+    detail: CRISPR/Cas9 disruption of exons 2 and 7 of ERCC8 in HEK293T cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_cx_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ercc8
+      id: ENSMUSG00000021694
+    detail: homozygous Csa-/- knockout
+  - action: knockout
+    entity:
+      kind: gene
+      label: Xpa
+      id: ENSMUSG00000028329
+    detail: homozygous Xpa-/- knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Cockayne syndrome
+      id: MONDO:0016006
+    quote: By day 12, CS disease symptoms are evident, with a median survival of 22 days.
+contexts:
+- context_id: ctx_hek293t_csa_ko
+  taxon: NCBITaxon:9606
+  model_id: m_hek293t_csa_ko
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not applicable
+  disease_state: null
+- context_id: ctx_cs_fibroblasts
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: patient-derived primary fibroblasts (GM28257)
+  disease_state:
+    kind: disease
+    label: Cockayne syndrome type A
+    id: MONDO:0019569
+- context_id: ctx_cx_mouse
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_cx_mouse
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: neonatal (P0-P1) to humane endpoint
+  disease_state: null
+- context_id: ctx_cx_mouse_brain
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_cx_mouse
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: humane endpoint
+  disease_state: null
+- context_id: ctx_cx_mouse_liver
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_cx_mouse
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: humane endpoint
+  disease_state: null
+- context_id: ctx_cx_littermate
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: neonatal (P0-P1) to age-matched endpoint
+  strain_or_population: Csa-/- Xpa+/+ or Csa-/- Xpa+/- littermate controls
+  disease_state: healthy
+- context_id: ctx_sd_rat
+  taxon: NCBITaxon:10116
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8-10 weeks old at dosing; evaluated at day 29 and day 91
+  strain_or_population: Sprague-Dawley
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_csa_ko
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+    detail: scAAV9-CBA-hERCC8 transduction
+    dose:
+      value: 100000.0
+      unit: vg/cell
+    time:
+      value: 72
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cs_fibroblasts
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+    detail: scAAV3b-CBA-hERCC8 transduction
+    dose:
+      value: 100000.0
+      unit: vg/cell
+    time:
+      value: 72
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_csa_ko
+  reported_n: 3
+  reported_unit: well
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+    detail: scAAV9-CBA-hERCC8 dose-response transduction under 4 ng/mL Illudin S
+    dose:
+      min: 1000.0
+      max: 300000.0
+      unit: vg/cell
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e04
+  locator: Figure 1D
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_cs_fibroblasts
+  reported_n: not_reported
+  reported_unit: well
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+    detail: scAAV3b-CBA-hERCC8 transduction under 2 ng/mL Illudin S
+    dose:
+      value: 100000.0
+      unit: vg/cell
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-C
+  assay: OBI:0200194
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse
+  reported_n: 41
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e06
+  locator: Figure 3A-B, Supplemental Figure 5
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e07
+  locator: Figure 3A-B (littermates)
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_littermate
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e08
+  locator: Figure 4A-B, Supplemental Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse
+  reported_n: 13
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4C-D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse_brain
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 5A, 5C-D
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse_brain
+  reported_n: 19
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse_brain
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Supplemental Figure 3A-F
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse
+  reported_n: 19
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 6
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse_brain
+  reported_n: 13
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: neonatal (P0-P1) bilateral ICV scAAV9-CBA-hERCC8
+    dose:
+      value: 100000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e14
+  locator: Figure 7A-C, Supplemental Figure 4
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_cx_mouse_liver
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE336535
+  datasets:
+  - dataset_id: GSE336535
+    repository: GEO
+    use: deposited
+    described_as: Bulk liver RNA-seq from endpoint AAV9-CSA-treated CX mice and age-matched AAV9-CSA-treated heterozygous littermates (n=3 per sex per genotype)
+    source_kind: repository
+    locatable: true
+- experiment_id: e15
+  locator: Figure 8A
+  assay: UNRESOLVED:quantitative PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_sd_rat
+  reported_n: 80
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: lumbar intrathecal scAAV9-CBA-hERCC8
+    dose:
+      min: 149000000000.0
+      max: 1490000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lumbar spinal cord
+        id: UBERON:0002792
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16
+  locator: Figure 8B
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_sd_rat
+  reported_n: 80
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: lumbar intrathecal scAAV9-CBA-hERCC8
+    dose:
+      min: 149000000000.0
+      max: 1490000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lumbar spinal cord
+        id: UBERON:0002792
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17
+  locator: Results (GLP toxicology study, Supplemental Data 1)
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_sd_rat
+  reported_n: 80
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERCC8
+      id: ENSG00000049167
+      taxon: NCBITaxon:9606
+    detail: lumbar intrathecal scAAV9-CBA-hERCC8
+    dose:
+      min: 149000000000.0
+      max: 1490000000000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lumbar spinal cord
+        id: UBERON:0002792
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Data 1
