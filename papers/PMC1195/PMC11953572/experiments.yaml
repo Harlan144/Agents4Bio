@@ -1,0 +1,362 @@
+schema_version: '0.4'
+paper_id: PMC11953572
+models:
+- model_id: m_son15_wt
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SOX10
+      id: ENSG00000100146
+    detail: doxycycline-inducible SON (SOX10-OLIG2-NKX6.2) cassette at AAVS1 in SON15 hiPSCs
+  - action: overexpression
+    entity:
+      kind: gene
+      label: OLIG2
+      id: ENSG00000205927
+    detail: doxycycline-inducible SON (SOX10-OLIG2-NKX6.2) cassette at AAVS1 in SON15 hiPSCs
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NKX6-2
+      id: ENSG00000148826
+    detail: doxycycline-inducible SON (SOX10-OLIG2-NKX6.2) cassette at AAVS1 in SON15 hiPSCs
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_son15_tcf4_het
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SOX10
+      id: ENSG00000100146
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: overexpression
+    entity:
+      kind: gene
+      label: OLIG2
+      id: ENSG00000205927
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NKX6-2
+      id: ENSG00000148826
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: heterozygous 19-bp frameshift deletion in TCF4 bHLH domain (TCF4-HET, +/del19)
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: Pitt-Hopkins syndrome
+      id: MONDO:0012589
+    quote: Because human patients with PHS are heterozygous carriers of TCF4 mutations (Zweier et al, 2007), we used the TCF4-HET
+      SON15 line (Fig 1B) for mixed organoid generation (Fig 5A).
+- model_id: m_son15_tcf4_hom
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SOX10
+      id: ENSG00000100146
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: overexpression
+    entity:
+      kind: gene
+      label: OLIG2
+      id: ENSG00000205927
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NKX6-2
+      id: ENSG00000148826
+    detail: doxycycline-inducible SON cassette at AAVS1
+  - action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: compound heterozygous frameshift deletions in TCF4 bHLH domain (TCF4-HOM, del19/del8)
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hipsc
+  taxon: NCBITaxon:9606
+  model_id: m_son15_wt
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pluripotent stem cell
+    id: CL:0002248
+  model_system: human_organoid_or_stem
+  cell_line:
+    kind: cell_line
+    label: UKERiO3H-S1-006 (SON15)
+  sex: male
+  age_or_stage: adult donor (71 yr)
+  disease_state: healthy
+- context_id: ctx_npc
+  taxon: NCBITaxon:9606
+  model_id: m_son15_wt
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neural progenitor cell
+    id: CL:0011020
+  model_system: human_organoid_or_stem
+  cell_line:
+    kind: cell_line
+    label: UKERiO3H-S1-006 (SON15)
+  sex: male
+  age_or_stage: adult donor (71 yr)
+  disease_state: healthy
+- context_id: ctx_ol_2d
+  taxon: NCBITaxon:9606
+  model_id: m_son15_wt
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte
+    id: CL:0000128
+  model_system: human_organoid_or_stem
+  cell_line:
+    kind: cell_line
+    label: UKERiO3H-S1-006 (SON15)
+  sex: male
+  age_or_stage: adult donor (71 yr)
+  disease_state: healthy
+- context_id: ctx_org_mixed
+  taxon: NCBITaxon:9606
+  model_id: m_son15_wt
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte
+    id: CL:0000128
+  model_system: human_organoid_or_stem
+  cell_line:
+    kind: cell_line
+    label: UKERiO3H-S1-006 (SON15) mixed 1:8 with control hiPSC
+  sex: male
+  age_or_stage: d40-d50 brain organoid
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET (+/del19) and TCF4-HOM (del19/del8) CRISPR/Cas9 bHLH deletions vs WT SON15
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1D-E
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc
+  reported_n: 2543
+  reported_unit: cell
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET (n=1159 cells) and TCF4-HOM (n=842 cells) vs WT SON15 (n=542 cells)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_npc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET and TCF4-HOM vs WT SON15 NPCs
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2B-E
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_npc
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET and TCF4-HOM vs WT SON15 NPCs (4 replicates per condition)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJEB87238
+  datasets:
+  - dataset_id: PRJEB87238
+    repository: ENA
+    use: deposited
+    described_as: Bulk RNA-seq FASTQ files of TCF4-WT, TCF4-HET, and TCF4-HOM SON15 hiPSC-derived NPCs
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 2G-I
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_ol_2d
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET and TCF4-HOM vs WT SON15 cells during 2D Dox-induced glial differentiation (n=3 for 2G, n=6 for 2I)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_ol_2d
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: TCF4-HET and TCF4-HOM vs WT SON15 oligodendrocytes at d18
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A, C-G
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: ctx_ol_2d
+  reported_n: 17
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: 'TCF4-HET and TCF4-HOM vs WT SON15 oligodendrocytes at d14 and d18 (3C: WT n=7, HET n=5, HOM n=5; 3D: WT n=8,
+      HET n=6, HOM n=6; 3E: WT 3158, HET 2135, HOM 1404 cells; 3G: n=4 per condition)'
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 4B-I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_mixed
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 3
+      unit: ug/ml
+    detail: doxycycline + PDGF-A/IGF-1 (+ T3 from d40) for 10 d (d40) or 20 d (d50) vs untreated mixed organoids
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4K-L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_mixed
+  reported_n: 12
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: doxycycline
+      id: CHEBI:50845
+    dose:
+      value: 3
+      unit: ug/ml
+    detail: GFP-labeled SON15 mixed organoids treated with Dox + factors (n=9 organoids) vs untreated (n=3 organoids)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 5B-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_mixed
+  reported_n: 12
+  reported_unit: independent_culture
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: TCF4
+      id: ENSG00000196628
+    detail: mixed organoids containing TCF4-HET SON15 vs TCF4-WT SON15 cells treated with Dox for 10-20 d (d40-d50)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

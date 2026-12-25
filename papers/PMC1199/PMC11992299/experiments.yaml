@@ -1,0 +1,457 @@
+schema_version: '0.4'
+paper_id: PMC11992299
+models:
+- model_id: m_plin1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Plin1
+      id: ENSMUSG00000030546
+    detail: homozygous 29-bp frameshift deletion in Plin1 exon 2 (F2 Plin1-/-)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_tyr_h420r
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Tyr
+      id: ENSMUSG00000004651
+    detail: homozygous H420R A-to-G missense substitution (F2 TyrH420R/H420R)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_neuro2a
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: not_applicable
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_applicable
+- context_id: ctx_mesc
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: embryonic stem cell
+    id: CL:0002322
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: embryonic stem cell
+- context_id: ctx_mouse_zygote
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6N
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: zygote
+    id: CL:0010017
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 1-cell zygote to blastocyst
+- context_id: ctx_mouse_zygote_hkcnq4
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  strain_or_population: C57BL/6N
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: zygote
+    id: CL:0010017
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 1-cell zygote to F1 offspring
+- context_id: ctx_mouse_in_vivo
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6N
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: F0-F2 mice
+- context_id: ctx_plin1_ko_wat
+  taxon: NCBITaxon:10090
+  model_id: m_plin1_ko
+  strain_or_population: C57BL/6N
+  anatomy:
+  - kind: anatomy
+    label: epididymal fat pad
+    id: UBERON:0010412
+  - kind: anatomy
+    label: inguinal fat pad
+    id: UBERON:0010410
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: F2 adult male
+- context_id: ctx_tyr_h420r
+  taxon: NCBITaxon:10090
+  model_id: m_tyr_h420r
+  strain_or_population: C57BL/6N
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: F2 mice
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b,c
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuro2a
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged SpCas9/sgRNA or ABE8e/sgRNA
+      description: MLV-derived VLPs packaging SpCas9/sgRNA or ABE8e/sgRNA RNP targeting mouse loci
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1e-i
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged ABE8e/sgRNA co-cultured with zygotes
+      description: 10% or 20% v/v ABE8e/sgRNA VLPs co-cultured with mouse zygotes for 0-20 h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1j
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged ABE8e/sgRNA co-cultured with zygotes
+      description: 10% or 20% v/v ABE8e/sgRNA VLPs co-cultured with mouse zygotes for 20 h
+    delivery:
+      mode: in_culture
+  reported_n: 437
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e04
+  locator: Fig. 2b-e
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_in_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged SpCas9/sgRNA targeting Plin1 exon 2
+      description: 10% or 20% v/v SpCas9/sgRNA VLPs co-cultured with zygotes prior to embryo transfer
+    delivery:
+      mode: in_culture
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 2f,g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plin1_ko_wat
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Fig. 2h
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_plin1_ko_wat
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 2i
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_plin1_ko_wat
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 3b,c,e-i
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged ABE8e/sgRNA during IVF
+      description: 10% or 20% v/v ABE8e/sgRNA VLPs applied during sperm pre-incubation, fertilization, or post-fertilization
+        IVF culture
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 3d
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-packaged ABE8e/sgRNA during IVF
+      description: 10% or 20% v/v ABE8e/sgRNA VLPs applied across sperm pre-incubation, fertilization, and post-fertilization
+        stages
+    delivery:
+      mode: in_culture
+  reported_n: 508
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 3j,k
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_tyr_h420r
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 4a,b
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: codon-optimized CBE (OPT) vs WT CBE VLPs
+      description: Human codon-optimized MMLVgag-AncBE4max VLPs vs non-optimized WT CBE VLPs targeting 7 human loci
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Fig. 4c,d
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuro2a
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: codon-optimized CBE (OPT) vs WT CBE VLPs
+      description: Human codon-optimized MMLVgag-AncBE4max VLPs vs non-optimized WT CBE VLPs targeting 9 mouse loci
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e13
+  locator: Fig. 4e-g
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: codon-optimized CBE (OPT) VLPs in zygotes
+      description: 10% or 20% v/v codon-optimized AncBE4max/sgRNA VLPs targeting Dnmt1 or Hpd in mouse zygotes
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Supplementary Fig. 8c-f
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_mesc
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-SpCas9/sgRNA with scAAV donor targeting Tyr
+      description: Simultaneous vs 6-h pre-treatment scAAV donor combined with VLP-SpCas9/sgRNA for EcoRI knock-in at Tyr
+        exon 1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 5c-f
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_zygote_hkcnq4
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: VLP-SpCas9/sgRNA with scAAV6 humanized KCNQ4 donor
+      description: Co-culture of mouse zygotes with SpCas9/sgRNA VLPs and scAAV6 carrying 728-bp human KCNQ4 exon 5 donor
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 6b-f
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_neuro2a
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: multi-target VLP-packaged CRISPR RNPs
+      description: Combi, double, triple, and quadruple VLP-packaged SpCas9, ABE8e, and AncBE4max RNPs in Neuro-2a cells
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e17
+  locator: Fig. 6g-o
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_in_vivo
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: multi-target combi or triple VLP-packaged CRISPR RNPs
+      description: Combi (2-target single VLP) or triple (3-target separate VLPs) zygote co-culture and F0/F1/F2 breeding
+    delivery:
+      mode: in_culture
+  reported_n: 141
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1208416
+  datasets:
+  - dataset_id: PRJNA1208416
+    repository: SRA
+    use: deposited
+    described_as: Targeted deep sequencing of VLP-mediated CRISPR-edited cells, embryos, and mice
+    source_kind: repository
+    locatable: true

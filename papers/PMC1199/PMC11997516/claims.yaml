@@ -1,0 +1,1000 @@
+schema_version: '0.4'
+paper_id: PMC11997516
+claims:
+- claim_id: PMC11997516.c01
+  subject:
+    kind: variant
+    label: USH2A c.11864G>A p.(Trp3955*)
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Usher syndrome type 2A
+    id: MONDO:0010169
+  direction: present
+  context_id: ctx_insilico_ush2a
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    numerator: 142
+    denominator: 389
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A, Table 1
+    quote: A total of 142 mutations met these constraints. We chose 35 of these mutations for empirical cell-based experiments
+      (Table 1), emphasizing those targets within the most active portion of the editing window and those that had been reported
+      in humans more than once.Figure 1Experimental approach(A) Schema describing the in silico filtering of candidate USH2A
+      mutations from LOVD and HGMD to be tested for correction by base editing.
+  notes: Of 1,260 USH2A variants in LOVD and HGMD, 389 are pathogenic/likely pathogenic and reported more than once in LOVD,
+    and 142 fall within ABE/CBE editing windows; among the 35 selected targets, c.11864G>A p.(Trp3955*) is the most frequently
+    reported in LOVD (107 reports).
+- claim_id: PMC11997516.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: transient plasmid target base editing assay
+  task:
+    label: estimate base editing efficiency across USH2A target sites relative to stably integrated AAVS1 transgene targets
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_vs_stable_transgene
+    higher_is_better: true
+    method_value: 0.62
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: The results showed a reasonable correlation between plasmid-based and transgene-based editing (Figure 2D, r2 =
+      0.62).
+  notes: Text reports r2 = 0.62 while Figure 2D prints r2 = 0.63 (recorded as within-paper discrepancy).
+- claim_id: PMC11997516.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Sanger sequencing with EditR
+  task:
+    label: quantify base editing target conversion efficiency relative to NGS amplicon sequencing
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_vs_ngs
+    higher_is_better: true
+    method_value: 0.96
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: These two datasets showed a high correlation (r2 = 0.96, Figure 2E), validating Sanger sequencing as an accurate
+      method for evaluating base editing efficiency, at least when the trace background is low.
+  notes: Text reports r2 = 0.96 while Figure 2E prints r2 = 0.97 (recorded as within-paper discrepancy); achieved with low-background
+    Sanger traces.
+- claim_id: PMC11997516.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: HEK293T stably integrated transgene base editing assay
+  task:
+    label: reproduce in vivo mouse retina cytosine base editing pattern across protospacer positions at DNMT1
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: DNMT1
+      id: ENSG00000130816
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_vs_in_vivo_retina
+    higher_is_better: true
+    method_value: 0.85
+  significance: not_reported
+  evaluation_split: held_out_external
+  split_notes: Compared against previously published in vivo mouse retina subretinal AAV-BE3.9 editing data.
+  is_authors_own_method: true
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2F
+    quote: To estimate how these results derived from the HEK293 cell line might compare to editing in the retina in vivo,
+      we compared the editing efficiency at the control DNMT1 site in the HEK293 transgene stable cell line to our previously
+      published editing data in mouse retina after subretinal AAV delivery of a split-intein formulation of BE3.9.47 The target
+      cytosine C5 and neighboring cytosines within the protospacer sequence of DNMT1 showed a similar editing pattern when
+      comparing subretinal administration in vivo to results seen in cell culture (r2 = 0.85 Figure 2F).
+- claim_id: PMC11997516.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: CBE3.9max
+  task:
+    label: C-to-T base editing across 11 USH2A target sites in stably integrated HEK293T transgenes
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: max_target_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 59.5
+    unit: '%'
+    uncertainty:
+      sd: 8.4
+  - name: min_target_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 1.9
+    unit: '%'
+    uncertainty:
+      sd: 1.9
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: The results showed CBE editing efficiencies ranging from 59.5% ± 8.4% (site C-m1) to 1.9% ± 1.9% (site C-m10) (Figure
+      3A).
+  notes: 'Range across 11 USH2A C-to-T target sites (highest at C-m1: 59.5% +/- 8.4%, lowest at C-m10: 1.9% +/- 1.9%; n =
+    3).'
+- claim_id: PMC11997516.c06
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ABE8e
+  comparator:
+    kind: method
+    label: ABE7.10
+  task:
+    label: A-to-G base editing efficiency across 24 USH2A target sites in stably integrated HEK293T transgenes
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: outperforms
+  metrics:
+  - name: max_target_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 89.4
+    comparator_value: 69.9
+    unit: '%'
+    uncertainty:
+      sd: 1.3
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B, 3D
+    quote: ABE7.10 showed editing efficiencies from 69.9% ± 0.7% (site A-m5) to 0% (sites A-m6, A-m10, and A-m14). ABE8e showed
+      editing efficiencies from 89.4% ± 1.3% (site A-m1) to 0.20% ± 0.35% (site A-m10).
+  notes: ABE8e ranged from 0.20% +/- 0.35% (A-m10) to 89.4% +/- 1.3% (A-m1), whereas ABE7.10 ranged from 0% (A-m6, A-m10,
+    A-m14) to 69.9% +/- 0.7% (A-m5); n = 3.
+- claim_id: PMC11997516.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SpCas9-WT base editor PAM variant
+  comparator:
+    kind: method
+    label: SaCas9-KKH base editor PAM variant
+  task:
+    label: average target base editing efficiency across USH2A sites grouped by Cas9 PAM variant
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: outperforms
+  metrics:
+  - name: mean_cbe3_9_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 46.0
+    comparator_value: 17.5
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  - name: mean_abe8e_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 60.0
+    comparator_value: 2.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C, 3D
+    quote: SpCas9WT tended to have the highest editing efficiency and SaCas9-KKH tended to have the lowest (Figures 3C and
+      3D).Figure 3Editing efficiency of base editor/guide combinations on all target mutations, measured using Sanger sequencing
+      with EditR quantification, in stably transfected cell lines with USH2A target mutations(A) C-to-T editing efficiency
+      of CBE and (B) A-to-G editing efficiency of ABE7.10 and ABE8e are shown, with mean ± SD (n = 3).
+  notes: SpCas9-WT tended to yield the highest average editing efficiency and SaCas9-KKH the lowest across both CBE and ABE
+    target sets.
+- claim_id: PMC11997516.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ABE8e
+  comparator:
+    kind: method
+    label: CBE3.9max
+  task:
+    label: maximize target/productive editing efficiency while minimizing indel frequency across USH2A sites by NGS
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: outperforms
+  metrics:
+  - name: max_indel_frequency_percent
+    higher_is_better: false
+    method_value: 1.7
+    comparator_value: 16.5
+    unit: '%'
+  - name: mean_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 46.0
+    comparator_value: 34.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  - name: mean_productive_edit_rate_percent
+    higher_is_better: true
+    method_value: 29.0
+    comparator_value: 12.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B, 4C, 4D
+    quote: The indel ratio for CBE3.9, ABE7.10, and ABE8e editors ranged from 0.5%-16.5%, 0%-2.7%, and 0.07%-1.7%, respectively
+      (Figure 4B). While the overall trend in editing efficiency among editors was ABE8e > CBE3.9 > ABE7.10, the trend for
+      indel creation was CBE3.9 > ABE7.10 > ABE8e (Figures 4C and 4D). Thus, ABE8e had the most favorable combination of editing
+      efficiency and low production of indels.
+  notes: Overall editing efficiency trend was ABE8e > CBE3.9 > ABE7.10 while indel creation trend was CBE3.9 (0.5%-16.5%)
+    > ABE7.10 (0%-2.7%) > ABE8e (0.07%-1.7%).
+- claim_id: PMC11997516.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ABE8e
+  comparator:
+    kind: method
+    label: ABE7.10
+  task:
+    label: maximize target/productive editing efficiency while minimizing indel frequency across 24 USH2A sites by NGS
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: outperforms
+  metrics:
+  - name: max_indel_frequency_percent
+    higher_is_better: false
+    method_value: 1.7
+    comparator_value: 2.7
+    unit: '%'
+  - name: mean_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 46.0
+    comparator_value: 16.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  - name: mean_productive_edit_rate_percent
+    higher_is_better: true
+    method_value: 29.0
+    comparator_value: 13.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B, 4C, 4D
+    quote: The indel ratio for CBE3.9, ABE7.10, and ABE8e editors ranged from 0.5%-16.5%, 0%-2.7%, and 0.07%-1.7%, respectively
+      (Figure 4B). While the overall trend in editing efficiency among editors was ABE8e > CBE3.9 > ABE7.10, the trend for
+      indel creation was CBE3.9 > ABE7.10 > ABE8e (Figures 4C and 4D). Thus, ABE8e had the most favorable combination of editing
+      efficiency and low production of indels.
+- claim_id: PMC11997516.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BE-HIVE
+  task:
+    label: predict empirical ABE7.10 base editing efficiency across USH2A target sites (SpCas9-WT vs all PAM variants)
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_spcas9_wt_only
+    higher_is_better: true
+    method_value: 0.5555
+  - name: r_squared_all_pam_variants
+    higher_is_better: true
+    method_value: 0.2518
+  significance: not_reported
+  evaluation_split: held_out_external
+  split_notes: Targets and editors were chosen prior to publication of BE-HIVE, providing an unbiased external evaluation.
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: To determine the correlation between these empirical results and the editing properties predicted by BE-HIVE computational
+      predictions,51 we compared the empirical percent editing to the BE-HIVE percentile, which represents a predicted editing
+      efficiency (Figures 4E and 4F). Correlations were higher for the SpCas9-WT editor compared with the PAM variant editors.
+  notes: BE-HIVE correlation with empirical ABE7.10 editing was higher for SpCas9-WT (R2 = 0.5555) than across all PAM variants
+    combined (R2 = 0.2518).
+- claim_id: PMC11997516.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BE-HIVE
+  task:
+    label: predict empirical CBE3.9 base editing efficiency across USH2A target sites
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_all_pam_variants
+    higher_is_better: true
+    method_value: 0.1988
+  significance: not_reported
+  evaluation_split: held_out_external
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: To determine the correlation between these empirical results and the editing properties predicted by BE-HIVE computational
+      predictions,51 we compared the empirical percent editing to the BE-HIVE percentile, which represents a predicted editing
+      efficiency (Figures 4E and 4F).
+- claim_id: PMC11997516.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: BE-HIVE
+  task:
+    label: predict productive edit fraction among all edited USH2A alleles
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_high_efficiency_sites_gt15pct
+    higher_is_better: true
+    method_value: 0.5906
+  - name: r_squared_all_sites
+    higher_is_better: true
+    method_value: 0.3421
+  significance: not_reported
+  evaluation_split: held_out_external
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4G
+    quote: For sites with low empirical editing efficiency (<∼15%), the pattern of editing showed less agreement between empirical
+      and predicted results, so the correlation is calculated separately within the high- or low-editing efficiency sites
+      (Figure 4G).
+- claim_id: PMC11997516.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: CRISPOR MIT off-target score
+  task:
+    label: predict empirical off-target base editing rates at top 10 predicted off-target loci for USH2A C-m6 and A-m1 guides
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_vs_empirical_off_target_rate
+    higher_is_better: true
+    method_value: 0.11
+  significance: not_reported
+  evaluation_split: held_out_external
+  is_authors_own_method: false
+  context_id: ctx_hek293t_tg
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A, 5B, 5C
+    quote: Off-target editing rates were generally low, but the highest off-target edit with the C-m6 editing reagents was
+      19.4%, while the highest off-target editing rate for A-m1 was 74.5%, with averages shown in Figures 5A and 5B. There
+      was little correlation between the MIT-off-target score and editing efficiency (Figure 5C).
+  notes: Little correlation between CRISPOR MIT off-target score and empirical off-target editing (r2 = 0.11); highest empirical
+    off-target editing was 19.4% for C-m6 (intronic locus) and 74.5% for A-m1 (intergenic locus).
+- claim_id: PMC11997516.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ABE8e
+  comparator:
+    kind: method
+    label: ABE7.10
+  task:
+    label: A-to-G editing of endogenous triploid USH2A c.11864G>A p.(Trp3955*) locus in HEK293 cells
+    assay_ref: OBI:0000695
+    target_entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+  comparison_outcome: outperforms
+  metrics:
+  - name: editing_efficiency_percent
+    higher_is_better: true
+    method_value: 75.0
+    comparator_value: 23.0
+    unit: '%'
+    uncertainty:
+      sd: 0.5
+    p_value:
+      value: 0.0001
+      relation: below
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_hek293_am1
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A, 6B
+    quote: (Homozygous, in this case, means that all three of the triploid chromosomes in the HEK cell genome were mutagenized.)
+      Editing of the A-m1 site in the endogenous USH2A locus using ABE7.10 and ABE8e showed an editing efficiency of 23% ±
+      1.6% and 75% ± 0.5%, respectively (Figure 6B).
+  notes: Endogenous locus editing efficiency in triploid HEK293 cells was 75% +/- 0.5% for ABE8e vs 23% +/- 1.6% for ABE7.10
+    (n = 3 biological replicates, p <= 0.0001, Student's t test).
+- claim_id: PMC11997516.c15
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+    detail: ABE8 + sgRNA base editing of USH2A c.11864G>A p.(Trp3955*) (A-m1)
+  predicate: increases
+  object:
+    kind: protein
+    label: USH2A
+    id: ENSG00000042781
+  direction: increase
+  context_id: ctx_hek293_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: ABE only (no sgRNA) with USH2A A-m1 mutant plasmid
+    time:
+      value: 2
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6D
+    quote: Co-transfection of base editing and sgRNA plasmids fully restored USH2A expression to the same level as wild type
+      for all four mutants tested (Figures 6C and 6D).
+  notes: Co-transfection of ABE8 and sgRNA restored full-length C-terminal USH2A immunostaining for A-m1 (c.11864G>A p.(Trp3955*))
+    compared with ABE-only control (*p < 0.001, two-tailed Student's t test, n = 6 fields) to wild-type levels.
+- claim_id: PMC11997516.c16
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+    detail: ABE8 + sgRNA base editing of USH2A c.100C>T p.(Arg34*) (A-m7)
+  predicate: increases
+  object:
+    kind: protein
+    label: USH2A
+    id: ENSG00000042781
+  direction: increase
+  context_id: ctx_hek293_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: ABE only (no sgRNA) with USH2A A-m7 mutant plasmid
+    time:
+      value: 2
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6D
+    quote: Co-transfection of base editing and sgRNA plasmids fully restored USH2A expression to the same level as wild type
+      for all four mutants tested (Figures 6C and 6D).
+  notes: Co-transfection of ABE8 and sgRNA restored full-length C-terminal USH2A immunostaining for A-m7 (c.100C>T p.(Arg34*))
+    compared with ABE-only control (*p < 0.001, two-tailed Student's t test, n = 6 fields) to wild-type levels.
+- claim_id: PMC11997516.c17
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+    detail: ABE8 + sgRNA base editing of USH2A c.1876C>T p.(Arg626*) (A-m12)
+  predicate: increases
+  object:
+    kind: protein
+    label: USH2A
+    id: ENSG00000042781
+  direction: increase
+  context_id: ctx_hek293_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: ABE only (no sgRNA) with USH2A A-m12 mutant plasmid
+    time:
+      value: 2
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6D
+    quote: Co-transfection of base editing and sgRNA plasmids fully restored USH2A expression to the same level as wild type
+      for all four mutants tested (Figures 6C and 6D).
+  notes: Co-transfection of ABE8 and sgRNA restored full-length C-terminal USH2A immunostaining for A-m12 (c.1876C>T p.(Arg626*))
+    compared with ABE-only control (*p < 0.001, two-tailed Student's t test, n = 6 fields) to wild-type levels.
+- claim_id: PMC11997516.c18
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: USH2A
+      id: ENSG00000042781
+    detail: ABE8 + sgRNA base editing of USH2A c.3883C>T p.(Arg1295*) (A-m15)
+  predicate: increases
+  object:
+    kind: protein
+    label: USH2A
+    id: ENSG00000042781
+  direction: increase
+  context_id: ctx_hek293_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: ABE only (no sgRNA) with USH2A A-m15 mutant plasmid
+    time:
+      value: 2
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C, 6D
+    quote: Co-transfection of base editing and sgRNA plasmids fully restored USH2A expression to the same level as wild type
+      for all four mutants tested (Figures 6C and 6D).
+  notes: Co-transfection of ABE8 and sgRNA restored full-length C-terminal USH2A immunostaining for A-m15 (c.3883C>T p.(Arg1295*))
+    compared with ABE-only control (*p < 0.001, two-tailed Student's t test, n = 6 fields) to wild-type levels.
+- claim_id: PMC11997516.c19
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ush2a
+      id: ENSMUSG00000026609
+    detail: c.11864G>A p.(Trp3955*) humanized knockin
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: abnormal retina morphology
+    id: MP:0001325
+  direction: 'null'
+  context_id: ctx_mouse_retina_wt
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type C57BL/6J mouse retina
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: Retinal morphology in young Ush2a Trp3955∗ki/ki mice appeared normal (Figure 7E and data not shown) and characterization
+      of aged mice to evaluate for a phenotype is ongoing.
+  notes: Retinal morphology in young homozygous Ush2a Trp3955*ki/ki mice appeared normal; aging cohorts are under ongoing
+    evaluation.
+- claim_id: PMC11997516.c20
+  subject:
+    kind: protein
+    label: USH2A (Ush2a)
+    id: ENSMUSG00000026609
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  direction: absent
+  context_id: ctx_mouse_retina_ki
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: Immunohistochemistry with a C-terminal antibody showed no expression in the untreated area but showed local restoration
+      of USH2A antibody staining after the editing removed the upstream stop mutation (Figure 7E).
+  notes: C-terminal anti-USH2A immunohistochemistry detects no USH2A staining in untreated areas of homozygous Ush2a Trp3955*ki/ki
+    retina.
+- claim_id: PMC11997516.c21
+  subject:
+    kind: protein
+    label: USH2A (Ush2a)
+    id: ENSMUSG00000026609
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: photoreceptor connecting cilium
+    id: GO:0032391
+  direction: present
+  context_id: ctx_mouse_retina_wt
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: (E) Expression of USH2A in the wild-type mouse retina (left) shows USH2A antibody staining (red) at the connecting
+      cilium and RP1 antibody staining (green) in the axoneme at the base of the photoreceptor outer segment.
+- claim_id: PMC11997516.c22
+  subject:
+    kind: protein
+    label: RP1 (Rp1)
+    id: ENSMUSG00000025900
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: axoneme
+    id: GO:0005930
+  direction: present
+  context_id: ctx_mouse_retina_wt
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: (E) Expression of USH2A in the wild-type mouse retina (left) shows USH2A antibody staining (red) at the connecting
+      cilium and RP1 antibody staining (green) in the axoneme at the base of the photoreceptor outer segment.
+- claim_id: PMC11997516.c23
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: subretinal split-intein AAV9-ABE8e
+  comparator:
+    kind: method
+    label: N-term ABE alone control
+  task:
+    label: in vivo A-to-G correction of humanized Ush2a c.11864G>A p.(Trp3955*) in FACS-sorted eGFPhi mouse photoreceptors
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: Ush2a
+      id: ENSMUSG00000026609
+  comparison_outcome: outperforms
+  metrics:
+  - name: mutant_base_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 65.6
+    comparator_value: 0.0
+    unit: '%'
+    uncertainty:
+      sd: 1.9
+    p_value:
+      value: 0.0001
+      relation: below
+  - name: productive_editing_efficiency_percent
+    higher_is_better: true
+    method_value: 53.5
+    comparator_value: 0.0
+    unit: '%'
+    uncertainty:
+      sd: 1.8
+    p_value:
+      value: 0.0001
+      relation: below
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_mouse_retina_ki
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7C, 7D
+    quote: NGS analysis confirmed the editing efficiencies at the target site were 32.3% ± 3.5% (n = 3) for whole retina and
+      65.6% ± 1.9% (n = 3) for sorted, eGFP-positive transduced cells (Figures 7C and 7D). After removing reads with non-productive
+      edits (unwanted amino acid changes), the editing efficiency was 53.5% ± 1.8% (n = 3) for sorted, transduced cells (Figures
+      7C and 7D).
+  notes: In whole retina, mutant-base editing was 32.3% +/- 3.5% (n = 3); in FACS-sorted eGFPhi photoreceptors, mutant-base
+    editing was 65.6% +/- 1.9% and productive editing was 53.5% +/- 1.8% (n = 3, p < 0.0001 vs N-term ABE alone control).
+    Abstract reports 65% +/- 3% and 52% +/- 3% (recorded as within-paper discrepancy).
+- claim_id: PMC11997516.c24
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: HEK293T stably integrated transgene base editing assay
+  task:
+    label: reproduce in vivo mouse retina adenine editing pattern across protospacer positions at USH2A site A-m1
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: Ush2a
+      id: ENSMUSG00000026609
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared_vs_in_vivo_retina
+    higher_is_better: true
+    method_value: 0.97
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_mouse_retina_ki
+  backed_by:
+  - e11
+  - e06
+  rests_on: text
+  locator:
+    section: Results
+    quote: The pattern of adenine editing within the protospacer region was very similar between the stable cell line and
+      the mouse retina (r2 = 0.97).
+- claim_id: PMC11997516.c25
+  subject:
+    action: other
+    entity:
+      kind: gene
+      label: Ush2a
+      id: ENSMUSG00000026609
+    detail: split-intein AAV9-ABE8e base editing targeting c.11864G>A p.(Trp3955*)
+  predicate: increases
+  object:
+    kind: protein
+    label: USH2A (Ush2a)
+    id: ENSMUSG00000026609
+  direction: increase
+  context_id: ctx_mouse_retina_ki
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated area of homozygous Ush2a Trp3955*ki/ki retina
+    time:
+      value: 2
+      unit: weeks
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: Immunohistochemistry with a C-terminal antibody showed no expression in the untreated area but showed local restoration
+      of USH2A antibody staining after the editing removed the upstream stop mutation (Figure 7E).
+- claim_id: PMC11997516.c26
+  subject:
+    kind: protein
+    label: USH2A (Ush2a)
+    id: ENSMUSG00000026609
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: photoreceptor connecting cilium
+    id: GO:0032391
+  direction: present
+  context_id: ctx_mouse_retina_ki
+  conditions:
+  - role: under
+    entity:
+      action: other
+      entity:
+        kind: gene
+        label: Ush2a
+        id: ENSMUSG00000026609
+      detail: split-intein AAV9-ABE8e base editing targeting c.11864G>A p.(Trp3955*)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: Immunohistochemistry revealed the restoration of USH2A expression between the outer and inner segments of the photoreceptors
+      (Figure 7E). Furthermore, the correction was further validated by co-labeling with RP1 which confirmed proper USH2A
+      protein localization in the transition zone between inner and outer segments (Figure 7E).55 Collectively, these results
+      indicate that ABE can be used to achieve a robust A>G transition with high efficiency in vivo.
+  notes: Restored USH2A protein co-labels with RP1 at the transition zone / photoreceptor connecting cilium between inner
+    and outer segments.
+discrepancies:
+- discrepancy_id: PMC11997516.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 2D
+    quote: The results showed a reasonable correlation between plasmid-based and transgene-based editing (Figure 2D, r2 =
+      0.62).
+  - locator:
+      section: Results
+      figure_or_table: Figure 2D
+    read_from_figure: true
+    quote: Figure 2D prints r2 = 0.63 on the scatter plot comparing plasmid target editing against transgene target editing.
+  claim_ids:
+  - PMC11997516.c02
+- discrepancy_id: PMC11997516.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 2E
+    quote: These two datasets showed a high correlation (r2 = 0.96, Figure 2E), validating Sanger sequencing as an accurate
+      method for evaluating base editing efficiency, at least when the trace background is low.
+  - locator:
+      section: Results
+      figure_or_table: Figure 2E
+    read_from_figure: true
+    quote: Figure 2E prints r2 = 0.97 on the scatter plot comparing Sanger sequencing against amplicon sequencing.
+  claim_ids:
+  - PMC11997516.c03
+- discrepancy_id: PMC11997516.d03
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: Split-intein AAV9 delivery of editing reagents resulted in the restoration of USH2A protein and a correction rate
+      of 65% ± 3% at the mutant base pair and of 52% ± 3% excluding bystander amino acid changes.
+  - locator:
+      section: Results
+      figure_or_table: Figure 7C, 7D
+    quote: NGS analysis confirmed the editing efficiencies at the target site were 32.3% ± 3.5% (n = 3) for whole retina and
+      65.6% ± 1.9% (n = 3) for sorted, eGFP-positive transduced cells (Figures 7C and 7D). After removing reads with non-productive
+      edits (unwanted amino acid changes), the editing efficiency was 53.5% ± 1.8% (n = 3) for sorted, transduced cells (Figures
+      7C and 7D).
+  claim_ids:
+  - PMC11997516.c23
