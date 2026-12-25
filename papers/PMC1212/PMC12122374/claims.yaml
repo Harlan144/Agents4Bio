@@ -413,22 +413,18 @@ claims:
     quote: The overall response rate (ORR) was 62.5% (5 of 8), with 4 patients (50%) achieving a CR.
 - claim_id: PMC12122374.c15
   subject:
-    kind: other
-    label: three weekly doses of CD19-BBz CAR-NK cells
-    description: the trial regimen of 2, 3 and 4 million CAR-positive NK cells per kilogram on days 0, 7 and 14 after lymphodepletion
-  predicate: increases
-  object:
     kind: measured_outcome
     label: progression-free survival
-  direction: increase
+  predicate: occurs_in
+  object:
+    kind: disease
+    id: MONDO:0018905
+    label: diffuse large B-cell lymphoma
+  direction: present
   context_id: ctx_trial
-  comparison:
-    type: survival
-    comparator:
-      label: the patients' refractory disease at enrolment
   significance: not_tested
   claim_type: quantitative_result
-  asserted_strength: causal
+  asserted_strength: descriptive
   author_certainty: demonstrated
   backed_by:
   - PMC12122374.e06
@@ -436,7 +432,7 @@ claims:
     median_progression_free_survival_months: 9.5
     median_follow_up_months: 25
   rests_on: text
-  notes: Median overall survival was not reached; of the five responders, three died of progressive disease and two kept durable responses.
+  notes: Single-arm trial (NCT05472558, n = 8) with no comparator arm or baseline PFS estimate, so median PFS of 9.5 months is a descriptive outcome rather than a causal increase. Median overall survival was not reached; of the five responders, three died of progressive disease and two kept durable responses.
   locator:
     section: Results
     figure_or_table: Figure 3b, Figure 3c
@@ -787,15 +783,17 @@ claims:
   comparison:
     type: two_group
     comparator:
-      label: products linked to complete response
-  significance: not_reported
-  claim_type: qualitative_result
+      label: products from patients with CR or PR (n = 5)
+  significance: not_significant
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - PMC12122374.e10
-  rests_on: text
-  notes: Products linked to progressive disease had slightly higher killing activity, which is why the authors treat the in vitro assay as not predictive.
+  reported_stats:
+    p_value: 0.1223
+  rests_on: both
+  notes: Extended Data Figure 7c compares CR + PR (n = 5) vs SD + PD (n = 3) products across E/T ratios using two-way ANOVA with Bonferroni posttest (P = 0.1223). Products linked to progressive disease had slightly higher killing activity, which is why the authors treat the in vitro assay as not predictive.
   locator:
     section: Results
     figure_or_table: Extended Data Figure 7c
@@ -809,24 +807,26 @@ claims:
   predicate: decreases
   object:
     kind: measured_outcome
-    label: cytotoxic activity and the immune potential score of the product
+    label: in vitro cytotoxic activity of the CAR-NK product
   direction: decrease
   context_id: ctx_prod
   comparison:
     type: two_group
     comparator:
       label: freshly collected products
-  significance: not_reported
-  claim_type: qualitative_result
+  significance: significant
+  claim_type: quantitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
   - PMC12122374.e10
-  rests_on: text
-  notes: Shown both transcriptionally and in killing assays; the weighted gene co-expression analysis led the authors to call the damage substantial and permanent.
+  reported_stats:
+    p_value: 0.0012
+  rests_on: both
+  notes: Two-way ANOVA with Bonferroni posttest in Extended Data Figure 7d (P = 0.0012), which pertains specifically to the in vitro luciferase-based tumor-killing assay and not to the separate transcriptomic score (split into PMC12122374.c39). The legend states both 3 independent experiments with 4 technical repeats and representative data from 1 independent experiment with 4 technical replicates.
   locator:
     section: Results
-    figure_or_table: Extended Data Figure 7d, Extended Data Figure 7b
+    figure_or_table: Extended Data Figure 7d
     quote: The cryopreserved/frozen CAR-NK (fCAR-NK) group does have lower cytotoxicity and immune potential based on transcriptomic analyses, and in vitro tumor-killing assays also showed their reduced cytotoxic abilities (Extended Data Fig.
 - claim_id: PMC12122374.c30
   subject:
@@ -886,29 +886,28 @@ claims:
 - claim_id: PMC12122374.c32
   subject:
     kind: gene_set
-    label: the CBLB-ubiquitination gene set
-    defined_as: the ubiquitination gene set centred on the ubiquitin E3 ligase CBLB
-  predicate: positively_associated_with
+    label: antigen presentation gene set
+    defined_as: the antigen presentation gene set (Set 4) scored per subcluster by gene set variation analysis
+  predicate: negatively_associated_with
   object:
     kind: gene_set
-    label: antigen presentation, cytotoxicity and immunosuppression gene sets
-    defined_as: the gene sets scored per subcluster by gene set variation analysis
-  direction: increase
+    label: CBLB-ubiquitination gene set
+    defined_as: the ubiquitination gene set (Set 5) centred on the ubiquitin E3 ligase CBLB
+  direction: decrease
   context_id: ctx_pbmc
   comparison:
     type: continuous
-    comparator:
-      label: the other pathway sets tested
   significance: significant
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - PMC12122374.e11
   reported_stats:
-    threshold_p: 0.05
-  rests_on: text
-  notes: Pearson correlation across subclusters of the five samples; glycolysis and lipid metabolism were not significantly altered in CD4 and most CD8 T cells.
+    pearson_r: -0.59
+    p_value: 0.006
+  rests_on: both
+  notes: Pearson correlation across antigen-presenting related cell subcluster GSVA scores from five samples (Figure 6e left panel; R = -0.59, P = 0.006). Glycolysis and lipid metabolism were not significantly altered in CD4 and most CD8 T cells.
   locator:
     section: Results
     figure_or_table: Figure 6e
@@ -922,23 +921,23 @@ claims:
   object:
     kind: other
     label: patients who achieved a complete response
-    description: the four trial patients in complete response at the day 30 assessment, and the products infused into them
+    description: patients achieving complete response in the additional PBMC RT-qPCR validation cohort (n = 5)
   direction: decrease
-  context_id: ctx_pbmc
+  context_id: ctx_pbmc_rtqpcr
   comparison:
     type: two_group
     comparator:
-      label: patients with progressive disease
+      label: patients with progressive disease (labelled PD+SD in Figure 6f, n = 4)
   significance: significant
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - PMC12122374.e12
   reported_stats:
-    threshold_p: 0.05
-  rests_on: text
-  notes: Two-sided Student's t-test on PBMCs from additional patients, 5 against 4; the text gives no value.
+    p_value: 0.041
+  rests_on: both
+  notes: Two-sided Student's t-test on PBMCs from additional patients, n = 5 versus 4 (Figure 6f prints P = 0.041). Results prose describes CR vs PD, whereas the Figure 6f x-axis labels the second group PD+SD (recorded in PMC12122374.d02).
   locator:
     section: Results
     figure_or_table: Figure 6f
@@ -1026,3 +1025,116 @@ claims:
     section: Results
     figure_or_table: Extended Data Figure 9c, Extended Data Figure 9d
     quote: It appeared that the number and proportion of CAR-NK products in the patient with CR were higher than those in PD (Extended Data Fig.
+- claim_id: PMC12122374.c37
+  subject:
+    kind: gene_set
+    label: CBLB-ubiquitination gene set
+    defined_as: the ubiquitination gene set (Set 5) centred on the ubiquitin E3 ligase CBLB
+  predicate: negatively_associated_with
+  object:
+    kind: gene_set
+    label: cytotoxicity gene set
+    defined_as: the cytotoxicity gene set (Set 2) scored per subcluster by gene set variation analysis
+  direction: decrease
+  context_id: ctx_pbmc
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12122374.e11
+  reported_stats:
+    pearson_r: -0.58
+    p_value: 0.003
+  rests_on: both
+  notes: Pearson correlation across cytotoxic cell subcluster GSVA scores from five samples (Figure 6e right panel; R = -0.58, P = 0.003). Split from PMC12122374.c32.
+  locator:
+    section: Results
+    figure_or_table: Figure 6e
+    quote: As CBLB-mediated ubiquitination is positively correlated with immune suppression (TGFβ signaling) and negatively correlated with MHC-II related antigen presentation and cytotoxicity, we speculate that CBLB-mediated ubiquitination could be an important target, inhibition of which could be key for the sustained efficacy of CAR-NK.
+- claim_id: PMC12122374.c38
+  subject:
+    kind: gene_set
+    label: CBLB-ubiquitination gene set
+    defined_as: the ubiquitination gene set (Set 5) centred on the ubiquitin E3 ligase CBLB
+  predicate: positively_associated_with
+  object:
+    kind: gene_set
+    label: immunosuppression gene set
+    defined_as: the immunosuppression gene set (Set 3) scored per subcluster by gene set variation analysis
+  direction: increase
+  context_id: ctx_pbmc
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12122374.e11
+  reported_stats:
+    pearson_r: 0.57
+    p_value: 0.003
+  rests_on: both
+  notes: Pearson correlation across cytotoxic cell subcluster GSVA scores from five samples (Figure 6e middle panel; P = 0.003). The panel prints R = -0.57, conflicting with its upward-sloping regression line and the Results text stating a positive correlation (recorded in PMC12122374.d01). Split from PMC12122374.c32.
+  locator:
+    section: Results
+    figure_or_table: Figure 6e
+    quote: As CBLB-mediated ubiquitination is positively correlated with immune suppression (TGFβ signaling) and negatively correlated with MHC-II related antigen presentation and cytotoxicity, we speculate that CBLB-mediated ubiquitination could be an important target, inhibition of which could be key for the sustained efficacy of CAR-NK.
+- claim_id: PMC12122374.c39
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cryopreservation and revival of the CAR-NK product
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: transcriptomic cytotoxicity and immune potential scores
+  direction: decrease
+  context_id: ctx_prod
+  comparison:
+    type: two_group
+    comparator:
+      label: freshly collected products
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - PMC12122374.e09
+  rests_on: text
+  notes: Transcriptomic comparison split from PMC12122374.c29 so the Extended Data Figure 7d killing-assay P = 0.0012 is not applied to these scores.
+  locator:
+    section: Results
+    figure_or_table: Extended Data Figure 7a, Extended Data Figure 7b
+    quote: The cryopreserved/frozen CAR-NK (fCAR-NK) group does have lower cytotoxicity and immune potential based on transcriptomic analyses, and in vitro tumor-killing assays also showed their reduced cytotoxic abilities (Extended Data Fig.
+discrepancies:
+- discrepancy_id: PMC12122374.d01
+  kind: within_paper
+  statements:
+  - quote: As CBLB-mediated ubiquitination is positively correlated with immune suppression (TGFβ signaling) and negatively correlated with MHC-II related antigen presentation and cytotoxicity, we speculate that CBLB-mediated ubiquitination could be an important target, inhibition of which could be key for the sustained efficacy of CAR-NK.
+    locator:
+      section: Results
+  - quote: The middle panel of Figure 6e (Set 3 Immunosuppression vs Set 5 CBLB ubiquitination in cytotoxic cells) prints R = -0.57 (P = 0.003) while the plotted regression line slopes upward from left to right.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Figure 6e
+  claim_ids:
+  - PMC12122374.c38
+- discrepancy_id: PMC12122374.d02
+  kind: within_paper
+  statements:
+  - quote: To confirm the role of ubiquitination on efficacy, we collected PBMCs from additional patients with CR and patients with PD and found that the ubiquitin E3 ligase, CBLB, was expressed at significantly lower levels in PBMCs of patients with CR versus patients with PD (Fig.
+    locator:
+      section: Results
+  - quote: The x-axis of Figure 6f labels the two groups CR (n = 5) and PD+SD (n = 4), with P = 0.041 printed above the comparison.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Figure 6f
+  claim_ids:
+  - PMC12122374.c33

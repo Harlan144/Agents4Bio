@@ -1078,6 +1078,8 @@ claims:
     comparator:
       label: low risk
   significance: significant
+  notes: Results text gives p = 2.696 E-06, whereas Figure 3D displays p = 5.005e-06 (High risk n = 114 vs Low risk n = 114;
+    see d3). Significance is unchanged.
 - claim_id: PMC11874052.c36
   claim_kind: method_performance
   method:
@@ -1181,12 +1183,12 @@ claims:
     label: high five-lncRNA risk score
   direction: decrease
   context_id: ctx3
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e08
-  rests_on: text
+  rests_on: both
   locator:
     section: Abstract
     figure_or_table: Figure 3H
@@ -1195,7 +1197,11 @@ claims:
     type: two_group
     comparator:
       label: low risk
-  significance: not_reported
+  significance: significant
+  reported_stats:
+    p_value: 3.165e-09
+    read_from_figure: true
+  notes: Figure 3H prints p = 3.165e-09 for the entire cohort (High risk n = 241 vs Low risk n = 213).
 - claim_id: PMC11874052.c41
   claim_kind: method_performance
   method:
@@ -1969,3 +1975,17 @@ discrepancies:
       section: Results
       figure_or_table: Figure 4
     quote: E ROC curve for the entire dataset at 1 year (AUC = 0.720).
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC11874052.c35
+  statements:
+  - locator:
+      section: Results
+    quote: The survival curve revealed the presence of statistically significant differences between the two groups (p = 2.696
+      E-06).
+  - locator:
+      section: Results
+      figure_or_table: Figure 3D
+    quote: Figure 3D prints p = 5.005e-06 for the primary dataset (High risk n = 114 vs Low risk n = 114).
+    read_from_figure: true

@@ -218,12 +218,14 @@ claims:
   predicate: not_associated_with
   object:
     kind: other
-    label: colorectal tumor histological group (LS AdL, LS AdH, LS carcinoma, FAP adenoma)
-    description: Pairwise comparisons of averaged CGI/promoter hypermethylation across LS and FAP tumor groups
+    label: FAP colorectal adenoma
+    description: FAP colorectal adenomas compared against Lynch syndrome adenomas with high-grade dysplasia
   direction: 'null'
   context_id: ctx_ls_fap_all
   comparison:
-    type: multi_level
+    type: two_group
+    comparator:
+      label: Lynch syndrome adenomas with high-grade dysplasia
   significance: not_significant
   claim_type: quantitative_result
   asserted_strength: associational
@@ -237,7 +239,7 @@ claims:
     section: 'Results: LINE-1 hypomethylation, hypermethylated DMPs, and TMB'
     figure_or_table: Fig. 2B
     quote: 'Hypermethylation levels of FAP adenomas (0.33 ± 0.09) were comparable to LS tumors (with a suggestive difference when compared to LS adenomas with high-grade dysplasia: Wilcoxon test BH-adjusted P = 0.092).'
-  notes: Overall Kruskal-Wallis P = 0.035 printed on Fig. 2B, but all pairwise BH-adjusted Wilcoxon comparisons were > 0.05 (LS AdL 0.31 ± 0.14, LS AdH 0.45 ± 0.16, LS carcinoma 0.40 ± 0.10, FAP adenoma 0.33 ± 0.09).
+  notes: Reported p_adjust = 0.092 is specifically the pairwise BH-adjusted Wilcoxon test for FAP adenomas vs LS adenomas with high-grade dysplasia. Separately, the overall Kruskal-Wallis test across all groups printed on Fig. 2B is P = 0.035; all pairwise BH-adjusted Wilcoxon comparisons were > 0.05 (LS AdL 0.31 ± 0.14, LS AdH 0.45 ± 0.16, LS carcinoma 0.40 ± 0.10, FAP adenoma 0.33 ± 0.09).
 - claim_id: PMC12317532.c09
   subject:
     kind: measured_outcome
@@ -273,12 +275,12 @@ claims:
     kind: measured_outcome
     label: LINE-1 DNA methylation level
     unit: beta value
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: other
     label: microsatellite stable (MSS) Lynch syndrome low-grade dysplasia adenoma
     description: LS colorectal adenomas with low-grade dysplasia and stable microsatellites
-  direction: 'null'
+  direction: decrease
   context_id: ctx_ls_all
   comparison:
     type: two_group
@@ -1037,8 +1039,8 @@ claims:
 - claim_id: PMC12317532.c34
   subject:
     kind: gene_set
-    label: genes with hypomethylated promoter-proximal DMPs in all Lynch syndrome tumor groups
-    defined_as: Hypomethylated DMPs (BH-adjusted P < 0.01) located in TSS200, TSS1500, 1stExon, or 5'UTR shared across LS AdL, AdH, and carcinoma
+    label: group-specific hypomethylated promoter-proximal DMP gene sets in LS AdL, AdH, and carcinoma vs normal mucosa
+    defined_as: Separate sets of hypomethylated DMPs (BH-adjusted P < 0.01) in TSS200, TSS1500, 1stExon, or 5'UTR from each LS tumor group (AdL, AdH, carcinoma) compared individually against LS normal mucosa; the overlap is in enriched terms across the three separate analyses rather than a single shared probe set
   predicate: enriched_in
   object:
     kind: pathway_or_process
@@ -1068,8 +1070,8 @@ claims:
 - claim_id: PMC12317532.c35
   subject:
     kind: gene_set
-    label: genes with hypomethylated promoter-proximal DMPs in all Lynch syndrome tumor groups
-    defined_as: Hypomethylated DMPs (BH-adjusted P < 0.01) located in TSS200, TSS1500, 1stExon, or 5'UTR shared across LS AdL, AdH, and carcinoma
+    label: group-specific hypomethylated promoter-proximal DMP gene sets in LS AdL, AdH, and carcinoma vs normal mucosa
+    defined_as: Separate sets of hypomethylated DMPs (BH-adjusted P < 0.01) in TSS200, TSS1500, 1stExon, or 5'UTR from each LS tumor group (AdL, AdH, carcinoma) compared individually against LS normal mucosa; the overlap is in enriched terms across the three separate analyses rather than a single shared probe set
   predicate: enriched_in
   object:
     kind: pathway_or_process
@@ -1098,8 +1100,8 @@ claims:
 - claim_id: PMC12317532.c36
   subject:
     kind: gene_set
-    label: genes with hypomethylated promoter-proximal DMPs in all Lynch syndrome tumor groups
-    defined_as: Hypomethylated DMPs (BH-adjusted P < 0.01) located in TSS200, TSS1500, 1stExon, or 5'UTR shared across LS AdL, AdH, and carcinoma
+    label: group-specific hypomethylated promoter-proximal DMP gene sets in LS AdL, AdH, and carcinoma vs normal mucosa
+    defined_as: Separate sets of hypomethylated DMPs (BH-adjusted P < 0.01) in TSS200, TSS1500, 1stExon, or 5'UTR from each LS tumor group (AdL, AdH, carcinoma) compared individually against LS normal mucosa; the overlap is in enriched terms across the three separate analyses rather than a single shared probe set
   predicate: enriched_in
   object:
     kind: pathway_or_process
@@ -1128,8 +1130,8 @@ claims:
 - claim_id: PMC12317532.c37
   subject:
     kind: gene_set
-    label: genes with hypomethylated promoter-proximal DMPs in all Lynch syndrome tumor groups
-    defined_as: Hypomethylated DMPs (BH-adjusted P < 0.01) located in TSS200, TSS1500, 1stExon, or 5'UTR shared across LS AdL, AdH, and carcinoma
+    label: group-specific hypomethylated promoter-proximal DMP gene sets in LS AdL, AdH, and carcinoma vs normal mucosa
+    defined_as: Separate sets of hypomethylated DMPs (BH-adjusted P < 0.01) in TSS200, TSS1500, 1stExon, or 5'UTR from each LS tumor group (AdL, AdH, carcinoma) compared individually against LS normal mucosa; the overlap is in enriched terms across the three separate analyses rather than a single shared probe set
   predicate: enriched_in
   object:
     kind: pathway_or_process
@@ -1704,12 +1706,12 @@ claims:
       kind: gene
       label: KAZALD1
       id: ENSG00000107821
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: disease
     label: colorectal adenoma
     id: MONDO:0005484
-  direction: 'null'
+  direction: decrease
   context_id: ctx_fap_all
   comparison:
     type: two_group

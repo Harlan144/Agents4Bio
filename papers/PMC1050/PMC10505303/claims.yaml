@@ -1606,12 +1606,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7e
-    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification, T/N/M stage,
-      and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis showed that risk stratification
-      was the only prognostic factor for HCC (Figure 7f).
+    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification,
+      T/N/M stage, and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis
+      showed that risk stratification was the only prognostic factor for HCC (Figure 7f).
   comparison:
     type: survival
   significance: significant
+  notes: 'Source warning: Figure 7e (univariate Cox) prints stage_M HR = 0.6 with invalid/inverted 95%
+    CI (1.57, 1.1) and p = 3.47e-03. Do not reuse the printed interval without author clarification.'
 - claim_id: PMC10505303.c62
   subject:
     kind: measured_outcome
@@ -1632,12 +1634,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7e
-    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification, T/N/M stage,
-      and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis showed that risk stratification
-      was the only prognostic factor for HCC (Figure 7f).
+    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification,
+      T/N/M stage, and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis
+      showed that risk stratification was the only prognostic factor for HCC (Figure 7f).
   comparison:
     type: survival
   significance: significant
+  notes: 'Source warning: Figure 7e (univariate Cox) prints race HR = 14.9 with degenerate 95% CI (0,
+    0) and p = 2.18e-02. Do not reuse the printed interval without author clarification.'
 - claim_id: PMC10505303.c63
   subject:
     kind: measured_outcome
@@ -1682,12 +1686,57 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7f
-    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification, T/N/M stage,
-      and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis showed that risk stratification
-      was the only prognostic factor for HCC (Figure 7f).
+    quote: Univariate Cox analysis using risk score and clinical characteristics showed that risk stratification,
+      T/N/M stage, and ethnicity were all prognostic factors for HCC (Figure 7e). Multivariate Cox analysis
+      showed that risk stratification was the only prognostic factor for HCC (Figure 7f).
   comparison:
     type: survival
   significance: not_significant
+  notes: 'Text statement of no multivariable association for T stage as a whole. Figure 7f does not report
+    an omnibus test for T stage; it prints separate level contrasts: T2 HR = 0.92 (0.5-1.7), p = 0.80;
+    T3 HR = 1.9 (1.1-3.3), p = 0.033 (recorded separately as PMC10505303.c81); T4 HR = 2.6 (0.71-9.6),
+    p = 0.15. One level coefficient does not establish the overall categorical test.'
+- claim_id: PMC10505303.c81
+  subject:
+    kind: measured_outcome
+    label: T3 stage
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx3
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 7f
+  reported_stats:
+    hazard_ratio: 1.9
+    ci:
+      low: 1.1
+      high: 3.3
+      level: 95
+    p_value: 0.033
+    read_from_figure: true
+  comparison:
+    type: survival
+    comparator:
+      label: reference T stage category
+    adjusted_for:
+    - label: risk group
+    - label: M stage
+    - label: N stage
+    - label: race
+  notes: Read from Figure 7f (multivariate Cox, row 'stage_T T3'). Other T-stage contrasts in Figure 7f
+    are T2 (HR = 0.92, 95% CI 0.5-1.7, p = 0.80) and T4 (HR = 2.6, 95% CI 0.71-9.6, p = 0.15). No omnibus
+    test for T stage as a whole is printed; see PMC10505303.c64 and discrepancy d2.
+  significance: significant
 - claim_id: PMC10505303.c65
   subject:
     kind: measured_outcome
@@ -2130,3 +2179,20 @@ discrepancies:
       figure_or_table: Figure 7h
     quote: (h) Time ROC analysis was applied to predict 2 year survival rates, 3 year survival rates, and 5 year survival
       rates of HCC patients.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC10505303.c64
+  - PMC10505303.c81
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 7f
+    quote: Multivariate Cox analysis showed that risk stratification was the only prognostic factor for
+      HCC (Figure 7f).
+  - locator:
+      section: Results
+      figure_or_table: Figure 7f
+    quote: Figure 7f prints stage_T T3 HR = 1.9 (95% CI 1.1-3.3), p = 0.033, alongside T2 (HR = 0.92,
+      0.5-1.7, p = 0.80) and T4 (HR = 2.6, 0.71-9.6, p = 0.15); no overall test for T stage is shown.
+    read_from_figure: true

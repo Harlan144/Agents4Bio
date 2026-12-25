@@ -6,22 +6,23 @@ claims:
     kind: measured_outcome
     label: age at diagnosis
     id: EFO:0004918
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: BRCA1 carriers
-  direction: 'null'
+  direction: decrease
   context_id: ctx1
   claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e01
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Table 1
-    quote: Median 46 55 0.0648
+    quote: TN breast cancer patients with the BRCA1 gene mutations at the time of the diagnosis were younger
+      than sporadic individuals (p = 0.0648).
   reported_stats:
     carrier_median: 46
     sporadic_median: 55
@@ -31,26 +32,28 @@ claims:
     comparator:
       label: sporadic group
   significance: not_significant
+  notes: Non-significant trend explicitly stated in Results (46 vs 55 years).
 - claim_id: PMC4335782.c02
   subject:
     kind: measured_outcome
     label: T3 tumors
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: BRCA1 carriers
-  direction: 'null'
+  direction: decrease
   context_id: ctx1
   claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e01
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Table 1
-    quote: T3 1 (5.56) 9 (28.13) 0.0731
+    quote: Higher frequency of TN patients with staging T3 were in sporadic group than in hereditary one
+      (p = 0.0731).
   reported_stats:
     carriers: 1
     noncarriers: 9
@@ -60,26 +63,28 @@ claims:
     comparator:
       label: sporadic group
   significance: not_significant
+  notes: Non-significant trend explicitly stated in Results (1/18 BRCA1 carriers vs 9/32 non-carriers).
 - claim_id: PMC4335782.c03
   subject:
     kind: measured_outcome
     label: stage I disease
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: BRCA1 carriers
-  direction: 'null'
+  direction: increase
   context_id: ctx1
   claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e01
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Table 1
-    quote: I 7 (38.89) 5 (15.63) 0.0889
+    quote: Between hereditary breast cancer patients stage I was more frequent than between sporadic ones
+      (p = 0.0889).
   reported_stats:
     carriers: 7
     noncarriers: 5
@@ -89,6 +94,7 @@ claims:
     comparator:
       label: sporadic group
   significance: not_significant
+  notes: Non-significant trend explicitly stated in Results (7/18 BRCA1 carriers vs 5/32 non-carriers).
 - claim_id: PMC4335782.c04
   subject:
     kind: measured_outcome
@@ -360,11 +366,11 @@ claims:
     kind: rna
     label: MIR10B
     id: ENSG00000207744
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: sporadic group
-  direction: 'null'
+  direction: increase
   context_id: ctx2
   claim_type: quantitative_result
   asserted_strength: associational
@@ -375,14 +381,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1
-    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214
-      in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658), 1.330 ± 1.552 (0.478;
-      2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively. The median expression
-      level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214 in TN-S breast cancer
-      tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405; 12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592
-      ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420), respectively. MiR-214 showed significantly higher
-      expression level in TN-S tumor tissues than in TN-H ones (Figure 1).Figure 1Different miRNA expression between
-      TN-H and TN-S breast cancer tissues.
+    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658),
+      1.330 ± 1.552 (0.478; 2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively.
+      The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-S breast cancer tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405;
+      12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592 ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420),
+      respectively. MiR-214 showed significantly higher expression level in TN-S tumor tissues than in
+      TN-H ones (Figure 1).Figure 1Different miRNA expression between TN-H and TN-S breast cancer tissues.
   reported_stats:
     carrier_median: 0.275
     sporadic_median: 0.33
@@ -392,18 +398,19 @@ claims:
     type: two_group
     comparator:
       label: BRCA1 carriers
-  notes: RNU6B-normalized values after outlier removal.
+  notes: RNU6B-normalized values after outlier removal. Non-significant higher expression in sporadic
+    vs hereditary tumors is explicitly stated in Discussion.
   significance: not_significant
 - claim_id: PMC4335782.c14
   subject:
     kind: rna
     label: MIR21
     id: ENSG00000284190
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: sporadic group
-  direction: 'null'
+  direction: increase
   context_id: ctx2
   claim_type: quantitative_result
   asserted_strength: associational
@@ -414,14 +421,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1
-    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214
-      in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658), 1.330 ± 1.552 (0.478;
-      2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively. The median expression
-      level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214 in TN-S breast cancer
-      tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405; 12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592
-      ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420), respectively. MiR-214 showed significantly higher
-      expression level in TN-S tumor tissues than in TN-H ones (Figure 1).Figure 1Different miRNA expression between
-      TN-H and TN-S breast cancer tissues.
+    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658),
+      1.330 ± 1.552 (0.478; 2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively.
+      The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-S breast cancer tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405;
+      12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592 ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420),
+      respectively. MiR-214 showed significantly higher expression level in TN-S tumor tissues than in
+      TN-H ones (Figure 1).Figure 1Different miRNA expression between TN-H and TN-S breast cancer tissues.
   reported_stats:
     carrier_median: 5.725
     sporadic_median: 9.58
@@ -431,7 +438,8 @@ claims:
     type: two_group
     comparator:
       label: BRCA1 carriers
-  notes: RNU6B-normalized values after outlier removal.
+  notes: RNU6B-normalized values after outlier removal. Non-significant higher expression in sporadic
+    vs hereditary tumors is explicitly stated in Discussion.
   significance: not_significant
 - claim_id: PMC4335782.c15
   subject:
@@ -453,14 +461,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1
-    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214
-      in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658), 1.330 ± 1.552 (0.478;
-      2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively. The median expression
-      level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214 in TN-S breast cancer
-      tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405; 12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592
-      ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420), respectively. MiR-214 showed significantly higher
-      expression level in TN-S tumor tissues than in TN-H ones (Figure 1).Figure 1Different miRNA expression between
-      TN-H and TN-S breast cancer tissues.
+    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658),
+      1.330 ± 1.552 (0.478; 2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively.
+      The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-S breast cancer tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405;
+      12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592 ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420),
+      respectively. MiR-214 showed significantly higher expression level in TN-S tumor tissues than in
+      TN-H ones (Figure 1).Figure 1Different miRNA expression between TN-H and TN-S breast cancer tissues.
   reported_stats:
     carrier_median: 1.33
     sporadic_median: 1.49
@@ -477,11 +485,11 @@ claims:
     kind: rna
     label: MIR31
     id: ENSG00000199177
-  predicate: not_associated_with
+  predicate: differs_between
   object:
     kind: measured_outcome
     label: sporadic group
-  direction: 'null'
+  direction: increase
   context_id: ctx2
   claim_type: quantitative_result
   asserted_strength: associational
@@ -492,14 +500,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1
-    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214
-      in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658), 1.330 ± 1.552 (0.478;
-      2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively. The median expression
-      level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214 in TN-S breast cancer
-      tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405; 12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592
-      ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420), respectively. MiR-214 showed significantly higher
-      expression level in TN-S tumor tissues than in TN-H ones (Figure 1).Figure 1Different miRNA expression between
-      TN-H and TN-S breast cancer tissues.
+    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658),
+      1.330 ± 1.552 (0.478; 2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively.
+      The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-S breast cancer tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405;
+      12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592 ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420),
+      respectively. MiR-214 showed significantly higher expression level in TN-S tumor tissues than in
+      TN-H ones (Figure 1).Figure 1Different miRNA expression between TN-H and TN-S breast cancer tissues.
   reported_stats:
     carrier_median: 0.254
     sporadic_median: 0.592
@@ -509,7 +517,8 @@ claims:
     type: two_group
     comparator:
       label: BRCA1 carriers
-  notes: RNU6B-normalized values after outlier removal.
+  notes: RNU6B-normalized values after outlier removal. Non-significant higher expression in sporadic
+    vs hereditary tumors is explicitly stated in Discussion.
   significance: not_significant
 - claim_id: PMC4335782.c17
   subject:
@@ -531,14 +540,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1
-    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214
-      in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658), 1.330 ± 1.552 (0.478;
-      2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively. The median expression
-      level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31, and miR-214 in TN-S breast cancer
-      tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405; 12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592
-      ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420), respectively. MiR-214 showed significantly higher
-      expression level in TN-S tumor tissues than in TN-H ones (Figure 1).Figure 1Different miRNA expression between
-      TN-H and TN-S breast cancer tissues.
+    quote: The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-H cancer tissues was 0.275 ± 0.287 (0.122; 0.408), 5.725 ± 4.250 (2.408; 6.658),
+      1.330 ± 1.552 (0.478; 2.030), 0.254 ± 0.642 (0.041; 0.684), and 0.489 ± 1.027 (0.350; 1.378), respectively.
+      The median expression level ± interquartile range (Q1; Q3) of miR-10b, miR-21, miR-29a, miR-31,
+      and miR-214 in TN-S breast cancer tissues was 0.330 ± 0.381 (0.249; 0.631), 9.580 ± 7.545 (5.405;
+      12.950), 1.490 ± 0.990 (1.180; 2.170), 0.592 ± 0.487 (0.332; 0.819), and 1.800 ± 1.250 (1.170; 2.420),
+      respectively. MiR-214 showed significantly higher expression level in TN-S tumor tissues than in
+      TN-H ones (Figure 1).Figure 1Different miRNA expression between TN-H and TN-S breast cancer tissues.
   reported_stats:
     carrier_median: 0.489
     sporadic_median: 1.8
@@ -570,14 +579,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2
-    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels of miR-10b,
-      miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined as values above and
-      below median expression level, respectively. The median expression ± interquartile range (Q1; Q3) of miR-10b,
-      miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ± 9.245 (3.105; 12.350), 0.488 ± 0.599
-      (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively. TN breast cancer patients with high expression
-      level of miR-214 showed significantly worse disease-free survival than patients with low expression of this
-      miRNA (Figure 2).Figure 2Disease-specific survivals of TN breast cancer patients in regard of high and low
-      expression of miRNAs.
+    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels
+      of miR-10b, miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined
+      as values above and below median expression level, respectively. The median expression ± interquartile
+      range (Q1; Q3) of miR-10b, miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ±
+      9.245 (3.105; 12.350), 0.488 ± 0.599 (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively.
+      TN breast cancer patients with high expression level of miR-214 showed significantly worse disease-free
+      survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific survivals
+      of TN breast cancer patients in regard of high and low expression of miRNAs.
   reported_stats:
     p_value: 0.9572
     median_cutpoint: 0.327
@@ -606,14 +615,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2
-    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels of miR-10b,
-      miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined as values above and
-      below median expression level, respectively. The median expression ± interquartile range (Q1; Q3) of miR-10b,
-      miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ± 9.245 (3.105; 12.350), 0.488 ± 0.599
-      (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively. TN breast cancer patients with high expression
-      level of miR-214 showed significantly worse disease-free survival than patients with low expression of this
-      miRNA (Figure 2).Figure 2Disease-specific survivals of TN breast cancer patients in regard of high and low
-      expression of miRNAs.
+    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels
+      of miR-10b, miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined
+      as values above and below median expression level, respectively. The median expression ± interquartile
+      range (Q1; Q3) of miR-10b, miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ±
+      9.245 (3.105; 12.350), 0.488 ± 0.599 (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively.
+      TN breast cancer patients with high expression level of miR-214 showed significantly worse disease-free
+      survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific survivals
+      of TN breast cancer patients in regard of high and low expression of miRNAs.
   reported_stats:
     p_value: 0.628
     median_cutpoint: 6.99
@@ -642,14 +651,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2
-    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels of miR-10b,
-      miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined as values above and
-      below median expression level, respectively. The median expression ± interquartile range (Q1; Q3) of miR-10b,
-      miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ± 9.245 (3.105; 12.350), 0.488 ± 0.599
-      (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively. TN breast cancer patients with high expression
-      level of miR-214 showed significantly worse disease-free survival than patients with low expression of this
-      miRNA (Figure 2).Figure 2Disease-specific survivals of TN breast cancer patients in regard of high and low
-      expression of miRNAs.
+    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels
+      of miR-10b, miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined
+      as values above and below median expression level, respectively. The median expression ± interquartile
+      range (Q1; Q3) of miR-10b, miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ±
+      9.245 (3.105; 12.350), 0.488 ± 0.599 (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively.
+      TN breast cancer patients with high expression level of miR-214 showed significantly worse disease-free
+      survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific survivals
+      of TN breast cancer patients in regard of high and low expression of miRNAs.
   reported_stats:
     p_value: 0.2048
     median_cutpoint: 0.488
@@ -678,14 +687,14 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2
-    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels of miR-10b,
-      miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined as values above and
-      below median expression level, respectively. The median expression ± interquartile range (Q1; Q3) of miR-10b,
-      miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ± 9.245 (3.105; 12.350), 0.488 ± 0.599
-      (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively. TN breast cancer patients with high expression
-      level of miR-214 showed significantly worse disease-free survival than patients with low expression of this
-      miRNA (Figure 2).Figure 2Disease-specific survivals of TN breast cancer patients in regard of high and low
-      expression of miRNAs.
+    quote: Disease-specific survival of the TN breast cancer patients in respect of high and low levels
+      of miR-10b, miR-21, miR-31, and miR-214 was analyzed. High and low expression levels were defined
+      as values above and below median expression level, respectively. The median expression ± interquartile
+      range (Q1; Q3) of miR-10b, miR-21, miR-31, and miR-214 was 0.327 ± 0.337 (0.198; 0.535), 6.990 ±
+      9.245 (3.105; 12.350), 0.488 ± 0.599 (0.214; 0.813), and 1.455 ± 1.593 (0.625; 2.218), respectively.
+      TN breast cancer patients with high expression level of miR-214 showed significantly worse disease-free
+      survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific survivals
+      of TN breast cancer patients in regard of high and low expression of miRNAs.
   reported_stats:
     p_value: 0.0314
     median_cutpoint: 1.455
@@ -702,11 +711,11 @@ discrepancies:
   statements:
   - locator:
       section: Results
-    quote: TN breast cancer patients with high expression level of miR-214 showed significantly worse disease-free
-      survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific survivals of
-      TN breast cancer patients in regard of high and low expression of miRNAs.
+    quote: TN breast cancer patients with high expression level of miR-214 showed significantly worse
+      disease-free survival than patients with low expression of this miRNA (Figure 2).Figure 2Disease-specific
+      survivals of TN breast cancer patients in regard of high and low expression of miRNAs.
   - locator:
       section: Abstract
       figure_or_table: Figure 2
-    quote: Triple-negative breast cancer patients with high level of miR-214 showed significantly worse disease-specific
-      survival than patients with low level (p = 0.0314).
+    quote: Triple-negative breast cancer patients with high level of miR-214 showed significantly worse
+      disease-specific survival than patients with low level (p = 0.0314).

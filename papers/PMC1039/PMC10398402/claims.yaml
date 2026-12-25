@@ -609,12 +609,12 @@ claims:
     id: EFO:0000638
   direction: not_stated
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e05
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 4d
@@ -623,7 +623,17 @@ claims:
       differences in age, sex, grade, tumor stage, and risk score (Fig.
   comparison:
     type: survival
-  significance: significant
+  significance: not_significant
+  reported_stats:
+    hazard_ratio: 1.016
+    ci:
+      low: 0.999
+      high: 1.034
+      level: 95
+    p_value: 0.068
+    read_from_figure: true
+  notes: Results text calls age significant in univariate Cox regression, but Figure 4D prints HR = 1.016 (95% CI 0.999-1.034,
+    p = 0.068), spanning 1 (see d1).
 - claim_id: PMC10398402.c22
   subject:
     kind: measured_outcome
@@ -635,12 +645,12 @@ claims:
     id: EFO:0000638
   direction: not_stated
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e05
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 4d
@@ -649,7 +659,17 @@ claims:
       differences in age, sex, grade, tumor stage, and risk score (Fig.
   comparison:
     type: survival
-  significance: significant
+  significance: not_significant
+  reported_stats:
+    hazard_ratio: 0.736
+    ci:
+      low: 0.494
+      high: 1.095
+      level: 95
+    p_value: 0.13
+    read_from_figure: true
+  notes: Results text calls gender significant in univariate Cox regression, but Figure 4D prints HR = 0.736 (95% CI 0.494-1.095,
+    p = 0.13), spanning 1 (see d2).
 - claim_id: PMC10398402.c23
   subject:
     kind: measured_outcome
@@ -661,12 +681,12 @@ claims:
     id: EFO:0000638
   direction: not_stated
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e05
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 4d
@@ -675,7 +695,17 @@ claims:
       differences in age, sex, grade, tumor stage, and risk score (Fig.
   comparison:
     type: survival
-  significance: significant
+  significance: not_significant
+  reported_stats:
+    hazard_ratio: 1.254
+    ci:
+      low: 0.932
+      high: 1.688
+      level: 95
+    p_value: 0.136
+    read_from_figure: true
+  notes: Results text calls grade significant in univariate Cox regression, but Figure 4D prints HR = 1.254 (95% CI 0.932-1.688,
+    p = 0.136), spanning 1 (see d3).
 - claim_id: PMC10398402.c24
   subject:
     kind: measured_outcome
@@ -739,7 +769,7 @@ claims:
     id: EFO:0000638
   direction: not_stated
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
@@ -752,8 +782,16 @@ claims:
       factor for HNSCC patients (Fig. 4E) (HR = 2.134, 95% CI = 1.524-2.988).
   comparison:
     type: survival
-  notes: Independent prognostic association. The paragraph does not specify the final adjustment set.
+  notes: Independent prognostic association reported in Results text (HR = 2.134, 95% CI 1.524-2.988), where the final adjustment
+    set is not specified. Figure 4E displays a different adjusted estimate (HR = 1.756, 95% CI 1.359-2.269, p < 0.001; recorded
+    in PMC10398402.c101, see d4).
   significance: significant
+  reported_stats:
+    hazard_ratio: 2.134
+    ci:
+      low: 1.524
+      high: 2.988
+      level: 95
 - claim_id: PMC10398402.c27
   subject:
     kind: other
@@ -3242,3 +3280,104 @@ claims:
     comparator:
       label: WSU-HN6
   significance: not_reported
+- claim_id: PMC10398402.c101
+  subject:
+    kind: measured_outcome
+    label: anoikis gene score
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: not_stated
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+  reported_stats:
+    hazard_ratio: 1.756
+    ci:
+      low: 1.359
+      high: 2.269
+      level: 95
+    p_value:
+      value: 0.001
+      relation: below
+    read_from_figure: true
+  comparison:
+    type: survival
+    adjusted_for:
+    - kind: measured_outcome
+      label: age
+      id: EFO:0000246
+    - label: tumor stage
+    - label: T stage
+    - label: N stage
+  significance: significant
+  notes: Multivariate Cox forest-plot estimate from Figure 4E. Results text gives HR = 2.134 (95% CI 1.524-2.988; recorded
+    in PMC10398402.c26, see d4).
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC10398402.c21
+  statements:
+  - locator:
+      section: Results
+    quote: The univariate COX regression analysis revealed significant differences in age, sex, grade, tumor stage, and risk
+      score (Fig. 4D)
+  - locator:
+      section: Results
+      figure_or_table: Figure 4D
+    quote: Figure 4D reports univariate Cox HR = 1.016 (95% CI 0.999-1.034), p = 0.068 for Age.
+    read_from_figure: true
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC10398402.c22
+  statements:
+  - locator:
+      section: Results
+    quote: The univariate COX regression analysis revealed significant differences in age, sex, grade, tumor stage, and risk
+      score (Fig. 4D)
+  - locator:
+      section: Results
+      figure_or_table: Figure 4D
+    quote: Figure 4D reports univariate Cox HR = 0.736 (95% CI 0.494-1.095), p = 0.13 for Gender.
+    read_from_figure: true
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC10398402.c23
+  statements:
+  - locator:
+      section: Results
+    quote: The univariate COX regression analysis revealed significant differences in age, sex, grade, tumor stage, and risk
+      score (Fig. 4D)
+  - locator:
+      section: Results
+      figure_or_table: Figure 4D
+    quote: Figure 4D reports univariate Cox HR = 1.254 (95% CI 0.932-1.688), p = 0.136 for Grade.
+    read_from_figure: true
+- discrepancy_id: d4
+  kind: within_paper
+  claim_ids:
+  - PMC10398402.c26
+  - PMC10398402.c101
+  statements:
+  - locator:
+      section: Results
+    quote: 4D), while the multivariate COX regression analysis showed that the risk score could be an independent prognostic
+      factor for HNSCC patients (Fig. 4E) (HR = 2.134, 95% CI = 1.524-2.988).
+  - locator:
+      section: Results
+      figure_or_table: Figure 4E
+    quote: Figure 4E reports multivariate Cox HR = 1.756 (95% CI 1.359-2.269), p < 0.001 for Risk score (adjusted for Age,
+      Stage, T, and N).
+    read_from_figure: true

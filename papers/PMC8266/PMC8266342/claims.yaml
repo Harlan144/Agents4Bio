@@ -827,29 +827,78 @@ claims:
   subject:
     kind: measured_outcome
     label: eight-gene risk score
-  predicate: associated_with
+  predicate: negatively_associated_with
   object:
     kind: measured_outcome
     label: overall survival
     id: EFO:0000638
-  direction: not_stated
+  direction: decrease
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e07
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 3
+    figure_or_table: Figure 3B
     quote: Then, we wanted to determine whether the signature was an independent prognostic factor, so we performed univariate
       and multivariate Cox regression analyses, which showed that the signature was indeed an independent prognostic factor
       (Figure 3A-3D).
+  reported_stats:
+    hazard_ratio: 2.542
+    ci:
+      low: 1.639
+      high: 3.941
+    p_value:
+      value: 0.001
+      relation: below
+    read_from_figure: true
   comparison:
-    type: continuous
-  notes: Independent prognostic factor.
-  significance: not_reported
+    type: survival
+    adjusted_for:
+    - label: grade
+    - label: stage
+  notes: Multivariate Cox model in the training cohort (independent prognostic factor). HR, CI, and P value read from Figure 3B.
+  significance: significant
+- claim_id: PMC8266342.c126
+  subject:
+    kind: measured_outcome
+    label: eight-gene risk score
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: Then, we wanted to determine whether the signature was an independent prognostic factor, so we performed univariate
+      and multivariate Cox regression analyses, which showed that the signature was indeed an independent prognostic factor
+      (Figure 3A-3D).
+  reported_stats:
+    hazard_ratio: 1.486
+    ci:
+      low: 1.027
+      high: 2.151
+    p_value: 0.036
+    read_from_figure: true
+  comparison:
+    type: survival
+    adjusted_for:
+    - label: grade
+    - label: stage
+  notes: Multivariate Cox model in the testing cohort (independent prognostic factor). HR, CI, and P value read from Figure 3D.
+  significance: significant
 - claim_id: PMC8266342.c32
   subject:
     kind: protein

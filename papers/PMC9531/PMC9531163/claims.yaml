@@ -1700,6 +1700,8 @@ claims:
     figure_or_table: Figure 4B
     quote: As shown in Figure 4B, we found that the area under curve (AUC) was 0.64 (1-year OS), 0.64 (3-years OS), and 0.71
       (5-years OS) respectively, which suggested that the predictive effect of the model was acceptable.
+  notes: Results text gives AUCs of 0.64 (1-year), 0.64 (3-year), and 0.71 (5-year), whereas Figure 4B prints 0.633, 0.646,
+    and 0.702 (see d2).
 - claim_id: PMC9531163.c72
   subject:
     kind: rna
@@ -2804,12 +2806,12 @@ claims:
     label: high risk
   direction: decrease
   context_id: ctx2
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e10
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 5G
@@ -2819,7 +2821,14 @@ claims:
     type: two_group
     comparator:
       label: low risk
-  significance: not_reported
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+    read_from_figure: true
+  notes: Figure 5G prints CLTA4 for CTLA4 with ** (p < 0.01).
 - claim_id: PMC9531163.c115
   subject:
     kind: measured_outcome
@@ -2891,6 +2900,8 @@ claims:
   comparison:
     type: survival
   significance: significant
+  notes: 'GSE41258 Kaplan-Meier survival stratification (Figure 4C: high risk n = 126 vs low risk n = 126, p = 0.023), kept
+    distinct from the GSE41258 validation ROC AUCs in Figure 4D (PMC9531163.c121).'
 - claim_id: PMC9531163.c118
   subject:
     kind: measured_outcome
@@ -2924,12 +2935,12 @@ claims:
     label: high risk
   direction: increase
   context_id: ctx3
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e13
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 5H
@@ -2939,8 +2950,14 @@ claims:
     type: two_group
     comparator:
       label: low risk
-  notes: Trend relative to TCGA, CLTA4 printed for CTLA4.
-  significance: not_reported
+  notes: Trend relative to TCGA, CLTA4 printed for CTLA4. Figure 5H prints ** (p < 0.01) for PD-1.
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+    read_from_figure: true
 - claim_id: PMC9531163.c120
   subject:
     kind: rna
@@ -2952,12 +2969,12 @@ claims:
     label: high risk
   direction: increase
   context_id: ctx3
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e13
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 5H
@@ -2967,8 +2984,46 @@ claims:
     type: two_group
     comparator:
       label: low risk
-  notes: Trend relative to TCGA, CLTA4 printed for CTLA4.
-  significance: not_reported
+  notes: Trend relative to TCGA, CLTA4 printed for CTLA4. Figure 5H prints * (p < 0.05) for CTLA4.
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+    stars: 1
+    read_from_figure: true
+- claim_id: PMC9531163.c121
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: ATG7, MAPK9 and MMD risk score
+  task:
+    label: overall survival
+  comparison_outcome: standalone
+  metrics:
+  - name: AUC_1yr
+    higher_is_better: true
+    method_value: 0.501
+    read_from_figure: true
+  - name: AUC_3yr
+    higher_is_better: true
+    method_value: 0.525
+    read_from_figure: true
+  - name: AUC_5yr
+    higher_is_better: true
+    method_value: 0.5
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: held_out_external
+  context_id: ctx3
+  backed_by:
+  - e14
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+  notes: External validation ROC AUCs in GSE41258 read from Figure 4D (distinct from the Figure 4C survival test in PMC9531163.c117;
+    see d3).
 discrepancies:
 - discrepancy_id: d1
   kind: within_paper
@@ -2983,3 +3038,30 @@ discrepancies:
       section: Results
       figure_or_table: Figure 6A
     quote: (A) A predictive ferroptosis-related prognostic nomogram predicted the 1-year, 3-years, and 5-years OS.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC9531163.c71
+  statements:
+  - locator:
+      section: Results
+    quote: As shown in Figure 4B, we found that the area under curve (AUC) was 0.64 (1-year OS), 0.64 (3-years OS), and 0.71
+      (5-years OS) respectively, which suggested that the predictive effect of the model was acceptable.
+  - locator:
+      section: Results
+      figure_or_table: Figure 4B
+    quote: Figure 4B legend prints 1-Year (AUC = 0.633), 3-Year (AUC = 0.646), and 5-Year (AUC = 0.702).
+    read_from_figure: true
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC9531163.c121
+  statements:
+  - locator:
+      section: Results
+    quote: Similarly, the ROC curve indicated that the model had an ideal prediction effect (Figure 4D).
+  - locator:
+      section: Results
+      figure_or_table: Figure 4D
+    quote: Figure 4D legend prints 1-Year (AUC = 0.501), 3-Year (AUC = 0.525), and 5-Year (AUC = 0.500).
+    read_from_figure: true

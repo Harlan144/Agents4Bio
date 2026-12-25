@@ -9,8 +9,8 @@ claims:
   object:
     kind: other
     label: Other clinicopathological features
-    description: Age P = .448, tumor size P = .871, node status P = .100, vessel invasion P = .264, subtype P =
-      .923, stage P = .055.
+    description: Age P = .448, tumor size P = .871, node status P = .100, vessel invasion P = .264, subtype
+      P = .923, stage P = .055.
   direction: 'null'
   context_id: ctx1
   claim_type: qualitative_result
@@ -25,6 +25,16 @@ claims:
   comparison:
     type: multi_level
   significance: not_significant
+  notes: 'Printed Table 1 values are retained. Table 1 footnote states Fisher''s exact test, but recomputing
+    two-sided exact P (Fisher-Freeman-Halton for >2 rows) and Pearson chi-squared P from printed aggregate
+    counts (low/high LINC00959) does not recover several printed values: Age 59/188, 8/35 (n=290; printed
+    0.448, exact 0.5579, Pearson 0.4482; row percentages for Age are also misaligned); Tumor size 26/78,
+    39/137, 2/8 (n=290; printed 0.871, exact ~0.899, Pearson 0.8381); Node status 34/108, 33/115 (n=290;
+    printed 0.100, exact 0.7814, Pearson 0.7395); Vessel invasion 41/118, 26/105 (n=290; printed 0.264,
+    exact 0.2639, matches); Subtype I-IV 31/54, 17/58, 8/58, 11/53 (n=290; printed 0.923, exact ~0.0030,
+    Pearson chi2(3)=14.2984, P=0.00253, crossing 0.05); TNM stage 17/47, 33/114, 17/61 (n=289; printed
+    0.055, exact ~0.755-0.762, Pearson 0.7636). No replacement P value is substituted without clarification
+    of the underlying data and test.'
 - claim_id: PMC6381736.c05
   subject:
     kind: rna
@@ -104,16 +114,21 @@ claims:
   locator:
     section: Results
     figure_or_table: Table 1
-    quote: Linc00959 expression in breast cancer was significantly correlated with ER status (p = 0.005), PR status
-      (p = 0.036), Ki67 (p = 0.025) and HER2 status (p = 0.009). ER/PR positive patients had a relatively low Linc00959
-      expression level. Moreover, HER2 negative and/or ki67 positive patients tended to have high Linc00959 expression.
+    quote: Linc00959 expression in breast cancer was significantly correlated with ER status (p = 0.005),
+      PR status (p = 0.036), Ki67 (p = 0.025) and HER2 status (p = 0.009). ER/PR positive patients had
+      a relatively low Linc00959 expression level. Moreover, HER2 negative and/or ki67 positive patients
+      tended to have high Linc00959 expression.
   reported_stats:
     p_value: 0.009
   comparison:
     type: two_group
     comparator:
       label: negative status
-  notes: Reported association. HER2 counts do not sum to the stated cohort size.
+  notes: Reported association; printed P = 0.009 is retained. HER2 counts (39/145, 24/77) sum to 285 rather
+    than the stated cohort size of 290. Recomputing on the printed 2x2 counts gives two-sided Fisher's
+    exact P = 0.6555 and Pearson chi-squared P = 0.6174, crossing the 0.05 threshold relative to printed
+    P = 0.009. No replacement P value is substituted without clarification of the underlying data and
+    test.
   significance: significant
 - claim_id: PMC6381736.c08
   subject:
@@ -617,3 +632,23 @@ discrepancies:
   - locator:
       section: Discussion
     quote: Patients with low Linc00959 expression treated with tamoxifen displayed worse RFS.
+- discrepancy_id: d6
+  kind: within_paper
+  claim_ids:
+  - PMC6381736.c02
+  - PMC6381736.c07
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: p is based on Fisher’s exact test
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: Recomputing Fisher's exact / Fisher-Freeman-Halton P from Table 1 aggregate counts reproduces
+      ER (0.0049 vs 0.005), PR (0.0360 vs 0.036), Ki67 (0.0248 vs 0.025), and vessel invasion (0.2639
+      vs 0.264), but diverges for Age (0.5579 vs 0.448; Pearson 0.4482), Tumor size (~0.899 vs 0.871),
+      Node status (0.7814 vs 0.100), TNM stage (~0.755-0.762 vs 0.055; n=289), HER2 (0.6555 vs 0.009;
+      n=285, Pearson 0.6174), and Subtype I-IV (~0.0030 vs 0.923; n=290, Pearson 0.00253). HER2 and Subtype
+      cross 0.05 in opposite directions.
+    read_from_figure: true

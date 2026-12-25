@@ -1560,21 +1560,26 @@ claims:
     label: disease-specific survival
   direction: decrease
   context_id: ctx33
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e52
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 3A
-    quote: High VSTM2L expression was associated with shorter DSS in KIRC, OV, STAD, UCEC, and UVM and longer DSS in KIRP
-      and PCPG in the Kaplan-Meier survival analysis (Figure 3A).
+    quote: High VSTM2L expression was associated with shorter DSS in KIRC, OV, STAD, UCEC, and UVM and
+      longer DSS in KIRP and PCPG in the Kaplan-Meier survival analysis (Figure 3A).
   comparison:
     type: survival
-  notes: Kaplan-Meier analysis. Direction describes survival or interval length with higher expression.
-  significance: not_reported
+  notes: Kaplan-Meier analysis. Figure 3A (UCEC, disease-specific survival) prints p = 0.021. By contrast,
+    univariate Cox regression in Figure 3B is non-significant (HR = 1.191, 95% CI 0.949-1.495, p = 0.131;
+    see PMC8829123.c63 and d2). Direction describes survival or interval length with higher expression.
+  significance: significant
+  reported_stats:
+    p_value: 0.021
+    read_from_figure: true
 - claim_id: PMC8829123.c57
   subject:
     kind: rna
@@ -1745,22 +1750,34 @@ claims:
     label: disease-specific survival
   direction: decrease
   context_id: ctx33
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e59
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 3B
-    quote: High VSTM2L expression was associated with shorter DSS in KIRC, OV, STAD, UCEC, and UVM and longer DSS in KIRP
-      and PCPG in the Kaplan-Meier survival analysis (Figure 3A). The same results were obtained by Cox regression analysis,
-      which also revealed a significant HR for GBM and LGG (Figure 3B).
+    quote: High VSTM2L expression was associated with shorter DSS in KIRC, OV, STAD, UCEC, and UVM and
+      longer DSS in KIRP and PCPG in the Kaplan-Meier survival analysis (Figure 3A). The same results
+      were obtained by Cox regression analysis, which also revealed a significant HR for GBM and LGG (Figure
+      3B).
   comparison:
     type: survival
-  notes: univariate Cox regression. Direction describes survival or interval length with higher expression.
-  significance: not_reported
+  notes: Univariate Cox regression. Figure 3B (UCEC, disease-specific survival) prints HR = 1.191 (95%
+    CI 0.949-1.495), p = 0.131 (non-significant at 0.05; same direction as Kaplan-Meier p = 0.021 in Figure
+    3A, see PMC8829123.c56 and d2). Significance follows the printed Figure 3B p value. Direction describes
+    survival or interval length with higher expression.
+  significance: not_significant
+  reported_stats:
+    hazard_ratio: 1.191
+    ci:
+      low: 0.949
+      high: 1.495
+      level: 95
+    p_value: 0.131
+    read_from_figure: true
 - claim_id: PMC8829123.c64
   subject:
     kind: rna
@@ -6402,3 +6419,23 @@ discrepancies:
       section: Results
       figure_or_table: Figure 1
     quote: (B) VSTM2L expression data of 31 normal tissues from GTEx datasets.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC8829123.c56
+  - PMC8829123.c63
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 3B
+    quote: High VSTM2L expression was associated with shorter DSS in KIRC, OV, STAD, UCEC, and UVM and
+      longer DSS in KIRP and PCPG in the Kaplan-Meier survival analysis (Figure 3A). The same results
+      were obtained by Cox regression analysis, which also revealed a significant HR for GBM and LGG (Figure
+      3B).
+  - locator:
+      section: Results
+      figure_or_table: Figure 3A,B
+    quote: In Figure 3A (UCEC, DSS), the Kaplan-Meier curve prints p = 0.021. In Figure 3B (UCEC, DSS),
+      univariate Cox prints HR = 1.191 (95% CI 0.949-1.495), p = 0.131 (same direction, non-significant
+      at 0.05).
+    read_from_figure: true

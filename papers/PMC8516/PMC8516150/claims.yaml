@@ -1300,12 +1300,12 @@ claims:
     id: EFO:0000638
   direction: decrease
   context_id: ctx1
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e11
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7E
@@ -1313,8 +1313,12 @@ claims:
       It revealed that the "TMB-High" group had worse survival than the "TMB-Low" group in ESCC and EAC.
   comparison:
     type: survival
-  notes: Above versus below the median.
-  significance: not_reported
+  notes: Above versus below the median (H-TMB n = 22 vs L-TMB n = 91). Figure 7E prints p = 0.004 and agrees with the Results
+    text on worse survival for H-TMB.
+  significance: significant
+  reported_stats:
+    p_value: 0.004
+    read_from_figure: true
 - claim_id: PMC8516150.c49
   subject:
     kind: measured_outcome
@@ -2653,12 +2657,12 @@ claims:
     id: EFO:0000638
   direction: decrease
   context_id: ctx2
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e22
-  rests_on: text
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 7F
@@ -2666,8 +2670,15 @@ claims:
       It revealed that the "TMB-High" group had worse survival than the "TMB-Low" group in ESCC and EAC.
   comparison:
     type: survival
-  notes: Above versus below the median.
-  significance: not_reported
+  notes: Above versus below the median (H-TMB n = 96 vs L-TMB n = 23). Direction follows the Results text, which disagrees
+    with Figure 7F (see d2). Figure 7F prints p < 0.001 and shows longer median survival in H-TMB (~2.4 years) than in L-TMB
+    (~1.0 year).
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    read_from_figure: true
 - claim_id: PMC8516150.c98
   subject:
     kind: measured_outcome
@@ -2890,4 +2901,18 @@ discrepancies:
       section: Results
       figure_or_table: Figure 6A
     quote: The red high-risk box has a higher median IC50 than the blue low-risk box in all six ESCC plots.
+    read_from_figure: true
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC8516150.c97
+  statements:
+  - locator:
+      section: Results
+    quote: It revealed that the "TMB-High" group had worse survival than the "TMB-Low" group in ESCC and EAC.
+  - locator:
+      section: Results
+      figure_or_table: Figure 7F
+    quote: In the left Kaplan-Meier plot of Figure 7F for EAC, the blue H-TMB group (n = 96 at baseline) reaches 50% survival
+      near 2.4 years versus about 1.0 year for the orange L-TMB group (n = 23), with p < 0.001.
     read_from_figure: true

@@ -142,21 +142,17 @@ claims:
 - claim_id: PMC10288377.c06
   subject:
     kind: measured_outcome
-    label: response category at first staging by Independent Review Committee RECIST
-  predicate: not_associated_with
+    label: 12-month overall survival rate
+  predicate: occurs_in
   object:
-    kind: measured_outcome
-    label: overall survival
-    id: EFO:0000638
-  direction: 'null'
+    kind: other
+    label: stable disease and complete or partial remission subgroups at first staging
+    description: IMmotion151 patients with stable disease (n = 356, 12-month OS 91.2%) or complete or partial remission (n = 150, 12-month OS 96.6%) at first staging
+  direction: present
   context_id: ctx_151
-  comparison:
-    type: survival
-    comparator:
-      label: patients in complete or partial remission at first staging
-  significance: not_reported
+  significance: not_tested
   claim_type: quantitative_result
-  asserted_strength: associational
+  asserted_strength: descriptive
   author_certainty: demonstrated
   backed_by:
   - PMC10288377.e03
@@ -164,7 +160,7 @@ claims:
     twelve_month_survival_percent_stable_disease: 91.2
     twelve_month_survival_percent_remission: 96.6
   rests_on: text
-  notes: Stable disease against complete or partial remission in the whole discovery cohort; the authors present the two as comparable and give no test here.
+  notes: Descriptive 12-month OS point estimates for stable disease (91.2%) and complete or partial remission (96.6%) in the discovery cohort; no separate test is reported for the 12-month difference. The overall survival curve comparison between SD and CR/PR (Figure 2B, log-rank P = .02) is entered separately as PMC10288377.c28.
   locator:
     section: Results
     figure_or_table: Figure 2A
@@ -781,17 +777,21 @@ claims:
   context_id: ctx_150
   comparison:
     type: survival
-  significance: not_reported
-  claim_type: qualitative_result
+  significance: significant
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - PMC10288377.e06
-  rests_on: text
-  notes: The validation cohort, where the score could be read at a median of 43 days, well before the first radiologic staging at a median of 85 days.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  notes: Full IMmotion150 validation cohort (mGPS 0, n = 123; mGPS 1, n = 62; mGPS 2, n = 14; total n = 199), read at a median of 43 days (IQR 42-43), before first radiologic staging at a median of 84 days. Figure 3C prints P < .001.
   locator:
     section: Results
-    figure_or_table: Figure 3
+    figure_or_table: Figure 3C
     quote: Thus, in addition to confirming our results from the IMmotion151 cohort, we were able to demonstrate that on-treatment mGPS allowed outcome prediction as early as 6 weeks (median, 43 days) after therapy initiation, which is a substantial time before the first radiologic staging (median, 85 days) (Figure 3).
 - claim_id: PMC10288377.c25
   subject:
@@ -803,21 +803,25 @@ claims:
     label: overall survival
     id: EFO:0000638
   direction: present
-  context_id: ctx_150
+  context_id: ctx_150_dc
   comparison:
     type: survival
-  significance: not_reported
-  claim_type: qualitative_result
+  significance: significant
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
-  - PMC10288377.e06
-  rests_on: text
-  notes: The same week 6 score read within the disease control subgroup of the validation cohort, as the figure legend states.
+  - PMC10288377.e07
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  notes: Disease control subgroup of the IMmotion150 validation cohort (mGPS 0, n = 104; mGPS 1, n = 39; mGPS 2, n = 5; total n = 148). Figure 3D prints P < .001.
   locator:
     section: Results
-    figure_or_table: Figure 3
-    quote: Patients with progressive disease (PD) according to the Response Evaluation Criteria in Solid Tumors assessed by the Independent Review Committee (IRC-RECIST) have unfavorable overall survival (OS), whereas OS is indistinguishable in the stable disease (SD) and complete remission or partial remission (CR/PR) subgroups.
+    figure_or_table: Figure 3D
+    quote: The on-treatment mGPS measured 6 weeks after the start of treatment accurately predicts OS in the entire cohort and disease control (DC) subgroup.
 - claim_id: PMC10288377.c26
   subject:
     kind: measured_outcome
@@ -833,17 +837,21 @@ claims:
     type: survival
     comparator:
       label: patients in complete or partial remission at first staging
-  significance: not_reported
-  claim_type: qualitative_result
+  significance: significant
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
-  - PMC10288377.e06
-  rests_on: text
-  notes: Progressive disease in the validation cohort; the legend states the direction and gives no statistic.
+  - PMC10288377.e09
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  notes: Full IMmotion150 validation cohort (CR/PR, n = 41; SD, n = 107; PD, n = 51; total n = 199); Figure 3A prints P < .001 for the three-group overall survival curve comparison.
   locator:
     section: Results
-    figure_or_table: Figure 3
+    figure_or_table: Figure 3A
     quote: Patients with progressive disease (PD) according to the Response Evaluation Criteria in Solid Tumors assessed by the Independent Review Committee (IRC-RECIST) have unfavorable overall survival (OS), whereas OS is indistinguishable in the stable disease (SD) and complete remission or partial remission (CR/PR) subgroups.
 - claim_id: PMC10288377.c27
   subject:
@@ -855,23 +863,53 @@ claims:
     label: overall survival
     id: EFO:0000638
   direction: 'null'
-  context_id: ctx_150
+  context_id: ctx_150_dc
   comparison:
     type: survival
     comparator:
       label: patients in complete or partial remission at first staging
-  significance: not_reported
-  claim_type: qualitative_result
+  significance: not_significant
+  claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
-  - PMC10288377.e06
-  rests_on: text
-  notes: Stable disease against complete or partial remission in the validation cohort, which the legend calls indistinguishable.
+  - PMC10288377.e08
+  reported_stats:
+    p_value: 0.79
+  rests_on: both
+  notes: Stable disease (n = 107) against complete or partial remission (n = 41) in the IMmotion150 disease control subgroup (total n = 148). Figure 3B prints P = .79.
   locator:
     section: Results
-    figure_or_table: Figure 3
+    figure_or_table: Figure 3B
     quote: Patients with progressive disease (PD) according to the Response Evaluation Criteria in Solid Tumors assessed by the Independent Review Committee (IRC-RECIST) have unfavorable overall survival (OS), whereas OS is indistinguishable in the stable disease (SD) and complete remission or partial remission (CR/PR) subgroups.
+- claim_id: PMC10288377.c28
+  subject:
+    kind: measured_outcome
+    label: stable disease at first staging by Independent Review Committee RECIST
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx_151_dc
+  comparison:
+    type: survival
+    comparator:
+      label: patients in complete or partial remission at first staging
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - PMC10288377.e10
+  reported_stats:
+    p_value: 0.02
+  rests_on: figure
+  notes: Kaplan-Meier overall survival curve comparison in the IMmotion151 disease control subgroup (SD n = 356 vs CR/PR n = 150, total n = 506); Figure 2B prints P = .02 for the curve comparison (separate from the descriptive 12-month point estimates in PMC10288377.c06).
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
 discrepancies:
 - discrepancy_id: PMC10288377.d01
   kind: within_paper

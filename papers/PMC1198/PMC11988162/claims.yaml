@@ -496,7 +496,11 @@ claims:
     type: two_group
     comparator:
       label: non-Hispanic White early-onset colorectal cancer
-  notes: P from table. The early-onset Hispanic/Latino MAPK proportions differ between Tables 3 and 4.
+  notes: 'P from table. The early-onset Hispanic/Latino MAPK proportions differ between Tables 3 and 4. Within Table 4,
+    the Hispanic/Latino MAPK counts (137 present, 4 absent; total 141) give 137/141 = 97.16%, whereas the printed 99.3%
+    corresponds to 137/138 (the adjacent JAK/STAT row totals 138 in Hispanic/Latino: 16 present, 122 absent, Yates
+    chi-square P = 0.3452). Yates-corrected chi-square on (137, 4) vs (861, 36) gives P = 0.6604, matching the printed
+    0.6604. Which underlying count needs correction remains unresolved.'
   significance: not_significant
 - claim_id: PMC11988162.c17
   subject:
@@ -1097,3 +1101,20 @@ discrepancies:
       figure_or_table: Table 4
     quote: Similarly, MAPK pathway alterations were highly prevalent in both EOCRC groups, occurring in 99.3% of H/L patients
       and 96% of NHW patients (p = 0.66).
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC11988162.c16
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: Hispanic/Latino MAPK counts printed in Table 4 are 137 present and 4 absent (137/141 = 97.16%), consistent
+      with Yates-corrected chi-square P = 0.6604 vs 861 present and 36 absent.
+    read_from_figure: true
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: Hispanic/Latino MAPK percentage printed in the same Table 4 row is 99.3% (137/138), alongside 4 (2.9%)
+      absent; the adjacent JAK/STAT row sums to 138 (16 present, 122 absent).
+    read_from_figure: true
