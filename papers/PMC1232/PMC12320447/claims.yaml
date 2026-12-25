@@ -1,0 +1,1976 @@
+schema_version: '0.4'
+paper_id: PMC12320447
+claims:
+- claim_id: PMC12320447.c001
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: TRAC SEED-Selection (anti-TCR immunomagnetic depletion)
+  task:
+    label: Enrich primary human T cells with CAR knock-in and endogenous TCR knockout at TRAC
+    target_entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: tcr_neg_car_pos_purity
+    higher_is_better: true
+    method_value: 92.6
+    unit: '%'
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c-d
+    quote: Immunomagnetic TCR depletion removed nearly all TCR+ cells and recovered a highly pure (92.6%) TCR−CAR+ population
+      with yields of up to 76% (Fig. 1c,d and Extended Data Fig. 4).
+  notes: Enriched TCR- CAR+ cells from 57.4% pre-selection to 92.6% purity with yields up to 76% (n=3 donors).
+- claim_id: PMC12320447.c002
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: TRAC intron-targeted SEED HDRT with anti-TCR depletion
+  task:
+    label: Enrich TCR- CAR+ primary human T cells via immunomagnetic TCR depletion
+    target_entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    assay_ref: OBI:0000916
+  comparison_outcome: outperforms
+  metrics:
+  - name: tcr_neg_car_pos_purity
+    higher_is_better: true
+    method_value: 91.1
+    comparator_value: 75.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  - name: fold_enrichment_tcr_neg_car_pos
+    higher_is_better: true
+    method_value: 1.7
+    comparator_value: 1.07
+    unit: fold
+    read_from_figure: true
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 3f-g
+    quote: However, immunomagnetic TCR depletion of cells edited with an exon-targeted HDRT minimally enriched for TCR−CAR+
+      cells, as the majority of CAR− cells were also TCR− (Extended Data Fig. 3f,g).
+  comparator:
+    kind: method
+    label: TRAC exon 1-targeted CAR HDRT with anti-TCR depletion
+- claim_id: PMC12320447.c003
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: TRAC-CAR SEED HDR template
+      description: AAV6 homology-directed repair template targeting TRAC intron
+    detail: Co-delivery of AAV6 TRAC-CAR SEED HDRT with TRAC intron-targeted Cas9 RNP
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: integration-independent TCR disruption (TCR- CAR- fraction)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: TRAC intron-targeted RNP alone without HDRT
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c
+    quote: SEED-transduced cells also exhibited less integration-independent TCR disruption (TCR−CAR−) than cells edited with
+      the RNP alone, in agreement with reports that template-mediated HDR can outcompete pathways that create large deletions
+      (Fig. 1c and Extended Data Fig. 3a)26.
+  reported_stats:
+    p_value:
+      value: 0.0324
+      relation: equal
+  notes: Exact P = 0.0324 shown in Extended Data Fig. 3a (n=3 donors).
+- claim_id: PMC12320447.c004
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: M3814
+    dose:
+      value: 1
+      unit: uM
+    detail: DNA-PK NHEJ inhibitor M3814 during B2M-CD47 SEED editing
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: biallelic B2M- CD47+ SEED integration frequency
+    unit: '%'
+  direction: increase
+  context_id: ctx_tcell
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  significance: asserted_without_test
+  comparison:
+    type: two_group
+    comparator:
+      label: B2M-CD47 SEED editing without M3814
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5d
+    quote: Biallelic SEED integration was achieved in 83% of cells following transduction at the highest MOI and with M3814
+      (Extended Data Fig. 5d). As expected, biallelic SEED integration was reduced when lower MOIs were used or when editing
+      was performed without M3814 (Extended Data Fig. 5d,e)31.
+  notes: Up to 83% biallelic B2M- CD47+ integration at high AAV MOI with M3814.
+- claim_id: PMC12320447.c005
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: B2M SEED-Selection (anti-B2M immunomagnetic depletion)
+  task:
+    label: Isolate primary human T cells with biallelic B2M-targeted CD47 knock-in and B2M knockout
+    target_entity:
+      kind: gene
+      label: B2M
+      id: ENSG00000166710
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: b2m_neg_cd47_pos_purity
+    higher_is_better: true
+    method_value: 98.0
+    unit: '%'
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1f-g
+    quote: Immunomagnetic selection efficiently depleted B2M+CD47− and B2M+CD47+ cells and enabled the recovery of a highly
+      pure (>98%) population of cells with biallelic SEED integration (B2M−CD47+), with yields of up to 56% (Fig. 1f,g and
+      Extended Data Fig. 4).
+  notes: Purity >98% biallelic B2M- CD47+ with yields up to 56%; genomic DNA PCR (Fig. 1h) confirms depletion of nonedited
+    B2M alleles.
+- claim_id: PMC12320447.c006
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CD47
+      id: ENSG00000196776
+    detail: B2M-targeted SEED knock-in expressing CD47 in B2M-knockout primary human T cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CD47+:CD47- T cell enrichment ratio after NK cell coculture
+  direction: increase
+  context_id: ctx_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: B2M- CD47- primary human T cells without NK cell coculture
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: As intended, B2M−CD47+ cells were enriched relative to B2M−CD47− cells after coculture (Fig. 1i and Extended Data
+      Fig. 5h).
+  reported_stats:
+    p_value:
+      value: 0.0093
+      relation: equal
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: cell_type
+        label: natural killer cell
+        id: CL:0000623
+      detail: 5-hour coculture with activated allogeneic primary human NK cells
+  notes: B2M- CD47+ T cells were enriched relative to B2M- CD47- T cells after 5 h coculture with activated allogeneic primary
+    human NK cells.
+- claim_id: PMC12320447.c007
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CD47
+      id: ENSG00000196776
+    detail: B2M-targeted SEED knock-in expressing CD47 in B2M-knockout primary human T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: CD47+:CD47- T cell enrichment ratio after NK cell coculture
+  direction: 'null'
+  context_id: ctx_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: anti-CD47-pretreated B2M- CD47+ T cells without NK cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: B2M−CD47+ enrichment was not observed when T cells were pretreated with a CD47-blocking antibody, confirming that
+      SEED-mediated CD47 activity facilitated NK cell evasion (Fig. 1i and Extended Data Fig. 5h).
+  reported_stats:
+    p_value:
+      value: 0.47
+      relation: equal
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: cell_type
+        label: natural killer cell
+        id: CL:0000623
+      detail: 5-hour coculture with activated allogeneic primary human NK cells
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: anti-CD47 blocking antibody (B6H12)
+        description: Monoclonal anti-CD47 blocking antibody clone B6H12
+      detail: 30-minute pretreatment with anti-CD47 blocking antibody
+  notes: Anti-CD47 blocking antibody (clone B6H12) abolished NK cell evasion by CD47+ B2M- T cells.
+- claim_id: PMC12320447.c008
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Multiplexed TRAC and B2M SEED-Selection (anti-TCR and anti-B2M depletion)
+  task:
+    label: Simultaneously enrich primary human T cells with double knock-in (CAR, CD47) and double knockout (TRAC, B2M)
+    assay_ref: OBI:0000916
+  comparison_outcome: outperforms
+  metrics:
+  - name: tcr_neg_car_pos_b2m_neg_cd47_pos_purity
+    higher_is_better: true
+    method_value: 89.4
+    comparator_value: 55.0
+    unit: '%'
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2b-c
+    quote: High integration efficiencies were observed at both target loci with up to 55% of cells undergoing full editing
+      (TCR−CAR+B2M−CD47+), confirming that multilocus integration could be attained with clinically relevant doses of AAV
+      (Fig. 2b,c). Simultaneous immunomagnetic depletion with anti-TCR and anti-B2M antibodies further enriched for cells
+      with transgene integrations, allowing for the isolation of a highly pure (89.4%) population of fully edited cells (Fig.
+      2b,c).Fig.
+  comparator:
+    kind: method
+    label: Multiplexed TRAC and B2M SEED editing without immunomagnetic selection
+- claim_id: PMC12320447.c009
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: GMP-compatible low-MOI G-REX multiplexed TRAC and B2M SEED editing
+  task:
+    label: Generate fully edited TCR- CAR+ B2M- CD47+ primary human T cells at clinical scale from 1.6e8 input cells
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: complete_editing_fraction
+    higher_is_better: true
+    method_value: 71.0
+    unit: '%'
+  - name: fully_edited_cell_yield
+    higher_is_better: true
+    method_value: 2500000000.0
+    unit: cells
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d-g
+    quote: Complete editing was achieved in 71% of cells, with outputs of up to 2.5 × 109 fully edited cells after only 7
+      days of expansion, indicating that multilocus integration strategies can be efficiently implemented in clinical settings
+      (Fig. 2d-g).
+  notes: Two clinical-scale GMP runs starting with 1.6e8 T cells yielded 70.9% and 71.3% complete editing and up to 2.5e9
+    fully edited cells after 7 days.
+- claim_id: PMC12320447.c010
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TRBC1
+      id: ENSG00000211751
+    detail: D112K amino acid substitution in TCR beta constant domain (Cbeta) of CD19-specific HIT receptor
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: anti-TCRalpha/beta antibody (BW242) binding
+  direction: decrease
+  context_id: ctx_tcell
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  significance: asserted_without_test
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmodified HIT (HIT^WT) with native D112 residue
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3j
+    quote: Of the five tested mutants, HIT K112 had the least BW242 binding and was selected for functional characterization
+      (Fig. 3j).
+  notes: Cbeta substitutions at G102, D112, and P116 disrupt BW242 binding; charge-reversing D112K had the lowest BW242 MFI
+    while maintaining HIT and CD3 surface expression (Fig. 3g, i, j; Extended Data Fig. 7d).
+- claim_id: PMC12320447.c011
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: TRAC-targeted HIT^K112 SEED-Selection (BW242 depletion)
+  task:
+    label: Isolate primary human T cells expressing epitope-edited CD19-specific HIT^K112 with endogenous TCR knockout
+    target_entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: bw242_neg_hit_pos_purity
+    higher_is_better: true
+    method_value: 98.0
+    unit: '%'
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3l-m
+    quote: Depletion with BW242 resulted in complete removal of cells with endogenous TCRs and allowed for the recovery of
+      a pure (>98%) population of HIT+ cells with yields of up to 68% (Fig. 3k-m and Extended Data Fig. 4).
+  notes: Purity >98% BW242- HIT+ cells with yields up to 68% (n=3 donors).
+- claim_id: PMC12320447.c012
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TRBC1
+      id: ENSG00000211751
+    detail: D112K amino acid substitution in TCR beta constant domain (Cbeta) of CD19-specific HIT receptor
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cytotoxic killing of Nalm6 target cells
+    id: GO:0001913
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_nalm6
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmodified CD19-specific HIT (HIT^WT) T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3n
+    quote: HITK112 performed similarly to nonmodified HIT (HITWT) against lines with high and low antigen density, confirming
+      that epitope editing allows HIT+ cells to be enriched through SEED-Selection without compromising receptor function
+      (Fig. 3n and Extended Data Fig. 7e).
+  conditions:
+  - role: under
+    entity:
+      kind: other
+      label: CD19-high Nalm6 target cells
+      description: Nalm6 cells expressing high CD19 antigen density
+  notes: Epitope-edited HIT^K112 exhibited cytotoxic killing indistinguishable from HIT^WT against CD19-high Nalm6 cells across
+    E:T ratios (both strongly active vs TRAC-KO control).
+- claim_id: PMC12320447.c013
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TRBC1
+      id: ENSG00000211751
+    detail: D112K amino acid substitution in TCR beta constant domain (Cbeta) of CD19-specific HIT receptor
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cytotoxic killing of Nalm6 target cells
+    id: GO:0001913
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_nalm6
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonmodified CD19-specific HIT (HIT^WT) T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3n
+    quote: HITK112 performed similarly to nonmodified HIT (HITWT) against lines with high and low antigen density, confirming
+      that epitope editing allows HIT+ cells to be enriched through SEED-Selection without compromising receptor function
+      (Fig. 3n and Extended Data Fig. 7e).
+  conditions:
+  - role: under
+    entity:
+      kind: other
+      label: CD19-low Nalm6 target cells
+      description: Nalm6 cells expressing low CD19 antigen density
+  notes: Epitope-edited HIT^K112 exhibited cytotoxic killing indistinguishable from HIT^WT against CD19-low Nalm6 cells across
+    E:T ratios.
+- claim_id: PMC12320447.c014
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRBC1
+      id: ENSG00000211751
+    detail: Concurrent Cas9 RNP knockout of endogenous TRBC (TRBC1/TRBC2) in TRAC-edited CD8+ T cells expressing 1G4-LY^K112
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: mispaired transgenic TCR population (dextramer+ BW242+)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd8_tcell
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  significance: asserted_without_test
+  comparison:
+    type: two_group
+    comparator:
+      label: TRAC-only edited CD8+ T cells expressing 1G4-LY^K112
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4c
+    quote: In contrast, TRAC-edited cells engineered to express 1G4-LYK112 exhibited a distinct population with correct TCR
+      pairing (dextramer+BW242−) and a separate population with apparent TCR mispairing (dextramer+BW242+). In agreement,
+      this population was eliminated by concurrent knockout of the endogenous TCRβ chain (Fig. 4c).
+  notes: Concurrent endogenous TRBC knockout eliminated the dextramer+ BW242+ mispaired TCR population (from 25.4% to 1.65%
+    in representative plot) without altering CD3 levels.
+- claim_id: PMC12320447.c015
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: TRAC-targeted 1G4-LY^K112 SEED-Selection (BW242 depletion)
+  task:
+    label: Isolate primary human T cells expressing correctly paired NY-ESO-1-specific 1G4-LY^K112 TCR while depleting endogenous
+      and mispaired TCRs
+    target_entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: bw242_neg_dextramer_pos_purity
+    higher_is_better: true
+    method_value: 98.0
+    unit: '%'
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_tcell
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4e-f
+    quote: Depletion with BW242 resulted in efficient removal of cells with endogenous or mispaired TCRs and the recovery
+      of a highly pure (>98%) population of correctly paired 1G4-LY+ cells with yields of up to 60% (Fig. 4e,f and Extended
+      Data Fig. 4).
+  notes: Purity >98% correctly paired 1G4-LY+ cells with yields up to 60% (n=3 donors).
+- claim_id: PMC12320447.c016
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: CD4-targeted CD8alpha/beta SEED-Selection (anti-CD4 depletion)
+  task:
+    label: Isolate primary human CD4+ T cells with biallelic CD8alpha/beta knock-in and CD4 knockout
+    target_entity:
+      kind: gene
+      label: CD4
+      id: ENSG00000010610
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: cd4_neg_cd8_pos_purity
+    higher_is_better: true
+    method_value: 98.0
+    unit: '%'
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cd4_tcell
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b-c
+    quote: Immunomagnetic CD4 depletion allowed for the recovery of a pure (>98%) population of cells with biallelic SEED
+      integration (CD4−CD8+) with yields of up to 79% (Fig. 5b,c and Extended Data Fig. 4).Fig.
+  notes: Enriched biallelic CD4- CD8+ cells from >75% to >98% purity with yields up to 79% (n=3 donors).
+- claim_id: PMC12320447.c017
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Dual TRAC (1G4-LY^K112) and CD4 (CD8alpha/beta) SEED-Selection (BW242 and anti-CD4 depletion)
+  task:
+    label: Simultaneously enrich CD4+ T cells with correctly paired 1G4-LY^K112 TCR and CD8alpha/beta coreceptor swap
+    assay_ref: OBI:0000916
+  comparison_outcome: outperforms
+  metrics:
+  - name: bw242_neg_cd4_neg_dextramer_pos_cd8_pos_purity
+    higher_is_better: true
+    method_value: 85.0
+    comparator_value: 20.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cd4_tcell
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5e-f
+    quote: Each cell population was immunomagnetically purified with anti-TCR (BW242) and anti-CD4 antibodies to enrich for
+      transgene integration and to deplete cells with mispaired and endogenous TCRs (Fig. 5d-f and Extended Data Fig. 4).
+  comparator:
+    kind: method
+    label: Dual 1G4-LY and CD8 SEED editing without immunomagnetic selection
+- claim_id: PMC12320447.c018
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CD8A
+      id: ENSG00000153563
+    detail: CD4-targeted SEED knock-in co-expressing CD8alpha and CD8beta coreceptor chains in 1G4-LY^K112 CD4+ T cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: NY-ESO-1 peptide-MHC dextramer binding (MFI)
+  direction: increase
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: CD4+ CD8- BW242- 1G4-LY^K112+ T cells without CD8alpha/beta
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5g
+    quote: As expected, cells that expressed both 1G4-LYK112 and CD8α/β exhibited increased NY-ESO-1 dextramer binding in
+      comparison to cells that expressed 1G4-LYK112 alone (Fig. 5g).
+  reported_stats:
+    p_value:
+      value: 0.0111
+      relation: equal
+- claim_id: PMC12320447.c019
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CD8A
+      id: ENSG00000153563
+    detail: CD4-targeted SEED knock-in co-expressing CD8alpha and CD8beta coreceptor chains in 1G4-LY^K112 CD4+ T cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: NY-ESO-1+ A375 melanoma target cell growth
+  direction: decrease
+  context_id: ctx_a375
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 1G4-LY^K112 SEED-edited CD4+ T cells without CD8alpha/beta
+    time:
+      value: 72
+      unit: hours
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5h
+    quote: Furthermore, in a longitudinal cytotoxicity assay, coexpression of CD8α/β improved the control of A375, a melanoma
+      cell line that endogenously expresses NY-ESO-1 (Fig. 5h and Extended Data Fig. 9d).
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: equal
+- claim_id: PMC12320447.c020
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CD8A
+      id: ENSG00000153563
+    detail: CD4-targeted SEED knock-in co-expressing CD8alpha and CD8beta coreceptor chains in 1G4-LY^K112 CD4+ T cells
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: NY-ESO-1+ A375 melanoma target cell growth
+  direction: decrease
+  context_id: ctx_a375
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+    time:
+      value: 72
+      unit: hours
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5h
+    quote: Furthermore, in a longitudinal cytotoxicity assay, coexpression of CD8α/β improved the control of A375, a melanoma
+      cell line that endogenously expresses NY-ESO-1 (Fig. 5h and Extended Data Fig. 9d).
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  notes: 1G4-LY^K112 + CD8alpha/beta SEED-edited CD4+ T cells also strongly suppressed A375 growth relative to nonedited T
+    cells at 72 h (P < 0.0001).
+- claim_id: PMC12320447.c021
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Three-locus multiplexed SEED-Selection (BW242, anti-B2M, and anti-CD4 depletion)
+  task:
+    label: Simultaneously isolate primary human CD4+ T cells with three knock-ins (1G4-LY^K112, CD47, CD8) and three knockouts
+      (TRAC, B2M, CD4)
+    assay_ref: OBI:0000916
+  comparison_outcome: standalone
+  metrics:
+  - name: triple_ko_triple_ki_purity
+    higher_is_better: true
+    method_value: 90.0
+    unit: '%'
+    approximate: true
+  significance: asserted_without_test
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cd4_tcell
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6b-c
+    quote: Depletion of all target markers was efficient, resulting in the recovery of highly pure (up to 90%) populations
+      of fully edited BW242−B2M−CD4−1G4-LY+CD47+CD8+ cells with yields of up to 50% (Fig. 6b,c and Extended Data Fig.
+  notes: Recovered up to 90% pure BW242- B2M- CD4- 1G4-LY+ CD47+ CD8+ T cells with yields up to 50% (n=2 donors).
+- claim_id: PMC12320447.c022
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (B2M-TRAC)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+- claim_id: PMC12320447.c023
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (TRAC-B2M)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+- claim_id: PMC12320447.c024
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (B2M-CD4)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.0044
+      relation: equal
+- claim_id: PMC12320447.c025
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (TRAC-CD4)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.0012
+      relation: equal
+- claim_id: PMC12320447.c026
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (CD4-TRAC)
+    unit: '%'
+  direction: decrease
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.0006
+      relation: equal
+- claim_id: PMC12320447.c027
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (CD4-B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only editing without HDRTs
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: As previously observed, translocation frequencies decreased significantly when editing was performed with HDRTs
+      (Fig. 6d)51.
+  reported_stats:
+    p_value:
+      value: 0.1434
+      relation: equal
+- claim_id: PMC12320447.c028
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (B2M-TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.9591
+      relation: equal
+- claim_id: PMC12320447.c029
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (B2M-CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.8071
+      relation: equal
+- claim_id: PMC12320447.c030
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (TRAC-CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.9485
+      relation: equal
+- claim_id: PMC12320447.c031
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (TRAC-B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.9995
+      relation: equal
+- claim_id: PMC12320447.c032
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (CD4-B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.9999
+      relation: above
+- claim_id: PMC12320447.c033
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: balanced chromosomal translocation frequency (CD4-TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+    time:
+      value: 9
+      unit: days
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6d
+    quote: However, further isolation of fully edited cells by SEED-Selection did not significantly alter translocation frequencies,
+      suggesting that cells with translocations may often retain expression of at least one SEED target (Fig. 6d).
+  reported_stats:
+    p_value:
+      value: 0.9997
+      relation: equal
+- claim_id: PMC12320447.c034
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: increase
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+- claim_id: PMC12320447.c035
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: increase
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+- claim_id: PMC12320447.c036
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.07
+      relation: equal
+- claim_id: PMC12320447.c037
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.87
+      relation: equal
+- claim_id: PMC12320447.c038
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.18
+      relation: equal
+- claim_id: PMC12320447.c039
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: Both partial and complete chromosome loss in HDRT edited cells was more frequent at chromosome 14 (1.5% partial
+      and 1.8% total) versus chromosome 12 (<0.01% partial and 0.02% total) or chromosome 15 (0.5% partial and 0.6% total),
+      which might be because of the proximity of the TRAC locus to the centromere, correlating with the increased frequency
+      of integration-independent SEED target disruption observed with TRAC gRNAs (Fig. 6e,f).
+  reported_stats:
+    p_value:
+      value: 0.29
+      relation: equal
+- claim_id: PMC12320447.c040
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TRAC
+      id: ENSG00000277734
+    detail: Simultaneous multiplexed Cas9 RNP editing at TRAC (chr14), B2M (chr12), and CD4 (chr15) in primary human CD4+
+      T cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: frequency of cells with autosomal chromosome loss
+    unit: '%'
+  direction: increase
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: nonedited primary human CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6g
+    quote: To globally evaluate changes in genome integrity, we also quantified the frequency of cells with at least one partial
+      or total deletion involving any autosomal chromosome and found no significant differences associated with SEED-Selection
+      (Fig. 6g).
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+- claim_id: PMC12320447.c041
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.07
+      relation: equal
+- claim_id: PMC12320447.c042
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.99
+      relation: equal
+- claim_id: PMC12320447.c043
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.6
+      relation: equal
+- claim_id: PMC12320447.c044
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.83
+      relation: equal
+- claim_id: PMC12320447.c045
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.99
+      relation: above
+- claim_id: PMC12320447.c046
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.83
+      relation: equal
+- claim_id: PMC12320447.c047
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: multiplexed TRAC/B2M/CD4 SEED HDR templates
+      description: Simultaneous AAV6 SEED HDR templates targeting TRAC, B2M, and CD4
+    detail: Co-delivery of TRAC, B2M, and CD4 SEED HDRTs during multiplexed Cas9 RNP editing
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: frequency of cells with autosomal chromosome loss
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: multiplexed TRAC/B2M/CD4 RNP-only edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6g
+    quote: To globally evaluate changes in genome integrity, we also quantified the frequency of cells with at least one partial
+      or total deletion involving any autosomal chromosome and found no significant differences associated with SEED-Selection
+      (Fig. 6g).
+  reported_stats:
+    p_value:
+      value: 0.97
+      relation: equal
+- claim_id: PMC12320447.c048
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.83
+      relation: equal
+- claim_id: PMC12320447.c049
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 12 (B2M)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.97
+      relation: equal
+- claim_id: PMC12320447.c050
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.29
+      relation: equal
+- claim_id: PMC12320447.c051
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 14 (TRAC)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.99
+      relation: equal
+- claim_id: PMC12320447.c052
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: partial chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.52
+      relation: equal
+- claim_id: PMC12320447.c053
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: total chromosome loss at chromosome 15 (CD4)
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6f
+    quote: The occurrence of partial and complete loss of these chromosomes was not significantly affected by the presence
+      of an HDRT during editing or by SEED-Selection (Fig. 6f).
+  reported_stats:
+    p_value:
+      value: 0.99
+      relation: equal
+- claim_id: PMC12320447.c054
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: immunomagnetic SEED-Selection
+      description: Simultaneous immunomagnetic depletion with BW242, anti-B2M, and anti-CD4 antibodies
+    detail: Multiplexed immunomagnetic SEED-Selection of TRAC/B2M/CD4-edited CD4+ T cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: frequency of cells with autosomal chromosome loss
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_cd4_tcell
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e22
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: unselected TRAC/B2M/CD4 HDRT-edited CD4+ T cells
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 6g
+    quote: To globally evaluate changes in genome integrity, we also quantified the frequency of cells with at least one partial
+      or total deletion involving any autosomal chromosome and found no significant differences associated with SEED-Selection
+      (Fig. 6g).
+  reported_stats:
+    p_value:
+      value: 0.98
+      relation: equal
