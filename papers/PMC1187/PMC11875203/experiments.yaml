@@ -1,0 +1,624 @@
+schema_version: '0.4'
+paper_id: PMC11875203
+models:
+- model_id: m_hek_dnmt3a_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: DNMT3A
+      id: ENSG00000119772
+    detail: Cas9 RNP knockout in mScarlet-CLTA HEK293T
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_hek_dnmt3b_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: DNMT3B
+      id: ENSG00000088305
+    detail: Cas9 RNP knockout in mScarlet-CLTA HEK293T
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hek293t_dnmt3a_ko
+  model_id: m_hek_dnmt3a_ko
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hek293t_dnmt3b_ko
+  model_id: m_hek_dnmt3b_ko
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_n2a
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_mouse_brain
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6N
+  sex: mixed
+  age_or_stage: 5-8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_neurons
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6N
+  sex: mixed
+  age_or_stage: 5-8 weeks
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRoff
+      description: D3A-D3L-dSpCas9-KRAB epigenetic editor
+    detail: transient transfection targeting PRNP TSS
+    delivery:
+      mode: in_culture
+- experiment_id: e02
+  locator: Fig. 1C
+  assay: UNRESOLVED:targeted nanopore sequencing
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRoff
+      description: D3A-D3L-dSpCas9-KRAB epigenetic editor
+    detail: transient transfection targeting PRNP TSS, assayed at day 50
+    delivery:
+      mode: in_culture
+- experiment_id: e03
+  locator: Fig. 1D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRoff
+      description: D3A-D3L-dSpCas9-KRAB epigenetic editor
+    detail: co-transfection with 3 sgRNAs targeting mouse Prnp TSS
+    delivery:
+      mode: in_culture
+- experiment_id: e04
+  locator: Fig. 1D
+  assay: UNRESOLVED:targeted nanopore sequencing
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRoff
+      description: D3A-D3L-dSpCas9-KRAB epigenetic editor
+    detail: co-transfection targeting mouse Prnp TSS, assayed at day 20
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Fig. 1F
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFPoff
+      description: D3A-D3L-ZFP-KRAB epigenetic editor targeting Prnp
+    detail: transient overexpression in HEK293T cells, imaged at day 6
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Fig. 2B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: H3K4me0-D3L-dCas9
+      description: 12-aa unmethylated histone H3K4 tail fused to Dnmt3l C-terminal domain and dCas9
+    detail: transient transfection targeting mScarlet-CLTA reporter
+    delivery:
+      mode: in_culture
+- experiment_id: e07a
+  locator: Fig. 2H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: H3K4me0-D3L-dCas9
+      description: 12-aa unmethylated histone H3K4 tail fused to Dnmt3l C-terminal domain and dCas9
+    detail: H3-D3L-dCas9 targeting CLTA in WT HEK293T
+    delivery:
+      mode: in_culture
+- experiment_id: e07b
+  locator: Fig. 2H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_dnmt3a_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: H3K4me0-D3L-dCas9
+      description: 12-aa unmethylated histone H3K4 tail fused to Dnmt3l C-terminal domain and dCas9
+    detail: H3-D3L-dCas9 or D3A-D3L-dCas9 targeting CLTA in DNMT3A-KO HEK293T
+    delivery:
+      mode: in_culture
+- experiment_id: e07c
+  locator: Fig. 2H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t_dnmt3b_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: H3K4me0-D3L-dCas9
+      description: 12-aa unmethylated histone H3K4 tail fused to Dnmt3l C-terminal domain and dCas9
+    detail: H3-D3L-dCas9 or D3A-D3L-dCas9 targeting CLTA in DNMT3B-KO HEK293T
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Fig. 2I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRcharm Kv1
+      description: optimized H3 tail-AsD3L-dCas9-KRAB epigenetic editor
+    detail: transient transfection with mismatched CLTA sgRNA
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Fig. 2J
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPRcharm
+      description: optimized H3 tail-AsD3L-dCas9 epigenetic editor without KRAB
+    detail: transient transfection targeting CD55, CD81, or CD151
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Fig. 3A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: transient transfection with Prnp-targeting ZFP 81187 or 81201
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Fig. 3B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: TALEcharm
+      description: H3 tail-AsD3L-TALE epigenetic editor targeting mouse Prnp
+    detail: transient transfection targeting mouse Prnp TSS
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Fig. 3D
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: transient transfection followed by LIVE/DEAD near-IR flow cytometry at day 6
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Fig. 3E-F
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE255987
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: lentiviral transduction of ZFcharm Kv1 or CRISPRcharm Kv1, assayed at day 28
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE255987
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Neuro-2a cells 28 days post lentiviral transduction with ZFcharm Kv1 or CRISPRcharm Kv1
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Fig. 4B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB retro-orbital IV injection
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e15
+  locator: Fig. 4B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB retro-orbital IV injection
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e16
+  locator: Fig. 4C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB dose-response (0.75e13, 1.5e13, 3.0e13 vg/kg)
+    delivery:
+      mode: systemic
+- experiment_id: e17
+  locator: Fig. 4C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB dose-response (0.75e13, 1.5e13, 3.0e13 vg/kg)
+    delivery:
+      mode: systemic
+- experiment_id: e18
+  locator: Fig. 4D
+  assay: UNRESOLVED:targeted nanopore sequencing
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB retro-orbital IV injection (ZFcharm Kv1 and ZFcharm)
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e19
+  locator: Fig. 4E-I
+  assay: OBI:0003605
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neurons
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1
+      description: H3 tail-AsD3L-ZFP-KRAB epigenetic editor targeting mouse Prnp
+    detail: AAV-PHP.eB retro-orbital IV injection, coronal brain HCR RNA-FISH at 6 weeks
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e20
+  locator: Fig. 5C,E,F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1-SPM
+      description: self-silencing ZFcharm Kv1 with a single perfect-match ZFP binding site upstream of EFS promoter
+    detail: lentiviral transduction of self-silencing ZFcharm constructs in N2a cells
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Fig. 5D
+  assay: OBI:0000748
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1-SPM
+      description: self-silencing ZFcharm Kv1 with a single perfect-match ZFP binding site upstream of EFS promoter
+    detail: clonal bisulfite sequencing of EFS promoter in N2a cells at days 5 and 25
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Fig. 6B-C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1-SPM
+      description: self-silencing ZFcharm Kv1 with a single perfect-match ZFP binding site upstream of EFS promoter
+    detail: AAV-PHP.eB retro-orbital IV injection of self-silencing ZFcharm Kv1 and ZFcharm constructs
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e23
+  locator: Fig. 6B-C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1-SPM
+      description: self-silencing ZFcharm Kv1 with a single perfect-match ZFP binding site upstream of EFS promoter
+    detail: AAV-PHP.eB retro-orbital IV injection of self-silencing ZFcharm Kv1 and ZFcharm constructs
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
+- experiment_id: e24
+  locator: Fig. 6D-E
+  assay: OBI:0000748
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ZFcharm Kv1-SPM
+      description: self-silencing ZFcharm Kv1 with a single perfect-match ZFP binding site upstream of EFS promoter
+    detail: clonal bisulfite sequencing of episomal AAV EFS promoter in mouse brain at 6 weeks
+    dose:
+      value: 15000000000000.0
+      unit: vg/kg
+    delivery:
+      mode: systemic
