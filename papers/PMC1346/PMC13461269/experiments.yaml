@@ -1,0 +1,271 @@
+schema_version: '0.4'
+paper_id: PMC13461269
+models:
+- model_id: m_pah_enu2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Pah
+      id: ENSMUSG00000020051
+    detail: homozygous Pah enu2 exon 7 T-to-C mutation on C57BL/6 background
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: phenylketonuria
+      id: MONDO:0009861
+    quote: PAH‐deficient C57BL/6‐Pah enu2 mice (Pah enu2 mice) [36] were used, which are homozygous for the Pah enu2 mutation described in the original BTBR‐Pah enu2 strain [37, 38].
+contexts:
+- context_id: ctx_hepa16
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_pah_enu2_serum
+  taxon: NCBITaxon:10090
+  model_id: m_pah_enu2
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: postnatal day 1 at primary injection; 6 and 13 weeks at assay
+- context_id: ctx_pah_enu2_liver
+  taxon: NCBITaxon:10090
+  model_id: m_pah_enu2
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 13 weeks
+experiments:
+- experiment_id: e01
+  locator: Figure 3A
+  assay: OBI:0002693
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Pah
+      id: ENSMUSG00000020051
+    detail: in vitro AdV co-infection comparing Ax6g, Ax3DN, Ax6g-cut, and Ax3DN-cut with AxCBCas9 or AxCBNC9 at MOI 0-100
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 3B, Figure S5
+  assay: OBI:0002693
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Pah
+      id: ENSMUSG00000020051
+    detail: in vitro AdV co-infection of Ax6g-cut and AxCBCas9 at 1:1, 3:1, and 9:1 ratios (total MOI 200 and 60)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure S6
+  assay: OBI:0002693
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: vanillin
+      id: CHEBI:18346
+    detail: small-molecule HDR/NHEJ modulators (vanillin, SCR7, or L755507) during Ax6g-cut + AxCBCas9 co-infection
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 4B (6 weeks)
+  assay: UNRESOLVED:fluorometric serum phenylalanine assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_pah_enu2_serum
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Pah
+      id: ENSMUSG00000020051
+    detail: neonatal intravenous Ax6g-cut + AxCBCas9 adenovirus-mediated Pah exon 7 HDR knock-in (3:1 ratio, 4e8 rVT total at P1)
+    delivery:
+      mode: systemic
+  reported_n: 5 treated, 3 untreated control
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 4B (13 weeks)
+  assay: UNRESOLVED:fluorometric serum phenylalanine assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_pah_enu2_serum
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: gene
+        label: Pah
+        id: ENSMUSG00000020051
+      detail: neonatal (4e8 rVT at P1) and 8-week adult (8e9 rVT) intravenous Ax6g-cut + AxCBCas9 adenovirus-mediated Pah exon 7 HDR knock-in
+    - action: treatment
+      entity:
+        kind: chemical
+        label: vanillin
+        id: CHEBI:18346
+      detail: daily intraperitoneal vanillin for 7 days following 8-week AdV re-dose
+      dose:
+        value: 100
+        unit: mg/kg
+      time:
+        value: 7
+        unit: days
+    detail: two-dose intravenous Ax6g-cut + AxCBCas9 (P1 and 8 weeks) with 7-day intraperitoneal vanillin after re-dose
+    delivery:
+      mode: systemic
+  reported_n: 5 treated, 3 untreated control
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 4C-E, Figure S7
+  assay: OBI:0002693
+  design: controlled_laboratory_experiment
+  context_id: ctx_pah_enu2_liver
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: gene
+        label: Pah
+        id: ENSMUSG00000020051
+      detail: neonatal (4e8 rVT at P1) and 8-week adult (8e9 rVT) intravenous Ax6g-cut + AxCBCas9 adenovirus-mediated Pah exon 7 HDR knock-in
+    - action: treatment
+      entity:
+        kind: chemical
+        label: vanillin
+        id: CHEBI:18346
+      detail: daily intraperitoneal vanillin for 7 days following 8-week AdV re-dose
+      dose:
+        value: 100
+        unit: mg/kg
+      time:
+        value: 7
+        unit: days
+    detail: two-dose intravenous Ax6g-cut + AxCBCas9 (P1 and 8 weeks) with 7-day intraperitoneal vanillin after re-dose
+    delivery:
+      mode: systemic
+  reported_n: 5 treated, 3 untreated control
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 5B-C
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_pah_enu2_liver
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: gene
+        label: Pah
+        id: ENSMUSG00000020051
+      detail: neonatal (4e8 rVT at P1) and 8-week adult (8e9 rVT) intravenous Ax6g-cut + AxCBCas9 adenovirus-mediated Pah exon 7 HDR knock-in
+    - action: treatment
+      entity:
+        kind: chemical
+        label: vanillin
+        id: CHEBI:18346
+      detail: daily intraperitoneal vanillin for 7 days following 8-week AdV re-dose
+      dose:
+        value: 100
+        unit: mg/kg
+      time:
+        value: 7
+        unit: days
+    detail: two-dose intravenous Ax6g-cut + AxCBCas9 (P1 and 8 weeks) with 7-day intraperitoneal vanillin after re-dose
+    delivery:
+      mode: systemic
+  reported_n: 5 treated, 3 untreated control
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 5D, Figure S7
+  assay: UNRESOLVED:T7 endonuclease I mismatch cleavage assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_pah_enu2_liver
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: gene
+        label: Pah
+        id: ENSMUSG00000020051
+      detail: neonatal (4e8 rVT at P1) and 8-week adult (8e9 rVT) intravenous Ax6g-cut + AxCBCas9 adenovirus-mediated Pah exon 7 HDR knock-in
+    - action: treatment
+      entity:
+        kind: chemical
+        label: vanillin
+        id: CHEBI:18346
+      detail: daily intraperitoneal vanillin for 7 days following 8-week AdV re-dose
+      dose:
+        value: 100
+        unit: mg/kg
+      time:
+        value: 7
+        unit: days
+    detail: two-dose intravenous Ax6g-cut + AxCBCas9 (P1 and 8 weeks) with 7-day intraperitoneal vanillin after re-dose
+    delivery:
+      mode: systemic
+  reported_n: 5 treated, 3 untreated control
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
