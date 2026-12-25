@@ -1,0 +1,624 @@
+schema_version: "0.4"
+paper_id: PMC10849760
+models:
+- model_id: m_avil_ezh2cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: Advillin-Cre;Ezh2fl/fl sensory neuron-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Advillin-Cre
+  models_disease: []
+contexts:
+- context_id: ctx_drg_dev
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: E18 to P28
+  disease_state: healthy
+- context_id: ctx_cortex_dev
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: E15 to P42
+  disease_state: healthy
+- context_id: ctx_drg_invivo
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  - kind: anatomy
+    label: sciatic nerve
+    id: UBERON:0001322
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: null
+- context_id: ctx_drg_cko_invivo
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_avil_ezh2cko
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  - kind: anatomy
+    label: sciatic nerve
+    id: UBERON:0001322
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: null
+- context_id: ctx_drg_invitro
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron of dorsal root ganglion
+    id: CL:1001451
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: null
+- context_id: ctx_rgc_invivo
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  - kind: anatomy
+    label: optic nerve
+    id: UBERON:0000941
+  cell_type:
+  - kind: cell_type
+    label: retinal ganglion cell
+    id: CL:0000740
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-10 weeks old
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, 1D
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_drg_dev
+  reported_n: 2
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B, 1E
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_cortex_dev
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C, 1F; Supplemental Figure 1A-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invivo
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: sciatic nerve transection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+- experiment_id: e04
+  locator: Figure 1G-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: sciatic nerve transection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sciatic nerve
+        id: UBERON:0001322
+- experiment_id: e05_si
+  locator: Supplemental Figure 1F, 1H, 1J, 1L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invitro
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: siEzh2 electroporation
+    delivery:
+      mode: in_culture
+- experiment_id: e05_cko
+  locator: Supplemental Figure 1G, 1I, 1K, 1M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invitro
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: Advillin-Cre;Ezh2fl/fl sensory neuron-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Advillin-Cre
+- experiment_id: e05_slc
+  locator: Supplemental Figure 8A-B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invitro
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Slc6a13
+      id: ENSMUSG00000030108
+    detail: in vitro electroporation in DRG neurons
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2A, 2D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invivo
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: siEzh2 electroporation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dorsal root ganglion
+        id: UBERON:0000044
+- experiment_id: e07
+  locator: Figure 2B, 2E
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_invivo
+  reported_n: 27
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: CMV-Cre electroporation in Ezh2fl/fl L4/5 DRGs
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dorsal root ganglion
+        id: UBERON:0000044
+- experiment_id: e08
+  locator: Figure 2C, 2F-I
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_cko_invivo
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Supplemental Figure 2A-B
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_rgc_invivo
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3A-B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e11
+  locator: Figure 3C-D; Supplemental Figure 3E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e12
+  locator: Figure 3E-F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e13
+  locator: Figure 4A, 4C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e14
+  locator: Figure 4B, 4D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: post-injury intravitreal AAV2-Ezh2 injected 1 day after ONC
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e15
+  locator: Figure 5A-H; Supplemental Figure 4G-H; Supplemental Figure 6E; Supplemental Figure 10B-C
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE247320
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  datasets:
+  - dataset_id: GSE247320
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq, ATAC-seq, and RRBS libraries of FACS-enriched mouse RGCs after AAV2-GFP, AAV2-Ezh2, or AAV2-Ezh2-Y726D and ONC
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Figure 6A; Figure 8C; Figure 9C
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 6B-C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Ezh2
+        id: ENSMUSG00000029687
+      detail: intravitreal AAV2-Ezh2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Slc6a13
+        id: ENSMUSG00000030108
+      detail: intravitreal AAV2-Slc6a13
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e18
+  locator: Figure 7A-D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Slc6a13
+      id: ENSMUSG00000030108
+    detail: intravitreal AAV2-shSlc6a13
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e19
+  locator: Figure 8A-B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Ezh2
+        id: ENSMUSG00000029687
+      detail: intravitreal AAV2-Ezh2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Lingo3
+        id: ENSMUSG00000051067
+      detail: intravitreal AAV2-Lingo3
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e20
+  locator: Figure 9A-B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Ezh2
+        id: ENSMUSG00000029687
+      detail: intravitreal AAV2-Ezh2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Wfdc1
+        id: ENSMUSG00000023336
+      detail: intravitreal AAV2-Wfdc1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e21
+  locator: Supplemental Figure 9A-B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Neurog2
+      id: ENSMUSG00000027967
+    detail: intravitreal AAV2-Neurog2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+- experiment_id: e22
+  locator: Supplemental Figure 10A
+  assay: EFO:0008900
+  design: controlled_laboratory_experiment
+  context_id: ctx_rgc_invivo
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE247320
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ezh2
+      id: ENSMUSG00000029687
+    detail: intravitreal AAV2-Ezh2
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  datasets:
+  - dataset_id: GSE247320
+    repository: GEO
+    use: deposited
+    described_as: RRBS DNA methylation libraries of FACS-enriched mouse RGCs after ONC and AAV2-Ezh2 or AAV2-Ezh2-Y726D
+    source_kind: repository
+    locatable: true
