@@ -1,0 +1,1922 @@
+schema_version: '0.4'
+paper_id: PMC13338466
+models:
+- model_id: m_mcao
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: brain
+      id: UBERON:0000955
+  models_disease:
+  - disease:
+      kind: disease
+      label: ischemic stroke
+      id: MONDO:1060198
+    quote: In the present study, we demonstrate that overactive SNS-mediated FAP egress from skeletal muscle induced stroke-related sarcopenia in a murine middle cerebral artery occlusion (MCAO) model.
+- model_id: m_ta_fap_trace
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: tdTomato
+      description: Cre-dependent tdTomato fluorescent reporter expressed in TA muscle PDGFRa+ FAPs via intramuscular AAV9-DIO-tdTomato in tamoxifen-treated PDGFRa-CreER mice
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: tibialis anterior
+      id: UBERON:0001385
+  models_disease: []
+- model_id: m_ta_edx_trace
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: tdTomato
+      description: Cre-dependent tdTomato fluorescent reporter activated locally in TA muscle PDGFRa+ FAPs via subcutaneous endoxifen/PCL bar in PDGFRa-CreER;Ai9 mice
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: tibialis anterior
+      id: UBERON:0001385
+  models_disease: []
+- model_id: m_pi16_edx_trace
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: tdTomato
+      description: Cre-dependent tdTomato fluorescent reporter activated locally in TA muscle PI16+ FAPs via subcutaneous endoxifen/PCL bar in Pi16-CreERT2;Ai9 mice
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: tibialis anterior
+      id: UBERON:0001385
+  models_disease: []
+- model_id: m_mcao_fap_ablated
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+  - action: other
+    entity:
+      kind: cell_type
+      label: fibro-adipogenic progenitor
+    detail: inducible diphtheria toxin-mediated FAP ablation in PDGFRa-CreER;Rosa26-iDTR mice
+  delivery:
+    mode: conditional
+    driver:
+      label: PDGFRa-CreER;Rosa26-iDTR (tamoxifen + diphtheria toxin)
+      cell_type:
+      - kind: cell_type
+        label: fibro-adipogenic progenitor
+  models_disease:
+  - disease:
+      kind: disease
+      label: ischemic stroke
+      id: MONDO:1060198
+    quote: To investigate whether propranolol relieves stroke-related sarcopenia in a FAP-dependent manner, we intraperitoneally administered propranolol to FAP-depleted (PDGFRα-CreER;Rosa26-iDTR) mice for 3 consecutive days following MCAO (Supplementary Fig.
+- model_id: m_pdgfra_cas9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: Cas9-tdTomato
+      description: Tamoxifen-inducible Cas9-tdTomato expression in PDGFRa+ FAPs of PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+  delivery:
+    mode: conditional
+    driver:
+      label: PDGFRa-CreER (tamoxifen-inducible)
+      cell_type:
+      - kind: cell_type
+        label: fibro-adipogenic progenitor
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_body
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_ta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_ga
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_muscle
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_blood
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_ta_trace_blood
+  taxon: NCBITaxon:10090
+  model_id: m_ta_fap_trace
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: PDGFRa-CreER
+  disease_state: null
+- context_id: ctx_ta_trace_body
+  taxon: NCBITaxon:10090
+  model_id: m_ta_fap_trace
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: PDGFRa-CreER
+  disease_state: null
+- context_id: ctx_ta_edx_blood
+  taxon: NCBITaxon:10090
+  model_id: m_ta_edx_trace
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: PDGFRa-CreER;Ai9
+  disease_state: null
+- context_id: ctx_pi16_edx_muscle
+  taxon: NCBITaxon:10090
+  model_id: m_pi16_edx_trace
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: Pi16-CreERT2;Ai9
+  disease_state: null
+- context_id: ctx_pi16_edx_blood
+  taxon: NCBITaxon:10090
+  model_id: m_pi16_edx_trace
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: Pi16-CreERT2;Ai9
+  disease_state: null
+- context_id: ctx_mouse_fap_exvivo
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type:
+  - kind: cell_type
+    label: fibro-adipogenic progenitor
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_fap_culture
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type:
+  - kind: cell_type
+    label: fibro-adipogenic progenitor
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_cfap_culture
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: fibro-adipogenic progenitor
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_human_blood
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mcao_body
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mcao_ta
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mcao_ga
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mcao_blood
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mcao_muscle
+  taxon: NCBITaxon:10090
+  model_id: m_mcao
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-10 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mcao_fap_ablated
+  taxon: NCBITaxon:10090
+  model_id: m_mcao_fap_ablated
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: PDGFRa-CreER;Rosa26-iDTR
+  disease_state: null
+- context_id: ctx_cas9_ta
+  taxon: NCBITaxon:10090
+  model_id: m_pdgfra_cas9
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato
+  disease_state: null
+- context_id: ctx_cas9_ga
+  taxon: NCBITaxon:10090
+  model_id: m_pdgfra_cas9
+  anatomy:
+  - kind: anatomy
+    label: gastrocnemius
+    id: UBERON:0001388
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  strain_or_population: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Supplementary Fig. S1b-c
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_body
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e02_ta
+  locator: Figure 1b-c
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e02_ga
+  locator: Figure 1b-c
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e03_ta
+  locator: Figure 1d-e
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e03_ga
+  locator: Figure 1d-e
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e04_ta
+  locator: Figure 1f
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e04_ga
+  locator: Figure 1f
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e05_fate
+  locator: Supplementary Fig. S3a-g
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e05_rna
+  locator: Supplementary Fig. S3h-j
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_exvivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e06
+  locator: Figure 2a
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e07_if
+  locator: Figure 2c-f
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_ta_trace_body
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_facs
+  locator: Figure 2g-h
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_ta_trace_body
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2i
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_ta_trace_blood
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e09_edx
+  locator: Supplementary Fig. S4h
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_ta_edx_blood
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e09_lung
+  locator: Supplementary Fig. S4i-j
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_ta_trace_body
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e10_rna
+  locator: Figure 2j-k
+  assay: EFO:0008896
+  design: cross_sectional
+  context_id: ctx_mouse_fap_exvivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE49910
+    repository: GEO
+    use: reused
+    described_as: Reference immune, endothelial, and epithelial cell expression profiles for hierarchical clustering against cFAPs and mFAPs
+    source_kind: repository
+    locatable: true
+- experiment_id: e10_if
+  locator: Figure 2l
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_mouse_cfap_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_pi16_m
+  locator: Supplementary Fig. S8e
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pi16_edx_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e11_pi16_b
+  locator: Supplementary Fig. S8f
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pi16_edx_blood
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e12_human
+  locator: Figure 2m-o
+  assay: OBI:0000916
+  design: case_control
+  context_id: ctx_human_blood
+  reported_n: 60
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_dtr
+  locator: Supplementary Fig. S9b-f
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: fibro-adipogenic progenitor
+    detail: inducible diphtheria toxin-mediated FAP ablation in PDGFRa-CreER;Rosa26-iDTR mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-iDTR (tamoxifen + diphtheria toxin)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e14_mif
+  locator: Supplementary Fig. S10
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mifepristone
+      id: CHEBI:50692
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e15_ne
+  locator: Figure 3b
+  assay: UNRESOLVED:plasma norepinephrine clinical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e16_th
+  locator: Figure 3c
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_mouse_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17_neuro
+  locator: Supplementary Fig. S12
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_body
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e18_bw
+  locator: Figure 3d
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_body
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e18_ta_w
+  locator: Figure 3e
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e18_ga_w
+  locator: Figure 3e
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e19_ta
+  locator: Figure 3f
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e19_ga
+  locator: Figure 3f
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e19_blood
+  locator: Figure 3g
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_blood
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e20_ta
+  locator: Figure 3h-i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e20_ga
+  locator: Figure 3h-i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e21_prop_abl
+  locator: Supplementary Fig. S14b-f
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_fap_ablated
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propranolol
+      id: CHEBI:8499
+    dose:
+      value: 10
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal injection
+    delivery:
+      mode: systemic
+- experiment_id: e22_ne_vivo
+  locator: Supplementary Fig. S15b-j
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_body
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: norepinephrine
+      id: CHEBI:33569
+    time:
+      value: 3
+      unit: days
+    detail: continuous subcutaneous osmotic pump delivery (10 mg/mL at 1 uL/h)
+    delivery:
+      mode: systemic
+- experiment_id: e23_adr_rna
+  locator: Figure 4a
+  assay: EFO:0008896
+  design: cross_sectional
+  context_id: ctx_mouse_fap_exvivo
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23_adr_if
+  locator: Figure 4b
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_mouse_fap_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24_ko_qpcr
+  locator: Figure 4d
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_exvivo
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e24_ko_if
+  locator: Figure 4e
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e25_bw
+  locator: Figure 4f
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_body
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e25_ta_w
+  locator: Figure 4g-h
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e25_ga_w
+  locator: Figure 4g-h
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e26_ta
+  locator: Figure 4i
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e26_ga
+  locator: Figure 4i
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e26_blood
+  locator: Figure 4j-k
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_blood
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e27_ta
+  locator: Figure 4l-m
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e27_ga
+  locator: Figure 4l-m
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adrb2
+      id: ENSMUSG00000045730
+    detail: tamoxifen-inducible FAP-specific knockout in PDGFRa-CreER;Adrb2 flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER (tamoxifen-inducible)
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e28_tx_cko
+  locator: Figure 4p-q
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: fibro-adipogenic progenitor
+    detail: intramuscular transplantation of 2e5 Adrb2-cKO FAPs (PDGFRa-CreER;Adrb2 flox/flox + tamoxifen) into bilateral TA muscles
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+- experiment_id: e28_tx_wt
+  locator: Figure 4p-q
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: cell_type
+      label: fibro-adipogenic progenitor
+    detail: intramuscular transplantation of 2e5 wild-type FAPs into bilateral TA muscles
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+- experiment_id: e29_rnaseq
+  locator: Figure 5b-f
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_exvivo
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e30_qpcr
+  locator: Figure 5g-h
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: norepinephrine
+      id: CHEBI:33569
+    detail: in vitro treatment of primary FAPs
+    delivery:
+      mode: in_culture
+- experiment_id: e31_transwell
+  locator: Supplementary Fig. S18a
+  assay: UNRESOLVED:transwell migration assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: norepinephrine
+      id: CHEBI:33569
+    detail: in vitro treatment of primary FAPs
+    delivery:
+      mode: in_culture
+- experiment_id: e31_scratch
+  locator: Supplementary Fig. S18b
+  assay: UNRESOLVED:scratch wound healing assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fap_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: norepinephrine
+      id: CHEBI:33569
+    detail: in vitro treatment of primary FAPs
+    delivery:
+      mode: in_culture
+- experiment_id: e32_tapi2_b
+  locator: Supplementary Fig. S19
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_blood
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TAPI-2
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal MMP and ADAMTS inhibitor
+    delivery:
+      mode: systemic
+- experiment_id: e32_tapi2_m
+  locator: Supplementary Fig. S19
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TAPI-2
+    dose:
+      value: 1
+      unit: mg/kg
+    time:
+      value: 3
+      unit: days
+    detail: intraperitoneal MMP and ADAMTS inhibitor
+    delivery:
+      mode: systemic
+- experiment_id: e33_scrna
+  locator: Figure 6a-d
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_muscle
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34_igf1_cell
+  locator: Figure 6e
+  assay: OBI:0000893
+  design: cross_sectional
+  context_id: ctx_mouse_muscle
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35_ga_qpcr
+  locator: Figure 6f
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e35_ta_qpcr
+  locator: Figure 6f
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e36_ga_elisa
+  locator: Figure 6g
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e36_ta_elisa
+  locator: Figure 6g
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e37_wb_ta
+  locator: Figure 6h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e37_wb_ga
+  locator: Figure 6h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e38_ga_atrophy
+  locator: Figure 6j
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e38_ta_atrophy
+  locator: Figure 6j
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: middle cerebral artery occlusion (MCAO)
+    detail: 60 min transient middle cerebral artery occlusion and reperfusion
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+- experiment_id: e39_qpcr
+  locator: Figure 7c, h
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Igf1
+      id: ENSMUSG00000020053
+    detail: FAP-specific CRISPR/Cas9 deletion via intramuscular AAV9-Igf1-gRNA1 in tamoxifen-treated PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato + intramuscular AAV9-Igf1-gRNA1 in TA
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e39_if
+  locator: Figure 7d
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Igf1
+      id: ENSMUSG00000020053
+    detail: FAP-specific CRISPR/Cas9 deletion via intramuscular AAV9-Igf1-gRNA1 in tamoxifen-treated PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato + intramuscular AAV9-Igf1-gRNA1 in TA
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e40_ta_w
+  locator: Figure 7e
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Igf1
+      id: ENSMUSG00000020053
+    detail: FAP-specific CRISPR/Cas9 deletion via intramuscular AAV9-Igf1-gRNA1 in tamoxifen-treated PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato + intramuscular AAV9-Igf1-gRNA1 in TA
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e40_ga_w
+  locator: Figure 7e
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_ga
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Igf1
+      id: ENSMUSG00000020053
+    detail: FAP-specific CRISPR/Cas9 deletion via intramuscular AAV9-Igf1-gRNA1 in tamoxifen-treated PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato + intramuscular AAV9-Igf1-gRNA1 in TA
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e41_feret
+  locator: Figure 7f-g
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cas9_ta
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Igf1
+      id: ENSMUSG00000020053
+    detail: FAP-specific CRISPR/Cas9 deletion via intramuscular AAV9-Igf1-gRNA1 in tamoxifen-treated PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato mice
+    delivery:
+      mode: conditional
+      driver:
+        label: PDGFRa-CreER;Rosa26-CAG-LSL-Cas9-tdTomato + intramuscular AAV9-Igf1-gRNA1 in TA
+        cell_type:
+        - kind: cell_type
+          label: fibro-adipogenic progenitor
+- experiment_id: e42_igf1_bw
+  locator: Supplementary Fig. S25a-c
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_body
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF-1
+      id: ENSMUSG00000020053
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: daily intraperitoneal recombinant IGF-1 protein injection starting 4 h post-reperfusion
+    delivery:
+      mode: systemic
+- experiment_id: e42_igf1_qpcr
+  locator: Supplementary Fig. S25d
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mcao_muscle
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF-1
+      id: ENSMUSG00000020053
+    dose:
+      value: 1
+      unit: mg/kg/day
+    time:
+      value: 3
+      unit: days
+    detail: daily intraperitoneal recombinant IGF-1 protein injection starting 4 h post-reperfusion
+    delivery:
+      mode: systemic
