@@ -1,0 +1,527 @@
+schema_version: '0.4'
+paper_id: PMC12079403
+models:
+- model_id: m_mouse_cs_copd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: cigarette smoke exposure
+    detail: 300 mg/m3 total particulate matter, 90 min twice daily, 6 days/week for 6 months
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: chronic obstructive pulmonary disease
+      id: MONDO:0005002
+    quote: In our study, we successfully constructed a mouse model of CS exposure with exposure to CS for 6 months to simulate CS‐induced COPD disease.
+contexts:
+- context_id: ctx_human_blood
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (COPD mean age ~72 years)
+  disease_state:
+    kind: disease
+    label: chronic obstructive pulmonary disease
+    id: MONDO:0005002
+- context_id: ctx_hbec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cell
+    id: CL:0002328
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HBECs
+  sex: not_reported
+  age_or_stage: cultured cell line
+  disease_state: null
+- context_id: ctx_beas2b
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: bronchial epithelial cell
+    id: CL:0002328
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: BEAS-2B
+    id: CVCL_0168
+  sex: male
+  age_or_stage: cultured cell line
+  disease_state: null
+- context_id: ctx_hpaepic
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: pulmonary alveolar epithelial cell
+    id: CL:0000322
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HPAEpiCs
+  sex: not_reported
+  age_or_stage: cultured cell line
+  disease_state: null
+- context_id: ctx_mouse_lung
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-week-old exposed for 6 months
+  disease_state: null
+- context_id: ctx_mouse_cs_lung
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_cs_copd
+  strain_or_population: C57BL/6 CS-exposed COPD model
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-week-old exposed to CS for 6 months
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-D, Figure 2D, Figure 3A-B
+  assay: EFO:0008896
+  design: case_control
+  context_id: ctx_human_blood
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE221812
+    repository: GEO
+    use: reused
+    described_as: Published COPD peripheral blood circRNA dataset reanalyzed for differentially expressed circRNAs
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1G, Table 1, Figure 2E, Figure 5E-F
+  assay: UNRESOLVED:RT-qPCR
+  design: case_control
+  context_id: ctx_human_blood
+  reported_n: 108
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e03
+  locator: Figure 1E-F, Figure 1J-L
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RNase R
+    dose:
+      value: 2
+      unit: U/ug
+    time:
+      value: 15
+      unit: minutes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1E-F, Figure 1J-L
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RNase R
+    dose:
+      value: 2
+      unit: U/ug
+    time:
+      value: 15
+      unit: minutes
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1H, Figure 2A-C, Figure 2F-G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cigarette smoke extract
+    dose:
+      value: 2
+      unit: '%'
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1H, Figure 2A-C, Figure 2F-G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cigarette smoke extract
+    dose:
+      value: 2
+      unit: '%'
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2H-K
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ADAR1
+      id: ENSG00000160710
+    detail: si-ADAR1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2L-O
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cigarette smoke extract
+    dose:
+      value: 2
+      unit: '%'
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3C-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ADAR1
+      id: ENSG00000160710
+    detail: si-ADAR1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3C-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HNRNPL
+      id: ENSG00000104824
+    detail: si-HNRNPL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4A-P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: circCANX overexpression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4A-P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: si-circCANX targeting back-splice junction
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5A-C, Figure 5G-N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: circCANX overexpression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 5A-C, Figure 5G-N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: si-circCANX targeting back-splice junction
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 6A-N
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: circCANX overexpression plasmid
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 6A-N
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_beas2b
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSG00000127022
+    detail: si-circCANX targeting back-splice junction
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 7A-O, Figure 8A-L
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hbec
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: UPF1
+      id: ENSG00000005007
+    detail: sg-UPF1 CRISPR knockout
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 7D-N, Figure 8A-N
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_hpaepic
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: UPF1
+      id: ENSG00000005007
+    detail: sg-UPF1 CRISPR knockout
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure S7B-H, Figure 5D, Figure 9H-J
+  assay: UNRESOLVED:pulmonary function and lung histology assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: cigarette smoke exposure
+    detail: 300 mg/m3 total particulate matter, 90 min twice daily, 6 days/week for 6 months
+    delivery:
+      mode: systemic
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5D, Figure 9A-J
+  assay: UNRESOLVED:pulmonary function and lung histology assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cs_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSMUSG00000020368
+    detail: intratracheal FITC-labeled AAV-circCANX (1e11 VG/mouse) during last month of CS exposure
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 10A-H
+  assay: UNRESOLVED:pulmonary function and lung histology assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cs_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circCANX
+      id: ENSMUSG00000020368
+    detail: intratracheal FITC-labeled AAV-shcircCANX (1e11 VG/mouse) during last month of CS exposure
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

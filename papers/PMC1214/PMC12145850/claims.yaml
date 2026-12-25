@@ -1,0 +1,1428 @@
+schema_version: '0.4'
+paper_id: PMC12145850
+claims:
+- claim_id: PMC12145850.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: apoptotic process
+    id: GO:0006915
+  direction: increase
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: MYC
+        id: ENSG00000136997
+      detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-High FC-MYC cells
+    time:
+      value: 72
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C-D
+    quote: Consistent with RNAi-based experiments,15,19,20,38 SAEi inhibited clonogenic potential in MYC-High cells (Figure
+      1C), accompanied by polyploidy and apoptosis (Figure 1D).Figure 1An apex SUMO inhibitor induces cell division failure
+      in MYC-High cells(A) Schematic of FC-MYC cells showing mutated MYC alleles (orange) and sequestration of TetR repressors
+      (blue) from the TetO2 operator (purple) by Tetracycline (red) to enable the expression of a MYC transgene (green).(B)
+      Canonical SUMO pathway illustrating how SUMO proteins (orange) are activated by the SAE E1 enzyme (purple), transferred
+      to the Ubc9 E2 conjugating enzyme (blue), then ligated to a substrate (green) aided by an E3 ligase (yellow). SUMO is
+      recycled via SENP-mediated hydrolysis (red). ML-792 blocks SUMO signaling via an adduct mechanism that sequesters SUMO
+      proteins.(C) Colony formation assay of FC-MYC cells ± tetracycline, to create MYC-Low and MYC-High states, exposed ±
+      ML-792.(D) DNA content histograms of MYC-Low (L) and MYC-High (H) cells exposed to ML-792 for 72 h, and bar graphs quantifying
+      DNA content and apoptosis (sub-2n) from three biological replicates. two-way ANOVA with Šídák's multiple comparisons;
+      ∗∗∗∗p < 0.0001.(E) Cell fate profiles derived from time-lapse microscopy of MYC-Low/High cells exposed to ML-792, with
+      horizontal bars representing single cells (50 per condition) and colors indicating cell behavior.
+  notes: 25 nM ML-792 inhibits clonogenic colony formation and strongly increases sub-2n apoptosis (~8-fold; ****p < 0.0001,
+    two-way ANOVA with Sidak, n=3) and 4n/8n polyploidy in MYC-High FC-MYC cells.
+- claim_id: PMC12145850.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: no_effect_on
+  object:
+    kind: pathway_or_process
+    label: apoptotic process
+    id: GO:0006915
+  direction: 'null'
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-Low FC-MYC cells
+    time:
+      value: 72
+      unit: hours
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C-D
+    quote: The lack of polyploidy in SAEi-treated MYC-Low cells was not due to slower proliferation, as inhibition of Aurora
+      B induced extensive polyploidy in both MYC-Low and MYC-High cells (Figure S2a).
+  notes: In MYC-Low FC-MYC cells, 25 nM ML-792 causes minimal colony suppression and does not significantly induce polyploidy
+    or apoptosis (n=3).
+- claim_id: PMC12145850.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ZM447439
+      id: CHEBI:91376
+    detail: Aurora B kinase inhibitor ZM447439
+    dose:
+      value: 1
+      unit: uM
+  predicate: increases
+  object:
+    kind: phenotype
+    label: polyploidy
+    id: MP:0004025
+  direction: increase
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-Low and MYC-High FC-MYC cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2A
+    quote: The lack of polyploidy in SAEi-treated MYC-Low cells was not due to slower proliferation, as inhibition of Aurora
+      B induced extensive polyploidy in both MYC-Low and MYC-High cells (Figure S2a).
+  notes: Aurora B inhibition (1 uM ZM447439) induces extensive polyploidy in both MYC-Low and MYC-High cells, showing lack
+    of ML-792 polyploidy in MYC-Low cells is not due to slower proliferation.
+- claim_id: PMC12145850.c04
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: UBE2I
+      id: ENSG00000103275
+    detail: siRNA knockdown of SUMO E2 conjugating enzyme UBC9 (UBE2I)
+  predicate: increases
+  object:
+    kind: phenotype
+    label: polyploidy
+    id: MP:0004025
+  direction: increase
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA FC-MYC cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2B
+    quote: siRNA-mediated inhibition of Ubc9, the sole known SUMO E2, also led to polyploidy, suggesting that the SAEi effect
+      is via the canonical SUMOylation pathway (Figure S2B).
+  notes: siRNA knockdown of the SUMO E2 Ubc9 (UBE2I) induces polyploidy, supporting that ML-792 acts via canonical SUMOylation.
+- claim_id: PMC12145850.c05
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: siRNA mini-screen of 14 SUMO E3 ligases
+      description: individual siRNA knockdown mini-screen targeting 14 known human SUMO E3 ligases
+    detail: individual siRNA knockdown mini-screen of 14 SUMO E3 ligases
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: polyploidy
+    id: MP:0004025
+  direction: 'null'
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA FC-MYC cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S2C
+    quote: However, an siRNA mini-screen of 14 known SUMO E3 ligases failed to phenocopy the SAEi (Figure S2C).
+  notes: Individual siRNA knockdown of 14 known SUMO E3 ligases failed to phenocopy ML-792-induced polyploidy.
+- claim_id: PMC12145850.c06
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: post-anaphase cell fusion and cytokinesis failure
+    unit: '%'
+  direction: increase
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: MYC
+        id: ENSG00000136997
+      detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-High and ML-792-treated MYC-Low cells
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1E-F
+    quote: However, the frequency of abnormal divisions was higher in MYC-High cells, including fusion events many hours after
+      anaphase, indicating a failure of cytokinesis and/or abscission, in turn explaining the subsequent polyploidy. High-resolution
+      time-lapse microscopy also revealed cytokinesis failures in SAEi-treated cells, as well as multipolar mitoses, anaphases
+      with unaligned chromosomes, anaphase bridges, mitotic exit without chromosome segregation, and the formation of micronuclei,
+      events that were all elevated in MYC-High cells (Figure 1F).
+  notes: Time-lapse microscopy (50 cells/condition) shows 25 nM ML-792 increases post-anaphase fusion/cytokinesis failure
+    (44% in MYC-High vs 16% in MYC-Low), interphase death (26%), multipolar spindles, unaligned chromosomes, and mitotic exit
+    without division.
+- claim_id: PMC12145850.c07
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: percentage of cells with micronuclei
+    unit: '%'
+  direction: increase
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: MYC
+        id: ENSG00000136997
+      detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-High FC-MYC cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1G-H
+    quote: This was confirmed by immunofluorescence analysis of fixed cells; multipolar mitoses, anaphase bridges, and micronuclei
+      were markedly increased in MYC-High cells (Figures 1G and 1H).
+  notes: 25 nM ML-792 for 48 h increases multipolar spindles (Fig 1G) and significantly increases micronuclei (**p < 0.01,
+    two-way ANOVA with Tukey, n=3 replicates, 1000 cells/condition) in MYC-High FC-MYC cells.
+- claim_id: PMC12145850.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: percentage of cells with chromatin bridges
+    unit: '%'
+  direction: increase
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: MYC
+        id: ENSG00000136997
+      detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-High FC-MYC cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1H
+    quote: This was confirmed by immunofluorescence analysis of fixed cells; multipolar mitoses, anaphase bridges, and micronuclei
+      were markedly increased in MYC-High cells (Figures 1G and 1H).
+  notes: 25 nM ML-792 for 48 h significantly increases chromatin/anaphase bridges in MYC-High cells (***p < 0.001, two-way
+    ANOVA with Tukey, n=3 replicates, 300 cells/condition).
+- claim_id: PMC12145850.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: percentage of cells with micronuclei and chromatin bridges
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-Low FC-MYC cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 1H
+    quote: 'Data are mean ± SD from three biological replicates.(H) Fluorescence images of interphase MYC-High cells treated
+      with ML-792 for 48 h were stained to detect DNA, with bar graphs quantifying the percentage of micronuclei and chromatin
+      bridges. Scale bars: 50 μm (top) and 20 μm (middle and bottom). Data are mean ± SD from three biological replicates
+      with 1000 cells (micronuclei) or 300 cells (bridges) counted per condition. ML-792 was used at 25 nM for all experiments.
+      Two-way ANOVA with Tukey''s multiple comparisons ; ∗∗p < 0.01, ∗∗∗p < 0.001.See also Figures S1 and S2.'
+  notes: In MYC-Low FC-MYC cells, 25 nM ML-792 does not significantly increase micronuclei or chromatin bridges compared with
+    control (no significance stars in Fig 1H; n=3).
+- claim_id: PMC12145850.c10
+  subject:
+    kind: measured_outcome
+    label: colony formation area under ML-792
+    unit: '%'
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ML-792 proliferation GI50
+    unit: nM
+  direction: increase
+  context_id: ctx_ovarian_lines
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+    stars: 2
+    r: 0.83
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B-D
+    quote: SAEi sensitivity was measured using a short-term proliferation assay (Figure 2B) and a long-term clonogenic assay
+      (Figure 2C), revealing five sensitive and five resistant cell lines (Figure 2D).
+  notes: Across 10 ovarian cancer cell lines (n=3 biological replicates), 96-h ML-792 GI50 values correlate strongly with
+    200 nM ML-792 colony area (Pearson r = 0.83, **p < 0.01), separating 5 sensitive (OVSAHO, OVCAR3, CAOV3, OVMANA, OVISE)
+    and 5 resistant lines (RMG1, Kuramochi, COV362, COV318, OV56).
+- claim_id: PMC12145850.c11
+  subject:
+    kind: measured_outcome
+    label: ML-792 sensitivity
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: MYC amplification and expression status
+    measures:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+  direction: 'null'
+  context_id: ctx_ovarian_lines
+  comparison:
+    type: continuous
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A-D
+    quote: However, we observed no obvious correlation between sensitivity and MYC status.
+  notes: Across the panel of 10 established ovarian cancer cell lines, no obvious correlation was observed between ML-792
+    sensitivity and MYC CNV, mRNA, protein, or MYC V1 target enrichment.
+- claim_id: PMC12145850.c12
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 200
+      unit: nM
+  predicate: increases
+  object:
+    kind: phenotype
+    label: polyploidy
+    id: MP:0004025
+  direction: increase
+  context_id: ctx_ovarian_lines
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated sensitive ovarian cancer lines (OVCAR3, OVSAHO)
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E-F
+    quote: Again, sensitivity correlated with the induction of polyploidy and apoptosis (Figure 2E), and cell fate profiling
+      revealed an increase in abnormal cell divisions and post-mitotic apoptotic events (Figure 2F and S3).
+  notes: In sensitive ovarian cancer lines (OVCAR3, OVSAHO), 200 nM ML-792 induces 4n/8n polyploidy, abnormal divisions, and
+    post-mitotic interphase apoptosis (46% death in OVSAHO vs minimal effect in resistant COV318, OV56, COV362).
+- claim_id: PMC12145850.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 100
+      unit: nM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation area in sensitive patient-derived OCMs
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: resistant OCM.149 under 100 nM ML-792
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B-E
+    quote: This demonstrated that the OCMs display a spectrum of SAEi sensitivity (Figures 3B and 3C). Co-visualising the
+      two assays identified a subset of 11 sensitive and nine resistant OCMs (Figure 3D). Inspecting the colony formation
+      assays confirmed this, e.g., while OCMs 250-2 and 167 were significantly inhibited by the SAEi, OCMs 99 and 149 were
+      largely unaffected (Figure 3E).
+  notes: Screen 1 across 30 patient-derived OCMs (n=3 replicates) identifies 11 sensitive, 10 intermediate, and 9 resistant
+    OCMs by multivariate mixture modeling of 120-h GI50 and 100 nM CFA (sensitive lines such as OCM.231-1, 250-2, 167 significantly
+    lower than resistant OCM.149/110-9, ***p < 0.001 / ****p < 0.0001).
+- claim_id: PMC12145850.c14
+  subject:
+    kind: measured_outcome
+    label: ML-792 sensitivity
+  predicate: differs_between
+  object:
+    kind: other
+    label: EpCAM-positive OCM.64-3+ subclone
+    description: EpCAM-positive, PAX8-positive subclone with monosomies isolated from patient 64
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: matched EpCAM-negative OCM.64-3- and OCM.64-1 subclones
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B-E
+    quote: While 64-3− commonly has disomies and trisomies, 64-3+ has numerous monosomies.52 Interestingly, 64-1 and 64-3−
+      were relatively SAEi-resistant, while 64-3+ was sensitive (Figures 3B-3E). CFA values for OCMs 231-1 and 231-5 were
+      also markedly different (∼5% and ∼70%, respectively).
+  notes: 'Within-patient subclonal and longitudinal divergence: EpCAM+ OCM.64-3+ is ML-792-sensitive whereas OCM.64-3- and
+    OCM.64-1 are resistant; treatment-naive OCM.231-1 (~5% CFA) is sensitive whereas post-treatment OCM.231-5 (~70% CFA) is
+    resistant.'
+- claim_id: PMC12145850.c15
+  subject:
+    kind: gene_set
+    label: HALLMARK_MYC_TARGETS_V1
+    defined_as: MSigDB Hallmark MYC Targets V1 gene set
+  predicate: differs_between
+  object:
+    kind: other
+    label: ML-792-sensitive OCMs
+    description: patient-derived ovarian cancer models sensitive to ML-792
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: ML-792-resistant OCMs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value:
+      value: 0.015
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3F
+    quote: Importantly, MYC target genes were enriched in SAEi-sensitive OCMs (Figure 3F), consistent with the central hypothesis
+      that MYC overexpressing cells are more sensitive to SAE inhibition.
+  notes: Gene set enrichment analysis (limma cameraPR) shows Hallmark MYC Targets V1 genes are significantly enriched in ML-792-sensitive
+    vs resistant OCMs (p = 0.015).
+- claim_id: PMC12145850.c16
+  subject:
+    kind: rna
+    label: ABCB1
+    id: ENSG00000085563
+  predicate: differs_between
+  object:
+    kind: other
+    label: ML-792-resistant OCMs
+    description: patient-derived ovarian cancer models resistant to ML-792
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: ML-792-sensitive OCMs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_adjust_at_most: 0.05
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G-H
+    quote: However, we also noted that ABCB1 was significantly upregulated in resistant OCMs (Figure 3G).
+  notes: DESeq2 differential expression (103 up in resistant, 26 up in sensitive; BH adjusted p < 0.05) reveals ABCB1 is significantly
+    upregulated in ML-792-resistant OCMs; ABCB1, ABCG2, and ABCC3 are overexpressed across six resistant OCMs (Fig 3H).
+- claim_id: PMC12145850.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: elacridar
+    detail: ABCB1/ABCG2 drug efflux inhibitor elacridar
+    dose:
+      value: 250
+      unit: nM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation in ABCG2-overexpressing OCM.72
+  direction: decrease
+  context_id: ctx_ocm72
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 500
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: OCM.72 treated with 500 nM ML-792 alone or 250 nM elacridar alone
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-C
+    quote: To test whether drug efflux contributes to SAEi resistance, we co-exposed OCM.72 - which overexpresses ABCG2 -
+      to ML-792 and elacridar, a third-generation efflux inhibitor, which targets ABCB1 and ABCG2.56 While the SAEi and elacridar
+      alone had little effect on colony formation, the combination had a dramatic suppressive effect (Figure 4A), which was
+      accompanied by polyploidy and apoptosis (Figures 4B and 4C).
+  notes: In ABCG2-overexpressing OCM.72, combining 250 nM elacridar with 500 nM ML-792 dramatically suppresses colony formation
+    and induces 4n/8n polyploidy and sub-2n apoptosis (96 h), whereas either drug alone has minimal effect.
+- claim_id: PMC12145850.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: elacridar
+    detail: ABCB1/ABCG2 drug efflux inhibitor elacridar
+    dose:
+      value: 250
+      unit: nM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: percentage of large PML nuclear bodies
+    unit: '%'
+  direction: increase
+  context_id: ctx_ocm72
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 500
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated OCM.72 control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D-E
+    quote: Next, we analyzed promyelocytic leukemia (PML) nuclear bodies, which require SAE activity for turnover.57 While
+      the SAEi alone had only a modest effect, co-exposure with elacridar significantly increased the number of larger bodies
+      (Figures 4D and 4E).
+  notes: Co-exposure of OCM.72 to ML-792 (100 or 500 nM) and 250 nM elacridar significantly increases nuclear area (**p <
+    0.01 at 500 nM) and large PML nuclear bodies (***p < 0.001; one-way ANOVA with Dunnett, n=3).
+- claim_id: PMC12145850.c19
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 100
+      unit: nM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: colony formation area in treatment-naive OCM.231-1
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ocm231
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated OCM.231-1 control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: 'These observations indicate that the OCM-SAEi sensitivity spectrum is confounded by multi-drug-resistance mechanisms,
+      which mask underlying differences in dependency on MYC or SUMO signaling.Figure 4Inhibiting drug efflux can reverse
+      SAE inhibitor resistance(A-E) Analysis of OCM.72 exposed to 500 nM ML-792 and 250 nM elacridar as indicated, showing
+      representative colony formation assay (A); DNA content histograms after 96-h exposure (B); bar graph quantitating cells
+      with DNA contents of 2n (blue), 4n (yellow), 8n (red) or <2n (sub 2n; green) (C); immunofluorescence images of nuclei
+      stained to detect PML bodies highlighting small (green arrows) and large (orange arrows) bodies, scale bar: 20 μm (D);
+      and bar graphs quantitating nuclear area and large PML bodies (E).(F) Analysis of longitudinal OCMs 231-1 and 231-5
+      exposed to 100 nM ML-792 and 250 nM elacridar as indicated, showing representative colony formation assay and bar graphs
+      quantitating percentage colony area relative to untreated cells. Data are mean ± SD from three biological replicates.One-way
+      ANOVA with Dunnett''s multiple comparisons; ∗p < 0.05, ∗∗p < 0.01, ∗∗∗p < 0.001.'
+  notes: 100 nM ML-792 (alone or with 250 nM elacridar) significantly reduces colony formation in treatment-naive OCM.231-1
+    (***p < 0.001 vs untreated control, one-way ANOVA with Dunnett, n=3).
+- claim_id: PMC12145850.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: elacridar
+    detail: ABCB1/ABCG2 drug efflux inhibitor elacridar
+    dose:
+      value: 250
+      unit: nM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: colony formation area in post-treatment OCM.231-5
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_ocm231
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 100
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: OCM.231-5 treated with 100 nM ML-792 alone or untreated
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: These observations suggest that ML-792 is an efflux substrate and that SAEi resistance can be driven by the upregulation
+      of drug efflux pumps, in line with the identification of ABCG2 in a recent genome-wide CRISPR screen with ML-792.58
+      Interestingly, elacridar did not sensitize OCM.231-5 to the SAEi (Figure 4F), suggesting that resistance in this case
+      is either driven by a drug pump not targeted by elacridar, or a mechanism that is independent of drug transporters.
+  notes: Elacridar (250 nM) does not significantly sensitize post-treatment resistant OCM.231-5 to 100 nM ML-792 (n=3), indicating
+    an efflux-independent or non-ABCB1/ABCG2 resistance mechanism.
+- claim_id: PMC12145850.c21
+  subject:
+    kind: measured_outcome
+    label: Screen 1 ML-792 100 nM colony formation area
+    unit: '%'
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Screen 2 ML-792 100 nM colony formation area
+    unit: '%'
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    r: 0.76
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A-B
+    quote: 'Taking the two screens together, we conclude that when exposed to the SAEi alone, 18 OCMs are relatively resistant,
+      five are sensitive and a further seven display intermediate sensitivity (Figure 5B).Figure 5Screen 2: inhibition of
+      drug efflux activity to redefine ML-792 sensitivity(A) xy graph plotting GI50 values derived from 144-h GFP-H2B-based
+      proliferation assays over a range of drug concentrations, against colony area at 100 nM ML-792 as a percentage of untreated
+      controls.(B and C) (B) xy graph plotting percentage colony area at 100 nM ML-792 for Screen 1 versus Screen 2. r provides
+      Pearson correlation value, ∗∗∗∗p < 0.0001 (C) xy graph plotting the ML-792:ML-792+elacridar (Ela) ratios derived from
+      Screen 2, showing GI50 values against percentage colony area at 100 nM ML-792, highlighting elacridar responders.(D)
+      xy graph showing percentage colony area at 100 nM ML-792 versus 100 nM ML-792 plus 250 nM elacridar.'
+  notes: Screen 1 and Screen 2 100 nM ML-792 colony areas strongly correlate across the 30 OCMs (Pearson r = 0.76, ****p <
+    0.0001), defining 18 resistant, 7 intermediate, and 5 sensitive OCMs in the absence of elacridar.
+- claim_id: PMC12145850.c22
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: elacridar
+    detail: ABCB1/ABCG2 drug efflux inhibitor elacridar
+    dose:
+      value: 250
+      unit: nM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: ML-792 resistance in drug-efflux-driven OCMs
+    unit: '%'
+  direction: decrease
+  context_id: ctx_ocm_panel
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 100
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: 100 nM ML-792 without elacridar
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C-D
+    quote: The 18 OCMs originally considered SAEi-resistant (Figure 5B) included the top-10 elacridar responders, with 1 becoming
+      sensitive (OCM.246) and seven now showing intermediate sensitivity (e.g., OCMs 72, 152 and 110-9) (Figure 5D). Two of
+      the top-10 elacridar responders remained relatively resistant, at least based on the CFA at 100 nM; note that OCM.110-1
+      was a relatively weak elacridar responder, and the response of OCM.64-1 was driven by the change in GI50 value (Figure
+      5C). Thus, overall screen two finds that when drug efflux is suppressed eight OCMs become sensitive to the SAEi.
+  notes: Co-treatment with 250 nM elacridar sensitizes 8 of 18 resistant OCMs to 100 nM ML-792 (OCM.246 becomes sensitive;
+    7 including OCM.72, 152, 110-9 become intermediate), with 10 OCMs identified as top elacridar responders by GI50/CFA ratio.
+- claim_id: PMC12145850.c23
+  subject:
+    kind: rna
+    label: ABCB1
+    id: ENSG00000085563
+  predicate: differs_between
+  object:
+    kind: other
+    label: elacridar-responding OCMs
+    description: top-10 patient-derived ovarian cancer models sensitized to ML-792 by elacridar
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: elacridar non-responding OCMs
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_adjust_at_most: 0.05
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S6A
+    quote: Differential gene expression analysis comparing the 10 elacridar responders with the non-responders yielded only
+      129 differentially expressed genes (Figure S6A), but importantly, ABCB1 was significantly upregulated.
+  notes: Differential expression comparing the 10 elacridar responders vs non-responders yields 129 DEGs (DESeq2 adj p < 0.05),
+    significantly identifying both ABCB1 and ABCG2 upregulation.
+- claim_id: PMC12145850.c24
+  subject:
+    kind: measured_outcome
+    label: ML-792 100 nM plus elacridar CFA z-score
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: ML-792 500 nM plus elacridar CFA z-score
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+    r: 0.624
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: r represents Pearson correlation value, ∗∗∗p < 0.001.
+  notes: CFA Z-scores at 100 nM and 500 nM ML-792 plus 250 nM elacridar positively correlate across the 30 OCMs (Pearson r
+    = 0.624, ***p < 0.001).
+- claim_id: PMC12145850.c25
+  subject:
+    kind: gene_set
+    label: SMAD2 transcriptional target genes
+    defined_as: TRANSFAC SMAD2 target gene set enriched among 74 genes upregulated with ML-792 + elacridar resistance
+  predicate: differs_between
+  object:
+    kind: other
+    label: ML-792 plus elacridar resistance
+    description: increasing colony formation area z-score under 100 nM ML-792 plus 250 nM elacridar
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: continuous
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: While this gene list was too small for detailed ontology analysis, it was enriched with SMAD2 targets (Figures
+      6A and S6D).
+  notes: Continuous DESeq2 using 100 nM ML-792 + elacridar Z-scores identifies 74 upregulated and 28 downregulated genes;
+    TRANSFAC analysis shows significant enrichment of SMAD2 targets among the 74 resistance-associated genes (p < 0.01), while
+    MYC targets remain enriched in sensitive OCMs (Fig S6C).
+- claim_id: PMC12145850.c26
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SMAD2
+      id: ENSG00000175387
+    detail: siRNA SMARTpool knockdown of SMAD2 (66 nM)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: ML-792 sensitivity
+  direction: 'null'
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: control siRNA cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    quote: However, initial experiments using the siRNA-mediated inhibition of SMAD2 did not find any influence on SAEi sensitivity
+      (not shown), indicating that SMAD2 is not directly driving resistance.
+  notes: Initial siRNA-mediated inhibition of SMAD2 did not influence ML-792 sensitivity (data not shown), indicating SMAD2
+    is not directly driving resistance.
+- claim_id: PMC12145850.c27
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNIP1
+      id: ENSG00000163877
+    detail: siRNA SMARTpool knockdown of SNIP1 (66 nM)
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: decrease
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: MYC
+        id: ENSG00000136997
+      detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  comparison:
+    type: two_group
+    comparator:
+      label: siControl MYC-High FC-MYC cells
+    time:
+      value: 96
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: While siSNIP1 had no effect on proliferation in MYC-Low cells, in MYC-High cells it resulted in a consistent and
+      significant anti-proliferative effect.
+  notes: In MYC-High FC-MYC cells, siSNIP1 significantly reduces 96-h proliferation AUC compared with siControl (***p < 0.001,
+    n=3).
+- claim_id: PMC12145850.c28
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNIP1
+      id: ENSG00000163877
+    detail: siRNA SMARTpool knockdown of SNIP1 (66 nM)
+  predicate: no_effect_on
+  object:
+    kind: pathway_or_process
+    label: cell population proliferation
+    id: GO:0008283
+  direction: 'null'
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: siControl MYC-Low FC-MYC cells
+    time:
+      value: 96
+      unit: hours
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: above
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: While siSNIP1 had no effect on proliferation in MYC-Low cells, in MYC-High cells it resulted in a consistent and
+      significant anti-proliferative effect.
+  notes: In MYC-Low FC-MYC cells, siSNIP1 has no significant effect on 96-h proliferation AUC (ns, p > 0.05, n=3).
+- claim_id: PMC12145850.c29
+  subject:
+    kind: measured_outcome
+    label: siSMAD2 proliferation AUC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: siSNIP1 proliferation AUC
+  direction: 'null'
+  context_id: ctx_ocm_panel
+  comparison:
+    type: continuous
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D-E
+    quote: Interestingly, while some OCMs were sensitive to siSMAD2 and/or siSNIP1 in the absence of the SAEi, there was no
+      obvious correlation between sensitivity to siSNIP1, siSMAD2 or the SAEi (Figures 6D, 6E, and S6F).
+  notes: Across 20 patient-derived OCMs (144-h proliferation assays, n=3), sensitivity to siSNIP1, siSMAD2, and ML-792 + elacridar
+    shows no obvious correlation, indicating non-overlapping vulnerabilities.
+- claim_id: PMC12145850.c30
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNIP1
+      id: ENSG00000163877
+    detail: siRNA SMARTpool knockdown of SNIP1 (66 nM)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: mitotic abnormalities and cell death in siSNIP1-sensitive OCMs
+    unit: '%'
+  direction: increase
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: control-treated OCM.152, OCM.195, and OCM.250-2
+    time:
+      value: 144
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6E-G
+    quote: Exploring siSNIP1-sensitivity in more detail, we observed that OCMs 152, 195 and 250-2 had diminished proliferation
+      with siSNIP1, while OCM.64-3− was relatively resistant (Figures 6E and S6F). Cell fate profiling showed that siSNIP1
+      in OCMs 152 and 195 resulted in delayed mitoses followed either by death-in-mitosis, or abnormal divisions followed
+      by death-in-interphase (Figures 6F and 6G). Cell death also increased markedly in OCM.250-2, albeit without an obvious
+      delay in mitosis. By contrast, for insensitive OCM.64-3−, while mitosis was modestly affected in the second cell cycle,
+      the vast majority of cells nevertheless divided successfully, and the extent of cell death was largely unaffected. Thus,
+      these observations indicate that in a subset of OCMs, the inhibition of SNIP1 increases cell division abnormalities
+      followed by cell death.
+  notes: In siSNIP1-sensitive OCMs (152, 195, 250-2), SNIP1 knockdown reduces proliferation and increases mitotic abnormalities
+    (cytokinesis failure/exit without division) and cell death (60-74% interphase death, 10-38% mitotic death), whereas resistant
+    OCM.64-3- is largely unaffected.
+- claim_id: PMC12145850.c31
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+    detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  predicate: increases
+  object:
+    kind: rna
+    label: SAE1
+    id: ENSG00000142230
+  direction: increase
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: MYC-Low FC-MYC cells
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_adjust_at_most: 0.05
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7A-B
+    quote: MYC-High transcriptomes were also enriched for SUMOylation genes, including SUMO1, SUMO2, SAE1, SAE2/UBA2, UBC9/UBE2I,
+      and RanBP2, indicating that MYC drives the expression of the SUMOylation machinery (Figures 7B and S7B).19,21,22,23
+      The SAEi also induced MYC target genes in MYC-Low and MYC-High cells, suggesting that SUMO signaling counteracts MYC
+      (Figure S7A).
+  notes: MYC induction alters 5,960 genes (5,382 up, 578 down; DESeq2 normalized to 166 MYC-resistant housekeepers, adj p
+    < 0.05, n=3), strongly upregulating SUMOylation machinery genes SUMO1, SUMO2, SAE1, UBA2 (SAE2), UBE2I (UBC9), and RANBP2.
+- claim_id: PMC12145850.c32
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+    detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: ML-792-induced adaptive transcriptional response magnitude
+  direction: decrease
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 25
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: MYC-Low FC-MYC cells exposed to 25 nM ML-792
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_adjust_at_most: 0.05
+    p_value:
+      value: 0.05
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7B-D
+    quote: Next, we analyzed the interaction effect that, strikingly, identified 132 genes whose change in expression following
+      SAEi exposure significantly differed between MYC-Low and MYC-High cells, with k-means clustering identifying four blocks
+      of genes with different behaviors (Figure 7C).
+  notes: 25 nM ML-792 alters 880 genes (418 up, 462 down) in MYC-Low cells vs 370 (157 up, 213 down) in MYC-High cells; interaction
+    analysis identifies 132 genes across 4 k-means clusters whose strong adaptive induction (Clusters 1-2) or repression (Clusters
+    3-4) in MYC-Low cells is markedly attenuated by MYC overexpression (DESeq2 adj p < 0.05, n=3).
+- claim_id: PMC12145850.c33
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML-792
+    detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+    dose:
+      value: 25
+      unit: nM
+  predicate: increases
+  object:
+    kind: rna
+    label: MYC
+    id: ENSG00000136997
+  direction: increase
+  context_id: ctx_fc_myc
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated MYC-Low FC-MYC cells
+    time:
+      value: 24
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E-F
+    quote: Strikingly, SAEi exposure elevated MYC transcripts in MYC-Low cells (Figure 7E). Sequence analysis showed that
+      these transcripts harbored the CRISPR mutation and were thus derived from the endogenous MYC alleles (Figure 1A), rather
+      than the tet-regulated transgene, and, as such, they cannot generate functional MYC protein (Figure 7F).
+  notes: 25 nM ML-792 strongly elevates endogenous CRISPR-mutated MYC transcripts in MYC-Low cells (~850 to ~3,850 normalized
+    reads, n=3), indicating SUMO signaling represses MYC transcription.
+- claim_id: PMC12145850.c34
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+    detail: tetracycline-induced MYC transgene expression (MYC-High state)
+  predicate: decreases
+  object:
+    kind: rna
+    label: MYC
+    id: ENSG00000136997
+  direction: decrease
+  context_id: ctx_fc_myc
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ML-792
+      detail: SUMO E1 activating enzyme (SAE) inhibitor ML-792
+      dose:
+        value: 25
+        unit: nM
+  comparison:
+    type: two_group
+    comparator:
+      label: MYC-Low FC-MYC cells exposed to 25 nM ML-792
+    time:
+      value: 24
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7E
+    quote: Note that the tet-induced expression of MYC suppressed the accumulation of these defective transcripts (Figure
+      7E), consistent with the existence of SUMO-independent negative autoregulation.70,71,72 This supports a more general
+      model whereby MYC drives the expression of the SUMOylation machinery, while SUMO signaling counterbalances MYC, in part
+      by directly repressing MYC itself (Figure 7G).
+  notes: Tetracycline-induced transgenic MYC expression suppresses accumulation of endogenous mutant MYC transcripts under
+    ML-792 treatment, consistent with SUMO-independent negative autoregulation.
+- claim_id: PMC12145850.c35
+  subject:
+    kind: measured_outcome
+    label: ML-792 sensitivity
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: olaparib PARP inhibitor sensitivity
+  direction: 'null'
+  context_id: ctx_ocm_panel
+  comparison:
+    type: two_group
+    comparator:
+      label: olaparib-resistant OCMs
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Of the 12 sensitive/intermediate OCMs, only two are sensitive to the PARP inhibitor Olaparib, while seven are resistant,
+      and three have not yet been tested (to be described elsewhere). This suggests that SUMO inhibitors may have the potential
+      to target HGSOC independent of homologous recombination (HR) status.
+  notes: Of 12 ML-792 sensitive/intermediate OCMs, only 2 are sensitive to olaparib while 7 are olaparib-resistant (3 untested),
+    indicating SUMO inhibitor sensitivity does not overlap with PARP inhibitor sensitivity.
