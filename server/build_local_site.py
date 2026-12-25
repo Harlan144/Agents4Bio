@@ -32,8 +32,10 @@ from typing import Any
 DEFAULT_SITE_URL = "https://agents4bio.com"
 DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
 DEFAULT_KEEP_RELEASES = 3
-DEFAULT_STEP_TIMEOUT = 2700
+DEFAULT_STEP_TIMEOUT = 5400
+DEFAULT_FTS_TIMEOUT = 1200
 DEFAULT_SMOKE_TIMEOUT = 30
+FTS_DB_FILENAME = "a4b_map_fts.sqlite"
 DEFAULT_RESTART_CMD = ("systemctl", "--user", "restart", "a4b-server.service")
 LOCK_FILENAME = ".deploy.lock"
 _CHUNK_BYTES = 1 << 20
@@ -137,6 +139,17 @@ def _validate_real_dir(path: Path, label: str, *, must_exist: bool = True) -> Pa
     elif must_exist:
         raise LocalBuildError(f"{label} does not exist: {path}")
     return path
+
+
+def _validate_cache_dir(raw: str | Path | None) -> Path | None:
+    if raw is None or not str(raw).strip():
+        return None
+    p = Path(str(raw).strip())
+    if p.is_symlink():
+        raise LocalBuildError(f"refusing symlinked cache dir: {p}")
+    if p.exists() and not p.is_dir():
+        raise LocalBuildError(f"cache dir must be a directory: {p}")
+    return p
 
 
 def _validate_registry_index(raw: str | Path | None) -> Path | None:
@@ -375,6 +388,59 @@ def _sha256_file(path: Path) -> str:
         while chunk := fh.read(_CHUNK_BYTES):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _build_release_fts_index(
+    stage_dir: Path,
+    *,
+    fts_python: Path,
+    repo_root: Path,
+    env: dict[str, str],
+    fts_timeout: int = DEFAULT_FTS_TIMEOUT,
+) -> Path:
+    """Build and validate read-only FTS5 index `map/a4b_map_fts.sqlite` inside `stage_dir`."""
+    db_path = stage_dir / "map" / "a4b_map.sqlite"
+    fts_path = stage_dir / "map" / FTS_DB_FILENAME
+    if fts_path.is_symlink():
+        raise LocalBuildError(f"refusing symlinked map/{FTS_DB_FILENAME}: {fts_path}")
+
+    _run_step(
+        "build-fts",
+        [
+            str(fts_python),
+            "-P",
+            "-c",
+            "import sys; from a4b.server.fts import main; raise SystemExit(main(sys.argv[1:]))",
+            "--map-db",
+            str(db_path),
+            "--out",
+            str(fts_path),
+        ],
+        cwd=repo_root,
+        env=env,
+        timeout=fts_timeout,
+    )
+
+    if fts_path.is_symlink() or not fts_path.is_file() or fts_path.stat().st_size <= 0:
+        raise LocalBuildError(f"validation failed: map/{FTS_DB_FILENAME} missing, symlinked, or empty")
+    os.chmod(fts_path, 0o644)
+
+    fts_uri = f"{fts_path.resolve().as_uri()}?mode=ro&immutable=1"
+    try:
+        fconn = sqlite3.connect(fts_uri, uri=True)
+    except sqlite3.Error as exc:
+        raise LocalBuildError(f"validation failed: cannot open map/{FTS_DB_FILENAME}: {exc}") from exc
+    try:
+        meta_rows = fconn.execute("SELECT schema_version, build_commit FROM fts_meta").fetchall()
+        if len(meta_rows) != 1 or str(meta_rows[0][0]) != "1":
+            raise LocalBuildError(f"validation failed: malformed fts_meta in map/{FTS_DB_FILENAME}")
+        fconn.execute("SELECT count(*) FROM search_docs").fetchone()
+        fconn.execute("SELECT rowid FROM search_fts WHERE search_fts MATCH '\"a4b_smoke_probe\"' LIMIT 1").fetchall()
+    except sqlite3.Error as exc:
+        raise LocalBuildError(f"validation failed: FTS5 index query error: {exc}") from exc
+    finally:
+        fconn.close()
+    return fts_path
 
 
 def _validate_stage_output(stage_dir: Path, head_commit: str) -> dict[str, Any]:
@@ -625,10 +691,13 @@ def _build_local_site_locked(
     python_bin: str | Path | None,
     site_url: str,
     github_repo: str,
+    cache_dir: Path | None,
     registry_index: Path | None,
     in_progress_json: Path | None,
     keep_releases: int,
     step_timeout: int,
+    fts_timeout: int,
+    skip_fts: bool,
     smoke_port: int | None,
     smoke_timeout: int,
     restart_cmd: list[str] | None,
@@ -676,6 +745,14 @@ def _build_local_site_locked(
         _preflight_build_python(py_bin, repo_root=repo_root, env=env, timeout=step_timeout)
 
         reusable_venv = None if skip_venv_link else _resolve_reusable_venv(deploy_root, releases_dir, py_bin)
+        if cache_dir is not None:
+            if cache_dir.is_symlink():
+                raise LocalBuildError(f"refusing symlinked cache dir: {cache_dir}")
+            if not cache_dir.exists():
+                cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+                os.chmod(cache_dir, 0o700)
+            elif not cache_dir.is_dir():
+                raise LocalBuildError(f"cache dir must be a directory: {cache_dir}")
     except BaseException as exc:
         _record_build_failure(_format_failure_detail(exc))
         raise
@@ -734,30 +811,27 @@ def _build_local_site_locked(
             env=env,
             timeout=step_timeout,
         )
-        _run_step(
+        export_cmd = [
+            str(py_bin),
+            "-P",
+            "-m",
+            "a4b.cli",
             "export-site-data",
-            [
-                str(py_bin),
-                "-P",
-                "-m",
-                "a4b.cli",
-                "export-site-data",
-                *curies,
-                "--papers-root",
-                str(papers_root),
-                "--views-dir",
-                str(views_dir),
-                "--out-dir",
-                str(export_dir),
-                "--release-dir",
-                str(map_dir),
-                "--github-repo",
-                github_repo,
-            ],
-            cwd=repo_root,
-            env=env,
-            timeout=step_timeout,
-        )
+            *curies,
+            "--papers-root",
+            str(papers_root),
+            "--views-dir",
+            str(views_dir),
+            "--out-dir",
+            str(export_dir),
+            "--release-dir",
+            str(map_dir),
+            "--github-repo",
+            github_repo,
+        ]
+        if cache_dir is not None:
+            export_cmd.extend(["--cache-dir", str(cache_dir)])
+        _run_step("export-site-data", export_cmd, cwd=repo_root, env=env, timeout=step_timeout)
 
         map_meta_path = map_dir / "map_release_meta.json"
         if map_meta_path.is_symlink() or not map_meta_path.is_file():
@@ -781,6 +855,16 @@ def _build_local_site_locked(
         if in_progress_json is not None:
             build_cmd.extend(["--in-progress-json", str(in_progress_json)])
         _run_step("web/build.py", build_cmd, cwd=repo_root, env=env, timeout=step_timeout)
+
+        if not skip_fts:
+            fts_python = (reusable_venv / "bin" / "python") if reusable_venv is not None else py_bin
+            _build_release_fts_index(
+                stage_dir,
+                fts_python=fts_python,
+                repo_root=repo_root,
+                env=env,
+                fts_timeout=fts_timeout,
+            )
 
         val_info = _validate_stage_output(stage_dir, head_commit)
 
@@ -916,10 +1000,13 @@ def build_local_site(
     python_bin: str | Path | None = None,
     site_url: str = DEFAULT_SITE_URL,
     github_repo: str = DEFAULT_GITHUB_REPO,
+    cache_dir: str | Path | None = None,
     registry_index: str | Path | None = None,
     in_progress_json: str | Path | None = None,
     keep_releases: int = DEFAULT_KEEP_RELEASES,
     step_timeout: int = DEFAULT_STEP_TIMEOUT,
+    fts_timeout: int = DEFAULT_FTS_TIMEOUT,
+    skip_fts: bool = False,
     smoke_port: int | None = None,
     smoke_timeout: int = DEFAULT_SMOKE_TIMEOUT,
     restart_cmd: list[str] | None = None,
@@ -933,6 +1020,8 @@ def build_local_site(
         raise LocalBuildError(f"invalid --keep-releases: {keep_releases!r}")
     if isinstance(step_timeout, bool) or step_timeout < 1:
         raise LocalBuildError(f"invalid --step-timeout: {step_timeout!r}")
+    if isinstance(fts_timeout, bool) or fts_timeout < 1:
+        raise LocalBuildError(f"invalid --fts-timeout: {fts_timeout!r}")
     if isinstance(smoke_timeout, bool) or smoke_timeout < 1:
         raise LocalBuildError(f"invalid --smoke-timeout: {smoke_timeout!r}")
     if smoke_port is not None:
@@ -941,6 +1030,7 @@ def build_local_site(
     clean_github_repo = _validate_github_repo(github_repo)
     rpath = _validate_real_dir(Path(repo_root), "repo root")
     dpath = _validate_real_dir(Path(deploy_root), "deploy root", must_exist=False)
+    cdir = _validate_cache_dir(cache_dir)
     reg_idx = _validate_registry_index(registry_index)
     in_prog = _validate_in_progress_json(in_progress_json)
 
@@ -967,10 +1057,13 @@ def build_local_site(
             python_bin=python_bin,
             site_url=clean_site_url,
             github_repo=clean_github_repo,
+            cache_dir=cdir,
             registry_index=reg_idx,
             in_progress_json=in_prog,
             keep_releases=keep_releases,
             step_timeout=step_timeout,
+            fts_timeout=fts_timeout,
+            skip_fts=skip_fts,
             smoke_port=smoke_port,
             smoke_timeout=smoke_timeout,
             restart_cmd=restart_cmd,
@@ -1014,6 +1107,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"GitHub OWNER/REPO (default: {DEFAULT_GITHUB_REPO})",
     )
     parser.add_argument(
+        "--cache-dir",
+        default=os.environ.get("A4B_BUILD_CACHE_DIR", ""),
+        help="Optional content-addressed build cache directory for export-site-data (env A4B_BUILD_CACHE_DIR)",
+    )
+    parser.add_argument(
         "--registry-index",
         default=os.environ.get("A4B_REGISTRY_INDEX", ""),
         help="Optional path to registry_v1.sqlite (env A4B_REGISTRY_INDEX)",
@@ -1034,6 +1132,17 @@ def _build_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_STEP_TIMEOUT,
         help=f"Per-step subprocess timeout in seconds (default: {DEFAULT_STEP_TIMEOUT})",
+    )
+    parser.add_argument(
+        "--fts-timeout",
+        type=int,
+        default=DEFAULT_FTS_TIMEOUT,
+        help=f"FTS5 index build timeout in seconds (default: {DEFAULT_FTS_TIMEOUT})",
+    )
+    parser.add_argument(
+        "--skip-fts",
+        action="store_true",
+        help=f"Skip prebuilding map/{FTS_DB_FILENAME}",
     )
     parser.add_argument(
         "--smoke-port",
@@ -1080,10 +1189,13 @@ def main(argv: list[str] | None = None) -> int:
             python_bin=args.python or None,
             site_url=args.site_url,
             github_repo=args.github_repo,
+            cache_dir=args.cache_dir or None,
             registry_index=args.registry_index or None,
             in_progress_json=args.in_progress_json or None,
             keep_releases=args.keep_releases,
             step_timeout=args.step_timeout,
+            fts_timeout=args.fts_timeout,
+            skip_fts=args.skip_fts,
             smoke_port=args.smoke_port,
             smoke_timeout=args.smoke_timeout,
             restart_cmd=restart_cmd,

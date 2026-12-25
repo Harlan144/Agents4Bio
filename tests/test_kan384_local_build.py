@@ -105,6 +105,38 @@ def _write_stub_python(path: Path, config_path: Path, log_path: Path) -> Path:
                     pathlib.Path(marker).write_text("sleeping", encoding="utf-8")
                 time.sleep(float(CFG.get("sleep_secs", 5.0)))
 
+        if "-c" in args:
+            c_idx = args.index("-c")
+            code = args[c_idx + 1]
+            if "a4b.server.fts" in code:
+                fail_if("build-fts")
+                out_path = pathlib.Path(args[args.index("--out") + 1])
+                fts_mode = CFG.get("fts_mode", "ok")
+                if fts_mode == "missing":
+                    raise SystemExit(0)
+                if fts_mode == "symlink":
+                    real_target = out_path.parent / "real_fts.sqlite"
+                    real_target.write_bytes(b"sym")
+                    out_path.symlink_to(real_target)
+                    raise SystemExit(0)
+                if fts_mode == "empty":
+                    out_path.write_bytes(b"")
+                    raise SystemExit(0)
+                fconn = sqlite3.connect(out_path)
+                try:
+                    ver = "99" if fts_mode == "bad_meta" else "1"
+                    fconn.execute("CREATE TABLE fts_meta (schema_version TEXT, build_commit TEXT)")
+                    commit_val = CFG.get("db_commit") or os.environ.get("GITHUB_SHA", "")[:7]
+                    fconn.execute("INSERT INTO fts_meta VALUES (?, ?)", (ver, commit_val))
+                    fconn.execute("CREATE TABLE search_docs (doc_id INTEGER PRIMARY KEY, title TEXT)")
+                    fconn.execute("INSERT INTO search_docs VALUES (1, 'a4b_smoke_probe')")
+                    fconn.execute("CREATE VIRTUAL TABLE search_fts USING fts5(title)")
+                    fconn.execute("INSERT INTO search_fts (rowid, title) VALUES (1, 'a4b_smoke_probe')")
+                    fconn.commit()
+                finally:
+                    fconn.close()
+                raise SystemExit(0)
+
         if "-m" in args:
             m_idx = args.index("-m")
             mod = args[m_idx + 1]
@@ -259,6 +291,7 @@ def test_full_build_validates_flips_writes_status_and_prunes(tmp_path: Path) -> 
         keep_releases=2,
         restart_cmd=[sys.executable, "-c", f"from pathlib import Path; Path({str(restart_marker)!r}).write_text('ok')"],
         skip_venv_link=True,
+        skip_fts=True,
     )
     assert rc == 0
     assert res["status"] == "deployed"
@@ -290,14 +323,14 @@ def test_full_build_validates_flips_writes_status_and_prunes(tmp_path: Path) -> 
     sha2 = _add_commit(repo, "papers/p2.txt", "two\n", "commit 2")
     time.sleep(0.02)
     rc2, res2 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc2 == 0 and res2["status"] == "deployed" and res2["build_commit"] == sha2
 
     sha3 = _add_commit(repo, "papers/p3.txt", "three\n", "commit 3")
     time.sleep(0.02)
     rc3, res3 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc3 == 0 and res3["status"] == "deployed" and res3["build_commit"] == sha3
     assert rel1.name in res3["pruned"]
@@ -311,13 +344,13 @@ def test_noop_when_commit_matches_head_and_force_rebuilds(tmp_path: Path) -> Non
     stub_py, _, log_path = _make_stub_env(tmp_path)
 
     rc1, res1 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc1 == 0 and res1["status"] == "deployed"
     log_path.unlink()
 
     rc2, res2 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc2 == 0 and res2["status"] == "noop" and res2["build_commit"] == sha
     assert not log_path.exists()
@@ -325,7 +358,7 @@ def test_noop_when_commit_matches_head_and_force_rebuilds(tmp_path: Path) -> Non
     cur_dir = (deploy_root / "current").resolve()
     (cur_dir / "release_meta.json").unlink()
     rc3, res3 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc3 == 0 and res3["status"] == "noop"
 
@@ -334,13 +367,13 @@ def test_noop_when_commit_matches_head_and_force_rebuilds(tmp_path: Path) -> Non
     st["last_deploy_result"] = "failed"
     status_path.write_text(json.dumps(st), encoding="utf-8")
     rc4, res4 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True
+        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True
     )
     assert rc4 == 0 and res4["status"] == "deployed"
     log_path.unlink()
 
     rc5, res5 = build_local_site.build_local_site(
-        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, force=True
+        repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True, force=True
     )
     assert rc5 == 0 and res5["status"] == "deployed"
     assert log_path.exists()
@@ -357,7 +390,7 @@ def test_lock_contention_uses_shared_deploy_lock(tmp_path: Path) -> None:
         fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
             rc, res = build_local_site.build_local_site(
-                repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True
+                repo, deploy_root, python_bin=stub_py, no_restart=True, skip_venv_link=True, skip_fts=True
             )
         finally:
             fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
@@ -401,6 +434,7 @@ def test_validation_and_privacy_failures_preserve_current_and_clean_staging(
             str(stub_py),
             "--no-restart",
             "--skip-venv-link",
+            "--skip-fts",
         ]
     )
     assert rc == 1
@@ -458,7 +492,16 @@ def test_symlink_refusals(tmp_path: Path) -> None:
     sym_ip.symlink_to(tmp_path / "missing.json")
     with pytest.raises(build_local_site.LocalBuildError, match="in-progress-json"):
         build_local_site.build_local_site(
-            repo, tmp_path / "d-ip", python_bin=stub_py, in_progress_json=sym_ip, skip_venv_link=True
+            repo, tmp_path / "d-ip", python_bin=stub_py, in_progress_json=sym_ip, skip_venv_link=True, skip_fts=True
+        )
+
+    real_cache = tmp_path / "real-cache"
+    real_cache.mkdir()
+    sym_cache = tmp_path / "sym-cache"
+    sym_cache.symlink_to(real_cache)
+    with pytest.raises(build_local_site.LocalBuildError, match="symlinked cache dir"):
+        build_local_site.build_local_site(
+            repo, tmp_path / "d-cache", python_bin=stub_py, cache_dir=sym_cache, skip_venv_link=True, skip_fts=True
         )
 
 
@@ -473,7 +516,7 @@ def test_venv_reuse_avoids_chains_and_protects_owner_during_prune(tmp_path: Path
         _add_commit(repo, f"papers/v{i}.txt", f"{i}\n", f"v{i}")
         time.sleep(0.02)
         rc, res = build_local_site.build_local_site(
-            repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True
+            repo, deploy_root, python_bin=stub_py, keep_releases=2, no_restart=True, skip_fts=True
         )
         assert rc == 0 and res["status"] == "deployed"
         rel_dir = Path(res["release_dir"])
@@ -493,7 +536,7 @@ def test_step_failure_and_timeout_and_restart_rollback(tmp_path: Path) -> None:
     fail_py, _, _ = _make_stub_env(tmp_path / "f", {"fail_step": "export-site-data"})
     with pytest.raises(build_local_site.LocalBuildError, match="export-site-data failed"):
         build_local_site.build_local_site(
-            repo, deploy_root, python_bin=fail_py, no_restart=True, skip_venv_link=True
+            repo, deploy_root, python_bin=fail_py, no_restart=True, skip_venv_link=True, skip_fts=True
         )
     assert (deploy_root / "current").resolve() == prior.resolve()
     assert list((deploy_root / "releases").glob(".staging-*")) == []
@@ -504,7 +547,7 @@ def test_step_failure_and_timeout_and_restart_rollback(tmp_path: Path) -> None:
     slow_py, _, _ = _make_stub_env(tmp_path / "t", {"sleep_step": "ot-materialize-views", "sleep_secs": 5})
     with pytest.raises(build_local_site.LocalBuildError, match="timed out"):
         build_local_site.build_local_site(
-            repo, deploy_root, python_bin=slow_py, step_timeout=1, no_restart=True, skip_venv_link=True
+            repo, deploy_root, python_bin=slow_py, step_timeout=1, no_restart=True, skip_venv_link=True, skip_fts=True
         )
     assert (deploy_root / "current").resolve() == prior.resolve()
     assert list((deploy_root / "releases").glob(".staging-*")) == []
@@ -517,6 +560,7 @@ def test_step_failure_and_timeout_and_restart_rollback(tmp_path: Path) -> None:
             python_bin=ok_py,
             restart_cmd=[sys.executable, "-c", "raise SystemExit(1)"],
             skip_venv_link=True,
+            skip_fts=True,
         )
     assert (deploy_root / "current").resolve() == prior.resolve()
     status = json.loads((deploy_root / "status.json").read_text(encoding="utf-8"))
@@ -541,7 +585,7 @@ def test_rollback_after_restart_restarts_server_or_keeps_running_release(tmp_pat
     ]
     with pytest.raises(build_local_site.LocalBuildError, match="activation failed"):
         build_local_site.build_local_site(
-            repo, deploy_root, python_bin=ok_py, restart_cmd=restart_ok, skip_venv_link=True
+            repo, deploy_root, python_bin=ok_py, restart_cmd=restart_ok, skip_venv_link=True, skip_fts=True
         )
     lines = log_ok.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
@@ -563,7 +607,7 @@ def test_rollback_after_restart_restarts_server_or_keeps_running_release(tmp_pat
     ]
     with pytest.raises(build_local_site.LocalBuildError, match="rollback restart failed"):
         build_local_site.build_local_site(
-            repo, deploy_root, python_bin=ok_py, restart_cmd=restart_fail, skip_venv_link=True
+            repo, deploy_root, python_bin=ok_py, restart_cmd=restart_fail, skip_venv_link=True, skip_fts=True
         )
     served = Path(log_fail.read_text(encoding="utf-8").splitlines()[0])
     assert served.exists()
@@ -593,6 +637,7 @@ def test_sigterm_cleans_staging_and_next_run_sweeps_stale_staging(tmp_path: Path
         str(slow_py),
         "--no-restart",
         "--skip-venv-link",
+        "--skip-fts",
     ]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     deadline = time.monotonic() + 20
@@ -668,7 +713,9 @@ def test_checkout_src_takes_precedence_over_installed_a4b(tmp_path: Path) -> Non
     (pkg / "cli.py").write_text(cli_tmpl.replace("@V@", "installed"), encoding="utf-8")
 
     deploy_root = tmp_path / "site"
-    rc, res = build_local_site.build_local_site(repo, deploy_root, python_bin=vpy, no_restart=True, skip_venv_link=True)
+    rc, res = build_local_site.build_local_site(
+        repo, deploy_root, python_bin=vpy, no_restart=True, skip_venv_link=True, skip_fts=True
+    )
     assert rc == 0 and res["status"] == "deployed"
     assert (deploy_root / "current" / "map" / "variant.txt").read_text(encoding="utf-8") == "checkout"
 
@@ -718,7 +765,7 @@ def test_current_outside_releases_bad_disease_folder_and_git_hooks_disabled(tmp_
     bad_py, _, _ = _make_stub_env(tmp_path / "bad_disease", {"disease_output": "../escape"})
     with pytest.raises(build_local_site.LocalBuildError, match="invalid disease folder"):
         build_local_site.build_local_site(
-            repo, tmp_path / "d_bad", python_bin=bad_py, no_restart=True, skip_venv_link=True
+            repo, tmp_path / "d_bad", python_bin=bad_py, no_restart=True, skip_venv_link=True, skip_fts=True
         )
 
 
@@ -747,6 +794,7 @@ def test_smoke_check_live_health_probe(tmp_path: Path) -> None:
             "5",
             "--no-restart",
             "--skip-venv-link",
+            "--skip-fts",
         ],
         env=sub_env,
         capture_output=True,
@@ -778,6 +826,7 @@ def test_smoke_check_live_health_probe(tmp_path: Path) -> None:
             "5",
             "--no-restart",
             "--skip-venv-link",
+            "--skip-fts",
         ],
         env=sub_env,
         capture_output=True,
@@ -885,21 +934,26 @@ def test_systemd_units_and_script_hygiene() -> None:
         "ReadWritePaths=%h/a4b-site",
         "Conflicts=a4b-deploy.service a4b-deploy.timer",
         "MemoryMax=24G",
-        "TimeoutStartSec=3600",
+        "TimeoutStartSec=7200",
         "InaccessiblePaths=",
         "submit-flush.env",
         "a4b-submit/repo",
         ".git-credentials",
         ".ssh",
         "Environment=A4B_BUILD_PYTHON=",
+        "Environment=A4B_BUILD_CACHE_DIR=%h/a4b-site/build-cache",
         "EnvironmentFile=-%h/.config/a4b/local-build.env",
         "ExecStart=/usr/bin/python3 -I",
         "build_local_site.py",
         "--python",
         "--repo-root",
         "--deploy-root",
+        "--cache-dir",
     ):
         assert directive in svc, f"a4b-local-build.service missing {directive!r}"
+
+    assert build_local_site.DEFAULT_STEP_TIMEOUT == 5400
+    assert build_local_site.DEFAULT_FTS_TIMEOUT == 1200
 
     assert re.findall(r"^ProtectHome=(.*)$", svc, flags=re.M) == ["read-only"]
     assert "Conflicts=a4b-deploy.timer" in tmr
@@ -934,6 +988,7 @@ def test_n1_failure_status_and_rollback_on_sigterm_and_oserror(
             str(slow_py),
             "--no-restart",
             "--skip-venv-link",
+            "--skip-fts",
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -963,7 +1018,9 @@ def test_n1_failure_status_and_rollback_on_sigterm_and_oserror(
     with monkeypatch.context() as mp:
         mp.setattr(build_local_site.tempfile, "mkdtemp", _enospc)
         with pytest.raises(OSError, match="No space left on device"):
-            build_local_site.build_local_site(repo2, deploy2, python_bin=ok_py, no_restart=True, skip_venv_link=True)
+            build_local_site.build_local_site(
+                repo2, deploy2, python_bin=ok_py, no_restart=True, skip_venv_link=True, skip_fts=True
+            )
     st2 = json.loads((deploy2 / "status.json").read_text(encoding="utf-8"))
     assert st2["last_deploy_result"] == "failed"
     assert st2["build_commit"] == "2" * 40
@@ -988,6 +1045,7 @@ def test_n1_failure_status_and_rollback_on_sigterm_and_oserror(
             "--restart-cmd",
             slow_restart,
             "--skip-venv-link",
+            "--skip-fts",
         ],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -1004,3 +1062,121 @@ def test_n1_failure_status_and_rollback_on_sigterm_and_oserror(
     st3 = json.loads((deploy3 / "status.json").read_text(encoding="utf-8"))
     assert st3["last_deploy_result"] == "failed"
     assert st3["build_commit"] == "3" * 40
+
+
+def test_cache_dir_creation_forwarding_and_symlink_refusal(tmp_path: Path) -> None:
+    repo, _ = _init_fake_repo(tmp_path)
+    deploy_root = tmp_path / "a4b-site"
+    cache_dir = tmp_path / "build-cache"
+    assert not cache_dir.exists()
+    stub_py, _, log_path = _make_stub_env(tmp_path)
+
+    rc, res = build_local_site.build_local_site(
+        repo,
+        deploy_root,
+        python_bin=stub_py,
+        cache_dir=cache_dir,
+        no_restart=True,
+        skip_venv_link=True,
+        skip_fts=True,
+    )
+    assert rc == 0 and res["status"] == "deployed"
+    assert cache_dir.is_dir() and not cache_dir.is_symlink()
+    assert stat.S_IMODE(cache_dir.stat().st_mode) == 0o700
+
+    calls = [json.loads(ln) for ln in log_path.read_text(encoding="utf-8").splitlines()]
+    export_calls = [c for c in calls if "export-site-data" in c["args"]]
+    assert len(export_calls) == 1
+    assert "--cache-dir" in export_calls[0]["args"]
+    idx = export_calls[0]["args"].index("--cache-dir")
+    assert export_calls[0]["args"][idx + 1] == str(cache_dir)
+
+    bad_cache = tmp_path / "cache-as-file"
+    bad_cache.write_text("not a dir\n", encoding="utf-8")
+    with pytest.raises(build_local_site.LocalBuildError, match="must be a directory"):
+        build_local_site.build_local_site(
+            repo, tmp_path / "d-bad-cache", python_bin=stub_py, cache_dir=bad_cache, skip_venv_link=True, skip_fts=True
+        )
+
+
+def test_prebuilt_fts_index_uses_reusable_venv_and_validates(tmp_path: Path) -> None:
+    repo, _ = _init_fake_repo(tmp_path)
+    deploy_root = tmp_path / "a4b-site"
+    build_py, _, build_log = _make_stub_env(tmp_path / "build_env")
+    server_py, _, server_log = _make_stub_env(tmp_path / "server_env")
+    _seed_prior_release(deploy_root, "base-rel", "a" * 40, with_venv_py=server_py)
+
+    rc, res = build_local_site.build_local_site(
+        repo,
+        deploy_root,
+        python_bin=build_py,
+        no_restart=True,
+    )
+    assert rc == 0 and res["status"] == "deployed"
+    rel_dir = Path(res["release_dir"])
+    fts_path = rel_dir / "map" / "a4b_map_fts.sqlite"
+    assert fts_path.is_file() and not fts_path.is_symlink()
+    assert fts_path.stat().st_size > 0
+    assert stat.S_IMODE(fts_path.stat().st_mode) == 0o644
+
+    build_calls = [json.loads(ln) for ln in build_log.read_text(encoding="utf-8").splitlines()]
+    server_calls = [json.loads(ln) for ln in server_log.read_text(encoding="utf-8").splitlines()]
+    assert not any(any("a4b.server.fts" in str(a) for a in c["args"]) for c in build_calls)
+    fts_calls = [c for c in server_calls if any("a4b.server.fts" in str(a) for a in c["args"])]
+    assert len(fts_calls) == 1
+    assert fts_calls[0]["PYTHONPATH"] == str(repo / "src")
+    assert "--map-db" in fts_calls[0]["args"] and "--out" in fts_calls[0]["args"]
+    out_arg = Path(fts_calls[0]["args"][fts_calls[0]["args"].index("--out") + 1])
+    assert out_arg.name == "a4b_map_fts.sqlite"
+
+
+@pytest.mark.parametrize(
+    ("cfg", "err_match"),
+    [
+        ({"fail_step": "build-fts"}, "build-fts failed"),
+        ({"fts_mode": "missing"}, "missing, symlinked, or empty"),
+        ({"fts_mode": "empty"}, "missing, symlinked, or empty"),
+        ({"fts_mode": "symlink"}, "missing, symlinked, or empty"),
+        ({"fts_mode": "bad_meta"}, "malformed fts_meta"),
+    ],
+)
+def test_fts_build_failures_fail_closed_and_preserve_current(
+    tmp_path: Path, cfg: dict[str, Any], err_match: str
+) -> None:
+    repo, _ = _init_fake_repo(tmp_path)
+    deploy_root = tmp_path / "a4b-site"
+    prior = _seed_prior_release(deploy_root, "prev-rel", "f" * 40)
+    stub_py, _, _ = _make_stub_env(tmp_path, cfg)
+
+    with pytest.raises(build_local_site.LocalBuildError, match=err_match):
+        build_local_site.build_local_site(
+            repo,
+            deploy_root,
+            python_bin=stub_py,
+            no_restart=True,
+            skip_venv_link=True,
+        )
+    assert (deploy_root / "current").resolve() == prior.resolve()
+    assert list((deploy_root / "releases").glob(".staging-*")) == []
+    st = json.loads((deploy_root / "status.json").read_text(encoding="utf-8"))
+    assert st["last_deploy_result"] == "failed"
+    assert st["build_commit"] == "f" * 40
+
+
+def test_fts_timeout_fails_closed(tmp_path: Path) -> None:
+    repo, _ = _init_fake_repo(tmp_path)
+    deploy_root = tmp_path / "a4b-site"
+    prior = _seed_prior_release(deploy_root, "prev-rel", "9" * 40)
+    slow_py, _, _ = _make_stub_env(tmp_path / "slow_fts", {"sleep_step": "build-fts", "sleep_secs": 5})
+
+    with pytest.raises(build_local_site.LocalBuildError, match="build-fts timed out"):
+        build_local_site.build_local_site(
+            repo,
+            deploy_root,
+            python_bin=slow_py,
+            fts_timeout=1,
+            no_restart=True,
+            skip_venv_link=True,
+        )
+    assert (deploy_root / "current").resolve() == prior.resolve()
+    assert list((deploy_root / "releases").glob(".staging-*")) == []
