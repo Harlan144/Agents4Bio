@@ -1,0 +1,914 @@
+schema_version: '0.4'
+paper_id: PMC12435840
+models:
+- model_id: m_rosa_cas9
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Cas9
+    detail: doxycycline-inducible Rosa-rtTA TRE-Cas9
+  delivery:
+    mode: conditional
+    driver:
+      label: Rosa26-rtTA; TRE
+  models_disease: []
+contexts:
+- context_id: ctx_human_masld
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatotic liver disease
+    id: MONDO:0013209
+- context_id: ctx_in_silico_tbx3
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_mouse_wt_male
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_tbx3fl_male
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: Tbx3fl/fl (mixed FVB/129/B6 backcrossed 2 generations to C57BL/6)
+  disease_state: null
+- context_id: ctx_mouse_tbx3fl_female
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  strain_or_population: Tbx3fl/fl (mixed FVB/129/B6 backcrossed 2 generations to C57BL/6)
+  disease_state: null
+- context_id: ctx_mouse_cas9_male
+  taxon: NCBITaxon:10090
+  model_id: m_rosa_cas9
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6 Rosa-rtTA TRE-Cas9
+  disease_state: null
+- context_id: ctx_h235
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: H2.35
+    id: CVCL_4210
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B; Supplemental Figure 6F
+  assay: UNRESOLVED:in vivo MOSAICS CRISPR clonal selection screen
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_cas9_male
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C; Supplemental Table 1
+  assay: OBI:0000626
+  design: cross_sectional
+  context_id: ctx_human_masld
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 1
+- experiment_id: e03
+  locator: Figure 1D-E
+  assay: UNRESOLVED:in silico protein stability prediction (DDMut / AlphaFold / PDB 1H6F)
+  design: simulation
+  context_id: ctx_in_silico_tbx3
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Western diet
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e05
+  locator: Figure 2B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e06
+  locator: Figure 2D-F; Supplemental Figure 1A-B,F
+  assay: UNRESOLVED:organ weight, histology, and plasma biochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e07
+  locator: Figure 2G-K; Supplemental Figure 1C-F
+  assay: UNRESOLVED:organ weight, liver lipid, histology, and NAS scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e08
+  locator: Supplemental Figure 1G-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_female
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e09
+  locator: Supplemental Figure 2A-C
+  assay: UNRESOLVED:macroscopic liver tumor burden and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e10
+  locator: Figure 3A-B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-V5-TBX3 hepatocyte-specific overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e11
+  locator: Figure 3C-F
+  assay: UNRESOLVED:organ weight, histology, and plasma transaminase biochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-V5-TBX3 hepatocyte-specific overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e12
+  locator: Figure 3G-K; Supplemental Figure 3A-B
+  assay: UNRESOLVED:organ weight, liver triglyceride, histology, and plasma ALT/AST
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-V5-TBX3 hepatocyte-specific overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e13
+  locator: Figure 3M-N
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-V5-TBX3 hepatocyte-specific overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e14
+  locator: Figure 4A-D
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e15
+  locator: Figure 4E-I; Supplemental Figure 4
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e16
+  locator: Figure 5A-D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e17
+  locator: Figure 5E-F; Figure 6I,L; Supplemental Figure 6H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e18
+  locator: Figure 5G; Supplemental Figure 5C-D
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e19
+  locator: Figure 5H
+  assay: UNRESOLVED:gel filtration lipoprotein fractionation and triglyceride assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e20
+  locator: Figure 5J-L
+  assay: UNRESOLVED:poloxamer-407 in vivo VLDL-TG secretion assay and ApoB ELISA
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e21
+  locator: Figure 5N-O; Supplemental Figure 6A-E
+  assay: UNRESOLVED:organ weight, histology, liver lipid quantification, and plasma biochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e22
+  locator: Figure 6B-D,G
+  assay: EFO:0009973
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: lentiviral V5-TBX3 overexpression in H2.35 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE300981
+  datasets:
+  - dataset_id: GSE300981
+    repository: GEO
+    use: deposited
+    described_as: TBX3 CUT&RUN in H2.35 cells and Ty1-TBX3 ChIP-seq in mouse livers
+    source_kind: repository
+    locatable: true
+- experiment_id: e23
+  locator: Figure 6B-D,F-G
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: Ty1-TBX3 overexpression in mouse liver
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE300981
+  datasets:
+  - dataset_id: GSE300981
+    repository: GEO
+    use: deposited
+    described_as: TBX3 CUT&RUN in H2.35 cells and Ty1-TBX3 ChIP-seq in mouse livers
+    source_kind: repository
+    locatable: true
+- experiment_id: e24
+  locator: Figure 6E
+  assay: UNRESOLVED:Gaussia luciferase secretion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: CRISPR/Cas9 sgTbx3 knockout in H2.35 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e25
+  locator: Supplemental Figure 6G
+  assay: UNRESOLVED:Gaussia luciferase secretion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TBX3
+      id: ENSG00000135111
+    detail: siRNA targeting TBX3 (3 independent siRNAs)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e26
+  locator: Figure 6H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: lentiviral V5-TBX3 overexpression in H2.35 cells
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e27
+  locator: Figure 6J (top)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbx3fl_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-Cre hepatocyte-specific deletion in Tbx3fl/fl mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e28
+  locator: Figure 6J (bottom)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV8-TBG-V5-TBX3 hepatocyte-specific overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e29
+  locator: Figure 6K
+  assay: UNRESOLVED:poloxamer-407 in vivo VLDL-TG secretion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_male
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Tbx3
+        id: ENSMUSG00000018604
+      detail: AAV-U6-sgTbx3
+    - action: knockout
+      entity:
+        kind: gene
+        label: Hdlbp
+        id: ENSMUSG00000034088
+      detail: AAV-U6-sgHdlbp
+    delivery:
+      mode: conditional
+      driver:
+        label: Rosa-rtTA TRE-Cas9 + AAV-U6-sgRNA
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 29
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e30
+  locator: Figure 7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: V5-TBX3 somatic point mutants (G35C, F40L, I155S, A280S)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e31
+  locator: Figure 7B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: V5-TBX3 somatic point mutants (G35C, F40L, I155S, A280S)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e32
+  locator: Figure 7C
+  assay: UNRESOLVED:Gaussia luciferase secretion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_h235
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: V5-TBX3 somatic point mutants (G35C, F40L, I155S, A280S)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e33
+  locator: Figure 7D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV-TBG-TBX3 I155S or A280S point mutants
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e34
+  locator: Figure 7E-F
+  assay: UNRESOLVED:poloxamer-407 in vivo VLDL-TG secretion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV-TBG-TBX3 WT, I155S, or A280S vs GFP
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: 61
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values
+- experiment_id: e35
+  locator: Figure 7G-H; Supplemental Figure 6I
+  assay: UNRESOLVED:organ weight and liver histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_male
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Tbx3
+      id: ENSMUSG00000018604
+    detail: AAV-TBG-TBX3 WT, I155S, or A280S vs GFP
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supporting Data Values

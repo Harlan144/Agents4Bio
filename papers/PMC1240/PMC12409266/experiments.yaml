@@ -1,0 +1,397 @@
+schema_version: '0.4'
+paper_id: PMC12409266
+models:
+- model_id: m1
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: CFTR
+      id: ENSG00000001626
+    detail: homozygous F508del patient-derived CuFi-8 genotype
+  - action: other
+    entity:
+      kind: other
+      label: Lenti-CMVCas9-p2a-Y66SeGFP-Puro
+      description: stably integrated lentiviral cassette expressing SpCas9 and non-fluorescent Y66S eGFP reporter in CuFi-8 cells
+    detail: puromycin-selected polyclonal CuFiCas9(Y66S)eGFP reporter cell pool
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: cystic fibrosis
+      id: MONDO:0009061
+    quote: Here, we developed the CuFiCas9(Y66S)eGFP reporter system by integrating spCas9 and a non-fluorescent Y66S eGFP mutant into CuFi-8 cells, an immortalized human airway epithelial cell line derived from a patient with CF with homozygous F508del mutations.
+contexts:
+- context_id: ctx_cufi_ali
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: airway epithelium
+    id: UBERON:0004802
+  cell_type:
+  - kind: cell_type
+    label: airway epithelial cell
+    id: CL:0002368
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: CuFi-8
+    id: CVCL_C0GK
+  disease_state:
+    kind: disease
+    label: cystic fibrosis
+    id: MONDO:0009061
+  sex: not_reported
+  age_or_stage: polarized 3-week air-liquid interface culture
+- context_id: ctx_rep_prolif
+  taxon: NCBITaxon:9606
+  model_id: m1
+  anatomy:
+  - kind: anatomy
+    label: airway epithelium
+    id: UBERON:0004802
+  cell_type:
+  - kind: cell_type
+    label: basal cell
+    id: CL:0000646
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: CuFi-8
+    id: CVCL_C0GK
+  sex: not_reported
+  age_or_stage: proliferating submerged culture
+- context_id: ctx_rep_ali
+  taxon: NCBITaxon:9606
+  model_id: m1
+  anatomy:
+  - kind: anatomy
+    label: airway epithelium
+    id: UBERON:0004802
+  cell_type:
+  - kind: cell_type
+    label: airway epithelial cell
+    id: CL:0002368
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: CuFi-8
+    id: CVCL_C0GK
+  sex: not_reported
+  age_or_stage: polarized 3-week air-liquid interface culture
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not applicable
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_cufi_ali
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: ctx_cufi_ali
+  reported_n: 7
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ivacaftor
+        id: CHEBI:66901
+    - action: treatment
+      entity:
+        kind: chemical
+        label: lumacaftor
+        id: CHEBI:90951
+    detail: CFTR modulators VX-770 and VX-809 vs DMSO mock treatment (N=3 treated, N=4 mock)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2B
+  assay: OBI:0003031
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2C
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/6.CMVmCherry
+      description: rAAV2/6 vector expressing mCherry reporter under CMV promoter
+    dose:
+      value: 20000
+      unit: DRP/cell
+    detail: apical (with 2.5 uM doxorubicin) vs basolateral transduction
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2D
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: 8
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rAAV2/HBoV1.CBACFTR
+      description: chimeric rAAV2/HBoV1 vector expressing full-length CFTR
+    dose:
+      value: 20000
+      unit: DRP/cell
+    detail: apical transduction with 2.5 uM doxorubicin vs non-transduced (N=4 per condition)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3B-E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: 31
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/6.eGFP630g2-CMVmCh
+      description: rAAV2/6 HDR editing vector targeting Y66S eGFP with mCherry reporter
+    dose:
+      min: 2200
+      max: 60000
+      unit: DRP/cell
+    detail: N=6 independent transductions across 4 MOIs (2.2K, 6.7K, 20K, 60K) plus 7 non-transduced controls
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/HBoV1.eGFP630g2-CMVmCh
+      description: rAAV2/HBoV1 HDR editing vector targeting Y66S eGFP with mCherry reporter
+    dose:
+      value: 50000
+      unit: DRP/cell
+    detail: apical transduction with 2.5 uM doxorubicin
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3G
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: 30
+  reported_unit: event
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/HBoV1.eGFP630g2-CMVmCh
+      description: rAAV2/HBoV1 HDR editing vector targeting Y66S eGFP with mCherry reporter
+    dose:
+      value: 50000
+      unit: DRP/cell
+    detail: Topo-cloned PCR amplicon Sanger sequencing of 30 colonies from apically transduced ALI cultures
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4B (left)
+  assay: UNRESOLVED:in vitro CRISPR-Cas9 DNA cleavage assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: SpCas9 RNP with CFTR F508del sgRNAs (g01, g02, g03)
+      description: purified SpCas9 protein complexed with synthetic sgRNAs g01, g02, or g03
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 4B (right)
+  assay: OBI:0002693
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g01/g02/g03)
+      description: dual-editing rAAV2/2.5T vectors targeting Y66S eGFP and F508del CFTR
+    dose:
+      value: 100000
+      unit: DRP/cell
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4C
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: 11
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g03)
+      description: dual-editing rAAV2/2.5T vector targeting Y66S eGFP and F508del CFTR with sgRNA g03
+    dose:
+      value: 100000
+      unit: DRP/cell
+    detail: N=7 transduced and differentiated ALI cultures vs N=4 non-transduced controls
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4D-F
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: 140681
+  reported_unit: event
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g03)
+      description: dual-editing rAAV2/2.5T vector targeting Y66S eGFP and F508del CFTR with sgRNA g03
+    dose:
+      value: 100000
+      unit: DRP/cell
+    detail: 140,681 aligned Illumina amplicon reads of CFTR exon 11 at 2 days post-transduction
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: not_reported
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g03)
+      description: dual-editing rAAV2/2.5T vector targeting Y66S eGFP and F508del CFTR with sgRNA g03
+    dose:
+      value: 100000
+      unit: DRP/cell
+    detail: fluorescence microscopy and FACS sorting at 7 days post-transduction into eGFP+ and eGFP- populations
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 5B-C
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_prolif
+  reported_n: 295534
+  reported_unit: event
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g03)
+      description: dual-editing rAAV2/2.5T vector targeting Y66S eGFP and F508del CFTR with sgRNA g03
+    dose:
+      value: 100000
+      unit: DRP/cell
+    detail: 120,491 aligned amplicon reads in eGFP+ and 175,043 reads in eGFP- sorted populations
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5D
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: ctx_rep_ali
+  reported_n: 19
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV2/2.5T.HR-eGFP630-F508(g03)
+      description: dual-editing rAAV2/2.5T vector targeting Y66S eGFP and F508del CFTR with sgRNA g03
+    dose:
+      value: 100000
+      unit: DRP/cell
+    detail: N=6 eGFP+, N=4 eGFP-, N=9 untreated differentiated ALI cultures
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
