@@ -208,7 +208,7 @@ claims:
     label: SA-beta-gal-positive senescent AD-MSCs
   direction: increase
   context_id: ctx1
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -439,28 +439,33 @@ claims:
     type: two_group
     comparator:
       label: untreated control AD-MSCs
+    time:
+      label: exposure
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.001
-      relation: below
+    mean: 0.18
+    sd: 0.02
+    control_mean: 0.11
+    control_sd: 0.02
+    stars: 3
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 8A,B
+    figure_or_table: Figure 8A-B, Table 1
     quote: This metric indicates that HG-3-treated cells exhibit increased remodeling activity relative to both RPMI-8226-treated
       and control cells, suggesting that the effect reflects active ECM-interacting capacity rather than purely morphological
       changes.
   backed_by:
   - e08
-  notes: Under exposure, HG-3-treated MSCs had higher remodeled collagen area and higher CRI (0.18 +/- 0.02) than RPMI and
-    Plain (*** p <= 0.001).
+  notes: Table 1 reports mean and SD for the collagen removal index during exposure. Figure 8 shows the comparison with the
+    concurrent untreated group.
 - claim_id: PMC13664091.c15
   subject:
     action: treatment
     entity:
       kind: exposure
-      label: RPMI-8226 or HG-3 cancer cell secretome
+      label: HG-3 B-cell leukemia secretome
   predicate: increases
   object:
     kind: measured_outcome
@@ -474,22 +479,27 @@ claims:
     type: two_group
     comparator:
       label: untreated control AD-MSCs
+    time:
+      label: withdrawal
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.001
-      relation: below
+    mean: 0.17
+    sd: 0.02
+    control_mean: 0.1
+    control_sd: 0.01
+    stars: 3
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 8C,D
+    figure_or_table: Figure 8C-D, Table 1
     quote: CRI-based analysis confirmed that both treatments maintained significantly elevated remodeling efficiency compared
       to controls (Figure 8D, p ≤ 0.001), suggesting a partially persistent activation of ECM-modifying programs following
       secretome withdrawal.
   backed_by:
   - e08
-  notes: After withdrawal both HG-3 and RPMI elevated CRI (0.17-0.18 vs ~0.10 plain, *** p <= 0.001); RPMI increased from
-    0.10 to 0.18.
+  notes: Table 1 reports mean and SD for the collagen removal index during withdrawal. Figure 8 shows the comparison with
+    the concurrent untreated group.
 - claim_id: PMC13664091.c16
   subject:
     action: treatment
@@ -631,7 +641,7 @@ claims:
     label: MSC IL-6 secretion after withdrawal
   direction: increase
   context_id: ctx1
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -656,11 +666,45 @@ claims:
     action: treatment
     entity:
       kind: exposure
-      label: RPMI-8226 or HG-3 cancer cell secretome
+      label: RPMI-8226 multiple myeloma secretome
   predicate: increases
   object:
     kind: measured_outcome
-    label: AD-MSC wound closure speed and extent
+    label: AD-MSC wound closure percentage
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control AD-MSCs
+    time:
+      label: exposure phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 3
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 11B
+    quote: As shown in Figure 11, AD-MSCs exhibited a marked increase in both wound-closure speed and overall closure extent
+      under both "Exposure" and "Withdrawal" conditions compared with control cells (Figure 11A-F).
+  backed_by:
+  - e11
+  notes: At 24 hours in the exposure phase, the RPMI-8226 group showed greater wound closure than the untreated group.
+- claim_id: PMC13664091.c22
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: collagen removal index after withdrawal
   direction: increase
   context_id: ctx1
   claim_type: quantitative_result
@@ -670,18 +714,246 @@ claims:
     type: two_group
     comparator:
       label: untreated control AD-MSCs
+    time:
+      label: withdrawal
   significance: significant
   reported_stats:
-    p_value:
-      value: 0.05
-      relation: below
+    mean: 0.18
+    sd: 0.02
+    control_mean: 0.1
+    control_sd: 0.01
+    stars: 3
+    read_from_figure: true
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 11A-F
+    figure_or_table: Figure 8C-D, Table 1
+    quote: CRI-based analysis confirmed that both treatments maintained significantly elevated remodeling efficiency compared
+      to controls (Figure 8D, p ≤ 0.001), suggesting a partially persistent activation of ECM-modifying programs following
+      secretome withdrawal.
+  backed_by:
+  - e08
+  notes: Table 1 reports mean and SD for the collagen removal index during withdrawal. Figure 8 shows the comparison with
+    the concurrent untreated group.
+- claim_id: PMC13664091.c23
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: HG-3 B-cell leukemia secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: collagen removal index
+  direction: increase
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      action: treatment
+      entity:
+        kind: exposure
+        label: RPMI-8226 multiple myeloma secretome
+    time:
+      label: exposure
+  significance: significant
+  reported_stats:
+    mean: 0.18
+    sd: 0.02
+    comparator_mean: 0.1
+    comparator_sd: 0.02
+    stars: 3
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 8A-B, Table 1
+    quote: This metric indicates that HG-3-treated cells exhibit increased remodeling activity relative to both RPMI-8226-treated
+      and control cells, suggesting that the effect reflects active ECM-interacting capacity rather than purely morphological
+      changes.
+  backed_by:
+  - e08
+  notes: The collagen removal index was higher with HG-3 than RPMI-8226 during exposure. Table 1 gives the means and SDs.
+- claim_id: PMC13664091.c24
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AD-MSC wound closure percentage
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control AD-MSCs
+    time:
+      label: withdrawal phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 11E
     quote: As shown in Figure 11, AD-MSCs exhibited a marked increase in both wound-closure speed and overall closure extent
       under both "Exposure" and "Withdrawal" conditions compared with control cells (Figure 11A-F).
   backed_by:
   - e11
-  notes: Scratch assays showed marked increase in wound-closure speed and overall closure extent under both exposure and withdrawal
-    conditions versus control (>=* p<0.05, ** p<0.01).
+  notes: At 24 hours in the withdrawal phase, the RPMI-8226 group showed greater wound closure than the untreated group.
+- claim_id: PMC13664091.c25
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AD-MSC wound closure percentage
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      action: treatment
+      entity:
+        kind: exposure
+        label: HG-3 B-cell leukemia secretome
+    time:
+      label: exposure phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 1
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 11B
+    quote: Notably, the RPMI secretome elicited a substantially stronger pro-migratory effect in both conditions, nearly twice
+      that of the control, whereas HG-3 secretome exposure produced a more moderate increase during the "Exposure" phase (Figure
+      11B,C) that became significantly enhanced in the "Withdrawal" settings (Figure 11E,F, p ≤ 0.001).
+  backed_by:
+  - e11
+  notes: In the exposure phase, the one-star bracket compares RPMI-8226 with HG-3.
+- claim_id: PMC13664091.c26
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AD-MSC wound closure speed
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control AD-MSCs
+    time:
+      label: exposure phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 11C
+    quote: Notably, the RPMI secretome elicited a substantially stronger pro-migratory effect in both conditions, nearly twice
+      that of the control, whereas HG-3 secretome exposure produced a more moderate increase during the "Exposure" phase (Figure
+      11B,C) that became significantly enhanced in the "Withdrawal" settings (Figure 11E,F, p ≤ 0.001).
+  backed_by:
+  - e11
+  notes: At the exposure endpoint, the outer bracket spans RPMI-8226 and untreated control. The HG-3 curve is intermediate.
+- claim_id: PMC13664091.c27
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AD-MSC wound closure speed
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control AD-MSCs
+    time:
+      label: withdrawal phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 2
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 11F
+    quote: Notably, the RPMI secretome elicited a substantially stronger pro-migratory effect in both conditions, nearly twice
+      that of the control, whereas HG-3 secretome exposure produced a more moderate increase during the "Exposure" phase (Figure
+      11B,C) that became significantly enhanced in the "Withdrawal" settings (Figure 11E,F, p ≤ 0.001).
+  backed_by:
+  - e11
+  notes: At the withdrawal endpoint, the outer bracket spans RPMI-8226 and untreated control. The HG-3 curve is intermediate.
+- claim_id: PMC13664091.c28
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RPMI-8226 multiple myeloma secretome
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: AD-MSC wound closure percentage
+  direction: increase
+  context_id: ctx1
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      action: treatment
+      entity:
+        kind: exposure
+        label: HG-3 B-cell leukemia secretome
+    time:
+      label: withdrawal phase, 24 h after scratch
+  significance: significant
+  reported_stats:
+    stars: 1
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 11E
+    quote: Notably, the RPMI secretome elicited a substantially stronger pro-migratory effect in both conditions, nearly twice
+      that of the control, whereas HG-3 secretome exposure produced a more moderate increase during the "Exposure" phase (Figure
+      11B,C) that became significantly enhanced in the "Withdrawal" settings (Figure 11E,F, p ≤ 0.001).
+  backed_by:
+  - e11
+  notes: In the withdrawal phase, the one-star bracket compares RPMI-8226 with HG-3.

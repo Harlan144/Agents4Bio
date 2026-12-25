@@ -23,9 +23,7 @@ claims:
       label: gene set enrichment background
   significance: significant
   reported_stats:
-    p_adjust:
-      value: 0.05
-      relation: below
+    threshold_p: 0.05
   rests_on: both
   locator:
     section: Results
@@ -256,7 +254,7 @@ claims:
 - claim_id: PMC13565331.c08
   subject:
     kind: measured_outcome
-    label: seven-gene senescence prognostic risk score
+    label: seven-gene senescence risk score in the training cohort
   predicate: predicts
   object:
     kind: measured_outcome
@@ -269,31 +267,28 @@ claims:
   author_certainty: demonstrated
   comparison:
     type: survival
-    comparator:
-      label: low-risk breast cancer group
-  significance: significant
+  significance: not_tested
   reported_stats:
+    read_from_figure: true
     auc_1y: 0.707
+    auc_1y_ci95_low: 0.606
+    auc_1y_ci95_high: 0.809
     auc_3y: 0.7
+    auc_3y_ci95_low: 0.643
+    auc_3y_ci95_high: 0.756
     auc_5y: 0.684
-    auc_test_1y: 0.657
-    auc_test_3y: 0.661
-    auc_test_5y: 0.629
-    auc_external_1y: 0.611
-    auc_external_3y: 0.646
-    auc_external_5y: 0.637
+    auc_5y_ci95_low: 0.626
+    auc_5y_ci95_high: 0.742
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 4A-F
+    figure_or_table: Figure 4D
     quote: In the TCGA training cohort, patients in the high-risk group had significantly poorer survival than those in the
       low-risk group (p < 0.0001), and the model achieved AUC values of 0.707, 0.700 and 0.684 for 1-, 3- and 5-year survival
       prediction, respectively (Figure 4D).
   backed_by:
   - e04
-  notes: 'Seven-gene risk score (ADGRF5, CD3E, HBEGF, LYVE1, PTPRT, SUSD3, TFF1) stratified survival: training AUC 0.707/0.700/0.684
-    (p<0.0001), test AUC 0.657/0.661/0.629 (p=0.0046), external AUC 0.611/0.646/0.637 (p<0.0001); univariate Cox all seven
-    genes significant.'
+  notes: Time-dependent AUCs for the training cohort at 1, 3 and 5 years. The survival group test is separate.
 - claim_id: PMC13565331.c09
   subject:
     kind: rna
@@ -489,13 +484,14 @@ claims:
       kind: gene
       label: ADGRF5
       id: ENSG00000069122
+    detail: sh1
   predicate: decreases
   object:
     kind: measured_outcome
-    label: cell migration and invasion
+    label: migration distance
   direction: decrease
   context_id: ctx2
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   comparison:
@@ -504,16 +500,286 @@ claims:
       label: non-targeting control shRNA breast cancer cells
   significance: significant
   reported_stats:
+    stars: 4
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6J
+    quote: Wound-healing assays showed that ADGRF5 silencing significantly impaired cell migration (Figure 6J).
+  backed_by:
+  - e08
+  notes: ADGRF5 sh1 decreased migration distance in MDA-MB-231 cells versus the non-targeting control.
+- claim_id: PMC13565331.c17
+  subject:
+    kind: measured_outcome
+    label: seven-gene senescence risk score in the test cohort
+  predicate: predicts
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+  significance: not_tested
+  reported_stats:
+    read_from_figure: true
+    auc_1y: 0.657
+    auc_1y_ci95_low: 0.53
+    auc_1y_ci95_high: 0.784
+    auc_3y: 0.661
+    auc_3y_ci95_low: 0.577
+    auc_3y_ci95_high: 0.745
+    auc_5y: 0.629
+    auc_5y_ci95_low: 0.542
+    auc_5y_ci95_high: 0.716
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: In the independent test cohort GSE58644, the high-risk group also showed worse prognosis (p = 0.0046), with 1-,
+      3- and 5-year AUC values of 0.657, 0.661 and 0.629, respectively (Figure 4E).
+  backed_by:
+  - e09
+  notes: Time-dependent AUCs for the test cohort at 1, 3 and 5 years. The survival group test is separate.
+- claim_id: PMC13565331.c18
+  subject:
+    kind: measured_outcome
+    label: seven-gene senescence risk score in the pooled external validation cohort
+  predicate: predicts
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: present
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+  significance: not_tested
+  reported_stats:
+    read_from_figure: true
+    auc_1y: 0.611
+    auc_1y_ci95_low: 0.466
+    auc_1y_ci95_high: 0.756
+    auc_3y: 0.646
+    auc_3y_ci95_low: 0.584
+    auc_3y_ci95_high: 0.709
+    auc_5y: 0.637
+    auc_5y_ci95_low: 0.588
+    auc_5y_ci95_high: 0.686
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: Consistently, in the external validation cohorts, including GSE86166, GSE48390, GSE42568 and GSE199633, the risk
+      model remained significantly associated with survival outcome (p < 0.0001), with AUC values of 0.611, 0.646 and 0.637
+      for 1-, 3- and 5-year prediction, respectively (Figure 4F).
+  backed_by:
+  - e10
+  notes: Time-dependent AUCs for the pooled external validation cohort at 1, 3 and 5 years. The survival group test is separate.
+    The one-year confidence interval includes 0.5.
+- claim_id: PMC13565331.c19
+  subject:
+    kind: measured_outcome
+    label: high seven-gene senescence risk score in the training cohort
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+    comparator:
+      label: low-risk breast cancer group
+  significance: significant
+  reported_stats:
     p_value:
       value: 0.0001
       relation: below
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 6I-K
+    figure_or_table: Figure 4D
+    quote: In the TCGA training cohort, patients in the high-risk group had significantly poorer survival than those in the
+      low-risk group (p < 0.0001), and the model achieved AUC values of 0.707, 0.700 and 0.684 for 1-, 3- and 5-year survival
+      prediction, respectively (Figure 4D).
+  backed_by:
+  - e04
+  notes: The high-risk group had shorter overall survival in the training cohort.
+- claim_id: PMC13565331.c20
+  subject:
+    kind: measured_outcome
+    label: high seven-gene senescence risk score in the test cohort
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+    comparator:
+      label: low-risk breast cancer group
+  significance: significant
+  reported_stats:
+    p_value: 0.0046
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: In the independent test cohort GSE58644, the high-risk group also showed worse prognosis (p = 0.0046), with 1-,
+      3- and 5-year AUC values of 0.657, 0.661 and 0.629, respectively (Figure 4E).
+  backed_by:
+  - e09
+  notes: The high-risk group had shorter overall survival in the test cohort.
+- claim_id: PMC13565331.c21
+  subject:
+    kind: measured_outcome
+    label: high seven-gene senescence risk score in the pooled external validation cohort
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: ctx1
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  comparison:
+    type: survival
+    comparator:
+      label: low-risk breast cancer group
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: Consistently, in the external validation cohorts, including GSE86166, GSE48390, GSE42568 and GSE199633, the risk
+      model remained significantly associated with survival outcome (p < 0.0001), with AUC values of 0.611, 0.646 and 0.637
+      for 1-, 3- and 5-year prediction, respectively (Figure 4F).
+  backed_by:
+  - e10
+  notes: The high-risk group had shorter overall survival in the pooled external validation cohort.
+- claim_id: PMC13565331.c22
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ADGRF5
+      id: ENSG00000069122
+    detail: sh2
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: migration distance
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting control shRNA breast cancer cells
+  significance: significant
+  reported_stats:
+    stars: 3
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6J
+    quote: Wound-healing assays showed that ADGRF5 silencing significantly impaired cell migration (Figure 6J).
+  backed_by:
+  - e08
+  notes: ADGRF5 sh2 decreased migration distance in MDA-MB-231 cells versus the non-targeting control.
+- claim_id: PMC13565331.c23
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ADGRF5
+      id: ENSG00000069122
+    detail: sh1
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: invasive cell count
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting control shRNA breast cancer cells
+  significance: significant
+  reported_stats:
+    stars: 4
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6K
     quote: Consistently, Transwell invasion assays demonstrated that ADGRF5 knockdown markedly reduced the invasive capacity
       of MDA-MB-231 cells (Figure 6K).
   backed_by:
   - e08
-  notes: ADGRF5 shRNA knockdown in MDA-MB-231 impaired migration and transwell invasion (*** to **** p<0.001); qPCR confirmed
-    knockdown; similar migration/invasion reductions and increased SA-beta-gal were seen in SUM159 (Figure S10).
+  notes: ADGRF5 sh1 decreased invasive cell count in MDA-MB-231 cells versus the non-targeting control.
+- claim_id: PMC13565331.c24
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ADGRF5
+      id: ENSG00000069122
+    detail: sh2
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: invasive cell count
+  direction: decrease
+  context_id: ctx2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  comparison:
+    type: two_group
+    comparator:
+      label: non-targeting control shRNA breast cancer cells
+  significance: significant
+  reported_stats:
+    stars: 4
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6K
+    quote: Consistently, Transwell invasion assays demonstrated that ADGRF5 knockdown markedly reduced the invasive capacity
+      of MDA-MB-231 cells (Figure 6K).
+  backed_by:
+  - e08
+  notes: ADGRF5 sh2 decreased invasive cell count in MDA-MB-231 cells versus the non-targeting control.
