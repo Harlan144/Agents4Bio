@@ -1,0 +1,986 @@
+schema_version: '0.4'
+paper_id: PMC13335579
+models:
+- model_id: m_hfhs_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: high-fat high-sucrose (HFHS) diet
+    time:
+      value: 16
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+      id: MONDO:0013209
+    quote: HDGF deficiency improves hepatic steatosis and metabolic disorders in mice fed with HFHS diet.
+- model_id: m_ob_ob
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lep
+      id: ENSMUSG00000059201
+    detail: leptin-deficient ob/ob mouse
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+      id: MONDO:0013209
+    quote: Pharmacological inhibition of STAT3 or S6K attenuates HDGF‐exacerbated MASLD.
+- model_id: m_huh7_hdgf_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: CRISPR-Cas9 sgHDGF knockout in Huh7 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_masld
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatotic liver disease (MASLD)
+    id: MONDO:0013209
+- context_id: ctx_mouse_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_hfhs
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_hfhs_mouse
+  strain_or_population: RosaCas9+/-
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_ob
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_ob_ob
+  strain_or_population: ob/ob
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_prim_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_huh7
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_huh7_hdgf_ko
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  model_id: m_huh7_hdgf_ko
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+- context_id: ctx_cell_free_human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_raw2647
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_bmdm
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: UNRESOLVED:multi-dataset proteomic and transcriptomic overlap reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_masld
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE260666
+    repository: GEO
+    use: reused
+    described_as: Human MASLD liver transcriptomic/proteomic dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD011839
+    repository: PRIDE
+    use: reused
+    described_as: Human MASLD plasma proteomics dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD025691
+    repository: PRIDE
+    use: reused
+    described_as: Mouse MASLD liver proteomics dataset
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1B
+  assay: EFO:0008896
+  design: case_control
+  context_id: ctx_human_masld
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE135251
+    repository: GEO
+    use: reused
+    described_as: Human liver RNA-seq across control, MASLD, and MASH subjects
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1C
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_human_masld
+  reported_n: 11
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1D-G, S1D-E
+  assay: OBI:0000661
+  design: cross_sectional
+  context_id: ctx_human_masld
+  reported_n: 33
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1H-I, S1I
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_masld
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1J
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_masld
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1K
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_mouse_wt
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2B, 2C, 2D, 2I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hfhs
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatocyte-specific AAV8-TBG-Cre-sgHDGF knockout in RosaCas9+/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+- experiment_id: e09
+  locator: Figure 2E
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hfhs
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatocyte-specific AAV8-TBG-Cre-sgHDGF knockout in RosaCas9+/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+- experiment_id: e10
+  locator: Figure 2F
+  assay: UNRESOLVED:insulin tolerance test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hfhs
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatocyte-specific AAV8-TBG-Cre-sgHDGF knockout in RosaCas9+/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+- experiment_id: e11
+  locator: Figure 2G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hfhs
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatocyte-specific AAV8-TBG-Cre-sgHDGF knockout in RosaCas9+/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+- experiment_id: e12
+  locator: Figure 2H, 2J
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hfhs
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatocyte-specific AAV8-TBG-Cre-sgHDGF knockout in RosaCas9+/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+- experiment_id: e13
+  locator: Figure S3A-F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: hepatic AAV-HDGF overexpression
+    delivery:
+      mode: systemic
+- experiment_id: e14
+  locator: Figure 3A
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: FLAG-HDGF overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 3B, 3E, 3F, 5A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: HDGF
+        id: ENSG00000143321
+      detail: FLAG-HDGF overexpression
+    - action: overexpression
+      entity:
+        kind: gene
+        label: STAT3
+        id: ENSG00000168610
+      detail: myc-STAT3 overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e16
+  locator: Figure 3C, 5H-I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_human
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 3D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: high-fat high-sucrose (HFHS) diet
+    time:
+      value: 16
+      unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e18
+  locator: Figure 3G, 4I, S4F
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: HDGF
+        id: ENSG00000143321
+      detail: FLAG-HDGF overexpression
+    - action: overexpression
+      entity:
+        kind: gene
+        label: STAT3
+        id: ENSG00000168610
+      detail: myc-STAT3 overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 4A-D
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: CRISPR-Cas9 sgHDGF knockout in Huh7 cells
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Figure 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_hdgf_ko
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: HDGF
+        id: ENSG00000143321
+      detail: FLAG-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      dose:
+        value: 100
+        unit: nM
+      time:
+        value: 12
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 4F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: FLAG-HDGF overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Figure 4H, S3G-H
+  assay: UNRESOLVED:cellular triglyceride quantification assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hdgf
+      id: ENSMUSG00000004897
+    detail: siHDGF knockdown in primary hepatocytes
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Figure 5B, 5J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LY2584702
+    dose:
+      value: 200
+      unit: nM
+    time:
+      value: 12
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 5C-F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rapamycin
+      id: CHEBI:9168
+    dose:
+      value: 10
+      unit: nM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure 5G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_hdgf_ko
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: FLAG-HDGF overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure 6A
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_mouse_wt
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6B-C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RPS6KB1
+      id: ENSG00000108443
+    detail: HA-S6K1 overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e28
+  locator: Figure 6E-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: conditioned medium from HDGF-overexpressing Huh7 hepatocytes
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 6H
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: co-culture with HDGF-overexpressing Huh7 hepatocytes
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 6I, 6M, 6O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: GW4869
+    dose:
+      value: 20
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 6L
+  assay: OBI:0001631
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: HDGF
+      id: ENSG00000143321
+    detail: CRISPR-Cas9 sgHDGF knockout in Huh7 cells
+    delivery:
+      mode: in_culture
+- experiment_id: e32
+  locator: Figure 6J, 6N
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: purified exosomes from glucose/insulin-treated Huh7 hepatocytes
+    delivery:
+      mode: in_culture
+- experiment_id: e33
+  locator: Figure 7B-C, 7E, S7A-B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ob
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Hdgf
+        id: ENSMUSG00000004897
+      detail: hepatic AAV-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      detail: i.p. 3 times per week for 4 weeks
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 4
+        unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e34
+  locator: Figure 7D, 7H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ob
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Hdgf
+        id: ENSMUSG00000004897
+      detail: hepatic AAV-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      detail: i.p. 3 times per week for 4 weeks
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 4
+        unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e35
+  locator: Figure 7F
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ob
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Hdgf
+        id: ENSMUSG00000004897
+      detail: hepatic AAV-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      detail: i.p. 3 times per week for 4 weeks
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 4
+        unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e36
+  locator: Figure 7G
+  assay: UNRESOLVED:insulin tolerance test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ob
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Hdgf
+        id: ENSMUSG00000004897
+      detail: hepatic AAV-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      detail: i.p. 3 times per week for 4 weeks
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 4
+        unit: weeks
+    delivery:
+      mode: systemic
+- experiment_id: e37
+  locator: Figure 7I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ob
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Hdgf
+        id: ENSMUSG00000004897
+      detail: hepatic AAV-HDGF overexpression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: S3I-201
+        id: CHEBI:91224
+      detail: i.p. 3 times per week for 4 weeks
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 4
+        unit: weeks
+    delivery:
+      mode: systemic
