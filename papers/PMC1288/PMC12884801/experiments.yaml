@@ -1,0 +1,1058 @@
+schema_version: '0.4'
+paper_id: PMC12884801
+models:
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db leptin receptor deficiency
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_itgb3_hko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Albumin-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_aml12
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_hepg2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: Hep-G2
+    id: CVCL_0027
+  sex: male
+  age_or_stage: child
+  disease_state: null
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_hko
+  taxon: NCBITaxon:10090
+  model_id: m_itgb3_hko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_primary_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_hko_hep
+  taxon: NCBITaxon:10090
+  model_id: m_itgb3_hko
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, 1E-G
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_human_liver
+  reported_n: not_reported
+  reported_unit: patient
+  datasets:
+  - dataset_id: GSE135251
+    repository: GEO
+    use: reused
+    described_as: human MASLD/MASH liver RNA-seq cohort
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE273292
+    repository: GEO
+    use: reused
+    described_as: fatty liver RNA-seq dataset
+    source_kind: repository
+    locatable: true
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE135251
+- experiment_id: e02
+  locator: Figure 1H
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_human_liver
+  reported_n: not_reported
+  reported_unit: patient
+  datasets:
+  - dataset_id: GSE89632
+    repository: GEO
+    use: reused
+    described_as: human MASLD/MASH liver transcriptomic dataset with clinical indices
+    source_kind: repository
+    locatable: true
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE89632
+- experiment_id: e03
+  locator: Figure 1C-D
+  assay: UNRESOLVED:cellular triglyceride assay and BODIPY staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aml12
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: hepatic extracellular matrix from HFD-fed mice
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1I
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 28
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1J
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1K-L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 1M
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: hexadecanoic acid
+      id: CHEBI:15756
+    detail: BSA-conjugated palmitic acid
+    dose:
+      value: 300
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2A-B
+  assay: UNRESOLVED:cellular triglyceride assay and BODIPY staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ITGB3
+      id: ENSG00000259207
+    detail: plasmid transfection
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2D-J
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-Itgb3 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2K
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-Itgb3 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2L-M
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-Itgb3 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 2N
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-Itgb3 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure S1B-D
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3B-D, 3H, 3J; Figure S2A-B
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3E-G; Figure S2C
+  assay: UNRESOLVED:indirect calorimetry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 3I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 3K
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 3M-N; Figure S2D-F
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 3O
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 4A-B
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 4D
+  assay: UNRESOLVED:BODIPY-C16 fatty acid uptake assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 4E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_primary_hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: Itgb3flox/flox; Albumin-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 4F, 4M-N
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ITGB3
+        id: ENSG00000259207
+      detail: plasmid transfection
+    - action: knockdown
+      entity:
+        kind: gene
+        label: ZDHHC5
+        id: ENSG00000156599
+      detail: shDHHC5/siDHHC5
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 4G, 4K
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 4H-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 4L
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ITGB3
+        id: ENSG00000259207
+      detail: plasmid transfection
+    - action: knockdown
+      entity:
+        kind: gene
+        label: ITGB3
+        id: ENSG00000259207
+      detail: si-ITGB3 or sh-ITGB3
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 5B-D, 5I-J
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zdhhc5
+      id: ENSMUSG00000034075
+    detail: AAV8-TBG-Dhhc5 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 5E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zdhhc5
+      id: ENSMUSG00000034075
+    detail: AAV8-TBG-Dhhc5 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 5F-H
+  assay: UNRESOLVED:indirect calorimetry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zdhhc5
+      id: ENSMUSG00000034075
+    detail: AAV8-TBG-Dhhc5 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 5K-L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zdhhc5
+      id: ENSMUSG00000034075
+    detail: AAV8-TBG-Dhhc5 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 5M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zdhhc5
+      id: ENSMUSG00000034075
+    detail: AAV8-TBG-Dhhc5 hepatocyte-specific overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 6A
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 6B-C, 6I-L
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 6D, 6G-H, 6M-N; Figure S5A-C, S5E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hepg2
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 6E-F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 7B-C, 7E
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-shItgb3 hepatocyte-specific knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 7D
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-shItgb3 hepatocyte-specific knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 7F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-shItgb3 hepatocyte-specific knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 7G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Itgb3
+      id: ENSMUSG00000020689
+    detail: AAV8-TBG-shItgb3 hepatocyte-specific knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 7I-J, 7L; Figure S5A-I
+  assay: UNRESOLVED:metabolic phenotyping and serum/hepatic biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclic-RGDfk
+    dose:
+      value: 5
+      unit: mg/kg/day
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 7K
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclic-RGDfk
+    dose:
+      value: 5
+      unit: mg/kg/day
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Figure 7M
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclic-RGDfk
+    dose:
+      value: 5
+      unit: mg/kg/day
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Figure 7N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cyclic-RGDfk
+    dose:
+      value: 5
+      unit: mg/kg/day
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
