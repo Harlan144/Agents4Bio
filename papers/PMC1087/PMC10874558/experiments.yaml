@@ -1,0 +1,485 @@
+schema_version: '0.4'
+paper_id: PMC10874558
+models:
+- model_id: m_hema_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: F8
+      id: ENSMUSG00000031196
+    detail: F8-deficient hemophilia A mouse model
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: hemophilia A
+      id: MONDO:0010602
+    quote: In developing CRISPR-based gene therapy for hemophilia A, we employed hydrodynamic injection to deliver four key genetic constructs to the hemophilia A murine model.
+contexts:
+- context_id: ctx_hema_plasma
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_hema_mouse
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6-10 weeks (adult)
+  disease_state: null
+- context_id: ctx_hema_liver
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: m_hema_mouse
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6-10 weeks (adult)
+  disease_state: null
+- context_id: ctx_hepa16
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  sex: female
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B
+  assay: UNRESOLVED:one_stage_F8_clotting_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_plasma
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb targeted cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut B-domain-deleted human F8 donor plasmid (pD-BDDF8-sg + pU6-sgDocut)
+    detail: hydrodynamic tail vein injection of pEF1-Cas9, pU6-sgAlb, pU6-sgDocut, and pD-BDDF8-sg (10 ug each)
+    delivery:
+      mode: systemic
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1C-D
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb targeted cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: pD-BDDF8-sg (HA190-130) with pU6-sgDocut
+    detail: in vivo hydrodynamic liver editing followed by long-range PCR and nanopore sequencing
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1C-D
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Alb
+      id: ENSMUSG00000029368
+    detail: RNP-sgAlb nucleofection in Hepa 1-6 cells followed by long-range PCR and nanopore sequencing
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 1E
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Alb
+      id: ENSMUSG00000029368
+    detail: Illumina short-amplicon NGS and CRISPResso2 indel analysis at Alb exon 14 with or without pD-BDDF8-sg
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 1E
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Alb
+      id: ENSMUSG00000029368
+    detail: Illumina short-amplicon NGS and CRISPResso2 indel analysis at Alb exon 14 in Hepa 1-6 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. 2B-D
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Fig. 3C-D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 3D, 3F
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 10
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Fig. 3F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 15
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 4B-C
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Fig. 4D-H
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 11
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Fig. 5B, 5D, 5E
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut donor pD-BDDF8-sg (HA85-0)
+    detail: GREPore-seq nanopore sequencing of donor integration patterns at the Alb locus
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e13
+  locator: Fig. 5C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  reported_n: 10
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table S7
+- experiment_id: e14
+  locator: Fig. 5F
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut donor pD-BDDF8-sg
+    detail: comparison of integration pattern ratios in liver at 3 weeks vs 3 months post-editing
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e15
+  locator: Fig. 6B-D
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut pD-BDDF8-sg donors with homology arm lengths 0-600 bp (HA600-600, HA190-130, HA190-0, HA85-130, HA85-0)
+    detail: long-range junction PCR and nanopore sequencing to quantify HDR vs NHEJ efficiency
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e16
+  locator: Fig. 7B-J
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut pD-BDDF8-sg plus circular pEF1-Cas9 and pU6-sgAlb plasmids
+    detail: nanopore sequencing of degraded donor and circular CRISPR plasmid insertions at Alb
+    delivery:
+      mode: systemic
+  reported_n: 21
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e17
+  locator: Fig. 8A-F
+  assay: EFO:0003747
+  design: controlled_laboratory_experiment
+  context_id: ctx_hema_liver
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Alb
+        id: ENSMUSG00000029368
+      detail: SpCas9-sgAlb cleavage of Alb exon 14
+    - action: overexpression
+      entity:
+        kind: gene
+        label: F8
+        id: ENSG00000185010
+        taxon: NCBITaxon:9606
+      detail: double-cut pD-BDDF8-sg donor
+    detail: nanopore sequencing of endogenous mouse genomic DNA and LINE-1 (L1MdA_I) captures at the Alb DSB
+    delivery:
+      mode: systemic
+  reported_n: 23
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA956661
+  datasets:
+  - dataset_id: PRJNA956661
+    repository: SRA
+    use: deposited
+    described_as: Illumina and Oxford Nanopore amplicon sequencing of Alb locus on-target editing outcomes in hemophilia A mouse liver and Hepa 1-6 cells
+    source_kind: repository
+    locatable: true
