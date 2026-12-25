@@ -1,0 +1,664 @@
+schema_version: '0.4'
+paper_id: PMC12894433
+claims:
+- claim_id: PMC12894433.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: single-molecule YOYO-1 fluorescence microscopy DNA sizing
+  task:
+    label: size estimation of circular reference plasmids (2686, 5562, and 12920 bp) via linear regression of YOYO-1 intensity
+    assay_ref: OBI:0003855
+  comparison_outcome: standalone
+  metrics:
+  - name: r_squared
+    higher_is_better: true
+    method_value: 0.99
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cell_free_plasmid
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1C-D
+    quote: A Gaussian was then fitted to the subset defined by the initial estimate (see Supplementary material for a full
+      description), whereafter a linear regression was performed on the population means and the known DNA size to get an
+      expression that mapped intensity to DNA size, with an R2 = 0.99 (Fig.
+  notes: Unconstrained linear fit y = 1920 + 0.014x across four replicates of 1:1 bp:YOYO-1 stained reference plasmids (visually
+    confirmed in Figure 1C-D; rests_on set to text because article XML labels Figure 1 as 'Figure. 1').
+- claim_id: PMC12894433.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: unconstrained linear regression YOYO-1 DNA sizing
+  comparator:
+    kind: method
+    label: origin-coerced linear regression YOYO-1 DNA sizing
+  task:
+    label: linear regression fit mapping YOYO-1 fluorescence intensity to circular plasmid DNA size
+    assay_ref: OBI:0003855
+  comparison_outcome: outperforms
+  metrics:
+  - name: r_squared
+    higher_is_better: true
+    method_value: 0.99
+    comparator_value: 0.97
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cell_free_plasmid
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1D
+    quote: If the regression was coerced through origo, the accuracy of the fit decreased to R2 = 0.97, which is a marginal
+      decrease, but based on the residuals this would result in an underestimation of all sizes.
+  notes: Coercing the regression through the origin lowered R2 from 0.99 to 0.97 and systematically underestimated all plasmid
+    sizes.
+- claim_id: PMC12894433.c03
+  subject:
+    kind: measured_outcome
+    label: plasmid DNA size
+    unit: bp
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity
+    unit: a.u.
+  direction: increase
+  context_id: ctx_cell_free_plasmid
+  comparison:
+    type: continuous
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    r_squared: 0.99
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1B-D
+    quote: The YOYO-1 intensity scales linearly with DNA size and there is a similar intensity for plasmids of the same size,
+      as is demonstrated by the examples in Fig.
+  notes: Visually confirmed in Figure 1B-D (rests_on set to text because article XML labels Figure 1 as 'Figure. 1').
+- claim_id: PMC12894433.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: dCas9-ATTO550 colocalized YOYO-1 single-molecule DNA sizing
+  task:
+    label: size estimation of AAV2-ITR-containing positive control plasmid pAAV-U6-sgRNA-CMV-GFP (5181 bp)
+    assay_ref: OBI:0003855
+  comparison_outcome: standalone
+  metrics:
+  - name: estimated_dna_size
+    higher_is_better: false
+    method_value: 5468
+    unit: bp
+    uncertainty:
+      sd: 607
+    read_from_figure: true
+  - name: absolute_size_error
+    higher_is_better: false
+    method_value: 284
+    unit: bp
+  - name: relative_size_error
+    higher_is_better: false
+    method_value: 5.5
+    unit: percent
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cell_free_plasmid
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2A-D
+    quote: 2D) the sizing of the positive control plasmid is overestimated by 284 bp (+ 5.5%), while the negative control
+      is underestimated by 347 bp (−6.2%), although the true size lies well within the estimation error in both cases.
+  notes: Colocalized particles estimated at 5468 +/- 607 bp and non-colocalized at 5453 +/- 605 bp vs true size 5181 bp (overestimated
+    by 284 bp, +5.5%, within estimation error; rests_on set to text because article XML labels Figure 2 as 'Figure. 2').
+- claim_id: PMC12894433.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: dCas9-ATTO550 colocalized YOYO-1 single-molecule DNA sizing
+  task:
+    label: size estimation of target-negative control plasmid pBR322 (5562 bp)
+    assay_ref: OBI:0003855
+  comparison_outcome: standalone
+  metrics:
+  - name: estimated_dna_size
+    higher_is_better: false
+    method_value: 5215
+    unit: bp
+    uncertainty:
+      sd: 568
+    read_from_figure: true
+  - name: absolute_size_error
+    higher_is_better: false
+    method_value: 347
+    unit: bp
+  - name: relative_size_error
+    higher_is_better: false
+    method_value: 6.2
+    unit: percent
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cell_free_plasmid
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2C-D
+    quote: 2D) the sizing of the positive control plasmid is overestimated by 284 bp (+ 5.5%), while the negative control
+      is underestimated by 347 bp (−6.2%), although the true size lies well within the estimation error in both cases.
+  notes: Non-colocalized particles estimated at 5215 +/- 568 bp and colocalized at 5219 +/- 569 bp vs true size 5562 bp (underestimated
+    by 347 bp, -6.2%, within estimation error; rests_on set to text because article XML labels Figure 2 as 'Figure. 2').
+- claim_id: PMC12894433.c06
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: dCas9-ATTO550-RNA complex
+      description: catalytically inactive S. pyogenes Cas9 complexed with ATTO550-labeled tracrRNA and AAV2-ITR crRNA
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: YOYO-1 intensity-based plasmid DNA size estimation
+    unit: bp
+  direction: 'null'
+  context_id: ctx_cell_free_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: non-colocalized YOYO-1-stained plasmid DNA
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: The alignment between the histograms of the co-localized and the non-colocalized particles confirms that the binding
+      of dCas9 to the DNA does not skew the size estimation outside of the error range.
+  notes: Histograms of colocalized and non-colocalized plasmid particles closely aligned (5468 vs 5453 bp for positive plasmid;
+    5219 vs 5215 bp for negative plasmid; rests_on set to text because article XML labels Figure 2 as 'Figure. 2').
+- claim_id: PMC12894433.c07
+  subject:
+    kind: measured_outcome
+    label: relative dCas9-ATTO550 DNA colocalization degree
+    unit: percent
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: AAV2-ITR target site presence on plasmid DNA
+    description: pAAV-U6-sgRNA-CMV-GFP positive plasmid vs pBR322 negative plasmid
+  direction: 'null'
+  context_id: ctx_cell_free_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: negative plasmid without AAV2-ITR target site (pBR322)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.075
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: A student's t-test suggests that the difference between conditions is not significant but with a p-value = 0.075.
+  notes: Average relative colocalization was 51% for positive plasmid vs 23% for negative plasmid (n = 3 replicates; Student's
+    t-test p = 0.075, not significant; rests_on set to text because article XML labels Figure 2 as 'Figure. 2').
+- claim_id: PMC12894433.c08
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 100
+      unit: MOI
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: normalized GFP fluorescence intensity per cell area
+    unit: fold change
+  direction: increase
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced control
+    time:
+      value: 72
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.048
+    stars: 1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A-B
+    quote: A Dunnett's multiple comparisons test concluded that only MOI 100 (p = 0.048), 1 K (p = 0.004) and 10 K (p < <
+      0.0001) had a GFP-signal significantly higher than the autofluorescence background of the MOI 0 sample.
+- claim_id: PMC12894433.c09
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 1000
+      unit: MOI
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: normalized GFP fluorescence intensity per cell area
+    unit: fold change
+  direction: increase
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced control
+    time:
+      value: 72
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.004
+    stars: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A-B
+    quote: A Dunnett's multiple comparisons test concluded that only MOI 100 (p = 0.048), 1 K (p = 0.004) and 10 K (p < <
+      0.0001) had a GFP-signal significantly higher than the autofluorescence background of the MOI 0 sample.
+- claim_id: PMC12894433.c10
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 10000
+      unit: MOI
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: normalized GFP fluorescence intensity per cell area
+    unit: fold change
+  direction: increase
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced control
+    time:
+      value: 72
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A-B
+    quote: A Dunnett's multiple comparisons test concluded that only MOI 100 (p = 0.048), 1 K (p = 0.004) and 10 K (p < <
+      0.0001) had a GFP-signal significantly higher than the autofluorescence background of the MOI 0 sample.
+- claim_id: PMC12894433.c11
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      label: MOI 1 to 10
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: normalized GFP fluorescence intensity per cell area
+    unit: fold change
+  direction: 'null'
+  context_id: ctx_hek293
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced control
+    time:
+      value: 72
+      unit: hours
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    threshold_p: 0.05
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: A Dunnett's multiple comparisons test concluded that only MOI 100 (p = 0.048), 1 K (p = 0.004) and 10 K (p < <
+      0.0001) had a GFP-signal significantly higher than the autofluorescence background of the MOI 0 sample.
+  notes: Only MOI 100, 1,000, and 10,000 produced GFP signal significantly above MOI 0 autofluorescence background by Dunnett's
+    multiple comparisons test.
+- claim_id: PMC12894433.c12
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 10000
+      unit: MOI
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: agarose gel electrophoresis DNA fragment size profile
+  direction: 'null'
+  context_id: ctx_hek293_dna
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced control
+    time:
+      value: 72
+      unit: hours
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: 3C, all conditions show a similar size distribution and there is no discernible difference between the MOI 0 and
+      10 K conditions.
+  notes: Standard agarose gel electrophoresis could not distinguish rAAV vector DNA from background cellular DNA (125 bp to
+    >23 kbp fragments across all MOIs).
+- claim_id: PMC12894433.c13
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 10000
+      unit: MOI
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: relative mass of AAV-ITR2 viral vector DNA per ng extracted cellular DNA
+    unit: percent
+  direction: increase
+  context_id: ctx_hek293_dna
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 1,000 rAAV-DJ8-GFP transduction
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    moi_10k_percent: 10.5
+    moi_1k_percent: 0.025
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D
+    quote: This suggested that the relative mass of viral vectors per nanogram of extracted cellular DNA for the MOI 10 K
+      condition to be around 10.5% while only 0.025% of the extracted DNA from the MOI 1 K condition could be expected to
+      be viral vectors (Fig.
+  notes: qPCR relative viral DNA mass was ~10.5% at MOI 10,000 vs ~0.025% at MOI 1,000; conditions below MOI 1,000 (MOI 0-100)
+    did not exceed the non-template control limit of detection.
+- claim_id: PMC12894433.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: background-subtracted YOYO-1 single-molecule DNA sizing without dCas9
+  task:
+    label: sizing of monomeric (2684 bp expected) and dimeric (5368 bp expected) rAAV vector subpopulations in MOI 10,000
+      HEK293 cellular DNA
+    assay_ref: OBI:0003855
+  comparison_outcome: standalone
+  metrics:
+  - name: estimated_monomer_size
+    higher_is_better: false
+    method_value: 2869
+    unit: bp
+    uncertainty:
+      sd: 246
+  - name: estimated_dimer_size
+    higher_is_better: false
+    method_value: 5603
+    unit: bp
+    uncertainty:
+      sd: 793
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293_dna
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-B
+    quote: This difference histogram (4Bii) still reveals subpopulations around 2869 bp and 5603 bp, which are in line with
+      the expected sizes of monomeric (2684 bp) and dimeric (5368 bp) rAAV vectors.
+  notes: Results text reports 2869 bp for the monomer subpopulation while Figure 4Bii prints 2860 +/- 246 bp (see discrepancy
+    d01); dimer is 5603 +/- 793 bp.
+- claim_id: PMC12894433.c15
+  subject:
+    kind: other
+    label: monomeric rAAV vector DNA subpopulation
+    description: monomeric ~2.7 kb rAAV DNA molecules detected by background-subtracted YOYO-1 sizing without dCas9
+  predicate: occurs_in
+  object:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  direction: present
+  context_id: ctx_hek293_dna
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: rAAV-DJ8-GFP viral vector transduction (MOI 10,000)
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    monomer_fraction_percent: 98
+    dimer_fraction_percent: 2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4Bii
+    quote: Comparing the relative number of molecules included in each subpopulation shows that the monomeric fraction makes
+      up the vast majority (98%) of the rAAV DNA, while the dimeric fraction only makes up 2%.
+  notes: Without dCas9 filtering, monomeric rAAV molecules accounted for 98% and dimeric molecules for 2% of background-subtracted
+    viral DNA (~7% of all analyzed molecules).
+- claim_id: PMC12894433.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: background-subtracted dCas9-ATTO550 colocalized YOYO-1 single-molecule DNA sizing
+  task:
+    label: sizing of monomeric (2684 bp expected) and dimeric (5368 bp expected) rAAV vector subpopulations in MOI 10,000
+      HEK293 cellular DNA
+    assay_ref: OBI:0003855
+  comparison_outcome: standalone
+  metrics:
+  - name: estimated_monomer_size
+    higher_is_better: false
+    method_value: 2512
+    unit: bp
+    uncertainty:
+      sd: 177
+  - name: estimated_dimer_size
+    higher_is_better: false
+    method_value: 5827
+    unit: bp
+    uncertainty:
+      sd: 837
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293_dna
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C-D
+    quote: The identified subpopulations are similarly interspersed with a main population at 2512 bp that is taken to represent
+      a monomeric rAAV vector (2684 bp) and a subpopulation at 5827 bp, around the size of the dimer (~ 5368 bp).
+  notes: 1D K-means clustering of background-subtracted dCas9-colocalized molecules resolved monomer (2512 +/- 177 bp) and
+    dimer (5827 +/- 837 bp) subpopulations without a distinct trimer subpopulation.
+- claim_id: PMC12894433.c17
+  subject:
+    kind: other
+    label: dimeric rAAV vector DNA subpopulation
+    description: dimeric ~5.4 kb rAAV DNA molecules detected by dCas9-ATTO550 colocalized single-molecule sizing
+  predicate: occurs_in
+  object:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  direction: present
+  context_id: ctx_hek293_dna
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: rAAV-DJ8-GFP viral vector transduction (MOI 10,000)
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    monomer_fraction_percent: 88
+    dimer_fraction_percent: 12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: The subpopulation taken to be dimeric rAAV vectors makes out 12% of the total number of molecules which is 10%
+      more than the dimeric subpopulation indicated by experiments without dCas9 (Fig.
+  notes: With dCas9 colocalization filtering, dimeric rAAV molecules accounted for 12% and monomeric molecules for 88% of
+    viral DNA (10 percentage points more dimers than without dCas9).
+- claim_id: PMC12894433.c18
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: rAAV-DJ8-GFP viral vector transduction
+    dose:
+      value: 10000
+      unit: MOI
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: relative dCas9-ATTO550 DNA colocalization degree
+    unit: percent
+  direction: 'null'
+  context_id: ctx_hek293_dna
+  comparison:
+    type: two_group
+    comparator:
+      label: MOI 0 untransduced HEK293 cellular DNA
+    time:
+      value: 72
+      unit: hours
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.065
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: A students t-test shows that the difference between conditions was not significant, but with a p-value = 0.065.
+  notes: Average relative colocalization was 12.8% for MOI 10,000 vs 6.0% for MOI 0 cellular DNA (n = 3 replicates; Student's
+    t-test p = 0.065, not significant).
+discrepancies:
+- discrepancy_id: d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 4Bii
+    quote: This difference histogram (4Bii) still reveals subpopulations around 2869 bp and 5603 bp, which are in line with
+      the expected sizes of monomeric (2684 bp) and dimeric (5368 bp) rAAV vectors.
+  - locator:
+      section: Results
+      figure_or_table: Figure 4Bii
+    read_from_figure: true
+    quote: Figure 4Bii prints the background-subtracted monomeric rAAV population size as 2860 +/- 246 bp, whereas the Results
+      text reports 2869 bp.
+  claim_ids:
+  - PMC12894433.c14

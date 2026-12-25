@@ -1,0 +1,949 @@
+schema_version: '0.4'
+paper_id: PMC12767081
+models:
+- model_id: m_mouse_ubc9_hko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+  models_disease: []
+- model_id: m_aml12_rpl3_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: CRISPR-Cas9 Rpl3 knockout in AML12 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: 25-67 years
+- context_id: ctx_mouse_prim_hep_2m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  strain_or_population: C57BL/6
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 2 months (compared with 22 months where indicated)
+- context_id: ctx_mouse_liver_aging
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 2, 12, and 22 months
+- context_id: ctx_mouse_liver_12m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 12 months
+- context_id: ctx_mouse_serum_12m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 12 months (or 2-22 months timecourse)
+- context_id: ctx_mouse_hep_12m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  strain_or_population: C57BL/6
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 12 months
+- context_id: ctx_mouse_liver_mcd
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8 weeks at MCD diet start (6-8 weeks diet)
+- context_id: ctx_mouse_liver_18m_aav
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 18 months at AAV8 injection, analyzed at 22 months
+- context_id: ctx_mouse_liver_18m_hko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  strain_or_population: C57BL/6
+  model_id: m_mouse_ubc9_hko
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 18-20 months
+- context_id: ctx_aml12
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: not_reported
+- context_id: ctx_aml12_rpl3_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: AML12
+    id: CVCL_0140
+  model_id: m_aml12_rpl3_ko
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: not_reported
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep_2m
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: hydrogen peroxide
+      id: CHEBI:16240
+    dose:
+      value: 100
+      unit: uM
+    time:
+      value: 6
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: UNRESOLVED:SA-beta-gal staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep_2m
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: hydrogen peroxide
+      id: CHEBI:16240
+    dose:
+      value: 100
+      unit: uM
+    time:
+      value: 6
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C-D, Figure 4K, Figure 6G
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_human_liver
+  reported_n: 14
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1E-F, Figure S4D
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 13
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1G-H, Figure 4I
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: ctx_mouse_liver_aging
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2A-B
+  assay: UNRESOLVED:serum biochemistry assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2D-E, Figure S2G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_aging
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2F-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2H-I
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2J, Figure 4H, Figure 6F, Figure S6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep_2m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure S2H-I
+  assay: UNRESOLVED:blood glucose assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum_12m
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3A-F
+  assay: UNRESOLVED:serum and hepatic biochemistry assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_mcd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3G, Figure 3I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_mcd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3H, Figure 3L, Figure 4J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_mcd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 3J-K
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_mcd
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: hepatocyte-specific Ubc9 knockout (Ubc9fl/fl; Alb-Cre, HKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure S3B-J
+  assay: UNRESOLVED:senolytic intervention assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_hko
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dasatinib
+        id: CHEBI:49375
+      dose:
+        value: 5
+        unit: mg/kg
+      time:
+        value: 2
+        unit: months
+    - action: treatment
+      entity:
+        kind: chemical
+        label: quercetin
+        id: CHEBI:16243
+      dose:
+        value: 50
+        unit: mg/kg
+      time:
+        value: 2
+        unit: months
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4B-D
+  assay: OBI:0003781
+  design: cross_sectional
+  context_id: ctx_mouse_prim_hep_2m
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 4E-F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: Flag-Ubc9 adenoviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 4G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: mouse HA-Rpl3
+    detail: K294R, K393R, or K399R mutation in exogenous mouse HA-Rpl3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure S4E-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5A
+  assay: UNRESOLVED:SA-beta-gal staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 5B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 5C-G
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: AAV8-Rpl3-K393R overexpression versus AAV8-Rpl3-WT (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 5H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: AAV8-Rpl3-K393R overexpression versus AAV8-Rpl3-WT (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 5I-J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: AAV8-Rpl3-K393R overexpression versus AAV8-Rpl3-WT (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 5K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: AAV8-Rpl3-K393R overexpression versus AAV8-Rpl3-WT (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 6D-E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 6H, Figure S6E
+  assay: UNRESOLVED:ChIP-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 6I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 6J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_aml12_rpl3_ko
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rpl3
+      id: ENSMUSG00000060036
+    detail: Rpl3 K393R SUMOylation-deficient mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 7A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_prim_hep_2m
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: Flag-Ubc9 adenoviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 7C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: AAV8-TBG-Flag-Ubc9 hepatic overexpression (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 7E-I
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: AAV8-TBG-Flag-Ubc9 hepatic overexpression (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 7J-K
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: AAV8-TBG-Flag-Ubc9 hepatic overexpression (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 7L
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: AAV8-TBG-Flag-Ubc9 hepatic overexpression (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 7M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_18m_aav
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ubc9 (Ube2i)
+      id: ENSMUSG00000015120
+    detail: AAV8-TBG-Flag-Ubc9 hepatic overexpression (4 months)
+    delivery:
+      mode: conditional
+      driver:
+        label: TBG promoter (AAV8)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
