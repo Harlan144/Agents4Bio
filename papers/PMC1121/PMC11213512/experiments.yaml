@@ -1,0 +1,993 @@
+schema_version: '0.4'
+paper_id: PMC11213512
+models:
+- model_id: m_eae
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: MOG35-55 peptide in CFA with pertussis toxin
+    detail: subcutaneous MOG35-55 emulsion in CFA plus intraperitoneal pertussis toxin at day 0 and 48 h
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: multiple sclerosis
+      id: MONDO:0005301
+    quote: To gain a thorough overview of the altered ECM in CNS injuries, we first interrogated available proteomic databases for MS and its animal model, experimental autoimmune encephalomyelitis (EAE).
+- model_id: m_lpc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: lysophosphatidylcholine
+      id: CHEBI:60479
+    detail: 1% lysolecithin (0.5 uL) focal ventral spinal cord injection
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: white matter of spinal cord
+      id: UBERON:0002318
+  models_disease: []
+- model_id: m_ng2_mapt_lpc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: Cspg4
+      id: ENSMUSG00000032911
+    detail: NG2CreER inducible Cre driver
+  - action: other
+    entity:
+      kind: gene
+      label: Mapt
+      id: ENSMUSG00000018411
+    detail: MAPTmGFP reporter labeling newly formed oligodendrocytes and myelin
+  - action: treatment
+    entity:
+      kind: chemical
+      label: lysophosphatidylcholine
+      id: CHEBI:60479
+    detail: 1% lysolecithin (0.5 uL) focal ventral spinal cord injection
+  delivery:
+    mode: conditional
+    driver:
+      label: NG2CreER
+      cell_type:
+      - kind: cell_type
+        label: oligodendrocyte precursor cell
+        id: CL:0002453
+  models_disease: []
+- model_id: m_ich
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: collagenase type VII
+    detail: 0.05 U intrastriatal injection to induce intracerebral hemorrhage
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: brain
+      id: UBERON:0000955
+  models_disease:
+  - disease:
+      kind: disease
+      label: intracerebral hemorrhage
+      id: MONDO:0013792
+    quote: In murine samples from collagenase-induced intracerebral hemorrhage and also in human hemorrhagic stroke, prominent accumulation of FBLN2 was noted (Supplemental Figure 1, E-G).
+contexts:
+- context_id: ctx_ms_brain
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain white matter
+    id: UBERON:0003544
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (42-50 years)
+  disease_state:
+    kind: disease
+    label: multiple sclerosis
+    id: MONDO:0005301
+- context_id: ctx_human_ich
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: human_in_vivo
+  sex: male
+  age_or_stage: 70 years
+  disease_state:
+    kind: disease
+    label: intracerebral hemorrhage
+    id: MONDO:0013792
+- context_id: ctx_human_ad
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: cerebrospinal fluid
+    id: UBERON:0001359
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: Alzheimer disease
+    id: MONDO:0004975
+- context_id: ctx_human_tbi
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebrospinal fluid
+    id: UBERON:0001359
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: traumatic brain injury
+    id: MONDO:0858950
+- context_id: ctx_mouse_eae
+  taxon: NCBITaxon:10090
+  model_id: m_eae
+  anatomy:
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 10-12 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_eae_ol
+  taxon: NCBITaxon:10090
+  model_id: m_eae
+  anatomy:
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte
+    id: CL:0000128
+  - kind: cell_type
+    label: oligodendrocyte precursor cell
+    id: CL:0002453
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 10-12 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_lpc
+  taxon: NCBITaxon:10090
+  model_id: m_lpc
+  anatomy:
+  - kind: anatomy
+    label: white matter of spinal cord
+    id: UBERON:0002318
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 10-12 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_ng2_lpc
+  taxon: NCBITaxon:10090
+  model_id: m_ng2_mapt_lpc
+  anatomy:
+  - kind: anatomy
+    label: white matter of spinal cord
+    id: UBERON:0002318
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte
+    id: CL:0000128
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_ich
+  taxon: NCBITaxon:10090
+  model_id: m_ich
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_opc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte precursor cell
+    id: CL:0002453
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: postnatal
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_human_opc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: oligodendrocyte precursor cell
+    id: CL:0002453
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_astro
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: postnatal
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_immune
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: microglial cell
+    id: CL:0000129
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal to 8 weeks
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_neuron
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: fetal
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_ms_brain
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C-F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e03
+  locator: Figure 1G-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lpc
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e04
+  locator: Supplemental Figure 1A
+  assay: OBI:0003781
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_eae
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Results (Proteomic data mining, AD)
+  assay: OBI:0003781
+  design: in_silico_reanalysis
+  context_id: ctx_human_ad
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Results (Proteomic data mining, TBI)
+  assay: OBI:0003781
+  design: in_silico_reanalysis
+  context_id: ctx_human_tbi
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Supplemental Figure 1E-G (mouse ICH)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Supplemental Figure 1E-G (human ICH)
+  assay: EFO:0022944
+  design: case_series
+  context_id: ctx_human_ich
+  reported_n: 1
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Supplemental Figure 1B-C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_astro
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: inflammatory cytokines (TNF-alpha, IL-1beta, IFN-gamma, TGF-beta)
+    dose:
+      value: 10
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2A-D
+  assay: UNRESOLVED:EAE clinical disability scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 60
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2+/- (n=18) and Fbln2-/- (n=19) vs WT (n=23)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e11
+  locator: Figure 2E-I, Figure 3A-E, Figure 6K-L
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae_ol
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2+/- (n=3) and Fbln2-/- (n=3) vs WT (n=3) at day 18 EAE
+    delivery:
+      mode: germline
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA109264
+  datasets:
+  - dataset_id: PRJNA109264
+    repository: SRA
+    use: deposited
+    described_as: scRNA-seq of spinal cords from WT, Fbln2+/-, and Fbln2-/- EAE mice at day 18
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Figure 4A-D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 22
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2-/- vs WT at peak EAE (n=10-12 mice per group)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e13
+  locator: Figure 4E, H-J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 46
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2+/- (n=12) and Fbln2-/- (n=15) vs WT (n=19) in EAE lesions
+    delivery:
+      mode: germline
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e14
+  locator: Figure 4F-G, K-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lpc
+  reported_n: 28
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2+/- (n=7) and Fbln2-/- (n=10) vs WT (n=11) at 14 dpi LPC
+    delivery:
+      mode: germline
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e15
+  locator: Supplemental Figure 4A-F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_immune
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    detail: recombinant FBLN2 in macrophage/microglia and T cell cultures
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5A-C, F-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    detail: recombinant FBLN2, FBLN1, or FBLN3 substrate coating (1, 5, 10 ug/mL) in differentiation medium
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e17
+  locator: Figure 5D-E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_opc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSG00000163520
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e18
+  locator: Figure 5N-O
+  assay: UNRESOLVED:live-cell propidium iodide uptake imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e19
+  locator: Figure 5P
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 6
+  reported_unit: well
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 6
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e20
+  locator: Supplemental Figure 5A-B
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    detail: FBLN2 substrate in PDGF/FGF proliferation medium with 6 h EdU labeling
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Supplemental Figure 5C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 12
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Supplemental Figure 4I-N (astrocytes)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_astro
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Supplemental Figure 4I-N (neurons)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6A-C, Supplemental Figure 5E-F
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 3
+  reported_unit: well
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 6
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1106007
+  datasets:
+  - dataset_id: PRJNA1106007
+    repository: SRA
+    use: deposited
+    described_as: Bulk RNA-seq of primary mouse OPCs plated on FBLN2 (10 ug/mL) or PBS for 6 h
+    source_kind: repository
+    locatable: true
+- experiment_id: e25
+  locator: Figure 6D-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: FBLN2
+        id: ENSMUSG00000064080
+      dose:
+        value: 10
+        unit: ug/mL
+    - action: treatment
+      entity:
+        kind: chemical
+        label: SAHM1
+      dose:
+        value: 10
+        unit: uM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e26
+  locator: Figure 6H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: FBLN2
+        id: ENSMUSG00000064080
+      dose:
+        value: 10
+        unit: ug/mL
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Notch1
+        id: ENSMUSG00000026923
+      detail: 2 Notch1 siRNAs
+      dose:
+        value: 200
+        unit: nM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e27
+  locator: Supplemental Figure 5G-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSMUSG00000064080
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6I-J
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 8
+  reported_unit: well
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: FBLN2
+      id: ENSG00000163520
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e29
+  locator: Figure 6M
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_ms_brain
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Supplemental Figure 6A-M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    delivery:
+      mode: germline
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Supplemental Figure 7A-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_opc
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: small-molecule pathway inhibitors on FBLN2 substrate
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7B-D
+  assay: UNRESOLVED:EAE clinical disability scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 32
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: astrocyte-specific AAV-PHP.eB GFAP-driven CRISPR/SaCas9 deletion (KD n=15 vs Ctrl n=17)
+    delivery:
+      mode: conditional
+      driver:
+        label: GFAP promoter
+        cell_type:
+        - kind: cell_type
+          label: astrocyte
+          id: CL:0000127
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e33
+  locator: Figure 7E-J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_eae
+  reported_n: 30
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: astrocyte-specific AAV-PHP.eB GFAP-driven CRISPR/SaCas9 deletion (n=15 per group)
+    delivery:
+      mode: conditional
+      driver:
+        label: GFAP promoter
+        cell_type:
+        - kind: cell_type
+          label: astrocyte
+          id: CL:0000127
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e34
+  locator: Figure 7K-R
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lpc
+  reported_n: 20
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: astrocyte-specific AAV-PHP.eB GFAP-driven CRISPR/SaCas9 deletion (Ctrl n=9, KD n=11) at 14 dpi LPC
+    delivery:
+      mode: conditional
+      driver:
+        label: GFAP promoter
+        cell_type:
+        - kind: cell_type
+          label: astrocyte
+          id: CL:0000127
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e35
+  locator: Figure 8A-C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ng2_lpc
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: astrocyte-specific AAV-PHP.eB GFAP-driven CRISPR/SaCas9 deletion in NG2CreER:MAPTmGFP mice at 14 dpi LPC (n=6 per group)
+    delivery:
+      mode: conditional
+      driver:
+        label: GFAP promoter
+        cell_type:
+        - kind: cell_type
+          label: astrocyte
+          id: CL:0000127
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values
+- experiment_id: e36
+  locator: Figure 8D-G
+  assay: CHMO:0000073
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lpc
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fbln2
+      id: ENSMUSG00000064080
+    detail: Fbln2-/- vs WT at 14 dpi LPC (n=6 mice per group, 150 axons per mouse)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting Data Values

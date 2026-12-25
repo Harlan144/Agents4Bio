@@ -1,0 +1,1545 @@
+schema_version: '0.4'
+paper_id: PMC11199146
+models:
+- model_id: m_hfd_stz
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60% kcal fat)
+    time:
+      value: 24
+      unit: weeks
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 35
+      unit: mg/kg
+    detail: intraperitoneal injection for 3 consecutive days at week 8
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic cardiomyopathy
+    quote: To investigate alterations in the bile acid metabolism in DbCM, a mouse model of HFD combined with low-dose STZ (hereafter HFD/STZ) was utilized for 24 weeks (Fig.
+- model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db homozygous leptin receptor deficiency
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: db/db mice are autosomal recessive models of spontaneous type 2 diabetes derived from C57BL/KsJ inbred strains with leptin receptor gene deficiency and a classic model for studying myocardial complications of type 2 diabetes52,53.
+- model_id: m_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+  delivery:
+    mode: conditional
+    driver:
+      label: alphaMHC-Cre
+      cell_type:
+      - kind: cell_type
+        label: cardiomyocyte
+        id: CL:0000746
+  models_disease: []
+- model_id: m_dbdb_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: db/db homozygous leptin receptor deficiency
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+  delivery:
+    mode: conditional
+    driver:
+      label: alphaMHC-Cre
+      cell_type:
+      - kind: cell_type
+        label: cardiomyocyte
+        id: CL:0000746
+  models_disease:
+  - disease:
+      kind: disease
+      label: type 2 diabetes mellitus
+      id: MONDO:0005148
+    quote: In a genetic model of type 2 diabetes, we crossed Gpbar1fl/fl;αMHC-cre mice with db/+ mice to obtain db/db;αMHC-Gpbar1fl/fl (db/db TGR5ΔCM; Extended Data Fig.
+- model_id: m_hfd_stz_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60% kcal fat)
+    time:
+      value: 24
+      unit: weeks
+  - action: treatment
+    entity:
+      kind: chemical
+      label: streptozotocin
+      id: CHEBI:9288
+    dose:
+      value: 35
+      unit: mg/kg
+    detail: intraperitoneal injection for 3 consecutive days at week 8
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+  delivery:
+    mode: conditional
+    driver:
+      label: alphaMHC-Cre
+      cell_type:
+      - kind: cell_type
+        label: cardiomyocyte
+        id: CL:0000746
+  models_disease:
+  - disease:
+      kind: disease
+      label: diabetic cardiomyopathy
+    quote: To explore the role of the DCA receptor TGR5 in DbCM, cardiac-specific TGR5-knockout (αMHC-Gpbar1fl/fl; TGR5ΔCM) mice (Supplementary Fig.
+contexts:
+- context_id: ctx_mouse_m_healthy
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_m_hfd_stz
+  model_id: m_hfd_stz
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (32 weeks)
+  disease_state: null
+- context_id: ctx_mouse_f_hfd_stz
+  model_id: m_hfd_stz
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult (32 weeks)
+  disease_state: null
+- context_id: ctx_mouse_m_hfd_stz_tgr5ko
+  model_id: m_hfd_stz_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (32 weeks)
+  disease_state: null
+- context_id: ctx_mouse_m_dbdb
+  model_id: m_dbdb
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BKS/C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (20-32 weeks)
+  disease_state: null
+- context_id: ctx_mouse_m_dbdb_tgr5ko
+  model_id: m_dbdb_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BKS/C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (20-32 weeks)
+  disease_state: null
+- context_id: ctx_mouse_nmcm
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal (1 day old)
+  disease_state: healthy
+- context_id: ctx_mouse_nmcm_tgr5ko
+  model_id: m_tgr5_cm_ko
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: myocardium
+    id: UBERON:0002349
+  cell_type:
+  - kind: cell_type
+    label: cardiomyocyte
+    id: CL:0000746
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: neonatal (1 day old)
+  disease_state: null
+- context_id: ctx_hek293a
+  taxon: NCBITaxon:9606
+  co_taxa:
+  - NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293A
+    id: CVCL_6910
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  disease_state: healthy
+- context_id: ctx_human_plasma_all
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_plasma_male
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_plasma_female
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: female
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_t2dm_injury
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b-c
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_healthy
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet (60% kcal fat)
+      time:
+        value: 24
+        unit: weeks
+    - action: treatment
+      entity:
+        kind: chemical
+        label: streptozotocin
+        id: CHEBI:9288
+      dose:
+        value: 35
+        unit: mg/kg
+      detail: intraperitoneal injection for 3 consecutive days at week 8
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e02
+  locator: Extended Data Fig. 1a-d
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e03
+  locator: Fig. 1d-h
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e04
+  locator: Fig. 1i-k
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e05
+  locator: Fig. 1l-m, Extended Data Fig. 1e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e06
+  locator: Extended Data Fig. 2a-e
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_f_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e07
+  locator: Extended Data Fig. 2f-j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_f_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e08
+  locator: Extended Data Fig. 3b-f
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e09
+  locator: Extended Data Fig. 3g-m
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e10
+  locator: Fig. 2a-d, Fig. 2j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e11
+  locator: Fig. 2e
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e12
+  locator: Fig. 2f-h
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e13
+  locator: Fig. 2i, Fig. 2k
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e14
+  locator: Fig. 3a-e
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e15
+  locator: Fig. 3a-e
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb_tgr5ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e16
+  locator: Fig. 3f-j, Fig. 3l
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e17
+  locator: Fig. 3f-j, Fig. 3l
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb_tgr5ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e18
+  locator: Fig. 3k, Fig. 3m
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e19
+  locator: Extended Data Fig. 4a-i
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: deoxycholic acid
+      id: CHEBI:28834
+    dose:
+      value: 50
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e20
+  locator: Extended Data Fig. 4a-i
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: taurocholic acid
+      id: CHEBI:28865
+    dose:
+      value: 200
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e21
+  locator: Extended Data Fig. 5a,e
+  assay: UNRESOLVED:in vivo BODIPY fatty acid uptake fluorescence assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_healthy
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e22
+  locator: Fig. 4b
+  assay: UNRESOLVED:in vivo BODIPY fatty acid uptake fluorescence assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e23
+  locator: Fig. 4c
+  assay: UNRESOLVED:in vivo BODIPY fatty acid uptake fluorescence assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e24
+  locator: Fig. 4d, Extended Data Fig. 5c
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e25
+  locator: Fig. 4e, Extended Data Fig. 5d
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e26
+  locator: Extended Data Fig. 6a-f
+  assay: UNRESOLVED:Seahorse extracellular flux oxygen consumption assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e27
+  locator: Extended Data Fig. 6g-h
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e28
+  locator: Fig. 4f-h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e29
+  locator: Extended Data Fig. 7a-b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e30
+  locator: Extended Data Fig. 7c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e31
+  locator: Fig. 4j-l
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e32
+  locator: Fig. 4m-o
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e33
+  locator: Extended Data Fig. 8a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_healthy
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet (60% kcal fat)
+      time:
+        value: 24
+        unit: weeks
+    - action: treatment
+      entity:
+        kind: chemical
+        label: streptozotocin
+        id: CHEBI:9288
+      dose:
+        value: 35
+        unit: mg/kg
+      detail: intraperitoneal injection for 3 consecutive days at week 8
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e34
+  locator: Fig. 5a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e35
+  locator: Fig. 5b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e36
+  locator: Fig. 5c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_dbdb
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: mg/kg
+    time:
+      value: 12
+      unit: weeks
+    detail: once daily oral gavage
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e37
+  locator: Fig. 5d-f
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-bromopalmitate
+      id: CHEBI:133152
+    dose:
+      value: 100
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e38
+  locator: Fig. 5g-h
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gpbar1
+      id: ENSMUSG00000064272
+    detail: cardiomyocyte-specific knockout (alphaMHC-Gpbar1fl/fl; TGR5DeltaCM)
+    delivery:
+      mode: conditional
+      driver:
+        label: alphaMHC-Cre
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e39
+  locator: Fig. 5i
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e40
+  locator: Fig. 5j, Extended Data Fig. 8b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: siDHHC4 transfection in primary NMCMs
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e41
+  locator: Fig. 5j, Extended Data Fig. 8b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm_tgr5ko
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: siDHHC4 transfection in primary NMCMs
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e42
+  locator: Extended Data Fig. 8c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_nmcm
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e43
+  locator: Extended Data Fig. 8d
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293a
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: INT-777
+    time:
+      value: 6
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e44
+  locator: Fig. 6b-f
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e45
+  locator: Fig. 6b-f
+  assay: UNRESOLVED:transthoracic echocardiography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz_tgr5ko
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e46
+  locator: Fig. 6g-i, Fig. 6n
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e47
+  locator: Fig. 6g-i, Fig. 6n
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz_tgr5ko
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e48
+  locator: Fig. 6j-m
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e49
+  locator: Fig. 6j-m
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_m_hfd_stz_tgr5ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zdhhc4
+      id: ENSMUSG00000001844
+    detail: AAV9-cTNT-DHHC4 tail vein injection (5e12 pfu/mouse)
+    delivery:
+      mode: conditional
+      driver:
+        label: cTnT promoter (AAV9)
+        cell_type:
+        - kind: cell_type
+          label: cardiomyocyte
+          id: CL:0000746
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e50
+  locator: Fig. 7a, Fig. 7d
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_human_plasma_all
+  reported_n: 140
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e51
+  locator: Fig. 7b
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_human_plasma_male
+  reported_n: 75
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e52
+  locator: Fig. 7c
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_human_plasma_female
+  reported_n: 65
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
+- experiment_id: e53
+  locator: Fig. 7e-f
+  assay: OBI:0003930
+  design: cross_sectional
+  context_id: ctx_human_t2dm_injury
+  reported_n: 84
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data provided with article
