@@ -1,0 +1,925 @@
+schema_version: '0.4'
+paper_id: PMC11130144
+models:
+- model_id: m_ht22_fndc5_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: CRISPR/Cas9 lentiviral knockout in HT22 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_sirt3_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sirt3
+      id: ENSMUSG00000025486
+    detail: Map2-CreERT2; Sirt3f/f induced with 5 doses of 75 mg tamoxifen i.p.
+  delivery:
+    mode: conditional
+    driver:
+      label: Map2-CreERT2 (tamoxifen-induced)
+  models_disease: []
+contexts:
+- context_id: ctx_human_tbi
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (18-80 years)
+  disease_state:
+    kind: disease
+    label: traumatic brain injury
+    id: MONDO:0858950
+- context_id: ctx_mouse_tbi
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-12 weeks
+  disease_state:
+    kind: disease
+    label: traumatic brain injury
+    id: MONDO:0858950
+- context_id: ctx_mouse_brain
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-12 weeks
+  disease_state: null
+- context_id: ctx_mouse_sirt3_ff
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6 (Sirt3f/f)
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-12 weeks
+  disease_state: null
+- context_id: ctx_mouse_sirt3_cko
+  taxon: NCBITaxon:10090
+  model_id: m_sirt3_cko
+  strain_or_population: C57BL/6 (Map2-CreERT2; Sirt3f/f)
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-12 weeks
+  disease_state: null
+- context_id: ctx_ht22
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  cell_line:
+    kind: cell_line
+    label: HT22
+    id: CVCL_0321
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_ht22_fndc5_ko
+  taxon: NCBITaxon:10090
+  model_id: m_ht22_fndc5_ko
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  cell_line:
+    kind: cell_line
+    label: HT22
+    id: CVCL_0321
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Table 1, Fig. 1a-c
+  assay: OBI:0000661
+  design: prospective_cohort
+  context_id: ctx_human_tbi
+  reported_n: 143
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 2b, c
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbi
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2d
+  assay: UNRESOLVED:wet_dry_brain_water_content_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbi
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 2e-g
+  assay: UNRESOLVED:neurobehavioral_motor_sensory_tests
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: germline
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. S2a, b
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbi
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. S2c
+  assay: UNRESOLVED:wet_dry_brain_water_content_assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbi
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. S2d-f
+  assay: UNRESOLVED:neurobehavioral_motor_sensory_tests
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_tbi
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 3a, b
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3c, d
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3e, f
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3g, h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 4a, b, l, m, o, p, Fig. S3, Fig. S4
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 4c-e, h-k
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 4f, g
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 4n
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 4c-e, h-k
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22_fndc5_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: honokiol
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 4f, g
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22_fndc5_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: honokiol
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 5c, d
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 5c, d
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 5e-g
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 5e-g
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 6a, b
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 6a, b
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 6c, d
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Fig. 6c, d
+  assay: CHMO:0000291
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Fig. 6e
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Fig. 6e
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 6f, g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_ff
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Fig. 6f, g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sirt3_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    detail: AAV9-hSyn-FNDC5 cortical injection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 7a, b, g, h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 7f
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Fig. 7c
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML385
+    delivery:
+      mode: not_stated
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Fig. 7d, e
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ML385
+    delivery:
+      mode: not_stated
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 7i, j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22_fndc5_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MG132
+      id: CHEBI:75142
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. 7k, l
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22_fndc5_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: NH4Cl
+      id: CHEBI:31206
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Fig. 7m
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht22
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fndc5
+      id: ENSMUSG00000001334
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 8d-f
+  assay: UNRESOLVED:in_vivo_fluorescence_imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RVG-nap-irisin
+      description: RVG29-conjugated PLGA-PEG nanoparticles encapsulating irisin
+    dose:
+      value: 100
+      unit: ug/kg
+    detail: daily intravenous injection after TBI
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Fig. 8g
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RVG-nap-irisin
+      description: RVG29-conjugated PLGA-PEG nanoparticles encapsulating irisin
+    dose:
+      value: 100
+      unit: ug/kg
+    detail: daily intravenous injection after TBI
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Fig. 8h-m
+  assay: UNRESOLVED:neurobehavioral_motor_and_MWM_tests
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RVG-nap-irisin
+      description: RVG29-conjugated PLGA-PEG nanoparticles encapsulating irisin
+    dose:
+      value: 100
+      unit: ug/kg
+    detail: daily intravenous injection after TBI
+    delivery:
+      mode: systemic
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
