@@ -1,0 +1,659 @@
+schema_version: '0.4'
+paper_id: PMC11809377
+models:
+- model_id: m_apoe_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: homozygous germline Apoe knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To examine the expression of TTK in this context, we analyzed mouse atherosclerotic plaques using SMC‐lineage tracing ApoE−/− mice fed a high‐fat diet (HFD).
+- model_id: m_ttk_smc_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: tamoxifen-inducible SMC-specific deletion via Myh11-CreERT2
+  delivery:
+    mode: conditional
+    driver:
+      label: Myh11-CreERT2
+      cell_type:
+      - kind: cell_type
+        label: vascular associated smooth muscle cell
+        id: CL:0000359
+  models_disease: []
+contexts:
+- context_id: ctx_geo_reanalysis
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_carotid
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_aorta_apoe
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult on high-fat diet
+  model_id: m_apoe_ko
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_vsmc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks (passages 4-8)
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_movas
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: immortalized cell line
+  cell_line:
+    kind: cell_line
+    label: MOVAS-1
+    id: CVCL_0F08
+  disease_state: null
+- context_id: ctx_human_carotid
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: vascular associated smooth muscle cell
+    id: CL:0000359
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: UNRESOLVED:differential gene expression reanalysis
+  design: in_silico_reanalysis
+  context_id: ctx_geo_reanalysis
+  reported_n: 4
+  reported_unit: population
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Data S1
+  datasets:
+  - dataset_id: GSE70410
+    repository: GEO
+    use: reused
+    described_as: Transcriptomic dataset of vascular injury / VSMC phenotypic switching reanalyzed for DEGs
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE40637
+    repository: GEO
+    use: reused
+    described_as: Transcriptomic dataset of vascular injury / VSMC phenotypic switching reanalyzed for DEGs
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE164050
+    repository: GEO
+    use: reused
+    described_as: Transcriptomic dataset of vascular injury / VSMC phenotypic switching reanalyzed for DEGs
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE69637
+    repository: GEO
+    use: reused
+    described_as: Transcriptomic dataset of vascular injury / VSMC phenotypic switching reanalyzed for DEGs
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1B, Figure 1C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: Ttk-specific siRNA
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1E, Figure 1F, Figure 1G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1H, Figure 1I, Figure 1J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_apoe
+  reported_n: 14
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Results (Figure S2B, Figure S3E, Figure S3F)
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_carotid
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE43292
+    repository: GEO
+    use: reused
+    described_as: Human carotid atheroma vs intact carotid tissue microarray dataset reanalyzed for IRF1 and TTK expression
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 2A, Figure 2B, Figure 2C, Figure 2D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: PDGF-BB
+      id: ENSMUSG00000000489
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2E, Figure 2F, Figure 2J
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_movas
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2G, Figure 2H
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Irf1
+      id: ENSMUSG00000018899
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2K, Figure 2L
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3A, Figure 3B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: tamoxifen-inducible SMC-specific deletion via Myh11-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3C, Figure 3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: tamoxifen-inducible SMC-specific deletion via Myh11-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3E, Figure 3F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: tamoxifen-inducible SMC-specific deletion via Myh11-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3G, Figure 3H, Figure 3I, Figure 3J
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_apoe
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: tamoxifen-inducible SMC-specific deletion via Myh11-CreERT2
+    delivery:
+      mode: conditional
+      driver:
+        label: Myh11-CreERT2
+        cell_type:
+        - kind: cell_type
+          label: vascular associated smooth muscle cell
+          id: CL:0000359
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 4A, Figure 4B, Figure 4C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4D, Figure 4E, Figure 4F, Figure 4G
+  assay: UNRESOLVED:VSMC functional contractility, proliferation, and migration assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5A, Figure 5B, Figure 5C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Data S3
+- experiment_id: e18
+  locator: Figure 5D, Figure 5E, Figure 5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Data S2
+- experiment_id: e19
+  locator: Figure 5G, Figure 5H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Ctnnd1
+      id: ENSMUSG00000034101
+    detail: p120-T310A phosphorylation-defective mutant
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 6A, Figure 6B, Figure 6C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: SMC-specific AAV9-CMV-DIO-TTK overexpression in Myh11-CreERT2 mice
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 6D, Figure 6E, Figure 6F, Figure 6G
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_apoe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: SMC-specific AAV9-CMV-DIO-TTK overexpression in Myh11-CreERT2 mice
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 7A, Figure 7H, Figure 7I, Figure 7J, Figure 7K
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 7B, Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 7C, Figure 7D, Figure 7E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tegatrabetan (BC2059)
+    dose:
+      value: 40
+      unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 7L
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_vsmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ttk
+      id: ENSMUSG00000038379
+    detail: LV-TTK lentiviral overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 8A, Figure 8B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CFI-402257
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 8C
+  assay: UNRESOLVED:en face Evans blue staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_carotid
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CFI-402257
+    dose:
+      value: 4
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 8D, Figure 8E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_apoe
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CFI-402257
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

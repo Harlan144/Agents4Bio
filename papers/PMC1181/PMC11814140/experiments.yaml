@@ -1,0 +1,521 @@
+schema_version: '0.4'
+paper_id: PMC11814140
+models:
+- model_id: m_u2os_laci
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: mNeonGreen-LacI.NLS
+    detail: PiggyBac-integrated PGK-driven mNeonGreen-LacI.NLS clonal line in U2-OS cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_u2os_laci_cas9
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: mNeonGreen-LacI.NLS
+    detail: PiggyBac-integrated PGK-driven mNeonGreen-LacI.NLS
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Cas9
+    detail: Lentiviral Cas9-Blasticidin clonal expression in U2-OS LacI-mNeonGreen cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_u2os_laci_mcp
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: mNeonGreen-LacI.NLS
+    detail: PiggyBac-integrated PGK-driven mNeonGreen-LacI.NLS
+  - action: overexpression
+    entity:
+      kind: gene
+      label: tandemMCP2-mCherry
+    detail: PiggyBac-integrated UBC-driven tandemMCP2-mCherry for MS2 nascent transcript visualization
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_u2os
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone
+    id: UBERON:0001474
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: U2-OS
+    id: CVCL_0042
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_u2os_laci
+  model_id: m_u2os_laci
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone
+    id: UBERON:0001474
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: U2-OS
+    id: CVCL_0042
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_u2os_laci_cas9
+  model_id: m_u2os_laci_cas9
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone
+    id: UBERON:0001474
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: U2-OS
+    id: CVCL_0042
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_u2os_laci_mcp
+  model_id: m_u2os_laci_mcp
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone
+    id: UBERON:0001474
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: U2-OS
+    id: CVCL_0042
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_bewo
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: placenta
+    id: UBERON:0001987
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: BeWo
+    id: CVCL_0044
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Fig. 1E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV2 LacZ single or dual vector transduction
+    detail: TS.L+R (1e4 VG/cell), HB.L+R (1e4 VG/cell), unsplit LacZ (1e3 or 1e4 VG/cell), or empty capsid; LAFA at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Supplementary Fig. 1G
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: split LacZ vector genome plasmid transfection
+    detail: Plasmids containing split LacZ vector genomes without free ITRs vs unsplit controls
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2A-D
+  assay: OBI:0003661
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 2
+  reported_unit: independent_culture
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: genome-wide Brunello CRISPR-Cas9 knockout library
+    detail: 500x coverage U2-OS Brunello KO library transduced with 5e3 VG/cell HB-L + 5e3 VG/cell HB-R, FACS sorted by MUG at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1195613
+  datasets:
+  - dataset_id: PRJNA1195613
+    repository: NCBI SRA
+    use: deposited
+    described_as: Raw sequencing data from genome-wide Brunello CRISPR knockout screen in U2-OS cells transduced with HB dual AAV2 vectors
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 3B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV2/2.LacO.64 transduction
+    detail: 1e5 VG/cell fixed at 4 hpt and immunostained for gammaH2AX (1139 VG foci analyzed)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 3C
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV2/2.LacO.64 transduction
+    detail: 1e5 VG/cell; ChIP-qPCR for gammaH2AX and H2B vs IgG at 12 and 40 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e06
+  locator: Fig. 3D-E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 2
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV2/2.LacO.64 transduction
+    detail: 1e5 VG/cell fixed at 4 hpt and co-immunostained for BRCA1 and 53BP1 (957 nuclei, 1261 LacI foci)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Supplementary Fig. 3A-D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci_cas9
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: BRCA1
+      id: ENSG00000012048
+    detail: Nucleofection of pooled BRCA1 sgRNAs vs scrambled sgRNA 72 h prior to rAAV2/2.lacO.64.CMV.mScarlet transduction
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 4B-D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: BRCA1
+        id: ENSG00000012048
+    - action: knockdown
+      entity:
+        kind: gene
+        label: RAD51
+        id: ENSG00000051180
+    detail: Individual siRNA knockdown of BRCA1 or RAD51 vs nontargeting siRNA 26 h before 1e5 VG/cell AAV2/2.lacO.CMV.mScarlet; 590 cells/condition plotted at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e09
+  locator: Fig. 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: BRCA1
+        id: ENSG00000012048
+    - action: knockdown
+      entity:
+        kind: gene
+        label: RAD51
+        id: ENSG00000051180
+    - action: treatment
+      entity:
+        kind: chemical
+        label: B02
+    detail: Time course (6-36 h) Western blot of BRCA1, RAD51, and TBP loading control after siRNA or B02
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Fig. 4F-I
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    dose:
+      min: 2
+      max: 10
+      unit: uM
+    detail: Pretreatment with 2 uM or 10 uM B02 vs DMSO, transduced with 1e4 or 1e5 VG/cell AAV2/2.lacO.CMV.mScarlet; 1757 cells/condition plotted at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Supplementary Fig. 3E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    detail: TaqMan qPCR for nuclear rAAV VG copy number at 48 hpt in B02 vs DMSO treated cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Supplementary Fig. 4A-B, F-H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 5000
+  reported_unit: cell
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: BRCA1
+        id: ENSG00000012048
+    - action: knockdown
+      entity:
+        kind: gene
+        label: RAD51
+        id: ENSG00000051180
+    - action: treatment
+      entity:
+        kind: chemical
+        label: B02
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Nu7441
+    detail: DAPI DNA content flow cytometry for G1, S, and G2/M cell cycle proportions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Supplementary Fig. 4C-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV2/2.LacO.64.CMV.mScarlet transduction with EdU S-phase pulse
+    detail: 1e5 VG/cell for 48 h followed by 15 min 10 uM EdU pulse and BRCA1 immunostaining
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Supplementary Fig. 3F-J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: ATM pharmacological inhibitor
+    - action: treatment
+      entity:
+        kind: exposure
+        label: ATR pharmacological inhibitor
+    detail: Pharmacological inhibition of ATM or ATR vs DMSO control during rAAV transduction
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 4K-L
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci_mcp
+  reported_n: 6
+  reported_unit: well
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    detail: Pretreatment with B02 vs DMSO, transduced with 1e5 VG/cell AAV2/2.lacO.CMV.MS2; triplicate wells across biological duplicate (>=902 nuclei/point) at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e16
+  locator: Fig. 5A-C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 5
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    dose:
+      min: 5
+      max: 10
+      unit: uM
+    detail: Pretreatment with 5 uM or 10 uM B02 vs DMSO; transduced with TS.L+R, HB.L+R, or unsplit LacZ AAV2 at multiple doses; 96-well LAFA at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e17
+  locator: Supplementary Fig. 5
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_bewo
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    detail: B02 vs DMSO pretreatment in BeWo trophoblast cells transduced with dual AAV2 vectors
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 5D-F
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Nu7441
+    dose:
+      min: 1.75
+      max: 2.75
+      unit: uM
+    detail: Pretreatment with 1.75 uM or 2.75 uM Nu7441 (DNA-PK inhibitor) vs DMSO; transduced with TS.L+R, HB.L+R, or unsplit LacZ AAV2; 96-well LAFA at 48 hpt
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e19
+  locator: Fig. 5G-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_laci
+  reported_n: 2
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: B02
+    detail: Pretreatment with B02 vs DMSO, transduced with 1e5 VG/cell AAV2/2.lacO.64, immunostained at 48 hpt for RAD51, 53BP1, or BRCA1 (>=931 foci/point)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
