@@ -1,0 +1,1076 @@
+schema_version: '0.4'
+paper_id: PMC12452061
+models:
+- model_id: m_ctnnb1_myc_hdt
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CTNNB1
+      id: ENSG00000168036
+      taxon: NCBITaxon:9606
+    detail: pT3-EF1aH N90-CTNNB1 hydrodynamic tail vein transposon with SB100
+  - action: overexpression
+    entity:
+      kind: gene
+      label: MYC
+      id: ENSG00000136997
+      taxon: NCBITaxon:9606
+    detail: c-myc-PT3EF1a hydrodynamic tail vein transposon with SB100
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: We first tested two aggressive models to study cancer formation in the context of oncogenic drivers by using CTNNB1/MYC
+      and NRASG12V/shp53 mouse models of HCC.
+- model_id: m_nras_shp53_hdt
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NRAS
+      id: ENSG00000213281
+      taxon: NCBITaxon:9606
+    detail: T/Caggs-NRASV12 hydrodynamic tail vein transposon with SB100
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+    detail: pT2/shp53/GFP4 hydrodynamic tail vein transposon with SB100
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: We first tested two aggressive models to study cancer formation in the context of oncogenic drivers by using CTNNB1/MYC
+      and NRASG12V/shp53 mouse models of HCC.
+- model_id: m_tbg_cre_anln_tdt
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: Anlnfl/fl; LSL-tdTomato+/+ treated with retro-orbital AAV-TBG-Cre (1x10^11 gc)
+  delivery:
+    mode: conditional
+    driver:
+      label: AAV-TBG-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_ctnnb1_myc
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_ctnnb1_myc_hdt
+  sex: male
+  age_or_stage: 8 weeks at HDT
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_nras_shp53
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_nras_shp53_hdt
+  sex: male
+  age_or_stage: 8 weeks at HDT
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_den_pb_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2 weeks at DEN, 29 weeks at sacrifice
+  strain_or_population: C3H
+  disease_state: null
+- context_id: ctx_mash_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (6-8 weeks at MASH initiation)
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mash_plasma
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (6-8 weeks at MASH initiation)
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mash_whole
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (6-8 weeks at MASH initiation)
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_baseline_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+  disease_state: healthy
+- context_id: ctx_tbg_cre_lineage
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_tbg_cre_anln_tdt
+  sex: male
+  age_or_stage: 6 weeks at MASH initiation, 40 weeks at sacrifice
+  strain_or_population: C57BL/6J
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A-G
+  assay: UNRESOLVED:survival analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_ctnnb1_myc
+  reported_n: 100
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: 'Subcutaneous GalNAc-siRNA (5 mg/kg q14d) vs PBS (n=14) in CTNNB1/MYC HDT mice: siSmyd3 (14), siPdl1 (14), siCtnnb1
+      (15), siCtrl (14), siAnln (16), siCdk1 (13)'
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 2A, 2C, 2D, 2E (Continuous)
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_nras_shp53
+  reported_n: 64
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: 'Continuous GalNAc-siRNA (4 doses, 5 mg/kg q14d) vs PBS (n=15) in NRASG12V/shp53 mice: siSmyd3 (12), siCdk1 (12),
+      siCtnnb1 (12), siAnln (13)'
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2B, 2C, 2D, 2E (Transient)
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_nras_shp53
+  reported_n: 42
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: transient siSmyd3 (2 doses at 0.5w and 2.5w, 5 mg/kg s.c.)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: transient siCdk1 (2 doses at 0.5w and 2.5w, 5 mg/kg s.c.)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: transient siCtnnb1 (2 doses at 0.5w and 2.5w, 5 mg/kg s.c.)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: transient siAnln (2 doses at 0.5w and 2.5w, 5 mg/kg s.c.)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: 'Transient GalNAc-siRNA (2 doses at 0.5w and 2.5w, 5 mg/kg) vs PBS (n=9) in NRASG12V/shp53 mice: siSmyd3 (10),
+      siCdk1 (8), siCtnnb1 (8), siAnln (7)'
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 3A-E
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_den_pb_liver
+  reported_n: 50
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: 'Nine GalNAc-siRNA doses (5 mg/kg q14d) vs PBS (n=10) in DEN/PB C3H mice: siCtnnb1 (9), siSmyd3 (11), siCdk1 (10),
+      siAnln (10)'
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 3F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_den_pb_liver
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Glutamine synthetase (GS) immunofluorescence in DEN/PB liver sections
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 4A-E
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 154
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Biweekly GalNAc-siRNA (5 mg/kg from 4w to 38w) vs PBS in WD+sugar water+CCl4 MASH mice at 39w (n=21-23/group)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 4F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 67
+  reported_unit: event
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: 'H&E histological classification of 67 liver nodules (PBS: 20, siCtnnb1: 15, siAnln: 32) at 39w in MASH mice'
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 5A
+  assay: UNRESOLVED:organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 66
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Liver-to-body-weight ratio at 23w MASH (PBS n=7, siSmyd3 n=9, others n=10)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 5B, 5C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 34
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Blinded pathologist H&E scoring of hepatic steatosis and rodent NAS at 23w MASH (PBS n=4, others n=5)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 5D
+  assay: OBI:0000721
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_whole
+  reported_n: 66
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Intraperitoneal GTT (16 h fast) at 23w MASH (PBS n=7, siSmyd3 n=9, others n=10)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 5E-G
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_plasma
+  reported_n: 66
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Smyd3
+        id: ENSMUSG00000055067
+      detail: siSmyd3 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: treatment
+      entity:
+        kind: exposure
+        label: siCtrl
+      detail: GalNAc-conjugated luciferase-targeting control siRNA, 5 mg/kg s.c. every 14 days
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cd274 (Pdl1)
+        id: ENSMUSG00000016496
+      detail: siPdl1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cdk1
+        id: ENSMUSG00000019942
+      detail: siCdk1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ctnnb1
+        id: ENSMUSG00000006932
+      detail: siCtnnb1 (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Anln
+        id: ENSMUSG00000036777
+      detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+      dose:
+        value: 5
+        unit: mg/kg
+    detail: Plasma triglycerides, NEFA, cholesterol, and non-fasting insulin at 23w MASH (PBS n=7, siSmyd3 n=9, others n=10)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 5H
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: siAnln (GalNAc-conjugated siRNA, 5 mg/kg s.c. every 14 days)
+    dose:
+      value: 5
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 6A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_baseline_hep
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: Alb-Cre-mediated liver-specific embryonic Anln deletion (Alb-Cre-/+; Anlnfl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 6C
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_plasma
+  reported_n: 37
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: Alb-Cre-mediated liver-specific embryonic Anln deletion (Alb-Cre-/+; Anlnfl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 6D (Body weight)
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_whole
+  reported_n: 37
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: Alb-Cre-mediated liver-specific embryonic Anln deletion (Alb-Cre-/+; Anlnfl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 6D-F
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 37
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: Alb-Cre-mediated liver-specific embryonic Anln deletion (Alb-Cre-/+; Anlnfl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 6I
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_whole
+  reported_n: 49
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: AAV-TBG-Cre-mediated hepatocyte-specific adult Anln deletion (1x10^11 gc retro-orbital)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 6J
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_plasma
+  reported_n: 49
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: AAV-TBG-Cre-mediated hepatocyte-specific adult Anln deletion (1x10^11 gc retro-orbital)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 6K, 6L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 49
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: AAV-TBG-Cre-mediated hepatocyte-specific adult Anln deletion (1x10^11 gc retro-orbital)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 6M
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 49
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: AAV-TBG-Cre-mediated hepatocyte-specific adult Anln deletion (1x10^11 gc retro-orbital)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 6N, 6O
+  assay: UNRESOLVED:macroscopic liver tumor and weight quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_mash_liver
+  reported_n: 49
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Anln
+      id: ENSMUSG00000036777
+    detail: AAV-TBG-Cre-mediated hepatocyte-specific adult Anln deletion (1x10^11 gc retro-orbital)
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 6P, 6Q
+  assay: UNRESOLVED:fluorescence lineage-tracing tumor quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_tbg_cre_lineage
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

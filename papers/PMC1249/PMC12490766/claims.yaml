@@ -1,0 +1,1352 @@
+schema_version: '0.4'
+paper_id: PMC12490766
+claims:
+- claim_id: PMC12490766.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: histamine
+      id: CHEBI:18295
+    dose:
+      min: 0.5
+      max: 100
+      unit: uM
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: increase
+  context_id: ctx_v1_slice_wt
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: dose_response
+    dose:
+      min: 0.5
+      max: 100
+      unit: uM
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    p_value: 4.0e-05
+    max_delta_0_5uM: 0.3
+    max_delta_5uM: 0.9
+    max_delta_100uM: 4.0
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 1C-E
+    quote: We found that all HA concentrations triggered an increase in Δ pixels active compared to baseline (Fig 1D) and
+      observed dose-dependent relationships for both maximum Δ pixels active and AUC (Fig 1E).
+  notes: In acute V1 slices with 1 uM TTX (8, 5, and 9 slices for 0.5, 5, and 100 uM HA), max delta pixels active (0.5 vs
+    100 uM p=0.00004; 5 vs 100 uM p=0.001) and 2-min AUC (0.5 vs 5 uM p=0.009; 0.5 vs 100 uM p=0.00004) increased dose-dependently.
+- claim_id: PMC12490766.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: histamine
+      id: CHEBI:18295
+    dose:
+      value: 0.5
+      unit: uM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: astrocyte Ca2+ event amplitude and duration
+  direction: 'null'
+  context_id: ctx_v1_slice_wt
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: pre-HA baseline
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: 0.5 μM HA did not affect amplitude or duration and only triggered a small increase in event area, while 5 and 100
+      μM clearly increased all three event metrics (S1C Fig).
+  notes: 0.5 uM HA did not affect discrete Ca2+ event amplitude or duration (only triggering a small increase in event area),
+    whereas 5 and 100 uM HA increased amplitude, duration, and area (S1C Fig).
+- claim_id: PMC12490766.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: chlorphenamine
+      id: CHEBI:52010
+    dose:
+      value: 50
+      unit: uM
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: decrease
+  context_id: ctx_v1_slice_wt
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: histamine
+        id: CHEBI:18295
+      dose:
+        value: 50
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: 50 uM HA without H1R antagonist (7 slices each)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0002
+    no_antagonist_mean: 3.7
+    antagonist_mean: 0.09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 2B-D
+    quote: Inhibition of H1R completely abolished the HA-triggered astrocyte Ca2+ response (Fig 2B-2D), including HA-triggered
+      increases in Ca2+ event amplitude, duration, and area (Fig 2E), suggesting that HA-triggered astrocyte Ca2+ is mediated
+      by H1R with little-to-no contribution by H2R or H3R.
+  notes: H1R antagonist chlorpheniramine (50 uM) abolished 50 uM HA-triggered max delta pixels active (0.09 +/- 0.04 vs 3.7
+    +/- 1.4, p=0.0002, one-sided Wilcoxon rank-sum).
+- claim_id: PMC12490766.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: histamine
+      id: CHEBI:18295
+    dose:
+      value: 50
+      unit: uM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: astrocyte Ca2+ event amplitude, duration, and area
+  direction: increase
+  context_id: ctx_v1_slice_wt
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  - role: abolished_by
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: chlorphenamine
+        id: CHEBI:52010
+      dose:
+        value: 50
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: pre-HA baseline
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.001
+    p_duration: 0.01
+    p_area: 0.02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 2E
+    quote: Inhibition of H1R completely abolished the HA-triggered astrocyte Ca2+ response (Fig 2B-2D), including HA-triggered
+      increases in Ca2+ event amplitude, duration, and area (Fig 2E), suggesting that HA-triggered astrocyte Ca2+ is mediated
+      by H1R with little-to-no contribution by H2R or H3R.
+  notes: Without antagonist, 50 uM HA increased event amplitude (p=0.001), duration (p=0.01), and area (p=0.02, permutation
+    test); all three increases were abolished with 50 uM chlorpheniramine.
+- claim_id: PMC12490766.c05
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: rna
+    label: Hrh1
+    id: ENSMUSG00000053004
+  direction: decrease
+  context_id: ctx_v1_fixed
+  comparison:
+    type: two_group
+    comparator:
+      label: WT (S100b+/RFP-) astrocytes (n = 28 soma, 3 mice)
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    cko_mean_puncta: 0.46
+    wt_mean_puncta: 2.52
+    cko_pct_positive: 36
+    wt_pct_positive: 77
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 3C,D
+    quote: cKO soma (RFP+; n = 28 soma from 8 sections; N = 3 mice) had a mean of 0.46 puncta and a 36% probability of >0
+      H1R puncta. WT soma (S100β+/RFP−; n = 28 soma from 8 sections; N = 3 mice) had a mean of 2.52 puncta and a 77% probability
+      of >0 H1R puncta.
+  notes: RNAscope in H1Rfl/fl V1 cortex showed Cre-RFP+ astrocyte soma had 0.46 Hrh1 mRNA puncta (36% >0 puncta) vs 2.52 puncta
+    (77% >0 puncta) in WT S100b+/RFP- soma.
+- claim_id: PMC12490766.c06
+  subject:
+    kind: other
+    label: AAV5-GFAP(0.7)-RFP-T2A-iCre
+    description: GFAP promoter-driven Cre-RFP virus
+  predicate: expressed_in
+  object:
+    kind: cell_type
+    label: neuron
+    id: CL:0000540
+  direction: absent
+  context_id: ctx_v1_fixed
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    mean_rfp_pixel_pct: 96
+    mean_neun_pixel_pct: 7
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 3E,F
+    quote: On average, 7% of the pixels in individual RFP+ soma were NeuN+, while 96% of pixels were RFP+, with some NeuN
+      and RFP overlap coming from different z-planes (see S2A-S2C Fig). These results demonstrate overall lack of neuronal
+      Cre-RFP expression, which confirms our observation that RFP+ cells consistently exhibited astrocytic morphology (Fig
+      3B, 3C, and 3E).
+  notes: Across 57 Cre-RFP+ somata (6 sections, 3 mice), mean RFP+ pixel coverage was 96% vs 7% NeuN+ overlap (partially from
+    distinct z-planes), confirming astrocytic specificity and lack of neuronal Cre-RFP expression.
+- claim_id: PMC12490766.c07
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: decrease
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: histamine
+        id: CHEBI:18295
+      dose:
+        value: 50
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: within-slice WT (RFP-) astrocytes (9 slices, 3 mice)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.002
+    wt_mean_pct_roi: 21.4
+    cko_mean_pct_roi: 3.2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4B,D
+    quote: This effect was almost completely abolished in cKO astrocytes (Fig 4B and 4D), which showed a comparatively small
+      increase in % ROI active (~20% in WT versus ~2% in cKO cells; S3C Fig).
+  notes: Post-50 uM HA max delta %ROI active fell from 21.4 +/- 4.8% in WT astrocytes to 3.2 +/- 0.4% in paired H1R cKO astrocytes
+    (p=0.002, one-sided paired Wilcoxon test).
+- claim_id: PMC12490766.c08
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: increase
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: histamine
+        id: CHEBI:18295
+      dose:
+        value: 50
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: noradrenaline
+        id: CHEBI:33569
+      dose:
+        value: 10
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: within-slice WT astrocytes exposed to 50 uM HA then 10 uM NE (9 slices, 3 mice)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.002
+    wt_mean_pct_roi: 24.0
+    cko_mean_pct_roi: 59.1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4B,D
+    quote: However, neighboring WT astrocytes exhibited attenuated responses to NE after HA stimulation (Fig 4B and 4D).
+  notes: When 10 uM NE was applied after 50 uM HA, H1R cKO astrocytes exhibited much larger Ca2+ responses (59.1 +/- 5.0%
+    ROI active) than WT astrocytes (24.0 +/- 3.6%, p=0.002).
+- claim_id: PMC12490766.c09
+  subject:
+    kind: measured_outcome
+    label: WT/cKO NE-triggered Ca2+ response ratio
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: inter-stimulus interval between HA and NE addition
+    unit: minutes
+  direction: 'null'
+  context_id: ctx_v1_slice_mosaic
+  comparison:
+    type: continuous
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.74
+    r_squared: 0.02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4E
+    quote: Displayed R2- and p-values indicate no correlation.
+  notes: Across 10-20 min intervals separating HA and NE addition, WT/cKO NE response ratio showed no correlation with inter-stimulus
+    time (R^2 = 0.02, p = 0.74), arguing against transient ER Ca2+ store exhaustion.
+- claim_id: PMC12490766.c10
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: NE-triggered maximum delta %ROI active (AQuA)
+  direction: 'null'
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: noradrenaline
+        id: CHEBI:33569
+      dose:
+        value: 10
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: within-slice WT astrocytes in HA-naive slices (5 slices, 2 mice)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    wt_mean_pct_roi: 38.0
+    cko_mean_pct_roi: 43.8
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 4C,F
+    quote: This could be due to exhaustion of Ca2+ stores since we saw no genotype-specific difference in NE-triggered % ROI
+      activated when slices were not previously stimulated with HA (Fig 4C and 4F; S4 Video).
+  notes: In slices not pre-exposed to HA, %ROI active after 10 uM NE did not differ significantly between WT (38.0 +/- 9.9%)
+    and cKO (43.8 +/- 8.8%), though cell-wide delta F/F0 AUC was larger in cKO (Fig 5F,G).
+- claim_id: PMC12490766.c11
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: decrease
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: histamine
+        id: CHEBI:18295
+      dose:
+        value: 0.5
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: WT astrocytes (35 WT vs 29 cKO cells, 8 slices, 3 mice)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.002
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 5C,E
+    quote: As expected, we found that WT astrocytes responded to 0.5 μM HA while cKO astrocytes did not (Fig 5C-5E).
+  notes: Normalized delta F/F0 AUC (60 s post - 30 s pre 0.5 uM HA) was significantly lower in cKO than WT astrocytes (p =
+    0.002, one-sided Wilcoxon rank-sum).
+- claim_id: PMC12490766.c12
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: increase
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: histamine
+        id: CHEBI:18295
+      dose:
+        value: 0.5
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: noradrenaline
+        id: CHEBI:33569
+      dose:
+        value: 10
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: WT astrocytes after 0.5 uM HA followed by 10 uM NE (35 WT vs 29 cKO cells)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.0003
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 5C-E
+    quote: Both genotypes responded to 10 μM NE, but Ca²⁺ elevations were larger in cKO astrocytes relative to WT (Fig 5C-5E).
+  notes: Following low (0.5 uM) HA, 10 uM NE evoked larger cell-wide delta F/F0 AUC in H1R cKO than WT astrocytes (p = 0.0003),
+    even in WT cells with minimal HA response (WT R^2 = 0.07, cKO R^2 = 0.001).
+- claim_id: PMC12490766.c13
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: pathway_or_process
+    label: calcium-mediated signaling
+    id: GO:0019722
+  direction: increase
+  context_id: ctx_v1_slice_mosaic
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: noradrenaline
+        id: CHEBI:33569
+      dose:
+        value: 10
+        unit: uM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tetrodotoxin
+        id: CHEBI:9506
+      dose:
+        value: 1
+        unit: uM
+  comparison:
+    type: two_group
+    comparator:
+      label: WT astrocytes stimulated with 10 uM NE alone (24 WT vs 47 cKO cells, 5 slices, 2 mice)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 0.02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 5F,G
+    quote: In this case, cKO astrocytes exhibited larger NE-triggered Ca2+ responses as measured by ΔF/F (Fig 5F-5G), confirming
+      that HA-stimulated Ca2+ store depletion does not drive the genotype-specific differences in NE responses.
+  notes: Even without prior HA exposure, H1R cKO astrocytes showed larger cell-wide delta F/F0 AUC responses to 10 uM NE than
+    WT astrocytes (p = 0.02, one-sided Wilcoxon rank-sum), implicating constitutive H1R activity.
+- claim_id: PMC12490766.c14
+  subject:
+    kind: measured_outcome
+    label: in vivo cortical astrocyte Ca2+ peak frequency
+  predicate: differs_between
+  object:
+    kind: other
+    label: wakefulness
+    description: wake behavioral state
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: NREM and REM sleep (WT and cKO mice)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 1.2e-06
+    p_wt_wake_vs_rem: 0.00012
+    p_cko_wake_vs_nrem: 3.0e-09
+    p_cko_wake_vs_rem: 3.0e-09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6D
+    quote: Consistent with published cortical data, both genotypes exhibited increased astrocyte Ca2+ peak frequency during
+      wake relative to NREM and REM (Fig 6D).
+  notes: Both WT (N=7) and cKO (N=9) mice had higher astrocyte jRGECO peak frequency during wake than NREM or REM.
+- claim_id: PMC12490766.c15
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: in vivo cortical astrocyte Ca2+ peak frequency during wake
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice during wake (0.34 peaks/min; N = 7 WT, 9 cKO)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.03
+    cko_median_peaks_per_min: 0.44
+    wt_median_peaks_per_min: 0.34
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6D
+    quote: We found that cKO peak frequency during wake was higher than WT (0.44 versus 0.34 peaks/min).
+- claim_id: PMC12490766.c16
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: in vivo cortical astrocyte Ca2+ peak frequency during REM sleep
+  direction: decrease
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice during REM sleep (0.07 peaks/min)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.03
+    cko_median_peaks_per_min: 0.0
+    wt_median_peaks_per_min: 0.07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6D
+    quote: In contrast, cKO exhibited lower REM-specific peak frequency than WT (0 versus 0.07 peaks/min), although this effect
+      was driven by just 3/16 WT recordings.
+  notes: Driven by 3 of 16 WT recordings; overall REM bouts with detectable Ca2+ peaks were rare (10/69 WT, 2/114 cKO).
+- claim_id: PMC12490766.c17
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: in vivo cortical astrocyte Ca2+ peak amplitude
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice during wake (3.4 vs 3.7) and NREM (2.8 vs 3.1)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    wt_wake_amp: 3.4
+    cko_wake_amp: 3.7
+    wt_nrem_amp: 2.8
+    cko_nrem_amp: 3.1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6E
+    quote: Ca2+ peak amplitude was higher during wake (3.4 WT; 3.7 cKO) relative to NREM sleep (2.8 WT; 3.1 cKO) with no significant
+      differences between genotypes.
+  notes: Peak amplitude was higher during wake than NREM in both WT (p=0.01) and cKO (p=0.02), with no significant genotype
+    difference.
+- claim_id: PMC12490766.c18
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: in vivo astrocyte Ca2+ elevation at NREM-to-wake transition (60 s AUC)
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice at NREM-to-wake transition
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6G
+    quote: Surprisingly, since H1R is required for HA-triggered astrocyte Ca2+ in slices, we found that the cKO exhibited
+      larger Ca2+ elevations at wake-onset, as measured by area under the curve (AUC) during the first 60 s of wakefulness
+      (Fig 6G).
+- claim_id: PMC12490766.c19
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: astrocyte Ca2+ dynamics at wake-NREM, NREM-REM, and REM-wake transitions
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice across non-NREM-to-wake state transitions
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 6F,H,I
+    quote: We did not observe any genotype-specific differences in Ca2+ activity around NREM-to-REM (Fig 6H) or REM-to-wake
+      transitions (Fig 6I).
+  notes: No significant genotype differences in 60 s post-transition jRGECO AUC at wake-to-NREM (Fig 6F), NREM-to-REM (Fig
+    6H), or REM-to-wake (Fig 6I) transitions.
+- claim_id: PMC12490766.c20
+  subject:
+    kind: chemical
+    label: adenosine
+    id: CHEBI:16335
+  predicate: differs_between
+  object:
+    kind: other
+    label: wakefulness
+    description: wake behavioral state
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: NREM and REM sleep
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.004
+    p_cko_wake_vs_sleep: 0.01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7B,C
+    quote: For both WT and cKO animals, GRAB-Ado levels in cortex were high during wake and low during NREM and REM sleep
+      according to the distribution of z-scored GRAB-Ado fluorescence (Fig 7B and 7C), consistent with measurements in basal
+      forebrain using GRAB-Ado [55,72].
+  notes: Cortical extracellular GRAB-Ado z-scores were higher during wake than NREM or REM in both WT (p=0.004, N=5) and H1R
+    cKO (p=0.01, N=4) mice.
+- claim_id: PMC12490766.c21
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: chemical
+    label: adenosine
+    id: CHEBI:16335
+  direction: decrease
+  context_id: ctx_v1_in_vivo_photometry
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: REM sleep
+      description: rapid eye movement sleep state
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice during REM sleep (N = 5 WT, 4 cKO)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7C
+    quote: Differences between the two genotypes were observed during REM sleep, with cKO mice exhibiting lower overall GRAB-Ado
+      levels relative to WT (Fig 7C).
+  notes: During REM sleep, cortical extracellular GRAB-Ado z-scores were significantly lower in H1R cKO than WT (p=0.03),
+    and in cKO mice REM GRAB-Ado was also lower than NREM (p=0.01).
+- claim_id: PMC12490766.c22
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cortical adenosine dynamics at NREM-wake and wake-NREM transitions
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice (200 s post-transition AUC)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7D,E
+    quote: As expected, GRAB-Ado increased at NREM-to-wake (Fig 7D) and decreased at wake-to-NREM (Fig 7E) with no differences
+      between genotypes, as shown by comparison of AUC during the 200 s post-transition period (Fig 7D and 7E, right).
+- claim_id: PMC12490766.c23
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cortical extracellular adenosine (GRAB-Ado) AUC at NREM-to-REM transition
+  direction: decrease
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice (60 s post-transition AUC)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.004
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7F
+    quote: While both genotypes exhibited GRAB-Ado decreases at NREM-to-REM transitions, the cKO mice exhibited larger decreases
+      in GRAB-Ado levels (Fig 7F) as shown by comparison of AUC during the 60 s post-transition period (Fig 7F, right).
+  notes: H1R cKO mice exhibited a larger drop (more negative 60 s AUC) in cortical extracellular GRAB-Ado at NREM-to-REM transitions
+    than WT (p = 0.004).
+- claim_id: PMC12490766.c24
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: cortical extracellular adenosine (GRAB-Ado) AUC at REM-to-wake transition
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT mice (30 s post-transition AUC)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 7G
+    quote: We found that cKO mice exhibited a larger increase in GRAB-Ado at wake-onset following REM relative to WT as measured
+      by comparison of AUC during 30 s post-transition period (Fig 7G, right).
+  notes: H1R cKO mice exhibited a larger rebound rise in GRAB-Ado during the 30 s following REM-to-wake transition than WT
+    (p = 0.03).
+- claim_id: PMC12490766.c25
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: percentage of time spent awake
+  direction: increase
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice (N = 7 WT, 5 cKO)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value: 0.04
+    cko_mean_pct: 67.3
+    wt_mean_pct: 59.3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 8B
+    quote: Considering the wake-promoting effects of H1R, we were surprised to find that cKO mice spent more time awake compared
+      to WT, 67.3% and 59.3% time awake, respectively (Fig 8B).
+- claim_id: PMC12490766.c26
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: percentage of time spent in REM sleep
+  direction: decrease
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice (N = 7 WT, 5 cKO)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value: 0.02
+    cko_mean_pct: 1.71
+    wt_mean_pct: 3.56
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 8B
+    quote: 'We also found that cKO spent less time in REM sleep: 1.71% versus 3.56% in WT (Fig 8B).'
+- claim_id: PMC12490766.c27
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: percentage of time spent in NREM sleep
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice (37.2% WT vs 31.0% cKO)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    wt_mean_pct: 37.2
+    cko_mean_pct: 31.0
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig 8B
+  notes: Percentage of recording time spent in NREM sleep did not differ significantly between cKO (31.0 +/- 2.4%) and WT
+    (37.2 +/- 2.7%).
+- claim_id: PMC12490766.c28
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: REM sleep bout frequency
+    unit: bouts/hour
+  direction: decrease
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice (1.42 bouts/hr)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value: 0.05
+    cko_mean: 0.9
+    wt_mean: 1.42
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 8C
+    quote: This genotype-specific difference in REM sleep time coincided with decreased REM bout frequency; cKO mice exhibited
+      0.90 bouts/hour and WT exhibited 1.42 bouts/hour (Fig 8C), but no significant difference in REM bout durations (Fig
+      8D, WT = 1.58 min, cKO = 1.15 min).
+  notes: REM bout frequency was lower in ipsilateral H1R cKO (0.90 bouts/hr) vs WT (1.42 bouts/hr; Fig 8C prints p=0.05).
+- claim_id: PMC12490766.c29
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: wake, NREM, and REM bout durations
+    unit: minutes
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    wt_rem_min: 1.58
+    cko_rem_min: 1.15
+    wt_wake_min: 8.4
+    cko_wake_min: 9.8
+    wt_nrem_min: 6.6
+    cko_nrem_min: 6.1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 8D
+    quote: This genotype-specific difference in REM sleep time coincided with decreased REM bout frequency; cKO mice exhibited
+      0.90 bouts/hour and WT exhibited 1.42 bouts/hour (Fig 8C), but no significant difference in REM bout durations (Fig
+      8D, WT = 1.58 min, cKO = 1.15 min). The two genotypes also showed similar individual bout durations for wake and NREM
+      states, with means of 9.10 and 6.34 min, respectively (Fig 8D).
+- claim_id: PMC12490766.c30
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cortical EEG delta, theta, and sigma band power
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_ipsi_eeg
+  comparison:
+    type: two_group
+    comparator:
+      label: sham-injected WT H1Rfl/fl mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig 8E,F
+    quote: We saw no genotype-specific differences in band power during wake, NREM, or REM (Fig 8F).
+  notes: No significant differences in 1-20 Hz PSD or % band power for delta (1-4 Hz), theta (6-10 Hz), or sigma (10-15 Hz)
+    during wake, NREM, or REM (one-sided Wilcoxon rank-sum with Benjamini-Hochberg correction).
+- claim_id: PMC12490766.c31
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: percentage of time in wake, NREM, and REM sleep
+  direction: 'null'
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT photometry mice (N = 7 WT, 9 cKO)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: First, these contralateral cKO mice did not exhibit changes in percent time in wake, NREM, or REM states relative
+      to WT (S7B Fig) and they did not exhibit the decrease in REM bout frequency that we saw in ipsilateral cKO mice (Fig
+      8C).
+  notes: Unlike the ipsilateral EEG cohort, contralateral photometry cKO mice did not show significant changes in % time in
+    wake/NREM/REM or REM bout frequency (S7B Fig).
+- claim_id: PMC12490766.c32
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: wake bout frequency and REM bout duration (contralateral photometry cohort)
+  direction: decrease
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT photometry mice (N = 7 WT, 9 cKO)
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: Instead, contralateral cKO mice exhibited fewer wake bouts per hour relative to their WT counterparts (S7C Fig).
+      They also exhibited shorter REM and longer wake bout durations relative to WT (S7D Fig).
+  notes: Contralateral photometry H1R cKO mice exhibited fewer wake bouts/hour and shorter REM bout durations (S7C,D Fig).
+- claim_id: PMC12490766.c33
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hrh1
+      id: ENSMUSG00000053004
+    detail: astrocyte-specific conditional knockout via AAV-GFAP-Cre in V1 of H1Rfl/fl mice
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: wake bout duration (contralateral photometry cohort)
+  direction: increase
+  context_id: ctx_v1_in_vivo_photometry
+  comparison:
+    type: two_group
+    comparator:
+      label: WT photometry mice (N = 7 WT, 9 cKO)
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: text
+  locator:
+    section: Results
+    quote: They also exhibited shorter REM and longer wake bout durations relative to WT (S7D Fig).
