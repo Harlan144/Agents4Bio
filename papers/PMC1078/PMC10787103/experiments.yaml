@@ -1,0 +1,1008 @@
+schema_version: '0.4'
+paper_id: PMC10787103
+models:
+- model_id: m_mouse_circlarp1b_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of Larp1b intron 4 B1 repeats (circLARP1B-/-)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_mouse_den_hcc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: diethylnitrosamine
+      id: CHEBI:34873
+    dose:
+      value: 20
+      unit: mg/kg
+    detail: DEN (20 mg/kg at 2 weeks) followed by biweekly TCPOBOP (3 mg/kg) for 18 weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: To examine physiological roles of circLARP1B in HCC at the whole organismal level, we induced HCC in mice with diethylnitrosamine (DEN), which is well established to cause severe liver damage and eventually hepatocarcinogenesis (Figure 8a).[ 70 ]
+contexts:
+- context_id: ctx_hcc_patient
+  taxon: NCBITaxon:9606
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+- context_id: ctx_plc
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: PLC/PRF/5
+    id: CVCL_0485
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adult
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: Hep-G2
+    id: CVCL_0027
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adolescent
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+- context_id: ctx_hepa16
+  taxon: NCBITaxon:10090
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_cell_line
+  sex: female
+  age_or_stage: adult
+- context_id: ctx_mm_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-11 weeks old
+- context_id: ctx_mm_ko_liver
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_circlarp1b_ko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8-11 weeks old
+- context_id: ctx_mm_hcc_liver
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_den_hcc
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 20 weeks old (18 weeks post-DEN)
+- context_id: ctx_mm_hcc_lung
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_den_hcc
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 20 weeks old (18 weeks post-DEN)
+- context_id: ctx_mm_hcc_serum
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_den_hcc
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 20 weeks old (18 weeks post-DEN)
+experiments:
+- experiment_id: e01
+  locator: Figure 1a
+  assay: EFO:0008896
+  design: case_control
+  context_id: ctx_hcc_patient
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE217403
+  datasets:
+  - dataset_id: GSE217403
+    repository: GEO
+    use: deposited
+    described_as: rRNA-depleted RNA-seq of HCC specimens and HNRNPD RIP-seq in PLC cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1b-d
+  assay: OBI:0000911
+  design: cross_sectional
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1d-e
+  assay: EFO:0009918
+  design: cross_sectional
+  context_id: ctx_mm_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1f
+  assay: EFO:0009918
+  design: case_control
+  context_id: ctx_hcc_patient
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1g-j, 10f-g
+  assay: OBI:0000911
+  design: retrospective_cohort
+  context_id: ctx_hcc_patient
+  reported_n: 90
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 2c, 2l
+  assay: UNRESOLVED:Transwell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure S2b-d
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 2e-f, 2h-i
+  assay: OBI:0003782
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: M8CM5D
+  datasets:
+  - dataset_id: M8CM5D
+    repository: Metabolomics Workbench
+    use: deposited
+    described_as: Untargeted metabolomics, lipidomics, and 13C metabolic flux data in WT and circLARP1B-Def PLC cells
+    source_kind: repository
+    locatable: true
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 2g, 2k
+  assay: UNRESOLVED:Nile red lipid droplet fluorescence staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 2j, S2h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure S2f, S2i
+  assay: UNRESOLVED:Seahorse oxygen consumption rate assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e13
+  locator: Figure 3a-c, 3g, S4b
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3d-e
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3h-i
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_plc
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3j, 6k
+  assay: UNRESOLVED:in vitro RNA-protein binding and competition assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 3
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure S5c-e
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HNRNPD
+      id: ENSG00000138668
+    detail: siRNA against HNRNPD or shRNA against circLARP1B
+    delivery:
+      mode: in_culture
+- experiment_id: e18
+  locator: Figure 4a, 4d
+  assay: UNRESOLVED:Transwell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: wild-type circLARP1B overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e19
+  locator: Figure 4b, 4e
+  assay: UNRESOLVED:Nile red lipid droplet fluorescence staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: wild-type circLARP1B overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e20
+  locator: Figure 4c, 4f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: wild-type circLARP1B overexpression
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 5a-e
+  assay: EFO:0005310
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE217403
+  datasets:
+  - dataset_id: GSE217403
+    repository: GEO
+    use: deposited
+    described_as: rRNA-depleted RNA-seq of HCC specimens and HNRNPD RIP-seq in PLC cells
+    source_kind: repository
+    locatable: true
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (LARP1B)
+      id: ENSG00000138709
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of LARP1B intron 4 Alu repeats (circLARP1B-Def)
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Figure 5f
+  assay: UNRESOLVED:Transwell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: LKB1 (STK11)
+      id: ENSG00000118046
+    detail: LKB1 overexpression in circLARP1B-overexpressing PLC cells
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Figure 5g
+  assay: UNRESOLVED:Nile red lipid droplet fluorescence staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: LKB1 (STK11)
+      id: ENSG00000118046
+    detail: LKB1 overexpression in circLARP1B-overexpressing PLC cells
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 5h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: LKB1 (STK11)
+      id: ENSG00000118046
+    detail: LKB1 overexpression in circLARP1B-overexpressing PLC cells
+    delivery:
+      mode: in_culture
+- experiment_id: e25
+  locator: Figure 5i
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_hcc_patient
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 6a, 6g
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HNRNPD
+      id: ENSG00000138668
+    detail: siHNRNPD or circLARP1B-Def actinomycin D mRNA stability chase
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Figure 6b, 6h, 6m
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HNRNPD
+      id: ENSG00000138668
+    detail: siHNRNPD, circLARP1B-Def, or ODN-AS treatment in PLC cells
+    delivery:
+      mode: in_culture
+- experiment_id: e28
+  locator: Figure 6c, 6i
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hnrnpd
+      id: ENSMUSG00000000568
+    detail: siHnrnpd or shcircLARP1B actinomycin D chase in Hepa1-6 cells
+    delivery:
+      mode: in_culture
+- experiment_id: e29
+  locator: Figure 6d, 6j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hnrnpd
+      id: ENSMUSG00000000568
+    detail: siHnrnpd or shcircLARP1B in Hepa1-6 cells
+    delivery:
+      mode: in_culture
+- experiment_id: e30
+  locator: Figure 6e-f, 6l
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: ctx_plc
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HNRNPD
+      id: ENSG00000138668
+    detail: siHNRNPD (eIF4E/eIF4G1 RIP) or ODN-AS (HNRNPD RIP) in PLC cells
+    delivery:
+      mode: in_culture
+- experiment_id: e31
+  locator: Figure 7b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_ko_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7c, 7g
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_ko_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lkb1 (Stk11)
+      id: ENSMUSG00000003068
+    detail: hepatocyte-directed AAV8-shLkb1
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e33
+  locator: Figure 7d-f, 7h-i
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_ko_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lkb1 (Stk11)
+      id: ENSMUSG00000003068
+    detail: hepatocyte-directed AAV8-shLkb1
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e34
+  locator: Figure 8b, 8j
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of Larp1b intron 4 B1 repeats (circLARP1B-/-)
+    delivery:
+      mode: germline
+- experiment_id: e35
+  locator: Figure 8c
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_lung
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of Larp1b intron 4 B1 repeats (circLARP1B-/-)
+    delivery:
+      mode: germline
+- experiment_id: e36
+  locator: Figure 8d, 8k-l
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of Larp1b intron 4 B1 repeats (circLARP1B-/-)
+    delivery:
+      mode: germline
+- experiment_id: e37
+  locator: Figure 8e-i
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_serum
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: CRISPR/Cas9 deletion of Larp1b intron 4 B1 repeats (circLARP1B-/-)
+    delivery:
+      mode: germline
+- experiment_id: e38
+  locator: Figure 9b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: hepatocyte-directed AAV8-shcircLARP1B
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e39
+  locator: Figure 9c, 9k
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: hepatocyte-directed AAV8-shcircLARP1B
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e40
+  locator: Figure 9d
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_lung
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: hepatocyte-directed AAV8-shcircLARP1B
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e41
+  locator: Figure 9e, 9l-m
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: hepatocyte-directed AAV8-shcircLARP1B
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e42
+  locator: Figure 9f-j
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_serum
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: rna
+      label: circLARP1B (Larp1b)
+      id: ENSMUSG00000025762
+      form:
+        isoform: circLARP1B (exons 2-4)
+    detail: hepatocyte-directed AAV8-shcircLARP1B
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e43
+  locator: Figure 10a, 10d
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lkb1 (Stk11)
+      id: ENSMUSG00000003068
+    detail: hepatocyte-directed AAV8-shLkb1
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e44
+  locator: Figure 10b
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_lung
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lkb1 (Stk11)
+      id: ENSMUSG00000003068
+    detail: hepatocyte-directed AAV8-shLkb1
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
+- experiment_id: e45
+  locator: Figure 10c, 10e
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm_hcc_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Lkb1 (Stk11)
+      id: ENSMUSG00000003068
+    detail: hepatocyte-directed AAV8-shLkb1
+    dose:
+      value: 1000000000000.0
+      unit: vg/mouse
+    delivery:
+      mode: systemic
