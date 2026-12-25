@@ -1,0 +1,585 @@
+schema_version: '0.4'
+paper_id: PMC12150055
+models:
+- model_id: m_dko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nmnat2
+      id: ENSMUSG00000042751
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_sarm1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_sarmopathy
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Nmnat2
+      id: ENSMUSG00000042751
+    detail: compound heterozygous hypomorphic V98M/R232Q mutations
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: peripheral neuropathy
+      id: MONDO:0005244
+    quote: However, in our sarmopathy model created using two hypomorphic Nmnat2 variants, we find that SARM1 is chronically activated leading to a slowly progressive neuropathy; thus, axon loss does not occur as an all-or-nothing event.8
+contexts:
+- context_id: ctx_drg_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_primary_ex_vivo
+  strain_or_population: CD-1
+  sex: mixed
+  age_or_stage: embryonic day 13.5
+  disease_state: healthy
+- context_id: ctx_drg_dko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_primary_ex_vivo
+  model_id: m_dko
+  sex: mixed
+  age_or_stage: embryonic day 13.5
+  disease_state: null
+- context_id: ctx_drg_sarm1ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dorsal root ganglion
+    id: UBERON:0000044
+  cell_type:
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_primary_ex_vivo
+  model_id: m_sarm1_ko
+  sex: mixed
+  age_or_stage: embryonic day 13.5
+  disease_state: null
+- context_id: ctx_sarmopathy_nerve
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: femoral nerve
+    id: UBERON:0001267
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  model_id: m_sarmopathy
+  sex: mixed
+  age_or_stage: 3 months
+  disease_state: null
+- context_id: ctx_sarmopathy_motor
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_sarmopathy
+  sex: mixed
+  age_or_stage: 2-3 months
+  disease_state: null
+- context_id: ctx_wt_nerve
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: femoral nerve
+    id: UBERON:0001267
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 3 months
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Nmnat2
+        id: ENSMUSG00000042751
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sarm1
+        id: ENSMUSG00000050132
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral wild-type SARM1 addback
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1C
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral wild-type SARM1 addback
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1C
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral catalytically dead SARM1-E642A mutant
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1C
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nmnat2
+      id: ENSMUSG00000042751
+    detail: lentiviral NMNAT2 co-expression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1D
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: axotomy
+    detail: surgical axon transection
+    time:
+      value: 4
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1D
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: axotomy
+    detail: surgical axon transection
+    time:
+      value: 4
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2B-C
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral wild-type SARM1 addback
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2C
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral catalytically dead SARM1-E642A mutant
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2B, 2D
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: axotomy
+    detail: surgical axon transection
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3A-C
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sarm1
+      id: ENSMUSG00000050132
+    detail: lentiviral wild-type SARM1 addback
+    delivery:
+      mode: in_culture
+  reported_n: 16
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3C
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Nmnat2
+        id: ENSMUSG00000042751
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sarm1
+        id: ENSMUSG00000050132
+    delivery:
+      mode: germline
+  reported_n: 16
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3D
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Vacor
+    dose:
+      value: 50
+      unit: uM
+    time:
+      value: 4
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3D
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_sarm1ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Vacor
+    dose:
+      value: 50
+      unit: uM
+    time:
+      value: 4
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3E
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DO264
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3F-H
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DO264
+    dose:
+      value: 100
+      unit: nM
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 4A-D
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_sarmopathy_nerve
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 4F-I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_sarmopathy_nerve
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Abhd12
+      id: ENSMUSG00000032046
+    detail: intrathecal AAV8-hSYN-ABHD12-EGFP neuronal gene therapy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: spinal cord
+        id: UBERON:0002240
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_nerve
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Nmnat2
+      id: ENSMUSG00000042751
+    detail: compound heterozygous hypomorphic V98M/R232Q mutations
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 4J
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sarmopathy_nerve
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Abhd12
+      id: ENSMUSG00000032046
+    detail: intrathecal AAV8-hSYN-ABHD12-EGFP neuronal gene therapy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: spinal cord
+        id: UBERON:0002240
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 4K
+  assay: UNRESOLVED:inverted screen assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_sarmopathy_motor
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Abhd12
+      id: ENSMUSG00000032046
+    detail: intrathecal AAV8-hSYN-ABHD12-EGFP neuronal gene therapy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: spinal cord
+        id: UBERON:0002240
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Results (Figure S2)
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_drg_dko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Abhd12
+      id: ENSMUSG00000032046
+    detail: in vitro neuronal ABHD12 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

@@ -1,0 +1,773 @@
+schema_version: '0.4'
+paper_id: PMC12160919
+models:
+- model_id: m_ht_hcc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Akt1
+      id: ENSMUSG00000001729
+    detail: hydrodynamic tail-vein transfection of myr-Akt plasmid (20 ug)
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NRAS
+      id: ENSG00000213281
+      taxon: NCBITaxon:9606
+    detail: hydrodynamic tail-vein transfection of NRASG12V plasmid (20 ug) with SB transposon
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: Co-expression with multiple potent oncogenes such as AKT and NRAS (G12V) could efficiently lead to the generation of liver cancer in male mice (Figure 1A).
+- model_id: m_hepa16_sc
+  taxon: NCBITaxon:10090
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: Meanwhile, subcutaneous tumor formation experiments in WT and KO mice were performed to explore the relationship between CYPJ and immune cells by injecting the murine Hepa1-6 cell line.
+- model_id: m_cypj_ko_bmdm
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: CRISPR-Cas9 Cypj (Ppil3) knockout
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_hepa16_kobmdm_sc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: co-injection of Cypj-/- BMDMs with Hepa1-6 cells
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: To further investigate whether CYPJ can serve as a potential therapeutic target for macrophage-based cancer therapy, we replenished CYPJ in KO-BMDM using the rAAV method and then mixed them with Hepa1-6 cells for subcutaneous injection into wild-type mice (Figure 6A).
+contexts:
+- context_id: ctx_ht_liver
+  taxon: NCBITaxon:10090
+  model_id: m_ht_hcc
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_hepa16_sc
+  taxon: NCBITaxon:10090
+  model_id: m_hepa16_sc
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_hepa16_kobmdm_sc
+  taxon: NCBITaxon:10090
+  model_id: m_hepa16_kobmdm_sc
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_bmdm_wt
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_bmdm_ko
+  taxon: NCBITaxon:10090
+  model_id: m_cypj_ko_bmdm
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_raw2647
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_ibmdm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_lihc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+experiments:
+- experiment_id: e01
+  locator: Figure 1B-D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: Cypj-/- vs WT mice in AKT+NRAS hydrodynamic transfection HCC model
+    delivery:
+      mode: germline
+- experiment_id: e02
+  locator: Figure 1E
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht_liver
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: RNA-seq GO biological process enrichment of WT-Tumor vs KO-Tumor liver tissues
+    delivery:
+      mode: germline
+- experiment_id: e03
+  locator: Figure 2A-B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_ht_liver
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: KO->WT vs WT->WT bone marrow chimera in AKT+NRAS HCC model
+    delivery:
+      mode: systemic
+- experiment_id: e04
+  locator: Figure 2C-E
+  assay: UNRESOLVED:caliper tumor measurement and weighing
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: Hepa1-6 subcutaneous tumors in Cypj-/- vs WT mice
+    delivery:
+      mode: germline
+- experiment_id: e05
+  locator: Figure 2F-G
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: flow cytometry of TAMs and T cells in Hepa1-6 tumors of Cypj-/- vs WT mice
+    delivery:
+      mode: germline
+- experiment_id: e06
+  locator: Figure 2H
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: qRT-PCR of M1 and M2 markers in Hepa1-6 tumors of Cypj-/- vs WT mice
+    delivery:
+      mode: germline
+- experiment_id: e07
+  locator: Figure 3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: lipopolysaccharide
+      id: CHEBI:16412
+    detail: 0-6 h LPS stimulation in WT-BMDM
+    dose:
+      value: 100
+      unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 3B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: WT-BMDM vs KO-BMDM stimulated with LPS (100 ng/mL) or IL4 (20 ng/mL) for 2, 4, 6 h
+    delivery:
+      mode: germline
+- experiment_id: e09
+  locator: Figure 3C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: flow cytometry of iNOS+ M1 macrophages in WT-BMDM vs KO-BMDM with or without 2 h LPS
+    delivery:
+      mode: germline
+- experiment_id: e10
+  locator: Figure 3E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: rAAV-hCYPJ vs rAAV-GFP and rAAV-mutCYPJ in WT-BMDM
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 3F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: rAAV-hCYPJ vs rAAV-GFP and rAAV-mutCYPJ in KO-BMDM
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: Figure 4A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: flow cytometry phagocytosis assay of CFSE-labeled Raji or K562 cells by WT vs KO BMDM (+/- LPS)
+    delivery:
+      mode: germline
+- experiment_id: e13
+  locator: Figure 4B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: phagocytosis of Raji or K562 cells by WT-BMDM infected with AAV-hCYPJ vs AAV-GFP/mutCYPJ
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: Figure 4B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: phagocytosis of Raji or K562 cells by KO-BMDM infected with AAV-hCYPJ vs AAV-GFP/mutCYPJ
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 4D-F
+  assay: UNRESOLVED:caliper tumor measurement and weighing
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: subcutaneous Hepa1-6 mixed 1:1 with KO-BMDM vs WT-BMDM in WT mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e16
+  locator: Figure 4G
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: flow cytometry of TAMs and T cells in Hepa1-6 + KO-BMDM vs WT-BMDM tumors
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e17
+  locator: Figure 4H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: IHC of Cypj, Cd86, and Cd163 in Hepa1-6 + KO-BMDM vs WT-BMDM tumors
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e18
+  locator: Figure 5A
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_sc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: RNA-seq KEGG pathway enrichment of Hepa1-6 + WT-BMDM vs KO-BMDM tumors
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e19
+  locator: Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cypj (Ppil3)
+      id: ENSMUSG00000026035
+    detail: WB of mTOR, PI3K(p85), T-Akt, p-Akt(Ser473), and Cypj in WT vs KO BMDM under LPS+IFN-gamma (0, 1, 2 h)
+    delivery:
+      mode: germline
+- experiment_id: e20
+  locator: Figure 5C,F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+    detail: co-IP of HA-CYPJ with Flag-AKT1/2 and AKT1 PH/KD/RD-GFP domains in 293T cells
+    delivery:
+      mode: in_culture
+- experiment_id: e21
+  locator: Figure 5D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_ibmdm
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: anti-Myc co-IP of AAV-CYPJ-Myc with endogenous AKT in iBMDM cells
+    delivery:
+      mode: in_culture
+- experiment_id: e22
+  locator: Figure 5D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: anti-Myc co-IP of AAV-CYPJ-Myc with endogenous AKT in RAW264.7 cells
+    delivery:
+      mode: in_culture
+- experiment_id: e23
+  locator: Figure 5G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_ko
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MK-2206
+      id: CHEBI:67271
+    detail: MK-2206 pretreatment + AAV-CYPJ/GFP/mutCYPJ +/- LPS in KO-BMDM
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e24
+  locator: Figure 6B-D
+  assay: UNRESOLVED:caliper tumor measurement and weighing
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_kobmdm_sc
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: Hepa1-6 mixed 1:1 with KO-BMDM infected with AAV-hCYPJ vs AAV-GFP and AAV-mutCYPJ
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e25
+  locator: Figure 6E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_kobmdm_sc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: flow cytometry of TAMs and T cells in Hepa1-6 + AAV-transduced KO-BMDM tumors
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e26
+  locator: Figure 6F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa16_kobmdm_sc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CYPJ (PPIL3)
+      id: ENSG00000240344
+      taxon: NCBITaxon:9606
+    detail: qRT-PCR of Il1b, iNos, Cd80, and Cd86 in Hepa1-6 + AAV-transduced KO-BMDM tumors
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e27
+  locator: Figure 7A-B
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_lihc
+  reported_n: 61
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
+- experiment_id: e28
+  locator: Figure 7C
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_lihc
+  reported_n: 61
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: RDDB2025892210
