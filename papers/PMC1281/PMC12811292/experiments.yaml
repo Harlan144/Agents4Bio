@@ -1,0 +1,591 @@
+schema_version: '0.4'
+paper_id: PMC12811292
+models:
+- model_id: m_sik1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: global Sik1 knockout (exons 4-7 deleted)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_sik1_nestin_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+  delivery:
+    mode: conditional
+    driver:
+      label: Nestin-Cre
+  models_disease: []
+- model_id: m_sik1_pvn_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: PVN neuron-specific Sik1 knockout via bilateral AAV2/9-hSyn-Cre-EGFP in Sik1flox/flox
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: paraventricular nucleus of hypothalamus
+      id: UBERON:0001930
+  models_disease: []
+contexts:
+- context_id: ctx_wt_pvn
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: paraventricular nucleus of hypothalamus
+    id: UBERON:0001930
+  - kind: anatomy
+    label: hypothalamus
+    id: UBERON:0001898
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8 weeks
+- context_id: ctx_wt_pvn_slice
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: paraventricular nucleus of hypothalamus
+    id: UBERON:0001930
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: postnatal day 21
+- context_id: ctx_sik1_ko
+  taxon: NCBITaxon:10090
+  model_id: m_sik1_ko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: paraventricular nucleus of hypothalamus
+    id: UBERON:0001930
+  - kind: anatomy
+    label: hypothalamus
+    id: UBERON:0001898
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8 weeks
+- context_id: ctx_sik1_nestin_cko
+  taxon: NCBITaxon:10090
+  model_id: m_sik1_nestin_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: paraventricular nucleus of hypothalamus
+    id: UBERON:0001930
+  - kind: anatomy
+    label: hypothalamus
+    id: UBERON:0001898
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8 weeks
+- context_id: ctx_sik1_nestin_periph
+  taxon: NCBITaxon:10090
+  model_id: m_sik1_nestin_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  - kind: anatomy
+    label: adrenal gland
+    id: UBERON:0002369
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 8 weeks
+- context_id: ctx_sik1_pvn_cko
+  taxon: NCBITaxon:10090
+  model_id: m_sik1_pvn_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: paraventricular nucleus of hypothalamus
+    id: UBERON:0001930
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-8 weeks at injection
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A, Fig. S1A, B
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_wt_pvn
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1C, D
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_pvn
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    dose:
+      value: 8
+      unit: '%'
+    time:
+      value: 7
+      unit: days
+    detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1E, F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_pvn
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    dose:
+      value: 8
+      unit: '%'
+    time:
+      value: 7
+      unit: days
+    detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1G, H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_pvn
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    dose:
+      value: 8
+      unit: '%'
+    time:
+      value: 7
+      unit: days
+    detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1I, J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_pvn
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    dose:
+      value: 8
+      unit: '%'
+    time:
+      value: 7
+      unit: days
+    detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 1K, L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_pvn_slice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium chloride
+      id: CHEBI:26710
+    dose:
+      value: 170
+      unit: mM
+    time:
+      value: 3
+      unit: hours
+    detail: high-salt aCSF (170 mM NaCl vs 120 mM NaCl normal aCSF)
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 2C, D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: global Sik1 knockout (exons 4-7 deleted)
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 2E-G
+  assay: UNRESOLVED:tail-cuff blood pressure and water intake monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_ko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: global Sik1 knockout (exons 4-7 deleted)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 18
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3C, E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3D
+  assay: UNRESOLVED:RT-PCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_periph
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3F-H
+  assay: UNRESOLVED:tail-cuff blood pressure and water intake monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 4B-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_pvn_cko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sik1
+      id: ENSMUSG00000024042
+    detail: PVN neuron-specific Sik1 knockout via bilateral AAV2/9-hSyn-Cre-EGFP in Sik1flox/flox
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 4H-J
+  assay: UNRESOLVED:tail-cuff blood pressure and water intake monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_pvn_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: PVN neuron-specific Sik1 knockout via bilateral AAV2/9-hSyn-Cre-EGFP in Sik1flox/flox
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 5A-H
+  assay: EFO:0920118
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_ko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: global Sik1 knockout (exons 4-7 deleted)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 6A-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 6E-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 7A, B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 7C-H, Fig. S2
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_sik1_nestin_cko
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Sik1
+        id: ENSMUSG00000024042
+      detail: nervous-system-specific Sik1 knockout (Nestin-Cre; Sik1flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+      dose:
+        value: 8
+        unit: '%'
+      time:
+        value: 7
+        unit: days
+      detail: high-salt diet (8% NaCl vs 0.3% NaCl normal-salt diet)
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

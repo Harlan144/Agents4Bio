@@ -1,0 +1,499 @@
+schema_version: '0.4'
+paper_id: PMC12875904
+models:
+- model_id: m_thle2_ffa
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: free fatty acid mixture (oleate:palmitate 2:1)
+    dose:
+      value: 1
+      unit: mM
+    time:
+      value: 48
+      unit: h
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatotic liver disease
+      id: MONDO:0013209
+    quote: To assess the impact of EMMPRIN on MASLD in vitro, we first established a cellular model of steatosis by treating THLE-2 cells with a mixture of free fatty acids (FFA).
+- model_id: m_mcd_oe
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+    detail: AAV8-TBG hepatocyte-specific EMMPRIN overexpression via tail vein injection
+  - action: treatment
+    entity:
+      kind: exposure
+      label: methionine-choline-deficient diet
+    time:
+      value: 12
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: The MCD diet induces steatohepatitis histologically similar to human NASH, and further promotes oxidative stress, enhances inflammation and fibrosis, and raises systemic lipid concentrations (Farrell et al., 2019; Leclercq et al., 2000).
+- model_id: m_mcd_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+    detail: hepatocyte-specific conditional deletion of Bsg exons 2-8 using Alb-Cre
+  - action: treatment
+    entity:
+      kind: exposure
+      label: methionine-choline-deficient diet
+    time:
+      value: 12
+      unit: weeks
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: The MCD diet induces steatohepatitis histologically similar to human NASH, and further promotes oxidative stress, enhances inflammation and fibrosis, and raises systemic lipid concentrations (Farrell et al., 2019; Leclercq et al., 2000).
+contexts:
+- context_id: ctx_thle2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: THLE-2
+    id: CVCL_3803
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_thle2_ffa
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: THLE-2
+    id: CVCL_3803
+  model_id: m_thle2_ffa
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_oe
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_mcd_oe
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: 6-8 weeks at start; 12 weeks MCD diet
+  disease_state: null
+- context_id: ctx_mouse_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  model_id: m_mcd_ko
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: 6-8 weeks at start; 12 weeks MCD diet
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A, C-E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    detail: siRNA knockdown of EMMPRIN in FFA-treated THLE-2 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1B
+  assay: UNRESOLVED:Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Supplementary Figure S1F
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F, Supplementary Figure S6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2B, F, Supplementary Figure S6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+    detail: AAV8-TBG hepatocyte-specific EMMPRIN overexpression
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2C
+  assay: UNRESOLVED:organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2D, E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Supplementary Figure S6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_oe
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3B, G
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3C, H, Supplementary Figure S6C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3D
+  assay: UNRESOLVED:organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3E, F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4A-F, Figure 5A-C, Figure 6A
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 5D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5E
+  assay: UNRESOLVED:Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SLC16A1
+      id: ENSG00000155380
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2_ffa
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SLC16A1
+      id: ENSG00000155380
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 6C, D, Supplementary Figure S3D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 6E, F, Supplementary Figures S3A-C, S4A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bsg
+      id: ENSMUSG00000023175
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Supplementary Figure S5B
+  assay: CHMO:0002580
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Supplementary Figure S4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BSG
+      id: ENSG00000172270
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

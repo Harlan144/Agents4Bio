@@ -1,0 +1,1173 @@
+schema_version: '0.4'
+paper_id: PMC12808692
+models:
+- model_id: m_snx3_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 knockout (Sftpc-CreERT2; Snx3flox/flox)
+  delivery:
+    mode: conditional
+    driver:
+      label: Sftpc-CreERT2
+  models_disease: []
+- model_id: m_snx3_ctg
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 overexpression (Sftpc-CreERT2; Snx3-cTg)
+  delivery:
+    mode: conditional
+    driver:
+      label: Sftpc-CreERT2
+  models_disease: []
+contexts:
+- context_id: ctx_human_lung
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_mouse_lung
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 2 months
+- context_id: ctx_mouse_cko_lung
+  taxon: NCBITaxon:10090
+  model_id: m_snx3_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult (2 months at tamoxifen induction)
+- context_id: ctx_mouse_ctg_lung
+  taxon: NCBITaxon:10090
+  model_id: m_snx3_ctg
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 10 months (tamoxifen at 2 months)
+- context_id: ctx_mouse_ctg_blm_lung
+  taxon: NCBITaxon:10090
+  model_id: m_snx3_ctg
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+- context_id: ctx_mouse_at2
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: pulmonary alveolar type 2 cell
+    id: CL:0002063
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 6-8 weeks
+- context_id: ctx_mouse_fb
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 6-8 weeks
+- context_id: ctx_mouse_organs
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  - kind: anatomy
+    label: spleen
+    id: UBERON:0002106
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+- context_id: ctx_insilico_snx3
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A
+  assay: OBI:0001985
+  design: in_silico_reanalysis
+  context_id: ctx_human_lung
+  reported_n: 18
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE76808
+  datasets:
+  - dataset_id: GSE76808
+    repository: GEO
+    use: reused
+    described_as: Affymetrix Human Genome U133A 2.0 Array dataset of 14 lung injury tissues and 4 matched normal lung tissues
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1C, D
+  assay: UNRESOLVED:micro-CT and transmission electron microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1E
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1F-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1J-P
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 2B, J, K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: AT2 cell-specific tamoxifen-inducible Snx3 knockout (Sftpc-CreERT2; Snx3flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 2C-I, S4F
+  assay: UNRESOLVED:pulmonary micro-CT, TEM, histology, and plethysmography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: AT2 cell-specific tamoxifen-inducible Snx3 knockout (Sftpc-CreERT2; Snx3flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 2M-P
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 2N
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3B, C, K, L, M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ctg_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 overexpression (Sftpc-CreERT2; Snx3-cTg)
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3D-J
+  assay: UNRESOLVED:pulmonary TEM, micro-CT, histology, and plethysmography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ctg_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 overexpression (Sftpc-CreERT2; Snx3-cTg)
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 3N, O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: adenoviral Ad-SNX3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 3P
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: adenoviral Ad-SNX3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 4A, B
+  assay: UNRESOLVED:IP-MS and co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 4C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 4D, E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ctg_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 overexpression (Sftpc-CreERT2; Snx3-cTg)
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 4F, G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: AT2 cell-specific tamoxifen-inducible Snx3 knockout (Sftpc-CreERT2; Snx3flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 4H, I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral Ad-SNX3
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 4K, L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Wls
+        id: ENSMUSG00000028173
+      detail: intratracheal AAV6-Wls with SP-C promoter
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 4M, N
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Wls
+        id: ENSMUSG00000028173
+      detail: adenoviral Ad-Wls
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 5A-C
+  assay: UNRESOLVED:IP-MS and co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 5D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    dose:
+      value: 3
+      unit: mg/kg
+    detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 5E, F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ctg_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Snx3
+      id: ENSMUSG00000019804
+    detail: AT2 cell-specific tamoxifen-inducible Snx3 overexpression (Sftpc-CreERT2; Snx3-cTg)
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 5G, H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: AT2 cell-specific tamoxifen-inducible Snx3 knockout (Sftpc-CreERT2; Snx3flox/flox)
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Fig. 5I, J, S19A-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral Ad-SNX3
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Wls
+        id: ENSMUSG00000028173
+      detail: Wls knockdown
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Csnk1a1 (CK-1α)
+        id: ENSMUSG00000024576
+      detail: adenoviral Ad-CK-1α
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Fig. 6B-G, S19H
+  assay: UNRESOLVED:whole body plethysmography, histology, and IHC
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_lung
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Csnk1a1 (CK-1α)
+        id: ENSMUSG00000024576
+      detail: AAV6-CK-1α with SP-C promoter
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Fig. 6H, I
+  assay: UNRESOLVED:wound healing assay and immunofluorescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Csnk1a1 (CK-1α)
+        id: ENSMUSG00000024576
+      detail: adenoviral Ad-CK-1α
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral sh-SNX3
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 7B
+  assay: UNRESOLVED:molecular docking
+  design: simulation
+  context_id: ctx_insilico_snx3
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Fig. 7C, D
+  assay: UNRESOLVED:co-immunoprecipitation and immunofluorescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: LC4
+    dose:
+      value: 10
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 7E, F
+  assay: UNRESOLVED:wound healing assay and immunofluorescence
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LC4
+      dose:
+        value: 10
+        unit: uM
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Snx3
+        id: ENSMUSG00000019804
+      detail: adenoviral Ad-SNX3
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 7L, S23A-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_at2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LC4
+      dose:
+        value: 10
+        unit: uM
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Fig. 7M, S23A-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fb
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LC4
+      dose:
+        value: 10
+        unit: uM
+    - action: treatment
+      entity:
+        kind: protein
+        label: TGF-β1 (Tgfb1)
+        id: ENSMUSG00000002603
+      dose:
+        value: 10
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Fig. 8B-F
+  assay: UNRESOLVED:micro-CT, histology, and immunohistochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lung
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+      detail: LC4 10 mg/kg, TDN 1 uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: LC4
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+    - action: treatment
+      entity:
+        kind: chemical
+        label: pirfenidone
+        id: CHEBI:32016
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 8B-F (Snx3-cTg)
+  assay: UNRESOLVED:micro-CT, histology, and immunohistochemistry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ctg_blm_lung
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+      detail: LC4 10 mg/kg, TDN 1 uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. S25-S30
+  assay: UNRESOLVED:histology, blood biochemistry, and whole body plethysmography
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_organs
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TDN-LC4
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 1
+      unit: months
+    detail: 10-fold therapeutic dose (LC4 100 mg/kg, TDN 10 uM), once every 2 days intratracheally
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Fig. 9B-K
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_organs
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+      detail: LC4 10 mg/kg, TDN 1 uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: bleomycin
+        id: CHEBI:22907
+      dose:
+        value: 3
+        unit: mg/kg
+      detail: intratracheal instillation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 9L, M
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_organs
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: TDN-LC4
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+      detail: LC4 10 mg/kg, TDN 1 uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: pirfenidone
+        id: CHEBI:32016
+      dose:
+        value: 10
+        unit: mg/kg
+      time:
+        value: 3
+        unit: weeks
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
