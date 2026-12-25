@@ -1,0 +1,221 @@
+schema_version: '0.4'
+paper_id: PMC12406742
+models:
+- model_id: m_pdx13
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: oropharynx squamous cell carcinoma
+      id: MONDO:0044704
+    quote: 'Patient-derived xenografts (PDX: AUHSCC-13 and AUHSCC-25) were established subcutaneously in severely immunocompromised CIEA/NOG GMO female mice (NOD.Cg-Prkdcscid Il2rgtm1Sug /JicTac; Taconic, Denmark) from biopsies taken from patients with HPV-negative oropharyngeal squamous cell carcinoma.'
+- model_id: m_pdx25
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: subcutaneous tissue
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: oropharynx squamous cell carcinoma
+      id: MONDO:0044704
+    quote: 'Patient-derived xenografts (PDX: AUHSCC-13 and AUHSCC-25) were established subcutaneously in severely immunocompromised CIEA/NOG GMO female mice (NOD.Cg-Prkdcscid Il2rgtm1Sug /JicTac; Taconic, Denmark) from biopsies taken from patients with HPV-negative oropharyngeal squamous cell carcinoma.'
+- model_id: m_lung
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Stk11
+      id: ENSMUSG00000003068
+    detail: intranasal AAV-delivered CRISPR/Cas9-induced loss-of-function mutation
+  - action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: intranasal AAV-delivered CRISPR/Cas9-induced loss-of-function mutation
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+    detail: intranasal AAV-delivered CRISPR/Cas9-induced loss-of-function mutation
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: lung
+      id: UBERON:0002048
+  models_disease:
+  - disease:
+      kind: disease
+      label: lung adenocarcinoma
+      id: MONDO:0005061
+    quote: Orthotopic lung adenocarcinomas were induced in Cas9 transgenic mice (B6J.129(B6N)-Gt(ROSA)26Sortm1(CAG-cas9*,-EGFP)Fezh/J; Jackson Laboratories) by intranasal delivery of adeno-associated virus particles resulting in loss-of-function mutations in LKB1, KRAS, and p53.
+- model_id: m_mammary
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Erbb2
+      id: ENSMUSG00000062312
+    detail: MMTVneu transgenic overexpression in mammary epithelium
+  delivery:
+    mode: conditional
+    driver:
+      label: MMTV
+      cell_type:
+      - kind: cell_type
+        label: mammary gland epithelial cell
+        id: CL:0002327
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast adenocarcinoma
+      id: MONDO:0004988
+    quote: Mammary adenocarcinomas developed spontaneously in transgenic female mice (FVB/N-Tg(MMTVneu)202Mul/J; Jackson Laboratories) that overexpress ErbB2 specifically in breast epithelium [17, 18].
+contexts:
+- context_id: ctx_pdx13
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_pdx13
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  putative_source_organ: oropharynx
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  strain_or_population: CIEA/NOG (NOD.Cg-Prkdcscid Il2rgtm1Sug/JicTac) host; AUHSCC-13 PDX
+  disease_state: null
+- context_id: ctx_pdx25
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_pdx25
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  putative_source_organ: oropharynx
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  strain_or_population: CIEA/NOG (NOD.Cg-Prkdcscid Il2rgtm1Sug/JicTac) host; AUHSCC-25 PDX
+  disease_state: null
+- context_id: ctx_lung
+  taxon: NCBITaxon:10090
+  model_id: m_lung
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: B6J.129(B6N)-Gt(ROSA)26Sortm1(CAG-cas9*,-EGFP)Fezh/J
+  disease_state: null
+- context_id: ctx_mammary
+  taxon: NCBITaxon:10090
+  model_id: m_mammary
+  anatomy:
+  - kind: anatomy
+    label: mammary gland
+    id: UBERON:0001911
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: adult
+  strain_or_population: FVB/N-Tg(MMTVneu)202Mul/J
+  disease_state: null
+- context_id: ctx_mouse_ref
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: skeletal muscle tissue
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 2; Table 1
+  assay: CHMO:0001102
+  design: cross_sectional
+  context_id: ctx_pdx13
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2; Table 1
+  assay: CHMO:0001102
+  design: cross_sectional
+  context_id: ctx_pdx25
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3; Table 1
+  assay: CHMO:0001102
+  design: cross_sectional
+  context_id: ctx_lung
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1; Figure 4; Table 1
+  assay: CHMO:0001102
+  design: cross_sectional
+  context_id: ctx_mammary
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1; Figure 4
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_mammary
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Results
+  assay: CHMO:0001102
+  design: cross_sectional
+  context_id: ctx_mouse_ref
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
