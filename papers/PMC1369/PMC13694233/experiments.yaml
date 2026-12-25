@@ -1,0 +1,771 @@
+schema_version: '0.4'
+paper_id: PMC13694233
+models:
+- model_id: m_kpc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: KrasG12D
+  - action: mutation
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+    detail: Trp53R172H
+  delivery:
+    mode: conditional
+    driver:
+      label: Pdx1-Cre
+  models_disease:
+  - disease:
+      kind: disease
+      label: pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    quote: Thus, to identify factors that induce adipose browning during cancer cachexia, we used the autochthonous KPC (KrasG12D;p53R172H;PdxCre)22
+      mouse model of PDA.
+- model_id: m_ortho_pda
+  taxon: NCBITaxon:10090
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: pancreas
+      id: UBERON:0001264
+  models_disease:
+  - disease:
+      kind: disease
+      label: pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    quote: To evaluate whether MSRA has a cancer-cell-extrinsic role in PDA-associated cachexia29, we tested whether PDA cells
+      induce adipose and muscle atrophy to differing extents when orthotopically transplanted into wild-type (WT-host) or
+      MsrA-null (KO-host) mice.
+- model_id: m_msra_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_kpc
+  taxon: NCBITaxon:10090
+  model_id: m_kpc
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous white adipose tissue
+    id: UBERON:0002190
+  - kind: anatomy
+    label: epididymal white adipose tissue
+    id: UBERON:0010412
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_ortho_pda
+  taxon: NCBITaxon:10090
+  model_id: m_ortho_pda
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous white adipose tissue
+    id: UBERON:0002190
+  - kind: anatomy
+    label: epididymal white adipose tissue
+    id: UBERON:0010412
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_mouse_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous white adipose tissue
+    id: UBERON:0002190
+  - kind: anatomy
+    label: epididymal white adipose tissue
+    id: UBERON:0010412
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_mouse_msra_ko
+  taxon: NCBITaxon:10090
+  model_id: m_msra_ko
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous white adipose tissue
+    id: UBERON:0002190
+  - kind: anatomy
+    label: epididymal white adipose tissue
+    id: UBERON:0010412
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_human_wat
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: visceral white adipose tissue
+    id: UBERON:0014454
+  cell_type:
+  - kind: cell_type
+    label: white adipocyte
+    id: CL:0000448
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ctx_primary_wat
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: white adipose tissue
+    id: UBERON:0001347
+  cell_type:
+  - kind: cell_type
+    label: white adipocyte
+    id: CL:0000448
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: neonatal
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_primary_bat
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brown adipose tissue
+    id: UBERON:0001348
+  cell_type:
+  - kind: cell_type
+    label: brown adipocyte
+    id: CL:0000449
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: neonatal
+  strain_or_population: C57BL/6NJ
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+- context_id: ctx_cell_free_m
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_in_silico
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a; Extended Data Fig. 1a
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 47
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e02
+  locator: Fig. 1b,e,f; Extended Data Fig. 1d
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e03
+  locator: Fig. 1c,p,q; Extended Data Fig. 1l,m,q,u,2b,4a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e04
+  locator: Fig. 1d; Extended Data Fig. 1b
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD054899
+  datasets:
+  - dataset_id: PXD054899
+    repository: PRIDE
+    use: deposited
+    described_as: Global expression proteomics of sWAT in KPC PDA, CL-316243, and non-tumor mice
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD039523
+    repository: PRIDE
+    use: reused
+    described_as: Public adipocyte proteomic reference dataset used for filtering non-adipocyte signals
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 1g-j; Extended Data Fig. 1e-h
+  assay: UNRESOLVED:indirect calorimetry and telemetric thermometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e06
+  locator: Extended Data Fig. 1i-k
+  assay: UNRESOLVED:LC-MS lipidomics
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e07
+  locator: Fig. 1l,m; Fig. 3g
+  assay: UNRESOLVED:BIAM and Ox-Alk redox blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e08
+  locator: Fig. 1n,o; Fig. 4j
+  assay: UNRESOLVED:BIAM and Ox-Alk redox blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: acute cold exposure (4 degrees C)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e09
+  locator: Fig. 1r-v; Extended Data Fig. 1t
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_wat
+  reported_n: 9
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e10
+  locator: Fig. 1w,x; Fig. 3f; Extended Data Fig. 1u,2c,4b,c
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_wat
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e11
+  locator: Extended Data Fig. 2d,e
+  assay: CHMO:0000538
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 23
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e12
+  locator: Fig. 2a; Extended Data Fig. 1s,2f,2j-m
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: CL-316243
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 6
+      unit: days
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e13
+  locator: Fig. 2b,f,i,j,l; Extended Data Fig. 2a,g-i,o,3f-i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_wat
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e14
+  locator: Fig. 2k; Fig. 3m; Extended Data Fig. 2n
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e15
+  locator: Fig. 2c; Extended Data Fig. 2p-t,3b
+  assay: CHMO:0000292
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_m
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e16
+  locator: Fig. 2d; Extended Data Fig. 2u,5h
+  assay: CHMO:0000538
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_wat
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e17
+  locator: Extended Data Fig. 3d,e
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_wat
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD064378
+  datasets:
+  - dataset_id: PXD064378
+    repository: PRIDE
+    use: deposited
+    described_as: MSRA-TurboID proximity-dependent biotinylation proteomics
+    source_kind: repository
+    locatable: true
+- experiment_id: e18
+  locator: Fig. 2h,m
+  assay: UNRESOLVED:SEC-MALS
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_m
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: iron
+      id: CHEBI:18248
+    dose:
+      value: 5
+      unit: molar equivalents
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e19
+  locator: Fig. 2o-q; Extended Data Fig. 3m-p
+  assay: UNRESOLVED:HPLC MSRA reductase activity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_m
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e20
+  locator: Fig. 3b-e,h; Fig. 4k
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD063328
+  datasets:
+  - dataset_id: PXD063328
+    repository: PRIDE
+    use: deposited
+    described_as: Ox-Alk methionine reactivity chemoproteomics of sWAT in mPDA, mNT, and MsrA-KO mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e21
+  locator: Extended Data Fig. 4d-h
+  assay: UNRESOLVED:pharmacological beta3AR blockade in KPC mice
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SR59230a
+    dose:
+      value: 5
+      unit: mg/kg
+    time:
+      value: 12
+      unit: days
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e22
+  locator: Fig. 3i,j; Fig. 2n
+  assay: UNRESOLVED:in silico structural stability and pKa analysis
+  design: simulation
+  context_id: ctx_in_silico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e23
+  locator: Fig. 3k,l
+  assay: UNRESOLVED:TNP-ATP fluorescence binding assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free_m
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e24
+  locator: Fig. 4a-c,g-i; Extended Data Fig. 5c,e-g
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_wat
+  reported_n: 5
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e25
+  locator: Fig. 4d
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_wat
+  reported_n: 8
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e26
+  locator: Fig. 4e,f; Extended Data Fig. 5d
+  assay: UNRESOLVED:RT-qPCR and Western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_primary_bat
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e27
+  locator: Fig. 4l,m; Extended Data Fig. 5a,b,i,6g,i
+  assay: UNRESOLVED:thermal imaging and core thermometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_msra_ko
+  reported_n: 18
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e28
+  locator: Fig. 4n,o; Extended Data Fig. 5j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_msra_ko
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    detail: AAV8-Ef1a-MSRA-WT
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous white adipose tissue
+        id: UBERON:0002190
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e29
+  locator: Fig. 5a-d,p; Extended Data Fig. 6a-l
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 36
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e30
+  locator: Fig. 5h,i,k-m; Extended Data Fig. 7j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e31
+  locator: Fig. 5j,o
+  assay: UNRESOLVED:indirect calorimetry and telemetric thermometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 16
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e32
+  locator: Fig. 5q
+  assay: UNRESOLVED:survival analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 56
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e33
+  locator: Extended Data Fig. 8a-j,9a-c
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_kpc
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e34
+  locator: Extended Data Fig. 7d,e
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_ortho_pda
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE274804
+  datasets:
+  - dataset_id: GSE274804
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of sWAT from mice orthotopically transplanted with PDA cells vs non-tumor controls
+    source_kind: repository
+    locatable: true
+- experiment_id: e35
+  locator: Fig. 5e-g,n; Extended Data Fig. 7f-i,k,l,10a,b
+  assay: OBI:0002985
+  design: controlled_laboratory_experiment
+  context_id: ctx_ortho_pda
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e36
+  locator: Fig. 5r
+  assay: UNRESOLVED:survival analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_ortho_pda
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    delivery:
+      mode: germline
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
+- experiment_id: e37
+  locator: Fig. 5s,t; Extended Data Fig. 10c-e
+  assay: UNRESOLVED:survival analysis and adipose rescue
+  design: controlled_laboratory_experiment
+  context_id: ctx_ortho_pda
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Msra
+      id: ENSMUSG00000054733
+    detail: adipose-specific AAV8-Ef1a-FLEX-MSRA-WT in AdipoqCre;MsrA-/- mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AdipoqCre
+        cell_type:
+        - kind: cell_type
+          label: adipocyte
+          id: CL:0000136
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Figs. 1-5 and Extended Data Figs. 1-10
