@@ -1,0 +1,1424 @@
+schema_version: '0.4'
+paper_id: PMC12350768
+claims:
+- claim_id: PMC12350768.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: FLIM-FRET (FLIM-timer)
+  comparator:
+    kind: method
+    label: ratiometric mCherry/GFP intensity measurement
+  task:
+    label: intensity-independent measurement of tandem fluorescent tag readout across variable pixel brightness
+    assay_ref: CHMO:0000091
+  comparison_outcome: outperforms
+  metrics:
+  - name: mean_CV_all_pixels_percent
+    higher_is_better: false
+    method_value: 1.99
+    comparator_value: 46.77
+  - name: mean_CV_above_background_pixels_percent
+    higher_is_better: false
+    method_value: 1.45
+    comparator_value: 32.56
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hela
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1c
+    quote: The average coefficient of variability (CV) for ratiometric measurements was 46.77% (32.56% for pixels with intensities
+      above background), and it increased sharply in pixels with low intensity (Fig. 1c, left), as expected. In contrast,
+      the variability of fluorescence lifetime among pixels was overall much lower, with mean CV equal 1.99% (1.45% for pixels
+      with intensities above background).
+- claim_id: PMC12350768.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: sfGFP-mCherry FLIM-timer
+  task:
+    label: intra-tag FRET efficiency and fluorescence lifetime dynamic range in live Dox-induced HeLa-FRT/TO cells
+    assay_ref: CHMO:0000091
+  comparison_outcome: standalone
+  metrics:
+  - name: average_FRET_efficiency_percent
+    higher_is_better: true
+    method_value: 12.13
+  - name: lifetime_dynamic_range_ps
+    higher_is_better: true
+    method_value: 350.0
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hela_frtto
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1d
+    quote: We confirmed the efficient FRET between sfGFP and mCherry, as seen by a strongly reduced fluorescence lifetimes
+      of sfGFP in the context of the tag, compared to that without mCherry (Fig. 1d), with the average FRET efficiency 12.13%.
+- claim_id: PMC12350768.c03
+  subject:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: nucleus
+    id: GO:0005634
+  direction: present
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: N-terminally FLIM-timer-tagged sfGFP-mCherry-Nrf2 (FT-Nrf2)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1e, 1g
+    quote: N-terminally FLIM-timer-tagged Nrf2 overexpressed in HeLa cells localised predominantly to the nucleus (Fig.
+- claim_id: PMC12350768.c04
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  predicate: differs_between
+  object:
+    kind: cellular_component
+    label: nucleus
+    id: GO:0005634
+  direction: decrease
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: N-terminally FLIM-timer-tagged sfGFP-mCherry-Nrf2 (FT-Nrf2)
+  comparison:
+    type: two_group
+    comparator:
+      kind: cellular_component
+      label: cytoplasm
+      id: GO:0005737
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1e
+    quote: The fluorescence lifetime of nuclear FT-Nrf2 was much shorter than that in the cytoplasm (left bottom panel in
+      Fig. 1e), indicative of more stable Nrf2 protein in the nucleus than in cytoplasm.
+  notes: Shorter fluorescence lifetime in nucleus than cytoplasm indicates more stable Nrf2 protein in nucleus than cytoplasm.
+- claim_id: PMC12350768.c05
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  predicate: not_associated_with
+  object:
+    kind: cellular_component
+    label: nucleus
+    id: GO:0005634
+  direction: 'null'
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: donor-only sfGFP-Nrf2 expressed with or without free mCherry
+  comparison:
+    type: two_group
+    comparator:
+      kind: cellular_component
+      label: cytoplasm
+      id: GO:0005737
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1e
+    quote: The reduced nuclear fluorescence lifetime was unique to FT-Nrf2 and not observed for sfGFP-Nrf2 expressed with
+      or without free mCherry.
+- claim_id: PMC12350768.c06
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  predicate: differs_between
+  object:
+    kind: cellular_component
+    label: nucleus
+    id: GO:0005634
+  direction: decrease
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: sfGFP-Nrf2-mCherry (N-terminal sfGFP and C-terminal mCherry)
+  comparison:
+    type: two_group
+    comparator:
+      kind: cellular_component
+      label: cytoplasm
+      id: GO:0005737
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1e
+    quote: Interestingly, Nrf2 tagged with sfGFP at its N-terminus and with mCherry at its C-terminus, the tagging strategy
+      that can act as ratiometric fluorescence timer but not as FLIM-timer, has shown a slight but significant reduction of
+      fluorescence lifetime in the nucleus (Suppl. Figure 2b), which could potentially result from Nrf2 folding or the presence
+      of higher-order structures that promote FRET between N- and C-termini of Nrf2 either in cis (within the same molecule)
+      or in trans (between different Nrf2 molecules).
+  notes: Quantification and statistical test (Welch two-sample two-tailed t-test) reported in Supplementary Figure 2b.
+- claim_id: PMC12350768.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: N-terminal sfGFP-mCherry FLIM-timer (FT-Nrf2)
+  task:
+    label: correlation of FLIM fluorescence lifetime (tm) with ratiometric mCherry/sfGFP intensity ratio for Nrf2 protein
+      turnover
+    outcome_ref:
+      kind: measured_outcome
+      label: protein stability
+      id: OBA:0000128
+    assay_ref: CHMO:0000091
+    target_entity:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  comparison_outcome: standalone
+  metrics:
+  - name: pearson_r_vs_mCherry_sfGFP_ratio
+    higher_is_better: false
+    method_value: -0.9557
+  - name: linear_fit_R2
+    higher_is_better: true
+    method_value: 0.9047
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hela
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1f
+    quote: Remarkably, mCherry/sfGFP intensity ratio (a previously used measure for stability of tFT-tagged proteins) in sufficiently
+      bright areas of cells transiently transfected with this construct strongly negatively correlated with the fluorescence
+      lifetime (denoted further as tm) of the FRET donor sfGFP (Fig. 1f).
+  notes: Measured across N=12 nuclear and cytoplasmic regions of FT-Nrf2-transfected HeLa cells.
+- claim_id: PMC12350768.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      min: 2
+      max: 3
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: 'null'
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: transiently overexpressed FT-Nrf2 without exogenous Keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2a, 2b
+    quote: Surprisingly, treatment of cells with an established Nrf2 inducer sulforaphane (SFN) that targets Keap15 did not
+      stabilise the overexpressed FT-Nrf2 (Fig. 2a-c), though the level of endogenous Nrf2 was increased by the same treatment
+      (Fig.
+  notes: Assessed in both cytoplasmic and nuclear compartments in Figure 2b; no stabilization observed without Keap1 co-expression.
+- claim_id: PMC12350768.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  direction: 'null'
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: transiently overexpressed FT-Nrf2 without exogenous Keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    relative_level_vs_untreated: 0.99
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2c
+    quote: Surprisingly, treatment of cells with an established Nrf2 inducer sulforaphane (SFN) that targets Keap15 did not
+      stabilise the overexpressed FT-Nrf2 (Fig. 2a-c), though the level of endogenous Nrf2 was increased by the same treatment
+      (Fig. 2c, top right panel).
+- claim_id: PMC12350768.c10
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 1
+      unit: h
+  predicate: increases
+  object:
+    kind: protein
+    label: Nrf2
+    id: ENSG00000116044
+  direction: increase
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    relative_level_vs_untreated: 1.26
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2c
+    quote: Surprisingly, treatment of cells with an established Nrf2 inducer sulforaphane (SFN) that targets Keap15 did not
+      stabilise the overexpressed FT-Nrf2 (Fig. 2a-c), though the level of endogenous Nrf2 was increased by the same treatment
+      (Fig. 2c, top right panel).
+- claim_id: PMC12350768.c11
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_hela
+  conditions:
+  - role: with
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Keap1
+        id: ENSMUSG00000003308
+        taxon: NCBITaxon:10090
+      detail: transient co-expression of unlabelled mouse Keap1
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: transiently expressed FT-Nrf2
+  comparison:
+    type: time_course
+    time:
+      min: 5
+      max: 125
+      unit: min
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2d
+    quote: In agreement with this conclusion, when FT-Nrf2 was co-expressed with unlabelled Keap1, we observed a time-dependent
+      reduction in fluorescence lifetime of FT-Nrf2 upon sulforaphane treatment, indicative of Nrf2 stabilisation (Fig. 2d).
+      Remarkably, this was apparent in both nuclear and cytoplasmic compartments, in agreement with a previous report showing
+      that sulforaphane inhibits the ubiquitination of Nrf2 in both the cytoplasm and the nucleus28.
+  notes: Time-dependent reduction in FT-Nrf2 fluorescence lifetime indicative of Nrf2 stabilization was observed in both nuclear
+    and cytoplasmic compartments across 3 imaged cells.
+- claim_id: PMC12350768.c12
+  subject:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: increase
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Keap1
+        id: ENSMUSG00000003308
+        taxon: NCBITaxon:10090
+      detail: transient co-expression of unlabelled mouse Keap1 with FT-Nrf2
+  comparison:
+    type: two_group
+    comparator:
+      label: FT-Nrf2 without Keap1 co-expression
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2d
+    quote: We also observed that in the presence of Keap1, Nrf2 partially relocalised to the cytoplasm, consistent with ability
+      of Keap1 to sequester Nrf2 into the cytoplasm by assisting nuclear export of Nrf229,30.
+- claim_id: PMC12350768.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 3
+      unit: h
+  predicate: increases
+  object:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  direction: increase
+  context_id: ctx_u2os_ft_nrf2_keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: Dox-induced untreated
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: Both sfGFP- and FLIM-timer-tagged Nrf2 were efficiently stabilised by sulforaphane treatment in this system (Fig.
+      3b).
+- claim_id: PMC12350768.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 3
+      unit: h
+  predicate: increases
+  object:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  direction: increase
+  context_id: ctx_u2os_sfgfp_nrf2_keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: Dox-induced untreated
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: Both sfGFP- and FLIM-timer-tagged Nrf2 were efficiently stabilised by sulforaphane treatment in this system (Fig.
+      3b).
+- claim_id: PMC12350768.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 2
+      unit: h
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_u2os_ft_nrf2_keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: acetonitrile vehicle
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value:
+      value: 0.018
+      relation: equal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3c, 3d
+    quote: Importantly, the fluorescence lifetime of FT-labelled but not of sfGFP-labelled Nrf2 was statistically significantly
+      reduced by sulforaphane (Fig. 3c, d), indicative of Nrf2 stabilisation, while vehicle (acetonitrile, ACN) had no effect
+      on the fluorescence lifetime of FT-Nrf2.
+  notes: 7-14 cells per group; treatment-induced change in sfGFP fluorescence lifetime measured after 3 days Dox induction.
+- claim_id: PMC12350768.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetonitrile
+      id: CHEBI:38472
+    time:
+      value: 2
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: 'null'
+  context_id: ctx_u2os_ft_nrf2_keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: before acetonitrile treatment
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3c, 3d
+    quote: Importantly, the fluorescence lifetime of FT-labelled but not of sfGFP-labelled Nrf2 was statistically significantly
+      reduced by sulforaphane (Fig. 3c, d), indicative of Nrf2 stabilisation, while vehicle (acetonitrile, ACN) had no effect
+      on the fluorescence lifetime of FT-Nrf2.
+- claim_id: PMC12350768.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane
+      id: CHEBI:47807
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 2
+      unit: h
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: 'null'
+  context_id: ctx_u2os_sfgfp_nrf2_keap1
+  comparison:
+    type: two_group
+    comparator:
+      label: before sulforaphane treatment
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3c, 3d
+    quote: Importantly, the fluorescence lifetime of FT-labelled but not of sfGFP-labelled Nrf2 was statistically significantly
+      reduced by sulforaphane (Fig. 3c, d), indicative of Nrf2 stabilisation, while vehicle (acetonitrile, ACN) had no effect
+      on the fluorescence lifetime of FT-Nrf2.
+- claim_id: PMC12350768.c18
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  predicate: differs_between
+  object:
+    kind: other
+    label: FT-Nrf2-Keap1
+    description: U2OS-FRT/TO cells expressing FLIM-timer-tagged FT-Nrf2 and Keap1
+  direction: decrease
+  context_id: ctx_u2os_ft_nrf2_keap1
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulforaphane
+        id: CHEBI:47807
+      dose:
+        value: 5
+        unit: uM
+      time:
+        value: 2
+        unit: h
+  comparison:
+    type: two_group
+    comparator:
+      label: sfGFP-Nrf2-Keap1 donor-only control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3c
+    quote: Importantly, the fluorescence lifetime of FT-labelled but not of sfGFP-labelled Nrf2 was statistically significantly
+      reduced by sulforaphane (Fig. 3c, d), indicative of Nrf2 stabilisation, while vehicle (acetonitrile, ACN) had no effect
+      on the fluorescence lifetime of FT-Nrf2.
+- claim_id: PMC12350768.c19
+  subject:
+    kind: protein
+    label: Nrf2
+    id: ENSMUSG00000015839
+    taxon: NCBITaxon:10090
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: nucleus
+    id: GO:0005634
+  direction: present
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: C-terminally FLIM-timer-tagged Nrf2-sfGFP-mCherry (Nrf2-FT) without co-expressed Keap1
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+    quote: In the absence of co-expressed Keap1, C-terminally tagged Nrf2-FLIM-timer still accumulated in the nucleus, but
+      it was often (in 46% of cells) more stable (i.e.
+- claim_id: PMC12350768.c20
+  subject:
+    kind: measured_outcome
+    label: shorter cytoplasmic than nuclear fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  predicate: occurs_in
+  object:
+    kind: other
+    label: C-terminally tagged Nrf2-FT HeLa cells
+    description: HeLa cells transiently expressing C-terminally tagged Nrf2-sfGFP-mCherry without co-expressed Keap1
+  direction: present
+  context_id: ctx_hela
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  reported_stats:
+    percentage_of_cells: 46
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+    quote: In the absence of co-expressed Keap1, C-terminally tagged Nrf2-FLIM-timer still accumulated in the nucleus, but
+      it was often (in 46% of cells) more stable (i.e. it had shorter fluorescence lifetime) in the cytoplasm than in the
+      nucleus (Fig. 4b) compared to no such cells with N-terminally tagged Nrf2 (see Fig.
+  notes: Compared to 0% of cells with N-terminally tagged FT-Nrf2 in Figure 1e.
+- claim_id: PMC12350768.c21
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+      taxon: NCBITaxon:10090
+    detail: transient co-expression of unlabelled mouse Keap1
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: 'null'
+  context_id: ctx_hela
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: Nrf2
+        id: ENSMUSG00000015839
+        taxon: NCBITaxon:10090
+      detail: donor-only sfGFP-Nrf2 control
+  comparison:
+    type: two_group
+    comparator:
+      label: without Keap1 co-expression
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+    quote: Note that Keap1-mediated destabilisation does not alter fluorescence lifetime of donor-only control.
+- claim_id: PMC12350768.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: C-terminal sfGFP-mCherry FLIM-timer (Nrf2-FT)
+  task:
+    label: correlation of FLIM fluorescence lifetime (tm) with ratiometric mCherry/sfGFP intensity ratio for C-terminally
+      tagged Nrf2-FT turnover
+    outcome_ref:
+      kind: measured_outcome
+      label: protein stability
+      id: OBA:0000128
+    assay_ref: CHMO:0000091
+    target_entity:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  comparison_outcome: standalone
+  metrics:
+  - name: pearson_r_vs_mCherry_sfGFP_ratio
+    higher_is_better: false
+    method_value: -0.935154
+  - name: linear_fit_R2
+    higher_is_better: true
+    method_value: 0.8745
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hela
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4c
+    quote: The fluorescence lifetime of Nrf2-FT showed an excellent negative linear correlation with mCherry/GFP ratio (Fig.
+      4c), confirming that FLIM measurements reflected the maturation state of the fluorescence timer and provided a faithful
+      measure of stability.
+  notes: Measured across N=42 pooled nuclear and cytoplasmic regions with or without Keap1 co-expression.
+- claim_id: PMC12350768.c23
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+    detail: 'deltaNd: S26Q/D29A/L30G/G31E substitutions and delta79-82 ETGE deletion disrupting N-terminal Keap1-dependent
+      degron in Nrf2-FT'
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type Nrf2-FT
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+  qualifiers:
+    subcellular_compartment: cytoplasm
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4d
+    quote: Furthermore, the depletion of either a bipartite N-terminal degron for Keap1-Cul3 mediated degradation35,36 or
+      a more C-terminal motif that recruits β-TrCP for SCFβ-TrCP -mediated degradation10 decreased fluorescence lifetime of
+      Nrf2-FT (Fig. 4d), consistent with stabilisation of Nrf2 in the absence of these degrons.
+  notes: ANOVA with post-hoc Tukey HSD (wt N=17 cells, deltaNd N=17 cells); whole-cell and nuclear comparisons for deltaNd
+    vs wt were unmarked in Figure 4d.
+- claim_id: PMC12350768.c24
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+    detail: 'deltaCd: delta334-338 DSGIS deletion disrupting C-terminal SCF-beta-TrCP phosphodegron in Nrf2-FT'
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type Nrf2-FT
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    stars: 2
+    threshold_p: 0.01
+  qualifiers:
+    subcellular_compartment: entire_cell
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4d
+    quote: Furthermore, the depletion of either a bipartite N-terminal degron for Keap1-Cul3 mediated degradation35,36 or
+      a more C-terminal motif that recruits β-TrCP for SCFβ-TrCP -mediated degradation10 decreased fluorescence lifetime of
+      Nrf2-FT (Fig. 4d), consistent with stabilisation of Nrf2 in the absence of these degrons.
+  notes: ANOVA with post-hoc Tukey HSD (wt N=17 cells, deltaCd N=14 cells).
+- claim_id: PMC12350768.c25
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+    detail: 'deltaCd: delta334-338 DSGIS deletion disrupting C-terminal SCF-beta-TrCP phosphodegron in Nrf2-FT'
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type Nrf2-FT
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    stars: 2
+    threshold_p: 0.01
+  qualifiers:
+    subcellular_compartment: cytoplasm
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4d
+  notes: Cytoplasmic panel of Figure 4d shows ** (p < 0.01) for deltaCd (N=14) vs wt (N=17) by ANOVA with post-hoc Tukey HSD.
+- claim_id: PMC12350768.c26
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+    detail: 'deltaCd: delta334-338 DSGIS deletion disrupting C-terminal SCF-beta-TrCP phosphodegron in Nrf2-FT'
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Nrf2
+      id: ENSMUSG00000015839
+      taxon: NCBITaxon:10090
+  direction: decrease
+  context_id: ctx_hela
+  comparison:
+    type: two_group
+    comparator:
+      label: wild-type Nrf2-FT
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+  qualifiers:
+    subcellular_compartment: nucleus
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4d
+  notes: Nuclear panel of Figure 4d shows * (p < 0.05) for deltaCd (N=14) vs wt (N=17) by ANOVA with post-hoc Tukey HSD.
+- claim_id: PMC12350768.c27
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: CCNB1
+      id: ENSG00000134057
+    detail: CRISPR-Cas9 knock-in of C-terminal mCherry-sfGFP FLIM-timer tag at endogenous CCNB1 locus
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: cell proliferation
+    id: GO:0008283
+  direction: 'null'
+  context_id: ctx_hela_ccnb1_ft
+  comparison:
+    type: two_group
+    comparator:
+      label: parental HeLa cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: text
+  locator:
+    section: Results
+    quote: Cells expressing such endogenously tagged Cyclin B1 had the same proliferation rates as parental HeLa cells, indicating
+      that the constructs were not hazardous.
+- claim_id: PMC12350768.c28
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  predicate: differs_between
+  object:
+    kind: pathway_or_process
+    label: nocodazole-arrested mitosis
+    id: GO:0000278
+  direction: decrease
+  context_id: ctx_hela_ccnb1_ft
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: nocodazole
+        id: CHEBI:34892
+      time:
+        value: 1
+        unit: h
+  comparison:
+    type: two_group
+    comparator:
+      label: sfGFP alone
+  significance: not_reported
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    mean_lifetime_ps: 1918.76
+    sd_lifetime_ps: 17.29
+    comparator_mean_lifetime_ps: 2176.2
+    comparator_sd_lifetime_ps: 24.11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5c
+    quote: The fluorescence lifetime of mitotically arrested cells was shortened to 1918.76 ± 17.29 ps (compared with 2176.20
+      ± 24.11 ps of sfGFP alone, see Fig. 1d), indicating that cyclin B1-FT protein is stable in these cells (Fig.
+  notes: Shortened fluorescence lifetime indicates stable Cyclin B1-mCherry-sfGFP protein in nocodazole-arrested mitotic cells.
+- claim_id: PMC12350768.c29
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: AZ 3146
+    dose:
+      value: 1.25
+      unit: uM
+  predicate: decreases
+  object:
+    kind: protein
+    label: Cyclin B1
+    id: ENSG00000134057
+  direction: decrease
+  context_id: ctx_hela_ccnb1_ft
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: nocodazole
+        id: CHEBI:34892
+      time:
+        value: 1
+        unit: h
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 70
+      unit: min
+    comparator:
+      label: DMSO vehicle
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5d
+    quote: AZ 3146 triggered a clear decline in the level of fluorescent cyclin B1 in nocodazole-arrested cells (Fig. 5d,
+      red), confirming that AZ 3146 induced degradation of cyclin B1.
+- claim_id: PMC12350768.c30
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: AZ 3146
+    dose:
+      value: 1.25
+      unit: uM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  direction: increase
+  context_id: ctx_hela_ccnb1_ft
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: nocodazole
+        id: CHEBI:34892
+      time:
+        value: 1
+        unit: h
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 70
+      unit: min
+    comparator:
+      label: DMSO vehicle
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    stars: 3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5e
+    quote: The sfGFP fluorescence lifetime of cyclin B1-mCherry-sfGFP had started to increase within 10 min of AZ 3146 addition
+      and reached maximal values close to that of unquenched sfGFP, indicative of fully destabilised protein, at about 30
+      min of treatment (Fig. 5e, red), while vehicle treatment did not cause any change in the fluorescence lifetime of nocodazole-arrested
+      cells (Fig. 5e, black).
+  notes: 'Welch two-sample two-tailed t-test: ** at 20 min and *** at 30, 40, 50, 60, and 70 min; lifetime started increasing
+    within 10 min and reached maximal unquenched values (~30 min), indicating full destabilization of Cyclin B1.'
+- claim_id: PMC12350768.c31
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMSO
+      id: CHEBI:28262
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  direction: 'null'
+  context_id: ctx_hela_ccnb1_ft
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: nocodazole
+        id: CHEBI:34892
+      time:
+        value: 1
+        unit: h
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 70
+      unit: min
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5e
+    quote: The sfGFP fluorescence lifetime of cyclin B1-mCherry-sfGFP had started to increase within 10 min of AZ 3146 addition
+      and reached maximal values close to that of unquenched sfGFP, indicative of fully destabilised protein, at about 30
+      min of treatment (Fig. 5e, red), while vehicle treatment did not cause any change in the fluorescence lifetime of nocodazole-arrested
+      cells (Fig.
+- claim_id: PMC12350768.c32
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  predicate: differs_between
+  object:
+    kind: pathway_or_process
+    label: mitotic exit
+    id: GO:0010458
+  direction: increase
+  context_id: ctx_hela_ccnb1_ft
+  comparison:
+    type: two_group
+    comparator:
+      label: mitosis
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+    quote: Repeated FLIM measurements of untreated unsynchronous population of HeLa cells expressing this construct (Fig.
+      5f) allowed not only to detect the stabilised cyclin B1 in mitotic cells (asterisks), but also to observe destabilisation
+      of cyclin B1 upon mitotic exit and cell division (red arrows) and a gradual decrease in the turnover of cyclin B1 in
+      some of interphase cells that are presumably at G2 stage of cell cycle, apparent as a decrease in fluorescence lifetime
+      (yellow arrow).
+  notes: Unsynchronized live-cell time-lapse FLIM (0:00 to 0:58) showing destabilization of endogenous Cyclin B1-mCherry-sfGFP
+    upon mitotic exit and cell division.
+- claim_id: PMC12350768.c33
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  predicate: differs_between
+  object:
+    kind: pathway_or_process
+    label: G2 phase
+    id: GO:0051319
+  direction: decrease
+  context_id: ctx_hela_ccnb1_ft
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 58
+      unit: min
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5f
+    quote: Repeated FLIM measurements of untreated unsynchronous population of HeLa cells expressing this construct (Fig.
+      5f) allowed not only to detect the stabilised cyclin B1 in mitotic cells (asterisks), but also to observe destabilisation
+      of cyclin B1 upon mitotic exit and cell division (red arrows) and a gradual decrease in the turnover of cyclin B1 in
+      some of interphase cells that are presumably at G2 stage of cell cycle, apparent as a decrease in fluorescence lifetime
+      (yellow arrow).
+  notes: Large interphase cell presumably in G2 phase exhibits progressive reduction in fluorescence lifetime and increased
+    intensity over 58 min, indicating gradual decrease in Cyclin B1 turnover.
+- claim_id: PMC12350768.c34
+  subject:
+    kind: measured_outcome
+    label: fluorescence lifetime
+    measures:
+      kind: protein
+      label: Cyclin B1
+      id: ENSG00000134057
+  predicate: not_associated_with
+  object:
+    kind: pathway_or_process
+    label: mitosis
+    id: GO:0000278
+  direction: 'null'
+  context_id: ctx_hela_ccnb1_sfgfp
+  comparison:
+    type: two_group
+    comparator:
+      label: interphase
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5g
+    quote: (g) Reduced fluorescence lifetime is not observed in mitotic cells overexpressing donor-only control, Cyclin B1-sfGFP.

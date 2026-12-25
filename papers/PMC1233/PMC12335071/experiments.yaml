@@ -1,0 +1,724 @@
+schema_version: '0.4'
+paper_id: PMC12335071
+models:
+- model_id: m_notch1_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific Alb-Cre deletion of Notch1 exons 3-4 (NOTCH1CKO)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+  models_disease: []
+- model_id: m_dko_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific Alb-Cre deletion of Notch1 exons 3-4 (NOTCH1CKO)
+  - action: knockout
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: hepatocyte-specific Alb-Cre deletion of Keap1 exon 2 (KEAP1CKO)
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+  models_disease: []
+- model_id: m_hcc_dko_cells
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: NOTCH1
+      id: ENSG00000148400
+    detail: CRISPR/Cas9 NOTCH1 knockout
+  - action: knockout
+    entity:
+      kind: gene
+      label: KEAP1
+      id: ENSG00000079999
+    detail: CRISPR/Cas9 KEAP1 knockout
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_db
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_thle2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: THLE-2
+    id: CVCL_3803
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_notch1_cko
+  taxon: NCBITaxon:10090
+  model_id: m_notch1_cko
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_dko_hep
+  taxon: NCBITaxon:10090
+  model_id: m_dko_mouse
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_dko_liver
+  taxon: NCBITaxon:10090
+  model_id: m_dko_mouse
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_hcc_dko
+  taxon: NCBITaxon:9606
+  model_id: m_hcc_dko_cells
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1D, 2B
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1E-G
+  assay: OBI:0002132
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride (CCl4)
+      id: CHEBI:27385
+    dose:
+      value: 1
+      unit: '%'
+    time:
+      value: 10
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD055907
+  datasets:
+  - dataset_id: PXD055907
+    repository: PRIDE
+    use: deposited
+    described_as: SILAC quantitative proteomics of human THLE-2 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1H-K, Supplementary Fig. 9
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_db
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA/ICGC/GEO
+  datasets:
+  - dataset_id: GSE225322
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE225322
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE218332
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE218332
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE282451
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE282451
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE270921
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE270921
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE267145
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE267145
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE282660
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE282660
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE205881
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE205881
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE290614
+    repository: GEO
+    use: reused
+    described_as: GEO liver disease expression dataset GSE290614
+    source_kind: repository
+    locatable: true
+  - dataset_id: TCGA_LIHC
+    use: reused
+    described_as: TCGA liver hepatocellular carcinoma cohort
+    source_kind: consortium
+    locatable: true
+  - dataset_id: ICGC_LIHC
+    use: reused
+    described_as: ICGC liver hepatocellular carcinoma cohort
+    source_kind: consortium
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 2A, 9A,B
+  assay: OBI:0001170
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 12
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 2C-F, 9C,D
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 12
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 2G-L
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethylnitrosamine (DMN)
+      id: CHEBI:35807
+    dose:
+      value: 0.5
+      unit: mg/kg
+    time:
+      value: 6
+      unit: weeks
+    detail: intraperitoneal DMN twice weekly for 6 weeks
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 2I,L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride (CCl4)
+      id: CHEBI:27385
+    dose:
+      value: 0.5
+      unit: uL/g
+    time:
+      value: 6
+      unit: weeks
+    detail: intraperitoneal CCl4 in corn oil twice weekly for 6 weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 2M-O
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethylnitrosamine (DMN)
+      id: CHEBI:35807
+    dose:
+      min: 10
+      max: 40
+      unit: uM
+    time:
+      value: 10
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3B-J, 4A-M, 7M
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific Alb-Cre deletion of Notch1 exons 3-4 (NOTCH1CKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3I,J, 4A-K
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific Alb-Cre deletion of Notch1 exons 3-4 (NOTCH1CKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3B,C, 4L, 7M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific Alb-Cre deletion of Notch1 exons 3-4 (NOTCH1CKO)
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 5B-I, 6A-M
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific RosaNOTCH1 overexpression triggered by AAV8-TBG-Cre (HTG)
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 5H,I, 6A-K
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific RosaNOTCH1 overexpression triggered by AAV8-TBG-Cre (HTG)
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 5B,C, 6M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific RosaNOTCH1 overexpression triggered by AAV8-TBG-Cre (HTG)
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 7A-E,K,O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NOTCH1
+      id: ENSG00000148400
+    detail: AdNOTCH1 or Flag-NOTCH1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 7F,H,I,N
+  assay: UNRESOLVED:co-immunoprecipitation and GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NOTCH1
+      id: ENSG00000148400
+    detail: AdNOTCH1 or Flag-NOTCH1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 7G
+  assay: UNRESOLVED:co-immunoprecipitation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride (CCl4)
+      id: CHEBI:27385
+    dose:
+      value: 0.5
+      unit: uL/g
+    time:
+      value: 6
+      unit: weeks
+    detail: intraperitoneal CCl4 in corn oil twice weekly for 6 weeks
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 7L
+  assay: UNRESOLVED:luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NOTCH1
+      id: ENSG00000148400
+    detail: AdNOTCH1 or Flag-NOTCH1 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 7P-W
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NOTCH1
+      id: ENSG00000148400
+    detail: AdNOTCH1(deltaANK) ANK-domain-deleted mutant overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 8B-J
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_notch1_cko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: AAV8-TBG-NOTCH1 hepatocyte restoration (GOF) in NOTCH1CKO mice
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 9E
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 9F-N
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Notch1
+      id: ENSMUSG00000026923
+    detail: hepatocyte-specific RosaNOTCH1 overexpression triggered by AAV8-TBG-Cre (HTG)
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Supplementary Fig. 8C-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dko_hep
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Notch1
+        id: ENSMUSG00000026923
+      detail: AdNOTCH1 restoration
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Keap1
+        id: ENSMUSG00000003308
+      detail: AdKEAP1 restoration
+    detail: adenovirus-mediated co-restoration of NOTCH1 and KEAP1 in NOTCH1-KEAP1DKO background
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Supplementary Fig. 10B-I
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dko_liver
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Notch1
+        id: ENSMUSG00000026923
+      detail: AdNOTCH1 restoration
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Keap1
+        id: ENSMUSG00000003308
+      detail: AdKEAP1 restoration
+    detail: adenovirus-mediated co-restoration of NOTCH1 and KEAP1 in NOTCH1-KEAP1DKO background
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Supplementary Fig. 11A-D
+  assay: UNRESOLVED:CyQUANT viability, EdU, and Transwell assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcc_dko
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NOTCH1
+        id: ENSG00000148400
+      detail: AdNOTCH1 restoration
+    - action: overexpression
+      entity:
+        kind: gene
+        label: KEAP1
+        id: ENSG00000079999
+      detail: AdKEAP1 restoration
+    detail: adenovirus-mediated co-restoration of NOTCH1 and KEAP1 in NOTCH1-KEAP1DKO HCC cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

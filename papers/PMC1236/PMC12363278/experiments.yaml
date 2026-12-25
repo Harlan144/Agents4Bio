@@ -1,0 +1,333 @@
+schema_version: '0.4'
+paper_id: PMC12363278
+models:
+- model_id: m_opto_rd1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    detail: transgenic expression exclusively in retinal ON-bipolar cells on the rd1 background
+    entity:
+      kind: other
+      label: TurboFP635 transgene
+      description: Red fluorescent reporter TurboFP635 transgenically expressed exclusively in retinal ON-bipolar cells on the rd1 background
+  delivery:
+    mode: conditional
+    driver:
+      label: Grm6 promoter (ON-bipolar cell-specific)
+  models_disease:
+  - disease:
+      kind: disease
+      label: retinitis pigmentosa
+      id: MONDO:0019200
+    quote: Due to its higher selectivity for ON-BPCs, we chose exo-AAV1 for injecting 5-month-old rd1 mice, a widely used mouse model of RP (1.6 × 1010 GC/each vector/eye.
+contexts:
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_n2a
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_c57_retina
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 10 weeks / adult
+  disease_state: healthy
+- context_id: ctx_rd1_retina
+  taxon: NCBITaxon:10090
+  strain_or_population: C3H/HeOuJ (rd1)
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 5 to 7 months
+  disease_state:
+    kind: disease
+    label: retinitis pigmentosa
+    id: MONDO:0019200
+- context_id: ctx_rd1_onbpc_ngs
+  taxon: NCBITaxon:10090
+  model_id: m_opto_rd1
+  strain_or_population: 'FVB/N_OptomGluR6 rd1 (Methods: C3H/HeOuJ_Opto-mGluR6)'
+  anatomy:
+  - kind: anatomy
+    label: retina
+    id: UBERON:0000966
+  cell_type:
+  - kind: cell_type
+    label: ON-bipolar cell
+    id: CL:0000749
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 5 to 10 weeks
+experiments:
+- experiment_id: e01
+  locator: Section 3.1; Supplementary Figure S1B
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR-Cas nuclease plasmid targeting human GRM6
+      description: Plasmids expressing SpCas9, SaCas9, LbCpf1, or AsCpf1 with sgRNAs targeting human GRM6
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: HITI or MITI three-plasmid recombination system
+      description: Cas nuclease (SpCas9, SaCas9, or LbCpf1), acceptor, and TurboFP635 donor plasmids with human GRM6 target sites
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Section 3.2; Supplementary Figure S2B
+  assay: OBI:0000695
+  design: controlled_laboratory_experiment
+  context_id: ctx_n2a
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CRISPR-Cas nuclease plasmid targeting murine Grm6
+      description: Plasmids expressing SpCas9 or LbCpf1 with sgRNAs targeting murine Grm6
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  reported_n: 5
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: HITI or MITI donor vector configurations I-III
+      description: Murine Grm6-targeted Opto-mGluR6-IRES-eGFP donor vectors in configurations I, II, or III, transfected alone or with Cas nuclease and acceptor plasmids
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Section 3.3 (data not shown)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_retina
+  reported_n: 2
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: dual AAV2(7m8) HITI or MITI vectors
+      description: Subretinal co-injection of AAV2(7m8) nuclease and Opto-mGluR6-IRES-eGFP donor vectors (4 eyes total)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3A-C; Supplementary Figure S3
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_c57_retina
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Exo-AAV1 or Exo-AAV2 reporter vectors
+      description: Intravitreal Exo-AAV1 (n=4) or Exo-AAV2 (n=2) mixtures carrying CMV-eGFP and CMV-TurboFP635
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3D-H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_rd1_retina
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Exo-AAV1 reporter vectors
+      description: Intravitreal Exo-AAV1 mixture carrying CMV-eGFP and CMV-TurboFP635 in rd1 mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Section 3.3; Supplementary Figure S4
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_rd1_retina
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: intravitreal Exo-AAV1 injection
+      description: Intravitreal Exo-AAV1 treatment in rd1 mice compared against non-injected rd1 retinas
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4A; Supplementary Figure S5A
+  assay: UNRESOLVED:optomotor kinetic reflex assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_rd1_retina
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Exo-AAV1 HITI/MITI or AAV2(7m8) Opto-mGluR6 vectors
+      description: Intravitreal Exo-AAV1 SpCas9-HITI (n=7 eyes), LbCpf1-MITI (n=8 eyes), control donor/scramble groups (n=4-6 eyes), or conventional AAV2(7m8) Opto-mGluR6 gene therapy (n=11 mice) vs non-injected rd1 littermates (n=4)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 4B; Supplementary Figure S5B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_rd1_retina
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Exo-AAV1 HITI or MITI Opto-mGluR6 vectors
+      description: Intravitreal Exo-AAV1 vectors encoding SpCas9 or LbCpf1 plus Opto-mGluR6-IRES-eGFP donor (and donor-only or scramble controls)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Section 3.4; Supplementary Table S3
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_rd1_onbpc_ngs
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Exo-AAV1 MITI Opto-mGluR6 knock-in vectors
+      description: Intravitreal Exo-AAV1 LbCpf1 and intronic Grm6 Opto-mGluR6 donor vectors in TurboFP635-ON-BPC rd1 mice
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: vitreous body
+        id: UBERON:0001798
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: SAMN33588014
+  datasets:
+  - dataset_id: SAMN33588014
+    repository: BioSample
+    use: deposited
+    described_as: NGS amplicon sequencing of Grm6 insertion junction after Exo-AAV1 MITI in rd1 retina
+    source_kind: repository
+    locatable: true
+  - dataset_id: SAMN33588015
+    repository: BioSample
+    use: deposited
+    described_as: NGS amplicon sequencing of Grm6 insertion junction after Exo-AAV1 MITI in rd1 retina
+    source_kind: repository
+    locatable: true
+  - dataset_id: SAMN33588016
+    repository: BioSample
+    use: deposited
+    described_as: NGS amplicon sequencing of Grm6 insertion junction after Exo-AAV1 MITI in rd1 retina
+    source_kind: repository
+    locatable: true
