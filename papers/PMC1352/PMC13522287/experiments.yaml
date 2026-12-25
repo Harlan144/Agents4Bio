@@ -1,0 +1,267 @@
+schema_version: '0.4'
+paper_id: PMC13522287
+models: []
+contexts:
+- context_id: ctx_nac_m_dev
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: nucleus accumbens
+    id: UBERON:0001882
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: male
+  age_or_stage: P21, P35, and P60-90
+  disease_state: healthy
+- context_id: ctx_nac_adult_mixed
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: nucleus accumbens
+    id: UBERON:0001882
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: adult (P60-90)
+  disease_state: healthy
+- context_id: ctx_nac_d1_msn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: core of nucleus accumbens
+    id: UBERON:0012170
+  cell_type:
+  - kind: cell_type
+    label: direct pathway medium spiny neuron
+    id: CL:4023026
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Drd1a-tdTomato C57BL/6J
+  sex: mixed
+  age_or_stage: adult (>P60)
+  disease_state: healthy
+- context_id: ctx_nac_d2_msn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: core of nucleus accumbens
+    id: UBERON:0012170
+  cell_type:
+  - kind: cell_type
+    label: indirect pathway medium spiny neuron
+    id: CL:4023029
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Drd1a-tdTomato C57BL/6J
+  sex: mixed
+  age_or_stage: adult (>P60)
+  disease_state: healthy
+- context_id: ctx_mouse_behav_juv
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: adult (>P60, manipulated at P10)
+  disease_state: healthy
+- context_id: ctx_mouse_behav_adult
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: adult (P60-70 at injection, tested 3 weeks later)
+  disease_state: healthy
+experiments:
+- experiment_id: e01_histone_ms
+  locator: Figure 1A-C, Supplemental Figure S1A-D
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: ctx_nac_m_dev
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: early life stress
+    detail: maternal separation and limited nesting material from P10 to P17
+    time:
+      min: 10
+      max: 17
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: 3 per group per age
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_atac_seq
+  locator: Figure 2B-F
+  assay: OBI:0002039
+  design: controlled_laboratory_experiment
+  context_id: ctx_nac_adult_mixed
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral juvenile (P9-12) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE268468
+  datasets:
+  - dataset_id: GSE268468
+    repository: GEO
+    use: deposited
+    described_as: Bulk ATAC-seq of adult mouse NAc after juvenile AAV-Setd7 (n=5) vs AAV-Gfp (n=6) overexpression
+    source_kind: repository
+    locatable: true
+- experiment_id: e03_ephys_d1
+  locator: Figure 3A-G
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_nac_d1_msn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral juvenile (P9-12) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 5-8 mice per group (13-18 cells per group)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_ephys_d2
+  locator: Figure 4A-G
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ctx_nac_d2_msn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral juvenile (P9-12) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 5-8 mice per group (13-19 cells per group)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_behav_juv_si
+  locator: Figure 5D-H
+  assay: UNRESOLVED:social interaction test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_behav_juv
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral juvenile (P9-12) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 10-19 per sex per group
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 3
+- experiment_id: e06_behav_juv_of
+  locator: Figure 5I-K
+  assay: UNRESOLVED:open field test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_behav_juv
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral juvenile (P9-12) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 10-19 per sex per group
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 3
+- experiment_id: e07_behav_adult_si
+  locator: Supplemental Figure S2D-G
+  assay: UNRESOLVED:social interaction test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_behav_adult
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral adult (P60-70) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 7-10 per group
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 3
+- experiment_id: e08_behav_adult_of
+  locator: Supplemental Figure S2H-I
+  assay: UNRESOLVED:open field test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_behav_adult
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setd7
+      id: ENSMUSG00000037111
+    detail: bilateral adult (P60-70) NAc AAV9-EF1a-EGFP-P2A-Myc-Setd7 overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: nucleus accumbens
+        id: UBERON:0001882
+  reported_n: 7-10 per group
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplemental Table 3
