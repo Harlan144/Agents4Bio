@@ -1,0 +1,1352 @@
+schema_version: '0.4'
+paper_id: PMC12455114
+claims:
+- claim_id: PMC12455114.c01
+  subject:
+    kind: measured_outcome
+    label: DNA extension in nanochannels
+    unit: um
+  predicate: differs_between
+  object:
+    kind: other
+    label: fragmented and circular lambda-DNA
+    description: fragmented or circular conformations of lambda-DNA in nanofluidic channels
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: monomeric linear lambda-DNA
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    monomer_mean_extension_um: 5.9
+    total_molecules: 2882
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 1D
+    quote: 1D, a majority of the molecules belong to one cluster that represents monomeric linear λ-DNA, whereas fragmented
+      and circular molecules have a lower extension and/or standard deviation [33].
+  notes: In control 1:10 dye:bp buffer without Mg2+ or ATP (N=2882 molecules), full-length monomeric linear lambda-DNA clusters
+    around 5.9 um extension, whereas fragmented and circular molecules show lower extension and/or standard deviation.
+- claim_id: PMC12455114.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio (0.2 uM YOYO-1, 2 uM bp lambda-DNA)
+      dose:
+        value: 0.2
+        unit: uM
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2A, 2C
+    quote: The data confirms the previous observations for both dye:bp ratios, the intensity decreases significantly with
+      increasing Mg2+ concentration.
+  notes: Mean background-adjusted fluorescence intensity of monomeric lambda-DNA at 1:10 dye:bp decreases across 0, 1, 2.5,
+    and 5 mM MgCl2.
+- claim_id: PMC12455114.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      value: 2
+      unit: mM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: increase
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: 0 mM ATP with 1 mM Mg2+
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        value: 1
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2C
+    quote: However, comparing the intensity levels between 0 and 1 mM Mg2+, the addition of ATP seemingly mitigates this effect.
+      At the lowest Mg2+ concentration (1 mM) and the highest ATP concentration (2 mM), the observed intensity is comparable
+      to control, which is due to the formation of the MgATP complex which removes free Mg2+ ions from solution.
+  notes: At 1 mM Mg2+ and 1:10 dye:bp, addition of 2 mM ATP mitigates the Mg2+-induced fluorescence drop, restoring intensity
+    to a level comparable to the 0 mM Mg2+ control.
+- claim_id: PMC12455114.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      detail: higher Mg2+ concentrations (2.5-5 mM)
+      dose:
+        min: 2.5
+        max: 5
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2C
+    quote: However, at higher Mg2+ concentrations, where there is an excess of Mg2+, the effect of ATP is not significant
+      as there is excess Mg2+ in the solution that is not forming the MgATP complex.
+  notes: At 2.5 mM and 5 mM Mg2+ (excess Mg2+ over ATP), ATP addition (0.5 or 2 mM) does not significantly counteract fluorescence
+    loss at 1:10 dye:bp.
+- claim_id: PMC12455114.c05
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:3 dye:bp ratio (0.66 uM YOYO-1, 2 uM bp lambda-DNA)
+      dose:
+        value: 0.66
+        unit: uM
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2B, 2D
+    quote: The data confirms the previous observations for both dye:bp ratios, the intensity decreases significantly with
+      increasing Mg2+ concentration.
+  notes: At high dye loading (1:3 dye:bp), mean fluorescence intensity drops sharply with increasing MgCl2 (0 to 5 mM), similar
+    in relative trend to 1:10 dye:bp.
+- claim_id: PMC12455114.c06
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      value: 2
+      unit: mM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: increase
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: 0 mM ATP with 1 mM Mg2+
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        value: 1
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:3 dye:bp ratio
+      dose:
+        value: 0.66
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2D
+    quote: However, comparing the intensity levels between 0 and 1 mM Mg2+, the addition of ATP seemingly mitigates this effect.
+      At the lowest Mg2+ concentration (1 mM) and the highest ATP concentration (2 mM), the observed intensity is comparable
+      to control, which is due to the formation of the MgATP complex which removes free Mg2+ ions from solution.
+  notes: At 1 mM Mg2+ and 1:3 dye:bp, 2 mM ATP restores fluorescence intensity to control level (~130 a.u. vs ~75 a.u. without
+    ATP; 0.5 mM ATP gives intermediate recovery).
+- claim_id: PMC12455114.c07
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      detail: higher Mg2+ concentrations (2.5-5 mM)
+      dose:
+        min: 2.5
+        max: 5
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:3 dye:bp ratio
+      dose:
+        value: 0.66
+        unit: uM
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2D
+    quote: However, at higher Mg2+ concentrations, where there is an excess of Mg2+, the effect of ATP is not significant
+      as there is excess Mg2+ in the solution that is not forming the MgATP complex.
+  notes: At 2.5 mM and 5 mM Mg2+ at 1:3 dye:bp, ATP (0.5 or 2 mM) does not prevent the Mg2+-induced loss of YOYO-1 fluorescence.
+- claim_id: PMC12455114.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: DNA extension in nanochannels
+    unit: um
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2E
+    quote: The overall trend is a decrease in extension with increasing Mg2+ concentration.
+  notes: Average extension of YOYO-1-labeled monomeric lambda-DNA at 1:10 dye:bp decreases with increasing MgCl2 (0 to 5 mM);
+    note main text refers to Fig. 2C-D by typo while the figure and legend show extension in Fig. 2E-F.
+- claim_id: PMC12455114.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: DNA extension in nanochannels
+    unit: um
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        min: 0
+        max: 5
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2E
+    quote: ATP does not alter this effect for the lower dye:bp ratio, whereas a small deviation is observed for the higher
+      dye loading.
+  notes: At the lower dye:bp ratio (1:10), ATP (0.5-2 mM) does not alter the Mg2+-dependent decrease in DNA extension.
+- claim_id: PMC12455114.c10
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: DNA extension in nanochannels
+    unit: um
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:3 dye:bp ratio
+      dose:
+        value: 0.66
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2F
+    quote: The overall trend is a decrease in extension with increasing Mg2+ concentration.
+  notes: Average extension of YOYO-1-labeled monomeric lambda-DNA at 1:3 dye:bp decreases with increasing MgCl2 (0 to 5 mM).
+- claim_id: PMC12455114.c11
+  subject:
+    kind: measured_outcome
+    label: DNA extension in nanochannels
+    unit: um
+  predicate: differs_between
+  object:
+    kind: chemical
+    label: ATP
+    id: CHEBI:15422
+  direction: not_stated
+  context_id: ctx_lambda
+  comparison:
+    type: multi_level
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        label: 0-5 mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:3 dye:bp ratio
+      dose:
+        value: 0.66
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 2F
+    quote: ATP does not alter this effect for the lower dye:bp ratio, whereas a small deviation is observed for the higher
+      dye loading.
+  notes: At the higher dye loading (1:3 dye:bp), a small deviation in DNA extension is observed across ATP levels (0, 0.5,
+    2 mM), with slightly higher extension at 1 mM Mg2+/2 mM ATP and lower extension at 5 mM Mg2+/0.5-2 mM ATP compared to
+    0 mM ATP.
+- claim_id: PMC12455114.c12
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 1
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: observed-to-theoretical DNA extension ratio (ExtO/ExtT)
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 1
+      max: 5
+      unit: mM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  - e03
+  rests_on: text
+  locator:
+    section: Results and discussion
+    figure_or_table: Supplementary Figure 2
+    quote: However, for our experiments, the ExtO/ExtT is below one (<1) for all conditions (above 1 mM Mg2+) and decreases
+      with increasing Mg2+ concentration (Supplementary Figure 2).
+  notes: The ratio of observed to theoretical DNA extension (ExtO/ExtT) is below 1 for all conditions above 1 mM Mg2+ and
+    decreases with increasing Mg2+, indicating extension reduction beyond ionic strength effects alone.
+- claim_id: PMC12455114.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 1
+      max: 5
+      unit: mM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 photobleaching decay rate constant (alpha)
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: s^-1
+  direction: increase
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    alpha_0mM_mg: 0.019
+    alpha_1mM_mg: 0.034
+    alpha_5mM_mg: 0.034
+    n_0mM_mg: 372
+    n_1mM_mg: 575
+    n_5mM_mg: 230
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3B
+    quote: By comparing the rate constant (α), it is apparent that the intensity decays faster in the presence of Mg2+.
+  notes: Fitted exponential decay constant alpha increases from 0.019 s^-1 at 0 mM Mg2+ (N=372) to 0.034 s^-1 at both 1 mM
+    Mg2+ (N=575) and 5 mM Mg2+ (N=230).
+- claim_id: PMC12455114.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      value: 2
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 photobleaching decay rate constant (alpha)
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: s^-1
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: 1 mM Mg2+ without ATP
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        value: 1
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    alpha_1mM_mg_2mM_atp: 0.021
+    alpha_1mM_mg: 0.034
+    alpha_control: 0.019
+    n_1mM_mg_2mM_atp: 397
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3B
+    quote: However, with the addition of ATP, the decay rate is comparable to the rate in the control sample.Fig.
+  notes: Adding 2 mM ATP to 1 mM Mg2+ reduces the photobleaching rate constant from 0.034 s^-1 to 0.021 s^-1 (N=397), comparable
+    to the 0 mM Mg2+ control (0.019 s^-1).
+- claim_id: PMC12455114.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: photoinduced DNA fragmentation
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio under continuous illumination
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3A
+    quote: The second effect observed was a delayed onset of DNA fragmentation with increasing Mg2+ concentration (Fig.
+  notes: Increasing Mg2+ concentration (0, 1, 5 mM) delays and reduces photoinduced DNA fragmentation of YOYO-1-stained lambda-DNA
+    in nanochannels.
+- claim_id: PMC12455114.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: photoinduced DNA fragmentation
+  direction: increase
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      detail: 0-1 mM Mg2+
+      dose:
+        min: 0
+        max: 1
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3A
+    quote: Addition of ATP (0.5 mM and 2 mM) increased fragmentation, demonstrating that Mg2+-ATP interactions counteract
+      the effects of Mg2+alone.
+  notes: Addition of 0.5 mM or 2 mM ATP increases photoinduced DNA fragmentation at 0-1 mM Mg2+, counteracting the protective
+    effect of Mg2+ alone.
+- claim_id: PMC12455114.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      value: 2
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: photoinduced DNA fragmentation
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: 0 mM ATP with 5 mM Mg2+
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Mg2+
+        id: CHEBI:18420
+      dose:
+        value: 5
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:10 dye:bp ratio
+      dose:
+        value: 0.2
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3A
+    quote: At 5 mM Mg2+, we did not observe DNA fragmentation, even at 2 mM ATP.
+  notes: At 5 mM Mg2+, no photoinduced DNA fragmentation was observed over 30 s even in the presence of 2 mM ATP.
+- claim_id: PMC12455114.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      value: 5
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: photoinduced DNA fragmentation
+  direction: decrease
+  context_id: ctx_plasmid
+  comparison:
+    type: two_group
+    comparator:
+      label: 0 mM Mg2+ control
+    time:
+      min: 0
+      max: 34
+      unit: min
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 0.1 uM YOYO-1 with 475 nm illumination (0.52 W/cm2)
+      dose:
+        value: 0.1
+        unit: uM
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3C, 3D
+    quote: 3D shows that the fragmentation was significantly faster in the control sample compared to the sample with 5 mM
+      Mg2+.
+  notes: In bulk photolysis of linearized plasmid DNA (pAAV-U6-sgRNA-CMV-GFP) assayed by agarose gel electrophoresis, 5 mM
+    MgCl2 markedly reduces photoinduced DNA fragmentation over 0-34 min compared to 0 mM MgCl2 control.
+- claim_id: PMC12455114.c19
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: time to 50% photoinduced DNA fragmentation (t50)
+    unit: min
+  direction: increase
+  context_id: ctx_plasmid
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 5
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 0.1 uM YOYO-1 with 475 nm illumination (0.52 W/cm2)
+      dose:
+        value: 0.1
+        unit: uM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    t50_0mM_mg_min: 32
+    t50_1mM_mg_min: 36
+    t50_2_5mM_mg_min: 48
+    t50_5mM_mg_min: 92
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 3D
+    quote: t50 increases drastically with increasing Mg2+ concentration.
+  notes: Power-law extrapolation of densitometric gel quantification shows t50 increases from 32 min (0 mM MgCl2) to 36 min
+    (1 mM), 48 min (2.5 mM), and 92 min (5 mM).
+- claim_id: PMC12455114.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 0
+      max: 10
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: apparent binding constant (Ka) of YOYO-1 to DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: M^-1
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 10
+      unit: mM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    ka_0mM_mg: 280000000.0
+    ka_1mM_mg: 260000000.0
+    ka_2_5mM_mg: 62000000.0
+    ka_5mM_mg: 36000000.0
+    ka_7_5mM_mg: 19000000.0
+    ka_10mM_mg: 19000000.0
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4A
+    quote: Ka decreases from 2.8x108 M-1 to 1.9x107 M-1 with increasing Mg2+, in agreement with previous observations from
+      force extension experiments [12], confirming that Mg2+ decreases the binding affinity of YOYO-1.
+  notes: Apparent binding constant Ka of YOYO-1 to lambda-DNA (McGhee-von Hippel fit) decreases from 2.8e8 M^-1 at 0 mM MgCl2
+    to 1.9e7 M^-1 at 7.5-10 mM MgCl2.
+- claim_id: PMC12455114.c21
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: apparent binding constant (Ka) of YOYO-1 to DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: M^-1
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    ka_0mM_atp: 580000000.0
+    ka_0_5mM_atp: 14000000.0
+    ka_1mM_atp: 10000000.0
+    ka_1_5mM_atp: 10000000.0
+    ka_2mM_atp: 8400000.0
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4B
+    quote: 4A-B) and, similar to the findings for Mg2+, decreases with increasing ATP concentration, with the largest difference
+      between 0 and 0.5 mM ATP.
+  notes: Without Mg2+, increasing ATP (0-2 mM) decreases Ka of YOYO-1 to lambda-DNA from 5.8e8 M^-1 (0 mM) to 1.4e7 M^-1 (0.5
+    mM) and 8.4e6 M^-1 (2 mM), with the largest drop between 0 and 0.5 mM ATP.
+- claim_id: PMC12455114.c22
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: decrease
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:1 dye:bp ratio (1 uM YOYO-1, 1 uM bp lambda-DNA) without Mg2+
+      dose:
+        value: 1
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    approximate: true
+  magnitude: ~20% decrease at 1:1 dye:bp
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4B
+    quote: Only at a dye:bp ratio of 1:1 did the addition of ATP decrease the YOYO-1 emission (∼20 %).
+  notes: In bulk measurements without Mg2+, ATP (0.5-2 mM) decreases YOYO-1 fluorescence emission by ~20% at saturating 1:1
+    dye:bp ratio.
+- claim_id: PMC12455114.c23
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      min: 0.5
+      max: 2
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 0
+      max: 2
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: sub-saturating dye:bp ratios (1:20 to 1:3) without Mg2+
+      dose:
+        min: 0.05
+        max: 0.33
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4B
+    quote: Only at a dye:bp ratio of 1:1 did the addition of ATP decrease the YOYO-1 emission (∼20 %).
+  notes: Without Mg2+, ATP (0.5-2 mM) does not decrease bulk YOYO-1 fluorescence emission at dye:bp ratios from 1:20 to 1:3.
+- claim_id: PMC12455114.c24
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Mg2+
+      id: CHEBI:18420
+    dose:
+      min: 1
+      max: 10
+      unit: mM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: YOYO-1 fluorescence intensity of DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: a.u.
+  direction: 'null'
+  context_id: ctx_lambda
+  comparison:
+    type: dose_response
+    dose:
+      min: 1
+      max: 10
+      unit: mM
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ATP
+        id: CHEBI:15422
+      dose:
+        value: 2
+        unit: mM
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YOYO-1
+        id: CHEBI:51224
+      detail: 1:1 dye:bp ratio
+      dose:
+        value: 1
+        unit: uM
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4C
+    quote: 4A-B with the slight difference that there is no real intensity drop at 1:1 dye:bp, as seen with Mg2+ and ATP alone,
+      indicating that the complexation of Mg2+ and ATP indeed influences YOYO-1 binding to DNA.
+  notes: At fixed 2 mM ATP, varying MgCl2 (1-10 mM) shows no substantial intensity drop at 1:1 dye:bp compared to Mg2+ or
+    ATP alone.
+- claim_id: PMC12455114.c25
+  subject:
+    kind: measured_outcome
+    label: apparent binding constant (Ka) of YOYO-1 to DNA
+    measures:
+      kind: chemical
+      label: YOYO-1
+      id: CHEBI:51224
+    unit: M^-1
+  predicate: differs_between
+  object:
+    kind: other
+    label: combined Mg2+ and ATP treatment
+    description: co-addition of 1-10 mM MgCl2 with 0.5, 1, or 2 mM ATP
+  direction: increase
+  context_id: ctx_lambda
+  comparison:
+    type: two_group
+    comparator:
+      label: ATP alone (0.5-2 mM without Mg2+)
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    ka_1mM_mg_0_5mM_atp: 24000000.0
+    ka_1mM_mg_1mM_atp: 17000000.0
+    ka_1mM_mg_2mM_atp: 34000000.0
+    ka_5mM_mg_2mM_atp: 29000000.0
+    ka_10mM_mg_2mM_atp: 17000000.0
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results and discussion
+    figure_or_table: Fig. 4D
+    quote: Notably, the effects are in general smaller when ATP and Mg2+ are added together than for the two components alone.
+  notes: When Mg2+ and ATP are combined, reductions in YOYO-1 Ka are generally smaller than for the components alone (e.g.,
+    at 2 mM ATP, Ka is 3.4e7 M^-1 with 1 mM Mg2+ and 1.7e7 M^-1 with 10 mM Mg2+, vs 8.4e6 M^-1 for 2 mM ATP alone); binding
+    site size n is ~2.

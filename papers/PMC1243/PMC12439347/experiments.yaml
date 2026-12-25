@@ -1,0 +1,1130 @@
+schema_version: '0.4'
+paper_id: PMC12439347
+models:
+- model_id: m_ppe_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: porcine pancreatic elastase (PPE) periaortic incubation
+    detail: 40-minute periaortic PPE incubation to induce AAA
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: abdominal aorta
+      id: UBERON:0001516
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: In addition, when compared to healthy control tissues, we also observed a significant decrease in KIF13B expression at both mRNA and protein levels in PPE-induced AAA mouse model as well as in the ANG II-induced AAA murine model in the context of hyperlipidemia by delivering adeno-associated virus 8 (AAV8) expressing PCSK9D337Y through tail vein, followed by a Western diet (WD) challenge (Figure 1F-I).
+- model_id: m_ang2_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: AAV8-PCSK9^D337Y tail-vein injection
+  - action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: ANG II infusion
+  - action: other
+    entity:
+      kind: exposure
+      label: Western diet
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: In addition, when compared to healthy control tissues, we also observed a significant decrease in KIF13B expression at both mRNA and protein levels in PPE-induced AAA mouse model as well as in the ANG II-induced AAA murine model in the context of hyperlipidemia by delivering adeno-associated virus 8 (AAV8) expressing PCSK9D337Y through tail vein, followed by a Western diet (WD) challenge (Figure 1F-I).
+- model_id: m_kif13b_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_kif13b_ko_ppe_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+  - action: other
+    entity:
+      kind: exposure
+      label: porcine pancreatic elastase (PPE) periaortic incubation
+    detail: 40-minute periaortic PPE incubation to induce AAA
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: In addition, when compared to healthy control tissues, we also observed a significant decrease in KIF13B expression at both mRNA and protein levels in PPE-induced AAA mouse model as well as in the ANG II-induced AAA murine model in the context of hyperlipidemia by delivering adeno-associated virus 8 (AAV8) expressing PCSK9D337Y through tail vein, followed by a Western diet (WD) challenge (Figure 1F-I).
+contexts:
+- context_id: ctx_human_aorta_geo
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: abdominal aortic aneurysm
+    id: MONDO:0005350
+- context_id: ctx_human_aorta_clinical
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: abdominal aortic aneurysm
+    id: MONDO:0005350
+- context_id: ctx_mouse_aorta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_ppe_aaa
+  model_id: m_ppe_aaa
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+- context_id: ctx_mouse_ang2_aaa
+  model_id: m_ang2_aaa
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+- context_id: ctx_mouse_bmdm_male
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_bmdm_male_ko
+  model_id: m_kif13b_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks
+- context_id: ctx_mouse_bmdm_female_ko
+  model_id: m_kif13b_ko
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: 8 weeks
+- context_id: ctx_human_thp1
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  cell_line:
+    kind: cell_line
+    label: THP-1
+    id: CVCL_0006
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_mouse_kif13b_ko_ppe_aaa
+  model_id: m_kif13b_ko_ppe_aaa
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B, 1J
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_aorta_geo
+  reported_n: 53
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE57691
+  datasets:
+  - dataset_id: GSE57691
+    repository: GEO
+    use: reused
+    described_as: Human abdominal aortic aneurysm (n=44) and healthy control (n=9) aortic tissue transcriptomics
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE265897
+    repository: GEO
+    use: reused
+    described_as: Murine angiotensin II-induced AAA aortic transcriptomics
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE51228
+    repository: GEO
+    use: reused
+    described_as: Murine porcine pancreatic elastase-induced AAA aortic transcriptomics
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1C, 1E
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_aorta_clinical
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1D-E
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_aorta_clinical
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F-G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: porcine pancreatic elastase (PPE) periaortic incubation
+    detail: 40-minute periaortic PPE incubation to induce AAA
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: abdominal aorta
+        id: UBERON:0001516
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: porcine pancreatic elastase (PPE) periaortic incubation
+    detail: 40-minute periaortic PPE incubation to induce AAA
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: abdominal aorta
+        id: UBERON:0001516
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1H-I
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pcsk9
+        id: ENSMUSG00000044254
+      detail: AAV8-PCSK9^D337Y tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: angiotensin II
+        id: CHEBI:48432
+      detail: subcutaneous osmotic pump infusion
+    - action: other
+      entity:
+        kind: exposure
+        label: Western diet
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1H-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Pcsk9
+        id: ENSMUSG00000044254
+      detail: AAV8-PCSK9^D337Y tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: angiotensin II
+        id: CHEBI:48432
+      detail: subcutaneous osmotic pump infusion
+    - action: other
+      entity:
+        kind: exposure
+        label: Western diet
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2A-D, Table S1
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 29
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 29
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2F
+  assay: NCIT:C19815
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 29
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2G-H
+  assay: UNRESOLVED:plasma lipid assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ang2_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2I-M, Table S2
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ang2_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 31
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3A-H
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4A-E, Table S1
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: myeloid cell-specific conditional knockout (Kif13bf/f Lyz2-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Lyz2-Cre
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 4A-E, Table S1
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: VSMC-specific conditional knockout (Kif13bf/f Sm22-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Sm22-Cre
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4F-G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: myeloid cell-specific conditional knockout (Kif13bf/f Lyz2-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Lyz2-Cre
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure S2A-C
+  assay: UNRESOLVED:RT-qPCR and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_thp1
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: lipopolysaccharide
+      id: CHEBI:16412
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure S2D-F
+  assay: UNRESOLVED:RT-qPCR and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: lipopolysaccharide
+      id: CHEBI:16412
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 5A-D, Figure S4A
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5E
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5F
+  assay: UNRESOLVED:ROS fluorescence assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 5G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5H, 5J, Figure S4C
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 5I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 5K-L
+  assay: UNRESOLVED:SA-beta-galactosidase and immunofluorescence staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ppe_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure S3A-B
+  assay: UNRESOLVED:SA-beta-galactosidase staining and RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: quercetin
+      id: CHEBI:16243
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6A
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: lentiviral LV-KIF13B-HA overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6B
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: lentiviral LV-KIF13B-HA overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6C-E
+  assay: UNRESOLVED:lysosomal fluorescence microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 6F
+  assay: UNRESOLVED:RT-qPCR and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 6G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 6H
+  assay: UNRESOLVED:SA-beta-galactosidase staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_female_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (TA1)
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 6I
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_female_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (TA1)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 6J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_female_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TFEB activator 1 (TA1)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 7B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 7E
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_aorta_clinical
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_thp1
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KIF13B
+      id: ENSG00000197892
+    detail: siRNA-mediated KIF13B knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_thp1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: KIF13B
+      id: ENSG00000197892
+    detail: lentiviral LV-KIF13B-HA overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 7F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: CRISPR/Cas9 global Kif13b knockout (Kif13b-/-)
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 7G-H
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 7I
+  assay: UNRESOLVED:GST pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Figure 7J
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: lentiviral LV-KIF13B-HA overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Figure 7L, Figure S5A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_thp1
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: KIF13B
+      id: ENSG00000197892
+    detail: KIF13B FHA domain (aa 447-544) overexpression
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e45
+  locator: Figure 7M
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: WP1130
+    dose:
+      value: 5
+      unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e46
+  locator: Figure 7N-O
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Kif13b
+      id: ENSMUSG00000060012
+    detail: lentiviral LV-KIF13B-HA overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e47
+  locator: Figure 8A-F
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kif13b_ko_ppe_aaa
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: wild-type bone marrow transplantation
+      description: reconstitution of irradiated Kif13b-/- mice with wild-type mouse bone marrow
+    delivery:
+      mode: systemic
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e48
+  locator: Figure 8G-L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kif13b_ko_ppe_aaa
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dasatinib
+        id: CHEBI:49375
+      dose:
+        value: 5
+        unit: mg/kg/day
+    - action: treatment
+      entity:
+        kind: chemical
+        label: quercetin
+        id: CHEBI:16243
+      dose:
+        value: 50
+        unit: mg/kg/day
+    time:
+      value: 2
+      unit: weeks
+    detail: oral senolytic combination therapy prior to PPE induction
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

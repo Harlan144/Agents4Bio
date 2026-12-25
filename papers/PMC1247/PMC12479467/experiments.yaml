@@ -1,0 +1,771 @@
+schema_version: '0.4'
+paper_id: PMC12479467
+models:
+- model_id: m_mouse_spont_hcc
+  taxon: NCBITaxon:10090
+  perturbations: []
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: These mice were then subjected to a spontaneous liver tumor model.
+- model_id: m_mhcc97_xenograft
+  taxon: NCBITaxon:9606
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: hypodermis
+      id: UBERON:0002072
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: In a murine tumor xenograft model, FABP5 knockout significantly impeded tumor growth, as reflected by reduced tumor volume and weight compared to WT controls ( Figures 5A-C ).
+contexts:
+- context_id: ctx_tcga_hcc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_tcga_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_hcc_exosomes
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_raw2647
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mhcc97
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: MHCC97
+    id: CVCL_4971
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_mouse_spont_hcc
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_spont_hcc
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: Cas9 mouse
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mhcc97_xenograft
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  model_id: m_mhcc97_xenograft
+  anatomy:
+  - kind: anatomy
+    label: hypodermis
+    id: UBERON:0002072
+  cell_type: []
+  model_system: animal_in_vivo
+  cell_line:
+    kind: cell_line
+    label: MHCC97
+    id: CVCL_4971
+  strain_or_population: BALB/c nude
+  sex: male
+  age_or_stage: 6-8 weeks
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_hcc
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-LIHC
+    use: reused
+    described_as: The Cancer Genome Atlas liver hepatocellular carcinoma (TCGA-LIHC) cohort immunophenotyping
+    source_kind: consortium
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1B-E
+  assay: UNRESOLVED:nanoparticle tracking analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcc_exosomes
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: PKH67-labeled MHCC97 hepatocellular carcinoma cell-derived exosomes (EXOMHCC97)
+    time:
+      value: 1
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: MHCC97 hepatocellular carcinoma cell-derived exosomes (EXOMHCC97)
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-D
+  assay: OBI:0000615
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: MHCC97 hepatocellular carcinoma cell-derived exosomes (EXOMHCC97)
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD068213
+  datasets:
+  - dataset_id: PXD068213
+    repository: PRIDE
+    use: deposited
+    described_as: Proteomics dataset of macrophages treated with EXOMHCC97 versus EXOTHLE-2
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Figure 2E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: MHCC97 hepatocellular carcinoma cell-derived exosomes (EXOMHCC97)
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06b
+  locator: Figure 2E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Huh-7 hepatocellular carcinoma cell-derived exosomes (EXOHuh-7)
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: MHCC97 hepatocellular carcinoma cell-derived exosomes (EXOMHCC97)
+    dose:
+      value: 10
+      unit: ug/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcc_exosomes
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+    detail: FABP5 knockout in MHCC97 HCC cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3A
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3B
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_hcc
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TIMER2.0 database correlation analysis in TCGA-LIHC
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e12
+  locator: Figure 3C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3F
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 4A-B
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_liver
+  reported_n: 421
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-LIHC
+    use: reused
+    described_as: TCGA-LIHC RNA-seq expression dataset (N=50 normal, T=371 tumor; 50 paired samples)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e17
+  locator: Figure 4C
+  assay: OBI:0200194
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_hcc
+  reported_n: 430
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-LIHC
+    use: reused
+    described_as: TCGA-LIHC Kaplan-Meier overall survival analysis (n=215 high, n=215 low FABP5)
+    source_kind: consortium
+    locatable: true
+- experiment_id: e18
+  locator: Figure 4D-F
+  assay: UNRESOLVED:gross liver tumor quantification
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_spont_hcc
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fabp5
+      id: ENSMUSG00000027533
+    detail: liver-specific Fabp5 knockout via tail vein injection of AAV8-FABP5-KO virus in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 4G-I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_spont_hcc
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fabp5
+      id: ENSMUSG00000027533
+    detail: liver-specific Fabp5 knockout via tail vein injection of AAV8-FABP5-KO virus in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 5A-C
+  assay: UNRESOLVED:xenograft tumor volume and weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97_xenograft
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: FABP5 knockout in MHCC97 HCC cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97_xenograft
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: FABP5 knockout in MHCC97 HCC cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 5E
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mhcc97_xenograft
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: FABP5 knockout in MHCC97 HCC cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 5F
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_hcc
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TIMER2.0 immune infiltration correlation analysis (panel displays LUAD for M1, LGG for M2, and LIHC for MDSC)
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e24
+  locator: Figure 6A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 6C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6D
+  assay: UNRESOLVED:intracellular lipid quantification assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 6E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: FABP5
+      id: ENSG00000164687
+      taxon: NCBITaxon:9606
+    detail: treatment of RAW 264.7 macrophages with exosomes (10 ug/mL, 24 h) from FABP5-knockout HCC cells (EXOKO) versus WT HCC cells (EXOWT)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 6F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rosiglitazone
+      id: CHEBI:50122
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 12
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 6G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+    detail: siRNA-mediated knockdown of Pparg (siPPARgamma)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 6H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+    detail: siRNA-mediated knockdown of Pparg (siPPARgamma)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 6I
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pparg
+      id: ENSMUSG00000000440
+    detail: siRNA-mediated knockdown of Pparg (siPPARgamma)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
