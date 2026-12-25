@@ -1,0 +1,415 @@
+schema_version: '0.4'
+paper_id: PMC13148380
+models: []
+contexts:
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: Rosa26-LSL-Cas9 (JAX 024857)
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 16-20 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_liver_cv
+  taxon: NCBITaxon:10090
+  strain_or_population: Rosa26-LSL-Cas9 (JAX 024857)
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: central vein of liver
+    id: UBERON:0006841
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 16-20 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_liver_pv
+  taxon: NCBITaxon:10090
+  strain_or_population: Rosa26-LSL-Cas9 (JAX 024857)
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: hepatic portal vein
+    id: UBERON:0001639
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 16-20 weeks
+  disease_state: healthy
+- context_id: ctx_human_nash
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatohepatitis
+    id: MONDO:0007027
+experiments:
+- experiment_id: e01_he_histopath
+  locator: Fig. 1b-c
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables
+- experiment_id: e02_he_ccl4
+  locator: Fig. 1b-c
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride
+      id: CHEBI:27385
+    dose:
+      value: 10
+      unit: uL/g
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables
+- experiment_id: e03_bulk_rnaseq_bap1
+  locator: Fig. 2a-b,d-f, Fig. 3a-e, Fig. 5c
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE310239
+  datasets:
+  - dataset_id: GSE310239
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of AAV8-TBG-Cre sgBap1 and NTC mouse livers treated with CCl4 or vehicle
+    source_kind: repository
+    locatable: true
+- experiment_id: e04_bulk_rnaseq_ccl4
+  locator: Fig. 2a-b
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride
+      id: CHEBI:27385
+    dose:
+      value: 10
+      unit: uL/g
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE310239
+  datasets:
+  - dataset_id: GSE310239
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of AAV8-TBG-Cre sgBap1 and NTC mouse livers treated with CCl4 or vehicle
+    source_kind: repository
+    locatable: true
+- experiment_id: e05_human_nash_rnaseq
+  locator: Fig. 2c
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_nash
+  reported_n: 366
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213621
+  datasets:
+  - dataset_id: GSE213621
+    repository: GEO
+    use: reused
+    described_as: Human healthy and nonalcoholic steatohepatitis (NASH) liver RNA-seq fibrosis cohort
+    source_kind: repository
+    locatable: true
+- experiment_id: e06_ki67_ihc
+  locator: Supplementary Fig. 2c
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_spatial_smfish
+  locator: Fig. 4a-c
+  assay: OBI:0003605
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: syn72116265
+  datasets:
+  - dataset_id: syn72116265
+    repository: Synapse
+    use: deposited
+    described_as: Resolve Biosciences Molecular Cartography smFISH spatial transcriptomics and liver IHC imaging data
+    source_kind: repository
+    locatable: true
+- experiment_id: e08_f480_ihc
+  locator: Fig. 5a-b,d-g
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: syn72116265
+  datasets:
+  - dataset_id: syn72116265
+    repository: Synapse
+    use: deposited
+    described_as: Resolve Biosciences Molecular Cartography smFISH spatial transcriptomics and liver IHC imaging data
+    source_kind: repository
+    locatable: true
+- experiment_id: e09_f480_ihc_ccl4
+  locator: Fig. 5a-b
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: carbon tetrachloride
+      id: CHEBI:27385
+    dose:
+      value: 10
+      unit: uL/g
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: syn72116265
+  datasets:
+  - dataset_id: syn72116265
+    repository: Synapse
+    use: deposited
+    described_as: Resolve Biosciences Molecular Cartography smFISH spatial transcriptomics and liver IHC imaging data
+    source_kind: repository
+    locatable: true
+- experiment_id: e10_f480_ihc_cv
+  locator: Supplementary Fig. 8
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_cv
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: syn72116265
+  datasets:
+  - dataset_id: syn72116265
+    repository: Synapse
+    use: deposited
+    described_as: Resolve Biosciences Molecular Cartography smFISH spatial transcriptomics and liver IHC imaging data
+    source_kind: repository
+    locatable: true
+- experiment_id: e11_f480_ihc_pv
+  locator: Supplementary Fig. 8
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_pv
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: syn72116265
+  datasets:
+  - dataset_id: syn72116265
+    repository: Synapse
+    use: deposited
+    described_as: Resolve Biosciences Molecular Cartography smFISH spatial transcriptomics and liver IHC imaging data
+    source_kind: repository
+    locatable: true
+- experiment_id: e12_cd3_ihc
+  locator: Supplementary Fig. 4c
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_bap1_qpcr
+  locator: Supplementary Fig. 1g
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Bap1
+      id: ENSMUSG00000021901
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-Tbg-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables

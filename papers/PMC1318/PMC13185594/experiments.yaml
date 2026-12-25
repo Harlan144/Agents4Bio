@@ -1,0 +1,594 @@
+schema_version: '0.4'
+paper_id: PMC13185594
+models:
+- model_id: m_u2os_parp1_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: PARP1
+      id: ENSG00000143799
+    detail: CRISPR/Cas9 knockout of PARP1 in U2OS single-cell clone
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_u2os
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  sex: female
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_u2os_parp1ko
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  model_id: m_u2os_parp1_ko
+  sex: female
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  sex: female
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mcf7
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: MCF-7
+    id: CVCL_0031
+  sex: female
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig 1A-B
+  assay: UNRESOLVED:laser micro-irradiation Immuno-FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 10
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: 405 nm confocal laser micro-irradiation
+    detail: laser micro-irradiation of wtAAV2-infected U2OS cells (MOI 5,000 vg/cell) at 24 hpi
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig 1C-D, Fig 1F
+  assay: UNRESOLVED:in silico transcription factor motif enrichment (MEME and JASPAR)
+  design: in_silico_reanalysis
+  context_id: ctx_insilico
+  reported_n: 50
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig 1E
+  assay: EFO:0002692
+  design: in_silico_reanalysis
+  context_id: ctx_mcf7
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Published KLF4 ChIP-seq dataset in MCF-7 cells compared with human rDNA promoters
+    source_kind: repository
+    locatable: false
+- experiment_id: e04
+  locator: Fig 1G
+  assay: UNRESOLVED:Immuno-FISH confocal microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wild-type adeno-associated virus type 2 (wtAAV2)
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig 1H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wild-type adeno-associated virus type 2 (wtAAV2)
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      min: 24
+      max: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KLF4
+      id: ENSG00000136826
+    detail: two independent KLF4-targeting siRNAs (s17793 and s17794, 10 nM) vs siMock for 24 h prior to wtAAV2 infection
+    dose:
+      value: 10
+      unit: nM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_u2os
+  locator: Fig 2B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KLF4
+      id: ENSG00000136826
+    detail: siKLF4 (1) or siKLF4 (2) knockdown (10 nM, 24 h) prior to wtAAV2 infection (MOI 5,000 vg/cell, 24 hpi)
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_293t
+  locator: Fig 2B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KLF4
+      id: ENSG00000136826
+    detail: siKLF4 (1) or siKLF4 (2) knockdown (10 nM, 24 h) prior to wtAAV2 infection (MOI 5,000 vg/cell, 24 hpi)
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig 2C-D
+  assay: UNRESOLVED:laser micro-irradiation Immuno-FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 20
+  reported_unit: cell
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: KLF4
+      id: ENSG00000136826
+    detail: siKLF4 (1) or siKLF4 (2) knockdown prior to wtAAV2 infection and laser micro-irradiation at 24 hpi (20-30 nuclei per group)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig 3B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    detail: wtAAV2ΔKLF4 vs wtAAV2 viral genome production titer in 293T cells with pHelper
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig 3C-D
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    detail: wtAAV2ΔKLF4 vs wtAAV2 P5 promoter ChIP-qPCR for KLF4 and PARP1 in 293T cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_u2os
+  locator: Fig 3E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_293t
+  locator: Fig 3E
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig 3F-G
+  assay: UNRESOLVED:laser micro-irradiation Immuno-FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 10
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig 4A-D, Fig 4F-H
+  assay: OBI:0002439
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: organism
+      label: wtAAV2ΔKLF4 (P5 KLF4-binding-site deletion mutant)
+    detail: V3C-seq comparing genome-wide host chromatin interaction sites of wtAAV2, wtAAV2ΔKLF4, and wtAAV2 with 1 uM olaparib at 24 hpi
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE320210
+  datasets:
+  - dataset_id: GSE320210
+    repository: GEO
+    use: deposited
+    described_as: V3C-seq raw and processed sequencing data for wtAAV2, wtAAV2ΔKLF4, and olaparib-treated host chromatin interactions
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Fig 4E
+  assay: UNRESOLVED:in silico motif analysis (MEME and TOMTOM)
+  design: in_silico_reanalysis
+  context_id: ctx_insilico
+  reported_n: 150
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE320210
+- experiment_id: e15
+  locator: Fig 5A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: olaparib
+      id: CHEBI:83766
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    detail: wtAAV2 infection (5,000 vg/cell) with or without 1 uM olaparib (iPARP) vs mock in 293T cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig 5B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: olaparib
+      id: CHEBI:83766
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig 5C
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: olaparib
+      id: CHEBI:83766
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig 5D-E
+  assay: UNRESOLVED:laser micro-irradiation Immuno-FISH
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 10
+  reported_unit: cell
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: olaparib
+      id: CHEBI:83766
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig 5F-H
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_parp1ko
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PARP1
+      id: ENSG00000143799
+    detail: ectopic complementation of PARP1-/- U2OS cells with WT PARP1, H909A, T824A, or E988K for 24 h prior to wtAAV2 infection (5,000 vg/cell, 24 hpi)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19_wb
+  locator: Fig 5F, Fig 5H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os_parp1ko
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PARP1
+      id: ENSG00000143799
+    detail: Western blot validation of PARP1 knockout and ectopic expression stability of WT, H909A, T824A, and E988K PARP1
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig 6B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rAAV2KLF4
+      description: recombinant AAV2-GFP vector containing a dimer of the KLF4 consensus binding element
+    detail: rAAV2KLF4 vs rAAV2 vector genome production titer in 293T producer cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig 6C-E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rAAV2KLF4
+      description: recombinant AAV2-GFP vector containing a dimer of the KLF4 consensus binding element
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig 6F
+  assay: UNRESOLVED:Immuno-FISH confocal microscopy
+  design: controlled_laboratory_experiment
+  context_id: ctx_u2os
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rAAV2KLF4
+      description: recombinant AAV2-GFP vector containing a dimer of the KLF4 consensus binding element
+    dose:
+      value: 5000
+      unit: vg/cell
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
