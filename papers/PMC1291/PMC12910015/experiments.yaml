@@ -1,0 +1,450 @@
+schema_version: '0.4'
+paper_id: PMC12910015
+models:
+- model_id: m_apoe_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: 'To comprehensively characterize the molecular heterogeneity of aortic ECs during atherosclerosis, we performed the scRNA-seq analysis of ECs from three distinct groups: normal aortas of C57BL/6 mice fed a standard diet; mild atherosclerotic aortas of Apoe−/− mice fed a standard diet; and severe atherosclerotic aortas of Apoe−/− mice fed a high-fat diet.'
+contexts:
+- context_id: ctx_mouse_aorta_ec
+  taxon: NCBITaxon:10090
+  model_id: m_apoe_ko
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: aortic endothelial cell
+    id: CL:0002544
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 8 weeks at diet start (14 weeks diet)
+  disease_state: null
+- context_id: ctx_mouse_apoe_hfd
+  taxon: NCBITaxon:10090
+  model_id: m_apoe_ko
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  - kind: anatomy
+    label: bulb of aorta
+    id: UBERON:0010172
+  - kind: anatomy
+    label: brachiocephalic artery
+    id: UBERON:0001529
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type:
+  - kind: cell_type
+    label: aortic endothelial cell
+    id: CL:0002544
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 8 weeks at AAV injection (8 weeks HFD)
+  disease_state: null
+- context_id: ctx_human_coronary
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: coronary artery
+    id: UBERON:0001621
+  cell_type:
+  - kind: cell_type
+    label: endothelial cell
+    id: CL:0000115
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_haec
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: aortic endothelial cell
+    id: CL:0002544
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T/17
+    id: CVCL_1926
+  sex: female
+  age_or_stage: embryonic
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B-1F, Figure 2A-2J, Figure 3A-3C
+  assay: EFO:0008913
+  design: cross_sectional
+  context_id: ctx_mouse_aorta_ec
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE278346
+  datasets:
+  - dataset_id: GSE278346
+    repository: GEO
+    use: deposited
+    described_as: 10x Genomics scRNA-seq of mouse aortic ECs (WT-SD, Apoe-/--SD, Apoe-/--HFD; 4 mice pooled per group)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2K, Figure 3D-3E
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_coronary
+  reported_n: 4
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e03
+  locator: Figure 3F-3G
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_mouse_aorta_ec
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e04
+  locator: Figure 3H-3I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: IL1B
+        id: ENSG00000125538
+      dose:
+        value: 10
+        unit: ng/mL
+    - action: treatment
+      entity:
+        kind: protein
+        label: TNF
+        id: ENSG00000232810
+      dose:
+        value: 10
+        unit: ng/mL
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e05
+  locator: Figure 3J
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: IL1B
+        id: ENSG00000125538
+      dose:
+        value: 10
+        unit: ng/mL
+    - action: treatment
+      entity:
+        kind: protein
+        label: TNF
+        id: ENSG00000232810
+      dose:
+        value: 10
+        unit: ng/mL
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e06
+  locator: Figure 4A-4B, Figure 5A
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: adenoviral Ad-C/EBPbeta infection for 72 h
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE278347
+  datasets:
+  - dataset_id: GSE278347
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of HAECs infected with Ad-Vector or Ad-C/EBPbeta (n = 3)
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 4C-4H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: CRISPR-Cas9 CEBPB KO with TNF-alpha + IL-1beta (10 ng/mL each, 48 h)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e08
+  locator: Figure 4I-4J, Figure 4S-4T
+  assay: UNRESOLVED:brightfield cell morphology length-to-width ratio analysis
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 20
+  reported_unit: cell
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: CRISPR CEBPB KO (+ cytokines) or Ad-CEBPB overexpression
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e09
+  locator: Figure 4K-4L, Figure 4U-4V, Figure EV10J-K
+  assay: UNRESOLVED:THP-1 monocyte endothelial adhesion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 6
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: CRISPR CEBPB KO (+ cytokines, n=6) or Ad-CEBPB overexpression (n=7) +/- SB431542
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e10
+  locator: Figure 4M-4R, Figure 5C, Figure 5G-5Q, Figure EV9A-E, Figure EV10A-H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: Ad-CEBPB overexpression +/- TGFBR1 siRNA or SB431542 (10 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e11
+  locator: Figure EV9F, Figure EV10I
+  assay: UNRESOLVED:Transwell FITC-dextran endothelial permeability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: Ad-CEBPB overexpression +/- SB431542 (10 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e12
+  locator: Figure 5B, 5D-5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: Ad-CEBPB +/- TGFBR1 siRNA and TGF-beta1 stimulation
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e13
+  locator: Figure 5R-5T
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_haec
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: Flag-tagged Ad-CEBPB CUT&Tag sequencing (n=2) and CUT&Tag-qPCR (n=3)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE278348
+  datasets:
+  - dataset_id: GSE278348
+    repository: GEO
+    use: deposited
+    described_as: CUT&Tag of Ad-C/EBPbeta in HAECs (n = 2 sequenced replicates)
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Figure 5U-5V, Figure EV11C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CEBPB
+      id: ENSG00000172216
+    detail: pEnter-CEBPB co-transfected with WT or 4Mut TGFBR1 promoter (-1409/-570) luciferase reporter
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e15
+  locator: Figure 6A-6D
+  assay: UNRESOLVED:Oil Red O atherosclerotic plaque histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_hfd
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cebpb
+      id: ENSMUSG00000056501
+    detail: tail vein injection of 1e12 VG/mL endothelial-specific AAV-Tie-Cebpb-flag vs AAV-Vector followed by 8 weeks HFD
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e16
+  locator: Figure 6E-6N
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_hfd
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cebpb
+      id: ENSMUSG00000056501
+    detail: tail vein injection of 1e12 VG/mL endothelial-specific AAV-Tie-Cebpb-flag vs AAV-Vector followed by 8 weeks HFD
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
+- experiment_id: e17
+  locator: Figure EV12B-D
+  assay: UNRESOLVED:plasma lipid profiling
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_apoe_hfd
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cebpb
+      id: ENSMUSG00000056501
+    detail: tail vein injection of 1e12 VG/mL endothelial-specific AAV-Tie-Cebpb-flag vs AAV-Vector followed by 8 weeks HFD
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: source_data_file
+    accession_or_file: biostudies:S-SCDT-10_1038-S44318-025-00684-x
