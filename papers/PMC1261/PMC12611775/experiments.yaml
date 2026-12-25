@@ -1,0 +1,720 @@
+schema_version: '0.4'
+paper_id: PMC12611775
+models:
+- model_id: m_smc_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  delivery:
+    mode: conditional
+    driver:
+      label: Tagln-Cre
+  models_disease: []
+- model_id: m_smc_iko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  delivery:
+    mode: conditional
+    driver:
+      label: Myh11-CreERT2
+  models_disease: []
+contexts:
+- context_id: ctx_human_artery
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  - kind: anatomy
+    label: coronary artery
+    id: UBERON:0001621
+  - kind: anatomy
+    label: tibial artery
+    id: UBERON:0007610
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_human_carotid_plaque
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_human_coronary_plaque
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: coronary artery
+    id: UBERON:0001621
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_mouse_wt_aorta
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_cko_aorta
+  taxon: NCBITaxon:10090
+  model_id: m_smc_cko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_iko_aorta
+  taxon: NCBITaxon:10090
+  model_id: m_smc_iko
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_human_hcasmc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: coronary artery
+    id: UBERON:0001621
+  cell_type:
+  - kind: cell_type
+    label: vascular smooth muscle cell
+    id: CL:0000359
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_fibroblast
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: fibroblast
+    id: CL:0000057
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_artery
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+  datasets:
+  - use: reused
+    described_as: GTEx portal summary human tissue expression data
+    source_kind: atlas
+    locatable: false
+- experiment_id: e02
+  locator: Fig. 1b
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_human_artery
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+  datasets:
+  - use: reused
+    described_as: Human Protein Atlas vascular single-cell transcriptomics
+    source_kind: atlas
+    locatable: false
+- experiment_id: e03
+  locator: Fig. 1c
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_carotid_plaque
+  reported_n: 38
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE248395
+  datasets:
+  - dataset_id: GSE248395
+    repository: GEO
+    use: reused
+    described_as: Bulk RNA-seq of paired early- and late-stage human carotid plaques (Fidler et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 1d, 1e
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_human_coronary_plaque
+  reported_n: 21
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE253904
+  datasets:
+  - dataset_id: GSE253904
+    repository: GEO
+    use: reused
+    described_as: scRNA-seq of human coronary endarterectomy samples (Bashore et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 1f
+  assay: OBI:0002762
+  design: in_silico_reanalysis
+  context_id: ctx_human_coronary_plaque
+  reported_n: 41
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE175621
+  datasets:
+  - dataset_id: GSE175621
+    repository: GEO
+    use: reused
+    described_as: Human coronary artery snATAC-seq dataset (Turner et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. 1g
+  assay: OBI:0000893
+  design: cross_sectional
+  context_id: ctx_mouse_wt_aorta
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+- experiment_id: e07
+  locator: Fig. 1h; Extended Data Fig. 1d, 1e
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_wt_aorta
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+- experiment_id: e08
+  locator: Fig. 1i
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_aorta
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: AAV8-mPCSK9 D377Y and Western diet
+    detail: retro-orbital AAV8-mPCSK9 D377Y (5e11 genome copies) plus Western diet under thermoneutral housing (30 C)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 1
+- experiment_id: e09
+  locator: Extended Data Fig. 2b-g
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  reported_n: 16
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 2a-c; Extended Data Fig. 2h, 2i
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305275
+  datasets:
+  - dataset_id: GSE305275
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of control and Prdm16 KO mouse aortae
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Fig. 2d-h; Extended Data Fig. 2j
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305277
+  datasets:
+  - dataset_id: GSE305277
+    repository: GEO
+    use: deposited
+    described_as: 10x Flex scRNA-seq of control and Prdm16 KO mouse aortae under basal and atherogenic conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: e12
+  locator: Extended Data Fig. 3b-e
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_iko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Extended Data Fig. 3
+- experiment_id: e13
+  locator: Fig. 2i, 2j; Extended Data Fig. 3f, 3g
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_iko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305275
+  datasets:
+  - dataset_id: GSE305275
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of control and Prdm16 iKO mouse aortae
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Fig. 3a-d, 3h-j; Extended Data Fig. 4a-g, 4i-k
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e15
+  locator: Fig. 3e-g; Extended Data Fig. 4h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: constitutive SMC-selective Prdm16 knockout (Prdm16 flox/flox; Tagln-Cre)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 3
+- experiment_id: e16
+  locator: Fig. 4a-d; Extended Data Fig. 5a, 5b
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_iko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  reported_n: 11
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 4
+- experiment_id: e17
+  locator: Fig. 4e, 4f
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_iko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 4
+- experiment_id: e18
+  locator: Fig. 5a-g; Extended Data Fig. 7a-f
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_iko_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: tamoxifen-inducible adult SMC-selective Prdm16 knockout (Prdm16 flox/flox; Myh11-CreERT2)
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305277
+  datasets:
+  - dataset_id: GSE305277
+    repository: GEO
+    use: deposited
+    described_as: 10x Flex scRNA-seq of atherosclerotic control and SMC-iKO mouse aortae
+    source_kind: repository
+    locatable: true
+- experiment_id: e19
+  locator: Fig. 6a
+  assay: UNRESOLVED:scratch wound healing migration assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: PRDM16 CRISPR activation (SAM complex)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e20
+  locator: Fig. 6b
+  assay: UNRESOLVED:MTT cell proliferation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: PRDM16 CRISPR activation (SAM complex)
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e21
+  locator: Fig. 6c; Extended Data Fig. 8c
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: PRDM16 CRISPR activation (SAM complex)
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e22
+  locator: Fig. 6d
+  assay: UNRESOLVED:scratch wound healing migration assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: lentiviral PRDM16 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e23
+  locator: Fig. 6e
+  assay: UNRESOLVED:MTT cell proliferation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: lentiviral PRDM16 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 8
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e24
+  locator: Fig. 6f
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_hcasmc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRDM16
+      id: ENSG00000142611
+    detail: lentiviral PRDM16 overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e25_tgfb
+  locator: Fig. 6g
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFbeta1
+      id: ENSMUSG00000002603
+    dose:
+      value: 5
+      unit: ng/mL
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e25_sb
+  locator: Fig. 6g
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SB431542
+      id: CHEBI:91108
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e25_prdm16
+  locator: Fig. 6g; Extended Data Fig. 8h
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: lentiviral Prdm16 overexpression in mouse fibroblasts
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e26
+  locator: Fig. 6h
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: lentiviral Prdm16 overexpression in mouse fibroblasts
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data Fig. 6
+- experiment_id: e27
+  locator: Extended Data Fig. 8i
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: lentiviral Prdm16 overexpression in mouse fibroblasts
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 6i, 6j
+  assay: EFO:0002692
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_fibroblast
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Prdm16
+      id: ENSMUSG00000039410
+    detail: lentiviral Prdm16 overexpression in mouse fibroblasts
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE86017
+  datasets:
+  - dataset_id: GSE86017
+    repository: GEO
+    use: reused
+    described_as: PRDM16 and H3K27ac ChIP-seq in control versus PRDM16-expressing mouse fibroblasts (Kissig et al.)
+    source_kind: repository
+    locatable: true
+- experiment_id: e29
+  locator: Extended Data Fig. 8j-l
+  assay: EFO:0002692
+  design: cross_sectional
+  context_id: ctx_mouse_wt_aorta
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305272
+  datasets:
+  - dataset_id: GSE305272
+    repository: GEO
+    use: deposited
+    described_as: Endogenous PRDM16 ChIP-seq from mouse aortae
+    source_kind: repository
+    locatable: true
