@@ -1,0 +1,2118 @@
+schema_version: '0.4'
+paper_id: PMC12381119
+claims:
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: SORT PylT-KASM (K/A/S/M combined tRNAs)
+  comparator:
+    kind: method
+    label: SORT PylT-M (single M tRNA)
+  task:
+    label: Nascent total and membrane proteome identification in HEK293T cells by LC-MS/MS
+    assay_ref: OBI:0000615
+  comparison_outcome: outperforms
+  metrics:
+  - name: total_nascent_proteins_identified
+    higher_is_better: true
+    method_value: 1848
+    comparator_value: 1231
+    unit: proteins
+  - name: membrane_nascent_proteins_identified
+    higher_is_better: true
+    method_value: 494
+    comparator_value: 327
+    unit: proteins
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293t
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1i
+    quote: Subsequent LC-MS/MS analysis of nascent proteomes, following streptavidin enrichment, further confirmed that this
+      combination of residues increased both total protein and membrane protein identification (Fig.
+  notes: PylT-KASM also outperformed PylT-K (235 total / 54 membrane), PylT-A (472 / 113), and PylT-S (575 / 139) in Fig.
+    1i.
+  claim_id: PMC12381119.c01
+- subject:
+    action: other
+    entity:
+      kind: chemical
+      label: AlkK (N6-((prop-2-yn-1-yloxy)carbonyl)-L-lysine)
+    detail: withdrawal of AlkK after 40-48 h SORT pulse labeling
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: labeled nascent proteome abundance
+  direction: decrease
+  magnitude: 740 proteins (26.1% membrane) downregulated at 24 h; 874 proteins (26.4% membrane) at 40 h
+  context_id: ctx_hek293t
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 40
+      unit: hours
+  significance: significant
+  reported_stats:
+    downregulated_proteins_24h: 740
+    downregulated_membrane_proteins_24h: 193
+    downregulated_proteins_40h: 874
+    downregulated_membrane_proteins_40h: 231
+    fdr_threshold: 0.075
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j-m
+    quote: Specifically, 740 and 874 proteins were significantly downregulated at these time points, respectively, with membrane
+      proteins constituting 26.1% and 26.4% of these changes (Fig.
+  claim_id: PMC12381119.c02
+- subject:
+    kind: other
+    label: AlkK-labeled nascent proteome
+    description: Cy5-azide clicked nascent proteins labeled via SORT-AC
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  conditions:
+  - role: requires
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: AlkK (N6-((prop-2-yn-1-yloxy)carbonyl)-L-lysine)
+      dose:
+        value: 30
+        unit: mg/mL
+      time:
+        value: 7
+        unit: days
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2b
+    quote: Immunostaining of liver slices with an azide-Cy5 fluorescent probe showed that newly synthesized proteins in the
+      liver were efficiently labeled by AlkK (Fig.
+  claim_id: PMC12381119.c03
+- subject:
+    action: other
+    entity:
+      kind: other
+      label: SORTKASM system expression
+      description: hepatocyte expression of AlkKRS and PylTKASM in SORTKASM mice
+    detail: AAV-TTR-Cre induced hepatic SORTKASM expression
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: 'null'
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: control mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 2d
+    quote: Notably, we observed no significant changes in the body weight of mice expressing the SORTKASM system, and HE staining
+      indicated that this system does not affect the normal histological functions of hepatocytes (Supplementary Fig.
+  claim_id: PMC12381119.c04
+- subject:
+    action: other
+    entity:
+      kind: chemical
+      label: AlkK (N6-((prop-2-yn-1-yloxy)carbonyl)-L-lysine)
+    detail: withdrawal of AlkK from drinking water after 7 days of SORT-AC labeling
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: labeled hepatic nascent proteome Cy5 intensity
+    unit: '% of 0 h'
+  direction: decrease
+  magnitude: estimated half-life 3-5 days; nearly complete loss by day 10
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: time_course
+    time:
+      min: 0
+      max: 10
+      unit: days
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d-e
+    quote: We observed a gradual decline in nascent hepatic proteome labeling signals after AlkK removal, with a noticeable
+      reduction by day 1 and almost complete loss by day 10 (Fig.
+  claim_id: PMC12381119.c05
+- subject:
+    kind: gene_set
+    label: SORT-AC Print nascent liver proteins
+    defined_as: 294 newly synthesized proteins in physiological mouse liver combining 61 SORT-AC Unique and 233 SORT-AC Enrich
+      proteins (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Metabolism of amino acids and derivatives
+    id: R-HSA-71291
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g
+    quote: Furthermore, pathway analysis revealed that most of the SORT-AC Print proteins were related to amino acids and
+      their derivatives metabolism, mono carboxylic acid metabolic processes, and cellular aldehyde metabolic processes, which
+      are typical biochemical pathways for liver function (Fig.
+  claim_id: PMC12381119.c06
+- subject:
+    kind: gene_set
+    label: SORT-AC Print nascent liver proteins
+    defined_as: 294 newly synthesized proteins in physiological mouse liver combining 61 SORT-AC Unique and 233 SORT-AC Enrich
+      proteins (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: monocarboxylic acid metabolic process
+    id: GO:0032787
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g
+    quote: Furthermore, pathway analysis revealed that most of the SORT-AC Print proteins were related to amino acids and
+      their derivatives metabolism, mono carboxylic acid metabolic processes, and cellular aldehyde metabolic processes, which
+      are typical biochemical pathways for liver function (Fig.
+  claim_id: PMC12381119.c07
+- subject:
+    kind: gene_set
+    label: SORT-AC Print nascent liver proteins
+    defined_as: 294 newly synthesized proteins in physiological mouse liver combining 61 SORT-AC Unique and 233 SORT-AC Enrich
+      proteins (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cellular aldehyde metabolic process
+    id: GO:0006081
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g
+    quote: Furthermore, pathway analysis revealed that most of the SORT-AC Print proteins were related to amino acids and
+      their derivatives metabolism, mono carboxylic acid metabolic processes, and cellular aldehyde metabolic processes, which
+      are typical biochemical pathways for liver function (Fig.
+  claim_id: PMC12381119.c08
+- subject:
+    kind: gene_set
+    label: SORT-AC Print nascent liver proteins
+    defined_as: 294 newly synthesized proteins in physiological mouse liver combining 61 SORT-AC Unique and 233 SORT-AC Enrich
+      proteins (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: proteasome assembly
+    id: GO:0043248
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g
+    quote: Interaction network analysis revealed that proteins involved in proteasome assembly, protein catabolism and small
+      molecule metabolism are actively synthesized in the liver under physiological conditions, including several liver marker
+      proteins (Fig.
+  claim_id: PMC12381119.c09
+- subject:
+    kind: gene_set
+    label: SORT-AC Print nascent liver proteins
+    defined_as: 294 newly synthesized proteins in physiological mouse liver combining 61 SORT-AC Unique and 233 SORT-AC Enrich
+      proteins (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: small molecule catabolic process
+    id: GO:0044282
+  direction: present
+  context_id: ctx_mouse_phys_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g
+    quote: Interaction network analysis revealed that proteins involved in proteasome assembly, protein catabolism and small
+      molecule metabolism are actively synthesized in the liver under physiological conditions, including several liver marker
+      proteins (Fig.
+  claim_id: PMC12381119.c10
+- subject:
+    kind: other
+    label: SORT-AC Print physiological liver nascent proteins
+    description: 294 newly synthesized mouse liver proteins identified by SORT-AC
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  direction: present
+  magnitude: '>99% liver-expressed in mouse tissue-specific proteomic atlas'
+  context_id: ctx_mouse_phys_liver
+  significance: not_tested
+  reported_stats:
+    liver_expressed_ratio: 0.99
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3f
+    quote: Compared with the previous mouse tissue-specific proteomic dataset48, more than 99% of the SORT-AC Print proteins
+      were expressed in the liver, validating the high reliability of SORT-AC the analysis of the nascent liver proteome (Fig.
+  claim_id: PMC12381119.c11
+- subject:
+    kind: other
+    label: SORT-AC Print membrane-associated nascent liver proteins
+    description: membrane-associated and transmembrane proteins in the 294-protein physiological SORT-AC Print set
+  predicate: occurs_in
+  object:
+    kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  direction: present
+  magnitude: 141/294 membrane-associated proteins (including 75 transmembrane proteins)
+  context_id: ctx_mouse_phys_liver
+  significance: not_tested
+  reported_stats:
+    numerator: 141
+    denominator: 294
+    transmembrane_count: 75
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3i
+    quote: As a result, 75 transmembrane proteins were identified among the 141 membrane-associated proteins in SORT-AC Print
+      (Fig.
+  notes: Distributed across plasma membrane (71), endoplasmic reticulum (45), mitochondrion (35), and Golgi apparatus (18);
+    nearly 34% of the 49 ER/mitochondrion/Golgi transmembrane proteins participate in lipid metabolism (Fig. 3j-l).
+  claim_id: PMC12381119.c12
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: hepatic fat droplet area (Oil Red O)
+    id: MP:0002628
+    unit: '%'
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_value: 1.9e-05
+    stars: 4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4b-c
+    quote: Initial histological examination using Oil Red O staining revealed substantial areas of lipid accumulation within
+      the liver tissue, suggesting the validity of our alcohol consumption modeling approach (Fig.
+  claim_id: PMC12381119.c13
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: intermittent oral gavage of 4 g/kg ethanol
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+  direction: decrease
+  context_id: ctx_mouse_etoh_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: control mice
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 5a-d
+    quote: Preliminary experiments employing an intermittent gavage model successfully induced both body weight reduction
+      and an inflammatory response in the murine liver (Supplementary Fig.
+  claim_id: PMC12381119.c14
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: intermittent oral gavage of 4 g/kg ethanol
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: serum AST
+    id: OBA:VT0000203
+    unit: U/L
+  direction: increase
+  context_id: ctx_mouse_etoh_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: control mice
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 5g
+    quote: We observed an elevation in serum AST levels in the mice, while ALT levels showed an insignificant increase, suggesting
+      the onset of hepatocyte injury may be at an early stage (Supplementary Fig.
+  claim_id: PMC12381119.c15
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: intermittent oral gavage of 4 g/kg ethanol
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum ALT
+    id: OBA:VT0001573
+    unit: U/L
+  direction: 'null'
+  context_id: ctx_mouse_etoh_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: control mice
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 5h
+    quote: We observed an elevation in serum AST levels in the mice, while ALT levels showed an insignificant increase, suggesting
+      the onset of hepatocyte injury may be at an early stage (Supplementary Fig.
+  notes: Text reports ALT levels showed an insignificant increase.
+  claim_id: PMC12381119.c16
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Phb1
+    id: ENSMUSG00000038845
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Interestingly, Prohibitin 1 (Phb1) and Prohibitin 2 (Phb2), components of the mitochondrion membrane-associated
+      transcription coregulator complex, were highly enriched in the nascent proteome (Figs.
+  claim_id: PMC12381119.c17
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Phb2
+    id: ENSMUSG00000004264
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Interestingly, Prohibitin 1 (Phb1) and Prohibitin 2 (Phb2), components of the mitochondrion membrane-associated
+      transcription coregulator complex, were highly enriched in the nascent proteome (Figs.
+  claim_id: PMC12381119.c18
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Acsl1
+    id: ENSMUSG00000018796
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c19
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Acsl5
+    id: ENSMUSG00000024981
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c20
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Adh1
+    id: ENSMUSG00000074207
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c21
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Cyp2e1
+    id: ENSMUSG00000025479
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c22
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Aldh3a2
+    id: ENSMUSG00000010025
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f, j
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c23
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Aldh1a7
+    id: ENSMUSG00000024747
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4f
+    quote: Volcano plot significance analysis revealed that 187 proteins were enriched in the EtOH group (EtOH Enrich), indicating
+      that these 187 proteins are highly upregulated and synthesized exclusively during alcohol-related steatosis genesis
+      (Fig.
+  claim_id: PMC12381119.c24
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Hspa5
+    id: ENSMUSG00000026864
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4j
+    quote: Many Hsp family proteins were identified in EtOH Enrich (Fig.
+  claim_id: PMC12381119.c25
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol oral gavage every two days plus 5% ethanol in drinking water for 27 days
+  predicate: increases
+  object:
+    kind: protein
+    label: Hsp90b1
+    id: ENSMUSG00000020048
+  direction: increase
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: noEtOH control mice
+    time:
+      value: 27
+      unit: days
+  significance: significant
+  reported_stats:
+    p_adjust_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4j
+    quote: Many Hsp family proteins were identified in EtOH Enrich (Fig.
+  claim_id: PMC12381119.c26
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: monocarboxylic acid metabolic process
+    id: GO:0032787
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: As expected, the pathway analysis showed that these nascent proteomes were highly correlated with monocarboxylic
+      acid metabolic process as well as biological oxidations and cellular aldehyde metabolic process, which are known to
+      be associated with ethanol metabolism (Fig.
+  claim_id: PMC12381119.c27
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Biological oxidations
+    id: R-HSA-211859
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: As expected, the pathway analysis showed that these nascent proteomes were highly correlated with monocarboxylic
+      acid metabolic process as well as biological oxidations and cellular aldehyde metabolic process, which are known to
+      be associated with ethanol metabolism (Fig.
+  claim_id: PMC12381119.c28
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cellular aldehyde metabolic process
+    id: GO:0006081
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: As expected, the pathway analysis showed that these nascent proteomes were highly correlated with monocarboxylic
+      acid metabolic process as well as biological oxidations and cellular aldehyde metabolic process, which are known to
+      be associated with ethanol metabolism (Fig.
+  claim_id: PMC12381119.c29
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: protein processing in endoplasmic reticulum
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: In addition, proteins involved in endoplasmic reticulum protein processing, cellular stress responses, and fatty
+      acyl-CoA biosynthesis were also significantly enriched, suggesting the potential importance of these pathways in the
+      steatosis genesis (Fig.
+  claim_id: PMC12381119.c30
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cellular response to stress
+    id: GO:0033554
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: In addition, proteins involved in endoplasmic reticulum protein processing, cellular stress responses, and fatty
+      acyl-CoA biosynthesis were also significantly enriched, suggesting the potential importance of these pathways in the
+      steatosis genesis (Fig.
+  claim_id: PMC12381119.c31
+- subject:
+    kind: gene_set
+    label: EtOH Enrich nascent liver proteins
+    defined_as: 187 nascent mouse liver proteins significantly upregulated in ethanol-exposed mice vs noEtOH controls by SORT-AC
+      LC-MS/MS (FDR < 0.05, S0 = 0.1)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: fatty acyl-CoA biosynthesis
+    id: R-HSA-75105
+  direction: present
+  context_id: ctx_mouse_etoh_liver
+  comparison:
+    type: two_group
+    comparator:
+      label: mouse proteome background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: In addition, proteins involved in endoplasmic reticulum protein processing, cellular stress responses, and fatty
+      acyl-CoA biosynthesis were also significantly enriched, suggesting the potential importance of these pathways in the
+      steatosis genesis (Fig.
+  claim_id: PMC12381119.c32
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: ALDH2
+    id: ENSG00000111275
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  reported_stats:
+    p_value: 0.71
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c33
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: Adh1
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.01
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  notes: Human ADH1 paralog (ADH1A/B/C) not specified by symbol in text.
+  claim_id: PMC12381119.c34
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: ALDH3A2
+    id: ENSG00000072210
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.01
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c35
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: HSPA5
+    id: ENSG00000044574
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.001
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c36
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: HSP90AA1
+    id: ENSG00000080824
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.0007
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c37
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: ACSL1
+    id: ENSG00000151726
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.004
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c38
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB1
+      id: ENSG00000167085
+    detail: pCMV-3xFlag-PHB1 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: ACSL5
+    id: ENSG00000197142
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.02
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: 4f), the mRNA levels of Adh1, Aldh3a2, Hspa5, Hsp90aa1, Acsl1, and Acsl5 were significantly upregulated after overexpression
+      of Phb1 compared to control cells.
+  claim_id: PMC12381119.c39
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: ALDH2
+    id: ENSG00000111275
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  reported_stats:
+    p_value: 0.47
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c40
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: Adh1
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.06
+    threshold_p: 0.1
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  notes: Authors call PHB2 upregulation of Adh1 significant using their Methods threshold *P < 0.1 (exact P = 0.06 in Fig.
+    5b).
+  claim_id: PMC12381119.c41
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: ALDH3A2
+    id: ENSG00000072210
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  reported_stats:
+    p_value: 0.72
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c42
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: HSPA5
+    id: ENSG00000044574
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.01
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c43
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: increases
+  object:
+    kind: rna
+    label: HSP90AA1
+    id: ENSG00000080824
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: significant
+  reported_stats:
+    p_value: 0.003
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c44
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: ACSL1
+    id: ENSG00000151726
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  reported_stats:
+    p_value: 0.16
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c45
+- subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PHB2
+      id: ENSG00000215021
+    detail: pCMV-3xFlag-PHB2 transient transfection for 48 h
+  predicate: no_effect_on
+  object:
+    kind: rna
+    label: ACSL5
+    id: ENSG00000197142
+  direction: 'null'
+  context_id: ctx_hepg2
+  comparison:
+    type: two_group
+    comparator:
+      label: control HepG2 cells
+    time:
+      value: 48
+      unit: hours
+  significance: not_significant
+  reported_stats:
+    p_value: 0.31
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: Meanwhile, the mRNA levels of Adh1, Hspa5, and Hsp90aa1 were significantly upregulated after overexpression of
+      Phb2 compared to control cells (Fig.
+  claim_id: PMC12381119.c46
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      min: 1
+      max: 12
+      unit: '%'
+    time:
+      value: 1
+      unit: hours
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: protein ubiquitination level
+    id: GO:0016567
+  direction: increase
+  context_id: ctx_hepg2
+  comparison:
+    type: dose_response
+    dose:
+      min: 1
+      max: 12
+      unit: '%'
+    time:
+      value: 1
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7a
+    quote: The results showed that the level of protein ubiquitination correlated with the alcohol concentration, reflecting
+      the alcohol-induced accumulation of misfolded proteins (Supplementary Fig.
+  claim_id: PMC12381119.c47
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 17-AAG (tanespimycin)
+      id: CHEBI:64153
+    dose:
+      value: 20
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: protein ubiquitination level
+    id: GO:0016567
+  direction: increase
+  context_id: ctx_hepg2
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Apoptozole
+      dose:
+        value: 20
+        unit: uM
+      time:
+        value: 24
+        unit: hours
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      detail: 5% and 10% ethanol for 8 h
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol without Hsp70/Hsp90 inhibitors
+    time:
+      value: 8
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7b
+    quote: The concomitant use of Hsp70 (Apoptozole) and Hsp90 (17-AAG) inhibitors markedly exacerbated the accumulation of
+      these protein ubiquitination and significantly reduced cell viability (Supplementary Fig.
+  claim_id: PMC12381119.c48
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 17-AAG (tanespimycin)
+      id: CHEBI:64153
+    detail: 10, 20, or 40 uM tanespimycin (17-AAG)
+    time:
+      value: 24
+      unit: hours
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: cell viability
+  direction: decrease
+  context_id: ctx_hepg2
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Apoptozole
+      detail: 10, 20, or 40 uM Apoptozole
+      time:
+        value: 24
+        unit: hours
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      detail: 1%, 5%, and 7.5% ethanol for 8 h
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol without Hsp70/Hsp90 inhibitors
+    time:
+      value: 8
+      unit: hours
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7c-d
+    quote: The concomitant use of Hsp70 (Apoptozole) and Hsp90 (17-AAG) inhibitors markedly exacerbated the accumulation of
+      these protein ubiquitination and significantly reduced cell viability (Supplementary Fig.
+  claim_id: PMC12381119.c49
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 8
+      unit: uM
+    time:
+      value: 3
+      unit: hours
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intracellular lipid accumulation
+    id: EFO:0004529
+  direction: decrease
+  context_id: ctx_hepg2
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 3
+        unit: '%'
+      time:
+        value: 3
+        unit: hours
+  comparison:
+    type: two_group
+    comparator:
+      label: 3% ethanol without Triacsin C
+    time:
+      value: 3
+      unit: hours
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5c
+    quote: Subsequent exposure of cell cultures to alcohol resulted in diminished lipid accumulation after pretreatment with
+      Triacsin C, as confirmed by staining experiments and fluorescence-activated cell sorting analysis (Fig.
+  claim_id: PMC12381119.c50
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: intracellular lipid accumulation
+    id: EFO:0004529
+  direction: decrease
+  context_id: ctx_aml12
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 1
+        unit: '%'
+      time:
+        value: 24
+        unit: hours
+  comparison:
+    type: two_group
+    comparator:
+      label: 1% ethanol without Triacsin C
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7g-i
+    quote: Additionally, we performed similar imaging and flow cytometry experiments in the AML12 cell line, confirming that
+      Triacsin C can also inhibit ethanol-induced lipid accumulation in normal mouse cell lines (Supplementary Fig.
+  claim_id: PMC12381119.c51
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ethanol
+      id: CHEBI:16236
+    dose:
+      value: 4
+      unit: g/kg
+    detail: 4 g/kg ethanol gavage every two days for 1 week
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: serum AST
+    id: OBA:VT0000203
+    unit: U/L
+  direction: increase
+  context_id: ctx_mouse_etoh_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control mice
+    time:
+      value: 7
+      unit: days
+  significance: significant
+  reported_stats:
+    p_value: 8.011e-05
+    stars: 4
+    read_from_figure: true
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Fig. 5f
+    quote: f Analysis of the Triacsin C treatment group was significantly decreased the AST level.
+  notes: One-way ANOVA with Tukey's multiple comparison test (n=6 mice per group); ethanol gavage elevated mean serum AST
+    from ~115 U/L to ~185 U/L.
+  claim_id: PMC12381119.c52
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 10
+      unit: mg/kg
+    detail: 10 mg/kg Triacsin C in 3% DMSO gavage 8 h after each ethanol gavage every two days for 1 week
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: serum AST
+    id: OBA:VT0000203
+    unit: U/L
+  direction: decrease
+  context_id: ctx_mouse_etoh_serum
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 4
+        unit: g/kg
+      detail: 4 g/kg ethanol gavage every two days for 1 week
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol gavage without Triacsin C
+    time:
+      value: 7
+      unit: days
+  significance: significant
+  reported_stats:
+    p_value: 7.208e-05
+    stars: 4
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5f
+    quote: Subsequent serological analyses demonstrated a significant reduction in biomarkers (AST) indicative of hepatocellular
+      damage (Fig.
+  notes: Triacsin C restored serum AST to control levels (P = 0.998 vs untreated control in Fig. 5f).
+  claim_id: PMC12381119.c53
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 10
+      unit: mg/kg
+    detail: 10 mg/kg Triacsin C in 3% DMSO gavage 8 h after each ethanol gavage every two days for 1 week
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum triglyceride
+    id: OBA:VT0002644
+  direction: 'null'
+  context_id: ctx_mouse_etoh_serum
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 4
+        unit: g/kg
+      detail: 4 g/kg ethanol gavage every two days for 1 week
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol gavage without Triacsin C
+    time:
+      value: 7
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7j
+    quote: 5e, f), with no significant effect on serum triglyceride and ALT levels (Supplementary Fig.
+  claim_id: PMC12381119.c54
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 10
+      unit: mg/kg
+    detail: 10 mg/kg Triacsin C in 3% DMSO gavage 8 h after each ethanol gavage every two days for 1 week
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: serum ALT
+    id: OBA:VT0001573
+    unit: U/L
+  direction: 'null'
+  context_id: ctx_mouse_etoh_serum
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 4
+        unit: g/kg
+      detail: 4 g/kg ethanol gavage every two days for 1 week
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol gavage without Triacsin C
+    time:
+      value: 7
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Supplementary Fig. 7k
+    quote: 5e, f), with no significant effect on serum triglyceride and ALT levels (Supplementary Fig.
+  claim_id: PMC12381119.c55
+- subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Triacsin C
+      id: CHEBI:144441
+    dose:
+      value: 10
+      unit: mg/kg
+    detail: 10 mg/kg Triacsin C in 3% DMSO gavage 8 h after each ethanol gavage every two days for 1 week
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: hepatic lipid accumulation (Oil Red O)
+    id: MP:0002628
+  direction: decrease
+  context_id: ctx_mouse_wt_liver
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: CHEBI:16236
+      dose:
+        value: 4
+        unit: g/kg
+      detail: 4 g/kg ethanol gavage every two days for 1 week
+  comparison:
+    type: two_group
+    comparator:
+      label: ethanol gavage without Triacsin C
+    time:
+      value: 7
+      unit: days
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5g
+    quote: Histological examination of liver sections utilizing Oil Red O staining revealed a diminished accumulation of lipids
+      (Fig.
+  claim_id: PMC12381119.c56
