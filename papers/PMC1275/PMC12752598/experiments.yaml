@@ -1,0 +1,981 @@
+schema_version: '0.4'
+paper_id: PMC12752598
+models:
+- model_id: m_pcsk9_angii_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: AAV-PCSK9.D377Y gain-of-function mutation
+  - action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: Western diet plus AngII infusion
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: To further assess the implications of Trem2 KO in vivo, we generated hypercholesterolemia and AngII induced AAA in Trem2 KO and WT mice.
+- model_id: m_apoe_ko_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: ApoE knockout
+  - action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: AngII infusion
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: A) T‐SNE representation of the aligned gene expression data from saline‐ (Control) and AngII‐ (AAA) treated ApoE mouse aortae.
+- model_id: m_trem2_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_ldlr_ko_aaa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ldlr
+      id: ENSMUSG00000032193
+    detail: Ldlr knockout
+  - action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    dose:
+      value: 1000
+      unit: ng/kg/min
+    detail: Western diet plus AngII infusion for 4 weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: abdominal aortic aneurysm
+      id: MONDO:0005350
+    quote: Six‐week‐old male Ldlr KO mice were injected with AAV‐Fc or AAV‐TREM2 and fed with Western diet 1 week ahead of AngII infusion, followed by AngII (1000 ng kg−1 min−1) infusion to induce AAA.
+contexts:
+- context_id: ctx_mouse_aorta_healthy_vs_aaa
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_aaa_screen
+  taxon: NCBITaxon:10090
+  model_id: m_pcsk9_angii_aaa
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_apoe_scrna
+  taxon: NCBITaxon:10090
+  model_id: m_apoe_ko_aaa
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: Apoe KO
+- context_id: ctx_mouse_apoe_scrna_all
+  taxon: NCBITaxon:10090
+  model_id: m_apoe_ko_aaa
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: Apoe KO
+- context_id: ctx_mouse_bmdm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_bmdm_trem2ko
+  taxon: NCBITaxon:10090
+  model_id: m_trem2_ko
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_pm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: peritoneal cavity
+    id: UBERON:0001179
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_aaa_in_vivo
+  taxon: NCBITaxon:10090
+  model_id: m_pcsk9_angii_aaa
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_aaa_female
+  taxon: NCBITaxon:10090
+  model_id: m_pcsk9_angii_aaa
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_blood_aaa
+  taxon: NCBITaxon:10090
+  model_id: m_pcsk9_angii_aaa
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: leukocyte
+    id: CL:0000738
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  - kind: cell_type
+    label: peripheral blood mononuclear cell
+    id: CL:2000001
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_plasma_angii
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 7-10 weeks
+  strain_or_population: C57BL/6J
+- context_id: ctx_human_plasma_c1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: Human cohort 1
+- context_id: ctx_human_plasma_c2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: Human cohort 2
+- context_id: ctx_human_aaa_lesion
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: abdominal aortic aneurysm
+    id: MONDO:0005350
+- context_id: ctx_mouse_ldlr_aaa_male
+  taxon: NCBITaxon:10090
+  model_id: m_ldlr_ko_aaa
+  anatomy:
+  - kind: anatomy
+    label: abdominal aorta
+    id: UBERON:0001516
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: Ldlr KO
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-C
+  assay: UNRESOLVED:in vivo fluorescence imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_healthy_vs_aaa
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: AAV-PCSK9 + Western diet + AngII infusion
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1D-F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aorta_healthy_vs_aaa
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    detail: AAV-PCSK9 + Western diet + AngII infusion
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A-F, Table S1
+  assay: UNRESOLVED:in vivo CRISPR knockout screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_screen
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e04
+  locator: Figure 3A-G
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_apoe_scrna
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 3E-F
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_apoe_scrna_all
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 4A
+  assay: UNRESOLVED:cell adhesion assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 22
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 4B
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 16
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 4C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 4E-F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 5A-C
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure S5A
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure S6
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: siRNA knockdown at day 5
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5D-E, Table S2
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+- experiment_id: e14
+  locator: Figure 5F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5G
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm_trem2ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: GDC-0994
+    dose:
+      value: 50
+      unit: nM
+    time:
+      value: 6
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure S5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 6A-B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_plasma_angii
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: angiotensin II
+      id: CHEBI:48432
+    dose:
+      value: 1500
+      unit: ng/kg/min
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 32
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 6C
+  assay: OBI:0000661
+  design: case_control
+  context_id: ctx_human_plasma_c1
+  reported_n: 32
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6D
+  assay: OBI:0000661
+  design: case_control
+  context_id: ctx_human_plasma_c2
+  reported_n: 30
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure S7
+  assay: EFO:0008896
+  design: cross_sectional
+  context_id: ctx_human_aaa_lesion
+  reported_n: 17
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 6E-H
+  assay: UNRESOLVED:aortic diameter caliper measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 37
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 6I-J
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 6K-L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6M
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure S8
+  assay: UNRESOLVED:metabolic and hemodynamic profiling
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure S9A-G
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure S9H-J
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_blood_aaa
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure S10
+  assay: UNRESOLVED:aortic diameter caliper measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_female
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 7A-B, Figure S11A
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aaa_in_vivo
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 7C-D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 7E-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7G-H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure S12A-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure S12E
+  assay: OBI:0003759
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_pm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: germline Trem2em2Adiuj knockout
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 8D-G
+  assay: UNRESOLVED:aortic diameter caliper measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_aaa_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: AAV8-sTREM2-Fc (Met1-His157) overexpression
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 8H-I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_aaa_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: AAV8-sTREM2-Fc (Met1-His157) overexpression
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 8J-K
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_aaa_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: AAV8-sTREM2-Fc (Met1-His157) overexpression
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure S13
+  assay: UNRESOLVED:metabolic and hemodynamic profiling
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ldlr_aaa_male
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Trem2
+      id: ENSMUSG00000023992
+    detail: AAV8-sTREM2-Fc (Met1-His157) overexpression
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
