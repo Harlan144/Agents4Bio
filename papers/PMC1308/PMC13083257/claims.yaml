@@ -1,0 +1,1696 @@
+schema_version: '0.4'
+paper_id: PMC13083257
+claims:
+- claim_id: PMC13083257.c01
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: TRAC-targeted Cas9 VSVG-EDV
+      description: VSVG-pseudotyped enveloped delivery vehicle carrying TRAC-targeting Cas9 RNP
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: TCR surface expression
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: dose_response
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    tcr_ko_percent_at_lowest_moi: 50
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1b
+    quote: EDV alone achieved 50% TCR KO even at the lowest MOI (3 × 104 sgRNAs per cell), confirming efficacy previously
+      reported27 (Fig.
+- claim_id: PMC13083257.c02
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV6 TRAC-CAR HDRT alone
+      description: AAV6 vector carrying promoterless TRAC-CD19-CAR HDR template without Cas9-EDV
+    dose:
+      value: 500000
+      unit: vg/cell
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: TRAC-CAR knock-in frequency
+  direction: 'null'
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: non-treated T cells
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c-d
+    quote: EDV produced TCR KO in 67% of cells, while AAV6 alone had no effect as expected; however, AAV6/EDV treatment led
+      to the emergence of a CAR+TCR− population (39.2% of cells), indicating successful generation of TRAC-CAR T cells by
+      this method in vitro (Fig.
+- claim_id: PMC13083257.c03
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: VSVG-EDV + AAV6 TRAC-CAR
+      description: Co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 TRAC-CAR HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: CAR+TCR- T cell frequency
+  direction: increase
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: non-treated T cells
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    car_positive_tcr_negative_percent: 39.2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c-d
+    quote: EDV produced TCR KO in 67% of cells, while AAV6 alone had no effect as expected; however, AAV6/EDV treatment led
+      to the emergence of a CAR+TCR− population (39.2% of cells), indicating successful generation of TRAC-CAR T cells by
+      this method in vitro (Fig.
+- claim_id: PMC13083257.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: M3814
+    dose:
+      value: 1
+      unit: uM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: TRAC-CAR knock-in efficiency
+  direction: increase
+  context_id: ctx_tcell
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: VSVG-EDV + AAV6 TRAC-CAR
+        description: Co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 TRAC-CAR HDRT
+  comparison:
+    type: two_group
+    comparator:
+      label: EDV + AAV6 without M3814
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    max_knock_in_percent: 80
+    approximate: true
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 1a-b
+    quote: The DNA-PK inhibitor M3814 has been shown to improve the efficiency of HDR32, which was confirmed in our system,
+      reaching up to around 80% knock-in (Extended Data Fig.
+- claim_id: PMC13083257.c05
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: VSVG-EDV + AAV6 CD19-28z-1XX TRAC-CAR
+      description: Intravenous co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: splenic TRAC-CAR T cell frequency
+  direction: increase
+  context_id: ctx_nsg_gvhd
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1f-g
+    quote: Notably, around 3% of all splenic T cells in the treated mice were TRAC-CAR T cells (Fig.
+  notes: Around 3% of splenic T cells were TRAC-CAR+ in MHC-I/II-intact NSG mice with xeno-GvHD.
+- claim_id: PMC13083257.c06
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: VSVG-EDV + AAV6 CD19-28z-1XX TRAC-CAR
+      description: Intravenous co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: splenic CD19+ B cell frequency among human CD45+ cells
+  direction: decrease
+  context_id: ctx_nsg_gvhd
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0104
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1f,h
+    quote: Notably, around 3% of all splenic T cells in the treated mice were TRAC-CAR T cells (Fig. 1f,g), and the presence
+      of CD19-28z-1XX CAR T cells was associated with B cell aplasia (Fig. 1f,h), demonstrating the functionality of in vivo
+      generated CD19-targeting TRAC-CAR T cells.
+  notes: Complete B cell aplasia observed in splenic human CD45+ cells in MHC-I/II-intact NSG mice.
+- claim_id: PMC13083257.c07
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: VSVG-EDV + AAV6 CD19-28z-1XX TRAC-CAR
+      description: Intravenous co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: splenic TRAC-CAR T cell frequency
+  direction: 'null'
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j
+    quote: To test this hypothesis, we used MHC-I/II double-KO NSG mice (Fig. 1i) in which xeno-GVHD is prevented, and we
+      observed no detectable CAR T cells or splenic B cell aplasia (Fig. 1j).
+  notes: In xeno-GvHD-free NSG MHC-I/II double-KO mice, VSVG-EDV + AAV6 produced no detectable CAR T cells.
+- claim_id: PMC13083257.c08
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: VSVG-EDV + AAV6 CD19-28z-1XX TRAC-CAR
+      description: Intravenous co-delivery of TRAC-targeted Cas9 VSVG-EDV and AAV6 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: splenic CD19+ B cell frequency among human CD45+ cells
+  direction: 'null'
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1j
+    quote: To test this hypothesis, we used MHC-I/II double-KO NSG mice (Fig. 1i) in which xeno-GVHD is prevented, and we
+      observed no detectable CAR T cells or splenic B cell aplasia (Fig. 1j).
+  notes: In xeno-GvHD-free NSG MHC-I/II double-KO mice, VSVG-EDV + AAV6 caused no splenic B cell aplasia.
+- claim_id: PMC13083257.c09
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: human serum supplementation
+      description: Culture medium supplemented with human serum containing neutralizing antibodies
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV6-mediated TRAC-CAR knock-in efficiency
+  direction: decrease
+  context_id: ctx_tcell
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: AAV6 TRAC-CAR HDRT
+        description: AAV6 vector carrying TRAC-CAR HDR template
+      dose:
+        value: 10000
+        unit: vg/cell
+  comparison:
+    type: two_group
+    comparator:
+      label: serum-free medium
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value: 0.0016
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d
+    quote: Similarly, for TRAC-CAR HDRT delivery, AAV6 was sensitive to the presence of human serum in an MOI-dependent manner,
+      whereas the evolved AAV achieved efficient TRAC-CAR knock-in at low MOI even in the presence of human serum (Fig.
+  notes: AAV6 TRAC-CAR knock-in was impaired by human serum at MOI 1e4 (P=0.0016) and 3e4 (P=0.0206), but not at 1e5 (NS).
+- claim_id: PMC13083257.c10
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: human serum supplementation
+      description: Culture medium supplemented with human serum containing neutralizing antibodies
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: AAV-hT7-mediated TRAC-CAR knock-in efficiency
+  direction: 'null'
+  context_id: ctx_tcell
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: other
+        label: AAV-hT7 TRAC-CAR HDRT
+        description: T cell-evolved AAV-hT7 vector carrying TRAC-CAR HDR template
+      dose:
+        value: 30000
+        unit: vg/cell
+  comparison:
+    type: two_group
+    comparator:
+      label: serum-free medium
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2d
+    quote: Similarly, for TRAC-CAR HDRT delivery, AAV6 was sensitive to the presence of human serum in an MOI-dependent manner,
+      whereas the evolved AAV achieved efficient TRAC-CAR knock-in at low MOI even in the presence of human serum (Fig.
+  notes: AAV-hT7 resisted human serum neutralization at MOI 3e4 and 1e5 (NS), with only a slight reduction at MOI 1e4 (P=0.0036)
+    while maintaining high knock-in efficiency.
+- claim_id: PMC13083257.c11
+  subject:
+    kind: measured_outcome
+    label: cytotoxicity against NALM6 cells
+    id: EFO:0006952
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: AAV-hT7-generated TRAC-CAR T cells
+    description: TRAC-CAR T cells generated using AAV-hT7 HDRT
+  direction: 'null'
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV6-generated TRAC-CAR T cells
+  significance: not_reported
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 2d
+    quote: TRAC-CAR T cells generated with either AAV6 or the evolved AAV were compared in a cytotoxicity assay against NALM6
+      cells, and we observed no differences (Extended Data Fig.
+- claim_id: PMC13083257.c12
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: KIAA0319L
+      id: ENSG00000142687
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV6 and AAV-hT7 transduction in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control T cells
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e-g
+    quote: While KIAA0319L and SLC35B2 were required for both vectors, CD7 loss markedly reduced transduction by the evolved
+      variant but not by AAV6 (Fig.
+- claim_id: PMC13083257.c13
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: SLC35B2
+      id: ENSG00000157593
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV6 and AAV-hT7 transduction in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control T cells
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2f
+    quote: While KIAA0319L and SLC35B2 were required for both vectors, CD7 loss markedly reduced transduction by the evolved
+      variant but not by AAV6 (Fig.
+- claim_id: PMC13083257.c14
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: ST3GAL4
+      id: ENSG00000110080
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV6 and AAV-hT7 transduction in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: GFP-high sorted T cell pool
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e
+    quote: Similarly, ST3GAL4 and other glycan-modifying genes were essential for efficient transduction of both AAV6 and
+      the evolved variant39.
+- claim_id: PMC13083257.c15
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: CD3D
+      id: ENSG00000167286
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: single-stranded AAV6 and AAV-hT7 GFP expression in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: GFP-high sorted T cell pool
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e; Extended Data Fig. 2f
+    quote: As the screens used single-stranded AAVs, GFP expression also depended on second-strand synthesis and the transcriptional-translational
+      machinery, as evidenced by depletion of sgRNAs encoding CD3D (TCR complex), LCP2 (also known as SLP-76) and RPP21, genes
+      that are essential for T cell activation and transcription.
+- claim_id: PMC13083257.c16
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: LCP2
+      id: ENSG00000043462
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: single-stranded AAV6 and AAV-hT7 GFP expression in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: GFP-high sorted T cell pool
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 2f-g
+    quote: As the screens used single-stranded AAVs, GFP expression also depended on second-strand synthesis and the transcriptional-translational
+      machinery, as evidenced by depletion of sgRNAs encoding CD3D (TCR complex), LCP2 (also known as SLP-76) and RPP21, genes
+      that are essential for T cell activation and transcription.
+- claim_id: PMC13083257.c17
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: RPP21
+      id: ENSG00000241370
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: single-stranded AAV6 and AAV-hT7 GFP expression in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: GFP-high sorted T cell pool
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 2f-g
+    quote: As the screens used single-stranded AAVs, GFP expression also depended on second-strand synthesis and the transcriptional-translational
+      machinery, as evidenced by depletion of sgRNAs encoding CD3D (TCR complex), LCP2 (also known as SLP-76) and RPP21, genes
+      that are essential for T cell activation and transcription.
+- claim_id: PMC13083257.c18
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: CD7
+      id: ENSG00000173762
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: AAV-hT7 transduction in primary human T cells
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control T cells
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e-g
+    quote: While KIAA0319L and SLC35B2 were required for both vectors, CD7 loss markedly reduced transduction by the evolved
+      variant but not by AAV6 (Fig.
+- claim_id: PMC13083257.c19
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: CD7
+      id: ENSG00000173762
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: AAV6 transduction in primary human T cells
+  direction: 'null'
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: untreated control T cells
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e-g
+    quote: While KIAA0319L and SLC35B2 were required for both vectors, CD7 loss markedly reduced transduction by the evolved
+      variant but not by AAV6 (Fig.
+- claim_id: PMC13083257.c20
+  subject:
+    kind: measured_outcome
+    label: tissue AAV viral genome biodistribution
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: AAV-hT7 vector
+    description: Intravenous ssAAV-CAG-GFP packaged in AAV-hT7 capsid
+  direction: 'null'
+  context_id: ctx_nsg_dko_organs
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV6 vector
+    time:
+      value: 1
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 2h
+    quote: Finally, biodistribution analysis in our humanized mouse model revealed that AAV genomes from both AAV6 and AAV-hT7
+      could be detected in multiple tissues, including the liver and spleen, with no significant differences in tissue distribution
+      (Extended Data Fig.
+  notes: No significant differences in viral genome copies across spleen, liver, kidney, brain, heart, and lung between AAV6
+    and AAV-hT7.
+- claim_id: PMC13083257.c21
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: AAV-hT7 CLTA-GFP HDRT
+      description: AAV-hT7 delivering promoterless sfGFP HDRT targeting CLTA exon 1 after Cas9 RNP electroporation
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: CLTA reporter integration frequency
+  direction: decrease
+  context_id: ctx_hsc
+  comparison:
+    type: two_group
+    comparator:
+      label: AAV6 CLTA-GFP HDRT
+    time:
+      value: 72
+      unit: hours
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09_hsc
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2j; Extended Data Fig. 3c
+    quote: As HSCs did not express the receptors to take up our EDV designs, we compared the efficacy of HDRT delivery using
+      AAV6 and AAV-hT7 after RNP electroporation and observed a significant decrease in GFP-CLTA knock-in when using AAV-hT7
+      (Extended Data Fig.
+  notes: Confirmed by both flow cytometry (P<0.0001) and digital PCR (P=0.0006), demonstrating detargeting of human HSCs.
+- claim_id: PMC13083257.c22
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7
+      description: Anti-CD3-pseudotyped Cas9-EDV combined with AAV-hT7 CLTA-GFP HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: CLTA reporter integration frequency
+  direction: decrease
+  context_id: ctx_nk
+  comparison:
+    type: two_group
+    comparator:
+      label: VSVG-EDV + AAV6
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09_nk
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2j; Extended Data Fig. 3a
+    quote: NK cell knock-in was abolished when using the anti-CD3-EDV.
+  notes: NK cell knock-in remained unchanged with VSVG-EDV + AAV-hT7 (CD7+ NK cells) but was abolished by anti-CD3-EDV.
+- claim_id: PMC13083257.c23
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7
+      description: Anti-CD3-pseudotyped Cas9-EDV combined with AAV-hT7 CLTA-GFP HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: CLTA-GFP cargo integration in human B cell cancer cell lines
+  direction: decrease
+  context_id: ctx_bcell_lines
+  comparison:
+    type: two_group
+    comparator:
+      label: VSVG-EDV + AAV6
+    time:
+      value: 72
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09_bcell
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2j; Extended Data Fig. 3b
+    quote: Thus, it was encouraging that AAV-hT7 reduced the knock-in efficiency in all of the B cell cancer cell lines tested,
+      and the combination of anti-CD3-EDV/AAV-hT7 completely abolished cargo integration in cancer cells (Fig.
+  notes: Cargo integration was reduced by AAV-hT7 and abolished by anti-CD3-EDV + AAV-hT7 across NALM6, SupB15, JeKo1, and
+    Raji cell lines.
+- claim_id: PMC13083257.c24
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV
+      description: Anti-CD3-scFv-pseudotyped Cas9-EDV
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+  predicate: increases
+  object:
+    kind: protein
+    label: CD25 (IL2RA)
+    id: ENSG00000134460
+  direction: increase
+  context_id: ctx_naive_t
+  comparison:
+    type: dose_response
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 4a
+    quote: We observed a robust increase in CD25 and CD69 expression after transduction with anti-CD3-EDV comparable to treatment
+      with anti-CD3/anti-CD28 Dynabeads at a 1:10 bead to cell ratio.
+  notes: Anti-CD3-EDV robustly increased CD25 in naive T cells comparable to 1:10 anti-CD3/CD28 Dynabeads, whereas VSVG-EDV
+    induced no CD25 expression.
+- claim_id: PMC13083257.c25
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV
+      description: Anti-CD3-scFv-pseudotyped Cas9-EDV
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+  predicate: increases
+  object:
+    kind: protein
+    label: CD69
+    id: ENSG00000110848
+  direction: increase
+  context_id: ctx_naive_t
+  comparison:
+    type: dose_response
+    dose:
+      min: 30000
+      max: 300000
+      unit: sgRNAs/cell
+    time:
+      value: 48
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 4b
+    quote: We observed a robust increase in CD25 and CD69 expression after transduction with anti-CD3-EDV comparable to treatment
+      with anti-CD3/anti-CD28 Dynabeads at a 1:10 bead to cell ratio.
+- claim_id: PMC13083257.c26
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Intravenous anti-CD3-pseudotyped Cas9-sgTRAC EDV plus AAV-hT7 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: splenic CAR+ T cell frequency
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    max_car_t_percent: 19.7
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3b-c
+    quote: We observed significantly more CAR T cells in the optimized anti-CD3/AAV-hT7-treated mice compared with in all
+      of the other groups, with CAR integrations in up to 19.7% of all splenic T cells (Fig.
+  notes: Significantly higher than PBS (P<0.0001), VSVG/AAV6 (P=0.0001), VSVG/AAV-hT7 (P<0.0001), and anti-CD3/AAV6 (P=0.0093).
+- claim_id: PMC13083257.c27
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Intravenous anti-CD3-pseudotyped Cas9-sgTRAC EDV plus AAV-hT7 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: absolute splenic CAR+ T cell count
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: anti-CD3-EDV + AAV6
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value: 0.034
+    fold_change: 3.0
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5a
+    quote: CAR T cell numbers were significantly higher after use of AAV-hT7 compared with AAV6, with a threefold increase
+      in absolute CAR T cell numbers over AAV6 when either is combined with the anti-CD3-EDV (Extended Data Fig.
+- claim_id: PMC13083257.c28
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Intravenous anti-CD3-pseudotyped Cas9-sgTRAC EDV plus AAV-hT7 CD19-28z-1XX-P2A-EGFRt TRAC HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: splenic CD19+ B cell frequency among human CD45+ cells
+  direction: decrease
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  reported_stats:
+    p_value: 0.0003
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3d; Extended Data Fig. 5b
+    quote: Furthermore, only the mice treated with the anti-CD3/AAV-hT7 resulted in systematic complete B cell aplasia (Fig.
+  notes: Only anti-CD3/AAV-hT7 caused systematic complete B cell depletion (P=0.0003 vs PBS); VSVG/AAV6, VSVG/AAV-hT7, and
+    anti-CD3/AAV6 were NS vs PBS.
+- claim_id: PMC13083257.c29
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7
+      description: Intravenous anti-CD3-EDV, AAV-hT7, or combined anti-CD3-EDV + AAV-hT7
+  predicate: no_effect_on
+  object:
+    kind: pathway_or_process
+    label: systemic serum cytokine levels
+    id: GO:0001816
+  direction: 'null'
+  context_id: ctx_nsg_dko_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5e-f
+    quote: Analysis of serum cytokines at 1 and 7 days after vector (AAV or EDV) administration showed no evidence of systemic
+      inflammation or cytokine release (Extended Data Fig.
+  notes: 41-plex human and mouse serum cytokine profiling at days 2 and 7 showed no systemic inflammation or cytokine release.
+- claim_id: PMC13083257.c30
+  subject:
+    kind: measured_outcome
+    label: splenic T cell phenotypic markers (CD4/CD8, Ki-67, TCF1, TOX, Treg frequency)
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: CAR-negative (EGFRt-) bystander T cells in EDV/AAV-treated mice
+    description: Unedited EGFRt- splenic T cells from mice treated with anti-CD3-EDV + AAV
+  direction: 'null'
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: T cells from untreated PBS control mice
+    time:
+      value: 14
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3e-k
+    quote: For the analysed markers, we observed no differences between untreated mice and CAR-negative T cells (Fig.
+- claim_id: PMC13083257.c31
+  subject:
+    kind: measured_outcome
+    label: CD8+ T cell frequency among T cells
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR T cells generated in vivo
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3e
+    quote: In the TRAC-CAR T cell population, we confirmed the ability to engineer both CD4+ and CD8+ T cells in vivo, with
+      a balanced CD4-to-CD8 ratio (Fig.
+  notes: EGFRt+ TRAC-CAR T cells exhibited a balanced CD4/CD8 ratio with higher CD8+ (P<0.0001) and lower CD4+ (P=0.0002)
+    fractions than control T cells.
+- claim_id: PMC13083257.c32
+  subject:
+    kind: protein
+    label: Ki-67 (MKI67)
+    id: ENSG00000148773
+    taxon: NCBITaxon:9606
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR T cells generated in vivo
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control and unedited EGFRt- T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3f
+    quote: Furthermore, we found that Ki-67 expression was significantly higher in TRAC-CAR T cells compared with in both
+      control cells and unedited T cells, in both CD4+ and CD8+ subsets, suggesting the generation of a highly proliferative
+      cell population (Fig.
+  notes: Ki-67+ frequency was significantly higher in EGFRt+ TRAC-CAR T cells across total lymphocytes, CD4+, and CD8+ subsets
+    (all P<0.0001 vs control; text cites Fig. 3g, panel is Fig. 3f).
+- claim_id: PMC13083257.c33
+  subject:
+    kind: measured_outcome
+    label: TOX+ TCF1+ progenitor-exhausted T cell frequency
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR T cells (EGFRt+)
+    description: Splenic non-naive EGFRt+ TRAC-CAR T cells generated in vivo
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    tcf1_positive_percent: 27.4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3g-j
+    quote: Finally, we assessed TCF1 and TOX expression within TRAC-CAR T cells and observed a substantial TOX-positive population,
+      with 27.4% maintaining TCF1 expression (Fig.
+  notes: Both non-naive CD4+ (Fig. 3g) and CD8+ (Fig. 3i) EGFRt+ TRAC-CAR T cells showed increased TCF1-TOX+ and TCF1+TOX+
+    populations (P<0.0001) and decreased TCF1+TOX- populations (P<0.0001 CD4+, P=0.0012 CD8+).
+- claim_id: PMC13083257.c34
+  subject:
+    kind: measured_outcome
+    label: regulatory T cell (FOXP3+CD25+) frequency among CD4+ T cells
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR CD4+ T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR CD4+ T cells generated in vivo
+  direction: decrease
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control CD4+ T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3k
+    quote: Importantly, our data show a significantly reduced frequency of regulatory T cells in CAR+CD4+ cells compared with
+      the control population (Fig.
+- claim_id: PMC13083257.c35
+  subject:
+    kind: measured_outcome
+    label: central memory (Tcm) frequency among CD4+ T cells
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR CD4+ T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR CD4+ T cells generated in vivo
+  direction: decrease
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control CD4+ T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value: 0.0395
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5c
+    quote: Notably, while CD8+ subsets showed no difference, we observed a reduction in the central-memory-associated subsets
+      with an increase in effector memory subsets among CD4+ CAR T cells (Extended Data Fig.
+- claim_id: PMC13083257.c36
+  subject:
+    kind: measured_outcome
+    label: effector memory (Tem) frequency among CD4+ T cells
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR CD4+ T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR CD4+ T cells generated in vivo
+  direction: increase
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control CD4+ T cells
+    time:
+      value: 14
+      unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  reported_stats:
+    p_value: 0.0002
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5c
+    quote: Notably, while CD8+ subsets showed no difference, we observed a reduction in the central-memory-associated subsets
+      with an increase in effector memory subsets among CD4+ CAR T cells (Extended Data Fig.
+- claim_id: PMC13083257.c37
+  subject:
+    kind: measured_outcome
+    label: memory subset distribution among CD8+ T cells
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: in vivo generated TRAC-CAR CD8+ T cells (EGFRt+)
+    description: Splenic EGFRt+ TRAC-CAR CD8+ T cells generated in vivo
+  direction: 'null'
+  context_id: ctx_nsg_dko
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control CD8+ T cells
+    time:
+      value: 14
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5d
+    quote: Notably, while CD8+ subsets showed no difference, we observed a reduction in the central-memory-associated subsets
+      with an increase in effector memory subsets among CD4+ CAR T cells (Extended Data Fig.
+- claim_id: PMC13083257.c38
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Single intravenous dose of anti-CD3-EDV (Cas9-sgTRAC) plus AAV-hT7 (CD19-28z-1XX TRAC HDRT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: NALM6 B-ALL tumour burden (bioluminescence)
+  direction: decrease
+  context_id: ctx_ball
+  comparison:
+    type: two_group
+    comparator:
+      label: PBMC + PBS control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    numerator: 18
+    denominator: 20
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4b; Extended Data Fig. 7a-b
+    quote: After a single injection, 18 out of 20 mice across four donors achieved complete responses (Fig.
+  notes: 18/20 mice across four PBMC donors achieved complete responses; survival was significantly prolonged across all four
+    donors (log-rank P=0.0035, 0.0021, 0.0021, 0.0018).
+- claim_id: PMC13083257.c39
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Intraperitoneal anti-CD3-EDV plus AAV-hT7 CD19-28z-1XX TRAC HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: NALM6 B-ALL tumour burden after day 39 rechallenge
+  direction: decrease
+  context_id: ctx_ball
+  comparison:
+    type: two_group
+    comparator:
+      label: age-matched NALM6-only control mice
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value: 0.0003
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 8b-c
+    quote: EDV/AAV-treated mice controlled the rechallenge, with no tumour increase over a 2-week period after rechallenge
+      (Extended Data Fig.
+  notes: Pre-rechallenge survival improved vs PBMC (P=0.0003) and NALM6 alone (P=0.0005), and all 5 remitted mice controlled
+    day-39 NALM6 rechallenge over 2 weeks.
+- claim_id: PMC13083257.c40
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: Intraperitoneal anti-CD3-EDV plus AAV-hT7 CD19-28z-1XX TRAC HDRT
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: NALM6 leukaemia cells in bone marrow and spleen after rechallenge
+  direction: decrease
+  context_id: ctx_ball_organs
+  comparison:
+    type: two_group
+    comparator:
+      label: NALM6-only control mice
+    time:
+      value: 52
+      unit: days
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15_org
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 8d-h
+    quote: Analysis of the rechallenged mice demonstrated high numbers of total CAR T cells in both the bone marrow and spleen
+      and elimination of NALM6 cells in these organs (Extended Data Fig.
+  notes: Elimination of NALM6 cells accompanied by persistent CAR+ T cells (up to 40% of human CD45+ cells) in bone marrow
+    and spleen.
+- claim_id: PMC13083257.c41
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: ex vivo TRAC-CAR T cells (low dose)
+      description: Infusion of ex vivo engineered 1928z-1XX TRAC-CAR T cells
+    dose:
+      value: 200000
+      unit: cells
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: survival
+    id: EFO:0000714
+  direction: increase
+  context_id: ctx_ball
+  comparison:
+    type: survival
+    comparator:
+      label: ex vivo lentiviral CAR T cells (2e5 cells)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.0018
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4d-e
+    quote: Ex vivo manufactured TRAC-CAR T cells displayed improved tumour control compared with lentiviral CAR T cells at
+      the low dose (2 × 105 CAR T cells), but no significant difference was observed at a high dose (5 × 105 CAR T cells)
+      (Fig.
+- claim_id: PMC13083257.c42
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: ex vivo TRAC-CAR T cells (high dose)
+      description: Infusion of ex vivo engineered 1928z-1XX TRAC-CAR T cells
+    dose:
+      value: 500000
+      unit: cells
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: survival
+    id: EFO:0000714
+  direction: 'null'
+  context_id: ctx_ball
+  comparison:
+    type: survival
+    comparator:
+      label: ex vivo lentiviral CAR T cells (5e5 cells)
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4d-e
+    quote: Ex vivo manufactured TRAC-CAR T cells displayed improved tumour control compared with lentiviral CAR T cells at
+      the low dose (2 × 105 CAR T cells), but no significant difference was observed at a high dose (5 × 105 CAR T cells)
+      (Fig.
+- claim_id: PMC13083257.c43
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: In vivo anti-CD3-EDV plus AAV-hT7 CD19-28z-1XX TRAC HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: survival
+    id: EFO:0000714
+  direction: increase
+  context_id: ctx_ball
+  comparison:
+    type: survival
+    comparator:
+      label: in vivo anti-CD3 lentiviral vector (LVVhigh)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    p_value: 0.0014
+    numerator: 6
+    denominator: 6
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4d,f
+    quote: Complete tumour control occurred in 6 out of 6 mice with EDV/AAV treatment, while either lentiviral treatment showed
+      only a partial or limited response (Fig.
+  notes: Complete tumour control in 6/6 mice with EDV/AAV vs 1/6 complete remission for LVVhigh (log-rank P=0.0014 vs LVVhigh,
+    P=0.0005 vs LVVlow).
+- claim_id: PMC13083257.c44
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 CD19-28z-1XX TRAC-CAR
+      description: In vivo anti-CD3-EDV plus AAV-hT7 CD19-28z-1XX TRAC HDRT
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: peripheral blood CAR T cell expansion at weeks 1 and 2
+  direction: increase
+  context_id: ctx_ball_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: in vivo anti-CD3 lentiviral vector (LVVlow and LVVhigh)
+    time:
+      value: 2
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    fold_change_vs_lvvlow_w2: 21
+    fold_change_vs_lvvhigh_w2: 50
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4g
+    quote: The expansion of in vivo TRAC-CAR T cells at week 1 was 8- or 20-fold higher compared with LVVlow or LVVhigh, respectively,
+      and at week 2 it was 21- or 50-fold higher compared with LVVlow or LVVhigh, respectively (Fig.
+  notes: At week 1 expansion was 8-fold (LVVlow, P=0.0006) or 20-fold (LVVhigh, P=0.0016) higher; at week 2 it was 21- or
+    50-fold higher (P<0.0001).
+- claim_id: PMC13083257.c45
+  subject:
+    kind: measured_outcome
+    label: naive/stem cell memory (CD45RA+CD62L+) frequency among CD8+ CAR T cells
+  predicate: differs_between
+  object:
+    kind: other
+    label: in vivo engineered CAR T cells (EDV/AAV and LVV)
+    description: Peripheral blood CD8+ CAR T cells generated in vivo
+  direction: increase
+  context_id: ctx_ball_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: ex vivo manufactured CAR T cells
+    time:
+      value: 2
+      unit: weeks
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4h; Extended Data Fig. 9b
+    quote: In vivo engineered CAR T cells across all conditions displayed a higher frequency of the CD45RA+CD62L+ double-positive
+      CD8+ subset, indicative of naive or stem cell memory phenotypes (Fig.
+- claim_id: PMC13083257.c46
+  subject:
+    kind: measured_outcome
+    label: CAR surface expression (EGFRt MFI)
+  predicate: differs_between
+  object:
+    kind: other
+    label: TRAC-CAR T cells (ex vivo and in vivo)
+    description: Site-specifically TRAC-integrated CAR T cells
+  direction: increase
+  context_id: ctx_ball_blood
+  comparison:
+    type: two_group
+    comparator:
+      label: lentiviral CAR T cells
+    time:
+      value: 2
+      unit: weeks
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4i-j; Extended Data Fig. 9c
+    quote: All TRAC-CAR T cell products displayed high and homogeneous CAR expression, in contrast to the lower and more variable
+      expression observed with lentiviral CAR T cells (Fig.
+  notes: TRAC-CAR T cells displayed uniformly higher and more homogeneous CAR expression than lentiviral CAR T cells.
+- claim_id: PMC13083257.c47
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 BCMA-1XX TRAC-CAR
+      description: Intravenous anti-CD3-EDV (Cas9-sgTRAC) plus AAV-hT7 (BCMA-1XX-CAR TRAC HDRT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: OPM2 multiple myeloma tumour burden (bioluminescence)
+  direction: decrease
+  context_id: ctx_mm
+  comparison:
+    type: two_group
+    comparator:
+      label: OPM2 + PBMC + PBS control
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  reported_stats:
+    numerator: 8
+    denominator: 8
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b; Extended Data Fig. 10a
+    quote: All EDV/AAV-treated mice (8 out of 8) achieved complete responses (Fig.
+  notes: All 8/8 EDV/AAV-treated mice achieved complete responses.
+- claim_id: PMC13083257.c48
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 BCMA-1XX TRAC-CAR
+      description: Intravenous anti-CD3-EDV (Cas9-sgTRAC) plus AAV-hT7 (BCMA-1XX-CAR TRAC HDRT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: OPM2 multiple myeloma tumour burden after day 35 rechallenge
+  direction: decrease
+  context_id: ctx_mm
+  comparison:
+    type: two_group
+    comparator:
+      label: age-matched OPM2-only control mice
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  reported_stats:
+    numerator: 3
+    denominator: 4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b
+    quote: After rechallenge with OPM2 cells (5 × 106) at day 35 after treatment, 3 out of 4 remitted mice maintained durable
+      tumour control, indicating the establishment of functional persistence of the in vivo generated CAR T cells (Fig.
+  notes: 3 of 4 remitted mice maintained durable tumour control after day-35 OPM2 rechallenge.
+- claim_id: PMC13083257.c49
+  subject:
+    action: treatment
+    entity:
+      kind: other
+      label: anti-CD3-EDV + AAV-hT7 anti-B7H3-CD28z-1XX TRAC-CAR
+      description: Intravenous anti-CD3-EDV (Cas9-sgTRAC) plus AAV-hT7 (anti-B7H3-CD28z-1XX TRAC HDRT)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: subcutaneous MES-SA sarcoma tumour volume
+  direction: decrease
+  context_id: ctx_sarcoma
+  comparison:
+    type: two_group
+    comparator:
+      label: MES-SA + PBMC + PBS control
+  significance: asserted_without_test
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    numerator: 5
+    denominator: 6
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5d-e; Extended Data Fig. 10c-d
+    quote: The anti-B7H3-CD28ζ−1XX CAR alone elicited complete responses in 5 out of 6 mice from one donor and in 3 out of
+      8 mice from a second donor (Fig.
+  notes: Complete responses achieved in 5/6 mice from donor 1 (Fig. 5d-e) and 3/8 mice from donor 2 (Extended Data Fig. 10c-d),
+    accompanied by prolonged survival.
