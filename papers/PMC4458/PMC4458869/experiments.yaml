@@ -1,0 +1,488 @@
+schema_version: '0.4'
+paper_id: PMC4458869
+models:
+- model_id: m_mdx4cv
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: mdx4cv dystrophin-deficient mutation
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_insilico
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_fetal_muscle
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: fetal (11-37 weeks of development)
+  disease_state: null
+- context_id: ctx_human_muscle_cells
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: skeletal muscle cell
+    id: CL:0000188
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: differentiated primary human satellite-cell-derived myotubes
+  disease_state: healthy
+- context_id: ctx_mouse_muscle_mbnl
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_zebrafish_embryo
+  taxon: NCBITaxon:7955
+  anatomy:
+  - kind: anatomy
+    label: skeletal muscle
+    id: UBERON:0001134
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryonic (24-48 hpf)
+  disease_state: healthy
+- context_id: ctx_mouse_mdx4cv_ta
+  taxon: NCBITaxon:10090
+  model_id: m_mdx4cv
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult (injected at 2 months, analyzed 2 months post-injection)
+  strain_or_population: mdx4cv
+  disease_state: null
+- context_id: ctx_mouse_wt_ta
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: tibialis anterior
+    id: UBERON:0001385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult (analyzed 6 months post-injection)
+  strain_or_population: C57BL/6
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: UNRESOLVED:PEP-FOLD de novo peptide structure modeling
+  design: simulation
+  context_id: ctx_insilico
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C-D
+  assay: OBI:0001361
+  design: case_control
+  context_id: ctx_human_fetal_muscle
+  reported_n: 3
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1E (left)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_muscle_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DMPK
+      id: ENSG00000104936
+    detail: conditional Tet-on lentiviral expression of 960 expanded CTG/CUG repeats
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1E (right)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_human_muscle_cells
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: MBNL1
+        id: ENSG00000152601
+      detail: siRNA-mediated silencing of MBNL1
+      dose:
+        value: 50
+        unit: nM
+    - action: knockdown
+      entity:
+        kind: gene
+        label: MBNL2
+        id: ENSG00000139793
+      detail: siRNA-mediated silencing of MBNL2
+      dose:
+        value: 50
+        unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1F
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_muscle_mbnl
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Mbnl1
+        id: ENSMUSG00000027763
+      detail: germline Mbnl1-/- knockout
+    - action: knockout
+      entity:
+        kind: gene
+        label: Mbnl2
+        id: ENSMUSG00000022139
+      detail: Myo-Cre muscle-specific Mbnl2-/- knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Myo-Cre
+        cell_type:
+        - kind: cell_type
+          label: skeletal muscle cell
+          id: CL:0000188
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2A
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: ctx_zebrafish_embryo
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: dmd
+      id: ENSDARG00000008487
+    detail: antisense morpholino oligonucleotide (AMO) forcing dmd exon 78 skipping (0.1 or 0.3 mM)
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2B-D
+  assay: UNRESOLVED:zebrafish morphology and touch-evoked escape assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_zebrafish_embryo
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: dmd
+      id: ENSDARG00000008487
+    detail: antisense morpholino oligonucleotide (AMO) forcing dmd exon 78 skipping (0.1 or 0.3 mM)
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2E-F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_zebrafish_embryo
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: dmd
+      id: ENSDARG00000008487
+    detail: antisense morpholino oligonucleotide (AMO) forcing dmd exon 78 skipping (0.1 or 0.3 mM)
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09a
+  locator: Figure 3A (uDys-CTL)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mdx4cv_ta
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-mediated murine micro-dystrophin containing adult 13aa C-terminal tail (+exon 78, uDys-CTL)
+    dose:
+      value: 2500000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09b
+  locator: Figure 3A (uDys-delta78)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mdx4cv_ta
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-mediated murine micro-dystrophin lacking exon 78 with embryonic 31aa C-terminal tail (uDys-delta78)
+    dose:
+      value: 2500000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10a
+  locator: Figure 3B-D (uDys-CTL)
+  assay: UNRESOLVED:in situ isometric and eccentric muscle force measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mdx4cv_ta
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-mediated murine micro-dystrophin containing adult 13aa C-terminal tail (+exon 78, uDys-CTL)
+    dose:
+      value: 2500000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10b
+  locator: Figure 3E-G (uDys-delta78)
+  assay: UNRESOLVED:in situ isometric and eccentric muscle force measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_mdx4cv_ta
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-mediated murine micro-dystrophin lacking exon 78 with embryonic 31aa C-terminal tail (uDys-delta78)
+    dose:
+      value: 2500000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4A and 4D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ta
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-U7-Dmd-ex78 antisense snRNA inducing endogenous Dmd exon 78 skipping
+    dose:
+      value: 100000000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Results (Supplementary Figure 3B)
+  assay: CHMO:0001834
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ta
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-U7-Dmd-ex78 antisense snRNA inducing endogenous Dmd exon 78 skipping
+    dose:
+      value: 100000000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Results (Supplementary Figure 3D-G)
+  assay: UNRESOLVED:in situ isometric muscle force measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ta
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-U7-Dmd-ex78 antisense snRNA inducing endogenous Dmd exon 78 skipping
+    dose:
+      value: 100000000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4B-C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ta
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-U7-Dmd-ex78 antisense snRNA inducing endogenous Dmd exon 78 skipping
+    dose:
+      value: 100000000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 4E
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ta
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: AAV2/9-U7-Dmd-ex78 antisense snRNA inducing endogenous Dmd exon 78 skipping
+    dose:
+      value: 100000000000
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: tibialis anterior
+        id: UBERON:0001385
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
