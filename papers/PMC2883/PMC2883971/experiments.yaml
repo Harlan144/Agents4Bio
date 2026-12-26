@@ -1,0 +1,260 @@
+schema_version: "0.4"
+paper_id: PMC2883971
+models:
+- model_id: m_mor_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Oprm1
+      id: ENSMUSG00000000766
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_mor_ko_s196a
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Oprm1
+      id: ENSMUSG00000000766
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Oprm1
+      id: ENSMUSG00000000766
+    detail: dsAAV2-mediated expression of MORS196A-EGFP (Ser196Ala point-mutated mu-opioid receptor fused to EGFP)
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: sacral spinal cord dorsal horn
+      id: UBERON:0033939
+  models_disease: []
+contexts:
+- context_id: ctx_hek293
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: embryonic
+- context_id: ctx_mor_ko
+  taxon: NCBITaxon:10090
+  model_id: m_mor_ko
+  anatomy:
+  - kind: anatomy
+    label: sacral spinal cord dorsal horn
+    id: UBERON:0033939
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not_reported
+- context_id: ctx_mor_ko_s196a
+  taxon: NCBITaxon:10090
+  model_id: m_mor_ko_s196a
+  anatomy:
+  - kind: anatomy
+    label: sacral spinal cord dorsal horn
+    id: UBERON:0033939
+  - kind: anatomy
+    label: spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 2A-B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Oprm1
+      id: ENSMUSG00000000766
+      taxon: NCBITaxon:10090
+    detail: dsAAV2-MORS196A-EGFP plasmid transfection in HEK293 cells examined at 14 h and 60 h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2C-D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Oprm1
+      id: ENSMUSG00000000766
+    detail: Bilateral spinal cord dorsal horn (S2-S3) microinjection of dsAAV2-MORS196A-EGFP (4 x 0.5 uL, 1e13 vp/mL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: sacral spinal cord dorsal horn
+        id: UBERON:0033939
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3A-B, Figure 4A (pre-transfection)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morphine
+      id: CHEBI:17303
+    detail: Subcutaneous morphine (10 mg/kg) vs saline before dsAAV2-MORS196A-EGFP microinjection (day 0)
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3A-B, Figure 4A (21 days post-transfection)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko_s196a
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morphine
+      id: CHEBI:17303
+    detail: Subcutaneous morphine (10 mg/kg) 21 days (and 5 mg/kg on day 7) after spinal dsAAV2-MORS196A-EGFP microinjection
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Table 1 (morphine)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko_s196a
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morphine
+      id: CHEBI:17303
+    detail: Sub-chronic subcutaneous morphine (10 mg/kg, b.i.d. for 4 days) tolerance assessment via Dixon up-and-down ED50
+    dose:
+      value: 10
+      unit: mg/kg
+    time:
+      value: 4
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 5A-B, Figure 4B (pre-transfection)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: naloxone
+      id: CHEBI:7459
+    detail: Subcutaneous naloxone (10 mg/kg) vs saline before dsAAV2-MORS196A-EGFP microinjection (day 0)
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 5A-B, Figure 4B (14 days post-transfection)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko_s196a
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: naloxone
+      id: CHEBI:7459
+    detail: Subcutaneous naloxone (10 mg/kg) 14 days after spinal dsAAV2-MORS196A-EGFP microinjection
+    dose:
+      value: 10
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Table 1 (naloxone)
+  assay: UNRESOLVED:tail-flick test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mor_ko_s196a
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: naloxone
+      id: CHEBI:7459
+    detail: Sub-chronic subcutaneous naloxone (10 mg/kg, b.i.d. for 4 days) tolerance assessment via Dixon up-and-down ED50
+    dose:
+      value: 10
+      unit: mg/kg
+    time:
+      value: 4
+      unit: days
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
