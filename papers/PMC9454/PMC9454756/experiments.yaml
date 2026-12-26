@@ -1,0 +1,244 @@
+schema_version: "0.4"
+paper_id: "PMC9454756"
+models: []
+contexts:
+  - context_id: ctx1
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: left colon
+        id: "UBERON:0008971"
+    cell_type: []
+    model_system: human_organoid_or_stem
+    sex: mixed
+    age_or_stage: adult
+    strain_or_population: "FAP (n=6) and healthy (n=7) non-Hispanic White subjects"
+    disease_state: null
+  - context_id: ctx2
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: left colon
+        id: "UBERON:0008971"
+    cell_type: []
+    model_system: human_organoid_or_stem
+    sex: mixed
+    age_or_stage: adult
+    strain_or_population: "FAP non-Hispanic White subjects (n=6)"
+    disease_state:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: "MONDO:0021055"
+  - context_id: ctx3
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: in_silico
+    sex: mixed
+    age_or_stage: "40-48 years"
+    strain_or_population: "TCGA-EOCRC (<50 y/o)"
+    disease_state:
+      kind: disease
+      label: colon adenocarcinoma
+      id: "MONDO:0002271"
+  - context_id: ctx4
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: in_silico
+    sex: mixed
+    age_or_stage: "60-90 years"
+    strain_or_population: "TCGA-60+ (>=60 y/o)"
+    disease_state:
+      kind: disease
+      label: colon adenocarcinoma
+      id: "MONDO:0002271"
+  - context_id: ctx5
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: in_silico
+    sex: mixed
+    age_or_stage: not reported
+    strain_or_population: "FAP tumor vs NAT (GSE153385)"
+    disease_state:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: "MONDO:0021055"
+  - context_id: ctx6
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: left colon
+        id: "UBERON:0008971"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: adult
+    strain_or_population: "Matched FAP (n=2) and healthy (n=2) non-Hispanic White subjects"
+    disease_state: null
+experiments:
+  - experiment_id: e01
+    locator: "Methods 2.1-2.5, Results 3.1, Figure 1, Figure 2"
+    assay: "EFO:0008896"
+    design: case_control
+    context_id: ctx1
+    reported_n: 13
+    reported_unit: donor
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "GSE207398"
+    datasets:
+      - dataset_id: "GSE207398"
+        repository: GEO
+        use: deposited
+        described_as: "RNA-sequencing analysis in colon organoids derived from seven healthy and six familial adenomatous polyposis (FAP) patients"
+        source_kind: repository
+        locatable: true
+  - experiment_id: e02
+    locator: "Methods 2.5, Results 3.1, Supplementary Table S3"
+    assay: "UNRESOLVED:STRING pathway enrichment analysis"
+    design: case_control
+    context_id: ctx1
+    reported_n: 13
+    reported_unit: donor
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Table S3"
+    datasets:
+      - dataset_id: "GSE207398"
+        repository: GEO
+        use: deposited
+        described_as: "DEGs from RNA-seq of FAP versus healthy colon organoids uploaded to STRING"
+        source_kind: repository
+        locatable: true
+  - experiment_id: e03
+    locator: "Methods 2.4-2.5, Results 3.3-3.4, Figure 3"
+    assay: "EFO:0008896"
+    design: in_silico_reanalysis
+    context_id: ctx3
+    reported_n: 5
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - repository: TCGA
+        use: reused
+        described_as: "The Cancer Genome Atlas Colon Adenocarcinoma cohort (TCGA-COAD) EOCRC subset (n = 5 tumor-NAT pairs, 40-48 y/o)"
+        source_kind: consortium
+        locatable: false
+  - experiment_id: e04
+    locator: "Methods 2.4-2.5, Results 3.3-3.4, Figure 3"
+    assay: "EFO:0008896"
+    design: in_silico_reanalysis
+    context_id: ctx4
+    reported_n: 34
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - repository: TCGA
+        use: reused
+        described_as: "The Cancer Genome Atlas Colon Adenocarcinoma cohort (TCGA-COAD) 60+ subset (n = 34 tumor-NAT pairs, 60-90 y/o)"
+        source_kind: consortium
+        locatable: false
+  - experiment_id: e05
+    locator: "Methods 2.4-2.5, Results 3.3-3.4, Figure 3"
+    assay: "EFO:0008896"
+    design: in_silico_reanalysis
+    context_id: ctx5
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: "GSE153385"
+    datasets:
+      - dataset_id: "GSE153385"
+        repository: GEO
+        use: reused
+        described_as: "Matched tumor versus NAT data of human FAP patients from Gene Expression Omnibus (GSE153385)"
+        source_kind: repository
+        locatable: true
+  - experiment_id: e06
+    locator: "Results 3.4, Results 3.6, Figure 3"
+    assay: "UNRESOLVED:DEG overlap enrichment analysis"
+    design: in_silico_reanalysis
+    context_id: ctx1
+    reported_n: 13
+    reported_unit: donor
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Tables S7-S9"
+    datasets:
+      - dataset_id: "GSE207398"
+        repository: GEO
+        use: deposited
+        described_as: "DEGs identified in FAP versus healthy colon organoids"
+        source_kind: repository
+        locatable: true
+      - dataset_id: "GSE153385"
+        repository: GEO
+        use: reused
+        described_as: "Matched tumor versus NAT data of human FAP patients from Gene Expression Omnibus (GSE153385)"
+        source_kind: repository
+        locatable: true
+      - repository: TCGA
+        use: reused
+        described_as: "TCGA-COAD tumor versus NAT RNA-seq (TCGA-EOCRC and TCGA-60+)"
+        source_kind: consortium
+        locatable: false
+  - experiment_id: e07
+    locator: "Methods 2.7, Results 3.5, Table 1"
+    assay: "OBI:0000893"
+    design: case_control
+    context_id: ctx1
+    reported_n: 13
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e08
+    locator: "Methods 2.7, Results 3.5, Supplementary Figure S2"
+    assay: "OBI:0000893"
+    design: case_control
+    context_id: ctx6
+    reported_n: 4
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e09
+    locator: "Methods 2.6-2.7, Results 3.6, Figure 4"
+    assay: "OBI:0000893"
+    design: controlled_laboratory_experiment
+    context_id: ctx2
+    reported_n: 6
+    reported_unit: independent_culture
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ethanol
+        id: "CHEBI:16236"
+      dose:
+        value: 2
+        unit: uL/mL
+      time:
+        value: 3
+        unit: days
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
