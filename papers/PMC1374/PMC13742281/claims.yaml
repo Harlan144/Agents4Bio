@@ -1,0 +1,881 @@
+schema_version: '0.4'
+paper_id: PMC13742281
+claims:
+- claim_id: PMC13742281.c01
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of truncated HER2 (tHER2) into PDCD1 exon 2
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: surface tHER2+ T cell percentage
+    measures:
+      kind: protein
+      label: ERBB2
+      id: ENSG00000141736
+    unit: percent
+  direction: increase
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: PD1KO control primary human T cells
+    time:
+      value: 4
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1E-G
+    quote: Flow cytometry results further demonstrated stable expression of tHER2 on T cells derived from different human
+      donors, with an integration and expression efficiencies ranging from approximately 50% (Figures 1F and 1G); the gating
+      strategy is shown in Figure S5A.
+  notes: Cas12a/rAAV6 integration of tHER2 into PDCD1 yielded stable surface expression (~45-50% across n = 6 donors, P <
+    0.0001 vs PD1KO).
+- claim_id: PMC13742281.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: trastuzumab (Herceptin) in coculture with human NK cells
+    dose:
+      value: 100
+      unit: ng/mL
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: live engineered T cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_tcell_nk
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS + NK cell coculture
+    time:
+      value: 24
+      unit: hours
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+    approximate: true
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1I-J
+    quote: Flow cytometry analysis revealed that NK cell-mediated ADCC resulted in approximately 80% clearance of PD1KO-tHER2+
+      T cells at a lower NK:T ratio of 1:5 during treatment in the presence of a low concentration (100 ng/mL) of Herceptin
+      and 95% clearance with a high concentration (1,000 ng/mL) at 24 h. Moreover, near-complete clearance, reaching up to
+      99%, was achieved at a higher NK:T ratio of 1:2 with both 100- and 1,000-ng/mL Herceptin at 24 h.
+  notes: In 24-h coculture with autologous NK cells, 100 ng/mL Herceptin cleared ~80% of PD1KO-tHER2+ T cells at NK:T 1:5
+    and ~99% at NK:T 1:2 (P < 0.0001 vs PBS); 1,000 ng/mL achieved ~95% (1:5) and ~99% (1:2) clearance (P < 0.0001).
+- claim_id: PMC13742281.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: 1,000 ng/mL Herceptin treatment of PD1KO-tHER2+ T cells without NK cells
+    dose:
+      value: 1000
+      unit: ng/mL
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: live engineered T cell viability
+    unit: percent
+  direction: 'null'
+  context_id: ctx_tcell_nk
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS control coculture
+    time:
+      value: 24
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 1I
+    quote: (I) Representative flow cytometric dot-plots of the Herceptin-mediated NK and tHER2-positive T cell ADCC assay.
+  notes: Without NK cells, 1,000 ng/mL Herceptin alone did not deplete PD1KO-tHER2+ T cells (31.2% and 34.7% tHER2+ remaining
+    vs 20.1% and 29.9% in PBS+NK controls).
+- claim_id: PMC13742281.c04
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of truncated HER2 (tHER2) into PDCD1 exon 2
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: CD19+ Raji-luc tumor lysis
+    unit: percent
+  direction: 'null'
+  context_id: ctx_tcell_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: FMC63-STAR T cells lacking tHER2
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figures S1A-B
+    quote: Cytotoxicity assays further demonstrated that the tHER2 safety switch did not impair the anti-tumor activity of
+      FMC63-STAR-T cells (Figures S1A and S1B).
+  notes: Integrating the tHER2 safety switch did not impair anti-tumor cytotoxicity of FMC63-STAR T cells against CD19+ target
+    cells.
+- claim_id: PMC13742281.c05
+  subject:
+    action: other
+    entity:
+      kind: cell_type
+      label: T cell
+      id: CL:0000084
+    detail: intravenous infusion of FMC63-STARtHER2 T cells into Raji-luc NCG mice
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Raji-luc tumor bioluminescence flux
+  direction: decrease
+  context_id: ctx_ncg_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: NC (STAR-negative tHER2+ T cell) group
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E-F
+    quote: FMC63-STARtHER2 T cells induced marked tumor regression as compared to the NC group (Figures 2E and 2F).
+  notes: FMC63-STARtHER2 T cells induced marked Raji-luc Burkitt's lymphoma regression compared with STAR-negative control
+    T cells.
+- claim_id: PMC13742281.c06
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: intravenous Herceptin (10 mg/kg) on day 6 post T cell infusion
+    dose:
+      value: 10
+      unit: mg/kg
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Raji-luc tumor bioluminescence flux
+  direction: increase
+  context_id: ctx_ncg_raji
+  conditions:
+  - role: with
+    entity:
+      action: other
+      entity:
+        kind: cell_type
+        label: natural killer cell
+        id: CL:0000623
+      detail: intravenous infusion of 1e5 human umbilical cord blood-derived NK cells on day 5
+  comparison:
+    type: two_group
+    comparator:
+      label: NK + PBS-treated FMC63-STARtHER2 mice
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E-F
+    quote: Notably, the NK cells + Herceptin group exhibited significantly diminished anti-tumor efficacy following Herceptin
+      treatment.
+  notes: Administration of NK cells (1e5) plus Herceptin (10 mg/kg) abrogated FMC63-STARtHER2 anti-tumor control, significantly
+    increasing Raji-luc tumor bioluminescence vs NK + PBS (P < 0.0001).
+- claim_id: PMC13742281.c07
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: intravenous Herceptin (10 mg/kg) on day 6 post T cell infusion
+    dose:
+      value: 10
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: peripheral blood tHER2+ T cell count
+  direction: decrease
+  context_id: ctx_ncg_raji
+  conditions:
+  - role: with
+    entity:
+      action: other
+      entity:
+        kind: cell_type
+        label: natural killer cell
+        id: CL:0000623
+      detail: intravenous infusion of 1e5 human umbilical cord blood-derived NK cells on day 5
+  comparison:
+    type: two_group
+    comparator:
+      label: NK + PBS-treated FMC63-STARtHER2 mice
+  significance: significant
+  reported_stats:
+    stars: 1
+    p_at_most: 0.05
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2G
+    quote: Importantly, analysis of T cell proliferation in peripheral blood of NCG mice revealed that the number of tHER2-positive
+      T cells decreased after NK cells + Herceptin treatment for 3 days and became nearly undetectable after 10 days of Herceptin
+      administration (Figure 2G).
+  notes: NK cells + Herceptin significantly reduced peripheral blood tHER2+ FMC63-STAR T cells (P < 0.05 vs NK + PBS), becoming
+    nearly undetectable 10 days after Herceptin.
+- claim_id: PMC13742281.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: intravenous Herceptin (10 mg/kg) on day 6 post T cell infusion
+    dose:
+      value: 10
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: survival time
+    id: EFO:0000714
+    unit: days
+  direction: decrease
+  context_id: ctx_ncg_raji
+  conditions:
+  - role: with
+    entity:
+      action: other
+      entity:
+        kind: cell_type
+        label: natural killer cell
+        id: CL:0000623
+      detail: intravenous infusion of 1e5 human umbilical cord blood-derived NK cells on day 5
+  comparison:
+    type: survival
+    comparator:
+      label: NK + PBS-treated FMC63-STARtHER2 mice
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2H
+    quote: Mice in the NK cells + Herceptin group also exhibited shortened survival, with all animals succumbing within 2
+      weeks after Herceptin treatment, whereas other treated groups exhibited better survival rates than NK cells + Herceptin
+      group (Figure 2H).
+  notes: Elimination of FMC63-STARtHER2 T cells by NK cells + Herceptin significantly shortened survival of Raji-luc-bearing
+    NCG mice vs NK + PBS (log-rank P < 0.0001), with all animals succumbing within 2 weeks post-Herceptin.
+- claim_id: PMC13742281.c09
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of dual-switch tHER2-P2A-HSVTK into PDCD1 exon 2
+  predicate: increases
+  object:
+    kind: protein
+    label: tHER2-HSVTK fusion protein
+  direction: increase
+  context_id: ctx_hek293t
+  comparison:
+    type: two_group
+    comparator:
+      label: empty vector-transfected HEK293T cells
+    time:
+      value: 20
+      unit: hours
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C-D
+    quote: After 20-h transfection, immunoblot analysis confirmed the successful expression of the tHER2 and tHER2-TK fusion
+      proteins (Figures 3C and 3D).
+  notes: Immunoblot confirmed expression of the ~120-kDa tHER2-TK fusion protein (anti-Myc and anti-HSVTK) in HEK293T cells
+    20 h after transfection.
+- claim_id: PMC13742281.c10
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of dual-switch tHER2-P2A-HSVTK into PDCD1 exon 2
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: surface tHER2-TK+ T cell percentage
+    measures:
+      kind: protein
+      label: ERBB2
+      id: ENSG00000141736
+    unit: percent
+  direction: increase
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: PD1KO control primary human T cells
+    time:
+      value: 4
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G-H
+    quote: Flow cytometric analysis demonstrated stable expression of the tHER2-TK dual-switch suicide system on the T cell
+      membrane, with a surface display efficiency of up to 50%, as compared with tHER2-only T cells (Figures 3G, 3H, 1F, and
+      1G).
+  notes: Site-specific integration of tHER2-TK into PDCD1 achieved stable surface display (~44-50% across n = 7 donors, P
+    < 0.0001 vs PD1KO).
+- claim_id: PMC13742281.c11
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of dual-switch tHER2-P2A-HSVTK into PDCD1 exon 2
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: CD19+ Raji-luc tumor lysis
+    unit: percent
+  direction: 'null'
+  context_id: ctx_tcell_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: FMC63-STAR T cells lacking tHER2-TK
+    time:
+      value: 18
+      unit: hours
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: Functionally, FMC63-STARtHER2-TK T cells exhibited comparable cytotoxicity to that of control FMC63-STAR-T cells
+      (Figure 4C).
+  notes: FMC63-STARtHER2-TK T cells showed ~99% lysis of CD19+ Raji-luc cells at E:T 1:1 and 2:1 (P < 0.0001 vs Lenti-RFP),
+    with no significant difference (ns) versus conventional FMC63-STAR T cells.
+- claim_id: PMC13742281.c12
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+    detail: Cas12a/rAAV6 site-specific integration of dual-switch tHER2-P2A-HSVTK into PDCD1 exon 2
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: CD19+ Raji-luc tumor lysis
+    unit: percent
+  direction: 'null'
+  context_id: ctx_tcell_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: conventional FMC63-28zCAR T cells at E:T 1:10 and 1:20
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S4A
+    quote: Site-specific integration of the safety switch in PDCD1 locus does not compromise the tumor-killing functionality
+      of FMC63-28ζCAR cells (Figure S4A). In vitro cytotoxicity assays demonstrated that CAR-T cells harboring the tHER2-TK
+      safety switch exhibited comparable tumoricidal activity to that of conventional CAR-T cells at lower effector-to-target
+      (E/T) ratios of 1:10 and 1:20 (Figure S4A).
+  notes: Site-specific integration of tHER2-TK into PDCD1 did not impair in vitro tumoricidal activity of FMC63-28zCAR T cells
+    at E:T ratios of 1:10 and 1:20.
+- claim_id: PMC13742281.c13
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: trastuzumab (Herceptin)
+    detail: trastuzumab (Herceptin) in coculture with human NK cells
+    dose:
+      min: 10
+      max: 5000
+      unit: ng/mL
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: live engineered T cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_tcell_nk
+  comparison:
+    type: dose_response
+    dose:
+      min: 10
+      max: 5000
+      unit: ng/mL
+    time:
+      min: 8
+      max: 96
+      unit: hours
+  significance: asserted_without_test
+  reported_stats:
+    approximate: true
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: The results demonstrated that, at a higher NK:T ratio (1:1 to 1:2), Herceptin treatment at concentrations greater
+      than 50 ng/mL led to approximately 70% clearance of FMC63-STARtHER2-TK T cells within 16 h and nearly complete elimination
+      (approximately 98% by day 4) (Figures 4D and S3A). Furthermore, the clearance efficiency of FMC63-STARtHER2-TK T cells
+      was significantly enhanced with increasing dosage and treatment duration.
+  notes: Herceptin (>50 ng/mL) with NK cells reduced FMC63-STARtHER2-TK T cell viability in a dose-, time-, and NK:T ratio-dependent
+    manner (~70% clearance by 16 h at 1:1-1:2; ~98% by 96 h even at 1:20).
+- claim_id: PMC13742281.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: ganciclovir exposure in culture (1 to 25 ug/mL over 7 days)
+    dose:
+      min: 1
+      max: 25
+      unit: ug/mL
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: live engineered T cell viability
+    unit: percent
+  direction: decrease
+  context_id: ctx_tcell
+  comparison:
+    type: dose_response
+    dose:
+      min: 1
+      max: 25
+      unit: ug/mL
+    time:
+      min: 1
+      max: 7
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    p_at_most: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: These results indicated that even a low concentration of GCV (1 μg/mL) was sufficient to induce significant cell
+      death following 2 days of exposure. Prolonged exposure led to a drastic reduction in cell viability, falling below 5%
+      by day 6. In contrast, higher concentrations of GCV (e.g., 12.5 and 25 μg/mL) elicited potent and rapid cytotoxicity,
+      achieving near-complete elimination of tHER2-TK-positive cells within 5 days (Figures 4E and S3B).
+  notes: GCV (1-25 ug/mL) dose- and time-dependently killed FMC63-STARtHER2-TK T cells vs HSVTK-negative FMC63-STAR controls
+    (P < 0.05 to P < 0.0001), reducing viability below 5% by day 6 at 1 ug/mL and achieving near-complete clearance within
+    5 days at 12.5-25 ug/mL.
+- claim_id: PMC13742281.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Raji-luc tumor bioluminescence flux
+  direction: increase
+  context_id: ctx_ncg_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated FMC63-28zCARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  reported_stats:
+    stars: 2
+    p_at_most: 0.01
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4J-K
+    quote: GCV treatment resulted in significantly accelerated tumor progression and increased bioluminescence intensity compared
+      with the PBS-treated groups in both the FMC63-28ζCARtHER2-TK- and FMC63-STARtHER2-TK-infused mice model (Figures 4J,
+      4K, 4N, and 4O).
+  notes: In Raji-luc NCG mice infused with FMC63-28zCARtHER2-TK T cells, i.p. GCV (20 mg/kg on days 10, 13, 16) significantly
+    increased tumor bioluminescence flux vs PBS (P < 0.01).
+- claim_id: PMC13742281.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: peripheral blood tHER2-TK+ T cell count
+  direction: decrease
+  context_id: ctx_ncg_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated FMC63-28zCARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  reported_stats:
+    stars: 3
+    p_at_most: 0.001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4L
+    quote: No significant difference was observed in the peripheral blood counts of tHER2-TK-positive T cells between groups
+      prior to GCV administration. However, following several rounds of GCV treatment, a sharp reduction in tHER2-TK-positive
+      cells was observed in the GCV-treated groups, with HER2-positive cells being nearly completely cleared by day 12 after
+      the first GCV administration (Figures 4L and 4P).
+  notes: GCV sharply reduced peripheral blood tHER2-TK+ FMC63-28zCAR T cell counts (P < 0.001 vs PBS), achieving near-complete
+    clearance by day 22 (12 days after first GCV dose); pre-GCV counts did not differ.
+- claim_id: PMC13742281.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: survival time
+    id: EFO:0000714
+    unit: days
+  direction: decrease
+  context_id: ctx_ncg_raji
+  comparison:
+    type: survival
+    comparator:
+      label: PBS-treated FMC63-28zCARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  reported_stats:
+    stars: 2
+    p_at_most: 0.01
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4M
+    quote: Mice in the GCV-treated CAR and STAR groups also exhibited shortened survival, with all animals succumbing within
+      2-3 weeks after GCV treatment, whereas PBS-treated mice survived for more than 45 days (Figures 4M and 4Q).
+  notes: GCV-mediated ablation of FMC63-28zCARtHER2-TK T cells significantly shortened survival of Raji-luc mice vs PBS (log-rank
+    P < 0.01).
+- claim_id: PMC13742281.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Raji-luc tumor bioluminescence flux
+  direction: increase
+  context_id: ctx_ncg_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated FMC63-STARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4N-O
+    quote: GCV treatment resulted in significantly accelerated tumor progression and increased bioluminescence intensity compared
+      with the PBS-treated groups in both the FMC63-28ζCARtHER2-TK- and FMC63-STARtHER2-TK-infused mice model (Figures 4J,
+      4K, 4N, and 4O).
+  notes: In Raji-luc NCG mice infused with FMC63-STARtHER2-TK T cells, GCV (20 mg/kg) accelerated tumor progression and increased
+    bioluminescence intensity compared with PBS.
+- claim_id: PMC13742281.c19
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: peripheral blood tHER2-TK+ T cell count
+  direction: decrease
+  context_id: ctx_ncg_raji
+  comparison:
+    type: two_group
+    comparator:
+      label: PBS-treated FMC63-STARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  reported_stats:
+    stars: 3
+    p_at_most: 0.001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4P
+    quote: However, following several rounds of GCV treatment, a sharp reduction in tHER2-TK-positive cells was observed in
+      the GCV-treated groups, with HER2-positive cells being nearly completely cleared by day 12 after the first GCV administration
+      (Figures 4L and 4P).
+  notes: GCV sharply depleted peripheral blood tHER2-TK+ FMC63-STAR T cells (P < 0.001 vs PBS), achieving near-complete clearance
+    by 12 days after first GCV administration.
+- claim_id: PMC13742281.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ganciclovir
+      id: CHEBI:465284
+    detail: intraperitoneal ganciclovir (20 mg/kg) on days 10, 13, and 16 post T cell infusion
+    dose:
+      value: 20
+      unit: mg/kg
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: survival time
+    id: EFO:0000714
+    unit: days
+  direction: decrease
+  context_id: ctx_ncg_raji
+  comparison:
+    type: survival
+    comparator:
+      label: PBS-treated FMC63-STARtHER2-TK Raji-luc NCG mice
+  significance: significant
+  reported_stats:
+    stars: 3
+    p_at_most: 0.001
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4Q
+    quote: Mice in the GCV-treated CAR and STAR groups also exhibited shortened survival, with all animals succumbing within
+      2-3 weeks after GCV treatment, whereas PBS-treated mice survived for more than 45 days (Figures 4M and 4Q).
+  notes: GCV-mediated ablation of FMC63-STARtHER2-TK T cells significantly shortened survival of Raji-luc NCG mice vs PBS
+    (log-rank P < 0.001).
+- claim_id: PMC13742281.c21
+  subject:
+    kind: measured_outcome
+    label: tHER2-TK+ detection percentage by flow cytometry
+    unit: percent
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: in-house anti-HER2 monoclonal antibody staining
+    description: FACS staining with purified anti-HER2 mAb plus anti-Fc-APC secondary antibody
+  direction: 'null'
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial anti-HER2-FITC positive control antibody
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e20
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C-D
+    quote: Flow cytometry results demonstrated that anti-HER2 mAb exhibited high binding specificity to FMC63-STARtHER2-TK
+      T cells, achieving tHER2-positive detection rates of approximately 50%, which was consistent with the results obtained
+      using the commercial anti-HER2-FITC antibody (positive control [PC]) (Figures 5C and 5D).
+  notes: Across n = 6 donors, tHER2-TK+ detection rates (~48-50%) using the purified anti-HER2 mAb did not significantly differ
+    (ns) from commercial anti-HER2-FITC positive control.
+- claim_id: PMC13742281.c22
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: anti-HER2 mAb-conjugated magnetic beads
+      description: immunomagnetic cell enrichment using anti-HER2 monoclonal antibody conjugated to nano-magnetic beads
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: enriched tHER2-TK+ FMC63-28zCAR and FMC63-STAR T cell purity
+    unit: percent
+  direction: increase
+  context_id: ctx_tcell
+  comparison:
+    type: two_group
+    comparator:
+      label: unsorted edited T cells (NC)
+  significance: asserted_without_test
+  reported_stats:
+    car_purity_percent: 92.8
+    star_purity_percent: 95.8
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e21
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5G-H
+    quote: The results demonstrated that magnetic sorting achieved high purification, yielding approximately 90% purity for
+      both FMC63-28ζCARtHER2-TK and FMC63-STARtHER2-TK T cells, which was consistent with the purity obtained via FACS (Figures
+      5G and 5H).
+  notes: Anti-HER2 mAb-conjugated magnetic bead sorting enriched HER2+ purity from 30.6% to 92.8% for FMC63-28zCARtHER2-TK
+    (89.5% double-positive) and from 35.5% to 95.8% for FMC63-STARtHER2-TK (93.9% double-positive), matching FACS purity (94.5%
+    and 96.1%).

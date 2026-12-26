@@ -1,0 +1,595 @@
+schema_version: '0.4'
+paper_id: PMC13686052
+models:
+- model_id: m_dnmt3l_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: Stra8-iCreERT2 tamoxifen-induced germline Dnmt3l exons 6-10 knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Stra8-iCreERT2
+      cell_type:
+      - kind: cell_type
+        label: spermatid
+        id: CL:0000018
+  models_disease: []
+- model_id: m_cep162_oe_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: AAV9-mediated CEP162 overexpression
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: testis
+      id: UBERON:0000473
+  models_disease: []
+contexts:
+- context_id: ctx_human_male_infert
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: sperm
+    id: CL:0000019
+  model_system: human_in_vivo
+  sex: male
+  age_or_stage: adult (22-40 years)
+  disease_state: null
+- context_id: ctx_mouse_sperm
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  - kind: anatomy
+    label: epididymis
+    id: UBERON:0001301
+  cell_type:
+  - kind: cell_type
+    label: sperm
+    id: CL:0000019
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8 weeks at baseline)
+  disease_state: null
+- context_id: ctx_mouse_cep162_oe
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  - kind: anatomy
+    label: epididymis
+    id: UBERON:0001301
+  cell_type:
+  - kind: cell_type
+    label: sperm
+    id: CL:0000019
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  model_id: m_cep162_oe_mouse
+  disease_state: null
+- context_id: ctx_mouse_dnmt3l_cko
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  cell_type:
+  - kind: cell_type
+    label: round spermatid
+    id: CL:4030036
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  model_id: m_dnmt3l_cko
+  disease_state: null
+- context_id: ctx_rat_spermatid
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  cell_type:
+  - kind: cell_type
+    label: round spermatid
+    id: CL:4030036
+  - kind: cell_type
+    label: spermatid
+    id: CL:0000018
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_gc2_cells
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: GC-2spd(ts)
+    id: CVCL_6633
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_imcd3_cells
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: mIMCD-3
+    id: CVCL_0429
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_cell_free
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Supplementary Figure 1A-F, Supplementary Figure 6G-H
+  assay: OBI:0001985
+  design: meta_analysis
+  context_id: ctx_human_male_infert
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables 1-3
+  datasets:
+  - dataset_id: GSE6872
+    repository: GEO
+    use: reused
+    described_as: Human teratozoospermia transcriptomic dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE6969
+    repository: GEO
+    use: reused
+    described_as: Human teratozoospermia transcriptomic dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE241326
+    repository: GEO
+    use: reused
+    described_as: Human nonobstructive azoospermia transcriptomic dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: SRP418387
+    repository: SRA
+    use: reused
+    described_as: Human asthenozoospermia RNA-seq dataset
+    source_kind: repository
+    locatable: true
+  - dataset_id: SRP418442
+    repository: SRA
+    use: reused
+    described_as: Human asthenozoospermia RNA-seq dataset
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1A-C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_male_infert
+  reported_n: 55
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 4
+- experiment_id: e03
+  locator: Figure 1D-E
+  assay: CHMO:0000080
+  design: case_control
+  context_id: ctx_human_male_infert
+  reported_n: 55
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1F-H
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_human_male_infert
+  reported_n: 5
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2A-C, Figure 2F
+  assay: OBI:0003949
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sperm
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: chronic hypobaric hypoxia (11.7% O2)
+    detail: simulated 5,800 m altitude (11.7% O2) for 10 weeks
+    time:
+      value: 10
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2D-E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: hypoxia (1% O2)
+    detail: 1% O2 for 36 hours
+    time:
+      value: 36
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3A-B, Figure 3E-G
+  assay: OBI:0003949
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cep162_oe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: AAV9-mediated CEP162 overexpression
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: CEP162 overexpression in vitro
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3D
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cep162_oe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: AAV9-mediated CEP162 overexpression
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 5
+- experiment_id: e10
+  locator: Supplementary Figure 3bH
+  assay: UNRESOLVED:in vitro microtubule depolymerization turbidity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: other
+    entity:
+      kind: protein
+      label: TEKT2 (Tekt2)
+      id: ENSMUSG00000028845
+    detail: addition of purified recombinant TEKT2 protein
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4A-D, Figure 4F-G, Supplementary Figure 4bD
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sperm
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: intratesticular AAV9-shCEP162/miR-CEP162 knockdown
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: testis
+        id: UBERON:0000473
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: siCEP162/shCEP162 knockdown in vitro
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 5A-B, Figure 5E
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cep162_oe
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: AAV9-mediated CEP162 overexpression
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 5C-D, Supplementary Figure 5D, Supplementary Figure 5H-I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_imcd3_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cep162
+      id: ENSMUSG00000056919
+    detail: CEP162 overexpression in vitro
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5F-G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  reported_n: 1
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5H-I, Supplementary Figure 5E-G
+  assay: UNRESOLVED:guanine nucleotide exchange assay and biolayer interferometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  variable:
+    action: other
+    entity:
+      kind: protein
+      label: CEP162 (Cep162)
+      id: ENSMUSG00000056919
+    detail: coincubation with purified CEP162 protein and TRAPPC9 IP
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 6C-G, Figure 6I
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_rat_spermatid
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: chronic hypobaric hypoxia (11.7% O2)
+    detail: simulated 5,800 m altitude (11.7% O2) for 10 weeks
+    time:
+      value: 10
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 6H
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: ctx_cell_free
+  reported_n: 1
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6J
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_dnmt3l_cko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: Stra8-iCreERT2 tamoxifen-induced germline Dnmt3l exons 6-10 knockout
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 6K-O, Supplementary Figure 6L-S
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: Dnmt3l siRNA knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 7A-B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_imcd3_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: DNMT3L-3xFlag overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 7C, Figure 7E-G
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: ctx_gc2_cells
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: DNMT3L-3xFlag overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 7D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_sperm
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Dnmt3l
+      id: ENSMUSG00000000730
+    detail: DNMT3L-3xFlag overexpression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: testis
+        id: UBERON:0000473
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Supplementary Figure 7M-P
+  assay: OBI:0003949
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cep162_oe
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Rab1a
+      id: ENSMUSG00000020149
+    detail: constitutively active GTP-locked Rab1a-Q70L AAV9 expression
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: testis
+        id: UBERON:0000473
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
