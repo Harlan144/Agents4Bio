@@ -1,0 +1,542 @@
+schema_version: '0.4'
+paper_id: PMC13379389
+models:
+- model_id: m_pomc_chr2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: ChR2(H134R)-EYFP
+      description: ROSA26-CAG-stopflox-ChR2(H134R)-EYFP optogenetic actuator
+    detail: POMC-Cre-driven expression of ChR2(H134R)-EYFP in dentate gyrus granule cells
+  delivery:
+    mode: conditional
+    driver:
+      label: Pomc-Cre
+      cell_type:
+      - kind: cell_type
+        label: dentate gyrus granule cell
+        id: CL:2000089
+  models_disease: []
+- model_id: m_dg_gcamp_chrimson
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: GCaMP6f and ChrimsonR-tdTomato
+      description: AAV5-syn-GCaMP6f calcium indicator and AAV5-syn-ChrimsonR-tdT red-shifted opsin
+    detail: AAV5 co-expression in dorsal dentate gyrus neurons
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: dentate gyrus of hippocampal formation
+      id: UBERON:0001885
+  models_disease: []
+contexts:
+- context_id: ctx_dg_male_omics
+  taxon: NCBITaxon:10090
+  model_id: m_pomc_chr2
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus of hippocampal formation
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: dentate gyrus granule cell
+    id: CL:2000089
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 3-4 months
+  disease_state: healthy
+- context_id: ctx_dg_mixed
+  taxon: NCBITaxon:10090
+  model_id: m_pomc_chr2
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus of hippocampal formation
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: dentate gyrus granule cell
+    id: CL:2000089
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 6-12 months
+  disease_state: healthy
+- context_id: ctx_dg_ca_imaging
+  taxon: NCBITaxon:10090
+  model_id: m_dg_gcamp_chrimson
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus of hippocampal formation
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: dentate gyrus granule cell
+    id: CL:2000089
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: '>8 weeks'
+  disease_state: healthy
+- context_id: ctx_human_dg_ect
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus of hippocampal formation
+    id: UBERON:0001885
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: mood disorder
+    id: MONDO:0005371
+experiments:
+- experiment_id: e01
+  locator: Fig. 1b
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
+  datasets:
+  - dataset_id: figshare_28853303
+    repository: figshare
+    use: deposited
+    described_as: Confocal image data underlying histological quantifications
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Fig. 1c-e; Fig. 5a, d
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_male_omics
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE227200
+  datasets:
+  - dataset_id: GSE227200
+    repository: GEO
+    use: deposited
+    described_as: Mouse dentate gyrus RNA-seq following 3-day or 10-day REPOPS
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE113727
+    repository: GEO
+    use: reused
+    described_as: Mouse dentate gyrus developmental RNA-seq (P8 vs 33 weeks)
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE3497
+    repository: GEO
+    use: reused
+    described_as: HeLa cell-cycle phase microarray reference profiles
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Fig. 1f-g
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: ctx_human_dg_ect
+  reported_n: 68
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: SRP241159
+  datasets:
+  - dataset_id: SRP241159
+    repository: NCBI SRA
+    use: reused
+    described_as: Post-mortem human dentate gyrus RNA-seq from mood disorder patients with (n=7) and without (n=61) ECT history and healthy controls (n=93)
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE25219
+    repository: GEO
+    use: reused
+    described_as: Human hippocampal developmental gene expression (0-5 months vs 20-39 years)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Fig. 1h-i
+  assay: OBI:0002039
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_male_omics
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE227201
+  datasets:
+  - dataset_id: GSE227201
+    repository: GEO
+    use: deposited
+    described_as: Mouse dentate gyrus ATAC-seq following 3-day or 10-day REPOPS
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 2c-f
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: other
+        label: repetitive optogenetic stimulation (REPOPS)
+        description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+      detail: 10-day REPOPS in dorsal DG
+    - action: treatment
+      entity:
+        kind: other
+        label: Ca2+ blocker cocktail or kinase inhibitors
+        description: Intracerebral infusion of Ca2+ blockers (NBQX, AP5, mibefradil, nimodipine) or kinase inhibitors (K252a, SB218078, Dasatinib, Ro-32-0432)
+      detail: daily intracerebral infusion via optofluidic probe prior to 10-day REPOPS
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
+- experiment_id: e06
+  locator: Fig. 3a-b
+  assay: UNRESOLVED:open_field_locomotor_test
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e07
+  locator: Fig. 3c
+  assay: UNRESOLVED:home_cage_locomotor_monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e08
+  locator: Fig. 3d
+  assay: UNRESOLVED:tail_suspension_test
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e09
+  locator: Fig. 3e
+  assay: UNRESOLVED:novelty_suppressed_feeding_test
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e10
+  locator: Supplementary Fig. 5d
+  assay: UNRESOLVED:sucrose_preference_test
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e11
+  locator: Fig. 4d-k
+  assay: UNRESOLVED:in_vivo_calcium_imaging
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_ca_imaging
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 10-day ChrimsonR optogenetic stimulation (590-650 nm, 20 ms, 10 Hz, 5 min/day)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e12
+  locator: Fig. 5b, e-g
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 3
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 10-day REPOPS evaluated 2 weeks post-stimulation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
+- experiment_id: e13
+  locator: Fig. 6c-f; Fig. 7c
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Ccnb1
+        id: ENSMUSG00000041431
+      detail: AAV9-SpCas9/sgRNA knockout in dorsal DG
+    - action: knockout
+      entity:
+        kind: gene
+        label: Ccnb2
+        id: ENSMUSG00000032218
+      detail: AAV9-SpCas9/sgRNA knockout in dorsal DG
+    - action: other
+      entity:
+        kind: other
+        label: repetitive optogenetic stimulation (REPOPS)
+        description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+      detail: 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
+- experiment_id: e14
+  locator: Fig. 6g
+  assay: UNRESOLVED:open_field_locomotor_test
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Ccnb1
+        id: ENSMUSG00000041431
+      detail: AAV9-SpCas9/sgRNA knockout in dorsal DG
+    - action: knockout
+      entity:
+        kind: gene
+        label: Ccnb2
+        id: ENSMUSG00000032218
+      detail: AAV9-SpCas9/sgRNA knockout in dorsal DG
+    - action: other
+      entity:
+        kind: other
+        label: repetitive optogenetic stimulation (REPOPS)
+        description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+      detail: 10-day REPOPS in dorsal DG
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Source Data
+- experiment_id: e15
+  locator: Fig. 7a-b
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: repetitive optogenetic stimulation (REPOPS)
+      description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+    detail: 3-day or 10-day REPOPS evaluated at 1, 14, and 40 days
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
+- experiment_id: e16
+  locator: Fig. 7e-f
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_dg_mixed
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: other
+      entity:
+        kind: other
+        label: repetitive optogenetic stimulation (REPOPS)
+        description: Wireless LED optogenetic stimulation of dorsal dentate gyrus granule cells (10 ms pulses, 10 Hz, 5 min/day)
+      detail: 3-day or 10-day REPOPS in dorsal DG
+    - action: treatment
+      entity:
+        kind: other
+        label: PD-407824 or BN82002
+        description: Continuous osmotic pump DG infusion of Wee1 inhibitor PD-407824 or Cdc25c inhibitor BN82002
+      detail: continuous intracerebral perfusion via optofluidic cannula
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus of hippocampal formation
+        id: UBERON:0001885
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_28853303
