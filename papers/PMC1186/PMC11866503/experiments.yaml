@@ -1,0 +1,853 @@
+schema_version: '0.4'
+paper_id: PMC11866503
+models:
+- model_id: loss
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: early
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+  delivery:
+    mode: conditional
+    driver:
+      label: p48-Cre
+      cell_type:
+      - kind: cell_type
+        label: Pancreatic epithelial cell
+  models_disease:
+  - disease:
+      kind: disease
+      label: Pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    short_anchor: At 8 weeks, KC; Agr2OE
+    sentence_sha256: 2c3453bf473adcb9400de0cd37ff4129000f0c31c8fc28dc8d406be37dabaf44
+- model_id: late
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+  delivery:
+    mode: conditional
+    driver:
+      label: p48-Cre
+      cell_type:
+      - kind: cell_type
+        label: Pancreatic epithelial cell
+  models_disease:
+  - disease:
+      kind: disease
+      label: Pancreatic ductal adenocarcinoma
+      id: MONDO:0005184
+    short_anchor: The incidence of PDAC in
+    sentence_sha256: 3fac4a61644bddfd8a7541c2b7fce3f8b824f6bd872c08c0ac35b810da70d379
+contexts:
+- context_id: clinic
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: Pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: sc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: Pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+- context_id: ca
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: Capan-2
+    id: CVCL_0026
+- context_id: cako
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: Capan-2
+    id: CVCL_0026
+  model_id: loss
+- context_id: pa
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+- context_id: pako
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: PANC-1
+    id: CVCL_0480
+  model_id: loss
+- context_id: caf
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type:
+  - kind: cell_type
+    label: Fibroblast
+    id: CL:0000057
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: Pancreatic ductal adenocarcinoma
+    id: MONDO:0005184
+  strain_or_population: Cancer-associated fibroblasts
+- context_id: early
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8 weeks
+  model_id: early
+  strain_or_population: KC mice with pancreatic Kras activation
+- context_id: late
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Pancreas
+    id: UBERON:0001264
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Followed up to 18 months
+  model_id: late
+  strain_or_population: KC mice with pancreatic Kras activation
+experiments:
+- experiment_id: sc
+  locator: Figure 4G
+  assay: EFO:0008913
+  context_id: sc
+  design: in_silico_reanalysis
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Single-cell profiles of human pancreatic tumors
+    repository: GEO
+    source_kind: repository
+    dataset_id: GSE155698
+    locatable: true
+- experiment_id: tum
+  locator: Figure 1A-B
+  assay: OBI:0001986
+  context_id: clinic
+  design: retrospective_cohort
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ser
+  locator: Figure 1C
+  assay: OBI:0000661
+  context_id: clinic
+  design: retrospective_cohort
+  reported_n: 172
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: corr
+  locator: Figure 5B
+  assay: OBI:0000661
+  context_id: clinic
+  design: retrospective_cohort
+  reported_n: 145
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: strom
+  locator: Figure 5C
+  assay: OBI:0001986
+  context_id: clinic
+  design: retrospective_cohort
+  reported_n: 90
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: imm
+  locator: Figure 5D
+  assay: OBI:0001986
+  context_id: clinic
+  design: retrospective_cohort
+  reported_n: 90
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: caprot
+  locator: Figure 3B
+  assay: OBI:0000854
+  context_id: cako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: carna
+  locator: Figure 3B
+  assay: OBI:0000893
+  context_id: cako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: casurf
+  locator: Figure 3C
+  assay: OBI:0000916
+  context_id: cako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: caip
+  locator: Figure 3D
+  assay: UNRESOLVED:co-immunoprecipitation
+  context_id: ca
+  design: cross_sectional
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: caact
+  locator: Figure 3H
+  assay: OBI:0000854
+  context_id: ca
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: casec
+  locator: Figure 3I
+  assay: OBI:0000661
+  context_id: ca
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: caother
+  locator: Figure 3L
+  assay: OBI:0000854
+  context_id: ca
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Anisomycin
+      id: CHEBI:338412
+    delivery:
+      mode: in_culture
+- experiment_id: caenr
+  locator: Figure 3M
+  assay: OBI:0001954
+  context_id: ca
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: paprot
+  locator: Figure 3B
+  assay: OBI:0000854
+  context_id: pako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: parna
+  locator: Figure 3B
+  assay: OBI:0000893
+  context_id: pako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: pasurf
+  locator: Figure 3C
+  assay: OBI:0000916
+  context_id: pako
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: AGR2
+      id: ENSG00000106541
+- experiment_id: paip
+  locator: Figure 3D
+  assay: UNRESOLVED:co-immunoprecipitation
+  context_id: pa
+  design: cross_sectional
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: paact
+  locator: Figure 3H
+  assay: OBI:0000854
+  context_id: pa
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: pasec
+  locator: Figure 3I
+  assay: OBI:0000661
+  context_id: pa
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: paother
+  locator: Figure 3L
+  assay: OBI:0000854
+  context_id: pa
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Anisomycin
+      id: CHEBI:338412
+    delivery:
+      mode: in_culture
+- experiment_id: paenr
+  locator: Figure 3M
+  assay: OBI:0001954
+  context_id: pa
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IGF1
+      id: ENSG00000017427
+    delivery:
+      mode: in_culture
+- experiment_id: base
+  locator: Figure 4A
+  assay: OBI:0000854
+  context_id: caf
+  design: cross_sectional
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: org
+  locator: Figure 4B
+  assay: OBI:0000893
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Coculture with pancreatic tumor organoids
+    delivery:
+      mode: in_culture
+- experiment_id: sec
+  locator: Figure 4B
+  assay: OBI:0000661
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Coculture with pancreatic tumor organoids
+    delivery:
+      mode: in_culture
+- experiment_id: agr
+  locator: Figure 4D
+  assay: OBI:0000893
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: col
+  locator: Figure 4E
+  assay: UNRESOLVED:collagen assay
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: mig
+  locator: Figure 4F
+  assay: OBI:0003820
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: cy
+  locator: Figure 4K
+  assay: OBI:0000854
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: nu
+  locator: Figure 4K
+  assay: OBI:0000854
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: grow
+  locator: Supplementary Figure 4D
+  assay: OBI:0000891
+  context_id: caf
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: AGR2
+      id: ENSG00000106541
+    delivery:
+      mode: in_culture
+- experiment_id: direct
+  locator: Results, final paragraph of fibroblast signaling subsection
+  assay: UNRESOLVED:co-immunoprecipitation
+  context_id: caf
+  design: cross_sectional
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: histo
+  locator: Figure 2B
+  assay: OBI:0001986
+  context_id: early
+  design: controlled_laboratory_experiment
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: exp
+  locator: Figure 2D
+  assay: OBI:0000854
+  context_id: early
+  design: controlled_laboratory_experiment
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: agser
+  locator: Figure 2C
+  assay: OBI:0000661
+  context_id: early
+  design: controlled_laboratory_experiment
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: igser
+  locator: Figure 5A
+  assay: OBI:0000661
+  context_id: early
+  design: controlled_laboratory_experiment
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: survival
+  locator: Figure 2J
+  assay: UNRESOLVED:survival analysis
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 40 Agr2-deficient and 34 control mice
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: risk
+  locator: Figure 2K
+  assay: OBI:0600020
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 40 Agr2-deficient and 34 control mice
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: cir
+  locator: Figure 2L
+  assay: OBI:0000661
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: ig
+  locator: Figure 5A
+  assay: OBI:0000661
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: coll
+  locator: Figure 2M
+  assay: OBI:0600020
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: cafs
+  locator: Figure 2M
+  assay: EFO:0022944
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
+- experiment_id: infil
+  locator: Figure 5E
+  assay: OBI:0001986
+  context_id: late
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Agr2
+      id: ENSMUSG00000020581
