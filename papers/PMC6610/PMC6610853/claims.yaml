@@ -1,0 +1,543 @@
+schema_version: "0.4"
+paper_id: "PMC6610853"
+claims:
+  - claim_id: PMC6610853.c01
+    subject:
+      kind: variant
+      label: germline pathogenic APC variants
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: present
+    context_id: ctx_fap_blood
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by: [e01]
+    reported_stats:
+      numerator: 25
+      denominator: 53
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "There were 53 patients with a clinical diagnosis of FAP, and 25 pathogenic variants in APC were discovered by NGS for hereditary cancer panel using HaplotypeCaller."
+    notes: "Among 53 FAP-suspected patients, 25 carried germline-range (VAF ~0.5) pathogenic APC variants (23 sequence variations and 2 partial deletions/duplications)."
+
+  - claim_id: PMC6610853.c02
+    subject:
+      kind: variant
+      label: somatic mosaic pathogenic APC variants
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: present
+    context_id: ctx_fap_blood
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by: [e01, e02]
+    reported_stats:
+      numerator: 7
+      denominator: 53
+      percentage: 13.2
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "After reanalysis with additional variant calling tools, seven mosaic mutations in APC were detected in seven patients, comprising 13.2% (7/53) of all patients suspicious for FAP (Table 2)."
+    notes: "The 7 mosaic APC cases were identified among the 28 patients (25.0%) who had no pathogenic germline variants in APC, MUTYH, POLE, or POLD1."
+
+  - claim_id: PMC6610853.c03
+    subject:
+      kind: measured_outcome
+      label: variant allele frequency
+      measures:
+        kind: variant
+        label: APC c.3295_3296del
+    predicate: differs_between
+    object:
+      kind: disease
+      label: polyp of colon
+      id: "MONDO:0021400"
+    direction: increase
+    context_id: ctx_fap_polyp
+    comparison:
+      type: two_group
+      comparator:
+        kind: cell_type
+        label: leukocyte
+        id: "CL:0000738"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by: [e03, e02]
+    reported_stats:
+      leukocyte_vaf_mutect2: 0.077
+      polyp_vaf_mutect2: 0.206
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "As shown in Table 2, a somatic mutation found in leukocytes was enriched in the colonic polyp from 7 to 20%, which confirmed the causative effect of the mutation."
+    notes: "Measured in patient P1; Table 2 lists MuTect2 VAF 0.077 (Pindel 0.068) in leukocytes vs 0.206 (HC 0.206, VarScan2 0.228, Pindel 0.197) in colonic polyp tissue."
+
+  - claim_id: PMC6610853.c04
+    subject:
+      kind: measured_outcome
+      label: mutant allele fraction
+      measures:
+        kind: variant
+        label: somatic mosaic APC variants (P3 c.3577_3578del and P5 c.694C>T)
+    predicate: differs_between
+    object:
+      kind: disease
+      label: polyp of colon
+      id: "MONDO:0021400"
+    direction: increase
+    context_id: ctx_fap_polyp
+    comparison:
+      type: two_group
+      comparator:
+        kind: cell_type
+        label: leukocyte
+        id: "CL:0000738"
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by: [e06, e05]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Fig. 1"
+      quote: "For P3 and P5, colonic polyp specimens were sequenced by conventional PCR and sequencing to confirm the effect of mutations, and suggested that the causative mutations had been enriched and present at higher fractions in polyp tissue."
+    notes: "Fig. 1 shows Sanger chromatograms from conventional PCR of colonic polyp tissue displaying detectable mutant peaks for P3 and P5, whereas peripheral blood leukocyte variants were undetectable by conventional Sanger sequencing."
+
+  - claim_id: PMC6610853.c05
+    subject:
+      kind: measured_outcome
+      label: age at onset
+      id: "EFO:0004847"
+      unit: years
+    predicate: differs_between
+    object:
+      kind: other
+      label: patients with somatic mosaic APC mutations
+      description: "Seven FAP patients carrying somatic mosaic APC mutations"
+    direction: increase
+    context_id: ctx_fap_blood
+    comparison:
+      type: two_group
+      comparator:
+        label: patients with germline APC mutations
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by: [e01, e02]
+    reported_stats:
+      median_mosaic_years: 45
+      min_mosaic_years: 31
+      max_mosaic_years: 53
+      median_germline_years: 34
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "In seven patients with APC somatic mosaicism in this study, the median age of onset was 45 years (range 31–53), while that of patients with germline mutations was 34 years."
+
+  - claim_id: PMC6610853.c06
+    subject:
+      kind: measured_outcome
+      label: polyp count
+      measures:
+        kind: disease
+        label: polyp of colon
+        id: "MONDO:0021400"
+    predicate: differs_between
+    object:
+      kind: other
+      label: patients with somatic mosaic APC mutations
+      description: "Seven FAP patients carrying somatic mosaic APC mutations"
+    direction: decrease
+    context_id: ctx_fap_blood
+    comparison:
+      type: two_group
+      comparator:
+        kind: disease
+        label: classic familial adenomatous polyposis
+        id: "MONDO:0021055"
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by: [e02]
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "The number of polyps in patients with APC somatic mosaicism was round 100 or smaller, while patients with classical FAP presented with more than 100 polyps [24]."
+    notes: "Authors state mosaic APC patients tended to exhibit an attenuated phenotype with ~100 or fewer polyps, though Table 2 reports 200s polyps in P3 and 300s polyps in P7 (recorded in discrepancies)."
+
+  - claim_id: PMC6610853.c07
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: MuTect2
+      version: "GATK 3.8-0"
+    task:
+      label: detect somatic mosaic APC variants in peripheral blood leukocyte NGS data
+      assay_ref: "EFO:0002693"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparator:
+      kind: method
+      label: HaplotypeCaller
+      version: "GATK 3.8-0"
+    comparison_outcome: outperforms
+    metrics:
+      - name: detection_rate
+        higher_is_better: true
+        method_value: 1.0
+        comparator_value: 0.286
+        delta: 0.714
+      - name: variants_detected
+        higher_is_better: true
+        method_value: 7
+        comparator_value: 2
+        delta: 5
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e02]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "Only two variants (P2 and P6) with relatively high VAFs were detected by VarScan2, and none of the variants with a VAF below 10% were detected by HaplotypeCaller."
+    notes: "MuTect2 detected all 7/7 somatic mosaic APC variants (VAF 0.003-0.275), whereas HaplotypeCaller detected 0/5 variants below 10% VAF and 2/7 overall in Table 2 (P6 and P7)."
+
+  - claim_id: PMC6610853.c08
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: MuTect2
+      version: "GATK 3.8-0"
+    task:
+      label: detect somatic mosaic APC variants in peripheral blood leukocyte NGS data
+      assay_ref: "EFO:0002693"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparator:
+      kind: method
+      label: VarScan2
+      version: "2.4.0"
+    comparison_outcome: outperforms
+    metrics:
+      - name: detection_rate
+        higher_is_better: true
+        method_value: 1.0
+        comparator_value: 0.286
+        delta: 0.714
+      - name: variants_detected
+        higher_is_better: true
+        method_value: 7
+        comparator_value: 2
+        delta: 5
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e02]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "Only two variants (P2 and P6) with relatively high VAFs were detected by VarScan2, and none of the variants with a VAF below 10% were detected by HaplotypeCaller."
+    notes: "VarScan2 detected only P2 (VAF 0.094) and P6 (VAF 0.114) in leukocytes, missing 5 of the 7 mosaic APC variants including P7."
+
+  - claim_id: PMC6610853.c09
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: Pindel
+      version: "0.2.0"
+    task:
+      label: detect somatic mosaic APC variants in peripheral blood leukocyte NGS data
+      assay_ref: "EFO:0002693"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparator:
+      kind: method
+      label: MuTect2
+      version: "GATK 3.8-0"
+    comparison_outcome: underperforms
+    metrics:
+      - name: detection_rate
+        higher_is_better: true
+        method_value: 0.714
+        comparator_value: 1.0
+        delta: -0.286
+      - name: indel_detection_rate
+        higher_is_better: true
+        method_value: 1.0
+        comparator_value: 1.0
+        delta: 0.0
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e02]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "Five insertion/deletions resulting in a frameshift mutation were identified by both MuTect2 and Pindel tools, and two nonsense variants went undetected by Pindel, as would be expected."
+    notes: "Pindel matched MuTect2 on all 5 frameshift indels (P1-P4, P7) down to 0.3% VAF, but missed the 2 nonsense SNVs (P5, P6) because it targets indels."
+
+  - claim_id: PMC6610853.c10
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: Integrative Genomic Viewer (IGV)
+    task:
+      label: visually verify somatic mosaic APC variants in peripheral blood NGS reads
+      assay_ref: "EFO:0002693"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparison_outcome: standalone
+    metrics:
+      - name: verification_rate
+        higher_is_better: true
+        method_value: 1.0
+      - name: variants_verified
+        higher_is_better: true
+        method_value: 7
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e02]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Fig. 1"
+      quote: "All variants were identified by IGV (Fig. 1)."
+    notes: "Fig. 1 displays IGV read pileups confirming variant-supporting reads in peripheral blood NGS data for all seven patients (P1-P7)."
+
+  - claim_id: PMC6610853.c11
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: MEMO-PCR followed by Sanger sequencing
+    task:
+      label: confirm low-VAF somatic mosaic APC variants in peripheral blood leukocyte DNA
+      assay_ref: "OBI:0000695"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparator:
+      kind: method
+      label: conventional PCR and Sanger sequencing
+    comparison_outcome: outperforms
+    metrics:
+      - name: confirmation_rate
+        higher_is_better: true
+        method_value: 1.0
+        comparator_value: 0.0
+        delta: 1.0
+      - name: variants_confirmed
+        higher_is_better: true
+        method_value: 2
+        comparator_value: 0
+        delta: 2
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e04, e05]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Fig. 1"
+      quote: "Two pathogenic variants (P1 and P2) were further confirmed using MEMO-PCR, followed by Sanger sequencing."
+    notes: "In P1 (VAF 0.077) and P2 (VAF 0.035), conventional PCR and Sanger sequencing of leukocyte DNA failed to detect the variants, whereas MEMO-PCR followed by Sanger sequencing confirmed both (Table 2, Fig. 1)."
+
+  - claim_id: PMC6610853.c12
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: conventional PCR and Sanger sequencing
+    task:
+      label: detect somatic mosaic APC variants in peripheral blood leukocyte DNA across mosaic FAP cases
+      assay_ref: "OBI:0000695"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparison_outcome: standalone
+    metrics:
+      - name: detection_rate
+        higher_is_better: true
+        method_value: 0.286
+      - name: variants_detected
+        higher_is_better: true
+        method_value: 2
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_blood
+    backed_by: [e05]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Fig. 1"
+      quote: "From patients P1 to P5, variants went undetected by conventional PCR and sequencing using DNA from leukocytes because of low VAF; two variants (P6 and P7) of relatively high VAF were identified by conventional Sanger sequencing."
+    notes: "Conventional Sanger sequencing of peripheral blood detected only the higher-VAF variants P6 (0.114) and P7 (0.174-0.275), missing P1-P5 (Table 2, Fig. 1)."
+
+  - claim_id: PMC6610853.c13
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: conventional PCR and Sanger sequencing of colonic polyp tissue
+    task:
+      label: confirm low-VAF somatic mosaic APC variants in P3 and P5
+      assay_ref: "OBI:0000695"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparator:
+      kind: method
+      label: conventional PCR and Sanger sequencing of peripheral blood leukocyte DNA
+    comparison_outcome: outperforms
+    metrics:
+      - name: confirmation_rate
+        higher_is_better: true
+        method_value: 1.0
+        comparator_value: 0.0
+        delta: 1.0
+      - name: variants_confirmed
+        higher_is_better: true
+        method_value: 2
+        comparator_value: 0
+        delta: 2
+        unit: variants
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_fap_polyp
+    backed_by: [e06, e05]
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Fig. 1"
+      quote: "For P3 and P5, colonic polyp specimens were sequenced by conventional PCR and sequencing to confirm the effect of mutations, and suggested that the causative mutations had been enriched and present at higher fractions in polyp tissue."
+    notes: "In P3 and P5, Sanger sequencing failed in blood leukocytes (VAF 0.003 and 0.034) but confirmed both variants in colonic polyp tissue (Fig. 1)."
+
+  - claim_id: PMC6610853.c14
+    subject:
+      kind: variant
+      label: somatic mosaic pathogenic APC variants
+    predicate: positively_associated_with
+    object:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: increase
+    context_id: ctx_fap_blood
+    claim_type: interpretation
+    asserted_strength: causal
+    author_certainty: suggested
+    backed_by: [e02, e03, e06]
+    supported_by_claims: [PMC6610853.c02, PMC6610853.c03, PMC6610853.c04]
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "Testing with NGS and analysis with MuTect2 and Pindel algorithms detected low level mosaic mutations of the APC gene that were assumed to cause the disease."
+    notes: "Authors interpret the presence of low-level mosaic APC truncating variants in 7 unexplained FAP cases and their enrichment in colonic polyps as causative of FAP; colon tissue was not tested in 4 of the 7 patients."
+
+discrepancies:
+  - discrepancy_id: PMC6610853.d01
+    kind: within_paper
+    statements:
+      - quote: "The VAFs thereof range from 0.3 to 7.7%."
+        locator:
+          section: Results
+      - quote: "Table 2 reports leukocyte VAFs of 0.094 (9.4%) for P2 by VarScan2, 0.114 (11.4%) for P6 (HC, MuTect2, VarScan2), and 0.174-0.275 (17.4-27.5%) for P7 (Pindel 0.174, HC 0.195, MuTect2 0.275)."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+        read_from_figure: true
+    claim_ids: [PMC6610853.c07, PMC6610853.c08]
+
+  - discrepancy_id: PMC6610853.d02
+    kind: within_paper
+    statements:
+      - quote: "The VAFs thereof range from 0.3 to 7.7%."
+        locator:
+          section: Results
+      - quote: "Among the four variant callers used, only MeTect2 and Pindel could detect low-level mosaic pathogenic variants, with VAFs of 0.2–0.8%."
+        locator:
+          section: Discussion
+    claim_ids: [PMC6610853.c07, PMC6610853.c08, PMC6610853.c09]
+
+  - discrepancy_id: PMC6610853.d03
+    kind: within_paper
+    statements:
+      - quote: "The number of polyps in patients with APC somatic mosaicism was round 100 or smaller, while patients with classical FAP presented with more than 100 polyps [24]."
+        locator:
+          section: Discussion
+      - quote: "Table 2 reports 200 s polyps in P3 and 300 s polyps in P7, exceeding 100 polyps in two of the seven somatic mosaic APC patients."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+        read_from_figure: true
+    claim_ids: [PMC6610853.c06]
+
+  - discrepancy_id: PMC6610853.d04
+    kind: within_paper
+    statements:
+      - quote: "The median depth of coverage for APC was 2877×, ranging from 2185× to 4076 × ."
+        locator:
+          section: Results
+      - quote: "Table 2 reports a median depth of 1310 for P7 leukocyte DNA (and 790 for P1 polyp DNA), below the stated 2185x to 4076x range."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+        read_from_figure: true
+    claim_ids: []
+
+  - discrepancy_id: PMC6610853.d05
+    kind: within_paper
+    statements:
+      - quote: "In the remaining 28 patients, no pathogenic or likely pathogenic variants were observed upon NGS: They comprised patients with a large number of colonic polyps identified on colonoscopy, but no family history of disease associated with colonic polyps (Table 2)."
+        locator:
+          section: Results
+      - quote: "Table 2 reports HaplotypeCaller (HC) variant allele frequencies of 0.114 for P6 and 0.195 for P7 in leukocyte DNA among the seven reanalyzed patients."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+        read_from_figure: true
+    claim_ids: [PMC6610853.c07]
