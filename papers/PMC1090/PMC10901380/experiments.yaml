@@ -1,0 +1,532 @@
+schema_version: '0.4'
+paper_id: PMC10901380
+models:
+- model_id: whole
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: liver fibrosis
+      id: MONDO:0100430
+    sentence_sha256: f103db461e409cbeaaa76c387f8a9e2a27eb790df45f35e60b9d4a0dd6123976
+    short_anchor: larger collagen deposition areas and higher collagen
+- model_id: restricted
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+  delivery:
+    mode: conditional
+    driver:
+      label: hepatic stellate cell specific
+      cell_type:
+      - kind: cell_type
+        label: hepatic stellate cell
+        id: CL:0000632
+  models_disease:
+  - disease:
+      kind: disease
+      label: liver fibrosis
+      id: MONDO:0100430
+    sentence_sha256: a49b93e6efdb9de0843d7d9fc86d15bccdfcd6961e77eed815b29cda356b799f
+    short_anchor: '## Selective deletion of IRF3'
+contexts:
+- context_id: biliary
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: biliary fibrosis cohort, eight weeks at baseline
+  model_id: whole
+- context_id: serum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: biliary fibrosis cohort, eight weeks at baseline
+  model_id: whole
+- context_id: body
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: biliary fibrosis cohort, eight weeks at baseline
+  model_id: whole
+- context_id: stellate
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatic stellate cell
+    id: CL:0000632
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: biliary fibrosis cohort, eight weeks at baseline
+  model_id: whole
+- context_id: wtserum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: wild-type biliary fibrosis cohort, eight weeks at baseline
+- context_id: fibrosis
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: chronic injury cohort, eight weeks at baseline
+  model_id: whole
+- context_id: nonparenchymal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: nonparenchymal fraction from the chronic injury cohort, eight weeks at baseline
+  model_id: whole
+- context_id: conditional
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: chronic liver fibrosis in the conditional cohort
+  model_id: restricted
+- context_id: chsc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatic stellate cell
+    id: CL:0000632
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: chronic liver fibrosis in the conditional cohort
+  model_id: restricted
+experiments:
+- experiment_id: e01
+  locator: Figure 6A
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: fibrosis
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e02
+  locator: Figure 6B
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e03
+  locator: Figure 6B
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palbociclib
+      id: CHEBI:85993
+    delivery:
+      mode: systemic
+- experiment_id: e04
+  locator: Figure 6B
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e05
+  locator: Figure 6C
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: fibrosis
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e06
+  locator: Figure 6E
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e07
+  locator: Figure 6E
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palbociclib
+      id: CHEBI:85993
+    delivery:
+      mode: systemic
+- experiment_id: e08
+  locator: Figure 6E
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e09
+  locator: Figure 6D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: fibrosis
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e10
+  locator: Figure 6F
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: serum
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e11
+  locator: Figure 6F
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: serum
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palbociclib
+      id: CHEBI:85993
+    delivery:
+      mode: systemic
+- experiment_id: e12
+  locator: Figure 6F
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: wtserum
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palbociclib
+      id: CHEBI:85993
+    delivery:
+      mode: systemic
+- experiment_id: e13
+  locator: Figure 6F
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: wtserum
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e14
+  locator: Figure 6G
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: nonparenchymal
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e15
+  locator: Figure 6J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: stellate
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e16
+  locator: Figure 6J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: stellate
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: palbociclib
+      id: CHEBI:85993
+    delivery:
+      mode: systemic
+- experiment_id: e17
+  locator: Figure S6E
+  assay: UNRESOLVED:liver to body mass ratio measurement
+  design: controlled_laboratory_experiment
+  context_id: body
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e18
+  locator: Figure S6F–G
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e19
+  locator: Figure S6I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: biliary
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+- experiment_id: e20
+  locator: Figure 7D
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: chsc
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+- experiment_id: e21
+  locator: Figure 7E
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+- experiment_id: e22
+  locator: Figure 7F
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+- experiment_id: e23
+  locator: Figure 7G
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+- experiment_id: e24
+  locator: Figure 7H
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
+- experiment_id: e25
+  locator: Figure 7I
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: 5 independent biological replicates per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Irf3
+      id: ENSMUSG00000003184
+    detail: hepatic stellate cell restricted
