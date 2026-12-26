@@ -1,0 +1,456 @@
+schema_version: "0.4"
+paper_id: "PMC6382451"
+claims:
+  - claim_id: PMC6382451.c01
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: "14-gene targeted exome-based NGS panel and ACMG interpretation pipeline"
+      version: "Roche NimbleGen Sequence Capture Human Array"
+    task:
+      label: "Targeted sequencing and variant filtering of 14 hereditary CRC genes (APC, MLH1, MSH2, MSH6, PMS2, AXIN2, BMPR1A, EPCAM, MLH3, MUTYH, PMS1, PTEN, SMAD4, STK11)"
+      assay_ref: "OBI:0002118"
+      target_entity:
+        kind: disease
+        label: familial colorectal cancer
+        id: "MONDO:0023113"
+    comparison_outcome: standalone
+    metrics:
+      - name: raw_reads_mapped_hg19
+        higher_is_better: true
+        method_value: 9149918
+        unit: reads
+      - name: raw_data_yield
+        higher_is_better: true
+        method_value: 823.49
+        unit: Mb
+      - name: reads_mapped_to_target_region
+        higher_is_better: true
+        method_value: 5820840
+        unit: reads
+      - name: reads_mapped_to_target_region_pct
+        higher_is_better: true
+        method_value: 63.62
+        unit: "%"
+      - name: reads_mapped_to_flanked_100bp_pct
+        higher_is_better: true
+        method_value: 66.28
+        unit: "%"
+      - name: data_mapped_to_target_region_mb
+        higher_is_better: true
+        method_value: 457.79
+        unit: Mb
+      - name: data_mapped_to_target_region_pct
+        higher_is_better: true
+        method_value: 55.59
+        unit: "%"
+      - name: target_region_length
+        higher_is_better: true
+        method_value: 838543
+        unit: bp
+      - name: coverage_of_target_region
+        higher_is_better: true
+        method_value: 99.07
+        unit: "%"
+      - name: coverage_of_flanked_100bp_region
+        higher_is_better: true
+        method_value: 98.97
+        unit: "%"
+      - name: average_depth_target_region
+        higher_is_better: true
+        method_value: 545.94
+        unit: x
+      - name: average_depth_flanked_100bp_region
+        higher_is_better: true
+        method_value: 479.79
+        unit: x
+      - name: target_fraction_covered_4x
+        higher_is_better: true
+        method_value: 98.89
+        unit: "%"
+      - name: target_fraction_covered_10x
+        higher_is_better: true
+        method_value: 98.79
+        unit: "%"
+      - name: target_fraction_covered_20x
+        higher_is_better: true
+        method_value: 98.62
+        unit: "%"
+      - name: target_fraction_covered_30x
+        higher_is_better: true
+        method_value: 98.45
+        unit: "%"
+      - name: flanking_fraction_covered_4x
+        higher_is_better: true
+        method_value: 98.77
+        unit: "%"
+      - name: flanking_fraction_covered_10x
+        higher_is_better: true
+        method_value: 98.66
+        unit: "%"
+      - name: flanking_fraction_covered_20x
+        higher_is_better: true
+        method_value: 98.44
+        unit: "%"
+      - name: flanking_fraction_covered_30x
+        higher_is_better: true
+        method_value: 98.18
+        unit: "%"
+    significance: not_tested
+    evaluation_split: authors_own_data
+    split_notes: "Single proband (III-1) blood-derived genomic DNA QC metrics from the customized 14-gene targeted capture panel; no external validation cohort or head-to-head comparator was tested."
+    is_authors_own_method: true
+    context_id: ctx2
+    backed_by: [e01]
+    rests_on: both
+    locator:
+      section: "Materials and Methods"
+      figure_or_table: "Table 1; Figure 1"
+      quote: "The quality control details for this targeted NGS have been given in Table 1."
+    notes: "Table 1 reports targeted NGS QC metrics mapped to hg19 (target region length 838,543 bp; flanked 100 bp region 993,609 bp; raw data yield 823.49 Mb). Figure 1 depicts the 7-step variant interpretation pipeline: targeted NGS variants -> allele frequency <0.05 -> SNPs/InDels -> ACMG guideline interpretation -> ACMG classification -> de novo/inherited identification -> functional characterization/literature review -> c.3992_3993insA in APC. Methods prose reports conflicting values (98,480 kb capture length, 6,864,654 average reads, 72% target mapping, 464.68% depth, 99.46% coverage), recorded in discrepancies d02-d04 and d13."
+
+  - claim_id: PMC6382451.c02
+    subject:
+      kind: variant
+      label: "APC c.3992_3993insA (p.Thr1332Asnfs*10)"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: unaffected family members and normal control
+    significance: asserted_without_test
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by: [e02]
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 5"
+      quote: "Sanger sequencing confirmed that this mutation is cosegregated well with the FAP phenotype among all the affected family members but not found in unaffected family members as well as in the normal control (Figure 4)."
+    notes: "Novel heterozygous germline insertion in exon 16 of APC (RefSeq NM_000038.3). Published Figure 5a shows a clean wild-type Sanger trace (ACAGCACCCTAGAACCAAATCCAGCAGAC) from an unaffected family member; Figure 5b shows overlapping A/C peaks at the red arrow followed by frameshifted double peaks in affected members. Note that the Results text calls Sanger sequencing Figure 4 (see discrepancy d11) and the Methods subheading erroneously calls it a deletion (see d05). Table 2 lists MT only for III-1 and dashes for all other 13 family members, including deceased I-2, II-2, and II-3, and does not specify how many normal controls were sequenced (see d07). Discussion notes the variant is absent from 1000 Genomes and ExAC and classifies it as likely pathogenic per ACMG guidelines."
+
+  - claim_id: PMC6382451.c03
+    subject:
+      kind: variant
+      label: "APC c.3992_3993insA (p.Thr1332Asnfs*10)"
+    predicate: associated_with
+    object:
+      kind: measured_outcome
+      label: protein length
+      measures:
+        kind: protein
+        label: APC
+        id: "ENSG00000134982"
+      unit: "amino acids"
+    direction: not_stated
+    context_id: ctx2
+    claim_type: interpretation
+    asserted_strength: associational
+    author_certainty: suggested
+    supported_by_claims: [PMC6382451.c02]
+    backed_by: [e01, e02]
+    rests_on: text
+    locator:
+      section: "Abstract"
+      quote: "This mutation causes a frameshift by the formation of a premature stop codon which finally results in the formation of a truncated APC protein of 1,342 amino acids instead of the wild type APC protein of 2,843 amino acids."
+    notes: "Sequence-predicted truncation from the exon 16 single-nucleotide insertion; no protein-level assay (e.g. Western blot) was performed. Authors interpret this as a loss-of-function mutation acting via haploinsufficiency. Abstract reports wild-type APC length as 2,843 amino acids, whereas Discussion reports 2,417 amino acids (see discrepancy d01). Discussion also notes from LOVD that 33 germline single-nucleotide insertions in APC have been reported in the Chinese population, 21 located in exon 16."
+
+  - claim_id: PMC6382451.c04
+    subject:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: "MONDO:0021055"
+    predicate: precedes
+    object:
+      kind: disease
+      label: colorectal cancer
+      id: "MONDO:0005575"
+    direction: present
+    context_id: ctx1
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by: [e03]
+    reported_stats:
+      numerator: 4
+      denominator: 4
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 2; Table 2"
+      quote: "Proband (III‐1) has been suffering from FAP, and another three individuals died due to CRC (I‐2, II‐2, and II‐3; Figure 1)."
+    notes: "Three-generation Chinese family pedigree (published Figure 2, mis-cited as Figure 1 in text; see d08) comprises 14 members: 4 affected across generations I-III consistent with autosomal dominant inheritance (I-2 female, died age 50, intestinal cancer in Table 2; II-2 female, died age 41, cancerous FAP; II-3 male, died age 40, cancerous FAP, >1,000 polyps; proband III-1 female, age 36, cancerous FAP, >1,000 polyps, diarrhea/bloody stools/mild anemia/slight weight loss) and 10 unaffected (including II-5 age 64 with negative colonoscopy). No extracolonic manifestations were identified in proband III-1."
+
+  - claim_id: PMC6382451.c05
+    subject:
+      kind: disease
+      label: polyp of colon
+      id: "MONDO:0021400"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: increase
+    context_id: ctx3
+    comparison:
+      type: two_group
+      comparator:
+        label: unaffected family member (II-5)
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    magnitude: "~1,000 colon polyps and ~3 cm ulcerated bulge tumor vs no abnormality"
+    backed_by: [e04]
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 3"
+      quote: "The colonoscopy of the proband (III‐1) showed that approximately 1,000 polyps and local bulge type tumor in the colon, the maximum diameter was about 3 cm (Figure 2a)."
+    notes: "Published Figure 3a shows proband (III-1) colonoscopy with approximately 1,000 polyps and an ulcerated local bulge tumor (maximum diameter ~3 cm); Figure 3b shows normal colon mucosa on colonoscopy of unaffected II-5 (age 64); Figure 3c shows the gross resected colon specimen containing ~1,000 polyps (max ~3 cm, hard). Results text mis-cites colonoscopy panels as Figure 2a-c (see discrepancy d09). Qualitative comparison of n=1 affected vs n=1 unaffected family member."
+
+  - claim_id: PMC6382451.c06
+    subject:
+      kind: disease
+      label: adenocarcinoma
+      id: "MONDO:0004970"
+    predicate: occurs_in
+    object:
+      kind: anatomy
+      label: colon
+      id: "UBERON:0001155"
+    direction: present
+    context_id: ctx4
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by: [e05]
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 4a"
+      quote: "Pathology of the proband (III‐11) identified with moderately differentiated adenocarcinoma (Figure 3a) and chronic mucosal inflammation (Figure 3b)."
+    notes: "Proband III-1 (misprinted as III-11 in Results text; see d06) histopathology shows moderately differentiated adenocarcinoma in published Figure 4a (mis-cited as Figure 3a in Results text; see d10), supporting laparoscopic total colon resection."
+
+  - claim_id: PMC6382451.c07
+    subject:
+      kind: phenotype
+      label: chronic inflammation
+      id: "MP:0002499"
+    predicate: occurs_in
+    object:
+      kind: anatomy
+      label: colonic mucosa
+      id: "UBERON:0000317"
+    direction: present
+    context_id: ctx4
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by: [e05]
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 4b"
+      quote: "Pathology of the proband (III‐11) identified with moderately differentiated adenocarcinoma (Figure 3a) and chronic mucosal inflammation (Figure 3b)."
+    notes: "Proband III-1 (misprinted as III-11 in Results text; see d06) histopathology shows chronic mucosal inflammation in published Figure 4b (mis-cited as Figure 3b in Results text; see d10)."
+
+  - claim_id: PMC6382451.c08
+    subject:
+      kind: measured_outcome
+      label: tumor size
+      id: "EFO:0004134"
+      measures:
+        kind: disease
+        label: colorectal cancer
+        id: "MONDO:0005575"
+      unit: "cm"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: "MONDO:0021055"
+    direction: increase
+    context_id: ctx3
+    comparison:
+      type: two_group
+      comparator:
+        label: unaffected family member (II-5)
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    magnitude: "~3 cm maximum diameter (hard, ulcerated center) vs no abnormality"
+    backed_by: [e04]
+    rests_on: both
+    locator:
+      section: "Results"
+      figure_or_table: "Figure 3a,c"
+      quote: "The colonoscopy of the proband (III‐1) showed that approximately 1,000 polyps and local bulge type tumor in the colon, the maximum diameter was about 3 cm (Figure 2a)."
+    notes: "Distinct from polyp count (c05), colonoscopy (published Figure 3a, mis-cited as Figure 2a in text; see d09) and gross total colorectal resection (published Figure 3c, mis-cited as Figure 2c) show a hard local bulge-type colon tumor with central ulceration measuring approximately 3 cm in maximum diameter in proband III-1, interpreted as FAP with carcinogenesis, whereas unaffected II-5 (Figure 3b) shows no abnormality."
+
+discrepancies:
+  - discrepancy_id: PMC6382451.d01
+    kind: within_paper
+    statements:
+      - quote: "This mutation causes a frameshift by the formation of a premature stop codon which finally results in the formation of a truncated APC protein of 1,342 amino acids instead of the wild type APC protein of 2,843 amino acids."
+        locator:
+          section: "Abstract"
+      - quote: "This heterozygous novel insertion of APC gene leads to frameshift by a premature stop codon which finally results in the formation of a truncated APC protein of 1,342 amino acids, almost half a length compared with the wild type APC protein consisting of 2,417 amino acid."
+        locator:
+          section: "Discussion"
+    claim_ids: [PMC6382451.c03]
+
+  - discrepancy_id: PMC6382451.d02
+    kind: within_paper
+    statements:
+      - quote: "The total capture region containing 181 exons and flanking introns with 98,480 kb in length."
+        locator:
+          section: "Materials and Methods"
+      - quote: "Length of target region\t838,543"
+        locator:
+          section: "Materials and Methods"
+          figure_or_table: "Table 1"
+    claim_ids: [PMC6382451.c01]
+
+  - discrepancy_id: PMC6382451.d03
+    kind: within_paper
+    statements:
+      - quote: "The average read per sample is 6,864,654 with 72% mapping of the target region."
+        locator:
+          section: "Materials and Methods"
+      - quote: "Reads mapped to target region\t5,820,840; 63.62%"
+        locator:
+          section: "Materials and Methods"
+          figure_or_table: "Table 1"
+    claim_ids: [PMC6382451.c01]
+
+  - discrepancy_id: PMC6382451.d04
+    kind: within_paper
+    statements:
+      - quote: "The average sequencing depth of the target area is 464.68% with 99.46% coverage."
+        locator:
+          section: "Materials and Methods"
+      - quote: "Average sequencing depth of target region\t545.94"
+        locator:
+          section: "Materials and Methods"
+          figure_or_table: "Table 1"
+    claim_ids: [PMC6382451.c01]
+
+  - discrepancy_id: PMC6382451.d05
+    kind: within_paper
+    statements:
+      - quote: "Confirmation of the novel deletion mutation by Sanger sequence"
+        locator:
+          section: "Materials and Methods"
+      - quote: "A novel heterozygous germline insertion; [c.3992_3993insA; p.Thr1332Asnfs*10] in exon 16 of APC gene [NCBI Reference sequence NM_000038.3] in the proband (III‐1) was identified."
+        locator:
+          section: "Results"
+    claim_ids: [PMC6382451.c02]
+
+  - discrepancy_id: PMC6382451.d06
+    kind: within_paper
+    statements:
+      - quote: "Pathology of the proband (III‐11) identified with moderately differentiated adenocarcinoma (Figure 3a) and chronic mucosal inflammation (Figure 3b)."
+        locator:
+          section: "Results"
+      - quote: "III‐1\tF\tMT\t36\t36\tIntermittent diarrhea and stomach ache/bloody stools/FAP/cancerous\t>1,000"
+        locator:
+          section: "Results"
+          figure_or_table: "Table 2"
+    claim_ids: [PMC6382451.c06, PMC6382451.c07]
+
+  - discrepancy_id: PMC6382451.d07
+    kind: within_paper
+    statements:
+      - quote: "Sanger sequencing confirmed that this mutation is cosegregated well with the FAP phenotype among all the affected family members but not found in unaffected family members as well as in the normal control (Figure 4)."
+        locator:
+          section: "Results"
+      - quote: "II‐3\tM\t—\tDie (40)\t—\tFAP, cancerous\t>1,000"
+        locator:
+          section: "Results"
+          figure_or_table: "Table 2"
+    claim_ids: [PMC6382451.c02, PMC6382451.c04]
+
+  - discrepancy_id: PMC6382451.d08
+    kind: within_paper
+    statements:
+      - quote: "Proband (III‐1) has been suffering from FAP, and another three individuals died due to CRC (I‐2, II‐2, and II‐3; Figure 1)."
+        locator:
+          section: "Results"
+      - quote: "Flowchart of the targeted NGS variant filtering and ACMG interpretation pipeline ending at c.3992_3993insA in APC; pedigree is published as Figure 2."
+        locator:
+          section: "Materials and Methods"
+          figure_or_table: "Figure 1"
+        read_from_figure: true
+    claim_ids: [PMC6382451.c01, PMC6382451.c04]
+
+  - discrepancy_id: PMC6382451.d09
+    kind: within_paper
+    statements:
+      - quote: "The colonoscopy of the proband (III‐1) showed that approximately 1,000 polyps and local bulge type tumor in the colon, the maximum diameter was about 3 cm (Figure 2a)."
+        locator:
+          section: "Results"
+      - quote: "Colonoscopy of the proband (III‐1): (a) The colonoscopy showed about a thousand polyps and local bulge type tumor in the colon; the maximum diameter was about 3 cm."
+        locator:
+          section: "Results"
+          figure_or_table: "Figure 3"
+    claim_ids: [PMC6382451.c05, PMC6382451.c08]
+
+  - discrepancy_id: PMC6382451.d10
+    kind: within_paper
+    statements:
+      - quote: "Pathology of the proband (III‐11) identified with moderately differentiated adenocarcinoma (Figure 3a) and chronic mucosal inflammation (Figure 3b)."
+        locator:
+          section: "Results"
+      - quote: "Pathology of the proband (III‐1): (a) The pathology showed moderately differentiated adenocarcinoma."
+        locator:
+          section: "Results"
+          figure_or_table: "Figure 4"
+    claim_ids: [PMC6382451.c06, PMC6382451.c07]
+
+  - discrepancy_id: PMC6382451.d11
+    kind: within_paper
+    statements:
+      - quote: "Sanger sequencing confirmed that this mutation is cosegregated well with the FAP phenotype among all the affected family members but not found in unaffected family members as well as in the normal control (Figure 4)."
+        locator:
+          section: "Results"
+      - quote: "(b) A novel heterozygous germline insertion [c.3992_3993insA; p.Thr1332Asnfs*10] in the exon 16 of the APC gene has been identified in the proband and among all the affected family members"
+        locator:
+          section: "Discussion"
+          figure_or_table: "Figure 5"
+    claim_ids: [PMC6382451.c02]
+
+  - discrepancy_id: PMC6382451.d12
+    kind: within_paper
+    statements:
+      - quote: "However, without proper clinical diagnosis and timely surgical interventions, colorectal adenomas, or polyps gradually increase in size and in numbers which finally leads to colorectal cancer (CRC) at the mean age of 36 years of the patient."
+        locator:
+          section: "Abstract"
+      - quote: "Patients with FAP gradually develop symptomatic CRS at the mean age of 40 years."
+        locator:
+          section: "Introduction"
+    claim_ids: []
+
+  - discrepancy_id: PMC6382451.d13
+    kind: within_paper
+    statements:
+      - quote: "The average sequencing depth of the target area is 464.68% with 99.46% coverage."
+        locator:
+          section: "Materials and Methods"
+      - quote: "Coverage of target region\t99.07%"
+        locator:
+          section: "Materials and Methods"
+          figure_or_table: "Table 1"
+    claim_ids: [PMC6382451.c01]
