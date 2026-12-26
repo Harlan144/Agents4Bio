@@ -1,0 +1,729 @@
+schema_version: '0.4'
+paper_id: PMC13852706
+models:
+- model_id: m_lv_surrogate
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: lentiviral SCID mutation cassette
+      description: Lentiviral construct carrying a patient-specific SCID pathogenic variant target fragment and EF-1a-EGFP-P2A-PuroR reporter integrated into healthy-donor CD34+ HSPCs
+    detail: Lentiviral transduction of healthy-donor CD34+ HSPCs to model 9 SCID variants
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_hd_hspc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_surrogate_hspc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  model_id: m_lv_surrogate
+  disease_state: healthy
+- context_id: ctx_pt_il7r
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: SCID patient with IL7R c.616C>T (p.Arg206Ter)
+  disease_state:
+    kind: disease
+    label: severe combined immunodeficiency
+    id: MONDO:0015974
+- context_id: ctx_pt_rag1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: SCID patient with RAG1 c.527G>T (p.Cys176Phe)
+  disease_state:
+    kind: disease
+    label: severe combined immunodeficiency
+    id: MONDO:0015974
+- context_id: ctx_pt_dclre1c
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: umbilical cord blood
+    id: UBERON:0012168
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: SCID patient with DCLRE1C c.310G>A (p.Glu104Lys)
+  disease_state:
+    kind: disease
+    label: severe combined immunodeficiency due to DCLRE1C deficiency
+    id: MONDO:0011225
+- context_id: ctx_pt_rag2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: hematopoietic stem cell
+    id: CL:0000037
+  - kind: cell_type
+    label: T cell
+    id: CL:0000084
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: SCID patient with RAG2 c.217C>T (p.Arg73Cys)
+  disease_state:
+    kind: disease
+    label: severe combined immunodeficiency
+    id: MONDO:0015974
+experiments:
+- experiment_id: e01
+  locator: Figure 1D-F
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: target-strand ssODN HDR template
+      description: Single-stranded oligodeoxynucleotide donor template complementary to the non-target strand (TS orientation)
+    delivery:
+      mode: in_culture
+    detail: TS vs NTS ssODN donor orientation with 4 uM Cas9 RNP across 7 SCID loci
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2B-C
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZD7648
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PolQi2
+      dose:
+        value: 1
+        unit: uM
+    detail: Transient inhibition of DNA-PKcs (AZD7648) and Pol theta (PolQi2)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 2B-C
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZD7648
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PolQi2
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ART558
+      dose:
+        value: 3
+        unit: uM
+    detail: Combined inhibition of DNA-PKcs (AZD7648) and Pol theta (PolQi2 + ART558)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 2D-F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 36
+  reported_unit: independent_culture
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZD7648
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PolQi2
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ART558
+      dose:
+        value: 3
+        unit: uM
+    detail: Combined inhibition of DNA-PKcs (AZD7648) and Pol theta (PolQi2 + ART558)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2C-E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: GSE56 and HEP
+      description: Dominant-negative p53 inhibitor mRNA (GSE56) and 53BP1 inhibitor peptide (HEP)
+    delivery:
+      mode: in_culture
+    detail: GSE56 mRNA (1 uM) and/or HEP (186 uM) in HDR enhancement matrix
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 3C-F
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_surrogate_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZD7648
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PolQi2
+      dose:
+        value: 1
+        unit: uM
+    detail: Transient inhibition of DNA-PKcs (AZD7648) and Pol theta (PolQi2)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 4B
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 4B
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag1
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG1
+      id: ENSG00000166349
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG1 c.527G>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Figure 4B
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_dclre1c
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: DCLRE1C
+      id: ENSG00000152457
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of DCLRE1C c.310G>A with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Figure 4B
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag2
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG2 c.217C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e11
+  locator: Figure 4C-D, Figure 5A-B, Figure 5F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4D, Figure 5B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag1
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG1
+      id: ENSG00000166349
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG1 c.527G>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4D, Figure 5B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_dclre1c
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: DCLRE1C
+      id: ENSG00000152457
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of DCLRE1C c.310G>A with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4D, Figure 5B
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag2
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG2 c.217C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Supplementary Figure S7
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Supplementary Figure S7
+  assay: OBI:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag2
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG2 c.217C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5C-E
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e18
+  locator: Figure 5G
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6C, Figure 6E
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_hd_hspc
+  reported_n: 3
+  reported_unit: donor
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZD7648
+      dose:
+        value: 1
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PolQi2
+      dose:
+        value: 1
+        unit: uM
+    detail: Transient inhibition of DNA-PKcs (AZD7648) and Pol theta (PolQi2)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e20
+  locator: Figure 6D-F
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_il7r
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: IL7R
+      id: ENSG00000168685
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of IL7R c.616C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e21
+  locator: Figure 6E-F
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_dclre1c
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: DCLRE1C
+      id: ENSG00000152457
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of DCLRE1C c.310G>A with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e22
+  locator: Supplementary Figure S10B-C
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag1
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG1
+      id: ENSG00000166349
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG1 c.527G>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true
+- experiment_id: e23
+  locator: Supplementary Figure S10B-C
+  assay: OBI:0002767
+  design: controlled_laboratory_experiment
+  context_id: ctx_pt_rag2
+  reported_n: 1
+  reported_unit: patient
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: RAG2
+      id: ENSG00000175097
+    detail: CRISPR-Cas9 RNP + TS-oriented ssODN HDR correction of RAG2 c.217C>T with AZD7648 (1 uM) and PolQi2 (1 uM)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1475970
+  datasets:
+  - dataset_id: PRJNA1475970
+    repository: NCBI BioProject
+    use: deposited
+    described_as: Targeted amplicon, TRG repertoire, GUIDE-seq, and rhAmpSeq sequencing data
+    source_kind: repository
+    locatable: true

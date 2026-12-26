@@ -1,0 +1,1361 @@
+schema_version: '0.4'
+paper_id: PMC13848868
+models:
+- model_id: m_ldlr_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ldlr
+      id: ENSMUSG00000032193
+    detail: germline Ldlr-/- knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To determine whether this expression pattern was conserved during experimental atherosclerosis, we next analyzed scRNA-seq data (GSE196395) from the aortas of high-cholesterol diet (HCD)-fed LDLR−/− mice.
+- model_id: m_apoe_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: germline ApoE-/- knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To induce atheroslerosis, eight-week-old ApoE−/−, ApoE−/− Sting−/−, N153S, and Floxed mice were fed a high-fat diet (HFD; 21.2% fat and 0.2% cholesterol; TP26300, Trophic Animal Feed High-tech Co., Ltd., Nantong, China) for 12 weeks.
+- model_id: m_apoe_hfd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: germline ApoE-/- knockout
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (21.2% fat, 0.2% cholesterol)
+    time:
+      value: 12
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To induce atheroslerosis, eight-week-old ApoE−/−, ApoE−/− Sting−/−, N153S, and Floxed mice were fed a high-fat diet (HFD; 21.2% fat and 0.2% cholesterol; TP26300, Trophic Animal Feed High-tech Co., Ltd., Nantong, China) for 12 weeks.
+- model_id: m_apoe_n153s_hfd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apoe
+      id: ENSMUSG00000002985
+    detail: germline ApoE-/- knockout
+  - action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (21.2% fat, 0.2% cholesterol)
+    time:
+      value: 12
+      unit: weeks
+  delivery:
+    mode: conditional
+    driver:
+      label: LysM-Cre
+      cell_type:
+      - kind: cell_type
+        label: myeloid cell
+        id: CL:0000763
+  models_disease:
+  - disease:
+      kind: disease
+      label: atherosclerosis
+      id: MONDO:0005311
+    quote: To investigate the in vivo role of myeloid STING activation in atherosclerosis, we generated N153S mice and littermate Floxed controls and fed both groups a HFD for 12 weeks (Fig. 3A and Fig. S4A, S4C).
+- model_id: m_sting_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: ctx_human_carotid
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_carotid_scrna
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: carotid artery
+    id: UBERON:0005396
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: atherosclerosis
+    id: MONDO:0005311
+- context_id: ctx_ldlr_aorta_scrna
+  taxon: NCBITaxon:10090
+  model_id: m_ldlr_ko
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_apoe_aortic_root
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_ko
+  anatomy:
+  - kind: anatomy
+    label: aortic root
+    id: UBERON:0010172
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-20 weeks
+  disease_state: null
+- context_id: ctx_bmdm_wt
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_bmdm_stingko
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_sting_ko
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: 8 weeks
+  disease_state: null
+- context_id: ctx_apoe_hfd_whole
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_hfd
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_apoe_hfd_serum
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_hfd
+  anatomy:
+  - kind: anatomy
+    label: serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_apoe_hfd_aorta
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_hfd
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_apoe_hfd_root
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_hfd
+  anatomy:
+  - kind: anatomy
+    label: aortic root
+    id: UBERON:0010172
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_n153s_hfd_whole
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_n153s_hfd
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_n153s_hfd_serum
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_n153s_hfd
+  anatomy:
+  - kind: anatomy
+    label: serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_n153s_hfd_aorta
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_n153s_hfd
+  anatomy:
+  - kind: anatomy
+    label: aorta
+    id: UBERON:0000947
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_n153s_hfd_root
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_apoe_n153s_hfd
+  anatomy:
+  - kind: anatomy
+    label: aortic root
+    id: UBERON:0010172
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20 weeks (12 weeks HFD)
+  disease_state: null
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_applicable
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_carotid
+  reported_n: 6
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C-F
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_human_carotid_scrna
+  reported_n: 21
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE253903
+  datasets:
+  - dataset_id: GSE253903
+    repository: GEO
+    use: reused
+    described_as: Single-cell RNA-seq of human carotid atherosclerotic plaques from asymptomatic (n=8) and symptomatic (n=13) patients
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1G
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_carotid
+  reported_n: 6
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1H-K
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_ldlr_aorta_scrna
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-cholesterol diet
+    delivery:
+      mode: systemic
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE196395
+  datasets:
+  - dataset_id: GSE196395
+    repository: GEO
+    use: reused
+    described_as: Single-cell RNA-seq of aortas from chow diet (n=11) and high-cholesterol diet (n=13) fed LDLR-/- mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 1L
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_aortic_root
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (21.2% fat, 0.2% cholesterol)
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2A
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 15-17
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2B
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 10
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2D
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2E
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 2F
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oxidized low-density lipoprotein
+      id: CHEBI:60151
+    dose:
+      value: 50
+      unit: ug/mL
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 2G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 2H
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMXAA
+      id: CHEBI:75934
+    dose:
+      value: 20
+      unit: ug/mL
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 2H
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_stingko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMXAA
+      id: CHEBI:75934
+    dose:
+      value: 20
+      unit: ug/mL
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 2I
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMXAA
+      id: CHEBI:75934
+    dose:
+      value: 20
+      unit: ug/mL
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 2I
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_stingko
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DMXAA
+      id: CHEBI:75934
+    dose:
+      value: 20
+      unit: ug/mL
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 2J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 3B
+  assay: UNRESOLVED:en face Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_aorta
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 3C
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_whole
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 3D-G
+  assay: UNRESOLVED:serum lipid enzymatic assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_serum
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 3H-J
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 3K-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 9
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Supplementary Figure S5B, S5H-I
+  assay: UNRESOLVED:en face Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_aorta
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Supplementary Figure S5C
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Supplementary Figure S5D-G
+  assay: UNRESOLVED:serum lipid enzymatic assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_serum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Supplementary Figure S5J-L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Supplementary Figure S5M-O
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Supplementary Figure S6A-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Supplementary Figure S1E, S6F-G
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Supplementary Figure S6H-J
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 4A-C
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE336744
+  datasets:
+  - dataset_id: GSE336744
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of oxLDL-stimulated WT and Sting-/- mouse BMDMs
+    source_kind: repository
+    locatable: true
+- experiment_id: e32
+  locator: Figure 4D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 4F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 4H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_aortic_root
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (21.2% fat, 0.2% cholesterol)
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 4I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 4J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_apoe_hfd_root
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: constitutively active N153S knock-in (StingN153Sfl/+LysMcre+/-)
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 5A
+  assay: EFO:0920004
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Sting1 (Tmem173)
+      id: ENSMUSG00000024349
+    detail: deletion of exons 3-5 in Tmem173 (Sting-/-)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE336639
+  datasets:
+  - dataset_id: GSE336639
+    repository: GEO
+    use: deposited
+    described_as: NF-kappaB and IRF3 CUT&Tag sequencing in oxLDL-stimulated WT and Sting-/- mouse BMDMs
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE159627
+    repository: GEO
+    use: reused
+    described_as: Publicly available H3K27ac ChIP-seq dataset in mouse macrophages
+    source_kind: repository
+    locatable: true
+- experiment_id: e39
+  locator: Figure 5B
+  assay: UNRESOLVED:dual-luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NF-kappaB
+    detail: pcDNA3.1(+)-6xHis-NF-kappaB transfection in HEK293T cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 5F
+  assay: UNRESOLVED:dual-luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: mouse Zbp1 promoter
+    detail: deletion of predicted NF-kappaB binding Site 2 (-649 to -639, GGGACCTGCC) in pGL3-Zbp1-Luc reporter
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 6A, 6D
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: siRNA-mediated Zbp1 knockdown in BMDMs
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 6B, 6E
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: siRNA-mediated Zbp1 knockdown in BMDMs
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43
+  locator: Figure 6C, 6F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: siRNA-mediated Zbp1 knockdown in BMDMs
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e44
+  locator: Figure 6G, 6J
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: adenoviral full-length mouse Zbp1 overexpression (Ad-Zbp1, 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e45
+  locator: Figure 6H, 6K
+  assay: UNRESOLVED:LDH release cytotoxicity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: adenoviral full-length mouse Zbp1 overexpression (Ad-Zbp1, 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e46
+  locator: Figure 6I, 6L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_bmdm_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: adenoviral full-length mouse Zbp1 overexpression (Ad-Zbp1, 48 h)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e47
+  locator: Figure 7B
+  assay: UNRESOLVED:en face Oil Red O staining
+  design: controlled_laboratory_experiment
+  context_id: ctx_n153s_hfd_aorta
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: tail-vein AAV9-F4/80-shZbp1 macrophage-targeted silencing administered at week 8 of HFD for 4 weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e48
+  locator: Figure 7C
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_n153s_hfd_whole
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: tail-vein AAV9-F4/80-shZbp1 macrophage-targeted silencing administered at week 8 of HFD for 4 weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e49
+  locator: Figure 7D-G
+  assay: UNRESOLVED:serum lipid enzymatic assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_n153s_hfd_serum
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: tail-vein AAV9-F4/80-shZbp1 macrophage-targeted silencing administered at week 8 of HFD for 4 weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e50
+  locator: Figure 7H-J
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_n153s_hfd_root
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: tail-vein AAV9-F4/80-shZbp1 macrophage-targeted silencing administered at week 8 of HFD for 4 weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e51
+  locator: Figure 7K-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_n153s_hfd_root
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Zbp1
+      id: ENSMUSG00000027514
+    detail: tail-vein AAV9-F4/80-shZbp1 macrophage-targeted silencing administered at week 8 of HFD for 4 weeks
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

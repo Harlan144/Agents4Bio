@@ -1,0 +1,1139 @@
+schema_version: '0.4'
+paper_id: PMC13849391
+models:
+- model_id: m_aia
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: rheumatoid arthritis
+      id: MONDO:0008383
+    quote: CD97 expression was next validated in an adjuvant-induced arthritis (AIA) animal model (Fig. 2A).
+- model_id: m_raw_shcd97
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: 'lentivirus-mediated shRNA knockdown (LV-sh Cd97 #sh 1)'
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_scrna
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: synovium
+    id: UBERON:0007616
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  - kind: cell_type
+    label: monocyte
+    id: CL:0000576
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_synovium
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: synovium
+    id: UBERON:0007616
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_mouse_wt_whole
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_wt_ankle
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: ankle joint
+    id: UBERON:0001488
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_wt_tmj
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy:
+  - kind: anatomy
+    label: temporomandibular joint
+    id: UBERON:0003700
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_aia_whole
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_aia
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: null
+- context_id: ctx_mouse_aia_ankle
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_aia
+  anatomy:
+  - kind: anatomy
+    label: ankle joint
+    id: UBERON:0001488
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: null
+- context_id: ctx_mouse_aia_tmj
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_aia
+  anatomy:
+  - kind: anatomy
+    label: temporomandibular joint
+    id: UBERON:0003700
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: null
+- context_id: ctx_mouse_aia_serum
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  model_id: m_aia
+  anatomy:
+  - kind: anatomy
+    label: serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: null
+- context_id: ctx_raw2647
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_raw2647_shcd97
+  taxon: NCBITaxon:10090
+  model_id: m_raw_shcd97
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: not_applicable
+  disease_state: null
+- context_id: ctx_mouse_bmdm
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6J
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 8 weeks
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-F
+  assay: EFO:0008913
+  design: in_silico_reanalysis
+  context_id: ctx_human_scrna
+  reported_n: 6878
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: SDY998
+  datasets:
+  - dataset_id: SDY998
+    repository: ImmPort
+    use: reused
+    described_as: Single-cell RNA-seq dataset of synovial tissues from osteoarthritis and rheumatoid arthritis patients
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1G
+  assay: OBI:0600020
+  design: case_control
+  context_id: ctx_human_synovium
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1H
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_human_synovium
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2B-C
+  assay: UNRESOLVED:clinical arthritis monitoring and morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_whole
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2D
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ankle
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2E
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_tmj
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2F-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ankle
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2I-K
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_tmj
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 2L-M
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_ankle
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 2N-O
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_tmj
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: adjuvant-induced arthritis (CFA and IFA immunization)
+    detail: 50 uL CFA into left hind paw plantar region on day 0 and 25 uL IFA booster at tail base on day 7
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3A
+  assay: UNRESOLVED:gross body size assessment
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3B-C
+  assay: UNRESOLVED:clinical arthritis monitoring and morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 3D
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 3E
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 3F-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 3I-K
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 3L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 3M
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 3N-O
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_serum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 3P-Q
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 3R-S
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 4B-C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: lipopolysaccharide
+        id: CHEBI:16412
+      dose:
+        value: 100
+        unit: ng/mL
+    - action: treatment
+      entity:
+        kind: protein
+        label: IFN-gamma
+        id: ENSMUSG00000055170
+      dose:
+        value: 50
+        unit: ng/mL
+    detail: LPS and IFN-gamma inflammatory stimulation
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 4D, 4G
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: 'lentivirus-mediated shRNA knockdown (LV-sh Cd97 #sh 1)'
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 4E-F, 4H-I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: 'lentivirus-mediated shRNA knockdown (LV-sh Cd97 #sh 1)'
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Supplementary Figure 8C-F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmdm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 5A-B
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: 'lentivirus-mediated shRNA knockdown (LV-sh Cd97 #sh 1)'
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE349465
+  datasets:
+  - dataset_id: GSE349465
+    repository: GEO
+    use: deposited
+    described_as: Bulk RNA-seq of LPS and IFN-gamma stimulated sh Ctrl and sh Cd97 RAW264.7 macrophages
+    source_kind: repository
+    locatable: true
+- experiment_id: e27
+  locator: Figure 5C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: 'lentivirus-mediated shRNA knockdown (LV-sh Cd97 #sh 1)'
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure 5E-F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure 5G-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: LysM-Cre;Cd97fl/fl myeloid-specific conditional knockout of exons 6-9
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: myeloid cell
+          id: CL:0000763
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure 5I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647_shcd97
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 740-Y-P
+    detail: PI3K activator pretreatment for 1 h prior to LPS and IFN-gamma stimulation
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Supplementary Figure 9E
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647_shcd97
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 740-Y-P
+    detail: PI3K activator pretreatment for 1 h prior to LPS and IFN-gamma stimulation
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 5J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647_shcd97
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SB203580
+      id: CHEBI:90705
+    detail: p38 inhibitor pretreatment for 1 h prior to LPS and IFN-gamma stimulation
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure 5K
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_raw2647_shcd97
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SB203580
+      id: CHEBI:90705
+    detail: p38 inhibitor pretreatment for 1 h prior to LPS and IFN-gamma stimulation
+    dose:
+      value: 5
+      unit: uM
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 6B-C
+  assay: UNRESOLVED:clinical arthritis monitoring and morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_whole
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+      - kind: anatomy
+        label: temporomandibular joint
+        id: UBERON:0003700
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 6D
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 6E
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: temporomandibular joint
+        id: UBERON:0003700
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 6F-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Figure 6I-K
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: temporomandibular joint
+        id: UBERON:0003700
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Figure 6L
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40
+  locator: Figure 6M
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: temporomandibular joint
+        id: UBERON:0003700
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41
+  locator: Figure 6N-O
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_ankle
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42
+  locator: Figure 6P-Q
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_aia_tmj
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Adgre5 (Cd97)
+      id: ENSMUSG00000002885
+    detail: intra-articular F4/80 promoter-driven AAV-Cd97 delivery on day 0 of AIA induction
+    dose:
+      label: 3 x 10^10 vg per joint
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: temporomandibular joint
+        id: UBERON:0003700
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

@@ -1,0 +1,607 @@
+schema_version: '0.4'
+paper_id: PMC13834261
+models:
+- model_id: m_den_hcc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: diethylnitrosamine
+      id: CHEBI:34873
+    dose:
+      value: 25
+      unit: mg/kg
+    detail: single i.p. injection at postnatal day 15 in Ptges2flox/flox mice
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: hepatocellular carcinoma
+      id: MONDO:0007256
+    quote: To determine the functional role of mPGES-2 in hepatocarcinogenesis, we employed a chronic diethylnitrosamine (DEN)-induced HCC model [43].
+contexts:
+- context_id: ctx_mouse_phx_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks (2/3 partial hepatectomy)
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_phx_flox
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 10 weeks (2/3 partial hepatectomy)
+  strain_or_population: Ptges2flox/flox
+- context_id: ctx_human_nat_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+- context_id: ctx_human_hcc_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: hepatocellular carcinoma
+    id: MONDO:0007256
+- context_id: ctx_mouse_den_hcc
+  taxon: NCBITaxon:10090
+  model_id: m_den_hcc
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 40 weeks post-DEN
+  strain_or_population: Ptges2flox/flox
+- context_id: ctx_hepa1_6
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  model_system: animal_cell_line
+  sex: female
+  age_or_stage: adult
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: fetal
+- context_id: ctx_npg_hepa1_6_tumor
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: Hepa 1-6
+    id: CVCL_0327
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks (subcutaneous tumor xenograft)
+  strain_or_population: NOD-Prkdcscid Il2rgtm1/Vst (NPG)
+experiments:
+- experiment_id: e01
+  locator: Fig. 1B-F; Fig. S2C-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-GFP-shRNA-Ptges2 knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1G-I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-GFP-shRNA-Ptges2 knockdown
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 2B-I; Fig. S2I-K
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 2K-R; Fig. S2O-Q
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: AAV8-GFP-Ptges2 overexpression
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 3A-D; Fig. S3I
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1509954
+  datasets:
+  - dataset_id: PRJNA1509954
+    repository: SRA
+    use: deposited
+    described_as: RNA-seq of regenerating mouse livers from Flox and Ptges2 HepKO mice at 48 h post-PHx
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD082388
+    repository: iProX
+    use: deposited
+    described_as: Proteomics of regenerating mouse livers from Flox and Ptges2 HepKO mice at 48 h post-PHx
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Fig. S3J-K
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 3E-I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 3J
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: ctx_human_nat_liver
+  reported_n: 116
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 3K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 4A-D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_flox
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 4E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: AAV8-GFP-Ptges2 overexpression
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 4F-J
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Ptges2
+        id: ENSMUSG00000026820
+      detail: hepatocyte-specific AAV8-TBG-GFP-shRNA-Ptges2 knockdown
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Kpna1
+        id: ENSMUSG00000022905
+      detail: GalNAc-si-Kpna1 hepatocyte-targeted knockdown
+      dose:
+        value: 10
+        unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 5A-B
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_hcc_liver
+  reported_n: 151
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 5C-M; Fig. S8F-G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_den_hcc
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: hepatocyte-specific AAV8-TBG-Cre-GFP deletion in Ptges2flox/flox mice
+    delivery:
+      mode: conditional
+      driver:
+        label: AAV8-TBG-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 6A-C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_mouse_den_hcc
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 6D-I
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 6J-N
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: WT mPGES-2 or NLS-tagged mPGES-2 overexpression in Hepa1-6 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 7A-B, 7I
+  assay: EFO:0002692
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1509957
+  datasets:
+  - dataset_id: PRJNA1509957
+    repository: SRA
+    use: deposited
+    described_as: mPGES-2 ChIP-seq in Hepa1-6 cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e19
+  locator: Fig. 7C, 7E-F; Fig. S9D-F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: lentiviral shRNA knockdown in Hepa1-6 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 7D, 7G-H, 7K
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: WT or NLS-tagged mPGES-2 overexpression in Hepa1-6 cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 7J
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+      taxon: NCBITaxon:10090
+    detail: WT or NLS-tagged mPGES-2 overexpression with Ccna1 promoter luciferase reporter
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 8A-I; Fig. S10G-I
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_phx_liver
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: GalNAc-si-Ptges2 hepatocyte-targeted siRNA
+    dose:
+      value: 6
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 8J-L
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepa1_6
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: GalNAc-si-Ptges2 siRNA
+    dose:
+      value: 60
+      unit: nM
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 8M-O
+  assay: UNRESOLVED:subcutaneous tumor xenograft volume and weight assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_npg_hepa1_6_tumor
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Ptges2
+      id: ENSMUSG00000026820
+    detail: GalNAc-si-Ptges2 siRNA
+    dose:
+      value: 1
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
