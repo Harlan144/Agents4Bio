@@ -1,0 +1,884 @@
+schema_version: '0.4'
+paper_id: PMC13180657
+claims:
+- claim_id: PMC13180657.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OrufIscB
+  task:
+    label: human genomic indel editing across ATAAA TAM target sites in HEK293FT cells
+    assay_ref: OBI:0002767
+  comparison_outcome: standalone
+  metrics:
+  - name: active_site_fraction
+    higher_is_better: true
+    method_value: 0.7
+  - name: max_indel_efficiency
+    higher_is_better: true
+    method_value: 8.0
+    unit: '%'
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1c, 1d, Extended Data Fig. 1f
+    quote: To evaluate the robustness and range of the genome editing activity of OrufIscB, we tested OrufIscB with a panel
+      of 20 guides adjacent to the most optimal ATAAA TAM, including 18 additional target sites, and found that it showed
+      detectable indels at 14 out of 20 sites, with efficiencies ranging from 0.2% to 8% (Extended Data Fig. 1f and Supplementary
+      Table 2), a five- to tenfold improvement over the previously reported activity of OgeuIscB14.
+  notes: Among 384 natural IscBs and 6 type II-D Cas9s screened, 10 IscBs and 2 type II-D Cas9s were active in human cells;
+    OrufIscB showed highest indel activity (detectable indels at 14/20 ATAAA TAM sites, 0.2%-8%, 5- to 10-fold higher than
+    OgeuIscB; Fig. 1d n=4).
+- claim_id: PMC13180657.c02
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OrufIscB
+  comparator:
+    kind: method
+    label: SpCas9
+  task:
+    label: minimum effective guide length required for human genomic DNA cleavage at CA2
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: CA2
+      id: ENSG00000104267
+  comparison_outcome: underperforms
+  metrics:
+  - name: minimum_effective_guide_length
+    higher_is_better: true
+    method_value: 13
+    comparator_value: 16
+    unit: nt
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 1e
+    quote: To evaluate the effective guide length of OrufIscB, we tested OrufIscB with guide lengths ranging from 12 nt to
+      28 nt and observed optimal efficiency with 14-15-nt guides (Fig. 1e), with detectable activity using guides as short
+      as 13 nt. This stands in contrast to SpCas9, which optimally uses 18-20-nt guides and does not show activity with guides
+      shorter than 16 nt (Fig. 1e)30.
+  notes: WT OrufIscB cleaves with guides as short as 13 nt (optimal 14-15 nt) vs SpCas9 requiring >=16 nt (optimal 18-20 nt);
+    shorter effective guide length lowers intrinsic sequence specificity (n=3).
+- claim_id: PMC13180657.c03
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: WT OrufIscB
+  task:
+    label: minimum effective guide length for in vitro dsDNA cleavage
+  comparison_outcome: outperforms
+  metrics:
+  - name: minimum_effective_guide_length_in_vitro
+    higher_is_better: true
+    method_value: 16
+    comparator_value: 11
+    unit: nt
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_cell_free
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2f
+    quote: We evaluated the effective guide length of combinations 6 and 12 in vitro and found that they increased the effective
+      guide length to 15 nt and 16 nt, respectively, bringing the effective guide length close to that of SpCas9 in vitro
+      (17 nt) (Fig. 2f and Extended Data Fig.
+  notes: Minimum active guide length in vitro increases from 11 nt (WT OrufIscB) to 14 nt (OrufIscB-REC) and 16 nt (NovaIscB),
+    approaching SpCas9 (17 nt); 2 independent experiments.
+- claim_id: PMC13180657.c04
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: OrufIscB-REC
+  task:
+    label: suppression of truncated-guide (14-17 nt) cleavage at DYNC1H1 in HEK293FT cells
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: DYNC1H1
+      id: ENSG00000197102
+  comparison_outcome: outperforms
+  metrics:
+  - name: indel_rate_14nt_guide
+    higher_is_better: false
+    method_value: 0.4
+    comparator_value: 2.4
+    unit: '%'
+    p_value: 2.0e-05
+    read_from_figure: true
+    approximate: true
+  - name: indel_rate_15nt_guide
+    higher_is_better: false
+    method_value: 1.4
+    comparator_value: 7.5
+    unit: '%'
+    p_value: 5.0e-05
+    read_from_figure: true
+    approximate: true
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2g
+    quote: For the DYNC1H1 guide, the P values are 0.00002 (14 nt), 0.00005 (15 nt), 0.02642 (16 nt) and 0.01150 (17 nt).
+  notes: 'Two-sided t-test NovaIscB vs OrufIscB-REC at DYNC1H1 (n=3): 14 nt p=0.00002, 15 nt p=0.00005, 16 nt p=0.02642, 17
+    nt p=0.01150, while maintaining 20-nt on-target activity (~19%).'
+- claim_id: PMC13180657.c05
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: OrufIscB-REC
+  task:
+    label: suppression of truncated-guide (14-17 nt) cleavage at HPRT1 in HEK293FT cells
+    assay_ref: OBI:0002767
+    target_entity:
+      kind: gene
+      label: HPRT1
+      id: ENSG00000165704
+  comparison_outcome: outperforms
+  metrics:
+  - name: indel_rate_14nt_guide
+    higher_is_better: false
+    method_value: 0.2
+    comparator_value: 0.9
+    unit: '%'
+    p_value: 0.00153
+    read_from_figure: true
+    approximate: true
+  - name: indel_rate_15nt_guide
+    higher_is_better: false
+    method_value: 1.3
+    comparator_value: 4.0
+    unit: '%'
+    p_value: 0.00024
+    read_from_figure: true
+    approximate: true
+  - name: indel_rate_16nt_guide
+    higher_is_better: false
+    method_value: 3.4
+    comparator_value: 3.9
+    unit: '%'
+    p_value: 0.06375
+    read_from_figure: true
+    approximate: true
+  - name: indel_rate_17nt_guide
+    higher_is_better: false
+    method_value: 2.4
+    comparator_value: 3.3
+    unit: '%'
+    p_value: 0.0013
+    read_from_figure: true
+    approximate: true
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 2e, 2g
+    quote: For the HPRT1 guide, the P values are 0.00153 (14 nt), 0.00024 (15 nt), 0.06375 (16 nt) and 0.00130 (17 nt).Source
+      data
+  notes: 'Two-sided t-test NovaIscB vs OrufIscB-REC at HPRT1 (n=3): 14 nt p=0.00153, 15 nt p=0.00024, 16 nt NS p=0.06375,
+    17 nt p=0.00130; 20-nt/14-nt indel ratio reached ~200-fold (Fig. 2e).'
+- claim_id: PMC13180657.c06
+  subject:
+    kind: other
+    label: OrufIscB-REC-swap 49 HNH active site
+    description: HNH endonuclease catalytic domain in the 2.72-A cryo-EM structure of OrufIscB-REC-swap 49 (PDB 9NVU)
+  predicate: binds
+  object:
+    kind: other
+    label: single catalytic magnesium ion via tripartite histidine cluster
+    description: single Mg2+ ion coordinated by three histidines adjacent to an embedded C4 zinc finger
+  direction: present
+  context_id: ctx_cell_free
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 7d, 8b
+    quote: Specifically, the HNH domain of OrufIscB-REC-swap 49 coordinates a single magnesium ion through a tripartite histidine
+      cluster, whereas Cas9 uses an asparagine and an aspartic acid30.
+  notes: Cryo-EM structure at 2.72 A (PDB 9NVU, EMD-49856) resolves up to 20 bp of the guide:target heteroduplex (vs 14 bp
+    in OgeuIscB), an HNH tripartite histidine Mg2+ coordination site with an embedded C4 zinc finger adjacent to H375, and
+    a Cas9-like two-Mg2+ RuvC catalytic site.
+- claim_id: PMC13180657.c07
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: WT OrufIscB
+  task:
+    label: 20-nt guide on-target indel formation and pooled TTISS specificity across human genomic loci
+    assay_ref: OBI:0002767
+  comparison_outcome: outperforms
+  metrics:
+  - name: indel_fold_change_vs_wt
+    higher_is_better: true
+    method_value: 4.5
+    comparator_value: 1.0
+    read_from_figure: true
+    approximate: true
+  - name: pooled_ttiss_off_target_read_pct
+    higher_is_better: false
+    method_value: 9.0
+    comparator_value: 72.0
+    unit: '%'
+    read_from_figure: true
+    approximate: true
+  - name: detected_off_target_site_count
+    higher_is_better: false
+    method_value: 6
+    comparator_value: 10
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e05
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3a-c
+    quote: OrufIscB-REC and NovaIscB also achieved significantly improved specificities with 20-nt guides, with NovaIscB performing
+      the best overall (Fig.
+  notes: Across 6 human loci (Fig. 3a, n=3), NovaIscB yielded 2- to 100-fold higher indel activity than WT OrufIscB (~100-fold
+    vs OgeuIscB); in 4-guide pooled TTISS (Fig. 3b-c), NovaIscB detected 6 OT sites vs 13 for OrufIscB-REC and 10 for WT OrufIscB.
+- claim_id: PMC13180657.c08
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: enOgeuIscB
+  task:
+    label: genome-wide targeting specificity by TTISS across 4 human genomic loci in HEK293FT cells
+  comparison_outcome: outperforms
+  metrics:
+  - name: on_target_ttiss_reads
+    higher_is_better: true
+    method_value: 85.7
+    comparator_value: 22.4
+    unit: '%'
+    p_value: 0.0099
+  - name: off_target_ttiss_reads
+    higher_is_better: false
+    method_value: 14.3
+    comparator_value: 77.6
+    unit: '%'
+    p_value: 0.0099
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e06
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3d, 3e
+    quote: NovaIscB is also significantly more specific than either enOgeuIscB or eIscB (using the more optimal NWRGNA TAM-targeting
+      guides), which both show 77.6% of TTISS reads attributable to off-target activity (Fig. 3e and Supplementary Table 5).
+  notes: 'Individually transfected 4-guide TTISS (n=4 target sites: HPRT1, DYNC1H1, CA2, ANGPTL3; two-sided t-test p=0.00990).
+    NovaIscB also had 1.0-2.9x higher on-target indel activity than enOgeuIscB (Fig. 3d).'
+- claim_id: PMC13180657.c09
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: eIscB
+  task:
+    label: genome-wide targeting specificity by TTISS across 4 human genomic loci in HEK293FT cells
+  comparison_outcome: outperforms
+  metrics:
+  - name: on_target_ttiss_reads
+    higher_is_better: true
+    method_value: 85.7
+    comparator_value: 22.4
+    unit: '%'
+    p_value: 0.01914
+  - name: off_target_ttiss_reads
+    higher_is_better: false
+    method_value: 14.3
+    comparator_value: 77.6
+    unit: '%'
+    p_value: 0.01914
+  significance: significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e06
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3d, 3e
+    quote: NovaIscB is also significantly more specific than either enOgeuIscB or eIscB (using the more optimal NWRGNA TAM-targeting
+      guides), which both show 77.6% of TTISS reads attributable to off-target activity (Fig. 3e and Supplementary Table 5).
+  notes: Individually transfected 4-guide TTISS (n=4 target sites; two-sided t-test p=0.01914). NovaIscB also had 1.6-5.3x
+    higher on-target indel activity than eIscB (Fig. 3d).
+- claim_id: PMC13180657.c10
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: AsCas12f-YHAM
+  task:
+    label: genome-wide targeting specificity by TTISS across human genomic loci in HEK293FT cells
+  comparison_outcome: equivalent
+  metrics:
+  - name: on_target_ttiss_reads
+    higher_is_better: true
+    method_value: 85.7
+    comparator_value: 89.4
+    unit: '%'
+    p_value: 0.70565
+  - name: off_target_ttiss_reads
+    higher_is_better: false
+    method_value: 14.3
+    comparator_value: 10.6
+    unit: '%'
+    p_value: 0.70565
+  significance: not_significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e06
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3d, 3e
+    quote: NovaIscB shows comparable genome-wide targeting specificity to both SpCas9 and AsCas12f-YHAM, with 14.3% of TTISS
+      reads attributable to off-target activity with NovaIscB when averaging across 4 guides, compared with 10.2% for SpCas9
+      and 10.6% for AsCas12f-YHAM, while maintaining similar on-target indel activities for all the editors (Extended Data
+      Fig. 6i).
+  notes: No significant difference in TTISS specificity (n=4 vs n=3 target sites, two-sided t-test p=0.70565); NovaIscB showed
+    8.1-61.3x higher on-target indel activity than AsCas12f-YHAM (Fig. 3d).
+- claim_id: PMC13180657.c11
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB
+  comparator:
+    kind: method
+    label: SpCas9
+  task:
+    label: genome-wide targeting specificity by TTISS across 4 human genomic loci in HEK293FT cells
+  comparison_outcome: equivalent
+  metrics:
+  - name: on_target_ttiss_reads
+    higher_is_better: true
+    method_value: 85.7
+    comparator_value: 89.8
+    unit: '%'
+    p_value: 0.66636
+  - name: off_target_ttiss_reads
+    higher_is_better: false
+    method_value: 14.3
+    comparator_value: 10.2
+    unit: '%'
+    p_value: 0.66636
+  significance: not_significant
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e06
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 3d, 3e
+    quote: NovaIscB shows comparable genome-wide targeting specificity to both SpCas9 and AsCas12f-YHAM, with 14.3% of TTISS
+      reads attributable to off-target activity with NovaIscB when averaging across 4 guides, compared with 10.2% for SpCas9
+      and 10.6% for AsCas12f-YHAM, while maintaining similar on-target indel activities for all the editors (Extended Data
+      Fig. 6i).
+  notes: No significant difference in TTISS specificity (n=4 target sites, two-sided t-test p=0.66636); NovaIscB achieved
+    ~80% of SpCas9 on-target indel efficiency at comparable sites (Fig. 3d).
+- claim_id: PMC13180657.c12
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB with 166-nt truncated ωRNA
+  comparator:
+    kind: method
+    label: NovaIscB with 225-nt WT ωRNA
+  task:
+    label: on-target indel editing and steady-state cellular ωRNA abundance in HEK293FT cells
+    assay_ref: OBI:0002767
+  comparison_outcome: outperforms
+  metrics:
+  - name: relative_cellular_wrna_abundance
+    higher_is_better: true
+    method_value: 4.0
+    comparator_value: 1.0
+    approximate: true
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 4e-g
+    quote: Finally, we combined this shortened 166-nt ωRNA scaffold with the NovaIscB protein and observed robust activity
+      across all guides tested (Fig. 4e). In total, we were able to remove multiple secondary structures, ultimately reducing
+      the size of the ωRNA by 59 nt (Fig. 4f), which yielded improved ωRNA expression levels in human cells by about fourfold
+      compared with the WT ωRNA scaffold (Fig. 4g).
+  notes: Combining 42-nt 5' and 17-nt 3' deletions (166 nt vs 225 nt) maintained or slightly improved NovaIscB indel activity
+    across 6 human loci (Fig. 4e, n=3) and increased cellular ωRNA abundance ~4-fold at DYNC1H1 and HPRT1 (Fig. 4g, n=3).
+- claim_id: PMC13180657.c13
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: NovaIscB / OMEGAoff
+  task:
+    label: computational targetability of human protein-coding genes via NTAAA TAM sites
+  comparison_outcome: standalone
+  metrics:
+  - name: human_genes_targetable_within_500bp_tss
+    higher_is_better: true
+    method_value: 93.0
+    unit: '%'
+  - name: human_genes_targetable_for_cds_knockout
+    higher_is_better: true
+    method_value: 90.0
+    unit: '%'
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_human_in_silico
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5b, Extended Data Fig. 10b
+    quote: Despite the seemingly restrictive NTAAA TAM of OrufIscB, 90% of human genes can theoretically be targeted for gene
+      knockout (Extended Data Fig. 10b) while 93% of human genes can theoretically be targeted for methylation-based knockdown
+      using the flexible targeting window of ±500 bp from the transcription start site for transcriptional repression via
+      epigenome editing (Fig.
+- claim_id: PMC13180657.c14
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OMEGAoff
+  comparator:
+    kind: method
+    label: CRISPRoff-V2.1
+  task:
+    label: targeted transcriptional repression of RHOXF2 and NRL in HEK293FT cells
+    assay_ref: OBI:0000911
+  comparison_outcome: mixed
+  metrics:
+  - name: relative_residual_rhoxf2_expression
+    higher_is_better: false
+    method_value: 0.11
+    comparator_value: 0.08
+    read_from_figure: true
+    approximate: true
+  - name: relative_residual_nrl_expression
+    higher_is_better: false
+    method_value: 0.37
+    comparator_value: 0.56
+    read_from_figure: true
+    approximate: true
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_hek293ft
+  backed_by:
+  - e09
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5d, Extended Data Fig. 10c, 10j
+    quote: We found that OMEGAoff was capable of repressing transcription of all targeted genes to similar levels as CRISPRoff-V2.1
+      as measured by quantitative reverse transcription PCR (RT-qPCR) (Fig. 5d and Extended Data Fig. 10c).
+  notes: OMEGAoff achieved target gene repression comparable to CRISPRoff-V2.1 in HEK293FT cells (RHOXF2, NRL, NP63, PCSK9;
+    n=4), with comparable transcriptome-wide specificity by RNA-seq for CLTA and CALD1 (Extended Data Fig. 10j).
+- claim_id: PMC13180657.c22
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: OMEGAoff
+  comparator:
+    kind: method
+    label: CRISPRoff-V2.1
+  task:
+    label: targeted transcriptional repression of Pcsk9 and Ttr in AML12 mouse hepatocytes
+    assay_ref: OBI:0000911
+  comparison_outcome: outperforms
+  metrics:
+  - name: relative_residual_pcsk9_expression
+    higher_is_better: false
+    method_value: 0.37
+    comparator_value: 0.42
+    read_from_figure: true
+    approximate: true
+  - name: relative_residual_ttr_expression
+    higher_is_better: false
+    method_value: 0.46
+    comparator_value: 0.52
+    read_from_figure: true
+    approximate: true
+  significance: not_reported
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  context_id: ctx_aml12
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5d
+    quote: We found that OMEGAoff was capable of repressing transcription of all targeted genes to similar levels as CRISPRoff-V2.1
+      as measured by quantitative reverse transcription PCR (RT-qPCR) (Fig. 5d and Extended Data Fig. 10c).
+  notes: OMEGAoff achieved comparable or slightly stronger repression than CRISPRoff-V2.1 for Pcsk9 and Ttr in AML12 cells
+    (n=4).
+- claim_id: PMC13180657.c15
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FABP4
+      id: ENSG00000170323
+    detail: OMEGAoff epigenetic silencing targeting FABP4 promoter
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: DNA methylation process attribute
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: FABP4
+      id: ENSG00000170323
+  direction: increase
+  context_id: ctx_hek293ft
+  comparison:
+    type: two_group
+    comparator:
+      label: AAVS1-targeting control ωRNA in HEK293FT cells
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 10e
+    quote: We then performed bisulfite sequencing on the targeted FABP4 promoter region and observed elevated DNA methylation
+      levels compared with a control (AAVS1 targeting) ωRNA at CpG sites in the FABP4 promoter region (Extended Data Fig.
+      10e), suggesting that the observed repression is due to OMEGAoff-mediated methylation in this region.
+  notes: Bisulfite sequencing (n=3) showed elevated CpG methylation at two FABP4 promoter sites (~31% vs ~10% and ~18% vs
+    ~2%), accompanied by durable repression of FABP4 and ASCL1 up to 21 days post-transfection (Extended Data Fig. 10f).
+- claim_id: PMC13180657.c16
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: AAV8-delivered OMEGAoff epigenetic silencing targeting Pcsk9 promoter
+  predicate: decreases
+  object:
+    kind: rna
+    label: Pcsk9
+    id: ENSMUSG00000044254
+  direction: decrease
+  context_id: ctx_aml12
+  comparison:
+    type: two_group
+    comparator:
+      label: Rosa26-targeting control AAV8-OMEGAoff in AML12 cells
+    time:
+      value: 1
+      unit: weeks
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  magnitude: ~2-fold reduction
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5f
+    quote: We transduced AML12 cells, a mouse hepatocyte line, with various volumes of AAV and found that both ωRNAs enabled
+      twofold repression of Pcsk9 expression as measured by RT-qPCR (Fig. 5f and Supplementary Table 7).
+  notes: Both Pcsk9-targeting ωRNAs yielded ~2-fold Pcsk9 mRNA reduction in AML12 mouse hepatocytes across 5-40 uL AAV volumes
+    (n=3 replicate transductions).
+- claim_id: PMC13180657.c17
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: AAV8-delivered OMEGAoff epigenetic silencing targeting Pcsk9 promoter
+  predicate: decreases
+  object:
+    kind: protein
+    label: Pcsk9
+    id: ENSMUSG00000044254
+  direction: decrease
+  context_id: ctx_aml12
+  comparison:
+    type: two_group
+    comparator:
+      label: Rosa26-targeting control AAV8-OMEGAoff in AML12 cells
+    time:
+      value: 1
+      unit: weeks
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5g, Extended Data Fig. 10i
+    quote: In addition, both the pro-PCSK9 and mature PCSK9 protein levels were significantly decreased as measured by western
+      blot, indicating that repression of target genes by AAV-delivered OMEGAoff can yield functional outcomes (Fig. 5g and
+      Extended Data Fig. 10i).
+  notes: Western blot showed significant decrease in both pro-PCSK9 and mature PCSK9 protein (~50-65% reduction in Extended
+    Data Fig. 10i) across 5-40 uL AAV volumes.
+- claim_id: PMC13180657.c18
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: single-vector AAV8-OMEGAoff hepatic Pcsk9 epigenetic silencing (2e11 viral particles)
+  predicate: decreases
+  object:
+    kind: protein
+    label: Pcsk9
+    id: ENSMUSG00000044254
+  direction: decrease
+  context_id: ctx_mouse_serum
+  comparison:
+    type: time_course
+    comparator:
+      label: uninjected, PBS-treated, and Rosa26-targeting control mice
+    time:
+      min: 3
+      max: 24
+      unit: weeks
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5h, 5i
+    quote: Beginning at 3 weeks postinjection, we observed a significant decrease in serum PCSK9 levels in mice receiving
+      the Pcsk9-targeting guide compared with uninjected, PBS-treated and Rosa26-targeting controls (Fig. 5i). This decrease
+      persisted over the 6-month observation period (Fig. 5i and Supplementary Table 7).
+  notes: 'Serum PCSK9 ELISA in male C57BL/6 mice (n=4/condition in Fig. 5i; see discrepancy d02): both Pcsk9-targeting guides
+    significantly lowered serum PCSK9 from week 3 through week 24 (~70 vs ~150-185 ug/mL at 24w).'
+- claim_id: PMC13180657.c19
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: single-vector AAV8-OMEGAoff hepatic Pcsk9 epigenetic silencing (2e11 viral particles)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: total cholesterol measurement
+    id: EFO:0004574
+  direction: decrease
+  context_id: ctx_mouse_serum
+  comparison:
+    type: time_course
+    comparator:
+      label: uninjected, PBS-treated, and Rosa26-targeting control mice
+    time:
+      min: 4
+      max: 24
+      unit: weeks
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Fig. 5h, 5i
+    quote: Similarly, we observed a significant decrease in serum cholesterol levels beginning 4 weeks after injection that
+      persisted for the duration of the study, achieving a similar range of reduction compared with clinical outcomes of PCSK9
+      monoclonal antibodies40 (Fig. 5i).
+  notes: 'Serum total cholesterol in male C57BL/6 mice (n=4/condition): both Pcsk9-targeting guides significantly lowered
+    total cholesterol from week 4 through week 24 (~130 vs ~195 mg/dL).'
+- claim_id: PMC13180657.c20
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: single-vector AAV8-OMEGAoff hepatic Pcsk9 epigenetic silencing (2e11 viral particles)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: bilirubin measurement
+    id: EFO:0004570
+  direction: 'null'
+  context_id: ctx_mouse_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected, PBS-treated, and Rosa26-targeting control mice
+    time:
+      value: 24
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 10k
+    quote: To evaluate the toxicity of OMEGAoff, we measured the serum total bilirubin and alanine aminotransferase (ALT)
+      levels at the 6-month time point. We did not observe significant changes in the Pcsk9-targeting mice compared with the
+      uninjected, PBS-treated and Rosa26-targeting controls (Extended Data Fig. 10k).
+  notes: No significant change in serum total bilirubin (~0.20-0.27 mg/dL across all 5 groups, n=4/group) at 6 months post-injection.
+- claim_id: PMC13180657.c21
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Pcsk9
+      id: ENSMUSG00000044254
+    detail: single-vector AAV8-OMEGAoff hepatic Pcsk9 epigenetic silencing (2e11 viral particles)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: blood alanine transaminase amount
+    id: OBA:VT0001573
+  direction: 'null'
+  context_id: ctx_mouse_serum
+  comparison:
+    type: two_group
+    comparator:
+      label: uninjected, PBS-treated, and Rosa26-targeting control mice
+    time:
+      value: 24
+      unit: weeks
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 10k
+    quote: To evaluate the toxicity of OMEGAoff, we measured the serum total bilirubin and alanine aminotransferase (ALT)
+      levels at the 6-month time point. We did not observe significant changes in the Pcsk9-targeting mice compared with the
+      uninjected, PBS-treated and Rosa26-targeting controls (Extended Data Fig. 10k).
+  notes: No significant change in serum ALT (~40-43 U/L across all 5 groups, n=4/group) at 6 months post-injection.
+discrepancies:
+- discrepancy_id: d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Fig. 5h
+    quote: On the basis of these results, we intravenously injected mice with AAVs encoding OMEGAoff with either the Pcsk9-
+      or Rosa26-targeting guides at a dosage of 2 × 1011 total viral particles per animal and collected blood samples to isolate
+      serum for measuring PCSK9 protein and cholesterol levels (Fig. 5h).
+  - locator:
+      section: Methods
+    quote: The AAV vectors, including Rosa26 targeting and two Pcsk9-targeting ωRNAs, were intravitreally injected into mice
+      at a dosage of 2 × 1011 total viral particles per animal.
+  claim_ids:
+  - PMC13180657.c18
+  - PMC13180657.c19
+- discrepancy_id: d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Fig. 5i
+    quote: The error bars denote s.d.; n = 4 animals for each condition across all time points.Source data
+  - locator:
+      section: Methods
+    quote: Five mice were injected for each condition.
+  claim_ids:
+  - PMC13180657.c18
+  - PMC13180657.c19
+  - PMC13180657.c20
+  - PMC13180657.c21

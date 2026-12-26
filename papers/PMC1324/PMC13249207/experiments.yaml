@@ -1,0 +1,473 @@
+schema_version: '0.4'
+paper_id: PMC13249207
+models:
+- model_id: m_kras_luad
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: endogenous lsl-KrasG12D/+ gain-of-function mutation activated by intranasal AdCRE
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: lung epithelium
+      id: UBERON:0000115
+  models_disease:
+  - disease:
+      kind: disease
+      label: lung adenocarcinoma
+      id: MONDO:0005061
+    quote: To investigate the functional effects of necrosome signaling, we explored its role in tumor progression and its influence on the immune microenvironment using two well-controlled mouse models of LUAD.
+- model_id: m_kp_cas9_luad
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Kras
+      id: ENSMUSG00000030265
+    detail: lsl-KrasG12D/+ activated by intratracheal AAV9-CRE
+  - action: knockout
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+    detail: Tp53fl/fl deleted by intratracheal AAV9-CRE
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: lung
+      id: UBERON:0002048
+  models_disease:
+  - disease:
+      kind: disease
+      label: lung adenocarcinoma
+      id: MONDO:0005061
+    quote: The loxP-flanked p53 mice were used to model a more aggressive phenotype, mimicking that of human patients with LUAD.
+contexts:
+- context_id: ctx_human_tum_paired
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_cptac
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+- context_id: ctx_human_lehtio_meta
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+- context_id: ctx_human_tcga_paired
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_human_tcga_luad
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+- context_id: ctx_human_tracerx_luad
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+- context_id: ctx_mouse_kras
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_kras_luad
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-8 weeks at induction; analyzed at 19 weeks postinfection
+  disease_state: null
+- context_id: ctx_mouse_healthy
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_kp_cas9
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  model_id: m_kp_cas9_luad
+  strain_or_population: C57BL/6J; Rosa26-LSL-Cas9-P2A-EGFP
+  sex: mixed
+  age_or_stage: 8-10 weeks at induction; analyzed at 16 weeks postinfection
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Fig. 1A-B
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_tum_paired
+  reported_n: 11
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1C
+  assay: OBI:0000615
+  design: retrospective_cohort
+  context_id: ctx_human_cptac
+  reported_n: 101
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: CPTAC-LUAD
+  datasets:
+  - dataset_id: CPTAC-LUAD
+    use: reused
+    described_as: CPTAC-LUAD proteomics and overall survival clinical data via LinkedOmicsKB
+    source_kind: consortium
+    locatable: true
+- experiment_id: e03
+  locator: fig. S1A
+  assay: OBI:0000615
+  design: meta_analysis
+  context_id: ctx_human_lehtio_meta
+  reported_n: 243
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1D; fig. S3A-B; fig. S4A
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_human_tcga_paired
+  reported_n: 58
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD paired tumor and matched normal RNA-seq RSEM expression matrix
+    source_kind: consortium
+    locatable: true
+- experiment_id: e05
+  locator: Fig. 1E-F; fig. S1B-C; fig. S4B
+  assay: OBI:0001271
+  design: retrospective_cohort
+  context_id: ctx_human_tcga_luad
+  reported_n: 515
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD primary tumor RNA-seq RSEM expression, clinical stage, and survival data
+    source_kind: consortium
+    locatable: true
+- experiment_id: e06
+  locator: Results (SNV analysis)
+  assay: EFO:0005396
+  design: cross_sectional
+  context_id: ctx_human_tcga_luad
+  reported_n: 513
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD MC3 somatic variant calls and RNA-seq expression
+    source_kind: consortium
+    locatable: true
+- experiment_id: e07
+  locator: table S1
+  assay: OBI:0000537
+  design: cross_sectional
+  context_id: ctx_human_tcga_luad
+  reported_n: 526
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: table S1
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD GISTIC copy number variation calls and RNA-seq expression
+    source_kind: consortium
+    locatable: true
+- experiment_id: e08
+  locator: Fig. 2A-D; figs. S2-S3
+  assay: OBI:0000634
+  design: cross_sectional
+  context_id: ctx_human_tcga_luad
+  reported_n: 454
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD DNA methylation beta values and matched RNA-seq expression
+    source_kind: consortium
+    locatable: true
+- experiment_id: e09
+  locator: fig. S4C-E
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_tum_paired
+  reported_n: 25
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 3A-C
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kras
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ripk3
+      id: ENSMUSG00000022221
+    detail: constitutive whole-body Ripk3-/- deletion
+    delivery:
+      mode: germline
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 3D-M; fig. S5
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kras
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ripk3
+      id: ENSMUSG00000022221
+    detail: constitutive whole-body Ripk3-/- deletion
+    delivery:
+      mode: germline
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: fig. S6
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_healthy
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ripk3
+      id: ENSMUSG00000022221
+    detail: constitutive whole-body Ripk3-/- deletion
+    delivery:
+      mode: germline
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 4A-B
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kp_cas9
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ripk3
+      id: ENSMUSG00000022221
+    detail: tumor-specific CRISPR-Cas9 deletion via intratracheal AAV9-CRE-sgRipk3
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 4C; fig. S7
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kp_cas9
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: AAV9-CRE-sgLacZ control editing
+      description: intratracheal AAV9 expressing CRE and control sgRNA targeting LacZ in Rosa26-LSL-Cas9 mice
+    detail: GFP-positive Cas9-activated control lesions versus GFP-negative lesions
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 4D-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_kp_cas9
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ripk3
+      id: ENSMUSG00000022221
+    detail: tumor-specific CRISPR-Cas9 deletion via intratracheal AAV9-CRE-sgRipk3
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 5A; fig. S8A-C,E
+  assay: OBI:0001271
+  design: cross_sectional
+  context_id: ctx_human_tcga_luad
+  reported_n: 258
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD upper vs lower quartile RIPK3 RNA-seq differential expression and GSEA
+    source_kind: consortium
+    locatable: true
+- experiment_id: e17
+  locator: Fig. 5B; fig. S8C-D,F
+  assay: OBI:0001271
+  design: cross_sectional
+  context_id: ctx_human_tracerx_luad
+  reported_n: 217
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 5C
+  assay: UNRESOLVED:immune cell deconvolution
+  design: cross_sectional
+  context_id: ctx_human_tcga_luad
+  reported_n: 258
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: TCGA-LUAD
+  datasets:
+  - dataset_id: TCGA-LUAD
+    use: reused
+    described_as: TCGA-LUAD Danaher immune cell deconvolution from RNA-seq
+    source_kind: consortium
+    locatable: true
+- experiment_id: e19
+  locator: Fig. 5D
+  assay: UNRESOLVED:immune cell deconvolution
+  design: cross_sectional
+  context_id: ctx_human_tracerx_luad
+  reported_n: 217
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
