@@ -1,0 +1,125 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC10787671
+claims_sha256: bae269ca89fb1fea891dbb89bd4ab9ce72e07f2c61dc954058da0d86081d01c4
+claims_content_sha256: 57e32d803834ed821f2ac2297585801706157b2f55d8ea1bb6a7457e0be9dfec
+experiments_sha256: c804dc9c58c85b5ba2c738a2ae68e5a44cb1c09d7a21c859f9d33a58b6d5413f
+provenance:
+  reviewer: Harlan144
+  reviewer_id: 27825556
+  model: gemini-flash
+  reviewed_at: '2026-12-26'
+verdicts:
+- claim_id: PMC10787671.c17
+  verdict: cannot_check
+  note: >-
+    The claim reports quantitative statistics (HR 0.45, 95% CI 0.23–0.91) for
+    HL score 3 vs 0–1 in the >= 24 to < 36 months interval from Supplementary
+    Table S1, which is in an external supplementary file not included in the
+    available paper text or figures. The main text only states that the
+    strongest effect of the HL score on RFS was observed in that interval
+    without specifying score 3 or reporting numerical HRs or CIs.
+- claim_id: PMC10787671.c10
+  verdict: agrees
+  quote: "3 p 72 177 0.66 0.47–0.92 0.84 0.67–1.06 0.66 0.47–0.93 0.72 0.57–0.90"
+  where: Results; Table 3; Figure 2b
+  note: >-
+    Table 3 reports 177 deaths and a univariate all-cause death HR of 0.84
+    (95% CI 0.67–1.06) for HL score 3 vs 0–1; the interval includes 1.0 despite
+    a general Results sentence describing all score categories as having
+    significantly lower crude and adjusted HRs.
+- claim_id: PMC10787671.c12
+  verdict: agrees
+  quote: >-
+    Compared to participants with an HL 0–1 (least healthy), the HL 4 (most
+    healthy) category had a crude HR for recurrence of 0.51 (95% CI 0.32–0.81)
+    and an adjusted HR for recurrence of 0.51 (95% CI 0.31–0.83), with sex, age,
+    and educational level included in the multivariate model.
+  where: Results; Table 3; Figure 2a
+  note: >-
+    Matches Results prose and Table 3 (24 recurrences, crude HR 0.51, 95% CI
+    0.32–0.81) and is consistent with the Figure 2a Kaplan–Meier curve.
+- claim_id: PMC10787671.c24
+  verdict: different_form
+  quote: >-
+    We analyzed the rectal cancer group separately, including a covariate for
+    radiotherapy in the Cox model. Participants had received a total dose of
+    either 25 Gy (80% of those treated with neoadjuvant RT) or 50,4 Gy. We coded
+    a categorical variable with three levels (0 = no RT, 1 = 25 Gy, 2 = 50.4
+    Gy), and tested it in a Cox model for rectal cases only. The p-value of the
+    RT-covariate was non-significant.
+  where: Results; Sensitivity analysis
+  note: >-
+    The Sensitivity analysis section reports a non-significant p-value for the
+    three-level neoadjuvant RT covariate (0 = no RT, 1 = 25 Gy, 2 = 50.4 Gy) in
+    a rectal-cancer-only Cox model within the RFS sensitivity-analysis context
+    (Methods models oncological treatment as a potential mediator of RFS),
+    though this paragraph does not explicitly name RFS versus OS or restate the
+    adjustment covariates.
+- claim_id: PMC10787671.c28
+  verdict: agrees
+  quote: >-
+    When including the individual score components as covariates in a
+    multivariate Cox regression analysis, only smoking, and exercise were
+    significantly associated with a reduced HR of CRC recurrence and death
+    (Table S3).
+  where: Results; Sensitivity analysis
+- claim_id: PMC10787671.c03
+  verdict: agrees
+  quote: >-
+    There were 542 deaths among 1098 participants during a median follow-up
+    time of 6.3 years (Fig. 2).
+  where: Results; Figure 2b
+- claim_id: PMC10787671.c06
+  verdict: agrees
+  quote: >-
+    The crude and adjusted HRs of recurrence and death were significantly lower
+    than the reference for all score categories above the reference.
+  where: Results; Table 3; Figure 2b
+  note: >-
+    Table 3 reports 164 deaths and a univariate all-cause death HR of 0.70 for
+    HL score 2 vs 0–1 (printed 95% CI 0.55–0.67 excludes its own point
+    estimate and was omitted in the claim), consistent with the Results prose
+    and Figure 2b.
+- claim_id: PMC10787671.c27
+  verdict: cannot_check
+  note: >-
+    The claim reports quantitative statistics (HR 0.71, 95% CI 0.54–0.94) for
+    exercise >= 150 min/week on recurrence-free survival from Supplementary Table
+    S3, which is in an external supplementary file not included in the available
+    paper text or figures. The main text only states qualitatively that exercise
+    was significantly associated with a reduced HR of CRC recurrence and death.
+- claim_id: PMC10787671.c34
+  verdict: conflicts
+  quote: >-
+    When including the individual score components as covariates in a
+    multivariate Cox regression analysis, only smoking, and exercise were
+    significantly associated with a reduced HR of CRC recurrence and death
+    (Table S3).
+  where: Results; Sensitivity analysis
+  note: >-
+    The claim sets direction to decrease for recurrence-free survival, which
+    conflicts with the paper text stating that exercise was significantly
+    associated with a reduced HR of CRC recurrence (increased recurrence-free
+    survival), and contradicts the claim's positively_associated_with predicate
+    and HR of 0.71 (< 1.0). Additionally, Supplementary Table S3 containing the
+    exact HR and 95% CI is not present in the available text or figures.
+- claim_id: PMC10787671.c31
+  verdict: agrees
+  quote: >-
+    Sex, age, and level of education were all significantly associated with OS,
+    but not RFS.
+  where: Results; Sensitivity analysis
+- claim_id: PMC10787671.c18
+  verdict: agrees
+  quote: >-
+    We found no significant interaction effects between the HL score and cancer
+    stage (p-value: 0.39), tumor location (p-value 0.68), and oncological
+    treatment (p-value:0.66) when using the Wald test in the RFS analysis, A
+    complete cases-only analysis was performed, excluding all cases with missing
+    values in score components.
+  where: Results; Sensitivity analysis
