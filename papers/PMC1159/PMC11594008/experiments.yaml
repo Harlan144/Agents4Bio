@@ -1,0 +1,321 @@
+schema_version: '0.4'
+paper_id: PMC11594008
+models:
+- model_id: p
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: congenital protein C deficiency
+      id: MONDO:0019145
+    sentence_sha256: 5d1771a1166c29525267b077b6c931bf92c42b5962e7a34deb8d1007bbbaeb39
+    short_anchor: homozygous PC-deficient mice
+- model_id: ph
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+    detail: heterozygous null allele
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: double
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+  - action: knockout
+    entity:
+      kind: gene
+      label: F8
+      id: ENSMUSG00000031196
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: congenital protein C deficiency
+      id: MONDO:0019145
+    sentence_sha256: 5d1771a1166c29525267b077b6c931bf92c42b5962e7a34deb8d1007bbbaeb39
+    short_anchor: homozygous PC-deficient mice
+- model_id: fv
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: F8
+      id: ENSMUSG00000031196
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: mutant
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: neonatal
+  model_id: p
+- context_id: rescued
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: birth to day 30
+  model_id: double
+- context_id: carrier
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: six weeks
+  model_id: ph
+- context_id: deficient
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: six weeks
+  model_id: double
+- context_id: bleeding
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: postnatal follow-up
+  model_id: double
+- context_id: reference
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: postnatal follow-up
+  model_id: fv
+- context_id: lung
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: postnatal follow-up
+  model_id: p
+- context_id: liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: postnatal follow-up
+  model_id: p
+experiments:
+- experiment_id: e01
+  locator: Figure 4B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: mutant
+  reported_n: '13'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e02
+  locator: Figure 4B
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: rescued
+  reported_n: 10 double-null and 13 Proc-null mice
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: F8
+      id: ENSMUSG00000031196
+- experiment_id: e03
+  locator: Figure 4C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: carrier
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+    detail: heterozygous null allele
+- experiment_id: e04
+  locator: Figure 4C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: deficient
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e05
+  locator: Figure 4D
+  assay: UNRESOLVED:factor V activity assay
+  design: controlled_laboratory_experiment
+  context_id: carrier
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+    detail: heterozygous null allele
+- experiment_id: e06
+  locator: Figure 4D
+  assay: UNRESOLVED:factor V activity assay
+  design: controlled_laboratory_experiment
+  context_id: deficient
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e07
+  locator: Figure 4E
+  assay: UNRESOLVED:factor VIII activity assay
+  design: controlled_laboratory_experiment
+  context_id: carrier
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+    detail: heterozygous null allele
+- experiment_id: e08
+  locator: Figure 4E
+  assay: UNRESOLVED:factor VIII activity assay
+  design: controlled_laboratory_experiment
+  context_id: deficient
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e09
+  locator: Figure 4F
+  assay: OBI:0000820
+  design: controlled_laboratory_experiment
+  context_id: carrier
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Proc
+      id: ENSMUSG00000024386
+    detail: heterozygous null allele
+- experiment_id: e10
+  locator: Figure 4F
+  assay: OBI:0000820
+  design: controlled_laboratory_experiment
+  context_id: deficient
+  reported_n: 5 to 10 per the panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e11
+  locator: Figure 5A
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: liver
+  reported_n: representative image, total not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e12
+  locator: Figure 5A
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: lung
+  reported_n: representative image, total not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e13
+  locator: Figure 5C
+  assay: UNRESOLVED:bleeding assay
+  design: controlled_laboratory_experiment
+  context_id: bleeding
+  reported_n: 3 to 7 per panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e14
+  locator: Figure 5D
+  assay: UNRESOLVED:bleeding assay
+  design: controlled_laboratory_experiment
+  context_id: bleeding
+  reported_n: 3 to 7 per panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e15
+  locator: Figure 5C
+  assay: UNRESOLVED:bleeding assay
+  design: controlled_laboratory_experiment
+  context_id: reference
+  reported_n: 3 to 7 per panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e16
+  locator: Figure 5D
+  assay: UNRESOLVED:bleeding assay
+  design: controlled_laboratory_experiment
+  context_id: reference
+  reported_n: 3 to 7 per panel legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited

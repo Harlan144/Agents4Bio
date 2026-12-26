@@ -1,0 +1,366 @@
+schema_version: '0.4'
+paper_id: PMC11513813
+models:
+- model_id: dpm
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nf2
+      id: ENSMUSG00000009073
+  - action: knockout
+    entity:
+      kind: gene
+      label: Trp53
+      id: ENSMUSG00000059552
+  delivery:
+    mode: conditional
+    driver:
+      label: conditional mesothelial deletion
+  models_disease:
+  - disease:
+      kind: disease
+      label: pleural mesothelioma
+      id: MONDO:0003308
+    sentence_sha256: b085e71467cc0429795123cf566b998686548c2530e2e9b7df0ece7a2f481bf2
+    short_anchor: the development of mesothelioma
+contexts:
+- context_id: first_lung
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 12 weeks
+  model_id: dpm
+- context_id: first_heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 12 weeks
+  model_id: dpm
+- context_id: first_survival
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 4 weeks at baseline, longitudinal follow-up
+  model_id: dpm
+- context_id: normal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: mesothelium
+    id: UBERON:0001136
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: normal mesothelium
+- context_id: graft
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: subcutaneous tissue
+    id: UBERON:0002072
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: established xenografts followed for 20 days
+  host_taxon: NCBITaxon:10090
+  cell_line:
+    kind: cell_line
+    label: NCI-H2052
+    id: CVCL_1518
+- context_id: follow
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 5 weeks at treatment, longitudinal follow-up
+  model_id: dpm
+- context_id: second_lung
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 13 weeks
+  model_id: dpm
+- context_id: second_heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 13 weeks
+  model_id: dpm
+experiments:
+- experiment_id: e01
+  locator: Figure 5C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: first_lung
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e02
+  locator: Figure 5B
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: first_lung
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e03
+  locator: Figure 5B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: first_lung
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e04
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: first_heart
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e05
+  locator: Figure 5B
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: first_heart
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e06
+  locator: Figure 5B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: first_heart
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e07
+  locator: Figure 5E
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: first_survival
+  reported_n: 4 to 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e08
+  locator: Figure S5B–F
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: normal
+  reported_n: not reported for this comparison
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e09
+  locator: Figure 6H
+  assay: UNRESOLVED:tumor size measurement
+  design: controlled_laboratory_experiment
+  context_id: graft
+  reported_n: 5 to 6 tumors per group, legend also gives 5 to 8 per group
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e10
+  locator: Figure 6I
+  assay: UNRESOLVED:tumor mass measurement
+  design: controlled_laboratory_experiment
+  context_id: graft
+  reported_n: 5 to 6 tumors per group, legend also gives 5 to 8 per group
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e11
+  locator: Figure S6B–C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: graft
+  reported_n: not reported for this comparison
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: subcutaneous tissue
+        id: UBERON:0002072
+- experiment_id: e12
+  locator: Figure 7B
+  assay: UNRESOLVED:body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: follow
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
+- experiment_id: e13
+  locator: Figure 7F
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: follow
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
+- experiment_id: e14
+  locator: Figure 7D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: second_lung
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
+- experiment_id: e15
+  locator: Figure 7C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: second_lung
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
+- experiment_id: e16
+  locator: Figure 7E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: second_heart
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
+- experiment_id: e17
+  locator: Figure 7C
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: second_heart
+  reported_n: 5 to 7 animals per group in the legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Hippo pathway therapy for diffuse pleural mesothelioma
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: pleural cavity
+        id: UBERON:0002402
