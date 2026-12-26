@@ -1,0 +1,411 @@
+schema_version: '0.4'
+paper_id: PMC12014897
+models:
+- model_id: loss
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+  delivery:
+    mode: conditional
+    driver:
+      label: Albumin-Cre
+      cell_type:
+      - kind: cell_type
+        label: Hepatocyte
+        id: CL:0000182
+  models_disease:
+  - disease:
+      kind: disease
+      label: Hepatocellular carcinoma
+      id: MONDO:0007256
+    short_anchor: To investigate the role of
+    sentence_sha256: 21196f88b89e6c7e2812057bd299be9e7d1e18324f49d62be69ae0f7bdb66ea8
+contexts:
+- context_id: paired
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: Hepatocellular carcinoma
+    id: MONDO:0007256
+  strain_or_population: Liver cancer associated with steatotic liver disease
+- context_id: data
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: Hepatocellular carcinoma
+    id: MONDO:0007256
+  strain_or_population: Steatotic liver disease
+- context_id: diet
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: loss
+  strain_or_population: HFHC cohort
+- context_id: dual
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  model_id: loss
+  strain_or_population: DEN plus HFHC cohort
+experiments:
+- experiment_id: blot
+  locator: Figure 1A
+  assay: OBI:0000854
+  context_id: paired
+  design: case_control
+  reported_n: 9
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: stain
+  locator: Figure 1B
+  assay: OBI:0001986
+  context_id: paired
+  design: case_control
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: qp
+  locator: Supplementary Figure 1A
+  assay: OBI:0000893
+  context_id: paired
+  design: case_control
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: corr
+  locator: Figure 3I
+  assay: OBI:0001986
+  context_id: paired
+  design: cross_sectional
+  reported_n: 15
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: geo
+  locator: Supplementary Figure 1B
+  assay: UNRESOLVED:transcriptome analysis
+  context_id: data
+  design: in_silico_reanalysis
+  reported_n: 53 tumor and 74 non-tumor samples
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Tumor versus nonmalignant liver expression profiles
+    source_kind: repository
+    repository: GEO
+    dataset_id: GSE164760
+    locatable: true
+- experiment_id: dietblood
+  locator: Figure 1E
+  assay: UNRESOLVED:serum protein assay
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: 12 deficient and 14 controls
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: diettum
+  locator: Figure 1G
+  assay: UNRESOLVED:gross tumor examination
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: 12 deficient and 14 controls
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dietki
+  locator: Figure 1H
+  assay: OBI:0001986
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dietdamage
+  locator: Supplementary Figure 2C
+  assay: UNRESOLVED:serum enzyme assay
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: mass
+  locator: Supplementary Figure 2B
+  assay: UNRESOLVED:tissue weighing
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dualblood
+  locator: Figure 1J
+  assay: UNRESOLVED:serum protein assay
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 12 deficient and 13 controls
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dualtum
+  locator: Figure 1L
+  assay: UNRESOLVED:gross tumor examination
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 12 deficient and 13 controls
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dualki
+  locator: Figure 1M
+  assay: OBI:0001986
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: dualdamage
+  locator: Supplementary Figure 2D
+  assay: UNRESOLVED:serum enzyme assay
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: prof
+  locator: Figure 3B-C
+  assay: OBI:0001271
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: flow
+  locator: Figure 3G
+  assay: OBI:0000916
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 12 to 13 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: counts
+  locator: Figure 3H
+  assay: EFO:0022944
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: other
+  locator: Supplementary Figure 4D
+  assay: OBI:0000916
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: rna
+  locator: Figure 5B
+  assay: OBI:0000893
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 12 to 13 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: prot
+  locator: Figure 5B
+  assay: UNRESOLVED:tissue cytokine assay
+  context_id: dual
+  design: controlled_laboratory_experiment
+  reported_n: 12 to 13 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: signal
+  locator: Figure 6C
+  assay: OBI:0000854
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
+- experiment_id: stress
+  locator: Figure 6E
+  assay: OBI:0000854
+  context_id: diet
+  design: controlled_laboratory_experiment
+  reported_n: No exact sample size provided for this panel
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tm6sf2
+      id: ENSMUSG00000036151
