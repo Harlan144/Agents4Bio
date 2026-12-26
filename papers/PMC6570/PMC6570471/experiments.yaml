@@ -1,0 +1,493 @@
+schema_version: '0.4'
+paper_id: PMC6570471
+models:
+- model_id: m_apcmcr
+  taxon: NCBITaxon:7955
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: apc
+      id: ENSDARG00000058868
+    detail: homozygous apcmcr mutation in the mutation cluster region
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: familial adenomatous polyposis
+      id: MONDO:0021055
+    quote: In the FAP apcmcr zebrafish model, we show that ctbp1, but not retinoic acid, regulates cnot3a expression.
+contexts:
+- context_id: ctx_cbioportal
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: cancer
+    id: MONDO:0004992
+- context_id: ctx_tcga_crc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: colon carcinoma
+    id: MONDO:0002032
+- context_id: ctx_zf_wt
+  taxon: NCBITaxon:7955
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryonic (1-2 cell stage to 96 hpf)
+  strain_or_population: TU
+  disease_state: healthy
+- context_id: ctx_zf_apcmcr
+  taxon: NCBITaxon:7955
+  model_id: m_apcmcr
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryonic (1-2 cell stage to 72 hpf)
+  strain_or_population: apcmcr
+  disease_state: null
+- context_id: ctx_encode_hg19
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_fap_human
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colorectal mucosa
+    id: UBERON:0013067
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: UNRESOLVED:cBioPortal somatic mutation database analysis
+  design: in_silico_reanalysis
+  context_id: ctx_cbioportal
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: cBioPortal for Cancer Genomics public tumor and cell line mutation datasets
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e02
+  locator: Figure 2A
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 42
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: cnot3a
+      id: ENSDARG00000007135
+    detail: cnot3a morpholino microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e03
+  locator: Figure 2B
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 75
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: cnot3a
+      id: ENSDARG00000007135
+    detail: cnot3a morpholino microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e04
+  locator: Figure 3A-B
+  assay: UNRESOLVED:zebrafish morphological lordosis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 396
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: cnot3a
+        id: ENSDARG00000007135
+      detail: cnot3a morpholino
+      dose:
+        value: 4
+        unit: ng
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CNOT3
+        id: ENSG00000088038
+        taxon: NCBITaxon:9606
+      detail: wildtype human CNOT3 mRNA
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e05
+  locator: Figure 3B
+  assay: UNRESOLVED:zebrafish morphological lordosis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 220
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: cnot3a
+        id: ENSDARG00000007135
+      detail: cnot3a morpholino
+      dose:
+        value: 4
+        unit: ng
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CNOT3
+        id: ENSG00000088038
+        taxon: NCBITaxon:9606
+      detail: human CNOT3 E20K mutant mRNA
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e06
+  locator: Figure 3B
+  assay: UNRESOLVED:zebrafish morphological lordosis scoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 309
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: cnot3a
+        id: ENSDARG00000007135
+      detail: cnot3a morpholino
+      dose:
+        value: 4
+        unit: ng
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CNOT3
+        id: ENSG00000088038
+        taxon: NCBITaxon:9606
+      detail: human CNOT3 E70K mutant mRNA
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e07
+  locator: Figure 4A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: apc
+      id: ENSDARG00000058868
+    detail: homozygous apcmcr mutation
+- experiment_id: e08
+  locator: Figure 4B, 4D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: 87
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CNOT3
+      id: ENSG00000088038
+      taxon: NCBITaxon:9606
+    detail: wildtype human CNOT3 mRNA microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e09
+  locator: Figure 4C, 4D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: 36
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CNOT3
+      id: ENSG00000088038
+      taxon: NCBITaxon:9606
+    detail: human CNOT3 E20K mutant mRNA microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e10
+  locator: Figure 4C, 4D
+  assay: OBI:0001686
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: 62
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CNOT3
+      id: ENSG00000088038
+      taxon: NCBITaxon:9606
+    detail: human CNOT3 E70K mutant mRNA microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e11
+  locator: Figure 5A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ctbp1
+      id: ENSDARG00000019213
+    detail: ctbp1 morpholino microinjection
+    dose:
+      min: 4
+      max: 6
+      unit: ng
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e12
+  locator: Figure 5B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ctbp1
+      id: ENSDARG00000019213
+    detail: ctbp1 morpholino microinjection
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: embryo
+        id: UBERON:0000922
+- experiment_id: e13
+  locator: Figure 5C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_apcmcr
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: retinoic acid
+      id: CHEBI:26536
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: systemic
+- experiment_id: e14
+  locator: Figure 5D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_zf_wt
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 4-(diethylamino)benzaldehyde
+      id: CHEBI:86194
+    dose:
+      value: 10
+      unit: nM
+    delivery:
+      mode: systemic
+- experiment_id: e15
+  locator: Figure 6
+  assay: EFO:0002692
+  design: in_silico_reanalysis
+  context_id: ctx_encode_hg19
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Previously published CTBP1 ChIP-seq dataset and ENCODE GRCh37 regulatory tracks via UCSC Genome Browser
+    source_kind: consortium
+    locatable: false
+- experiment_id: e16
+  locator: Table 1
+  assay: UNRESOLVED:Ion Torrent AmpliSeq targeted DNA sequencing
+  design: case_series
+  context_id: ctx_fap_human
+  reported_n: 14
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables 2-4
+- experiment_id: e17
+  locator: Discussion
+  assay: UNRESOLVED:cBioPortal TCGA somatic mutation frequency analysis
+  design: in_silico_reanalysis
+  context_id: ctx_cbioportal
+  reported_n: 10967
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA PanCancer Atlas dataset (10,967 samples from 32 studies) queried via cBioPortal
+    source_kind: consortium
+    locatable: false
+- experiment_id: e18
+  locator: Discussion
+  assay: UNRESOLVED:cBioPortal TCGA somatic mutation frequency analysis
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_crc
+  reported_n: 594
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA PanCancer colon cancer subset (594 samples) queried via cBioPortal
+    source_kind: consortium
+    locatable: false
