@@ -1,0 +1,795 @@
+schema_version: '0.4'
+paper_id: PMC13814584
+models:
+- model_id: m_cas9_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: SpCas9
+      description: 'Streptococcus pyogenes Cas9 knock-in transgene at the Rosa26 locus (JAX #026179)'
+    detail: constitutive Cas9 knock-in background for hepatic CRISPR editing
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: To confirm the role of SETDB1 in MCD-induced MASH, we manipulated Setdb1 expression in Cas9 mice.
+- model_id: m_lsl_setdb1_ki
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: CAG-LSL-Setdb1-IRES-mEGFP-PolyA conditional knock-in mouse line
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: To further assess the function of SETDB1 in protecting the liver against MASH, we tested hepatocyte resistance to MASH in SETDB1-overexpressing mice by injecting genetically modified LSL-SETDB1 KI mice with AAV8.TBG-Cre.
+- model_id: m_cas9_setdb1_ko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: AAV-DJ.U6-sgSetdb1 hepatic Setdb1 knockout in Cas9 mice
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: Given that inactivating SETDB1 recapitulated features of MASH, our findings suggested that the SETDB1-ACSL4 pathway represents a promising therapeutic target for MASH.
+- model_id: m_huh7_shsetdb1
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: stable lentiviral shSETDB1-1 knockdown in HuH7 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: metabolic dysfunction-associated steatotic liver disease
+    id: MONDO:0013209
+- context_id: ctx_mouse_wt_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_wt_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  disease_state: healthy
+- context_id: ctx_mouse_cas9_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J Cas9
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  model_id: m_cas9_mouse
+- context_id: ctx_mouse_lsl_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J LSL-SETDB1 KI
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  model_id: m_lsl_setdb1_ki
+- context_id: ctx_mouse_setdb1_ko_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J Cas9
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  model_id: m_cas9_setdb1_ko
+- context_id: ctx_mouse_setdb1_ko_serum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J Cas9
+  sex: mixed
+  age_or_stage: 6-8 weeks
+  model_id: m_cas9_setdb1_ko
+- context_id: ctx_huh7
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: cell line
+  disease_state: null
+- context_id: ctx_huh7_shsetdb1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  cell_line:
+    kind: cell_line
+    label: Huh-7
+    id: CVCL_0336
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: cell line
+  model_id: m_huh7_shsetdb1
+- context_id: ctx_human_rpe
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: cell line
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B, Figure S1A, Dataset S1
+  assay: UNRESOLVED:in vivo CRISPR knockout screen
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 7
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hydrodynamic tail-vein CRISPR-Cas9 epigenetic sgRNA screen under 5-week MCD diet
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1420699
+  datasets:
+  - dataset_id: PRJNA1420699
+    repository: BioProject
+    use: deposited
+    described_as: Murine liver in vivo CRISPR screen and RNA-seq data
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 1C
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_human_liver
+  reported_n: 30
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE207310
+  datasets:
+  - dataset_id: GSE207310
+    repository: GEO
+    use: reused
+    described_as: Human MASLD patient and healthy control liver RNA-seq cohort
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_liver
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: methionine- and choline-deficient diet
+    time:
+      value: 4
+      unit: week
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_hep
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: methionine- and choline-deficient diet
+    time:
+      value: 4
+      unit: week
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_hist
+  locator: Figure 2B-D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_ihc
+  locator: Figure 2C-D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 12
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_wb
+  locator: Figure S1B-C, Figure S3G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lsl_liver
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-specific AAV8.TBG-Cre activation of LSL-SETDB1 knock-in (~3.4-fold)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_hist
+  locator: Figure 2F-H
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lsl_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-specific AAV8.TBG-Cre activation of LSL-SETDB1 knock-in (~3.4-fold)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_ihc
+  locator: Figure 2G-H
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_lsl_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-specific AAV8.TBG-Cre activation of LSL-SETDB1 knock-in (~3.4-fold)
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_wb
+  locator: Figure 3B, Figure 4G, Figure S1E, Figure S2G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_tg
+  locator: Figure 3C-D
+  assay: UNRESOLVED:hepatic triglyceride biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_ihc
+  locator: Figure 3E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_hist
+  locator: Figure 3E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_rnaseq
+  locator: Figure 3F-G, Figure 4A, Figure S2A
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Setdb1
+      id: ENSMUSG00000015697
+    detail: hepatocyte-targeted AAV8.U6-sgSetdb1 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1420699
+  datasets:
+  - dataset_id: PRJNA1420699
+    repository: BioProject
+    use: deposited
+    described_as: Murine liver in vivo CRISPR screen and RNA-seq data
+    source_kind: repository
+    locatable: true
+- experiment_id: e09_cross
+  locator: Figure 3H
+  assay: EFO:0008896
+  design: in_silico_reanalysis
+  context_id: ctx_mouse_cas9_liver
+  reported_n: 34
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1420699
+  datasets:
+  - dataset_id: PRJNA1420699
+    repository: BioProject
+    use: deposited
+    described_as: Murine liver in vivo CRISPR screen and RNA-seq data
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE207310
+    repository: GEO
+    use: reused
+    described_as: Human MASLD patient and healthy control liver RNA-seq cohort
+    source_kind: repository
+    locatable: true
+- experiment_id: e10_pi
+  locator: Figure 4B, Figure S2B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: stable lentiviral shSETDB1-1 knockdown in HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_pi_lip1
+  locator: Figure 4B, Figure S2B
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_shsetdb1
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: liproxstatin-1
+      id: CHEBI:173097
+    dose:
+      value: 2.5
+      unit: uM
+    time:
+      value: 1
+      unit: hour
+    detail: 1 h pretreatment with 2.5 uM Lip-1 prior to RSL3
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_cck8
+  locator: Figure 4C, Figure S2B-C
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: stable lentiviral shSETDB1-1 knockdown in HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_cck8_lip1
+  locator: Figure 4C, Figure S2B-C
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_shsetdb1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: liproxstatin-1
+      id: CHEBI:173097
+    dose:
+      value: 2.5
+      unit: uM
+    time:
+      value: 1
+      unit: hour
+    detail: 1 h pretreatment with 2.5 uM Lip-1 prior to RSL3
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_bodipy
+  locator: Figure 4D-E, Figure S2D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: stable lentiviral shSETDB1-1 knockdown in HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_bodipy_lip1
+  locator: Figure 4D-E, Figure S2D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_shsetdb1
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: liproxstatin-1
+      id: CHEBI:173097
+    dose:
+      value: 2.5
+      unit: uM
+    time:
+      value: 1
+      unit: hour
+    detail: 1 h pretreatment with 2.5 uM Lip-1 prior to RSL3
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_wb_huh7
+  locator: Figure 4F, Figure S2E-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: stable lentiviral shSETDB1-1 knockdown in HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14_acsl4_cck8
+  locator: Figure S3B-D
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_shsetdb1
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: ACSL4
+      id: ENSG00000068366
+    detail: CRISPR sgACSL4 inactivation in SETDB1-deficient HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14_acsl4_bodipy
+  locator: Figure S3E-F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_huh7_shsetdb1
+  reported_n: not_reported
+  reported_unit: independent_culture
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: ACSL4
+      id: ENSG00000068366
+    detail: CRISPR sgACSL4 inactivation in SETDB1-deficient HuH7 cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15_chipseq
+  locator: Figure S2J
+  assay: OBI:0000716
+  design: in_silico_reanalysis
+  context_id: ctx_human_rpe
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: SETDB1
+      id: ENSG00000143379
+    detail: SETDB1 knockout in human RPE cells (GSE113399)
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE113399
+  datasets:
+  - dataset_id: GSE113399
+    repository: GEO
+    use: reused
+    described_as: Published H3K9me3 ChIP-seq data from SETDB1-knockout RPE cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e16_wb
+  locator: Figure 5B, Figure S3H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_setdb1_ko_liver
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Acsl4
+      id: ENSMUSG00000031278
+    detail: concurrent hepatic AAV-DJ.U6-sgSetdb1-sgAcsl4 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_hist
+  locator: Figure 5C-E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_setdb1_ko_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Acsl4
+      id: ENSMUSG00000031278
+    detail: concurrent hepatic AAV-DJ.U6-sgSetdb1-sgAcsl4 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_ihc
+  locator: Figure 5D-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_setdb1_ko_liver
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Acsl4
+      id: ENSMUSG00000031278
+    detail: concurrent hepatic AAV-DJ.U6-sgSetdb1-sgAcsl4 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_alt
+  locator: Figure 5F
+  assay: UNRESOLVED:serum ALT enzymatic assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_setdb1_ko_serum
+  reported_n: 10
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Acsl4
+      id: ENSMUSG00000031278
+    detail: concurrent hepatic AAV-DJ.U6-sgSetdb1-sgAcsl4 CRISPR knockout in Cas9 mice
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
