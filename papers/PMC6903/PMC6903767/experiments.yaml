@@ -1,0 +1,945 @@
+schema_version: '0.4'
+paper_id: PMC6903767
+models:
+- model_id: m_apc_min_het
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: Heterozygous ApcMin/+ germline truncation mutation
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: MONDO:0021055
+    quote: The ApcMin/+ (multiple intestinal neoplasia [Min]) mice mimic FAP intestinal tumorigenesis and carry a truncated,
+      non-functional version of the Apc gene on one allele.
+- model_id: m_apc_min_hom
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: Homozygous ApcMin/Min mutation resulting from spontaneous loss of heterozygosity
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: adenoma of small intestine
+      id: MONDO:0021303
+    quote: Spontaneous loss of heterozygosity (LOH) in intestinal epithelial cells leads to loss of the wild-type (WT) Apc
+      allele (ApcMin/Min genotype).
+contexts:
+- context_id: ctx_org_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J
+  sex: mixed
+  age_or_stage: adult donor mice (60-120 days), organoids used at day 3 after passaging
+  disease_state: healthy
+- context_id: ctx_org_apcmin
+  model_id: m_apc_min_hom
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J ApcMin/Min organoids derived from ApcMin/+ mice
+  sex: mixed
+  age_or_stage: adult donor mice (~90 days), organoids used at day 3 after passaging
+  disease_state:
+    kind: disease
+    label: adenoma of small intestine
+    id: MONDO:0021303
+- context_id: ctx_org_apchet
+  model_id: m_apc_min_het
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: epithelium of small intestine
+    id: UBERON:0001902
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J ApcMin/+ heterozygous organoids
+  sex: mixed
+  age_or_stage: adult donor mice (~60 days), organoids used at day 3 after passaging
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_invivo_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: small intestine
+    id: UBERON:0002108
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: adult (88-95 days)
+  disease_state: healthy
+- context_id: ctx_invivo_apchet
+  model_id: m_apc_min_het
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: small intestine
+    id: UBERON:0002108
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J ApcMin/+ untransformed small intestinal epithelium
+  sex: not_reported
+  age_or_stage: adult (88-95 days)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_invivo_apcpolyp
+  model_id: m_apc_min_hom
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: small intestine
+    id: UBERON:0002108
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J ApcMin/+ small intestinal polyps (ApcMin/Min)
+  sex: not_reported
+  age_or_stage: adult (88-95 days)
+  disease_state:
+    kind: disease
+    label: adenoma of small intestine
+    id: MONDO:0021303
+- context_id: ctx_invivo_apchet_young
+  model_id: m_apc_min_het
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: small intestine
+    id: UBERON:0002108
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J ApcMin/+
+  sex: not_reported
+  age_or_stage: young preneoplastic (27-35 days; 4-5 weeks)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-C, S1 Fig
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE139332
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 2
+      unit: ng/mL
+    time:
+      value: 3
+      unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE139332
+    repository: GEO
+    use: deposited
+    described_as: RNA sequencing of WT and ApcMin/Min murine small intestinal epithelial organoids treated with or without
+      IL-22 (2 ng/mL, 3 h)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 2A, S1 Fig
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE139332
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 2
+      unit: ng/mL
+    time:
+      value: 3
+      unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE139332
+    repository: GEO
+    use: deposited
+    described_as: RNA sequencing of WT and ApcMin/Min murine small intestinal epithelial organoids treated with or without
+      IL-22 (2 ng/mL, 3 h)
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: S3A-C Fig, Discussion
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE139332
+  datasets:
+  - dataset_id: GSE139332
+    repository: GEO
+    use: deposited
+    described_as: RNA sequencing of WT and ApcMin/Min murine small intestinal epithelial organoids treated with or without
+      IL-22 (2 ng/mL, 3 h)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 2B (WT)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    delivery:
+      mode: in_culture
+- experiment_id: e05
+  locator: Figure 2B (ApcMin/Min and WT vs ApcMin/Min)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    delivery:
+      mode: in_culture
+- experiment_id: e06
+  locator: Figure 2C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      min: 3
+      max: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e07
+  locator: Figure 3A (WT)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e08
+  locator: Figure 3A (ApcMin/Min)
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e09
+  locator: Figure 3B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e10
+  locator: Figure 3C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      min: 0.4
+      max: 50
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e11
+  locator: Figure 3D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      min: 0.5
+      max: 3
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e12
+  locator: S2A Fig
+  assay: OBI:0000916
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: S2B Fig
+  assay: UNRESOLVED:Phos-tag gel electrophoresis immunoblot
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e14
+  locator: S2C Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 0.5
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e15
+  locator: Figure 4A (IL-22 and hyper IL-6), S2D Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e16
+  locator: Figure 4B (IFNalpha), S2D Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e17
+  locator: Figure 4C (organoids)
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e18
+  locator: Figure 4C (in vivo polyps)
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_invivo_apcpolyp
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e19
+  locator: Figure 4D
+  assay: OBI:0000916
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e20
+  locator: Figure 4E
+  assay: EFO:0022944
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure 5A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e22
+  locator: Figure 5B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e23
+  locator: Figure 5C
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_org_apcmin
+  reported_n: 3 (HDAC1), 6 (HDAC2)
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+- experiment_id: e24
+  locator: Figure 5D
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_invivo_apcpolyp
+  reported_n: at least 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 5E, S3D Fig (NaBu)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium butyrate
+        id: CHEBI:64103
+      time:
+        value: 16
+        unit: hours
+    - action: treatment
+      entity:
+        kind: protein
+        label: IL-22
+        id: ENSMUSG00000074695
+      dose:
+        value: 10
+        unit: ng/mL
+      time:
+        value: 3
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e26
+  locator: Figure 5E, S3D Fig (TSA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: trichostatin A
+        id: CHEBI:46024
+      dose:
+        value: 50
+        unit: nM
+      time:
+        value: 16
+        unit: hours
+    - action: treatment
+      entity:
+        kind: protein
+        label: IL-22
+        id: ENSMUSG00000074695
+      dose:
+        value: 10
+        unit: ng/mL
+      time:
+        value: 3
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e27
+  locator: Figure 5E, S3D Fig (VPA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apcmin
+  reported_n: at least 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: valproic acid
+        id: CHEBI:39867
+      time:
+        value: 16
+        unit: hours
+    - action: treatment
+      entity:
+        kind: protein
+        label: IL-22
+        id: ENSMUSG00000074695
+      dose:
+        value: 10
+        unit: ng/mL
+      time:
+        value: 3
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e28
+  locator: Figure 6A (WT)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_wt
+  reported_n: at least 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: systemic
+- experiment_id: e29
+  locator: Figure 6A (ApcMin/+ untransformed)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_apchet
+  reported_n: at least 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: systemic
+- experiment_id: e30
+  locator: Figure 6A (ApcMin/Min polyps)
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_apcpolyp
+  reported_n: at least 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 1
+      unit: hours
+    delivery:
+      mode: systemic
+- experiment_id: e31
+  locator: Figure 6B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_apcpolyp
+  reported_n: at least 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: systemic
+- experiment_id: e32
+  locator: Figure 6C-D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_apcpolyp
+  reported_n: WT=3; ApcMin/+=6
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: systemic
+- experiment_id: e33
+  locator: Figure 7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      min: 24
+      max: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e34
+  locator: Figure 7B (WT)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e35
+  locator: Figure 7B (ApcMin/+)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_apchet
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e36
+  locator: S4A Fig
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      min: 3
+      max: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e37
+  locator: S4B Fig
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_org_wt
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 10
+      unit: ng/mL
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: e38
+  locator: Figure 7C
+  assay: UNRESOLVED:small intestinal polyp count
+  design: controlled_laboratory_experiment
+  context_id: ctx_invivo_apchet_young
+  reported_n: not stated in text (plot shows ~21 control and ~14 IL-22 mice)
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: S1 Data
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL-22
+      id: ENSMUSG00000074695
+    dose:
+      value: 1
+      unit: ug
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
