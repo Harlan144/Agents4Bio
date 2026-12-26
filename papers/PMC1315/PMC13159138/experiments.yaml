@@ -1,0 +1,313 @@
+schema_version: '0.4'
+paper_id: PMC13159138
+models:
+- model_id: m_tsc2_ko
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: TSC2
+      id: ENSG00000103197
+    detail: biallelic TSC2-/- loss of function (patient exon 40 in-frame deletion + TALEN frameshift)
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: tuberous sclerosis complex (TSC)
+      id: MONDO:0001734
+    quote: The second line was derived from the patient line and had a frameshift mutation induced in the second allele of TSC2 using TALEN technology (TSC2 −/−), modeling loss‐of‐function that is observed in TSC.
+contexts:
+- context_id: ctx_hipsc_neurons_ngn2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: DIV30-DIV42 hiPSC-derived hNGN2 neurons co-cultured with astrocytes
+  disease_state: healthy
+- context_id: ctx_tsc2_ko_neurons
+  taxon: NCBITaxon:9606
+  model_id: m_tsc2_ko
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: DIV42 hiPSC-derived hNGN2 neurons co-cultured with astrocytes
+  disease_state: null
+- context_id: ctx_cdd_organoid_neurons
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: cortical neuron
+    id: CL:0010012
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: dissociated 3D cortical organoids co-cultured with astrocytes (DIV58-DIV92)
+  disease_state:
+    kind: disease
+    label: CDKL5 deficiency disorder (CDD)
+    id: MONDO:0100039
+- context_id: ctx_ssadhd_neurons
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  - kind: cell_type
+    label: astrocyte
+    id: CL:0000127
+  model_system: human_organoid_or_stem
+  sex: female
+  age_or_stage: DIV23-DIV42 hiPSC-derived hNGN2 neurons co-cultured with astrocytes
+  disease_state:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+experiments:
+- experiment_id: e01
+  locator: Figure 4A-B and Table S1
+  assay: OBI:0003855
+  design: in_silico_reanalysis
+  context_id: ctx_hipsc_neurons_ngn2
+  reported_n: 25
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e02
+  locator: Figure 4I-J
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_neurons_ngn2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: CNQX
+      dose:
+        value: 25
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-APV
+        id: CHEBI:138644
+      dose:
+        value: 5
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: caffeine
+        id: CHEBI:27732
+      dose:
+        value: 5
+        unit: mM
+    detail: acute pharmacological modulation of spontaneous calcium transients with CNQX+D-APV or caffeine
+    delivery:
+      mode: in_culture
+  reported_n: 518
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 5A-F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_neurons_ngn2
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: subregion blue-light optogenetic stimulation (CheRiff)
+    detail: 455 nm, 100 ms pulses, 4-100 mW/cm2
+    delivery:
+      mode: in_culture
+  reported_n: 49
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 5G
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_neurons_ngn2
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: CNQX
+      dose:
+        value: 25
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-APV
+        id: CHEBI:138644
+      dose:
+        value: 5
+        unit: uM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: caffeine
+        id: CHEBI:27732
+      dose:
+        value: 5
+        unit: mM
+    detail: acute pharmacological modulation of optogenetically evoked calcium responses in stimulated and non-stimulated neurons
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 6A-C (TSC2 genotypes)
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hipsc_neurons_ngn2
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: TSC2
+        id: ENSG00000103197
+      detail: biallelic TSC2-/- loss of function (patient exon 40 in-frame deletion + TALEN frameshift)
+    - action: mutation
+      entity:
+        kind: gene
+        label: TSC2
+        id: ENSG00000103197
+      detail: heterozygous patient TSC2+/- 18 bp in-frame deletion (c.5238_5255del p.H1746_R1751del)
+    detail: isogenic TSC2+/+, TSC2+/-, and TSC2-/- hiPSC-derived neurons expressing AAVS1-knock-in GCaMP6s at DIV42
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: Figure 6A-C (XE-991 treatment in TSC2-/-)
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_tsc2_ko_neurons
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    detail: chronic XE-991 treatment (1, 10, or 30 uM) from DIV10 to DIV42 in TSC2-/- neurons
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e07
+  locator: Figure 6D-G (CDD)
+  assay: OBI:0003855
+  design: case_control
+  context_id: ctx_cdd_organoid_neurons
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 6H-J (SSADHD)
+  assay: OBI:0003855
+  design: case_control
+  context_id: ctx_ssadhd_neurons
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_29599163
+  datasets:
+  - dataset_id: figshare_29599163
+    repository: FigShare
+    use: deposited
+    described_as: Calcium imaging and all-optical physiology dataset supporting the study (DOI 10.6084/m9.figshare.29599163)
+    source_kind: repository
+    locatable: true

@@ -1,0 +1,1286 @@
+schema_version: '0.4'
+paper_id: PMC13159138
+claims:
+- claim_id: PMC13159138.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: custom-trained Cellpose 3 model
+    version: '3'
+  comparator:
+    kind: method
+    label: pretrained Cellpose Cyto3 model
+    version: Cyto3
+  task:
+    label: instance segmentation of hiPSC-derived neurons in calcium imaging
+    assay_ref: OBI:0003855
+  comparison_outcome: outperforms
+  metrics:
+  - name: Dice
+    higher_is_better: true
+    method_value: 0.8869
+    comparator_value: 0.5317
+  - name: Panoptic Quality (PQ)
+    higher_is_better: true
+    method_value: 0.8776
+    comparator_value: 0.4025
+  - name: SoftPQ
+    higher_is_better: true
+    method_value: 0.8795
+    comparator_value: 0.4198
+  - name: mAP
+    higher_is_better: true
+    method_value: 0.7829
+    comparator_value: 0.1932
+  significance: not_tested
+  evaluation_split: held_out_internal
+  split_notes: 25 test images with manually curated reference instance masks.
+  is_authors_own_method: true
+  context_id: ctx_hipsc_neurons_ngn2
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A-B
+    quote: 'Cellpose 3 achieved Dice 0.5317, PQ 0.4025, SoftPQ 0.4198, and mAP 0.1932 (Figure 4B, Table S1). The custom Cellpose
+      3 model obtained substantially higher scores for all metrics: Dice 0.8869, PQ 0.8776, SoftPQ 0.8795, and mAP 0.7829
+      (Figure 4B, Table S1).'
+- claim_id: PMC13159138.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-APV
+      id: CHEBI:138644
+    dose:
+      value: 5
+      unit: uM
+    detail: acute excitatory synaptic blockade with D-APV (5 uM) combined with CNQX (25 uM)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  direction: decrease
+  context_id: ctx_hipsc_neurons_ngn2
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: CNQX
+      detail: co-applied 25 uM CNQX (AMPA receptor antagonist)
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    stars: 4
+    f_stat: 32.81
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I
+    quote: In contrast, synaptic blockade with CNQX/D‐APV led to a marked reduction in event frequency and a significant decrease
+      in event amplitude, consistent with effective suppression of excitatory synaptic transmission (Figure 4I,J).
+- claim_id: PMC13159138.c03
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-APV
+      id: CHEBI:138644
+    dose:
+      value: 5
+      unit: uM
+    detail: acute excitatory synaptic blockade with D-APV (5 uM) combined with CNQX (25 uM)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: decrease
+  context_id: ctx_hipsc_neurons_ngn2
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: CNQX
+      detail: co-applied 25 uM CNQX (AMPA receptor antagonist)
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  reported_stats:
+    p_value: 0.0003
+    stars: 3
+    f_stat: 13.46
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4J
+    quote: In contrast, synaptic blockade with CNQX/D‐APV led to a marked reduction in event frequency and a significant decrease
+      in event amplitude, consistent with effective suppression of excitatory synaptic transmission (Figure 4I,J).
+- claim_id: PMC13159138.c04
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: caffeine
+      id: CHEBI:27732
+    dose:
+      value: 5
+      unit: mM
+    detail: acute caffeine treatment
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  reported_stats:
+    p_value: 0.0342
+    stars: 1
+    f_stat: 32.81
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4I
+    quote: Caffeine treatment significantly increased calcium event frequency compared to baseline, consistent with enhanced
+      network excitability (Figure 4I).
+- claim_id: PMC13159138.c05
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: caffeine
+      id: CHEBI:27732
+    dose:
+      value: 5
+      unit: mM
+    detail: acute caffeine treatment
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: 'null'
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4J
+    quote: '(I,J) Following acute treatment with CNQX (25 µM) and D‐APV (5 µM) or caffeine (5 mM), we quantified (I) event
+      frequency (Hz), (J) calcium event amplitude; VC: 181 neurons; CNQX and D‐APV: 161 neurons; Caffeine: 176 neurons; n
+      = 6-8 FOVs per condition (mean ± S.E.M; ****p < 0.0001; ***p < 0.001; *p < 0.005; ns = non‐significant).'
+  notes: Figure 4J explicitly annotates Caffeine vs Vehicle control calcium event amplitude as ns.
+- claim_id: PMC13159138.c06
+  subject:
+    action: other
+    entity:
+      kind: exposure
+      label: subregion blue-light optogenetic stimulation (CheRiff)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: pairwise Pearson correlation of denoised dF/F traces
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-stimulation periods excluding +/-250 ms around pulses
+  significance: not_tested
+  reported_stats:
+    stim_window_global_median: 0.923
+    non_stim_global_median: 0.73
+    stim_roi_median: 0.959
+    non_stim_roi_median: 0.905
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C-E
+    quote: 'When we restricted the analysis to stimulation windows (±250 ms around each stimulus), functional correlation
+      increased markedly across the neuronal population (Figure 5D). During these epochs, both stimulated and non‐stimulated
+      neurons showed elevated median correlation values (stimulated: 0.959; non‐stimulated: 0.905), resulting in a global
+      median correlation of 0.923. By contrast, when we computed correlations during non‐stimulation periods while excluding
+      ±250 ms around each stimulus, network correlation decreased relative to stimulation epochs (Figure 5E).'
+- claim_id: PMC13159138.c07
+  subject:
+    kind: measured_outcome
+    label: optogenetically evoked calcium event amplitude (denoised dF/F)
+  predicate: differs_between
+  object:
+    kind: other
+    label: directly optogenetically stimulated ROIs
+    description: neurons overlapping >10% with blue-light stimulation mask
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: non-stimulated ROIs in the same field of view
+  significance: significant
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5F-G
+    quote: To further demonstrate this capability, we plotted the evoked response amplitude according to the irradiance and
+      found that stimulated neurons consistently exhibited higher response amplitudes across all irradiance levels, with saturation
+      occurring near ∼48 mW cm− 2 whereas non‐stimulated neurons showed weaker responses consistent with network propagation
+      (Figure 5F).
+  notes: Across irradiances (4-95 mW/cm2, saturating near 48 mW/cm2) and in vehicle control (*p<0.05), blockers (****p<0.0001),
+    and caffeine (**p<0.01), directly stimulated neurons had higher evoked calcium amplitudes than non-stimulated neurons.
+- claim_id: PMC13159138.c08
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-APV
+      id: CHEBI:138644
+    dose:
+      value: 5
+      unit: uM
+    detail: acute excitatory synaptic blockade with D-APV (5 uM) combined with CNQX (25 uM)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: evoked calcium event amplitude in non-stimulated neurons
+  direction: decrease
+  context_id: ctx_hipsc_neurons_ngn2
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: CNQX
+      detail: co-applied 25 uM CNQX (AMPA receptor antagonist)
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control non-stimulated neurons
+  significance: significant
+  reported_stats:
+    f_stat: 11.64
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: Synaptic blockade significantly reduced calcium responses in non‐stimulated neurons compared to vehicle control,
+      indicating suppression of network‐mediated activity.
+- claim_id: PMC13159138.c09
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: caffeine
+      id: CHEBI:27732
+    dose:
+      value: 5
+      unit: mM
+    detail: acute caffeine treatment
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: evoked calcium event amplitude in non-stimulated neurons
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control non-stimulated neurons
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5G
+    quote: In contrast, caffeine enhanced responses in non‐stimulated neurons, reflecting increased excitability and network
+      coupling (Figure 5G).
+- claim_id: PMC13159138.c10
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TSC2
+      id: ENSG00000103197
+    detail: biallelic TSC2-/- loss of function (patient exon 40 in-frame deletion + TALEN frameshift)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 18.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: Using our automated pipeline, we recorded spontaneous calcium activity in TSC2 ‐/− neurons at DIV42 and observed
+      a significant increase in calcium event amplitude (Figure 6A) and cell size (Figure 6B) relative to TSC2 +/− and TSC2
+      +/+ controls, consistent with previously reported phenotypes in hiPSC‐derived neurons.15
+- claim_id: PMC13159138.c11
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TSC2
+      id: ENSG00000103197
+    detail: heterozygous patient TSC2+/- 18 bp in-frame deletion (c.5238_5255del p.H1746_R1751del)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: 'null'
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: (A-C) Quantification of the activity in TSC2 +/+, TSC2 +/−, and TSC2 −/− hiPSC−derived neurons chronically treated
+      with XE‐991 at (1, 10, and 30 µM) showing (A) increased in amplitude in TSC2‐deficient neurons, rescued in the XE‐991
+      treated conditions, (B) cell size showing significantly larger cells TSC2‐deficient neurons compared to controls unchanged
+      upon treatment with XE‐991 at 1 and 10 µM but decreased at the highest concentration (30 µM) and (C) percentage of active
+      cells, decreased in the treated condition with 30 µM.
+  notes: Figure 6A Dunnett's test shows TSC2+/- VC vs TSC2+/+ VC is ns.
+- claim_id: PMC13159138.c12
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: TSC2
+      id: ENSG00000103197
+    detail: biallelic TSC2-/- loss of function (patient exon 40 in-frame deletion + TALEN frameshift)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: neuronal soma cell size
+    id: OBA:0000055
+    unit: um2
+  direction: increase
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 50.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: Using our automated pipeline, we recorded spontaneous calcium activity in TSC2 ‐/− neurons at DIV42 and observed
+      a significant increase in calcium event amplitude (Figure 6A) and cell size (Figure 6B) relative to TSC2 +/− and TSC2
+      +/+ controls, consistent with previously reported phenotypes in hiPSC‐derived neurons.15
+- claim_id: PMC13159138.c13
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TSC2
+      id: ENSG00000103197
+    detail: heterozygous patient TSC2+/- 18 bp in-frame deletion (c.5238_5255del p.H1746_R1751del)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: neuronal soma cell size
+    id: OBA:0000055
+    unit: um2
+  direction: decrease
+  context_id: ctx_hipsc_neurons_ngn2
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: significant
+  reported_stats:
+    stars: 3
+    threshold_p: 0.001
+    f_stat: 50.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: (A-C) Quantification of the activity in TSC2 +/+, TSC2 +/−, and TSC2 −/− hiPSC−derived neurons chronically treated
+      with XE‐991 at (1, 10, and 30 µM) showing (A) increased in amplitude in TSC2‐deficient neurons, rescued in the XE‐991
+      treated conditions, (B) cell size showing significantly larger cells TSC2‐deficient neurons compared to controls unchanged
+      upon treatment with XE‐991 at 1 and 10 µM but decreased at the highest concentration (30 µM) and (C) percentage of active
+      cells, decreased in the treated condition with 30 µM.
+  notes: Figure 6B shows slightly lower cell size in TSC2+/- VC vs TSC2+/+ VC (***p<0.001).
+- claim_id: PMC13159138.c14
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: 'null'
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: We found that 1 µM XE‐991 had no effect on calcium event amplitude, while 10 and 30 µM treatments significantly
+      reduced event amplitude to control levels (Figure 6A), indicating dose‐dependent normalization of neuronal hyperactivity.
+  notes: 1 uM XE-991 did not normalize TSC2-/- amplitude, which remained significantly above TSC2+/+ control (*p<0.05).
+- claim_id: PMC13159138.c15
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: decrease
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: significant
+  reported_stats:
+    f_stat: 18.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: We found that 1 µM XE‐991 had no effect on calcium event amplitude, while 10 and 30 µM treatments significantly
+      reduced event amplitude to control levels (Figure 6A), indicating dose‐dependent normalization of neuronal hyperactivity.
+  notes: 10 uM XE-991 reduced TSC2-/- calcium event amplitude to TSC2+/+ control levels (ns vs TSC2+/+ VC in Fig. 6A).
+- claim_id: PMC13159138.c16
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  direction: decrease
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: significant
+  reported_stats:
+    f_stat: 18.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: We found that 1 µM XE‐991 had no effect on calcium event amplitude, while 10 and 30 µM treatments significantly
+      reduced event amplitude to control levels (Figure 6A), indicating dose‐dependent normalization of neuronal hyperactivity.
+  notes: 30 uM XE-991 reduced TSC2-/- calcium event amplitude to TSC2+/+ control levels (ns vs TSC2+/+ VC in Fig. 6A).
+- claim_id: PMC13159138.c17
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 1
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: neuronal soma cell size
+    id: OBA:0000055
+    unit: um2
+  direction: 'null'
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: XE‐991 at 1 and 10 µM did not affect cell size; however, 30 µM induced significant reductions in both cell size
+      (Figure 6B) and the proportion of active neurons (Figure 6C).
+- claim_id: PMC13159138.c18
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: neuronal soma cell size
+    id: OBA:0000055
+    unit: um2
+  direction: 'null'
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: XE‐991 at 1 and 10 µM did not affect cell size; however, 30 µM induced significant reductions in both cell size
+      (Figure 6B) and the proportion of active neurons (Figure 6C).
+  notes: Cell size remained significantly elevated vs TSC2+/+ control (**p<0.01 in Fig. 6B).
+- claim_id: PMC13159138.c19
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: neuronal soma cell size
+    id: OBA:0000055
+    unit: um2
+  direction: decrease
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated TSC2-/- neurons
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 50.69
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6B
+    quote: XE‐991 at 1 and 10 µM did not affect cell size; however, 30 µM induced significant reductions in both cell size
+      (Figure 6B) and the proportion of active neurons (Figure 6C).
+  notes: 30 uM XE-991 significantly reduced cell size below TSC2+/+ control (****p<0.0001), accompanied by visible neuronal
+    deterioration.
+- claim_id: PMC13159138.c20
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: percentage of active neurons
+    unit: '%'
+  direction: 'null'
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: (A-C) Quantification of the activity in TSC2 +/+, TSC2 +/−, and TSC2 −/− hiPSC−derived neurons chronically treated
+      with XE‐991 at (1, 10, and 30 µM) showing (A) increased in amplitude in TSC2‐deficient neurons, rescued in the XE‐991
+      treated conditions, (B) cell size showing significantly larger cells TSC2‐deficient neurons compared to controls unchanged
+      upon treatment with XE‐991 at 1 and 10 µM but decreased at the highest concentration (30 µM) and (C) percentage of active
+      cells, decreased in the treated condition with 30 µM.
+  notes: Figure 6C shows 10 uM XE-991 does not significantly reduce active cell percentage vs TSC2+/+ VC (ns).
+- claim_id: PMC13159138.c21
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: XE-991
+    dose:
+      value: 30
+      unit: uM
+    time:
+      value: 32
+      unit: days
+    detail: chronic treatment DIV10-DIV42
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: percentage of active neurons
+    unit: '%'
+  direction: decrease
+  context_id: ctx_tsc2_ko_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: isogenic TSC2+/+ vehicle control neurons
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 9.391
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: XE‐991 at 1 and 10 µM did not affect cell size; however, 30 µM induced significant reductions in both cell size
+      (Figure 6B) and the proportion of active neurons (Figure 6C).
+- claim_id: PMC13159138.c22
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  predicate: differs_between
+  object:
+    kind: disease
+    label: CDKL5 deficiency disorder (CDD)
+    id: MONDO:0100039
+  direction: increase
+  context_id: ctx_cdd_organoid_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched wild-type CDKL5 parental control neurons
+  significance: significant
+  reported_stats:
+    stars: 3
+    threshold_p: 0.001
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: Compared to controls, CDKL5‐deficient neurons consistently displayed elevated calcium event frequency at all timepoints,
+      indicating sustained network hyperexcitability (Figure 6D).
+  notes: Longitudinal recordings span DIV58-DIV92 in Figure 6D (described in prose as DIV21-DIV56 post-dissociation).
+- claim_id: PMC13159138.c23
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  predicate: differs_between
+  object:
+    kind: disease
+    label: CDKL5 deficiency disorder (CDD)
+    id: MONDO:0100039
+  direction: increase
+  context_id: ctx_cdd_organoid_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched wild-type CDKL5 parental control neurons
+    time:
+      value: 72
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 3.626
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: (D-G) Quantification of the activity in CDD and sex matched parental control with (D) longitudinal quantification
+      of event frequency in hertz showing sustained network hyperexcitability in CDD neurons (E) At DIV72, detailed analysis
+      revealed (F) significantly shorter inter‐event intervals and (G) reduced calcium event amplitudes relative to controls.
+- claim_id: PMC13159138.c24
+  subject:
+    kind: measured_outcome
+    label: calcium inter-event interval
+    unit: s
+  predicate: differs_between
+  object:
+    kind: disease
+    label: CDKL5 deficiency disorder (CDD)
+    id: MONDO:0100039
+  direction: decrease
+  context_id: ctx_cdd_organoid_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched wild-type CDKL5 parental control neurons
+    time:
+      value: 72
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 4.91
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6F
+    quote: At DIV36, detailed analysis revealed significantly shorter inter‐event intervals and reduced calcium event amplitudes
+      relative to controls, reflecting altered neuronal firing dynamics.
+- claim_id: PMC13159138.c25
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  predicate: differs_between
+  object:
+    kind: disease
+    label: CDKL5 deficiency disorder (CDD)
+    id: MONDO:0100039
+  direction: decrease
+  context_id: ctx_cdd_organoid_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched wild-type CDKL5 parental control neurons
+    time:
+      value: 72
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 1.901
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6G
+    quote: At DIV36, detailed analysis revealed significantly shorter inter‐event intervals and reduced calcium event amplitudes
+      relative to controls, reflecting altered neuronal firing dynamics.
+- claim_id: PMC13159138.c26
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 23
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+    f_stat: 185.4
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6H
+    quote: We observed persistently elevated calcium transient amplitudes in SSADH‐deficient neurons at all single (Figure
+      6H).
+- claim_id: PMC13159138.c27
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 37
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 185.4
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6H
+    quote: We observed persistently elevated calcium transient amplitudes in SSADH‐deficient neurons at all single (Figure
+      6H).
+- claim_id: PMC13159138.c28
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event amplitude (denoised dF/F)
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 42
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 185.4
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6H
+    quote: We observed persistently elevated calcium transient amplitudes in SSADH‐deficient neurons at all single (Figure
+      6H).
+- claim_id: PMC13159138.c29
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 23
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 65.27
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6I
+    quote: Early in development (DIV23), calcium event frequency was significantly higher than in controls, indicating initial
+      network hyperexcitability.
+- claim_id: PMC13159138.c30
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: decrease
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 37
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 65.27
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6I
+    quote: As networks matured, event frequency progressively declined while high‐amplitude transients persisted, indicative
+      of emerging hypersynchronous, burst‐like activity reminiscent of epileptiform discharges (Figure 6H,I).
+- claim_id: PMC13159138.c31
+  subject:
+    kind: measured_outcome
+    label: spontaneous calcium event frequency
+    unit: Hz
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: decrease
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 42
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+    f_stat: 65.27
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6I
+    quote: As networks matured, event frequency progressively declined while high‐amplitude transients persisted, indicative
+      of emerging hypersynchronous, burst‐like activity reminiscent of epileptiform discharges (Figure 6H,I).
+- claim_id: PMC13159138.c32
+  subject:
+    kind: measured_outcome
+    label: percentage of active neurons
+    unit: '%'
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 23
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 4
+    threshold_p: 0.0001
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6J
+    quote: Additionally, a significantly greater proportion of neurons were active at early developmental stages in SSADH‐deficient
+      cultures.
+- claim_id: PMC13159138.c33
+  subject:
+    kind: measured_outcome
+    label: percentage of active neurons
+    unit: '%'
+  predicate: differs_between
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: increase
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 37
+      unit: days
+  significance: significant
+  reported_stats:
+    stars: 3
+    threshold_p: 0.001
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6J
+    quote: (H-J) Quantification of the activity in SSADH‐deficient neurons ALDH5A1 −/− and sex matched parental control ALDH5A1
+      +/− at three timepoints DIV23, DIV37 and DIV42 with (D) quantification of amplitude showing increase in ALDH5A1 −/−,
+      (I) event frequency showing more frequent events at DIV23 and lower frequency as the network mature at DIV37 and 42
+      in the SSADH deficient neurons and (J) percentage of active cells increasing over time in both conditions while a significantly
+      greater proportion of SSADH‐deficient neurons were active at early developmental stages (DIV23).
+- claim_id: PMC13159138.c34
+  subject:
+    kind: measured_outcome
+    label: percentage of active neurons
+    unit: '%'
+  predicate: not_associated_with
+  object:
+    kind: disease
+    label: SSADH deficiency (SSADHD)
+    id: MONDO:0010083
+  direction: 'null'
+  context_id: ctx_ssadhd_neurons
+  comparison:
+    type: two_group
+    comparator:
+      label: sex-matched parental control ALDH5A1+/- neurons
+    time:
+      value: 42
+      unit: days
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6J
+    quote: (H-J) Quantification of the activity in SSADH‐deficient neurons ALDH5A1 −/− and sex matched parental control ALDH5A1
+      +/− at three timepoints DIV23, DIV37 and DIV42 with (D) quantification of amplitude showing increase in ALDH5A1 −/−,
+      (I) event frequency showing more frequent events at DIV23 and lower frequency as the network mature at DIV37 and 42
+      in the SSADH deficient neurons and (J) percentage of active cells increasing over time in both conditions while a significantly
+      greater proportion of SSADH‐deficient neurons were active at early developmental stages (DIV23).
+  notes: Figure 6J shows no significant difference (ns) in percentage of active neurons between ALDH5A1-/- and ALDH5A1+/-
+    at DIV42.
+discrepancies:
+- discrepancy_id: d01
+  kind: within_paper
+  statements:
+  - quote: At DIV36, detailed analysis revealed significantly shorter inter‐event intervals and reduced calcium event amplitudes
+      relative to controls, reflecting altered neuronal firing dynamics.
+    locator:
+      section: Results
+  - quote: (D-G) Quantification of the activity in CDD and sex matched parental control with (D) longitudinal quantification
+      of event frequency in hertz showing sustained network hyperexcitability in CDD neurons (E) At DIV72, detailed analysis
+      revealed (F) significantly shorter inter‐event intervals and (G) reduced calcium event amplitudes relative to controls.
+    locator:
+      section: Results
+      figure_or_table: Figure 6E-G
+  claim_ids:
+  - PMC13159138.c23
+  - PMC13159138.c24
+  - PMC13159138.c25
