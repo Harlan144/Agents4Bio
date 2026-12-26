@@ -1,0 +1,818 @@
+schema_version: '0.4'
+paper_id: PMC13478554
+models:
+- model_id: m_ich_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: autologous blood intracerebral hemorrhage induction
+    detail: autologous blood injection mouse model of ICH
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: brain
+      id: UBERON:0000955
+  models_disease:
+  - disease:
+      kind: disease
+      label: intracerebral hemorrhage
+      id: MONDO:0013792
+    quote: 'Regarding the dosing regimen in animal experiments, the details are as follows: when utilizing a mouse model of ICH with autologous blood, Lcn2 protein is administered simultaneously at a dosage of 1 µg per 25 g of body weight.'
+contexts:
+- context_id: ctx_human_ich
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: arterial blood
+    id: UBERON:0013755
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: intracerebral hemorrhage
+    id: MONDO:0013792
+- context_id: ctx_mouse_ich_brain
+  model_id: m_ich_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_ich_serum
+  model_id: m_ich_mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_ich_whole
+  model_id: m_ich_mouse
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_mouse_baseline
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mouse_neuron
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1B, 1D
+  assay: OBI:0002957
+  design: cross_sectional
+  context_id: ctx_human_ich
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C; Table S1
+  assay: OBI:0000661
+  design: cross_sectional
+  context_id: ctx_human_ich
+  reported_n: 30
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e03_base
+  locator: Results text
+  assay: UNRESOLVED:baseline phenotypic characterization
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_baseline
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_he
+  locator: Figure 2B, 2C
+  assay: UNRESOLVED:hematoxylin and eosin histology
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_behav
+  locator: Figure 2D, 2E, 2F
+  assay: UNRESOLVED:neurological scoring and rotarod test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_whole
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 30
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_edema
+  locator: Figure 2G
+  assay: UNRESOLVED:brain water content assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 30
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_apop
+  locator: Figure 2H, 2I
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_elisa_brain
+  locator: Figure 2J
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_elisa_serum
+  locator: Figure 2K
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_serum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 15
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_prot
+  locator: Figure 3A, 3B, 3C
+  assay: OBI:0003781
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting File 2
+- experiment_id: e05_chip
+  locator: Figure 3D, 3E, 3F
+  assay: OBI:0002957
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supporting File 3
+- experiment_id: e06_ferro_vivo
+  locator: Figure S2, S3
+  assay: UNRESOLVED:biochemical ferroptosis and iron assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_viab
+  locator: Figure 4B, 4C
+  assay: UNRESOLVED:CCK-8 and LDH release assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_tem
+  locator: Figure 4D
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_wb
+  locator: Figure 4E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_jc1
+  locator: Figure 4F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_ox
+  locator: Figure 4G, 4H, 4I, 4J, 4L
+  assay: UNRESOLVED:biochemical lipid peroxidation antioxidant and iron assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_bodipy
+  locator: Figure 4K
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 20
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_seahorse
+  locator: Figure 4M
+  assay: UNRESOLVED:Seahorse XF Cell Mito Stress Test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_nrf2_cell
+  locator: Figure 5A, 5B, 5E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: CRISPR/Cas9-mediated Lcn2 knockout in primary neurons
+    delivery:
+      mode: in_culture
+  reported_n: 12
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_nrf2_vivo
+  locator: Figure 5C, 5D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_brain
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Lcn2
+      id: ENSMUSG00000026822
+    detail: neuron-specific Lcn2fl/flNestinCre conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Nestin-Cre
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_qpcr
+  locator: Figure 5F
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nfe2l2
+      id: ENSMUSG00000015839
+    detail: Nrf2 plasmid overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 18
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_luc
+  locator: Figure 5G
+  assay: UNRESOLVED:dual-luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nfe2l2
+      id: ENSMUSG00000015839
+    detail: Nrf2 plasmid overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 24
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_nrf2_kd_vivo
+  locator: Figure S10
+  assay: UNRESOLVED:ICH pathology and behavioral assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_whole
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Nfe2l2
+      id: ENSMUSG00000015839
+    detail: lentiviral/AAV Nrf2 knockdown
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_wb
+  locator: Figure 6A, 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: HY-149508
+    detail: pharmacological Nrf2 inhibitor HY-149508
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 21
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_jc1_bodipy
+  locator: Figure 6C, 6D
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: HY-149508
+    detail: pharmacological Nrf2 inhibitor HY-149508
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_ox
+  locator: Figure 6E, 6F
+  assay: UNRESOLVED:biochemical MDA and GSH assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: HY-149508
+    detail: pharmacological Nrf2 inhibitor HY-149508
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 42
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_seahorse
+  locator: Figure 6G
+  assay: UNRESOLVED:Seahorse XF Cell Mito Stress Test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: HY-149508
+    detail: pharmacological Nrf2 inhibitor HY-149508
+    dose:
+      value: 10
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 42
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_coip
+  locator: Figure 7A, 7B, 7F, 7G, 7H
+  assay: UNRESOLVED:co-immunoprecipitation
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 15
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_wb
+  locator: Figure 7I, 7J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 18
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_viab
+  locator: Figure 8A, 8B
+  assay: UNRESOLVED:CCK-8 and LDH release assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 36
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_expr
+  locator: Figure 8C, 8D, 8E, 8F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 36
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_jc1_bodipy
+  locator: Figure 8G, 8H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_seahorse
+  locator: Figure 8I
+  assay: UNRESOLVED:Seahorse XF Cell Mito Stress Test
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_neuron
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: in_culture
+  reported_n: 36
+  reported_unit: well
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_vivo_y572a
+  locator: Figure S14, S15
+  assay: UNRESOLVED:ICH pathology behavioral and cytokine assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ich_whole
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Keap1
+      id: ENSMUSG00000003308
+    detail: Keap1 Tyr572Ala point mutation
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: brain
+        id: UBERON:0000955
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

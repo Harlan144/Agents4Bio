@@ -1,0 +1,533 @@
+schema_version: '0.4'
+paper_id: PMC13520098
+models:
+- model_id: m_hek_pcl35
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+    detail: lentiviral pCL35 reporter expressing human SNCA ORF fused to dGFP and NanoLuc under CAG/SNCA intron 1 promoter
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_pd_a53t
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: AAV/hA53T-SNCA minigene expressing A53T-mutant human SNCA under native human SNCA promoter and intron 1
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: substantia nigra
+      id: UBERON:0002038
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson disease
+      id: MONDO:0005180
+    quote: For in vivo proof-of-concept studies we developed a humanized PD mouse model induced by overexpression of the hA53T-α-syn expressed from an engineered minigene.
+contexts:
+- context_id: ctx_hek_rep
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: m_hek_pcl35
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_wt_sn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: mixed
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_pd_sn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: substantia nigra
+    id: UBERON:0002038
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  model_id: m_pd_a53t
+  sex: mixed
+  age_or_stage: 16 weeks
+  disease_state: null
+- context_id: ctx_pd_str
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: striatum
+    id: UBERON:0002435
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  model_id: m_pd_a53t
+  sex: mixed
+  age_or_stage: 16 weeks
+  disease_state: null
+- context_id: ctx_pd_f
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  model_id: m_pd_a53t
+  sex: female
+  age_or_stage: 16 weeks
+  disease_state: null
+- context_id: ctx_wt_f
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: female
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_wt_m
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_wt_blood_m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_wt_blood_f
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: female
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_wt_serum_m
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: male
+  age_or_stage: 16 weeks
+  disease_state: healthy
+- context_id: ctx_wt_serum_f
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: female
+  age_or_stage: 16 weeks
+  disease_state: healthy
+experiments:
+- experiment_id: e01_hek_nluc
+  locator: Fig. 1B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek_rep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+    detail: LV/dSaCas9-DNMT3A or LV/dSaCas9-KRAB-MeCP2(TRD) with gRNA1, gRNA2, or no gRNA
+    dose:
+      value: 2
+      unit: vg/cell
+    time:
+      value: 4
+      unit: days
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_model_ihc_sn
+  locator: Fig. 2C-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_sn
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: stereotaxic injection of AAV/hA53T-SNCA (1 uL, 1e13 vg/mL) into ipsilateral SN vs AAV/null into contralateral SN
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_dnmt3a_ihc_sn
+  locator: Fig. 3C-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_pd_sn
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: LV/dSaCas9-DNMT3A with gRNA2 targeting human SNCA intron 1
+    dose:
+      value: 7500000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_dnmt3a_ihc_str
+  locator: Fig. 3F-G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_pd_str
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: LV/dSaCas9-DNMT3A with gRNA2 targeting human SNCA intron 1
+    dose:
+      value: 7500000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_krab_ihc_sn
+  locator: Fig. 4C-E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_pd_sn
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: LV/dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    dose:
+      value: 7500000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_krab_ihc_str
+  locator: Fig. 4F-G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_pd_str
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: LV/dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    dose:
+      value: 7500000.0
+      unit: vg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_behav_weight_f
+  locator: Fig. 5B
+  assay: UNRESOLVED:body weight monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_f
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: unilateral SN injection of LV/dSaCas9-KRAB-MeCP2(TRD), AAV/hA53T-SNCA, or AAV/hA53T-SNCA + LV/dSaCas9-KRAB-MeCP2(TRD)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 30
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_behav_cyl_wt_f
+  locator: Fig. 5C-D
+  assay: UNRESOLVED:cylinder test
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_f
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: unilateral SN injection of AAV/hA53T-SNCA alone or co-injected with LV/dSaCas9-KRAB-MeCP2(TRD) vs LV/dSaCas9-KRAB-MeCP2(TRD) alone
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 30
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_behav_cyl_pd_f
+  locator: Fig. 5C-D
+  assay: UNRESOLVED:cylinder test
+  design: controlled_laboratory_experiment
+  context_id: ctx_pd_f
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+    detail: unilateral substantia nigra co-injection of LV/dSaCas9-KRAB-MeCP2(TRD) targeting human SNCA intron 1
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 20
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_safety_weight_m
+  locator: Fig. 6B
+  assay: UNRESOLVED:body weight monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_m
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_safety_weight_f
+  locator: Fig. 6C
+  assay: UNRESOLVED:body weight monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_f
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_safety_cbc_m
+  locator: Fig. 6D-F
+  assay: OBI:0000630
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_blood_m
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e13_safety_cbc_f
+  locator: Fig. 6D-F
+  assay: OBI:0000630
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_blood_f
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e14_safety_chem_m
+  locator: Fig. 6G-K
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_serum_m
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 19
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: e15_safety_chem_f
+  locator: Fig. 6G-K
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_serum_f
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: LV/dSaCas9-KRAB-MeCP2(TRD)
+      description: lentiviral vector expressing dSaCas9-KRAB-MeCP2(TRD) with gRNA1 targeting human SNCA intron 1
+    detail: unilateral substantia nigra stereotaxic injection (1 uL)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: substantia nigra
+        id: UBERON:0002038
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
