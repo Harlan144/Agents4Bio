@@ -1,0 +1,243 @@
+schema_version: "0.4"
+paper_id: "PMC5529429"
+models:
+  - model_id: m1
+    taxon: "NCBITaxon:9823"
+    perturbations:
+      - action: mutation
+        entity:
+          kind: gene
+          label: APC
+          id: "ENSSSCG00000014207"
+        detail: "Heterozygous engineered translational stop mutation at codon 1311 (APC 1311/+, G>T at codon 1311 GAA, orthologous to human APC 1309)"
+    delivery:
+      mode: germline
+    models_disease:
+      - disease:
+          kind: disease
+          label: familial adenomatous polyposis
+          id: "MONDO:0021055"
+        quote: "Findings to date have confirmed that the APC 1311 FAP model recapitulates key aspects of the human disease, most notably multiple polyps in the colon and rectum5."
+      - disease:
+          kind: disease
+          label: colorectal cancer
+          id: "MONDO:0005575"
+        quote: "The progress of polyposis in APC 1311/+ pigs shows clear morphological, histological and immunohistological similarities to human CRC5."
+
+contexts:
+  - context_id: ctx_pig_colon_polyps
+    taxon: "NCBITaxon:9823"
+    model_id: m1
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: rectum
+        id: "UBERON:0001052"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "3 to 27 months old"
+
+  - context_id: ctx_pig_whole_polyp
+    taxon: "NCBITaxon:9823"
+    model_id: m1
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: rectum
+        id: "UBERON:0001052"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "adult"
+
+  - context_id: ctx_pig_epithelium
+    taxon: "NCBITaxon:9823"
+    model_id: m1
+    anatomy:
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+      - kind: anatomy
+        label: crypt of Lieberkuhn
+        id: "UBERON:0001983"
+    cell_type:
+      - kind: cell_type
+        label: epithelial cell
+        id: "CL:0000066"
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "adult"
+
+  - context_id: ctx_human_tcga
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic mucosa
+        id: "UBERON:0000317"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "stage I / T1"
+    disease_state:
+      kind: disease
+      label: colon cancer
+      id: "MONDO:0021063"
+
+  - context_id: ctx_human_geo_tcga_crc
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "later stages of CRC"
+    disease_state:
+      kind: disease
+      label: colorectal cancer
+      id: "MONDO:0005575"
+
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1a"
+    assay: "UNRESOLVED:colonoscopy"
+    design: case_series
+    context_id: ctx_pig_colon_polyps
+    reported_n: "4 generations (Figure 1a shows 1 F1 pig ID 73)"
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e01b
+    locator: "Figure S1"
+    assay: "OBI:0600020"
+    design: case_series
+    context_id: ctx_pig_colon_polyps
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e02
+    locator: "Figure 1b, Figure 1d, Figure 3, Table S1, Table S5"
+    assay: "OBI:0001177"
+    design: case_control
+    context_id: ctx_pig_whole_polyp
+    reported_n: 6
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Table S1, Table S5"
+
+  - experiment_id: e03
+    locator: "Figure 1c, Table S2"
+    assay: "OBI:0000893"
+    design: case_control
+    context_id: ctx_pig_whole_polyp
+    reported_n: "20 LG-IEN polyps, 20 HG-IEN polyps, 6 normal colonic mucosa"
+    reported_unit: not_reported
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Table S2"
+
+  - experiment_id: e04
+    locator: "Figure 1d, Figure 2b"
+    assay: "OBI:0001177"
+    design: in_silico_reanalysis
+    context_id: ctx_human_tcga
+    reported_n: 121
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - use: reused
+        described_as: "TCGA stage I human colon cancers (n = 80; MSS n = 23, MSI-L n = 11) and normal colonic mucosa (n = 41) HTSeq-counts"
+        source_kind: consortium
+        locatable: false
+
+  - experiment_id: e05
+    locator: "Figure S2"
+    assay: "OBI:0001177"
+    design: cross_sectional
+    context_id: ctx_pig_whole_polyp
+    reported_n: 22
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e06
+    locator: "Figure S4"
+    assay: "OBI:0001986"
+    design: case_series
+    context_id: ctx_pig_whole_polyp
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e07
+    locator: "Figure 2a, Figure 2b, Table S3, Table S4"
+    assay: "OBI:0001177"
+    design: case_control
+    context_id: ctx_pig_epithelium
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Table S3, Table S4"
+
+  - experiment_id: e08
+    locator: "Results, Comparison of microdissected LG-IEN and HG-IEN adenoma by gene expression analysis"
+    assay: "OBI:0000424"
+    design: in_silico_reanalysis
+    context_id: ctx_human_geo_tcga_crc
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - use: reused
+        described_as: "Gene Expression Omnibus human CRC expression data"
+        source_kind: repository
+        locatable: false
+      - use: reused
+        described_as: "The Cancer Genome Atlas (TCGA) human CRC expression data"
+        source_kind: consortium
+        locatable: false
+
+  - experiment_id: e09_bulk
+    locator: "Figure 4"
+    assay: "OBI:0000730"
+    design: case_control
+    context_id: ctx_pig_whole_polyp
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e09_lmd
+    locator: "Figure 4"
+    assay: "OBI:0000730"
+    design: case_control
+    context_id: ctx_pig_epithelium
+    reported_n: "not reported"
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null

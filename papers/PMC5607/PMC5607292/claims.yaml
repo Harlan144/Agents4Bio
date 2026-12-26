@@ -1,0 +1,671 @@
+schema_version: "0.4"
+paper_id: "PMC5607292"
+claims:
+  - claim_id: PMC5607292.c01
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: "Ion Torrent PGM next-generation bisulfite amplicon sequencing"
+    task:
+      label: "Single-crypt CSX methylation pattern profiling in FFPE rectal biopsies"
+      outcome_ref:
+        kind: measured_outcome
+        label: DNA methylation process attribute
+        id: "OBA:2045328"
+      assay_ref: "OBI:0000748"
+      target_entity:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+    comparator:
+      kind: method
+      label: "Sanger bisulfite sequencing with vector cloning"
+    comparison_outcome: outperforms
+    metrics:
+      - name: mean_reads_or_clones_per_crypt
+        higher_is_better: true
+        method_value: 13656
+        comparator_value: 10
+        unit: "reads or clones per crypt"
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx1
+    backed_by:
+      - e01
+      - e03
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 1"
+      quote: "The sequencing can be performed either by NGS or by Sanger sequencing, where with NGS more DNA molecules will be analyzed compared to Sanger sequencing."
+    notes: "NGS yielded 4 to 49,360 reads per crypt (mean 13,656) with a 1% pattern frequency cutoff, compared to 10 cloned inserts sequenced per crypt for Sanger."
+
+  - claim_id: PMC5607292.c02
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: "Ion Torrent PGM next-generation bisulfite amplicon sequencing"
+    task:
+      label: "Technical concordance of CSX CpG methylation event calls against Sanger sequencing"
+      outcome_ref:
+        kind: measured_outcome
+        label: DNA methylation process attribute
+        id: "OBA:2045328"
+      assay_ref: "OBI:0000748"
+      target_entity:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+    comparator:
+      kind: method
+      label: "Sanger bisulfite sequencing with vector cloning"
+    comparison_outcome: equivalent
+    metrics:
+      - name: concordance_rate_percent
+        higher_is_better: true
+        method_value: 96
+        unit: "percent"
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx1
+    backed_by:
+      - e01
+      - e03
+    rests_on: text
+    locator:
+      section: Results
+      figure_or_table: "Supplementary Table S4"
+      quote: "As a technical validation, the same DNA samples were also analyzed using sanger sequencing (where 10 clones were sequenced per crypt), resulting in a concordance rate of at least 96% (Supplementary information; Supplementary Table S4 and Supplementary Fig. S1)."
+    notes: "Paper reports a concordance rate of at least 96% between NGS and Sanger sequencing on the same DNA samples."
+
+  - claim_id: PMC5607292.c03
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: decreases
+    object:
+      kind: phenotype
+      label: colon polyps
+      id: "MP:0003269"
+      unit: polyps
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: time_course
+      comparator:
+        label: placebo-treated FAP patients
+      time:
+        min: 0
+        max: 2
+        unit: years
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e02
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1, Figure 3C"
+      quote: "The polyp number increased with time in the placebo group and sulindac patients develop few polyps (Table 1, data from Giardiello et al.)14."
+    notes: "Polyp count data derived from Giardiello et al. (Table 1; longitudinal trend plotted in Figure 3c) without a separate hypothesis test printed for polyp counts."
+
+  - claim_id: PMC5607292.c04
+    subject:
+      kind: measured_outcome
+      label: unique methylation pattern count per crypt
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "patterns per crypt"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: Familial Adenomatous Polyposis
+      id: "MONDO:0021055"
+    direction: increase
+    context_id: ctx1
+    conditions:
+      - role: only_in
+        entity:
+          kind: other
+          label: placebo-treated FAP patients
+          description: Placebo arm of the eight-patient FAP cohort.
+    comparison:
+      type: time_course
+      comparator:
+        label: "baseline (t = 0)"
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      rate_per_year: 1.31
+      ci:
+        low: 1.09
+        high: 1.57
+        level: 95
+      p_value: 0.004
+      mean_t0: 2.14
+      mean_4m: 2.40
+      mean_2y: 3.69
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2A, Table 2"
+      quote: "In the placebo group a significant increase in the mean number of unique methylation patterns was observed over time (2.14 at t = 0, 2.40 at t = 4 m and 3.69 at t = 2 y; 4 m vs 0, p = 0.591; 2 y vs 0, *p = 0.008; 2 y vs 4 m, *p = 0.034) resulting in an increased rate in the mean number of methylation patterns per year of 1.31 (95% CI 1.09–1.57; *p = 0.004) when the trend with time was analyzed continuously."
+
+  - claim_id: PMC5607292.c05
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: no_effect_on
+    object:
+      kind: measured_outcome
+      label: unique methylation pattern count per crypt
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "patterns per crypt"
+    direction: "null"
+    context_id: ctx1
+    comparison:
+      type: time_course
+      comparator:
+        label: "baseline (t = 0)"
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      rate_per_year: 0.96
+      ci:
+        low: 0.80
+        high: 1.14
+        level: 95
+      p_value: 0.619
+      mean_t0: 4.46
+      mean_4m: 3.24
+      mean_2y: 3.60
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2C, Table 2"
+      quote: "Contrarily, in the sulindac group no change was detected (4.46 at t = 0, 3.24 at t = 4 m and 3.60 at t = 2 y; 4 m vs 0, p = 0.118; 2 y vs 0, p = 0.294; 2 y vs 4 m, p = 0.583) resulting in a rate in the mean number of methylation patterns per year of 0.96."
+
+  - claim_id: PMC5607292.c06
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: unique methylation pattern count per crypt
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "patterns per crypt"
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: time_course
+      comparator:
+        label: placebo-treated FAP patients
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      p_value: 0.018
+      rate_per_year_sulindac: 0.96
+      rate_per_year_placebo: 1.31
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3A, Table 2"
+      quote: "A test for interaction showed that the trend with time in the number of methylation patterns significantly differed between the placebo and sulindac groups (*p = 0.018; Table 2)."
+    notes: "Treatment-by-time interaction shows placebo increased over 2 years (rate 1.31/yr) while sulindac remained constant (0.96/yr). Authors note small sample size (n=8 patients) and a chance baseline difference at t=0 (4.46 vs 2.14, p=0.001)."
+
+  - claim_id: PMC5607292.c07
+    subject:
+      kind: measured_outcome
+      label: percent CpG methylation
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: percent
+    predicate: not_associated_with
+    object:
+      kind: disease
+      label: Familial Adenomatous Polyposis
+      id: "MONDO:0021055"
+    direction: "null"
+    context_id: ctx1
+    conditions:
+      - role: only_in
+        entity:
+          kind: other
+          label: placebo-treated FAP patients
+          description: Placebo arm of the eight-patient FAP cohort.
+    comparison:
+      type: time_course
+      comparator:
+        label: "baseline (t = 0)"
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      mean_change_per_year_percent: 0.2
+      ci:
+        low: -3.7
+        high: 4.2
+        level: 95
+      p_value: 0.909
+      mean_t0: 22.3
+      mean_4m: 18.4
+      mean_2y: 21.3
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2B, Table 2"
+      quote: "The percent methylation in the placebo group remained constant over time (22.3% at t = 0, 18.4% at t = 4 m and 21.3% at t = 2 y; 4 m vs 0, p = 0.366; 2 y vs 0, p = 0.820; 2 y vs 4 m, p = 0.500), with a mean change in percent methylation per year of 0.2% (95% CI −3.7 to 4.2%; p = 0.909)."
+
+  - claim_id: PMC5607292.c08
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: percent CpG methylation
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: percent
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: time_course
+      comparator:
+        label: "baseline (t = 0)"
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      mean_change_per_year_percent: -4.2
+      ci:
+        low: -8.2
+        high: -0.1
+        level: 95
+      p_value: 0.043
+      mean_t0: 25.6
+      mean_4m: 19.7
+      mean_2y: 15.3
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2D, Table 2"
+      quote: "For the sulindac group the percent methylation decreased from 25.6% at start of the study to 19.7% after 4 months and 15.3% after 2 years 4 m vs 0, p = 0.192; 2 y vs 0, p = 0.023; 2 y vs 4 m, p = 0.306; Table 2; Fig. 2b,d) with a mean change per year of −4.2% (95% CI −2.8 to −0.1; *p = 0.043)."
+    notes: "Within-paper discrepancy on 95% CI: Table 2 reports -8.2 to -0.1 (consistent with mean -4.2%), whereas Results text prints -2.8 to -0.1."
+
+  - claim_id: PMC5607292.c09
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: no_effect_on
+    object:
+      kind: measured_outcome
+      label: percent CpG methylation
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: percent
+    direction: "null"
+    context_id: ctx1
+    comparison:
+      type: time_course
+      comparator:
+        label: placebo-treated FAP patients
+      time:
+        min: 0
+        max: 2
+        unit: years
+    reported_stats:
+      p_value: 0.125
+      mean_change_per_year_sulindac: -4.2
+      mean_change_per_year_placebo: 0.2
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3B, Table 2"
+      quote: "A test for interaction showed that the trend with time in percent methylation was not significantly different between both groups (p = 0.125; Table 2)."
+
+  - claim_id: PMC5607292.c10
+    subject:
+      kind: phenotype
+      label: age
+      id: "EFO:0000246"
+    predicate: not_associated_with
+    object:
+      kind: measured_outcome
+      label: unique methylation pattern count per crypt
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "patterns per crypt"
+    direction: "null"
+    context_id: ctx1
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2E, Figure 2G"
+      quote: "Although individual results per patient for the sulindac and placebo groups showed no age related differences for the individual patients (Fig. 2e–h), there is a slight baseline difference in age between the placebo and the sulindac group (11.5 vs 9.75 years) which cannot be explained by above mentioned results (Table 2 and Fig. 3a)."
+    notes: "Age adjustment in mixed-effects models also left treatment-by-time results unaffected (Supplementary Table S2)."
+
+  - claim_id: PMC5607292.c11
+    subject:
+      kind: phenotype
+      label: age
+      id: "EFO:0000246"
+    predicate: not_associated_with
+    object:
+      kind: measured_outcome
+      label: percent CpG methylation
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: percent
+    direction: "null"
+    context_id: ctx1
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2F, Figure 2H"
+      quote: "Although individual results per patient for the sulindac and placebo groups showed no age related differences for the individual patients (Fig. 2e–h), there is a slight baseline difference in age between the placebo and the sulindac group (11.5 vs 9.75 years) which cannot be explained by above mentioned results (Table 2 and Fig. 3a)."
+
+  - claim_id: PMC5607292.c12
+    subject:
+      kind: phenotype
+      label: colon polyp number change per year
+      id: "MP:0003269"
+      unit: "polyps per year"
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: unique methylation pattern rate of change per year
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "rate per year"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: continuous
+    reported_stats:
+      pearson_rho: 0.46
+      p_value: 0.256
+      read_from_figure: true
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e01
+      - e02
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3D"
+      quote: "These results show a positive correlation between the three phenomena, indicating that patients in whom the number of methylation patterns (Fig. 3d) or the percent methylation (Fig. 3e) increases more in time also develop more polyps, and that in patients in whom the number of methylation patterns increase more in time also show more increase in percent methylation in time (Fig. 3f), and vice versa."
+    notes: "Results text states a positive correlation, whereas Figure 3d prints P for B=0: 0.256 and Pearson rho: 0.46 (non-significant at p < 0.05)."
+
+  - claim_id: PMC5607292.c13
+    subject:
+      kind: phenotype
+      label: colon polyp number change per year
+      id: "MP:0003269"
+      unit: "polyps per year"
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: percent CpG methylation change per year
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "percent per year"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: continuous
+    reported_stats:
+      pearson_rho: 0.92
+      p_value: 0.001
+      read_from_figure: true
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e01
+      - e02
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3E"
+      quote: "These results show a positive correlation between the three phenomena, indicating that patients in whom the number of methylation patterns (Fig. 3d) or the percent methylation (Fig. 3e) increases more in time also develop more polyps, and that in patients in whom the number of methylation patterns increase more in time also show more increase in percent methylation in time (Fig. 3f), and vice versa."
+
+  - claim_id: PMC5607292.c14
+    subject:
+      kind: measured_outcome
+      label: percent CpG methylation change per year
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "percent per year"
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: unique methylation pattern rate of change per year
+      id: "OBA:2045328"
+      measures:
+        kind: gene
+        label: CSX
+        id: "ENSG00000183072"
+      unit: "rate per year"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: continuous
+    reported_stats:
+      pearson_rho: 0.26
+      p_value: 0.526
+      read_from_figure: true
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3F"
+      quote: "These results show a positive correlation between the three phenomena, indicating that patients in whom the number of methylation patterns (Fig. 3d) or the percent methylation (Fig. 3e) increases more in time also develop more polyps, and that in patients in whom the number of methylation patterns increase more in time also show more increase in percent methylation in time (Fig. 3f), and vice versa."
+    notes: "Results text states a positive correlation, whereas Figure 3f prints P for B=0: 0.526 and Pearson rho: 0.26 (non-significant at p < 0.05)."
+
+  - claim_id: PMC5607292.c15
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sulindac
+        id: "CHEBI:9352"
+    predicate: decreases
+    object:
+      kind: pathway_or_process
+      label: stem cell lineage longevity
+      id: "GO:0019827"
+    direction: decrease
+    context_id: ctx1
+    claim_type: interpretation
+    asserted_strength: causal
+    author_certainty: suggested
+    supported_by_claims:
+      - PMC5607292.c06
+      - PMC5607292.c08
+    backed_by:
+      - e01
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "Furthermore, daily sulindac administration significantly altered colorectal stem cell dynamics over time, consistent with decreased stem cell lineage longevity."
+
+discrepancies:
+  - discrepancy_id: PMC5607292.d01
+    kind: within_paper
+    statements:
+      - quote: "For the sulindac group the percent methylation decreased from 25.6% at start of the study to 19.7% after 4 months and 15.3% after 2 years 4 m vs 0, p = 0.192; 2 y vs 0, p = 0.023; 2 y vs 4 m, p = 0.306; Table 2; Fig. 2b,d) with a mean change per year of −4.2% (95% CI −2.8 to −0.1; *p = 0.043)."
+        locator:
+          section: Results
+      - quote: "Table 2 reports Sulindac Per year Percent Methylation mean change -4.2 with 95% CI (-8.2;-0.1) and p-value 0.043."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+        read_from_figure: true
+    claim_ids:
+      - PMC5607292.c08
+
+  - discrepancy_id: PMC5607292.d02
+    kind: within_paper
+    statements:
+      - quote: "These results show a positive correlation between the three phenomena, indicating that patients in whom the number of methylation patterns (Fig. 3d) or the percent methylation (Fig. 3e) increases more in time also develop more polyps, and that in patients in whom the number of methylation patterns increase more in time also show more increase in percent methylation in time (Fig. 3f), and vice versa."
+        locator:
+          section: Results
+      - quote: "Scatter plot prints P for B=0: 0.256 and Pearson rho: 0.46, which is not statistically significant at the study's p < 0.05 threshold."
+        locator:
+          section: Results
+          figure_or_table: "Figure 3D"
+        read_from_figure: true
+    claim_ids:
+      - PMC5607292.c12
+
+  - discrepancy_id: PMC5607292.d03
+    kind: within_paper
+    statements:
+      - quote: "These results show a positive correlation between the three phenomena, indicating that patients in whom the number of methylation patterns (Fig. 3d) or the percent methylation (Fig. 3e) increases more in time also develop more polyps, and that in patients in whom the number of methylation patterns increase more in time also show more increase in percent methylation in time (Fig. 3f), and vice versa."
+        locator:
+          section: Results
+      - quote: "Scatter plot prints P for B=0: 0.526 and Pearson rho: 0.26, which is not statistically significant at the study's p < 0.05 threshold."
+        locator:
+          section: Results
+          figure_or_table: "Figure 3F"
+        read_from_figure: true
+    claim_ids:
+      - PMC5607292.c14
+
+  - discrepancy_id: PMC5607292.d04
+    kind: within_paper
+    statements:
+      - quote: "Biopsy materials from eight FAP patients, ranging from the age of 7 to 15 years (Table 1), were selected from the study population of Giardiello et al.14."
+        locator:
+          section: Material and Methods
+      - quote: "Table 1 lists patient ages ranging from 8 to 16 years with group means of 10.0 years (sulindac) and 11.75 years (placebo), whereas Results text reports baseline age means of 9.75 and 11.5 years."
+        locator:
+          section: Results
+          figure_or_table: "Table 1"
+        read_from_figure: true
+    claim_ids: []
