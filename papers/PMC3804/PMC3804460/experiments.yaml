@@ -1,0 +1,320 @@
+schema_version: '0.4'
+paper_id: PMC3804460
+models:
+- model_id: m_nod_scid_mpsi
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Prkdc
+      id: ENSMUSG00000022672
+    detail: Prkdcscid severe combined immunodeficiency mutation on NOD.129(B6) background
+  - action: knockout
+    entity:
+      kind: gene
+      label: Idua
+      id: ENSMUSG00000033540
+    detail: Iduatm1Clk targeted alpha-L-iduronidase deficiency
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: mucopolysaccharidosis type 1
+      id: MONDO:0001586
+    quote: We have shown in immunodeficient NOD.129(B6)-Prkdcscid IDUAtm1Clk/J mice that the SB transposon system is efficacious in gene therapy of murine mucopolysaccharidosis type I (MPS I) [8], an inherited systemic disorder caused by IDUA deficiency [10].
+contexts:
+- context_id: ctx_nodscid_mpsi
+  taxon: NCBITaxon:10090
+  model_id: m_nod_scid_mpsi
+  strain_or_population: NOD.129(B6)-Prkdcscid Iduatm1Clk/J
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: not_reported
+- context_id: ctx_b6_liver
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: healthy
+- context_id: ctx_b6_12w
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 12 weeks
+  disease_state: healthy
+- context_id: ctx_b6_female_12w
+  taxon: NCBITaxon:10090
+  strain_or_population: C57BL/6
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: blood plasma
+    id: UBERON:0001969
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 12 weeks
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1B
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_nodscid_mpsi
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      dose:
+        value: 5
+        unit: ug
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB11 transposase plasmid
+        description: Plasmid encoding Sleeping Beauty SB11 transposase co-delivered by hydrodynamic tail-vein injection
+    detail: 5 ug pKT2/ApoEHCRhAAT-hIDUA (LSP) or pT2/miniCAGGS-hIDUA (CAGGS) +/- SB11 transposase plasmid delivered hydrodynamically
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1C
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_liver
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: pCMV-SB100X transposase plasmid
+      description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    dose:
+      value: 2
+      unit: ug
+    detail: 2 ug pCMV-SB100X vs 2 ug pCMV-SB11 or no transposase co-delivered with 15 ug pT2/CAGGS-GUSB transposon plasmid; liver DNA harvested 5 days post-injection for excision product qPCR
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A-B
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_12w
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      dose:
+        value: 5
+        unit: ug
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB100X transposase plasmid
+        description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    detail: 5 ug pKT2/LSP-IDUA +/- pCMV-SB100X (5:1 weight ratio) without cyclophosphamide immunosuppression
+    delivery:
+      mode: systemic
+  reported_n: 17
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2C, Table 1
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_female_12w
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      dose:
+        value: 5
+        unit: ug
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB100X transposase plasmid
+        description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cyclophosphamide
+        id: CHEBI:4027
+      dose:
+        value: 120
+        unit: mg/kg
+      detail: 4 intraperitoneal doses at -24 h, -6 h, +24 h, and +48 h relative to hydrodynamic plasmid injection
+    detail: 5 ug pKT2/LSP-IDUA + pCMV-SB100X (5:1 weight ratio) with 4-dose cyclophosphamide (120 mg/kg i.p.) immunosuppression
+    delivery:
+      mode: systemic
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2C-F, Table 1
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_12w
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB100X transposase plasmid
+        description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cyclophosphamide
+        id: CHEBI:4027
+      dose:
+        value: 120
+        unit: mg/kg
+      detail: 4 intraperitoneal doses at -24 h, -6 h, +24 h, and +48 h relative to hydrodynamic plasmid injection
+    detail: 5 ug or 25 ug pKT2/LSP-IDUA +/- pCMV-SB100X (5:1 or 10:1 weight ratio) with 4-dose cyclophosphamide immunosuppression monitored over 1 year (n=8 for 5ug+SB, n=10 for 5ug-SB, n=6 for 25ug+SB, n=4 for 25ug-SB)
+    delivery:
+      mode: systemic
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Table 1, Figure 3A-B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_12w
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB100X transposase plasmid
+        description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cyclophosphamide
+        id: CHEBI:4027
+      dose:
+        value: 120
+        unit: mg/kg
+      detail: 4 intraperitoneal doses at -24 h, -6 h, +24 h, and +48 h relative to hydrodynamic plasmid injection
+    detail: Liver qPCR at 1 year post-injection for human IDUA, excision product (EP), and SB100X DNA copy numbers per cell normalized to Gapdh in CP-immunosuppressed C57BL/6 mice
+    delivery:
+      mode: systemic
+  reported_n: 28
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 4
+  assay: EFO:0022947
+  design: controlled_laboratory_experiment
+  context_id: ctx_b6_12w
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IDUA
+        id: ENSG00000127415
+        taxon: NCBITaxon:9606
+      detail: hydrodynamic delivery of pKT2/ApoEHCRhAAT-hIDUA (liver-specific promoter) transposon plasmid
+    - action: treatment
+      entity:
+        kind: other
+        label: pCMV-SB100X transposase plasmid
+        description: Plasmid encoding hyperactive Sleeping Beauty SB100X transposase co-delivered by hydrodynamic tail-vein injection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: cyclophosphamide
+        id: CHEBI:4027
+      dose:
+        value: 120
+        unit: mg/kg
+      detail: 4 intraperitoneal doses at -24 h, -6 h, +24 h, and +48 h relative to hydrodynamic plasmid injection
+    detail: Quantitative decay half-life (T1/2) modeling of plasma hIDUA expression kinetics across non-immunosuppressed (n=17), CP-immunosuppressed -SB (n=7), and CP-immunosuppressed +SB cohorts
+    delivery:
+      mode: systemic
+  reported_n: 24
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

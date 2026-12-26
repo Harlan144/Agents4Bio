@@ -1,0 +1,244 @@
+schema_version: '0.4'
+paper_id: PMC3841795
+models:
+- model_id: m_pv_cre_chr2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: hChR2(H134R)-EYFP
+      description: Cre-dependent channelrhodopsin-2 (H134R)-EYFP fusion protein delivered via AAV2/5.EF1a.DIO.hChR2(H134R)-EYFP
+    detail: bilateral stereotaxic injection of AAV2/5.EF1a.DIO.hChR2(H134R)-EYFP into medial PFC of B6;129P2-Pvalbtm1(Cre)Arbr/J (PV-Cre) knock-in mice
+  delivery:
+    mode: conditional
+    driver:
+      label: Pvalbtm1(Cre)Arbr (PV-Cre)
+      cell_type:
+      - kind: cell_type
+        label: GABAergic interneuron
+        id: CL:0011005
+  models_disease: []
+contexts:
+- context_id: ctx_mpfc_ihc
+  taxon: NCBITaxon:10090
+  model_id: m_pv_cre_chr2
+  strain_or_population: B6;129P2-Pvalbtm1(Cre)Arbr/J
+  anatomy:
+  - kind: anatomy
+    label: medial prefrontal cortex
+    id: UBERON:4450000
+  - kind: anatomy
+    label: cingulate cortex
+    id: UBERON:0003027
+  - kind: anatomy
+    label: prelimbic area
+    id: UBERON:8440032
+  - kind: anatomy
+    label: infralimbic area
+    id: UBERON:8440033
+  cell_type:
+  - kind: cell_type
+    label: GABAergic interneuron
+    id: CL:0011005
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_mpfc_ephys
+  taxon: NCBITaxon:10090
+  model_id: m_pv_cre_chr2
+  strain_or_population: B6;129P2-Pvalbtm1(Cre)Arbr/J
+  anatomy:
+  - kind: anatomy
+    label: medial prefrontal cortex
+    id: UBERON:4450000
+  - kind: anatomy
+    label: prelimbic area
+    id: UBERON:8440032
+  - kind: anatomy
+    label: infralimbic area
+    id: UBERON:8440033
+  cell_type:
+  - kind: cell_type
+    label: GABAergic interneuron
+    id: CL:0011005
+  - kind: cell_type
+    label: pyramidal neuron
+    id: CL:0000598
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ihc
+  reported_n: 55
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2A-B
+  assay: OBI:0000454
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: 473 nm optogenetic laser stimulation of mPFC PV+ interneurons
+    detail: 473 nm laser light pulses (10-250 ms) via optic fiber in medial PFC
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: medial prefrontal cortex
+        id: UBERON:4450000
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3A-D
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: 40 Hz optogenetic stimulation of mPFC PV+ interneurons
+      detail: 3 s train of 473 nm laser pulses at 40 Hz (120 pulses, 1 ms duration)
+    - action: treatment
+      entity:
+        kind: exposure
+        label: 8 Hz optogenetic stimulation of mPFC PV+ interneurons
+      detail: 3 s train of 473 nm laser pulses at 8 Hz (1 ms duration, ISI 124 ms)
+    detail: 473 nm laser stimulation of mPFC PV+ interneurons at 8 Hz vs 40 Hz (3 s trains, 1 ms pulses) during anesthetized LFP recording
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: medial prefrontal cortex
+        id: UBERON:4450000
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 4A-E
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: cocaine
+      id: CHEBI:27958
+    dose:
+      value: 15
+      unit: mg/kg
+    detail: acute intraperitoneal cocaine HCl administration
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 5A-C
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SCH 23390
+      id: CHEBI:73297
+    dose:
+      value: 1.0
+      unit: mg/kg
+    detail: systemic intraperitoneal administration of selective D1 receptor antagonist SCH 23390
+    delivery:
+      mode: systemic
+  reported_n: 2
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 6A-C
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulpiride
+      id: CHEBI:32168
+    dose:
+      value: 15
+      unit: mg/kg
+    detail: systemic intraperitoneal administration of selective D2 receptor antagonist sulpiride
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Results (D1 antagonist alone)
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SCH 23390
+      id: CHEBI:73297
+    dose:
+      value: 1.0
+      unit: mg/kg
+    detail: systemic intraperitoneal administration of selective D1 receptor antagonist SCH 23390
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Results (D2 antagonist alone)
+  assay: OBI:0002189
+  design: controlled_laboratory_experiment
+  context_id: ctx_mpfc_ephys
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulpiride
+      id: CHEBI:32168
+    dose:
+      value: 15
+      unit: mg/kg
+    detail: systemic intraperitoneal administration of selective D2 receptor antagonist sulpiride
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
