@@ -1,0 +1,411 @@
+schema_version: '0.4'
+paper_id: PMC10166950
+models: []
+contexts:
+- context_id: ctx_discovery
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_discovery_nt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_tcga
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_tcga_nt
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_tcga_coad
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colon adenocarcinoma
+    id: MONDO:0002271
+- context_id: ctx_tcga_read
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: rectum adenocarcinoma
+    id: MONDO:0002169
+- context_id: ctx_validation
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_gse196006
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  - id: UBERON:0001052
+    label: rectum
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: null
+- context_id: ctx_gtex_colon
+  taxon: NCBITaxon:9606
+  anatomy:
+  - id: UBERON:0001155
+    label: colon
+    kind: anatomy
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Table 3
+  assay: STATO:0000701
+  design: case_control
+  context_id: ctx_discovery
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1A; Figure 2A-B; Tables 4, 5, 7
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_discovery
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213092
+  datasets:
+  - dataset_id: GSE213092
+    repository: GEO
+    use: deposited
+    described_as: Discovery cohort bulk RNA sequencing of 49 EOCRC and 50 LOCRC tumor
+      tissues deposited in GEO (raw reads also referenced in KoNA, excluded here as
+      controlled-access human raw data)
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE132024
+    repository: GEO
+    use: reused
+    described_as: Whole transcriptome sequencing data of 14 EOCRC and 10 LOCRC tumor
+      samples from the authors' previous study incorporated into the discovery cohort
+    source_kind: repository
+    locatable: true
+- experiment_id: e03
+  locator: Figure 1B-C
+  assay: UNRESOLVED:EnrichR pathway and gene ontology enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ctx_discovery
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213092
+  datasets:
+  - dataset_id: GSE213092
+    repository: GEO
+    use: deposited
+    described_as: Discovery cohort RNA-seq DEGs used as input for EnrichR analysis
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 2A; Tables 4, 5, 7
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_tcga
+  reported_n: 288
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-COAD
+    repository: GDC
+    use: reused
+    described_as: TCGA colon adenocarcinoma RNA-seq gene read counts (part of 59 EOCRC
+      and 229 LOCRC tumor samples)
+    source_kind: repository
+    locatable: true
+  - dataset_id: TCGA-READ
+    repository: GDC
+    use: reused
+    described_as: TCGA rectum adenocarcinoma RNA-seq gene read counts (part of 59
+      EOCRC and 229 LOCRC tumor samples)
+    source_kind: repository
+    locatable: true
+- experiment_id: e05
+  locator: Figure 3; Table 6; Figure S1
+  assay: UNRESOLVED:real-time RT-PCR
+  design: case_control
+  context_id: ctx_validation
+  reported_n: 115
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure S2
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_validation
+  reported_n: 12
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 4A
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_tcga_nt
+  reported_n: 332
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-COAD
+    repository: GDC
+    use: reused
+    described_as: 'TCGA-COAD RNA-seq tumor and normal read counts (combined with TCGA-READ:
+      288 EOCRC/LOCRC tumors and 44 normal tissues)'
+    source_kind: repository
+    locatable: true
+  - dataset_id: TCGA-READ
+    repository: GDC
+    use: reused
+    described_as: 'TCGA-READ RNA-seq tumor and normal read counts (combined with TCGA-COAD:
+      288 EOCRC/LOCRC tumors and 44 normal tissues)'
+    source_kind: repository
+    locatable: true
+- experiment_id: e08
+  locator: Figure 4B
+  assay: OBI:0001271
+  design: case_control
+  context_id: ctx_gse196006
+  reported_n: 21
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE196006
+    repository: GEO
+    use: reused
+    described_as: GEO GSE196006 RNA-seq dataset of 21 EOCRC tumor tissues and matched
+      adjacent normal tissues
+    source_kind: repository
+    locatable: true
+- experiment_id: e09
+  locator: Figure 4C
+  assay: OBI:0001271
+  design: cross_sectional
+  context_id: ctx_gtex_colon
+  reported_n: 555
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: GTEx v8 RNA sequencing gene read counts for 555 normal colon tissue
+      samples
+    source_kind: consortium
+    locatable: false
+- experiment_id: e10
+  locator: Figure S3A
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_tcga_coad
+  reported_n: 438
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-COAD
+    repository: GDC
+    use: reused
+    described_as: TCGA-COAD ANPEP expression and survival data accessed via Human
+      Protein Atlas (low n=171, high n=267)
+    source_kind: repository
+    locatable: true
+  - use: reused
+    described_as: Human Protein Atlas TCGA-COAD ANPEP survival analysis page
+    source_kind: atlas
+    locatable: false
+- experiment_id: e11
+  locator: Figure S3B
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_tcga_read
+  reported_n: 159
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-READ
+    repository: GDC
+    use: reused
+    described_as: TCGA-READ ANPEP expression and survival data accessed via Human
+      Protein Atlas (low n=46, high n=113)
+    source_kind: repository
+    locatable: true
+  - use: reused
+    described_as: Human Protein Atlas TCGA-READ ANPEP survival analysis page
+    source_kind: atlas
+    locatable: false
+- experiment_id: e12
+  locator: Figure 5A-B
+  assay: UNRESOLVED:Ingenuity Pathway Analysis upstream regulator analysis
+  design: in_silico_reanalysis
+  context_id: ctx_discovery
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE213092
+  datasets:
+  - dataset_id: GSE213092
+    repository: GEO
+    use: deposited
+    described_as: Discovery cohort RNA-seq DEG statistics (fold-change, p-value, CPM,
+      FDR) analyzed by QIAGEN IPA
+    source_kind: repository
+    locatable: true
+- experiment_id: e13
+  locator: Figure S4
+  assay: OBI:0001332
+  design: in_silico_reanalysis
+  context_id: ctx_tcga_nt
+  reported_n: 398
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: TCGA-COAD
+    repository: GDC
+    use: reused
+    described_as: 'TCGA Illumina HumanMethylation450K beta values (combined with TCGA-READ:
+      355 tumor and 43 normal tissues)'
+    source_kind: repository
+    locatable: true
+  - dataset_id: TCGA-READ
+    repository: GDC
+    use: reused
+    described_as: 'TCGA Illumina HumanMethylation450K beta values (combined with TCGA-COAD:
+      355 tumor and 43 normal tissues)'
+    source_kind: repository
+    locatable: true
+- experiment_id: e14
+  locator: Figure 6A
+  assay: OBI:0000730
+  design: case_control
+  context_id: ctx_discovery
+  reported_n: 96
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 6B
+  assay: OBI:0000730
+  design: cross_sectional
+  context_id: ctx_discovery
+  reported_n: 48
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 6C
+  assay: OBI:0000730
+  design: case_control
+  context_id: ctx_discovery_nt
+  reported_n: 96
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
