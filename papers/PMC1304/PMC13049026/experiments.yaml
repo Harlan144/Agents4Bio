@@ -1,0 +1,975 @@
+schema_version: '0.4'
+paper_id: PMC13049026
+models:
+- model_id: m_ob_ob
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lep
+      id: ENSMUSG00000059201
+    detail: ob/ob leptin deficiency
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: metabolic dysfunction-associated steatohepatitis
+      id: MONDO:0007027
+    quote: For the MASLD mouse model, ob/ob mice were fed either a normal chow diet (NCD) or a high-fat, high-fructose, high-cholesterol (Gubra-Amylin NASH, GAN) diet (Research Diets, D09100310) for 3-4 weeks, starting at 8 weeks of age, to mimic simple steatotic liver and MASH liver, respectively.
+contexts:
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8-16 weeks)
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_ewat
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: white adipose tissue
+    id: UBERON:0001347
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (12 weeks)
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_serum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (12 weeks)
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_liver_obob
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_id: m_ob_ob
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8-15 weeks)
+  strain_or_population: C57BL/6J ob/ob
+- context_id: ctx_mouse_ewat_obob
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: white adipose tissue
+    id: UBERON:0001347
+  cell_type: []
+  model_id: m_ob_ob
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8-15 weeks)
+  strain_or_population: C57BL/6J ob/ob
+- context_id: ctx_mouse_serum_obob
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_id: m_ob_ob
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: adult (8-15 weeks)
+  strain_or_population: C57BL/6J ob/ob
+- context_id: ctx_mouse_hep
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: adult (8-12 weeks)
+  strain_or_population: C57BL/6J
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HepG2
+    id: CVCL_0027
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: adolescent
+- context_id: ctx_human_liver
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+experiments:
+- experiment_id: e01
+  locator: Fig. 1a
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Fig. 1b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6-7 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Fig. 1c,d
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Fig. 1e; Supplementary Fig. 1a
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Fig. 1f,g
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Fig. 1h; Supplementary Fig. 1b
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Fig. 1i,j,k
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Fig. 1l
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: human TBK1 WT or K38A
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Fig. 2a; Supplementary Fig. 2
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Fig. 2b
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Fig. 2c,d,g
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Fig. 2e,f
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Fig. 2h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Fig. 2i,j
+  assay: UNRESOLVED:14C-palmitate fatty acid oxidation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO primary hepatocytes
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Fig. 2k,l,m; Supplementary Fig. 9
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Fig. 3a,b
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Fig. 3c-f
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Fig. 3g,h
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO primary hepatocytes
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Fig. 3i
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: SQSTM1
+      id: ENSG00000161011
+    detail: p62 S403A or S403E overexpression
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Fig. 4a,b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Fig. 4c
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Fig. 4d,e; Supplementary Fig. 3
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+    detail: CRISPR-Cas9 TBK1 KO
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Fig. 4f,g; Supplementary Fig. 8
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3-4 per group
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Fig. 4h
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Fig. 4i,j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: siTbk1
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Fig. 4k
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Tbk1
+      id: ENSMUSG00000020115
+    detail: LTKO (Tbk1 f/f; Albumin-Cre)
+    delivery:
+      mode: conditional
+      driver:
+        label: Albumin-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 4-5 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Fig. 4l
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Fig. 5a,b
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Amylin diet
+    time:
+      min: 12
+      max: 30
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29a
+  locator: Fig. 5c,e
+  assay: UNRESOLVED:gravimetric body and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29b
+  locator: Fig. 5d
+  assay: UNRESOLVED:gravimetric body and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ewat
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29c
+  locator: Fig. 5f
+  assay: UNRESOLVED:serum ALT enzymatic assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Fig. 5g
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Fig. 5h-k; Supplementary Fig. 5
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: GAN diet (high-fat, high-fructose, high-cholesterol)
+    time:
+      value: 4
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32a
+  locator: Fig. 6b,c,d,g
+  assay: UNRESOLVED:gravimetric body and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT or K38A
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32b
+  locator: Fig. 6e
+  assay: UNRESOLVED:gravimetric body and organ weight measurement
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ewat_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT or K38A
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32c
+  locator: Fig. 6f
+  assay: UNRESOLVED:blood glucose assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT or K38A
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Fig. 6h; Supplementary Fig. 6a-c
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT or K38A
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Fig. 6i-n
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT or K38A
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Fig. 6o-s
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver_obob
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: AAV8-TBK1 WT
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Supplementary Fig. 7a,b
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_hep
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TBK1
+      id: ENSG00000183735
+      taxon: NCBITaxon:9606
+    detail: human TBK1 WT
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Fig. 7a
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38
+  locator: Fig. 7b
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39
+  locator: Fig. 7c-g
+  assay: OBI:0001271
+  design: cross_sectional
+  context_id: ctx_human_liver
+  reported_n: not_reported
+  reported_unit: donor
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: GTEx human liver expression and histology summary data
+    source_kind: atlas
+    locatable: false

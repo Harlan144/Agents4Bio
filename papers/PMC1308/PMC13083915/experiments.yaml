@@ -1,0 +1,450 @@
+schema_version: '0.4'
+paper_id: PMC13083915
+models:
+- model_id: m_mouse_oxsr1_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Oxsr1
+      id: ENSMUSG00000036737
+  delivery:
+    mode: conditional
+    driver:
+      label: Villin-CreERT2
+  models_disease:
+  - disease:
+      kind: disease
+      label: colitis
+      id: MONDO:0005292
+    quote: For this purpose, we utilized a well-established DSS-induced mouse model of colitis and regeneration (Okayasu et al, 1990).
+- model_id: m_mouse_dss
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: dextran sulfate
+      id: CHEBI:34674
+    dose:
+      value: 2.5
+      unit: '% w/v'
+    time:
+      value: 5
+      unit: days
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: ulcerative colitis
+      id: MONDO:0005101
+    quote: Consistent with the findings from the DSS-induced ulcerative colitis mouse model, biopsy specimens from patients with inflammatory bowel disease (IBD), characterized by intestinal inflammation and injury, also showed increased OXSR1 phosphorylation levels in the inflamed regions (Fig.
+- model_id: m_mouse_cac
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: azoxymethane
+    dose:
+      value: 12
+      unit: mg/kg
+  - action: treatment
+    entity:
+      kind: chemical
+      label: dextran sulfate
+      id: CHEBI:34674
+    dose:
+      value: 2.5
+      unit: '% w/v'
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+    quote: To this end, we utilized the well-established Azoxymethane (AOM)/DSS model of colitis-associated cancer (CAC) (Parang et al, 2016), in which mice receive the procarcinogen AOM, followed by DSS to induce colonic polyp formation (Appendix Fig.
+contexts:
+- context_id: ctx_fly_f
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 3-5 days old adult
+  strain_or_population: esg-Gal4; UAS-mCD8GFP (w1118 background)
+- context_id: ctx_fly_m
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 3-5 days old adult
+  strain_or_population: esg-Gal4; UAS-mCD8GFP (w1118 background)
+- context_id: ctx_fly_gut
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: midgut
+    id: UBERON:0001045
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 3-5 days old adult
+  strain_or_population: esg-Gal4; UAS-mCD8GFP (w1118 background)
+- context_id: ctx_fly_wing_eye
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: wing
+    id: UBERON:0000023
+  - kind: anatomy
+    label: eye
+    id: UBERON:0000970
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: nub-Gal4 / GMR-Gal4
+- context_id: ctx_mouse_colon
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_oxsr1_cko
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  - kind: anatomy
+    label: colonic crypt
+    id: UBERON:0013485
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 8-12 weeks
+  strain_or_population: C57BL/6J (VilCreERT2; Oxsr1f/f)
+- context_id: ctx_mouse_wt_dss
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_dss
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  - kind: anatomy
+    label: colonic crypt
+    id: UBERON:0013485
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_mouse_cac
+  taxon: NCBITaxon:10090
+  model_id: m_mouse_cac
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6J
+- context_id: ctx_human_ibd
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: 31-44 years
+  disease_state:
+    kind: disease
+    label: inflammatory bowel disease
+    id: MONDO:0005265
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_hek293a
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293A
+    id: CVCL_6910
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: not_reported
+- context_id: ctx_sw480
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type:
+  - kind: cell_type
+    label: intestinal epithelial cell
+    id: CL:0002563
+  cell_line:
+    kind: cell_line
+    label: SW480
+    id: CVCL_0546
+  model_system: human_cell_line
+  sex: male
+  age_or_stage: not_reported
+- context_id: ctx_cellfree
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01_f
+  locator: Figure 1A; Figure EV1C
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_fly_f
+  reported_n: 90
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e01_m
+  locator: Figure 1B; Figure EV1D
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_fly_m
+  reported_n: 60
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e01_smurf
+  locator: Figure 1C; Figure EV1E
+  assay: UNRESOLVED:Smurf gut barrier integrity assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_fly_gut
+  reported_n: 3
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e01_if
+  locator: Figure 1E-G; Figure EV1F-G; Figure EV4G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_fly_gut
+  reported_n: 3
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e01_dev
+  locator: Figure EV1A-B
+  assay: UNRESOLVED:organ area morphometry
+  design: controlled_laboratory_experiment
+  context_id: ctx_fly_wing_eye
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e02_app1
+  locator: Appendix Fig. S1A-H
+  assay: UNRESOLVED:clonogenic and wound-healing assays
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e02_surv
+  locator: Figure 2C; Figure EV2J; Figure EV4B-C,F; Figure EV5H-I
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_colon
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e02_hist
+  locator: Figure 2D-G; Figure EV2A,H-I; Figure 3H-K; Figure EV4D-E; Figure 7M-N
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_colon
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e02_wt
+  locator: Figure 2H-K; Figure EV2C-G
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_wt_dss
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e02_ibd
+  locator: Figure 2L
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: ctx_human_ibd
+  reported_n: 3
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e03_rnaseq
+  locator: Figure 3A-D
+  assay: EFO:0008896
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE296724
+  datasets:
+  - dataset_id: GSE296724
+    repository: NCBI GEO
+    use: deposited
+    described_as: RNA-seq of wild-type and OXSR1 knockout HEK293T cells
+    source_kind: repository
+    locatable: true
+- experiment_id: e03_qpcr
+  locator: Figure 3E; Figure EV3C; Figure 4C-D,F-G; Figure 5I,K; Figure EV5F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e03_wb_293t
+  locator: Figure 3F; Figure EV3A,D,F,I; Figure 4A-B,E; Figure 5C,E,G; Figure 6A-B,D-I,K-L; Figure 7C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e03_hela
+  locator: Figure 3G; Figure EV3B,E; Figure 4K,M; Figure 5A,F,J; Figure 6J
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e03_viab
+  locator: Figure EV3G-H
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e03_mouse_sig
+  locator: Figure EV3J-K; Figure 5D; Figure 7L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_colon
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e04_293a
+  locator: Figure 4H-J,L; Figure 5H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293a
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e05_sw480
+  locator: Figure 5B; Figure 6C; Figure EV5J-K
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_sw480
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e07_cellfree
+  locator: Figure 7A-B,E-J; Figure EV5A,E
+  assay: UNRESOLVED:in vitro kinase and pull-down binding assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346
+- experiment_id: e08_cac
+  locator: Appendix Fig. S2A-D
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cac
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: S-BSST2346

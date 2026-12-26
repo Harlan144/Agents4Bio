@@ -1,0 +1,1256 @@
+schema_version: '0.4'
+paper_id: PMC13067840
+models:
+- model_id: m_ovx
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+  models_disease:
+  - disease:
+      kind: disease
+      label: osteoporosis
+      id: MONDO:0005298
+    quote: Ovariectomy (OVX) is a widely used experimental model for studying osteoporosis [45].
+- model_id: m_gai13_dko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gnai1
+      id: ENSMUSG00000057614
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gnai3
+      id: ENSMUSG00000000001
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_gai13_lysm_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gnai1
+      id: ENSMUSG00000057614
+  - action: knockout
+    entity:
+      kind: gene
+      label: Gnai3
+      id: ENSMUSG00000000001
+  delivery:
+    mode: conditional
+    driver:
+      label: LysM-Cre
+      cell_type:
+      - kind: cell_type
+        label: bone marrow macrophage
+        id: CL:0002476
+  models_disease: []
+contexts:
+- context_id: ctx_mouse_bm_scrna
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: osteoclast
+    id: CL:0000092
+  - kind: cell_type
+    label: osteoblast
+    id: CL:0000062
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_human_pmop_bm
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: female
+  age_or_stage: postmenopausal
+  disease_state:
+    kind: disease
+    label: postmenopausal osteoporosis
+    id: MONDO:0008159
+- context_id: ctx_mouse_femur
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: femur
+    id: UBERON:0000981
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_ovx_femur
+  taxon: NCBITaxon:10090
+  model_id: m_ovx
+  anatomy:
+  - kind: anatomy
+    label: femur
+    id: UBERON:0000981
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_ovx_serum
+  taxon: NCBITaxon:10090
+  model_id: m_ovx
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_bmm
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: bone marrow macrophage
+    id: CL:0002476
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_bmsc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: mesenchymal stem cell
+    id: CL:0000134
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult
+  strain_or_population: C57BL/6
+  disease_state: healthy
+- context_id: ctx_mouse_raw2647
+  taxon: NCBITaxon:10090
+  co_taxa:
+  - NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: macrophage
+    id: CL:0000235
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: RAW 264.7
+    id: CVCL_0493
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01_scrna
+  locator: Figure 1A-F, H-I
+  assay: EFO:0008913
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bm_scrna
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+  reported_n: 14123
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_human_wb
+  locator: Figure 1G
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_pmop_bm
+  reported_n: 5
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_aav_wb_bmm
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_aav_wb_bmsc
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmsc
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_fig2_uct_sham
+  locator: Figure 2B-G
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_femur
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_fig2_uct_ovx
+  locator: Figure 2B-G
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_fig2_trap_sham
+  locator: Figure 2H-I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_femur
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_fig2_trap_ovx
+  locator: Figure 2H-I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_fig2_if_sham
+  locator: Figure 2J-K
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_femur
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_fig2_if_ovx
+  locator: Figure 2J-K
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_fig2_he_ovx
+  locator: Figure 2L-M
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_fig2_elisa_sham
+  locator: Figure 2N-R
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_femur
+  variable:
+    action: other
+    entity:
+      kind: anatomy
+      label: ovary
+      id: UBERON:0000992
+    detail: bilateral ovariectomy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_fig2_elisa_ovx
+  locator: Figure 2N-R
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: AAV9-LysM-Gαi1 shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: AAV9-LysM-Gαi3 shRNA
+    detail: myeloid-specific AAV9-LysM shRNA knockdown of Gαi1/3 (Gαi1/3oc-)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: bone marrow cavity
+        id: UBERON:0002484
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14_figs1_lysm_cko
+  locator: Figure S1B-K
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: LysM-Cre conditional deletion
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: LysM-Cre conditional deletion
+    detail: LysMCre; Gαi1/3fl/fl myeloid-specific conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: bone marrow macrophage
+          id: CL:0002476
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15_figs1_lysm_wb
+  locator: Figure S1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: LysM-Cre conditional deletion
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: LysM-Cre conditional deletion
+    detail: LysMCre; Gαi1/3fl/fl myeloid-specific conditional knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: LysM-Cre
+        cell_type:
+        - kind: cell_type
+          label: bone marrow macrophage
+          id: CL:0002476
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_fig3_trap
+  locator: Figure 3A-B
+  assay: UNRESOLVED:TRAP staining osteoclastogenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17_fig3_phalloidin
+  locator: Figure 3C-D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18_fig3_resorption
+  locator: Figure 3E-F
+  assay: UNRESOLVED:bone resorption pit assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19_fig3_nfatc1_if
+  locator: Figure 3G-H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20_figs2_sh_kd
+  locator: Figure S2A-K
+  assay: UNRESOLVED:TRAP staining and RT-qPCR osteoclastogenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: lentiviral shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: lentiviral shRNA
+    detail: shGαi1/3 double knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21_fig4_trap
+  locator: Figure 4A-B
+  assay: UNRESOLVED:TRAP staining osteoclastogenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22_fig4_phalloidin
+  locator: Figure 4C-D
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23_fig4_resorption
+  locator: Figure 4E, G
+  assay: UNRESOLVED:bone resorption pit assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24_fig4_nfatc1_if
+  locator: Figure 4F, H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25_fig4_qpcr
+  locator: Figure 4I-K
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26_fig4_wb
+  locator: Figure 4L-Q
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: co-overexpression of Gαi1 and Gαi3 (oeGαi1/3)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27_fig5_tc_wb
+  locator: Figure 5A-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28_fig5_dr_wb
+  locator: Figure 5F-J
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29_fig5_sko_wb
+  locator: Figure 5K-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Gnai1
+      id: ENSMUSG00000057614
+    detail: CRISPR/Cas9 Gαi1 single knockout
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30_figs3_sh_wb
+  locator: Figure S3A-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: lentiviral shRNA
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: lentiviral shRNA
+    detail: shGαi1/3 double knockdown
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31_figs3_e2
+  locator: Figure S3G-L
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    action: other
+    entity:
+      kind: chemical
+      label: 17beta-estradiol
+      id: CHEBI:16469
+    detail: 17beta-estradiol withdrawal after 24 h 100 nM pre-treatment
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32_figs4_rescue
+  locator: Figure S4A-C
+  assay: UNRESOLVED:TRAP staining and RT-qPCR osteoclastogenesis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Gnai3
+      id: ENSMUSG00000000001
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33_fig6a_coip
+  locator: Figure 6A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: RANKL
+      id: ENSMUSG00000022015
+    dose:
+      value: 50
+      unit: ng/mL
+    time:
+      value: 5
+      unit: min
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34_fig6b_confocal
+  locator: Figure 6B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35_fig6c_pla
+  locator: Figure 6C
+  assay: UNRESOLVED:in situ proximity ligation assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+    - action: knockout
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+    detail: Gαi1/3 double knockout
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36_fig6efg_mut_coip
+  locator: Figure 6E-G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_raw2647
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: hGNAI3
+      id: ENSG00000065135
+      taxon: NCBITaxon:9606
+    detail: Gnai3 domain truncation and G2 point mutagenesis (D173A)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37_fig6h_dn_confocal
+  locator: Figure 6H
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: dominant-negative Asp173 substitution
+    - action: mutation
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: dominant-negative Asp173 substitution
+    detail: dominant-negative dn-Gαi1/3 (Asp173 mutant)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e38_figs5_dn_func
+  locator: Figure S5A-Q
+  assay: UNRESOLVED:TRAP staining, RT-qPCR, and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Gnai1
+        id: ENSMUSG00000057614
+      detail: dominant-negative Asp173 substitution
+    - action: mutation
+      entity:
+        kind: gene
+        label: Gnai3
+        id: ENSMUSG00000000001
+      detail: dominant-negative Asp173 substitution
+    detail: dominant-negative dn-Gαi1/3 (Asp173 mutant)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e39_figs6_dn_rescue
+  locator: Figure S6A-D
+  assay: UNRESOLVED:TRAP staining, RT-qPCR, and western blot
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_bmm
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Gnai3
+      id: ENSMUSG00000000001
+    detail: dominant-negative Asp173 substitution
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e40_fig7_uct
+  locator: Figure 7A-G
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: IK22/5 anti-mouse RANKL antibody
+      description: Anti-mouse RANKL monoclonal antibody used as denosumab mimic
+    dose:
+      value: 8
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e41_fig7_trap
+  locator: Figure 7H-I
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: IK22/5 anti-mouse RANKL antibody
+      description: Anti-mouse RANKL monoclonal antibody used as denosumab mimic
+    dose:
+      value: 8
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e42_figs7_elisa
+  locator: Figure S7A-C
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_serum
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: IK22/5 anti-mouse RANKL antibody
+      description: Anti-mouse RANKL monoclonal antibody used as denosumab mimic
+    dose:
+      value: 8
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e43_figs7_hist
+  locator: Figure S7D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_ovx_femur
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: IK22/5 anti-mouse RANKL antibody
+      description: Anti-mouse RANKL monoclonal antibody used as denosumab mimic
+    dose:
+      value: 8
+      unit: mg/kg
+    delivery:
+      mode: systemic
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

@@ -1,0 +1,769 @@
+schema_version: '0.4'
+paper_id: PMC13067837
+models:
+- model_id: m_hfd_mouse
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60 kcal% fat)
+    time:
+      value: 12
+      unit: weeks
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: MASLD
+      id: MONDO:0013209
+    quote: Hepatic steatosis is the earliest pathological feature of MASLD,[ 23 ] and HFD feeding results in a pale mouse liver appearance, increased liver volume, and a softer texture.
+- model_id: m_ythdc1_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: Alb-Cre hepatocyte-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+- model_id: m_ptpn22_cko
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Ptpn22
+      id: ENSMUSG00000027843
+    detail: Alb-Cre hepatocyte-specific knockout
+  delivery:
+    mode: conditional
+    driver:
+      label: Alb-Cre
+      cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+  models_disease: []
+contexts:
+- context_id: ctx_human_liver_masld
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: MASLD
+    id: MONDO:0013209
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type:
+  - kind: cell_type
+    label: hepatocyte
+    id: CL:0000182
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_mouse_serum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6-8 weeks
+  strain_or_population: C57BL/6
+  disease_state: null
+- context_id: ctx_hamster_liver
+  taxon: NCBITaxon:10036
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 6-8 weeks
+  strain_or_population: golden hamster
+  disease_state: null
+- context_id: ctx_hepg2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: HepG2
+    id: CVCL_0027
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_thle2
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: THLE-2
+    id: CVCL_3803
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_l02
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: L-02
+    id: CVCL_6926
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01_human_ihc
+  locator: Figure 1A-D
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_human_liver_masld
+  reported_n: 16-21
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02_human_wb
+  locator: Figure 1E
+  assay: OBI:0000854
+  design: case_control
+  context_id: ctx_human_liver_masld
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_mouse_hfd_wb
+  locator: Figure 1F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60 kcal% fat)
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04_hamster_hfd_wb
+  locator: Figure 1F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hamster_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60 kcal% fat)
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_hepg2_oa_wb_if
+  locator: Figure 1F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oleic acid
+      id: CHEBI:16196
+    dose:
+      value: 0.4
+      unit: mmol/L
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_thle2_oa_wb_if
+  locator: Figure 1F-G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oleic acid
+      id: CHEBI:16196
+    dose:
+      value: 0.4
+      unit: mmol/L
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07_l02_oa_wb
+  locator: Figure S1B,E,F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_l02
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oleic acid
+      id: CHEBI:16196
+    dose:
+      value: 0.4
+      unit: mmol/L
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08_ythdc1_cko_liver
+  locator: Figure 2B-E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: Alb-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09_ythdc1_cko_serum
+  locator: Figure 2F-H
+  assay: UNRESOLVED:biochemical serum lipid and transaminase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: Alb-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10_ythdc1_aav_liver
+  locator: Figure 2J-M
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: AAV8-TBG-Ythdc1
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11_ythdc1_aav_serum
+  locator: Figure 2N-P
+  assay: UNRESOLVED:biochemical serum lipid and transaminase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: AAV8-TBG-Ythdc1
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12_hepg2_ythdc1_invitro
+  locator: Figure S3A-L
+  assay: UNRESOLVED:Oil Red O staining and lipid biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13_thle2_ythdc1_invitro
+  locator: Figure S3M-X
+  assay: UNRESOLVED:Oil Red O staining and lipid biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14_fig3ab_mouse_lactate
+  locator: Figure 3A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet (60 kcal% fat)
+    time:
+      value: 12
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15_fig3_hepg2_lactyl
+  locator: Figure 3C-G, O-S, W-X
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: oleic acid
+      id: CHEBI:16196
+    dose:
+      value: 0.4
+      unit: mmol/L
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16_fig3_hepg2_coip_ms
+  locator: Figure 3H-N, T-V
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    detail: K565A lactylation-site mutation
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17_fig4_merip_rip
+  locator: Figure 4A-F
+  assay: EFO:0008803
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ythdc1
+      id: ENSMUSG00000035851
+    detail: AAV8-TBG-Ythdc1
+    delivery:
+      mode: systemic
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18_fig4_hepg2_ptpn22_rna
+  locator: Figure 4G-J, R-S
+  assay: UNRESOLVED:RT-qPCR
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19_fig4_hepg2_ptpn22_wb
+  locator: Figure 4K-Q
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20_ptpn22_cko_liver
+  locator: Figure 5B-E
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptpn22
+      id: ENSMUSG00000027843
+    detail: Alb-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21_ptpn22_cko_serum
+  locator: Figure 5F-H
+  assay: UNRESOLVED:biochemical serum lipid and transaminase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Ptpn22
+      id: ENSMUSG00000027843
+    detail: Alb-Cre hepatocyte-specific knockout
+    delivery:
+      mode: conditional
+      driver:
+        label: Alb-Cre
+        cell_type:
+        - kind: cell_type
+          label: hepatocyte
+          id: CL:0000182
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22_ptpn22_aav_liver
+  locator: Figure 5J-M
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptpn22
+      id: ENSMUSG00000027843
+    detail: AAV8-TBG-Ptpn22
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23_ptpn22_aav_serum
+  locator: Figure 5N-P
+  assay: UNRESOLVED:biochemical serum lipid and transaminase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptpn22
+      id: ENSMUSG00000027843
+    detail: AAV8-TBG-Ptpn22
+    delivery:
+      mode: systemic
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24_hepg2_ptpn22_invitro
+  locator: Figure S9A-L
+  assay: UNRESOLVED:Oil Red O staining and lipid biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PTPN22
+      id: ENSG00000134242
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25_thle2_ptpn22_invitro
+  locator: Figure S9M-X
+  assay: UNRESOLVED:Oil Red O staining and lipid biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_thle2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PTPN22
+      id: ENSG00000134242
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26_fig6_coip
+  locator: Figure 6A-G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PTPN22
+      id: ENSG00000134242
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27_fig6_lipids
+  locator: Figure 6H-K
+  assay: UNRESOLVED:Oil Red O staining and lipid biochemical assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: 9
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28_fig6_elisa
+  locator: Figure 6L-M
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: YTHDC1
+      id: ENSG00000083896
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29_fig7_docking_cetsa
+  locator: Figure 7A, Figure S10A-B
+  assay: UNRESOLVED:molecular docking, CETSA, and DARTS
+  design: controlled_laboratory_experiment
+  context_id: ctx_hepg2
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mebendazole
+      id: CHEBI:6704
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30_fig7_mbz_liver
+  locator: Figure 7C-F, I-J, N-O, Figure S10C-L
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mebendazole
+      id: CHEBI:6704
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31_fig7_mbz_serum
+  locator: Figure 7G-H, K-M, Figure S10G-L
+  assay: UNRESOLVED:biochemical serum lipid and transaminase assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mebendazole
+      id: CHEBI:6704
+    dose:
+      value: 60
+      unit: mg/kg
+    time:
+      value: 8
+      unit: weeks
+    delivery:
+      mode: systemic
+  reported_n: 12
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
