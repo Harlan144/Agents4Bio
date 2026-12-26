@@ -1,0 +1,451 @@
+schema_version: '0.4'
+paper_id: PMC13456685
+models: []
+contexts:
+- context_id: ctx_human_pop
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_human_pedigree
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: mixed (10-month-old infant to adult)
+  disease_state: healthy
+- context_id: ctx_mouse_in_vivo
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4 to 50 weeks
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mouse_brain_6w
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: C57BL/6J
+  disease_state: null
+- context_id: ctx_mesc_neurons
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: 7 days post-plating neuronal progenitors
+  strain_or_population: 129/Ola
+  cell_line:
+    kind: cell_line
+    label: ES-E14TG2a (JU09)
+    id: CVCL_9108
+  disease_state: null
+- context_id: ctx_trex_mouse
+  taxon: NCBITaxon:9606
+  co_taxa:
+  - NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  cell_line:
+    kind: cell_line
+    label: Flp-In-T-REx-293
+    id: CVCL_U427
+  disease_state: null
+- context_id: ctx_trex_human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: embryonic
+  cell_line:
+    kind: cell_line
+    label: Flp-In-T-REx-293
+    id: CVCL_U427
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A; Figure 2A-B; Figure 3A-B; Figure 2-figure supplements 1-3; Figure 3-figure supplements 1-2
+  assay: UNRESOLVED:human population and clinical variant sequence analysis
+  design: in_silico_reanalysis
+  context_id: ctx_human_pop
+  reported_n: 800000
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary files 1-8
+  datasets:
+  - use: reused
+    described_as: gnomAD v4.1.0 general population MECP2 variant database (>800,000 individuals)
+    source_kind: consortium
+    locatable: false
+  - use: reused
+    described_as: RettBASE clinical MECP2 mutation database (4,664 entries, downloaded 2017-08-17)
+    source_kind: atlas
+    locatable: false
+  - use: reused
+    described_as: AlphaMissense pathogenicity scores for human MeCP2 e2 isoform
+    source_kind: web_tool
+    locatable: false
+- experiment_id: e02
+  locator: Figure 3C-D
+  assay: OBI:0000626
+  design: case_series
+  context_id: ctx_human_pedigree
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 4B-C
+  assay: UNRESOLVED:longitudinal mouse neurological phenotyping and survival monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_in_vivo
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD3 knock-in allele (c.1158_1167del, +1 frameshift -SPRTX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD1 knock-in allele (c.1157_1197del, +2 frameshift -PPX)
+    delivery:
+      mode: germline
+  reported_n: 40
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 4-source data 1-2
+- experiment_id: e04
+  locator: Figure 4D-E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_6w
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD3 knock-in allele (c.1158_1167del, +1 frameshift -SPRTX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD1 knock-in allele (c.1157_1197del, +2 frameshift -PPX)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 4-source data 5
+- experiment_id: e05
+  locator: Figure 4F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_6w
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD3 knock-in allele (c.1158_1167del, +1 frameshift -SPRTX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD1 knock-in allele (c.1157_1197del, +2 frameshift -PPX)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 4-source data 6
+- experiment_id: e06
+  locator: Figure 5-figure supplements 2-3
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mesc_neurons
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD1 X>W knock-in allele (stop codon TGA>TGG tryptophan substitution)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+      detail: CTD2hu X>W knock-in allele (stop codon TGA>TGG tryptophan substitution)
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 5-figure supplement 2-3 source data
+- experiment_id: e07
+  locator: Figure 5C-D; Figure 5-figure supplement 4
+  assay: UNRESOLVED:longitudinal mouse neurological phenotyping and survival monitoring
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_in_vivo
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: CTD1 X>W knock-in allele (c.1157_1197del with TGA>TGG stop-to-tryptophan substitution)
+    delivery:
+      mode: germline
+  reported_n: 33
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 5-source data 1-2
+- experiment_id: e08
+  locator: Figure 5E-F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_6w
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: CTD1 X>W knock-in allele (c.1157_1197del with TGA>TGG stop-to-tryptophan substitution)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 5-source data 5
+- experiment_id: e09
+  locator: Figure 5-figure supplement 5
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_brain_6w
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: CTD1 X>W knock-in allele (c.1157_1197del with TGA>TGG stop-to-tryptophan substitution)
+    delivery:
+      mode: germline
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 5-figure supplement 5-source data 1
+- experiment_id: e10
+  locator: Figure 6B-C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_mouse
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD1 cDNA transgene (-PPX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD2hu cDNA transgene (-PPX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD2mo cDNA transgene (-SPX)
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 6-source data 3
+- experiment_id: e11
+  locator: Figure 6D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_mouse
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD1 cDNA transgene (-PPX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD2hu cDNA transgene (-PPX)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Mecp2
+        id: ENSMUSG00000031393
+        taxon: NCBITaxon:10090
+      detail: mouse Mecp2 e1 CTD2mo cDNA transgene (-SPX)
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 6-source data 4
+- experiment_id: e12
+  locator: Figure 6-figure supplements 1-2
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_human
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: human MECP2 e1 CTD1 (c.1157_1197del) cDNA transgene
+    - action: mutation
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: human MECP2 e1 CTD2 (c.1164_1207del) cDNA transgene
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 6-figure supplement 2-source data 1
+- experiment_id: e13
+  locator: Figure 6-figure supplement 2
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_human
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: human MECP2 e1 CTD1 (c.1157_1197del) cDNA transgene
+    - action: mutation
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: human MECP2 e1 CTD2 (c.1164_1207del) cDNA transgene
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 6-figure supplement 2-source data 2
+- experiment_id: e14
+  locator: Figure 7D; Figure 7-figure supplements 2-3
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_mouse
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+      taxon: NCBITaxon:10090
+    detail: adenine base editing A-to-G conversion of -PPX stop codon (TGA>TGG, X>W) in mouse CTD1/CTD2hu transgene
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 7-source data 2-4
+- experiment_id: e15
+  locator: Figure 7-figure supplements 4-5
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_trex_human
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: adenine base editing A-to-G conversion of -PPX stop codon (TGA>TGG, X>W) in human CTD1 transgene
+    delivery:
+      mode: in_culture
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Figure 7-figure supplement 5-source data 1-4

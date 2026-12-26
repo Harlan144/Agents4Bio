@@ -1,0 +1,1520 @@
+schema_version: '0.4'
+paper_id: PMC13421841
+claims:
+- claim_id: PMC13421841.c01
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 4-hydroxytamoxifen
+      id: CHEBI:44616
+    dose:
+      value: 1
+      unit: uM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: BrokenHeart tdTomato fluorescence
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_n2a_jun
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+  magnitude: ~10-fold
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5-1C-D
+    quote: Quantification of C reveals a ∼10-fold significant induction of RFP by 4-OHT but no further induction by propofol.
+      Note that brightness and contrast were adjusted identically for all images. (n = 8 images per well condition; p < 0.001,
+      One-way ANOVA with post-hoc Tukey HSD test).
+  notes: Extended Data Fig. 5-1 image not downloaded; grounded in text and legend (~10-fold RFP induction, p < 0.001, one-way
+    ANOVA with post-hoc Tukey HSD, n=8 images per well condition).
+- claim_id: PMC13421841.c02
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: propofol
+      id: CHEBI:44915
+    dose:
+      value: 16.8
+      unit: uM
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: BrokenHeart tdTomato fluorescence
+    id: GO:0006313
+  direction: 'null'
+  context_id: ctx_n2a_jun
+  comparison:
+    type: two_group
+    comparator:
+      label: 4-OHT without propofol
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 4-hydroxytamoxifen
+        id: CHEBI:44616
+      dose:
+        value: 1
+        unit: uM
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5-1D
+    quote: We observed that neural activity, induced by propofol, did not visibly affect insertion rates in the Jun-iCC line,
+      likely because IEGs like Jun are more ubiquitously expressed in tumor cell lines than at baseline in the mouse brain
+      (Angel et al., 1988).
+  notes: Propofol (16.8 uM) did not further increase hyPB insertion/RFP signal beyond 4-OHT induction in Jun-iCC N2a cells.
+- claim_id: PMC13421841.c03
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: unique SRT transposon insertion count
+    id: GO:0006313
+  direction: decrease
+  context_id: ctx_n2a_base
+  comparison:
+    type: two_group
+    comparator:
+      label: unfused hyPB positive control in WT N2a cells
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 4-hydroxytamoxifen
+        id: CHEBI:44616
+      dose:
+        value: 1
+        unit: uM
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: propofol
+        id: CHEBI:44915
+      dose:
+        value: 16.8
+        unit: uM
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    jun_icc_insertions: 262121
+    control_insertions: 473304
+  magnitude: ~2-fold decrease
+  rests_on: text
+  locator:
+    section: Results
+    quote: Notably, the quantity of insertions, was lower in all Jun-iCC lines compared with the unfused hyPB positive control,
+      with a twofold difference in insertion number by sequencing (262,121 in Jun-iCC lines vs 473,304 insertions in the positive
+      controls), suggesting that the endogenous knock-in approach results in reduced Calling Cards recording efficiency, perhaps
+      because of the fusion of the proteins, or because Jun expression may be more difficult to capture due to its transient
+      nature.
+  notes: Authors report a ~2-fold lower number of unique SRT-PURO insertions in Jun-iCC N2a cells (262,121) compared with
+    WT N2a cells cotransfected with unfused hyPB (473,304).
+- claim_id: PMC13421841.c04
+  subject:
+    kind: gene_set
+    label: Jun-iCC in vitro SRT transposon insertion sites
+    defined_as: genomic loci of SRT-PURO insertions recovered from 4-OHT and propofol-treated Jun-iCC N2a cells
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: Jun/AP-1 binding motif loci
+    defined_as: genomic regions containing HOMER Jun/AP-1 transcription factor binding motifs
+  direction: increase
+  context_id: ctx_n2a_base
+  comparison:
+    type: two_group
+    comparator:
+      label: genomic background
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 5-1E
+    quote: Homer motif analysis shows significant enrichment for Jun-associated motifs in transposon insertions from Jun-iCC
+      knock-in lines.
+- claim_id: PMC13421841.c05
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: phenotype
+    label: offspring viability (Mendelian inheritance ratio)
+    id: MP:0010768
+  direction: 'null'
+  context_id: ctx_mouse_dev
+  comparison:
+    type: two_group
+    comparator:
+      label: expected 50% heterozygous Mendelian ratio / Jun-WT littermates
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    jun_icc_percent: 50.0
+    total_offspring: 179
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: Expected inheritance (∼50%) of Jun-iCC allele in N = 179 offspring suggests that Jun-iCC does not impact viability.
+  notes: Across N=179 offspring from heterozygous breeding (lines F43 and M8), ~50% inherited the Jun-iCC allele (Fig. 2C
+    shows ~50.5% Jun-WT and ~49.5% Jun-iCC).
+- claim_id: PMC13421841.c06
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: increases
+  object:
+    kind: protein
+    label: Jun-hyPB-myc-ERT2 fusion protein (~180 kDa)
+    id: ENSMUSG00000052684
+  direction: increase
+  context_id: ctx_mouse_drg
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: We found the WT Jun protein (∼40 kDa) in both Jun-iCC and Jun-WT genotypes, while the larger Jun-iCC fusion protein
+      (∼180 kDa) was observed exclusively in the Jun-iCC samples (Fig. 2D).
+  notes: WT Jun (~40 kDa) is detected in DRGs of both genotypes, whereas the ~180 kDa Jun-iCC fusion protein is exclusively
+    detected in Jun-iCC DRG samples.
+- claim_id: PMC13421841.c07
+  subject:
+    kind: protein
+    label: Jun
+    id: ENSMUSG00000052684
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: cytoplasm
+    id: GO:0005737
+  direction: increase
+  context_id: ctx_mouse_drg
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates (primarily nuclear localization)
+  conditions:
+  - role: only_in
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: Jun
+        id: ENSMUSG00000052684
+      detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2E
+    quote: In Jun-WT, Jun localizes primarily to nuclei, while iCC samples show both nuclear and cytoplasmic staining (colocalization
+      with TUBB3), confirming ERT2-mediated cytoplasmic retention without TAM.
+  notes: Without TAM, anti-Jun immunofluorescence in Jun-WT DRG is primarily nuclear, whereas Jun-iCC DRG displays both nuclear
+    and cytoplasmic (TUBB3-colocalized) localization, consistent with ERT2-mediated cytoplasmic sequestration.
+- claim_id: PMC13421841.c08
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: open field distance traveled
+    unit: m
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.261
+    mann_whitney_u: 158
+    z_score: -1.124
+    n_wt: 19
+    n_icc: 21
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A; Table 1
+    quote: First, in the OF task, we observed no significant differences in activity levels or exploratory behavior between
+      the two genotypes (Fig. 3A; Seibenhener and Wooten, 2015).
+- claim_id: PMC13421841.c09
+  subject:
+    kind: measured_outcome
+    label: open field distance traveled
+    unit: m
+  predicate: not_associated_with
+  object:
+    kind: phenotype
+    label: male sex
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    n_female: 23
+    n_male: 17
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3E
+    quote: E, No significant differences were observed between male and female mice (including both genotypes) in activity
+      levels in OF.
+- claim_id: PMC13421841.c10
+  subject:
+    kind: measured_outcome
+    label: open field center entries
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: male sex
+  direction: increase
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.001
+    f_stat: 12.305
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: There was no significant effect of sex on the ambulatory behavior of the animals (Fig. 3E), but we did find that
+      males entered the center more frequently and spent longer there than females (Table 1).
+  notes: ANOVA sex effect F(1,32) = 12.305, p = 0.001; males entered the center more frequently than females.
+- claim_id: PMC13421841.c11
+  subject:
+    kind: measured_outcome
+    label: open field center time
+    unit: s
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: male sex
+  direction: increase
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e07
+  reported_stats:
+    p_value: 0.007
+    f_stat: 8.248
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: There was no significant effect of sex on the ambulatory behavior of the animals (Fig. 3E), but we did find that
+      males entered the center more frequently and spent longer there than females (Table 1).
+  notes: ANOVA sex effect F(1,32) = 8.248, p = 0.007; males spent longer in the center than females.
+- claim_id: PMC13421841.c12
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: time to top of 90-degree inclined screen
+    unit: s
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    n_wt: 22
+    n_icc: 22
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: Notably, Jun-iCC animals performed normally on the 90° inclined screen and inverted screen tests, which are the
+      most arduous tests of balance and strength, suggesting an overall normal phenotype in Jun-iCC mice relative to Jun-WT
+      controls.
+  notes: Jun-iCC mice also performed normally on the inverted screen test.
+- claim_id: PMC13421841.c13
+  subject:
+    kind: measured_outcome
+    label: time to top of 90-degree inclined screen
+    unit: s
+  predicate: not_associated_with
+  object:
+    kind: phenotype
+    label: male sex
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    n_female: 24
+    n_male: 20
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3F
+    quote: F, Motor and balance ability in the sensorimotor battery was not significantly different between male and female
+      mice.
+- claim_id: PMC13421841.c14
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: platform balancing time
+    unit: s
+  direction: decrease
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  qualifiers:
+    batch: Batch 1 only (P46-P53)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.031
+    mann_whitney_u: 30
+    z_score: -2.163
+    n_wt: 10
+    n_icc: 10
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: On the platform test, Jun-iCC animals had a lower average time balancing on the platform than Jun-WTs animals,
+      only in Batch 1.
+- claim_id: PMC13421841.c15
+  subject:
+    kind: measured_outcome
+    label: platform balancing time
+    unit: s
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: male sex
+  direction: decrease
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  qualifiers:
+    batch: Batch 1 only (P46-P53)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.047
+    mann_whitney_u: 28
+    z_score: -1.984
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: In terms of sex effects overall, we saw that males had a lower average time balancing on the platform than females,
+      only in Batch 1; other than that we found no effects of sex, notably with no difference between male and females in
+      performance on the most arduous 90° inclined screen test (Fig. 3F).
+  notes: Males had lower average time balancing on the platform than females in Batch 1 (note Table 1 subscript labels group
+    sizes as NJun-WT=13, NJun-iCC=7 in the Batch 1 Sex row, matching Batch 1 female/male counts).
+- claim_id: PMC13421841.c16
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: pole test completion time
+    unit: s
+  direction: decrease
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  qualifiers:
+    batch: Batch 2 only (P67-P71)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.007
+    mann_whitney_u: 25
+    z_score: -2.694
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: On the pole test, Jun-iCC animals had a lower average time on the pole than Jun-WT animals, only in Batch 2.
+  notes: Results text attributes the Batch 2 pole test reduction to Jun-iCC vs Jun-WT, whereas Table 1 labels the Batch 2
+    pole test row as Sex (Nfemales=11, Nmales=13, U=25, z=-2.694, p=0.007); recorded as discrepancy d01.
+- claim_id: PMC13421841.c17
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: time to top of 60-degree inclined screen
+    unit: s
+  direction: increase
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  qualifiers:
+    batch: Batch 2 only (P67-P71)
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e08
+  reported_stats:
+    p_value: 0.038
+    mann_whitney_u: 36
+    z_score: -2.078
+    n_wt: 12
+    n_icc: 12
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: On the 60°-inclined screen test, Jun-iCC animals had a higher average time to climb to the top of the screen than
+      Jun-WTs animals, only in Batch 2.
+- claim_id: PMC13421841.c18
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: elevated plus maze time in open arms
+    unit: s
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    n_wt: 21
+    n_icc: 22
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: In the EPM, we found no differences in time spent in the open arms between genotypes, indicating that Jun-iCC mice
+      do not show increased avoidance (Fig. 3C; Walf and Frye, 2007).
+  notes: No main effect of genotype on EPM open-arm time (Table 1 notes a group*batch interaction F(1,35)=3.851, p=0.031).
+- claim_id: PMC13421841.c19
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: elevated plus maze distance traveled
+  direction: decrease
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.009
+    f_stat: 7.75
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Jun-iCC animals traveled less distance than Jun-WTs in the EPM, but they displayed normal exploratory behavior
+      and activity in the OF, which is an overall better task to evaluate activity, given its hour-long testing duration and
+      wider OF.
+  notes: ANOVA group effect F(1,35) = 7.750, p = 0.009; group*sex*batch interaction F(1,35) = 3.370, p = 0.046.
+- claim_id: PMC13421841.c20
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: elevated plus maze closed-arm entries
+  direction: decrease
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.011
+    f_stat: 7.125
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: For both open- and closed-arm entries, there was a significant group × batch interaction, driven primarily by batch
+      effects, and Jun-WT animals entered the open and closed arms more frequently than Jun-iCC animals only in Batch 1.
+  notes: ANOVA group effect F(1,35) = 7.125, p = 0.011; significant group*batch interaction for closed entries (F=6.122, p=0.005)
+    and open entries (F=5.399, p=0.009), driven by higher entries in Jun-WT in Batch 1 only.
+- claim_id: PMC13421841.c21
+  subject:
+    kind: measured_outcome
+    label: elevated plus maze time in open arms
+    unit: s
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: male sex
+  direction: increase
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.009
+    f_stat: 7.564
+    n_female: 23
+    n_male: 20
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3G; Table 1
+    quote: G, Male mice spent more time in the open arms of the EPM than the female littermates (p = 0.009).
+  notes: Males also had more open-arm entries (F(1,35)=6.167, p=0.018) and differed in closed-arm time (F(1,35)=12.818, p=0.001)
+    in Table 1.
+- claim_id: PMC13421841.c22
+  subject:
+    kind: measured_outcome
+    label: elevated plus maze open-arm entries
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: male sex
+  direction: increase
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e09
+  reported_stats:
+    p_value: 0.018
+    f_stat: 6.167
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: We also found a significant effect of sex, such that males entered the open arms more frequently and spent longer
+      there than females (Fig. 3G; Table 1).
+- claim_id: PMC13421841.c23
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: odorant holeboard social nosepokes
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value: 0.665
+    f_stat: 0.192
+    n_wt: 19
+    n_icc: 18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3D; Table 1
+    quote: Finally, in the odorant hole-poking task, we saw that Jun-iCC and Jun-WT mice both were able to distinguish different
+      odors and had comparable numbers of nosepokes for a social odor, suggesting intact olfaction and similar preference
+      for social stimuli (Fig. 3D; Wozniak et al., 2013).
+- claim_id: PMC13421841.c24
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: odorant holeboard total ambulation
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    p_value: 0.101
+    f_stat: 2.867
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: HB Total ambulation ANOVA Group F(1,29) = 2.867 p = 0.101
+- claim_id: PMC13421841.c25
+  subject:
+    kind: measured_outcome
+    label: odorant holeboard social nosepokes
+  predicate: not_associated_with
+  object:
+    kind: phenotype
+    label: male sex
+  direction: 'null'
+  context_id: ctx_mouse_behav
+  comparison:
+    type: two_group
+    comparator:
+      label: female sex
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e10
+  reported_stats:
+    n_female: 19
+    n_male: 18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3H
+    quote: H, Male and female mice showed similar preference for social stimuli in the odorant hole-poking task.
+- claim_id: PMC13421841.c26
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: SRT RFP-positive cell labeling in home-cage dentate gyrus
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_jun_icc_dg
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Jun-iCC and Jun-WT (Veh/TAM) controls
+  qualifiers:
+    baseline_activity: home cage without neural induction; very low RFP+ cell levels
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e11
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: We saw very low levels of RFP-positive cells in the Jun-iCC mice treated with TAM, only in the dentate gyrus, suggesting
+      that Jun-iCC is relatively silent without neural induction in vivo.
+  notes: No RFP-positive cells were observed in WT (Veh or TAM) or Jun-iCC Veh mice, and only very low levels of RFP-positive
+    cells appeared in dentate gyrus of home-cage Jun-iCC TAM mice.
+- claim_id: PMC13421841.c27
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Jun
+      id: ENSMUSG00000052684
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Jun locus (Jun-iCC)
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: PTZ-induced seizure latency
+    unit: min
+  direction: 'null'
+  context_id: ctx_mouse_adult
+  comparison:
+    type: two_group
+    comparator:
+      label: Jun-WT littermates
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: pentylenetetrazol
+        id: CHEBI:34910
+      dose:
+        value: 30
+        unit: mg/kg
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e12
+  reported_stats:
+    n_wt: 5
+    n_icc: 7
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: First, we demonstrate that treating with PTZ (30 mg/kg) induced mild seizures in all animals, and latency to seizure
+      behavior was not impacted by sex, genotype, or TAM treatment (Fig. 5A; Racine, 1972; Van Erum et al., 2019).
+  notes: PTZ (30 mg/kg i.p.) induced mild seizures in all animals; seizure latency was also not impacted by sex or TAM treatment.
+- claim_id: PMC13421841.c28
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: SRT RFP-positive neurons in dentate gyrus
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_jun_icc_dg
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Jun-iCC and Jun-WT (Veh/TAM) controls
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: pentylenetetrazol
+        id: CHEBI:34910
+      dose:
+        value: 30
+        unit: mg/kg
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e13
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: We found that RFP-positive cells were present only in the dentate gyrus, a region implicated in seizures, in the
+      Jun-iCC TAM animal, with no RFP-positive cells in the other groups (Fig. 5C; Erdtmann-Vourliotis et al., 1998; Vasilev
+      et al., 2018).
+  notes: Replicated in an independent cohort (Extended Data Fig. 5-2).
+- claim_id: PMC13421841.c29
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: recorded Jun-iCC SRT insertions in one-fifth right cerebral hemisphere
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_jun_icc_rhemi
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Jun-iCC controls
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: pentylenetetrazol
+        id: CHEBI:34910
+      dose:
+        value: 30
+        unit: mg/kg
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    icc_tam_insertions: 13668
+    icc_veh_insertions_1: 6568
+    icc_veh_insertions_2: 207
+    wt_tam_insertions: 137
+    wt_veh_insertions: 6
+  magnitude: ~3-fold
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5D; Table 2
+    quote: Approximately three times more Jun binding events were recovered from the TAM-dosed animal than the average of
+      the two Veh-dosed animals.
+  notes: Approximately 3-fold more SRT insertions recovered in TAM-dosed Jun-iCC (13,668) vs average of two Veh-dosed Jun-iCC
+    animals (6,568 and 207); WT mice had virtually no insertions (6 and 137).
+- claim_id: PMC13421841.c30
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: recorded Jun-iCC SRT insertions in whole right cerebral hemisphere
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_jun_icc_rhemi
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Jun-iCC controls
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: pentylenetetrazol
+        id: CHEBI:34910
+      dose:
+        value: 30
+        unit: mg/kg
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    icc_tam_insertions: 28856
+    icc_veh_insertions_1: 13426
+    icc_veh_insertions_2: 256
+  magnitude: ~3-fold
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E; Table 3
+    quote: E, When the entirety of the brain was sequenced for iCC animals only, again approximately three times more Jun
+      binding events were recovered from TAM-dosed than from Veh-dosed animals.
+- claim_id: PMC13421841.c31
+  subject:
+    kind: gene_set
+    label: in vivo PTZ+TAM Jun-iCC SRT insertion sites
+    defined_as: genomic loci of SRT insertions recovered from whole right hemisphere of TAM- and PTZ-treated Jun-iCC mouse
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: AP-1/Fos/Jun transcription factor binding motif loci
+    defined_as: HOMER Fos (p=1e-6), Fra1 (p=1e-5), Atf3 (p=1e-5), BATF (p=1e-4), Mef2d (p=1e-4), and AP-1 (p=1e-4) motifs
+  direction: increase
+  context_id: ctx_jun_icc_rhemi
+  comparison:
+    type: two_group
+    comparator:
+      label: genomic background
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: pentylenetetrazol
+        id: CHEBI:34910
+      dose:
+        value: 30
+        unit: mg/kg
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tamoxifen
+        id: CHEBI:41774
+      dose:
+        value: 100
+        unit: mg/kg
+      time:
+        value: 5
+        unit: days
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e14
+  reported_stats:
+    p_value: 1.0e-06
+    fos_p: 1.0e-06
+    fra1_p: 1.0e-05
+    atf3_p: 1.0e-05
+    batf_p: 0.0001
+    ap1_p: 0.0001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5F
+    quote: Finally, we performed Homer motif enrichment analysis (Heinz et al., 2010) on the insertions from the Jun-iCC TAM-treated
+      animal, and we found significant enrichment in Jun and related (AP1, Fos) motifs (Fig. 5F), indicating we were marking
+      promoters likely bound by Jun during the seizure.
+- claim_id: PMC13421841.c32
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 4-hydroxytamoxifen
+      id: CHEBI:44616
+    dose:
+      value: 1
+      unit: uM
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: BrokenHeart tdTomato fluorescence
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_n2a_sp1
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle control
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e15
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Extended Data Fig. 7-1C
+    quote: Quantification showing impact of 4-OHT treatment, n = 8 images per well condition; p < 0.01, One-way ANOVA with
+      post-hoc Tukey HSD test.
+  notes: Extended Data Fig. 7-1 image not downloaded; grounded in text and legend (p < 0.01, one-way ANOVA with post-hoc Tukey
+    HSD, n=8 images per well condition).
+- claim_id: PMC13421841.c33
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sp1
+      id: ENSMUSG00000001280
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Sp1 locus (Sp1-iCC)
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: offspring viability (Mendelian inheritance ratio)
+    id: MP:0010768
+  direction: decrease
+  context_id: ctx_mouse_dev
+  comparison:
+    type: two_group
+    comparator:
+      label: expected 50% heterozygous Mendelian ratio / Sp1-WT littermates
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  reported_stats:
+    sp1_icc_percent: 30.0
+    total_offspring: 131
+    approximate: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6C
+    quote: Offspring of both lines did not show expected Mendelian ratios, with only ∼30% of total live offspring being Sp1-iCC
+      heterozygous, compared with the expected 50%, suggesting that the Sp1-iCC knock-in negatively impacts viability (Fig.
+      6C).
+  notes: Only ~30% (Fig. 6C bar ~33%) of N=131 live offspring from founder lines M5 and M9 carried the heterozygous Sp1-iCC
+    allele versus the expected 50% Mendelian ratio.
+- claim_id: PMC13421841.c34
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sp1
+      id: ENSMUSG00000001280
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Sp1 locus (Sp1-iCC)
+  predicate: decreases
+  object:
+    kind: phenotype
+    label: litter size
+    id: MP:0001935
+  direction: decrease
+  context_id: ctx_mouse_dev
+  comparison:
+    type: two_group
+    comparator:
+      label: expected C57BL/6J litter size (6-8 pups)
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: Indeed, when looking at offspring from both founder lines, we saw noticeable reductions in litter size from the
+      expected 6-8 pups per litter and increased death of pups immediately after birth or around weaning (Fig. 6D; Finlay
+      et al., 2015).
+  notes: Pedigrees from lines M5 and M9 show small litters (2-6 pups) and increased neonatal/preweaning mortality and pup
+    cannibalization.
+- claim_id: PMC13421841.c35
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sp1
+      id: ENSMUSG00000001280
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Sp1 locus (Sp1-iCC)
+  predicate: increases
+  object:
+    kind: phenotype
+    label: preweaning lethality
+    id: MP:0010770
+  direction: increase
+  context_id: ctx_mouse_dev
+  comparison:
+    type: two_group
+    comparator:
+      label: Sp1-WT littermates
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: Indeed, when looking at offspring from both founder lines, we saw noticeable reductions in litter size from the
+      expected 6-8 pups per litter and increased death of pups immediately after birth or around weaning (Fig. 6D; Finlay
+      et al., 2015).
+- claim_id: PMC13421841.c36
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sp1
+      id: ENSMUSG00000001280
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Sp1 locus (Sp1-iCC)
+  predicate: increases
+  object:
+    kind: phenotype
+    label: anophthalmia
+    id: MP:0001293
+  direction: increase
+  context_id: ctx_mouse_dev
+  comparison:
+    type: two_group
+    comparator:
+      label: Sp1-WT littermates
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e16
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6D
+    quote: D, Representative family tree of litters from two separate founder lines indicating widespread presence of anophthalmia,
+      small litters, early loss of pups, and mortality around weaning age, overall suggesting limited viability of the Sp1-iCC
+      mouse lines.
+  notes: Unilateral or bilateral anophthalmia was observed in Sp1-iCC founder M5 and multiple offspring across lines M5 and
+    M9.
+- claim_id: PMC13421841.c37
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: Sp1
+      id: ENSMUSG00000001280
+    detail: heterozygous hyPB-myc-ERT2 knock-in into endogenous Sp1 locus (Sp1-iCC)
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: body weight
+    id: EFO:0004338
+    unit: g
+  direction: decrease
+  context_id: ctx_mouse_sp1_juv
+  comparison:
+    type: two_group
+    comparator:
+      label: Sp1-WT littermates
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e17
+  reported_stats:
+    p_value: 0.005
+    n_wt: 3
+    n_icc: 5
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7A
+    quote: A, Sp1-iCC (iCC) animals weigh less than Sp1-WT littermates (p = 0.005).
+  notes: Fig. 7A shows mean body weight ~15.3 g in Sp1-WT (n=3) vs ~11.5 g in Sp1-iCC (n=5), p = 0.005.
+- claim_id: PMC13421841.c38
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: SRT RFP-positive neurons and astrocytes in cerebral cortex
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_sp1_icc_ctx
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Sp1-iCC and Sp1-WT (Veh/TAM) controls
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e18
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7C
+    quote: We found that RFP-positive cells, including in cells with the morphology of both neurons and astrocytes, were only
+      present in the cortex of Sp1-iCC TAM mice, with no RFP-positive cells in the other groups (Fig. 7C).
+  notes: RFP-positive cells with neuronal and astrocytic morphology were present in cerebral cortex of Sp1-iCC TAM mice; replicated
+    in cortex and dentate gyrus in Extended Data Fig. 7-2.
+- claim_id: PMC13421841.c39
+  subject:
+    action: treatment
+    entity:
+      kind: chemical
+      label: tamoxifen
+      id: CHEBI:41774
+    dose:
+      value: 100
+      unit: mg/kg
+    time:
+      value: 5
+      unit: days
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: recorded Sp1-iCC SRT insertions in one-fifth right cerebral hemisphere
+    id: GO:0006313
+  direction: increase
+  context_id: ctx_sp1_icc_rhemi
+  comparison:
+    type: two_group
+    comparator:
+      label: vehicle-treated Sp1-iCC and Sp1-WT controls
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e19
+  reported_stats:
+    icc_tam_insertions_1: 17320
+    icc_tam_insertions_2: 30709
+    icc_veh_insertions_1: 814
+    icc_veh_insertions_2: 373
+    wt_veh_insertions: 24
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7D; Table 4
+    quote: The Sp1-iCC TAM-dosed animals had robust recording of Sp1 binding events in these animals (Fig. 7D; Table 4). Notably
+      we obtained over 30,000 insertions from only a fifth of a hemisphere from Sp1-iCC, compared with ∼30,000 from a full
+      hemisphere with Jun-iCC, suggesting that Sp1-iCC does express more ubiquitously and thus leads to much more recording.
+  notes: Table 4 caption states 'whole brains', whereas Results text and Fig. 7D legend state 'one-fifth of the right hemisphere'/'one-fifth
+    of the brain'; recorded as discrepancy d02.
+discrepancies:
+- discrepancy_id: PMC13421841.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: On the pole test, Jun-iCC animals had a lower average time on the pole than Jun-WT animals, only in Batch 2.
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: 'Time on the pole Mann-Whitney Batch 2: Sex U(Nfemales = 11; Nmales = 13) = 25; z = −2.694 p = 0.007'
+  claim_ids:
+  - PMC13421841.c16
+- discrepancy_id: PMC13421841.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: Finally, we performed next-generation sequencing in the first cohort to identify the number of recorded Sp1 binding
+      events in one-fifth of the right hemisphere of all animals.
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: Sp1-iCC sequencing table for whole brains
+  claim_ids:
+  - PMC13421841.c39
