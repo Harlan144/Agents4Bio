@@ -1,0 +1,489 @@
+schema_version: '0.4'
+paper_id: PMC10177499
+models:
+- model_id: m_apc_min
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: Min/+ germline allele on C57BL/6J background (Jackson Lab)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: MONDO:0021055
+    quote: Whether altered gene expression in intestinal adenomas could contribute to the enhanced systemic biosynthesis of prostanoid biosynthesis detected in FAP vs. healthy subjects was verified in ApcMin/+(an animal model of FAP [23,24]) vs. WT mice.
+contexts:
+- context_id: ctx_human_urine
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: urine
+    id: UBERON:0001088
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (7 APC, 1 MUTYH; 75% female) and age-/sex-matched healthy controls (75% female)
+  disease_state: null
+- context_id: ctx_fap_urine
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: urine
+    id: UBERON:0001088
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (7 APC, 1 MUTYH; 75% female; mean age 40.25 +/- 8.73 y)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_fap_platelets
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: platelet
+    id: CL:0000233
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (washed isolated platelets)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_fap_ex_vivo_blood
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type:
+  - kind: cell_type
+    label: platelet
+    id: CL:0000233
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (whole blood clotted 1 h at 37 C for serum TXB2)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_fap_colorectal
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colorectal mucosa
+    id: UBERON:0013067
+  - kind: anatomy
+    label: left colon
+    id: UBERON:0008971
+  - kind: anatomy
+    label: right colon
+    id: UBERON:0008972
+  - kind: anatomy
+    label: rectum
+    id: UBERON:0001052
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (colorectal adenomas and normal rectum, left colon, and right colon biopsies)
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_fap_adenoma
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colorectal mucosa
+    id: UBERON:0013067
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: FAP patients (n = 6 randomly selected for colorectal adenoma proteomics)
+  disease_state:
+    kind: disease
+    label: colorectal adenoma
+    id: MONDO:0005484
+- context_id: ctx_fap_serum_blood
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: lymphocyte
+    id: CL:0000542
+  - kind: cell_type
+    label: neutrophil
+    id: CL:0000775
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  strain_or_population: 'FAP patients (Group #1 n = 3 upregulated VIM vs Group #2 n = 3 downregulated HBB)'
+  disease_state:
+    kind: disease
+    label: classic familial adenomatous polyposis
+    id: MONDO:0021055
+- context_id: ctx_apc_min_intestine
+  taxon: NCBITaxon:10090
+  model_id: m_apc_min
+  anatomy:
+  - kind: anatomy
+    label: intestinal mucosa
+    id: UBERON:0001242
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: 120 days
+  strain_or_population: C57BL/6J (ApcMin/+ n = 4, 50% F; WT littermates n = 4, 50% F)
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 2A-E (baseline FAP vs healthy controls)
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_human_urine
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 2A-E (FAP pre- vs post-aspirin)
+  assay: OBI:0003930
+  design: non_randomised_intervention
+  context_id: ctx_fap_urine
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_plt
+  locator: Figure 3A (platelet %AceCOX-1)
+  assay: OBI:0003930
+  design: non_randomised_intervention
+  context_id: ctx_fap_platelets
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03_tis
+  locator: Figure 3A and Results 3.2 (colorectal COX-1/COX-2 LC-MS/MS)
+  assay: OBI:0003930
+  design: non_randomised_intervention
+  context_id: ctx_fap_colorectal
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 3B (serum TXB2 ex vivo clotting immunoassay)
+  assay: OBI:0002773
+  design: non_randomised_intervention
+  context_id: ctx_fap_ex_vivo_blood
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_wb
+  locator: Figure 4A, 4D, 4E (colorectal biopsy Western blot)
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_fap_colorectal
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05_wb_plt
+  locator: Figure 4B, 4D, 4E (platelet Western blot, n = 4 patients)
+  assay: OBI:0000854
+  design: non_randomised_intervention
+  context_id: ctx_fap_platelets
+  reported_n: 4
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_plt
+  locator: Figure 4C (platelet COX-1 LC-MS/MS)
+  assay: OBI:0003930
+  design: non_randomised_intervention
+  context_id: ctx_fap_platelets
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06_tis
+  locator: Figure 4C (colorectal biopsy COX-1 LC-MS/MS)
+  assay: OBI:0003930
+  design: non_randomised_intervention
+  context_id: ctx_fap_colorectal
+  reported_n: 8
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 5A-B (colorectal biopsy qPCR)
+  assay: OBI:0000911
+  design: non_randomised_intervention
+  context_id: ctx_fap_colorectal
+  reported_n: 4
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 6 (ApcMin/+ vs WT mouse intestinal qPCR)
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_apc_min_intestine
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figures 7, 8, 9, 10A, 10C (label-free shotgun LC-MS/MS adenoma proteomics)
+  assay: OBI:0003781
+  design: non_randomised_intervention
+  context_id: ctx_fap_adenoma
+  reported_n: 6
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: MSV000091536
+  datasets:
+  - dataset_id: MSV000091536
+    repository: MassIVE
+    use: deposited
+    described_as: Label-free shotgun LC-MS/MS proteomics of colorectal adenomas from six FAP patients at baseline and after 3 months of low-dose enteric-coated aspirin
+    source_kind: repository
+    locatable: true
+  - dataset_id: PXD041059
+    repository: ProteomeXchange
+    use: deposited
+    described_as: ProteomeXchange identifier for the FAP colorectal adenoma mass spectrometry dataset (to become publicly available upon publication)
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Figure 10D (adenoma VIM and HBB qPCR validation)
+  assay: OBI:0000911
+  design: non_randomised_intervention
+  context_id: ctx_fap_adenoma
+  reported_n: 6
+  reported_unit: patient
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: acetylsalicylic acid
+      id: CHEBI:15365
+    detail: enteric-coated low-dose aspirin (Adiro, Bayer), once daily at 8:00 AM
+    dose:
+      value: 100
+      unit: mg/day
+    time:
+      value: 3
+      unit: months
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 10E and Figure S5 (serum AST/ALT ratio and blood leukocyte counts)
+  assay: UNRESOLVED:clinical chemistry and complete blood count
+  design: cross_sectional
+  context_id: ctx_fap_serum_blood
+  reported_n: 6
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Discussion and Figure S7 (aspirin-treated FAP vs historical aspirin-treated healthy/CRC screening cohorts)
+  assay: OBI:0003930
+  design: case_control
+  context_id: ctx_human_urine
+  reported_n: 8
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

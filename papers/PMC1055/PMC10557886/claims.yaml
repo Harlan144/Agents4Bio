@@ -1,0 +1,1693 @@
+schema_version: "0.4"
+paper_id: "PMC10557886"
+claims:
+  - claim_id: PMC10557886.c01
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: FAP colorectal cancer microsimulation model
+      version: "TreeAge Pro 2022"
+    task:
+      label: calibration against observed age-specific cumulative CRC incidence in Japanese FAP patients
+      outcome_ref:
+        kind: measured_outcome
+        label: cumulative probability of colorectal cancer incidence
+        measures:
+          kind: disease
+          id: MONDO:0005575
+          label: colorectal cancer
+      target_entity:
+        kind: disease
+        id: MONDO:0021055
+        label: classic familial adenomatous polyposis
+    comparison_outcome: standalone
+    metrics:
+      - name: cumulative_crc_incidence_age_0_29
+        higher_is_better: true
+        method_value: 0.07
+        delta: -0.01
+        unit: probability
+        read_from_figure: true
+        approximate: true
+      - name: cumulative_crc_incidence_age_30_39
+        higher_is_better: true
+        method_value: 0.27
+        delta: 0.04
+        unit: probability
+        read_from_figure: true
+        approximate: true
+      - name: cumulative_crc_incidence_age_40_49
+        higher_is_better: true
+        method_value: 0.55
+        delta: -0.06
+        unit: probability
+        read_from_figure: true
+        approximate: true
+      - name: cumulative_crc_incidence_age_50_59
+        higher_is_better: true
+        method_value: 0.75
+        delta: -0.07
+        unit: probability
+        read_from_figure: true
+        approximate: true
+      - name: cumulative_crc_incidence_age_60_69
+        higher_is_better: true
+        method_value: 0.90
+        delta: 0.02
+        unit: probability
+        read_from_figure: true
+        approximate: true
+      - name: cumulative_crc_incidence_age_70_79
+        higher_is_better: true
+        method_value: 0.98
+        delta: 0.00
+        unit: probability
+        read_from_figure: true
+        approximate: true
+    significance: not_tested
+    evaluation_split: unclear
+    split_notes: "In-sample calibration fit against published age-specific cumulative CRC incidence reported by Iwama et al. (2004) from the Polyposis Committee of the Japanese Society for Cancer of the Colon and Rectum; Methods note goodness-of-fit testing without printing test statistics in Results."
+    is_authors_own_method: true
+    context_id: ctx_fap_jp
+    backed_by:
+      - PMC10557886.e02
+    rests_on: both
+    locator:
+      section: "Results, Calibration and validation results of the simulation model"
+      figure_or_table: "Figure 3"
+      quote: "Our microsimulation model accurately estimated the cumulative risk of colorectal cancer incidence throughout all age groups below 80 years. However, the middle‐aged population (40–59 years old) showed estimates that were slightly more conservative than the CRC incidence reported by the Polyposis Committee of the Japanese Society for Cancer of the Colon and Rectum 1 (Figure 3)."
+    notes: "Age-group probabilities read approximately from Figure 3 (orange hollow dots = modeled estimates; green line = observed cumulative probability of CRC incidence: ~0.08 at 0-29, ~0.23 at 30-39, ~0.61 at 40-49, ~0.82 at 50-59, ~0.88 at 60-69, ~0.98 at 70-79). delta is modeled minus observed; closeness to zero indicates calibration fit."
+
+  - claim_id: PMC10557886.c02
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: FAP colorectal cancer microsimulation model
+      version: "TreeAge Pro 2022"
+    task:
+      label: external validation of lifetime probability of colorectal cancer death in Japanese FAP patients
+      outcome_ref:
+        kind: measured_outcome
+        id: EFO:0004352
+        label: lifetime probability of colorectal cancer death
+        measures:
+          kind: disease
+          id: MONDO:0005575
+          label: colorectal cancer
+      target_entity:
+        kind: disease
+        id: MONDO:0021055
+        label: classic familial adenomatous polyposis
+    comparison_outcome: standalone
+    metrics:
+      - name: lifetime_probability_crc_death
+        higher_is_better: false
+        method_value: 0.31958
+        delta: 0.00053
+        unit: probability
+    significance: not_tested
+    evaluation_split: held_out_external
+    split_notes: "External validation comparing modeled lifetime probability of CRC death against published estimate from Iwama et al. (1993)."
+    is_authors_own_method: true
+    context_id: ctx_fap_jp
+    backed_by:
+      - PMC10557886.e02
+    rests_on: text
+    locator:
+      section: "Results, Calibration and validation results of the simulation model"
+      quote: "Our external validation using the lifetime probability of CRC death also showed a high level of concordance (modeled estimate; 0.31958) compared with the reported probability (Iwama et al. 0.31905)."
+    notes: "Published target from Iwama et al. (1993) is 0.31905; delta is modeled minus published (+0.00053), indicating high concordance."
+
+  - claim_id: PMC10557886.c03
+    subject:
+      kind: measured_outcome
+      id: EFO:0004352
+      label: colorectal cancer deaths per 1000 individuals
+      measures:
+        kind: disease
+        id: MONDO:0005575
+        label: colorectal cancer
+      unit: deaths per 1000 individuals
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e03
+    reported_stats:
+      crc_deaths_per_1000: 325.26
+      crc_deaths_per_1000_text: 325.3
+      follow_up_years: 40
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The model estimated that having no preventive intervention resulted in 325.3 colorectal cancer deaths per 1000 individuals and 19.19 QALYs per individual."
+    notes: "Table 2 reports 325.26 CRC deaths per 1000 individuals; Results prose rounds this to 325.3. Simulated 40-year horizon without preventive intervention."
+
+  - claim_id: PMC10557886.c04
+    subject:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e03
+    reported_stats:
+      qalys_per_person: 19.19
+      discount_rate_pct: 3
+      follow_up_years: 40
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The model estimated that having no preventive intervention resulted in 325.3 colorectal cancer deaths per 1000 individuals and 19.19 QALYs per individual."
+    notes: "No-intervention baseline: 19.19 discounted QALYs per person over 40 years (3% annual discount rate)."
+
+  - claim_id: PMC10557886.c05
+    subject:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e03
+    reported_stats:
+      average_cost_usd_per_person: 10972
+      discount_rate_pct: 3
+      follow_up_years: 40
+    rests_on: figure
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "No intervention\t325.26\t19.19\t10,972\t—"
+    notes: "Table 2 reports average discounted cost per person over 40 years (2020 USD, 3% annual discount rate) for the no-intervention baseline."
+
+  - claim_id: PMC10557886.c06
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: intensive downstaging polypectomy (IDP)
+        description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      id: EFO:0004352
+      label: colorectal cancer deaths per 1000 individuals
+      measures:
+        kind: disease
+        id: MONDO:0005575
+        label: colorectal cancer
+      unit: deaths per 1000 individuals
+    direction: decrease
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e04
+    reported_stats:
+      intervention_crc_deaths_per_1000: 53.62
+      comparator_crc_deaths_per_1000: 325.26
+      delta_crc_deaths_per_1000: -271.64
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Simulated Strategy 1 (IDP only with annual surveillance colonoscopy from age 16); individual value 53.62 from Table 2. Perfect surveillance adherence assumed."
+
+  - claim_id: PMC10557886.c07
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: intensive downstaging polypectomy (IDP)
+        description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e04
+    reported_stats:
+      intervention_qalys_per_person: 21.01
+      comparator_qalys_per_person: 19.19
+      delta_qalys_per_person: 1.82
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Table 2, Results text, and Abstract give 21.01 QALYs/person for Strategy 1 (IDP), whereas Discussion states 21.07 to 21.43 (see PMC10557886.d02)."
+
+  - claim_id: PMC10557886.c08
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: intensive downstaging polypectomy (IDP)
+        description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e04
+    reported_stats:
+      intervention_cost_usd_per_person: 19314
+      comparator_cost_usd_per_person: 10972
+      delta_cost_usd_per_person: 8342
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The average cost per person over 40 years—including the cost of preventive measures, annual surveillance colonoscopy, and colorectal cancer treatment—was highest for the strategy with IDP‐only ($19,314 per individual)."
+
+  - claim_id: PMC10557886.c09
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      id: EFO:0004352
+      label: colorectal cancer deaths per 1000 individuals
+      measures:
+        kind: disease
+        id: MONDO:0005575
+        label: colorectal cancer
+      unit: deaths per 1000 individuals
+    direction: decrease
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        action: treatment
+        entity:
+          kind: other
+          label: intensive downstaging polypectomy (IDP)
+          description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_crc_deaths_per_1000: 30.42
+      comparator_crc_deaths_per_1000: 53.62
+      delta_crc_deaths_per_1000: -23.2
+    rests_on: figure
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Strategy 2 (IDP & Aspirin)\t30.42\t21.37\t11,100\t59 c"
+    notes: "Comparison of Strategy 2 (IDP + low-dose aspirin 100 mg/day) vs Strategy 1 (IDP only) from Table 2. Model limitations noted by authors: aspirin effect derived from an 8-month trial in Japanese patients; long-term safety, ethnicity, obesity, smoking stratification, duodenal adenomas, and indirect societal costs were not modeled."
+
+  - claim_id: PMC10557886.c10
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    direction: increase
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        action: treatment
+        entity:
+          kind: other
+          label: intensive downstaging polypectomy (IDP)
+          description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_qalys_per_person: 21.37
+      comparator_qalys_per_person: 21.01
+      delta_qalys_per_person: 0.36
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Specifically, the IDP‐only strategy showed greater cost and a lower QALY gain than IDP with low‐dose aspirin."
+    notes: "Table 2 labels Strategy 1 (IDP) as Dominated because it has greater cost ($19,314 vs $11,100) and fewer QALYs (21.01 vs 21.37) than Strategy 2."
+
+  - claim_id: PMC10557886.c11
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    direction: decrease
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        action: treatment
+        entity:
+          kind: other
+          label: intensive downstaging polypectomy (IDP)
+          description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_cost_usd_per_person: 11100
+      comparator_cost_usd_per_person: 19314
+      delta_cost_usd_per_person: -8214
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Specifically, the IDP‐only strategy showed greater cost and a lower QALY gain than IDP with low‐dose aspirin."
+    notes: "Strategy 1 (IDP only) is absolutely dominated by Strategy 2 (IDP + low-dose aspirin)."
+
+  - claim_id: PMC10557886.c12
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      id: EFO:0004352
+      label: colorectal cancer deaths per 1000 individuals
+      measures:
+        kind: disease
+        id: MONDO:0005575
+        label: colorectal cancer
+      unit: deaths per 1000 individuals
+    direction: decrease
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_crc_deaths_per_1000: 30.42
+      comparator_crc_deaths_per_1000: 325.26
+      delta_crc_deaths_per_1000: -294.84
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Strategy 2 (IDP + low-dose aspirin 100 mg/day) achieves 30.42 CRC deaths per 1000 individuals in Table 2."
+
+  - claim_id: PMC10557886.c13
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    direction: increase
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_qalys_per_person: 21.37
+      comparator_qalys_per_person: 19.19
+      delta_qalys_per_person: 2.18
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Strategy 2 (IDP + low-dose aspirin) achieves 21.37 QALYs/person in Table 2. Lower bound of intervention QALYs differs between Results/Table 2 (21.01) and Discussion (21.07); see PMC10557886.d02."
+
+  - claim_id: PMC10557886.c14
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    direction: increase
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      intervention_cost_usd_per_person: 11100
+      comparator_cost_usd_per_person: 10972
+      delta_cost_usd_per_person: 128
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared to no intervention, the IDP and low‐dose aspirin strategy showed a minimal increase in average cost with increased QALYs, which resulted in an ICER of $59."
+    notes: "Results text and Table 2 show a minimal cost increase ($11,100 vs $10,972, +$128), whereas Discussion states IDP + aspirin produced greater cost saving per person than no intervention (see PMC10557886.d03)."
+
+  - claim_id: PMC10557886.c15
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: incremental cost-effectiveness ratio (ICER) per QALY gained
+      unit: 2020 USD per QALY gained
+    direction: not_stated
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e05
+    reported_stats:
+      icer_usd_per_qaly: 59
+      abstract_icer_usd_per_qaly: 57
+      wtp_threshold_usd_per_qaly: 50000
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared to no intervention, the IDP and low‐dose aspirin strategy showed a minimal increase in average cost with increased QALYs, which resulted in an ICER of $59."
+    notes: "Results text and Table 2 report ICER = $59 per QALY gained (below the $50,000/QALY WTP threshold), whereas the Abstract reports $57 (see PMC10557886.d01). Direction is not_stated because ICER is an incremental ratio undefined for the no-intervention baseline."
+
+  - claim_id: PMC10557886.c16
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      id: EFO:0004352
+      label: colorectal cancer deaths per 1000 individuals
+      measures:
+        kind: disease
+        id: MONDO:0005575
+        label: colorectal cancer
+      unit: deaths per 1000 individuals
+    direction: decrease
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+    reported_stats:
+      intervention_crc_deaths_per_1000: 23.35
+      comparator_crc_deaths_per_1000: 325.26
+      delta_crc_deaths_per_1000: -301.91
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Strategy 3 (IPAA) yields the lowest CRC mortality (23.35 deaths per 1000 individuals in Table 2). Limitation noted by authors: postoperative desmoid tumor risk was not modeled."
+
+  - claim_id: PMC10557886.c17
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+    reported_stats:
+      intervention_qalys_per_person: 21.43
+      comparator_qalys_per_person: 19.19
+      delta_qalys_per_person: 2.24
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+    notes: "Strategy 3 (IPAA) achieves the highest QALYs (21.43 QALYs/person in Table 2). Lower bound of intervention QALYs differs between Results/Table 2 (21.01) and Discussion (21.07); see PMC10557886.d02."
+
+  - claim_id: PMC10557886.c18
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: no preventive intervention
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+    reported_stats:
+      intervention_cost_usd_per_person: 19096
+      comparator_cost_usd_per_person: 10972
+      delta_cost_usd_per_person: 8124
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "In contrast, costs were lower for the IPAA strategy ($19,096 per individual) and for the combined IDP and low‐dose aspirin strategy ($11,100 per individual)."
+
+  - claim_id: PMC10557886.c19
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person
+      unit: QALYs per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+      - PMC10557886.e05
+    reported_stats:
+      intervention_qalys_per_person: 21.43
+      comparator_qalys_per_person: 21.37
+      delta_qalys_per_person: 0.06
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The IPAA strategy had increased QALYs with a higher mean cost than the combined IDP and aspirin strategy, which resulted in an ICER of $122,796 for the IPAA strategy."
+
+  - claim_id: PMC10557886.c20
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: average discounted healthcare cost per person
+      unit: 2020 USD per person
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+      - PMC10557886.e05
+    reported_stats:
+      intervention_cost_usd_per_person: 19096
+      comparator_cost_usd_per_person: 11100
+      delta_cost_usd_per_person: 7996
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The IPAA strategy had increased QALYs with a higher mean cost than the combined IDP and aspirin strategy, which resulted in an ICER of $122,796 for the IPAA strategy."
+
+  - claim_id: PMC10557886.c21
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: incremental cost-effectiveness ratio (ICER) per QALY gained
+      unit: 2020 USD per QALY gained
+    direction: not_stated
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+      time:
+        value: 40
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e06
+      - PMC10557886.e05
+    reported_stats:
+      icer_usd_per_qaly: 122796
+      wtp_threshold_usd_per_qaly: 50000
+      discount_rate_pct: 3
+    rests_on: both
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      figure_or_table: "Table 2"
+      quote: "The IPAA strategy had increased QALYs with a higher mean cost than the combined IDP and aspirin strategy, which resulted in an ICER of $122,796 for the IPAA strategy."
+    notes: "ICER ($122,796 per QALY gained) exceeds the $50,000/QALY willingness-to-pay threshold. Direction is not_stated because ICER is an incremental ratio between strategies. Note that dividing rounded Table 2 differences (7996/0.06) yields ~133,267, consistent with unrounded underlying QALYs (~0.065)."
+
+  - claim_id: PMC10557886.c22
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: cost-effectiveness at willingness-to-pay threshold of 50000 USD per QALY gained
+      unit: USD per QALY gained
+    direction: not_stated
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    claim_type: interpretation
+    asserted_strength: associational
+    author_certainty: suggested
+    supported_by_claims:
+      - PMC10557886.c10
+      - PMC10557886.c11
+      - PMC10557886.c15
+      - PMC10557886.c21
+    backed_by:
+      - PMC10557886.e05
+      - PMC10557886.e06
+      - PMC10557886.e04
+    rests_on: text
+    locator:
+      section: "Results, Incremental cost-effectiveness ratios"
+      quote: "Based on a willingness‐to‐pay (WTP) threshold of $50,000 per QALY gained, the IDP and low‐dose aspirin strategy was cost‐effective."
+    notes: "Author conclusion from base-case microsimulation under the national fee schedule of Japan: IDP + low-dose aspirin is cost-effective at WTP $50,000/QALY compared with no intervention, IDP-only, and IPAA."
+
+  - claim_id: PMC10557886.c23
+    subject:
+      kind: other
+      label: one-way deterministic sensitivity variations in key model parameters
+      description: "variations across RR of high-risk polyp recurrence with aspirin, discount rate, and +/-20% changes in cost inputs"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_min_usd_per_qaly: -543299
+      icer_max_usd_per_qaly: 203000
+      base_case_icer_usd_per_qaly: 122796
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The ICERs of the IPAA over the IDP and aspirin strategy varied from $‐543,299 to $203,000 per QALY gained (Figure 4)."
+    notes: "Overall range across all 8 parameters in the Tornado diagram (Figure 4); minimum (-$543,299) comes from lower bound of RR of polyp recurrence with aspirin (0.16), and maximum ($203,000) comes from upper bound of discount rate (4%)."
+
+  - claim_id: PMC10557886.c24
+    subject:
+      kind: other
+      label: RR of high-risk polyp recurrence with aspirin
+      description: "one-way sensitivity parameter for RR of 1 or more polyps >=5 mm with aspirin plus IDP"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: -543299
+      icer_high_input_usd_per_qaly: 3630
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 1
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #1 in Tornado diagram (Figure 4). At lower RR (0.16), IPAA has fewer QALYs and higher costs than IDP + aspirin, yielding a negative ICER (-$543,299); upper endpoint label printed on Figure 4 is $3,630."
+
+  - claim_id: PMC10557886.c25
+    subject:
+      kind: other
+      label: annual discount rate (0% to 4%)
+      description: "one-way sensitivity parameter for annual discounting of costs and QALYs"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 23092
+      icer_high_input_usd_per_qaly: 203000
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 2
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #2 in Tornado diagram (Figure 4). Endpoint values $23,092 and $203,000 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c26
+    subject:
+      kind: other
+      label: cost of IPAA surgery ($14,032 to $21,048)
+      description: "one-way sensitivity parameter varying IPAA surgery cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 74426
+      icer_high_input_usd_per_qaly: 171166
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 3
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #3 in Tornado diagram (Figure 4). Endpoint values $74,426 and $171,166 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c27
+    subject:
+      kind: other
+      label: cost of IDP procedure ($978 to $1,467)
+      description: "one-way sensitivity parameter varying IDP procedure cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 105405
+      icer_high_input_usd_per_qaly: 140187
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 4
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #4 in Tornado diagram (Figure 4). Endpoint values $105,405 and $140,187 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c28
+    subject:
+      kind: other
+      label: cost of aspirin ($16 to $23 per year)
+      description: "one-way sensitivity parameter varying annual low-dose aspirin cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 121578
+      icer_high_input_usd_per_qaly: 124014
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 5
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #5 in Tornado diagram (Figure 4). Endpoint values $121,578 and $124,014 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c29
+    subject:
+      kind: other
+      label: cost of perforation treatment ($9,901 to $14,852)
+      description: "one-way sensitivity parameter varying endoscopic perforation treatment cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 122078
+      icer_high_input_usd_per_qaly: 123515
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 6
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #6 in Tornado diagram (Figure 4). Endpoint values $122,078 and $123,515 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c30
+    subject:
+      kind: other
+      label: cost of intestinal bleeding treatment ($1,736 to $2,604)
+      description: "one-way sensitivity parameter varying endoscopic intestinal bleeding treatment cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 122081
+      icer_high_input_usd_per_qaly: 123510
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 7
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #7 in Tornado diagram (Figure 4). Endpoint values $122,081 and $123,510 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c31
+    subject:
+      kind: other
+      label: cost of screening colonoscopy ($116 to $174)
+      description: "one-way sensitivity parameter varying annual surveillance colonoscopy cost by +/-20%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: ICER of IPAA versus IDP and low-dose aspirin
+      unit: 2020 USD per QALY gained
+    direction: bidirectional
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    reported_stats:
+      icer_low_input_usd_per_qaly: 122317
+      icer_high_input_usd_per_qaly: 123282
+      base_case_icer_usd_per_qaly: 122796
+      sensitivity_rank: 8
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 4"
+      quote: "The parameters that affected the ICERs of the IDP and aspirin strategy ranked from greatest to least effect, were relative risk of high‐risk polyp recurrence with aspirin; discount rate; cost of IPAA; cost of IDP; cost of aspirin; cost of perforation treatment; cost of treating intestinal bleeding; and cost of screening."
+    notes: "Ranked #8 (smallest influence) in Tornado diagram (Figure 4). Endpoint values $122,317 and $123,282 read directly from Figure 4 labels."
+
+  - claim_id: PMC10557886.c32
+    subject:
+      kind: other
+      label: daily low-dose aspirin adherence rate (80% to 95%)
+      description: "one-way sensitivity analysis varying adherence to daily low-dose aspirin between 80% and 95%"
+    predicate: moderates
+    object:
+      kind: measured_outcome
+      label: cost-effectiveness of IDP plus low-dose aspirin at WTP 50000 USD per QALY
+      unit: USD per QALY gained
+    direction: "null"
+    context_id: ctx_fap_jp
+    comparison:
+      type: continuous
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e07
+    rests_on: text
+    locator:
+      section: "Results, Sensitivity analysis"
+      quote: "Our sensitivity analysis of changing the adherence rates of aspirin intake also showed consistent results given the WTP threshold of $50,000 (Supplemental Table S3)."
+    notes: "Summary refers to Supplemental Table S3 (not extracted here); varying adherence from 80% to 95% did not change the cost-effectiveness conclusion at WTP $50,000/QALY."
+
+  - claim_id: PMC10557886.c33
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: cost-effectiveness probability at WTP 50000 USD
+      unit: percent of simulations
+    direction: increase
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 3 (IPAA with annual surveillance colonoscopy)"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_cost_effective_text: 74.8
+      text_wtp_threshold_usd: 50000
+      figure_5_wtp_where_75pct_usd: 25000
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 5"
+      quote: "In our probabilistic sensitivity analysis, the combined IDP and aspirin strategy was cost‐effective over the IPAA strategy in 74.8% of simulations based on a WTP threshold of $50,000; and in 61.4% of simulations with a WTP threshold of $100,000 (Figure 5)."
+    notes: "Results text reports 74.8% at WTP = $50,000, whereas Figure 5 plots Strategy 2 (IDP + Aspirin) at approximately 75% at x = 25,000 USD and approximately 61% at x = 50,000 USD (see PMC10557886.d04)."
+
+  - claim_id: PMC10557886.c34
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        value: 100
+        unit: mg/day
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: cost-effectiveness probability at WTP 100000 USD
+      unit: percent of simulations
+    direction: increase
+    context_id: ctx_fap_jp
+    conditions:
+      - role: with
+        entity:
+          action: treatment
+          entity:
+            kind: other
+            label: intensive downstaging polypectomy (IDP)
+            description: "endoscopic removal of all colorectal polyps 5.0 mm or larger in diameter with annual surveillance colonoscopy"
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 3 (IPAA with annual surveillance colonoscopy)"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_cost_effective_text: 61.4
+      text_wtp_threshold_usd: 100000
+      figure_5_wtp_where_61pct_usd: 50000
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 5"
+      quote: "In our probabilistic sensitivity analysis, the combined IDP and aspirin strategy was cost‐effective over the IPAA strategy in 74.8% of simulations based on a WTP threshold of $50,000; and in 61.4% of simulations with a WTP threshold of $100,000 (Figure 5)."
+    notes: "Results text reports 61.4% at WTP = $100,000, whereas Figure 5 x-axis ends at 50,000 USD where Strategy 2 (IDP + Aspirin) sits just above 60% (~61%) (see PMC10557886.d04)."
+
+  - claim_id: PMC10557886.c35
+    subject:
+      kind: measured_outcome
+      label: cost-effectiveness probability of IDP alone
+      unit: percent of simulations
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_cost_effective: 0
+      wtp_min_usd: 0
+      wtp_max_usd: 50000
+      read_from_figure: true
+      approximate: true
+    rests_on: figure
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 5"
+      quote: "Cost‐effectiveness acceptability curves show the probability that a strategy is cost‐effective given a range of threshold values."
+    notes: "Read from Figure 5: Strategy 1 (IDP only, red squares) lies flat at approximately 0% cost-effective across the entire plotted WTP range ($0 to $50,000 USD)."
+
+  - claim_id: PMC10557886.c36
+    subject:
+      kind: measured_outcome
+      label: cost-effectiveness probability of no intervention
+      unit: percent of simulations
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_cost_effective_at_0_usd: 95
+      percent_cost_effective_at_5000_usd: 12
+      percent_cost_effective_at_50000_usd: 0.2
+      read_from_figure: true
+      approximate: true
+    rests_on: figure
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 5"
+      quote: "Cost‐effectiveness acceptability curves show the probability that a strategy is cost‐effective given a range of threshold values."
+    notes: "Read approximately from Figure 5 (blue diamonds): No intervention starts near 95% at $0 WTP, drops to ~12% at $5,000 and ~5% at $10,000, and remains near 0% from $25,000 to $50,000 USD."
+
+  - claim_id: PMC10557886.c37
+    subject:
+      kind: measured_outcome
+      label: cost-effectiveness probability of IPAA
+      unit: percent of simulations
+    predicate: occurs_in
+    object:
+      kind: disease
+      id: MONDO:0021055
+      label: classic familial adenomatous polyposis
+    direction: present
+    context_id: ctx_fap_jp
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_cost_effective_at_0_usd: 0
+      percent_cost_effective_at_25000_usd: 24
+      percent_cost_effective_at_50000_usd: 38
+      read_from_figure: true
+      approximate: true
+    rests_on: figure
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 5"
+      quote: "Cost‐effectiveness acceptability curves show the probability that a strategy is cost‐effective given a range of threshold values."
+    notes: "Read approximately from Figure 5 (purple crosses): Strategy 3 (IPAA) rises from 0% at $0 WTP to ~24% at $25,000 USD and ~38% at $50,000 USD. See PMC10557886.d05 for comparison with Results text on the share of simulations with ICER <= $50,000."
+
+  - claim_id: PMC10557886.c38
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: discounted QALYs per person in probabilistic sensitivity simulations
+      unit: percent of simulations with positive incremental QALYs
+    direction: increase
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_simulations_positive_incremental_qalys: 67.8
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 6"
+      quote: "Although 67.8% of the simulations yielded additional QALY gains for the IPAA strategy over the IDP and aspirin strategy (Figure 6), 43.5% of the simulations resulted in an ICER higher than $50,000, and 32.2% of the simulations showed that the IPAA strategy was absolutely dominated by the IDP and aspirin strategy."
+    notes: "All plotted points in Figure 6 lie above $0 incremental cost (roughly $6,000 to $29,000 USD), with incremental QALYs spanning approximately -0.2 to +3.4. Note Methods specifies 100,000 Monte Carlo draws; the scatterplot displays a visually sparse cloud of dots."
+
+  - claim_id: PMC10557886.c39
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: proportion of simulations with ICER above 50000 USD
+      unit: percent of simulations
+    direction: not_stated
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_simulations_icer_above_50000: 43.5
+      wtp_threshold_usd_per_qaly: 50000
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 6"
+      quote: "Although 67.8% of the simulations yielded additional QALY gains for the IPAA strategy over the IDP and aspirin strategy (Figure 6), 43.5% of the simulations resulted in an ICER higher than $50,000, and 32.2% of the simulations showed that the IPAA strategy was absolutely dominated by the IDP and aspirin strategy."
+    notes: "Together with 32.2% absolutely dominated simulations, 67.8% minus 43.5% implies 24.3% of simulations had positive incremental QALYs and ICER <= $50,000 (compare with Figure 5, see PMC10557886.d05)."
+
+  - claim_id: PMC10557886.c40
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: total proctocolectomy with ileal pouch-anal anastomosis (IPAA)
+        description: "prophylactic surgical resection of the colorectum with ileal pouch-anal anastomosis and annual surveillance colonoscopy"
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: proportion of simulations with IPAA absolute dominance
+      unit: percent of simulations
+    direction: not_stated
+    context_id: ctx_fap_jp
+    comparison:
+      type: two_group
+      comparator:
+        label: "Strategy 2 (IDP and low-dose aspirin 100 mg/day with annual surveillance colonoscopy)"
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10557886.e08
+    reported_stats:
+      percent_simulations_ipaa_dominated: 32.2
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: "Results, Sensitivity analysis"
+      figure_or_table: "Figure 6"
+      quote: "Although 67.8% of the simulations yielded additional QALY gains for the IPAA strategy over the IDP and aspirin strategy (Figure 6), 43.5% of the simulations resulted in an ICER higher than $50,000, and 32.2% of the simulations showed that the IPAA strategy was absolutely dominated by the IDP and aspirin strategy."
+    notes: "In Figure 6, these simulations fall to the left of x = 0 incremental QALYs (negative QALY gain) and above y = 0 incremental cost."
+
+  - claim_id: PMC10557886.c41
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        id: CHEBI:15365
+        label: acetylsalicylic acid
+      dose:
+        label: low-dose
+    predicate: decreases
+    object:
+      kind: disease
+      id: MONDO:0005575
+      label: colorectal cancer
+    direction: not_stated
+    context_id: ctx_fap_jp
+    claim_type: open_question
+    asserted_strength: causal
+    author_certainty: speculated
+    backed_by:
+      - PMC10557886.e05
+    rests_on: text
+    locator:
+      section: "Discussion"
+      quote: "These findings highlight the need for further research on the prophylactic use of aspirin in people at high risk of colorectal cancer."
+    notes: "Authors conclude that further research is needed on prophylactic aspirin use in high-risk colorectal cancer populations such as FAP patients."
+
+discrepancies:
+  - discrepancy_id: PMC10557886.d01
+    kind: within_paper
+    statements:
+      - quote: "Based on the willingness‐to‐pay threshold, IDP with low‐dose aspirin was more cost‐effective than the other strategies, with an incremental cost‐effectiveness ratio of $57 compared with no preventive intervention."
+        locator:
+          section: "Abstract, Results"
+      - quote: "Compared to no intervention, the IDP and low‐dose aspirin strategy showed a minimal increase in average cost with increased QALYs, which resulted in an ICER of $59."
+        locator:
+          section: "Results, Incremental cost-effectiveness ratios"
+          figure_or_table: "Table 2"
+    claim_ids:
+      - PMC10557886.c15
+
+  - discrepancy_id: PMC10557886.d02
+    kind: within_paper
+    statements:
+      - quote: "Compared with no intervention, all strategies resulted in an increase in QALYs (21.01–21.43 QALYs per individual) and a considerable reduction in colorectal cancer mortality (23.35–53.62 CRC deaths per 1000 individuals)."
+        locator:
+          section: "Results, Incremental cost-effectiveness ratios"
+          figure_or_table: "Table 2"
+      - quote: "Nevertheless, the gains in QALYs were not as pronounced as that in the magnitude of deaths averted (19.19 QALYs per person in the no‐intervention group vs. 21.07 to 21.43 QALYs per person in the intervention groups)."
+        locator:
+          section: "Discussion"
+    claim_ids:
+      - PMC10557886.c07
+      - PMC10557886.c13
+      - PMC10557886.c17
+
+  - discrepancy_id: PMC10557886.d03
+    kind: within_paper
+    statements:
+      - quote: "Compared to no intervention, the IDP and low‐dose aspirin strategy showed a minimal increase in average cost with increased QALYs, which resulted in an ICER of $59."
+        locator:
+          section: "Results, Incremental cost-effectiveness ratios"
+          figure_or_table: "Table 2"
+      - quote: "The strategy with IDP and aspirin combined was found to produce greater cost saving per person on average than having no intervention, including with regard to daily use of aspirin, treatment of adverse effects, annual surveillance, and treatment of colorectal cancer."
+        locator:
+          section: "Discussion"
+    claim_ids:
+      - PMC10557886.c14
+
+  - discrepancy_id: PMC10557886.d04
+    kind: within_paper
+    statements:
+      - quote: "In our probabilistic sensitivity analysis, the combined IDP and aspirin strategy was cost‐effective over the IPAA strategy in 74.8% of simulations based on a WTP threshold of $50,000; and in 61.4% of simulations with a WTP threshold of $100,000 (Figure 5)."
+        locator:
+          section: "Results, Sensitivity analysis"
+          figure_or_table: "Figure 5"
+      - quote: "Cost-effectiveness acceptability curves plot willingness-to-pay on the x-axis from 0 to 50,000 USD; Strategy 2 (IDP + Aspirin) is approximately 75% cost-effective at 25,000 USD and approximately 61% cost-effective at 50,000 USD."
+        locator:
+          section: "Results, Sensitivity analysis"
+          figure_or_table: "Figure 5"
+        read_from_figure: true
+    claim_ids:
+      - PMC10557886.c33
+      - PMC10557886.c34
+
+  - discrepancy_id: PMC10557886.d05
+    kind: within_paper
+    statements:
+      - quote: "Although 67.8% of the simulations yielded additional QALY gains for the IPAA strategy over the IDP and aspirin strategy (Figure 6), 43.5% of the simulations resulted in an ICER higher than $50,000, and 32.2% of the simulations showed that the IPAA strategy was absolutely dominated by the IDP and aspirin strategy."
+        locator:
+          section: "Results, Sensitivity analysis"
+          figure_or_table: "Figure 6"
+      - quote: "At x = 50,000 USD on the willingness-to-pay axis, Strategy 3 (IPAA) is approximately 38% cost-effective (and approximately 24% at x = 25,000 USD)."
+        locator:
+          section: "Results, Sensitivity analysis"
+          figure_or_table: "Figure 5"
+        read_from_figure: true
+    claim_ids:
+      - PMC10557886.c37
+      - PMC10557886.c39
