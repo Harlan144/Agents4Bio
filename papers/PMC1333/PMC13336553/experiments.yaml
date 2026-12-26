@@ -1,0 +1,318 @@
+schema_version: '0.4'
+paper_id: PMC13336553
+models:
+- model_id: m_hek293t_egfp
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: EGFP
+    detail: Lentiviral transduction of HEK293T cells with pLVK PGK Puro-IRES-EGFP for constitutive EGFP expression
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: m_organoid_tdtom
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: PPP1R12C
+      id: ENSG00000125503
+    detail: LSL-tdTomato fluorescence-on reporter knocked into the AAVS1 safe harbor locus in WIBR3 human iPSCs differentiated into 3D kidney organoids
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_cellfree
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: not_applicable
+- context_id: ctx_hek293t
+  taxon: NCBITaxon:9606
+  model_id: m_hek293t_egfp
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: embryonic
+- context_id: ctx_organoid
+  taxon: NCBITaxon:9606
+  model_id: m_organoid_tdtom
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: WIBR3
+    id: CVCL_9767
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: day 21 to day 28 organoid differentiation
+experiments:
+- experiment_id: e01
+  locator: Figure 1d-g
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree
+  reported_n: 8
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: complex
+      label: Cas9-gRNA RNP complex
+    detail: DiI-loaded NPep emulsions incubated with complete RNP (GFP-Cas9 + gRNA) versus free GFP-Cas9
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1h
+  assay: CHMO:0000073
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: complex
+      label: Cas9-gRNA RNP complex
+    detail: Cas9-gRNA RNP complexes mixed with NPep nanoemulsions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1i
+  assay: CHMO:0000167
+  design: controlled_laboratory_experiment
+  context_id: ctx_cellfree
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: complex
+      label: Cas9-gRNA RNP complex
+    detail: RNP-loaded NPep emulsions compared to free NPeps
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 2b-d
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: DiI-loaded NPep nanoemulsion
+      description: DiI-labeled peptide-stabilized perfluoropentane nanoemulsion (10% final volume)
+    detail: Time-course incubation (0 to 240 min) on HEK293T-EGFP cells
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 2e
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: EGFP-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by 1 MHz ultrasound (90 s) at 1-3 W/cm2
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2f
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: 3
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: EGFP-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by 1 MHz ultrasound (90 s) at 20-80% duty cycle
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 3c-d
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: 3
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: RNP-loaded NPep nanoemulsion activated by ultrasound at 20%, 50%, or 80% duty cycle
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure S7
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: RNP-loaded NPep nanoemulsion activated by ultrasound
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3e
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: Cas9-GFP and ATTO 647 gRNA RNP loaded on NPep nanoemulsion activated by ultrasound
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 4b-d
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: '>=15'
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: AAVS1 stop-cassette-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by ultrasound (1-3 W/cm2, 20-80% duty cycle) under calcium shock conditions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5a
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: '>=15'
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: AAVS1 stop-cassette-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by ultrasound (1-3 W/cm2, 20-80% duty cycle) under calcium shock conditions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 5b-c
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: '>18'
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: AAVS1 stop-cassette-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by ultrasound (3 W/cm2, 50% duty cycle) under calcium shock conditions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 6a-b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ctx_organoid
+  reported_n: 21
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: ultrasound-actuated NPepRNP
+      description: AAVS1 stop-cassette-targeting Cas9-gRNA RNP loaded on NPep nanoemulsion activated by ultrasound (3 W/cm2, 50% duty cycle) under calcium shock conditions
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure S10
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ctx_hek293t
+  reported_n: not_reported
+  reported_unit: not_reported
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RGD-targeted NPep nanoemulsion
+      description: DiI-loaded NPep nanoemulsion prepared with RGD peptide surfactant versus RGE binding-deficient control
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
