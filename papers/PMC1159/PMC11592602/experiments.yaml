@@ -1,0 +1,860 @@
+schema_version: '0.4'
+paper_id: PMC11592602
+models:
+- model_id: m_apc_min
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: ApcMin/+ dominant truncating mutation at codon 850 (leucine to stop codon)
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: MONDO:0021055
+    quote: In this study, we found that Klk6 gene expression was significantly elevated (up to four-fold higher compared to the microscopically normal tissue) in the adenomas formed in the intestinal tract of the ApcMin/+ mouse model of the human familial adenomatous polyposis disease.
+- model_id: m_cpc_apc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: CDX2P9.5-NLS Cre-mediated conditional deletion of Apc exon 14 (frameshift at codon 580, 605-aa truncated APC protein)
+  delivery:
+    mode: conditional
+    driver:
+      label: CDX2P9.5-NLS Cre
+  models_disease: []
+contexts:
+- context_id: ctx_wt_15wk_si
+  taxon: NCBITaxon:10090
+  anatomy:
+  - label: small intestine
+    id: UBERON:0002108
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: 15-week-old adult
+- context_id: ctx_wt_15wk_co
+  taxon: NCBITaxon:10090
+  anatomy:
+  - label: colon
+    id: UBERON:0001155
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: not_reported
+  age_or_stage: 15-week-old adult
+- context_id: ctx_apcmin_15wk_si
+  taxon: NCBITaxon:10090
+  model_id: m_apc_min
+  anatomy:
+  - label: small intestine
+    id: UBERON:0002108
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J-ApcMin/+
+  sex: not_reported
+  age_or_stage: 15-week-old adult
+- context_id: ctx_apcmin_15wk_co
+  taxon: NCBITaxon:10090
+  model_id: m_apc_min
+  anatomy:
+  - label: colon
+    id: UBERON:0001155
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J-ApcMin/+
+  sex: not_reported
+  age_or_stage: 15-week-old adult
+- context_id: ctx_apcmin_15wk_co_exvivo
+  taxon: NCBITaxon:10090
+  model_id: m_apc_min
+  anatomy:
+  - label: colon
+    id: UBERON:0001155
+    kind: anatomy
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  strain_or_population: C57BL/6J-ApcMin/+ and C57BL/6J
+  sex: not_reported
+  age_or_stage: 15-week-old adult
+- context_id: ctx_wt_2mo_spleen
+  taxon: NCBITaxon:10090
+  anatomy:
+  - label: spleen
+    id: UBERON:0002106
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: not_reported
+  age_or_stage: 2-month-old adult
+- context_id: ctx_wt_klk6lox_dev
+  taxon: NCBITaxon:10090
+  anatomy:
+  - label: hair follicle
+    id: UBERON:0002073
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6
+  sex: not_reported
+  age_or_stage: postnatal day 10 to 8 weeks
+- context_id: ctx_cpc_apc_si
+  taxon: NCBITaxon:10090
+  model_id: m_cpc_apc
+  anatomy:
+  - label: small intestine
+    id: UBERON:0002108
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J CPC;Apcfl/fl
+  sex: mixed
+  age_or_stage: 6-month-old adult
+- context_id: ctx_cpc_apc_co
+  taxon: NCBITaxon:10090
+  model_id: m_cpc_apc
+  anatomy:
+  - label: colon
+    id: UBERON:0001155
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J CPC;Apcfl/fl
+  sex: mixed
+  age_or_stage: 6-month-old adult
+- context_id: ctx_cpc_apc_si_co
+  taxon: NCBITaxon:10090
+  model_id: m_cpc_apc
+  anatomy:
+  - label: small intestine
+    id: UBERON:0002108
+    kind: anatomy
+  - label: colon
+    id: UBERON:0001155
+    kind: anatomy
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J CPC;Apcfl/fl
+  sex: mixed
+  age_or_stage: 6-month-old adult
+experiments:
+- experiment_id: e01
+  locator: Figure 1A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_15wk_si
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: ApcMin/+ dominant truncating mutation at codon 850 (n = 6 ApcMin/+ vs n = 3 Apc+/+)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_15wk_co
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Apc
+      id: ENSMUSG00000005871
+    detail: ApcMin/+ dominant truncating mutation at codon 850 (n = 6 ApcMin/+ vs n = 3 Apc+/+)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1B
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_apcmin_15wk_si
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1B
+  assay: OBI:0000911
+  design: case_control
+  context_id: ctx_apcmin_15wk_co
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1C-F
+  assay: OBI:0001986
+  design: case_series
+  context_id: ctx_apcmin_15wk_co
+  reported_n: 1
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 2A-B
+  assay: CHMO:0001722
+  design: case_control
+  context_id: ctx_apcmin_15wk_co_exvivo
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2C
+  assay: OBI:0001986
+  design: case_control
+  context_id: ctx_apcmin_15wk_co
+  reported_n: 8
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 3A-B
+  assay: OBI:0003032
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated excision of Klk6 exon 5 (third coding exon)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_2mo_spleen
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional excision of Klk6 exon 5 (CPC;Klk6fl/fl vs WT, n = 4 per group)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 7 +/+ vs n = 8 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 3D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 15
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 7 +/+ vs n = 8 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 3D
+  assay: OBI:0000911
+  design: cross_sectional
+  context_id: ctx_cpc_apc_si_co
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure S3
+  assay: UNRESOLVED:visual inspection
+  design: controlled_laboratory_experiment
+  context_id: ctx_wt_klk6lox_dev
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: Hypomorphic Klk6loxP/loxP floxed allele (loxP sites flanking exon 5)
+    delivery:
+      mode: germline
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4A-B
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 2 +/+ [30 crypts], n = 4 fl/fl [60 crypts])
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 4A-B
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 2 +/+ [30 crypts], n = 4 fl/fl [60 crypts])
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5A; Table 1
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 31
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5 (n = 10 +/+, n = 9 +/fl, n = 12 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5A; Table 1
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 31
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5 (n = 10 +/+, n = 9 +/fl, n = 12 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 5A-C; Table 1
+  assay: OBI:0002119
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: 31
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5 (n = 10 +/+, n = 9 +/fl, n = 12 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Table 2; Table 3
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 29
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5 (n = 10 +/+, n = 7 +/fl inferred from Table 2 percentages, n = 12 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Table 2; Table 3
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 29
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5 (n = 10 +/+, n = 7 +/fl inferred from Table 2 percentages, n = 12 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure S4
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated conditional knockout of Klk6 exon 5
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e22
+  locator: Figure 6A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 5 +/+, n = 4 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e23
+  locator: Figure 6A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 6 +/+, n = 5 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e24
+  locator: Figure 6C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (4 +/+ and 4 fl/fl lanes shown; caption states n = 5 +/+ and n = 4 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e25
+  locator: Figure 6C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 6 +/+, n = 5 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e26
+  locator: Figure 6E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 3 per genotype)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e27
+  locator: Figure 6F
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 3 per genotype)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e28
+  locator: Figure S6A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e29
+  locator: Figure S6C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e30
+  locator: Figure S7A-B
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 3 per genotype)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e31
+  locator: Figure 7A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 8
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 4 +/+, n = 4 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e32
+  locator: Figure 7A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 5 +/+, n = 4 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e33
+  locator: Figure S8A-B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si_co
+  reported_n: not_reported
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e34
+  locator: Figure 7C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 9
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 5 +/+, n = 4 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e35
+  locator: Figure 7C-D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 11
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 6 +/+, n = 5 fl/fl)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e36
+  locator: Figure 7E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_si
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 3 per genotype)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e37
+  locator: Figure 7E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_cpc_apc_co
+  reported_n: 6
+  reported_unit: animal
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Klk6
+      id: ENSMUSG00000050063
+    detail: CDX2P9.5-NLS Cre-mediated homozygous conditional knockout of Klk6 exon 5 (n = 3 per genotype)
+    delivery:
+      mode: conditional
+      driver:
+        label: CDX2P9.5-NLS Cre
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
