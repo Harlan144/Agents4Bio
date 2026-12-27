@@ -1,0 +1,142 @@
+schema_version: '0.4'
+paper_id: PMC12936422
+models: []
+contexts:
+- context_id: paired
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Age unspecified
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+  strain_or_population: Patients with matched tumor and healthy tissue specimens
+- context_id: colon
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Age unspecified
+  disease_state:
+    kind: disease
+    label: colon adenocarcinoma
+    id: MONDO:0002271
+  strain_or_population: Tumor and nonmalignant tissue in TCGA-COAD
+- context_id: rectum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: rectum
+    id: UBERON:0001052
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Age unspecified
+  disease_state:
+    kind: disease
+    label: rectum adenocarcinoma
+    id: MONDO:0002169
+  strain_or_population: Tumor and nonmalignant tissue in TCGA-READ
+- context_id: clinical
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: Age unspecified
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+  strain_or_population: Pooled cases from 17 bowel cancer studies
+experiments:
+- experiment_id: pairedx
+  locator: Figures 1–3 and Table 1
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: paired
+  reported_n: 32 patients with a total of 36 tumor and 37 healthy samples
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE305337
+  datasets:
+  - repository: GEO
+    dataset_id: GSE305337
+    use: deposited
+    locatable: true
+    source_kind: repository
+    described_as: Cohort data cited in the article
+- experiment_id: colonx
+  locator: Figure 3C,E,F
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: colon
+  reported_n: 461 samples reported in panel C. Counts of independent donors are unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: TCGA
+    dataset_id: TCGA-COAD
+    use: reused
+    locatable: true
+    source_kind: repository
+    described_as: Cohort data cited in the article
+- experiment_id: rectumx
+  locator: Figure 3C
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: rectum
+  reported_n: 172 samples reported in panel C. Counts of independent donors are unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: TCGA
+    dataset_id: TCGA-READ
+    use: reused
+    locatable: true
+    source_kind: repository
+    described_as: Cohort data cited in the article
+- experiment_id: survival
+  locator: Figure 4C,D
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: clinical
+  reported_n: 8041 samples in 17 source studies. The numbers evaluated for each survival endpoint are unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - use: reused
+    described_as: 17 pooled bowel cancer studies
+    source_kind: web_tool
+    repository: cBioPortal
+    locatable: false
+- experiment_id: subgroups
+  locator: Figure 5
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: colon
+  reported_n: 396 colon tumor specimens including 14 with a qualifying alteration
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: TCGA
+    dataset_id: TCGA-COAD
+    use: reused
+    locatable: true
+    source_kind: repository
+    described_as: Cohort data cited in the article
