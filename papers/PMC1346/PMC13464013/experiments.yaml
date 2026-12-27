@@ -1,0 +1,151 @@
+schema_version: '0.4'
+paper_id: PMC13464013
+models:
+- model_id: inherited
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Dmd
+      id: ENSMUSG00000045103
+    detail: D2.mdx
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Duchenne muscular dystrophy
+      id: MONDO:0010679
+    quote: These findings indicate that diastolic dysfunction with LV restriction is a translational feature of DMD cardiomyopathy
+      that is prominently exhibited in the D2.mdx mouse model of DMD.
+- model_id: grmd
+  taxon: NCBITaxon:9615
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: DMD
+      id: ENSCAFG00845017750
+    detail: GRMD
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Duchenne muscular dystrophy
+      id: MONDO:0010679
+    quote: Furthermore, we identified many of these LV restriction phenotypes in historical data from GRMD dogs, an established
+      large animal model to study DMD cardiomyopathy (17, 48, 49).
+contexts:
+- context_id: ecg
+  taxon: NCBITaxon:10090
+  model_id: inherited
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 2, 3, 4, 6, 8, 10 and 12 months
+  strain_or_population: D2.mdx mice and age-matched D2.WT mice
+- context_id: echo
+  taxon: NCBITaxon:10090
+  model_id: inherited
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6, 10, 12 and 18 months
+  strain_or_population: D2.mdx mice and age-matched D2.WT mice
+- context_id: fibrosis
+  taxon: NCBITaxon:10090
+  model_id: inherited
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 6, 12 and 18 months
+  strain_or_population: D2.mdx mice and age-matched D2.WT mice
+- context_id: size
+  taxon: NCBITaxon:10090
+  model_id: inherited
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 12 months
+  strain_or_population: D2.mdx mice and age-matched D2.WT mice
+- context_id: canine
+  taxon: NCBITaxon:9615
+  model_id: grmd
+  anatomy:
+  - kind: anatomy
+    label: heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Pre-dilated cardiomyopathy stage
+  strain_or_population: Historical GRMD dog cohorts with normal and carrier controls
+experiments:
+- experiment_id: ecgobs
+  locator: Supplemental Table 1
+  assay: UNRESOLVED:electrocardiography
+  design: cross_sectional
+  context_id: ecg
+  reported_n: 5–14 wild-type and 6–11 mdx observations per age in the source file, with occasional missing values
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-204852-s251.xlsx
+- experiment_id: echoobs
+  locator: Figure 1 and Supplemental Figure 2
+  assay: UNRESOLVED:echocardiography
+  design: cross_sectional
+  context_id: echo
+  reported_n: 9–17 D2.WT and 12–18 D2.mdx mice per time point
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-204852-s251.xlsx
+- experiment_id: fibrosisobs
+  locator: Figure 2
+  assay: UNRESOLVED:cardiac fibrosis fraction
+  design: cross_sectional
+  context_id: fibrosis
+  reported_n: 4, 4 and 6 wild types and 7, 5 and 10 D2.mdx observations by age in the supporting data
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-204852-s251.xlsx
+- experiment_id: sizeobs
+  locator: Supplemental Table 2
+  assay: UNRESOLVED:heart and cardiomyocyte dimensions
+  design: cross_sectional
+  context_id: size
+  reported_n: By measure, 16/23, 24/23, 10/15 and 4/4 wild-type/mdx values in the supporting data
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-204852-s251.xlsx
+- experiment_id: canineobs
+  locator: Supplemental Table 3
+  assay: UNRESOLVED:echocardiography
+  design: retrospective_cohort
+  context_id: canine
+  reported_n: 31 affected dogs, 15 normal and 42 carriers
+  reported_unit: animal
+  data_availability:
+    kind: source_data_file
+    accession_or_file: jciinsight-11-204852-s251.xlsx
