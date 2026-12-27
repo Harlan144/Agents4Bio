@@ -1,0 +1,161 @@
+schema_version: '0.4'
+paper_id: PMC13552187
+claims:
+- backed_by:
+  - e1
+  subject:
+    label: time from diagnostic biopsy to definitive surgery
+    kind: measured_outcome
+  predicate: occurs_in
+  object:
+    label: cutaneous melanoma
+    kind: disease
+    id: MONDO:0005012
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: The median residential distance from Toowoomba was 83 km (IQR 1-151), and the median interval from biopsy to definitive
+      surgery was 50 days (IQR 38-60).
+  notes: Of 107 potentially eligible patients, 36 lacked biopsy dates and two were excluded as outliers. Delay components
+    not separately observed.
+  reported_stats:
+    median_days: 50
+    iqr_low_days: 38
+    iqr_high_days: 60
+  claim_id: PMC13552187.c01
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    label: definitive surgery within 42 days of biopsy
+    kind: measured_outcome
+  predicate: occurs_in
+  object:
+    label: cutaneous melanoma
+    kind: disease
+    id: MONDO:0005012
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Overall, 22 patients (31.9%) underwent definitive surgery within the recommended 42-day timeframe, while 47 (68.1%)
+      underwent surgery after 42 days.
+  notes: Benchmark used in this audit of selected patients undergoing sentinel biopsy.
+  reported_stats:
+    numerator: 22
+    denominator: 69
+    percent: 31.9
+    later: 47
+  claim_id: PMC13552187.c02
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    label: time from diagnostic biopsy to definitive surgery
+    kind: measured_outcome
+  predicate: not_associated_with
+  object:
+    label: residential distance group
+    kind: exposure
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The median time to surgery was 51 days (IQR 37-58) among patients residing in the Toowoomba urban area, 45.5 days
+      (IQR 36-54.5) among those living <100 km from Toowoomba, and 51.5 days (IQR 44.5-63.5) among those residing ≥100 km
+      from Toowoomba. Although patients residing ≥100 km from Toowoomba had the longest median interval to surgery, differences
+      between groups were not statistically significant (Kruskal-Wallis p = 0.25) (Table 2).
+  notes: Kruskal–Wallis test. Urban n=21, outside town under 100 km n=20, at least 100 km n=28.
+  reported_stats:
+    urban_median_days: 51
+    near_median_days: 45.5
+    far_median_days: 51.5
+    p_value: 0.25
+  comparison:
+    type: multi_level
+  claim_id: PMC13552187.c03
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    label: definitive surgery within 42 days of biopsy
+    kind: measured_outcome
+  predicate: not_associated_with
+  object:
+    label: residential distance group
+    kind: exposure
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The proportion treated within 42 days did not differ significantly across distance groups (Pearson's χ²(2) = 1.24,
+      p = 0.54) (Table 2).
+  notes: Pearson test. Urban 7/21, outside town under 100 km 8/20, at least 100 km 7/28.
+  reported_stats:
+    urban_percent: 33.3
+    near_percent: 40
+    far_percent: 25
+    chi_square: 1.24
+    df: 2
+    p_value: 0.54
+  comparison:
+    type: multi_level
+  claim_id: PMC13552187.c04
+  context_id: ctx1
+- backed_by:
+  - e2
+  subject:
+    label: residential distance in km
+    kind: exposure
+  predicate: not_associated_with
+  object:
+    label: time from diagnostic biopsy to definitive surgery
+    kind: measured_outcome
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Simple linear regression demonstrated a weak positive association between residential distance and time to surgery;
+      however, the association was not statistically significant (β = 0.029 days/km, 95% CI −0.008 to 0.066, p = 0.118, R²
+      = 0.036; Figure 1). This corresponds to an estimated increase of approximately 2.9 days in time to surgery for every
+      additional 100 km from Toowoomba. Residential distance explained 3.6% of the observed variation in time to surgery.
+  notes: Unadjusted linear slope. Urban addresses assigned 1 km. Suburb-based distance does not capture transport time or
+    access barriers. No inference about patients outside this care pathway.
+  reported_stats:
+    beta_days_per_km: 0.029
+    ci:
+      low: -0.008
+      high: 0.066
+      level: 95
+    p_value: 0.118
+    r_squared: 0.036
+  comparison:
+    type: continuous
+  claim_id: PMC13552187.c05
+  context_id: ctx1
