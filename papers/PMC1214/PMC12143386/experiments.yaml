@@ -1,6 +1,40 @@
 schema_version: '0.4'
 paper_id: PMC12143386
-models: []
+models:
+- model_id: pd
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: Parkinson disease
+      id: MONDO:0005180
+    quote: In addition, we analyzed vimentin in mouse models of PD and multiple system atrophy
+- model_id: msa
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNCA
+      id: ENSG00000145335
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: not_stated
+  models_disease:
+  - disease:
+      kind: disease
+      label: multiple system atrophy
+      id: MONDO:0007803
+    quote: In addition, we analyzed vimentin in mouse models of PD and multiple system atrophy
 contexts:
 - context_id: tissue
   taxon: NCBITaxon:9606
@@ -12,11 +46,36 @@ contexts:
   sex: not_reported
   age_or_stage: Postmortem
   model_system: human_primary_ex_vivo
-  strain_or_population: Postmortem putamen from five donors with sporadic Parkinson disease and five controls matched for age and gender
+  strain_or_population: Postmortem putamen from five donors with sporadic Parkinson disease and five controls matched
+    for age and gender
   disease_state:
     kind: disease
     label: Parkinson disease
     id: MONDO:0005180
+- context_id: mouse_pd
+  taxon: NCBITaxon:10090
+  model_id: pd
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  age_or_stage: 6 months
+  sex: male
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Parkinson disease model mice and wild-type littermates
+- context_id: mouse_msa
+  taxon: NCBITaxon:10090
+  model_id: msa
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  age_or_stage: 4 weeks
+  sex: not_reported
+  model_system: animal_primary_ex_vivo
+  strain_or_population: multiple system atrophy model mice and wild-type littermates
 experiments:
 - experiment_id: protein
   context_id: tissue
@@ -25,5 +84,23 @@ experiments:
   reported_unit: donor
   reported_n: 10
   design: case_control
+  data_availability:
+    kind: not_deposited
+- experiment_id: mouse_pd
+  context_id: mouse_pd
+  locator: Figure S7D
+  assay: UNRESOLVED:Whole-brain protein abundance
+  design: cross_sectional
+  reported_unit: animal
+  reported_n: 3 model mice and 3 wild-type littermates
+  data_availability:
+    kind: not_deposited
+- experiment_id: mouse_msa
+  context_id: mouse_msa
+  locator: Figure S7E
+  assay: UNRESOLVED:Whole-brain protein abundance
+  design: cross_sectional
+  reported_unit: animal
+  reported_n: 5 model mice and 5 wild-type littermates
   data_availability:
     kind: not_deposited
