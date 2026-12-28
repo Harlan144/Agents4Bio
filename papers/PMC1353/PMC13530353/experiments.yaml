@@ -1,0 +1,606 @@
+schema_version: '0.4'
+paper_id: PMC13530353
+models:
+- model_id: ttdn
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: shoulder
+      id: UBERON:0001467
+  models_disease:
+  - disease:
+      kind: disease
+      label: rotator cuff tear
+    quote: The aim of this study was to characterize the expression of HIF-1α in rotator cuff muscle using a mouse
+      model of RCTs.
+- model_id: pdgfra_reporter
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: Pdgfra
+      id: ENSMUSG00000029231
+    detail: PDGFRα-GFP reporter
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: hif1a_ko_fap
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: FAP cell-specific Hif1a deletion
+  delivery:
+    mode: conditional
+    driver:
+      label: PDGFRα Cre-ERT
+      cell_type:
+      - kind: cell_type
+        label: fibroadipogenic progenitor cell
+        id: CL:0009099
+  models_disease: []
+- model_id: hif1a_ko_sc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: satellite cell-specific Hif1a deletion
+  delivery:
+    mode: conditional
+    driver:
+      label: Pax7 Cre-ERT
+      cell_type:
+      - kind: cell_type
+        label: skeletal muscle satellite cell
+        id: CL:0000594
+  models_disease: []
+- model_id: hif1a_ko_myo
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: myocyte-specific Hif1a deletion
+  delivery:
+    mode: conditional
+    driver:
+      label: ACTA1 Cre-ERT
+      cell_type:
+      - kind: cell_type
+        label: skeletal muscle cell
+        id: CL:0000188
+  models_disease: []
+contexts:
+- context_id: ss_vessels
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type:
+  - kind: cell_type
+    label: capillary endothelial cell
+    id: CL:0002144
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: ttdn
+- context_id: ss_whole
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 3 months at study entry
+  model_id: ttdn
+  strain_or_population: C57BL/6J
+- context_id: ss_satellite
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type:
+  - kind: cell_type
+    label: skeletal muscle satellite cell
+    id: CL:0000594
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: ttdn
+- context_id: ss_fap
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type:
+  - kind: cell_type
+    label: fibroadipogenic progenitor cell
+    id: CL:0009099
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: pdgfra_reporter
+  strain_or_population: PDGFRα-GFP reporter mice
+- context_id: injured_ss_fap_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: hif1a_ko_fap
+  strain_or_population: PDGFRα Cre+ and Cre− Hif1a-floxed littermates after TTDN
+- context_id: injured_ss_sc_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: hif1a_ko_sc
+  strain_or_population: Pax7 Cre+ and Cre− Hif1a-floxed littermates after TTDN
+- context_id: injured_ss_myo_ko
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: not reported
+  model_id: hif1a_ko_myo
+  strain_or_population: ACTA1 Cre+ and Cre− Hif1a-floxed littermates after TTDN
+- context_id: primary_fap
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: supraspinatus muscle
+    id: UBERON:0002383
+  cell_type:
+  - kind: cell_type
+    label: fibroadipogenic progenitor cell
+    id: CL:0009099
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: 3 months (source mice)
+  strain_or_population: C57BL/6J
+experiments:
+- experiment_id: f1a
+  locator: 'Figure 1A: CD31 vascularity index, week 1'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_vessels
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f1b
+  locator: 'Figure 1B: CD31 vascularity index, week 2'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_vessels
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f1c
+  locator: 'Figure 1C: CD31 vascularity index, week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_vessels
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f2a
+  locator: 'Figure 2A: whole-muscle HIF-1α protein, week 1'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ss_whole
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f2b
+  locator: 'Figure 2B: whole-muscle HIF-1α protein, week 2'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ss_whole
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f2c
+  locator: 'Figure 2C: whole-muscle HIF-1α protein, week 6'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ss_whole
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f3c
+  locator: 'Figure 3A, 3C: Pax7 and HIF-1α cell fractions, week 1'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_satellite
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f3d
+  locator: 'Figure 3B, 3D: Pax7 and HIF-1α cell fractions, week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_satellite
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f4c
+  locator: 'Figure 4A, 4C: PDGFRα and HIF-1α cell fractions, week 1'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_fap
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: shoulder
+        id: UBERON:0001467
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f4d
+  locator: 'Figure 4B, 4D: PDGFRα and HIF-1α cell fractions, week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ss_fap
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: Rotator cuff injury with denervation (TTDN)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: shoulder
+        id: UBERON:0001467
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_fap_fibrosis
+  locator: 'Figure 5A: FAP cell comparison, fibrotic area at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_fap_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: FAP cell-specific Hif1a deletion
+  reported_n: 5 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_fap_fat
+  locator: 'Figure 5B: FAP cell comparison, fatty infiltration at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_fap_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: FAP cell-specific Hif1a deletion
+  reported_n: 5 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_fap_csa
+  locator: 'Figure 5C: FAP cell comparison, myofiber cross-sectional area at week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_fap_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: FAP cell-specific Hif1a deletion
+  reported_n: 5 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_sc_fibrosis
+  locator: 'Figure 5A: satellite cell comparison, fibrotic area at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_sc_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: satellite cell-specific Hif1a deletion
+  reported_n: 4 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_sc_fat
+  locator: 'Figure 5B: satellite cell comparison, fatty infiltration at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_sc_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: satellite cell-specific Hif1a deletion
+  reported_n: 4 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_sc_csa
+  locator: 'Figure 5D: satellite cell comparison, myofiber cross-sectional area at week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_sc_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: satellite cell-specific Hif1a deletion
+  reported_n: 4 Cre+ and 5 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_myo_fibrosis
+  locator: 'Figure 5A: myocyte comparison, fibrotic area at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_myo_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: myocyte-specific Hif1a deletion
+  reported_n: 3 Cre+ and 4 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_myo_fat
+  locator: 'Figure 5B: myocyte comparison, fatty infiltration at week 6'
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_myo_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: myocyte-specific Hif1a deletion
+  reported_n: 3 Cre+ and 4 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f5_myo_csa
+  locator: 'Figure 5E: myocyte comparison, myofiber cross-sectional area at week 6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: injured_ss_myo_ko
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    detail: myocyte-specific Hif1a deletion
+  reported_n: 3 Cre+ and 4 Cre− littermates
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6a
+  locator: 'Figure 6A: relative HIF-1α protein'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    delivery:
+      mode: in_culture
+  reported_n: not reported for this assay
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6b
+  locator: 'Figure 6B: UCP1 and α-SMA staining'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    delivery:
+      mode: in_culture
+  reported_n: not reported for this assay
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6c
+  locator: 'Figure 6C: differentiation marker transcripts'
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hif1a
+      id: ENSMUSG00000021109
+    delivery:
+      mode: in_culture
+  reported_n: 3 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a1
+  locator: 'Results, reference to Appendix Figure A1: Hif1a transcript'
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MK-8617
+    delivery:
+      mode: in_culture
+  reported_n: 3 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6d
+  locator: 'Figure 6D: differentiation marker transcripts'
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MK-8617
+    delivery:
+      mode: in_culture
+  reported_n: 3 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6e
+  locator: 'Figure 6E: UCP1 staining'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MK-8617
+    delivery:
+      mode: in_culture
+  reported_n: not reported for this assay
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: f6f
+  locator: 'Figure 6F: α-SMA and perilipin staining'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: primary_fap
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: MK-8617
+    delivery:
+      mode: in_culture
+  reported_n: not reported for this assay
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
